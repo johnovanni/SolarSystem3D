@@ -48,7 +48,10 @@ public class GlobeGeometryTests
             p.X * a[2] + p.Y * a[6] + p.Z * a[10] + a[14]);
 
         AssertClose(pos + r * (m * new Vector3d(1, 0, 0)), Apply(new Vector3d(1, 0, 0)));
-        AssertClose(pos + r * mars.PolarRatio * (m * new Vector3d(0, 0, 1)), Apply(new Vector3d(0, 0, 1)));
+        // Uniform scale: body-fixed points are already on the unit-equatorial ellipsoid, so Z is not flattened again.
+        AssertClose(pos + r * (m * new Vector3d(0, 0, 1)), Apply(new Vector3d(0, 0, 1)));
+        double poleDistance = (Apply(GlobeGeometry.SurfacePoint(mars, 90, 0)) - pos).Length;
+        Assert.Equal(r * mars.PolarRatio, poleDistance, 1e-12); // a double flattening would be off by r·b·(1−b) ≈ 1e-7 AU
         Assert.Equal(new[] { 0.0, 0, 0, 1 }, new[] { a[3], a[7], a[11], a[15] });
     }
 

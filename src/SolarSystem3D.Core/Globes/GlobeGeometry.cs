@@ -10,8 +10,11 @@ public static class GlobeGeometry
 
     /// <summary>
     /// 16 values in WPF <c>Matrix3D</c> constructor order (M11..M44, row-vector convention) mapping unit-equatorial
-    /// body-fixed points to scene coordinates: scale (r, r, r·PolarRatio), then <paramref name="bodyToEcliptic"/>,
-    /// then translation to <paramref name="scenePosition"/>. r = EquatorialKm / AuKm × <paramref name="bodyScale"/>.
+    /// body-fixed points to scene coordinates: uniform scale r, then <paramref name="bodyToEcliptic"/>, then translation
+    /// to <paramref name="scenePosition"/>. r = EquatorialKm / AuKm × <paramref name="bodyScale"/>.
+    /// The scale is uniform because every body-fixed point source (GlobeCore's <c>BodyMesh</c>,
+    /// <see cref="SurfacePoint"/>, <see cref="Terminator"/>) already lies on the unit-equatorial ellipsoid
+    /// x²+y²+(z/PolarRatio)²=1; flattening Z here as well would make the polar radius r·PolarRatio².
     /// </summary>
     public static double[] ModelMatrix(GlobeSpec s, Matrix3d bodyToEcliptic, double bodyScale, Vector3d scenePosition)
     {
@@ -19,7 +22,7 @@ public static class GlobeGeometry
         // Rows are the images of the body-fixed basis vectors (columns of the rotation, scaled).
         var ex = bodyToEcliptic * new Vector3d(1, 0, 0) * r;
         var ey = bodyToEcliptic * new Vector3d(0, 1, 0) * r;
-        var ez = bodyToEcliptic * new Vector3d(0, 0, 1) * (r * s.PolarRatio);
+        var ez = bodyToEcliptic * new Vector3d(0, 0, 1) * r;
         return new[]
         {
             ex.X, ex.Y, ex.Z, 0,

@@ -11,8 +11,9 @@ namespace SolarSystem3D.App.Rendering;
 
 /// <summary>
 /// Turns the plain balls of bodies with a real global map (<see cref="GlobeCatalog"/>) into textured globes:
-/// orients and shapes each one with <see cref="GlobeGeometry.ModelMatrix"/>, and decodes its map in the background
-/// once it is big enough on screen (<see cref="MapLoadPolicy"/>). Until a map lands the ball stays plain.
+/// gives each one GlobeCore's ellipsoid mesh from the start, orients and sizes it with <see cref="GlobeGeometry.ModelMatrix"/>,
+/// and decodes its map in the background once it is big enough on screen (<see cref="MapLoadPolicy"/>). Until a map
+/// lands the globe keeps its plain material; loading a map swaps only the material, so the shape never changes.
 /// </summary>
 public sealed class GlobeRenderer
 {
@@ -45,7 +46,12 @@ public sealed class GlobeRenderer
     /// <summary>Forgets all globes (their models are being replaced). Decodes still running finish harmlessly.</summary>
     public void Clear() => _globes.Clear();
 
-    public void Attach(CelestialBody body, GeometryModel3D model, GlobeSpec spec) => _globes[body] = new Globe(body, model, spec);
+    /// <summary>Makes <paramref name="model"/> a globe: it gets the shared ellipsoid mesh now and its map later.</summary>
+    public void Attach(CelestialBody body, GeometryModel3D model, GlobeSpec spec)
+    {
+        model.Geometry = MeshFor(spec.PolarRatio);
+        _globes[body] = new Globe(body, model, spec);
+    }
 
     public bool Contains(CelestialBody body) => _globes.ContainsKey(body);
 
@@ -127,7 +133,6 @@ public sealed class GlobeRenderer
             }
             var material = new DiffuseMaterial(new ImageBrush(bitmap));
             material.Freeze();
-            globe.Model.Geometry = MeshFor(globe.Spec.PolarRatio);
             globe.Model.Material = material;
             globe.Policy.Completed(width);
             MapApplied?.Invoke(this, EventArgs.Empty);
@@ -147,7 +152,7 @@ public sealed class GlobeRenderer
         }
     }
 
-    /// <summary>One shared textured mesh per polar ratio.</summary>
+    /// <summary>One shared mesh per polar ratio (vertices on x²+y²+(z/b)²=1, with map coordinates).</summary>
     private MeshGeometry3D MeshFor(double polarRatio)
     {
         if (!_meshes.TryGetValue(polarRatio, out var mesh))
