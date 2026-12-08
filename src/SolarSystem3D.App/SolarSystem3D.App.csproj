@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SolarSystem3D.Core\SolarSystem3D.Core.csproj" />
+    <ProjectReference Include="..\..\external\GlobeCore\src\GlobeCore.Wpf\GlobeCore.Wpf.csproj" />
   </ItemGroup>
 
   <ItemGroup>

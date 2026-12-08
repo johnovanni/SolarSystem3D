@@ -1,4 +1,9 @@
 <Project>
+  <!-- One AstroCore copy per build: GlobeCore (external\GlobeCore) is built against this one, not its own nested copy. -->
+  <PropertyGroup>
+    <AstroCoreRoot>$(MSBuildThisFileDirectory)external\AstroCore\</AstroCoreRoot>
+  </PropertyGroup>
+
   <!--
     Windows' 260-character path limit breaks builds when the solution lives in a very deep folder.
     In that case only, redirect bin/obj to a short folder under %TEMP%. In a normal location
