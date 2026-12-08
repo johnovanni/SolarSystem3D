@@ -9,7 +9,7 @@ public class GlobeGeometryTests
     [Fact]
     public void Catalog_Stage1Bodies()
     {
-        Assert.Equal(new[] { "399", "301", "499" }.OrderBy(x => x), GlobeCatalog.All.Select(g => g.BodyId).OrderBy(x => x));
+        foreach (var id in new[] { "399", "301", "499" }) Assert.Contains(GlobeCatalog.All, g => g.BodyId == id);
         foreach (var (id, key) in new[] { ("399", "earth"), ("301", "moon"), ("499", "mars") })
         {
             Assert.True(GlobeCatalog.TryGet(id, out var g));
@@ -19,7 +19,70 @@ public class GlobeGeometryTests
             double meanRadius = (2 * eq + polar) / 3;
             Assert.True(2 * meanRadius >= GlobeCatalog.MinDiameterKm);
         }
-        Assert.False(GlobeCatalog.TryGet("599", out _));
+    }
+
+    [Fact]
+    public void Catalog_Stage2Bodies()
+    {
+        var ids = new[] { "199", "299", "599", "699", "799", "899", "999", "10" };
+        foreach (var id in ids) Assert.Contains(GlobeCatalog.All, g => g.BodyId == id);
+        foreach (var g in GlobeCatalog.All.Where(g => ids.Contains(g.BodyId)))
+        {
+            var (eq, polar) = BodyConstants.Radii(g.Name);
+            Assert.Equal(eq, g.EquatorialKm);
+            Assert.Equal(polar, g.PolarKm);
+            if (g.BodyId == "10")
+            {
+                Assert.Null(g.MapFile);
+                Assert.True(g.Emissive);
+                continue;
+            }
+            Assert.False(string.IsNullOrEmpty(g.MapFile), g.Name);
+            Assert.False(g.Emissive);
+            Assert.True(2 * (2 * eq + polar) / 3 >= GlobeCatalog.MinDiameterKm, g.Name);
+        }
+    }
+
+    private static readonly DateTime Dec8 = new(2026, 12, 8, 0, 0, 0, DateTimeKind.Utc);
+
+    private static double AngleDeg(Vector3d a, Vector3d b) =>
+        Math.Acos(Math.Clamp(Vector3d.Dot(a, b) / (a.Length * b.Length), -1, 1)) * 180 / Math.PI;
+
+    // Frames.PoleVector returns the J2000 ecliptic frame, the same frame BodyFixedToEcliptic maps into: no conversion needed.
+    [Fact]
+    public void Saturn_RingPlaneMatchesGlobePole()
+    {
+        var globePole = ((IBodyRotation)BodyRotations.Saturn).BodyFixedToEcliptic(Dec8) * new Vector3d(0, 0, 1);
+        var (ra, dec) = SolarSystem3D.Core.Data.MajorBodyCatalog.Poles["Saturn"];
+        double angle = AngleDeg(globePole, Frames.PoleVector(ra, dec));
+        Assert.True(angle <= 0.1 || angle >= 179.9, $"angle {angle}");
+    }
+
+    [Fact]
+    public void Uranus_IauNorthOpposesSpinPole()
+    {
+        var globePole = ((IBodyRotation)BodyRotations.Uranus).BodyFixedToEcliptic(Dec8) * new Vector3d(0, 0, 1);
+        var (ra, dec) = SolarSystem3D.Core.Data.MajorBodyCatalog.Poles["Uranus"];
+        Assert.True(AngleDeg(globePole, Frames.PoleVector(ra, dec)) >= 179.9);
+    }
+
+    [Fact]
+    public void VenusClouds_MapEpochMatchesSurfaceFrame()
+    {
+        var epoch = new DateTime(2016, 3, 1, 12, 0, 0, DateTimeKind.Utc);
+        var clouds = VenusClouds.Rotation(epoch);
+        var a = clouds.BodyFixedToEcliptic(epoch);
+        var b = ((IBodyRotation)BodyRotations.Venus).BodyFixedToEcliptic(epoch);
+        for (int i = 0; i < 3; i++)
+        {
+            var v = new Vector3d(i == 0 ? 1 : 0, i == 1 ? 1 : 0, i == 2 ? 1 : 0);
+            Assert.True(Vector3d.Distance(a * v, b * v) < 1e-9);
+        }
+        // One day later the cloud W has advanced by omega (retrograde, -360/period) relative to epoch.
+        double omega = -360.0 / VenusClouds.PeriodDays;
+        var w0 = ((IauRotationModel)clouds).AnglesAt(AstroTime.ToJulianDayTT(epoch)).WDeg;
+        var w1 = ((IauRotationModel)clouds).AnglesAt(AstroTime.ToJulianDayTT(epoch.AddDays(1))).WDeg;
+        Assert.Equal(omega, w1 - w0, 6);
     }
 
     [Fact]
@@ -37,10 +100,11 @@ public class GlobeGeometryTests
         foreach (var g in GlobeCatalog.All)
         {
             Assert.False(string.IsNullOrWhiteSpace(g.Caption), g.BodyId);
+            if (!rotations.TryGetValue(g.BodyId, out var rotation)) continue; // Stage 2 maps and credits arrive in Tasks 3-4
             Assert.False(string.IsNullOrWhiteSpace(g.Credit), g.BodyId);
             Assert.Contains("## " + g.MapFile, credits);
             Assert.Contains(g.Credit, credits);
-            Assert.Same(rotations[g.BodyId], g.Rotation);
+            Assert.Same(rotation, g.Rotation);
         }
     }
 

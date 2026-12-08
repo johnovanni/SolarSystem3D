@@ -6,13 +6,15 @@ namespace SolarSystem3D.Core.Globes;
 public sealed record GlobeSpec(
     string BodyId,
     string Name,
-    string MapFile,
+    string? MapFile,
     IBodyRotation Rotation,
     double EquatorialKm,
     double PolarKm,
     string Caption,
     string Credit,
-    string? FeatureFile)
+    string? FeatureFile,
+    GlobeCloudLayer? Clouds = null,
+    bool Emissive = false)
 {
     /// <summary>Polar radius divided by equatorial radius.</summary>
     public double PolarRatio => PolarKm / EquatorialKm;

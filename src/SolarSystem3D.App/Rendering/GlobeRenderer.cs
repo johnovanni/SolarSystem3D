@@ -214,12 +214,12 @@ public sealed class GlobeRenderer
     private void StartDecode(Globe globe, int width)
     {
         _decodesInFlight++;
-        string file = globe.Spec.MapFile;
+        string? file = globe.Spec.MapFile;
         Task.Run(() =>
         {
             BitmapSource? bitmap = null;
             Exception? error = null;
-            try { bitmap = Decode(file, width); }
+            try { bitmap = Decode(file ?? throw new System.IO.FileNotFoundException("This globe has no map file."), width); }
             catch (Exception ex) { error = ex; }
             _dispatcher.InvokeAsync(() => Finish(globe, width, bitmap, error));
         });
