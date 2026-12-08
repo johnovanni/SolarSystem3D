@@ -104,11 +104,12 @@ public class GlobeGeometryTests
         var rotations = new Dictionary<string, IBodyRotation>
         {
             ["399"] = BodyRotations.Earth, ["301"] = BodyRotations.Moon, ["499"] = BodyRotations.Mars,
+            ["199"] = BodyRotations.Mercury, ["299"] = BodyRotations.Venus, ["999"] = BodyRotations.Pluto,
         };
         foreach (var g in GlobeCatalog.All)
         {
             Assert.False(string.IsNullOrWhiteSpace(g.Caption), g.BodyId);
-            if (!rotations.TryGetValue(g.BodyId, out var rotation)) continue; // Stage 2 maps and credits arrive in Tasks 3-4
+            if (!rotations.TryGetValue(g.BodyId, out var rotation)) continue; // Jupiter to Neptune, the Sun and the Venus clouds: maps and credits arrive in Task 4
             Assert.False(string.IsNullOrWhiteSpace(g.Credit), g.BodyId);
             Assert.Contains("## " + g.MapFile, credits);
             Assert.Contains(g.Credit, credits);

@@ -51,9 +51,24 @@ public class FeatureNamesTests
     }
 
     [Theory]
+    [InlineData("mercury.tsv", "Caloris Planitia", 31.6525, 161.9848)]
+    [InlineData("venus.tsv", "Maxwell Montes", 65.2, 3.3)]
+    [InlineData("pluto.tsv", "Sputnik Planitia", 19.51, 178.69)]
+    public void Load_ReadsEmbeddedStage2(string file, string name, double latDeg, double lonEastDeg)
+    {
+        var f = Assert.Single(FeatureNames.Load(file), x => x.Name == name);
+        Assert.InRange(f.LatDeg, latDeg - 0.5, latDeg + 0.5);
+        Assert.InRange(f.LonEastDeg, lonEastDeg - 0.5, lonEastDeg + 0.5);
+        Assert.True(f.Key);
+    }
+
+    [Theory]
     [InlineData("earth.tsv")]
     [InlineData("moon.tsv")]
     [InlineData("mars.tsv")]
+    [InlineData("mercury.tsv")]
+    [InlineData("venus.tsv")]
+    [InlineData("pluto.tsv")]
     public void Load_AllEmbeddedFilesParse(string file)
     {
         var list = FeatureNames.Load(file);

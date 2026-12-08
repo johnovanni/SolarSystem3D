@@ -1,8 +1,9 @@
 # Globe maps and feature names: sources and credits
 
-All three maps share one format: JPEG (quality 85), 4096×2048, equirectangular, east-positive longitude, left edge
+All the maps share one format: JPEG (quality 85), 4096×2048, equirectangular, east-positive longitude, left edge
 −180°, top edge +90°, planetocentric latitude. They are made by `tools/maps/prepare_maps.py` and checked by
-`tools/maps/check_maps.py` (see `tools/maps/README.md`). Sources were read on 2026-12-08.
+`tools/maps/check_maps.py` (see `tools/maps/README.md`). Stage 1 maps: earth, moon, mars. Stage 2 maps: mercury, venus-radar, pluto (and, in a later task, the others). Sources were
+read on 2026-12-08.
 
 ## earth.jpg
 
@@ -42,19 +43,61 @@ All three maps share one format: JPEG (quality 85), 4096×2048, equirectangular,
 | Color | Product page: NASA Ames "warped the original Viking colorized mosaic and blended over the latest black/white Mars Digital Image Model (MDIM 2.1)". The color source is the Viking Global Color Mosaic 925 m (about 1000 Viking Orbiter red- and violet-filter images; green synthesized from their average). The product page's Purpose field calls this "an artistically colorized version" of the MDIM |
 | Conversion | 1. From the geotransform, the source pixel box of −180..180°, −90..90° (x = R·λ, y = R·φ): left 0.5544, top 0.2772, right 21339.4456, bottom 10669.7228 px. 2. Rows: exact box average of that band to 2048 rows. 3. Columns: exact box average to 4096 columns; the last column averages the 0.914 of it that the file holds. 4. Checked against the 232 m GeoTIFF: 12 sample rows (36 source rows per band, read remotely) box-averaged to 4096 columns; luminance correlation 0.973 at shift (0, 0) against 0.77 or less at any shift of one pixel or row. 5. JPEG quality 85 |
 
+## mercury.jpg
+
+| | |
+|---|---|
+| Product | USGS Astrogeology "Mercury MESSENGER MDIS Basemap Enhanced Color Global Mosaic 665m", published 2016-05-13. Primary author Applied Coherent Technology Corporation; originators NASA, Johns Hopkins University Applied Physics Laboratory, Arizona State University, Carnegie Science; publisher USGS Astrogeology Science Center. Data from the MESSENGER Mercury Dual Imaging System (MDIS), 2011-03-29 to 2015-04-30 |
+| URL | https://astrogeology.usgs.gov/search/map/mercury_messenger_mdis_basemap_enhanced_color_global_mosaic_665m |
+| File used | `https://planetarymaps.usgs.gov/mosaic/Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m.tif`: 23040×11520, 3 bands, 8 bits, 796,539,539 bytes, SHA-256 `1dc6cf382b739f5a3c5700c4df84177e3f590f6a33b24a02ac7e1760c5242c79`. It has no overviews and stores one row per strip, so it was downloaded whole (to the git-ignored cache) and read in strips |
+| License | Product page: Access Constraints "None"; Use Constraints "Please cite authors" |
+| Credit line | Applied Coherent Technology Corp.; NASA/JHU APL/ASU/Carnegie Science (MESSENGER MDIS); USGS Astrogeology |
+| Source conventions | Product page: Map Projection Name "Simple Cylindrical", "Latitude Type Planetocentric", "Longitude Direction Positive East", "Longitude Domain -180 to 180", Radius A and Radius C 2439400 m, 64 pixels/degree. The GeoTIFF agrees: equirectangular sphere R 2439400 m, central meridian 0, origin (−7663601.12, +3831800.56) m, pixel 665.243 m, so its box is exactly −180..180°, −90..90° |
+| Color | Product page: "enhanced color," a scheme "created to emphasize color differences on Mercury's surface. This is not what Mercury would look like to the human eye"; the 430, 750 and 1000 nm bands, with the second principal component, the first principal component and the 430/1000 ratio in the red, green and blue channels |
+| Data gaps | Small gaps at the poles are black in the product and stay black here: 3.1% of the map's pixels, 0.2% of the area |
+| Conversion | 1. Source pixel box of −180..180°, −90..90° from the geotransform: exactly the whole file. 2. Exact box average to 4096 columns and 2048 rows (5.625 source pixels per output pixel on each axis; no stretching). 3. Compared with the product page's own 1024×512 JPEG of the same mosaic: luminance correlation 0.915 at shift (0, 0), best of all shifts within ±3 px (the next best, one pixel along longitude, is 0.81). 4. JPEG quality 85: 2,703,052 bytes, SHA-256 `f52ec6da1d6551519bf317c28b1db147550e77533c64924f7889c86a7fb3f4a0`. East-positive with −180° on the left is also confirmed by `check_maps.py` (Caloris Planitia and Kuiper are bright where the Gazetteer puts them; the mirrored, shifted and flipped maps are rejected) |
+
+## venus-radar.jpg
+
+| | |
+|---|---|
+| Product | USGS Astrogeology "Venus Magellan Global C3-MDIR Mosaic 2025m" (mosaic of the Magellan C3-MIDR tiles; 2.025 km per pixel; radar image of the surface). Originator PDS Geosciences Node; publisher USGS Astrogeology Science Center; lineage process date 2022-09-01 |
+| URL | https://astrogeology.usgs.gov/search/map/venus_magellan_global_c3_mdir_mosaic_2025m |
+| File used | `https://planetarymaps.usgs.gov/mosaic/Venus_Magellan_C3-MDIR_Global_Mosaic_2025m.tif`: 18775×9388, 1 band, 8 bits, nodata 0, 176,335,453 bytes, SHA-256 `833d5368564b626a787b6d0a2b2432a0afaa89f72d4b46e5221a19b3a01ec380`. No overviews; downloaded whole and read in strips |
+| License | Product page: Access Constraints "public domain"; Use Constraints "None" |
+| Credit line | PDS Geosciences Node (NASA Magellan); USGS Astrogeology |
+| Source conventions | Product page: Map Projection Name "Equirectangular", "Latitude Type Planetocentric", "Longitude Direction Positive East", "Longitude Domain -180 to 180", Radius A and Radius C 6051000 m, 52.153 pixels/degree. The GeoTIFF agrees: sphere R 6051000 m, central meridian 0, left edge −180° exactly. It is 0.09 px short of +180° at the right and extends 0.46 px south of −90°; the last output column averages the part that exists and the extra rows are not used |
+| Content | Magellan synthetic aperture radar brightness (not visible light): rough or steep surfaces are bright, smooth plains dark. The page: built from the full-resolution F-BIDRs (about 75 m), compressed three times by 3×3 averaging; "in some cases a cross track seam removal process has been applied" |
+| Data gaps | Left as delivered, with no filling: black (value 0, the file's nodata value) where Magellan did not map: the narrow swaths and cycle gaps across the map, and the area south of about 82.5°S. 2.4% of the globe's area (the page: 98% total coverage) |
+| Conversion | 1. Source pixel box from the geotransform (left 0, top 0, right 18775.09, bottom 9387.54). 2. Exact box average to 4096×2048 (grayscale stored as RGB). 3. Compared with the product page's 512×256 browse JPEG: correlation 0.937 at shift (0, 0), best within ±3 px (next best 0.88). 4. JPEG quality 85: 1,330,569 bytes, SHA-256 `c4aef26c71f1c0615edae0ed0d87fc8d086273d77209f1c08d8d9863573ab058`. `check_maps.py`: Maxwell Montes, Beta Regio and Aphrodite Terra are radar-bright where the Gazetteer puts them; the wrong orientations are rejected |
+
+## pluto.jpg
+
+| | |
+|---|---|
+| Product | USGS Astrogeology "Pluto New Horizons LORRI - MVIC Global Mosaic 300m" ("Pluto's Surface in Detail"), published 2017-07-14. Primary author New Horizons Team; originators NASA, Johns Hopkins University Applied Physics Laboratory, Southwest Research Institute, Lunar and Planetary Institute; publisher USGS Astrogeology Science Center. Assembled from the highest-resolution LORRI and MVIC images, 2015-07-14 to 2016-10-25 |
+| URL | https://astrogeology.usgs.gov/search/map/pluto_new_horizons_lorri_mvic_global_mosaic_300m |
+| File used | `https://planetarymaps.usgs.gov/mosaic/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif`: 24888×12444, 1 band, 8 bits, 309,806,463 bytes, SHA-256 `592b7fb0f88cafa0bedf9f33bb71e983952a250ee8577edf2abfe814b473356b` (the page lists 296 MB). No overviews; downloaded whole and read in strips. The page: "The original 32bit pixel values were linearly stretched to 8bit (1-255) using the input range of 0.03344 to 0.99981" |
+| License | Product page: Access Constraints "None"; Use Constraints "Please cite authors" |
+| Credit line | New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology |
+| Source conventions | Product page: Map Projection Name "Simple Cylindrical", "Latitude Type Planetographic", "Longitude Direction Positive East", "Longitude Domain 0 to 360", Radius A and Radius C 1188300 m ("produced using radii of 1188.3 kilometers for Pluto"), 69.13 pixels/degree. The radii are equal (a sphere), so planetographic and planetocentric latitude are the same. The GeoTIFF: sphere R 1188300 m, **central meridian 180°**, so its left edge is 0°E and its columns run 0° to 360° east |
+| Data gaps | The unmapped south, in darkness during the flyby, stays as the product delivers it: black, no fill. The map is black south of about 30°S (fully black south of about 40°S); 24% of the globe's area |
+| Conversion | 1. Source pixel box of the whole globe from the geotransform (left 0.15, right 24887.85, top 0.08, bottom 12443.92 px of 24888×12444). 2. Exact box average to 4096×2048 (about 6.08 source pixels per output pixel). 3. Columns rolled by half a turn (2048 columns), so the left edge is −180° (source 180°E) and 0° is in the middle. 4. Compared with the product page's 1024×512 JPEG, whose columns run 0°–360°: correlation 0.969 at shift (0, 0), best within ±3 px (next best 0.947). 5. Grayscale stored as RGB, JPEG quality 85: 1,080,423 bytes, SHA-256 `d288dad49d2288d1f91b360c7f80ec395644d7aa30b625db2b8787410438e65a`. `check_maps.py`: Sputnik Planitia is bright and Belton Regio dark where the Gazetteer puts them; the wrong orientations are rejected |
+
 ## Feature names (src/SolarSystem3D.Core/Data/Embedded/Features/)
 
 Made by `tools/maps/prepare_features.py`. Columns `name lat lon_east diameter_km type key`; planetocentric latitude,
 east longitude in (−180, 180].
 
-### moon.tsv and mars.tsv: USGS Gazetteer of Planetary Nomenclature
+### moon.tsv, mars.tsv, mercury.tsv, venus.tsv and pluto.tsv: USGS Gazetteer of Planetary Nomenclature
 
 | | |
 |---|---|
 | Source | Gazetteer of Planetary Nomenclature (IAU WGPSN and USGS Astrogeology), https://planetarynames.wr.usgs.gov/GIS_Downloads: `MOON_nomenclature_center_pts.zip` (LOLA 2011 control network) and `MARS_nomenclature_center_pts.zip` (MDIM 2.1 control network), from `https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/`. Regenerated nightly; downloaded 2026-12-08 |
 | License | The metadata in each zip (`metadata_nomenclature_points_<BODY>.xml`): use constraints "Public domain."; data credit "International Astronomical Union (IAU) and United States Geologic Survey (USGS)" |
 | Conventions | GIS Downloads page: KML files "are in east longitude, planetocentric latitude"; all bodies are treated as spheres except Mars. Target Coordinate Systems page: Moon "Planetographic, +East, -180 - 180" (a sphere, so the same as planetocentric); Mars "Planetocentric, +East, 0 - 360" (MDIM 2.1). The shapefiles hold `center_lon` 0..360 east for both bodies (e.g. Copernicus 339.92, Olympus Mons 226.20; the Mars KML, stated planetocentric east, gives Olympus Mons −133.8025, 18.6528, the same point). Longitudes are wrapped to (−180, 180] |
-| Selection | Features with approval "Adopted by IAU" (every feature in both files). The 30 largest by `diameter`, plus key features (key = 1). Moon: Mare Tranquillitatis, Mare Imbrium, Tycho, Copernicus, Mare Crisium, Oceanus Procellarum, and the Apollo landing sites. Mars: Olympus Mons, Valles Marineris, Hellas Planitia, Tharsis Montes, Syrtis Major Planum, Utopia Planitia, Gale, Jezero. Names keep the Gazetteer's diacritics; types are the Gazetteer's descriptor text |
+| Stage 2 bodies | Same source (`MERCURY_`, `VENUS_` and `PLUTO_nomenclature_center_pts.zip`, downloaded 2026-12-08; every feature in each is "Adopted by IAU") and the same metadata license ("Public domain."). The GIS Downloads page: "The images and KML files are in east longitude, planetocentric latitude. All bodies are cartographically treated as spheres, except Mars, which means there is no difference between a planetocentric and planetographic latitude system." The Target Coordinate Systems page lists Venus and Pluto as "Planetocentric, +East, 0 - 360" and Mercury as "Planetographic, +West, 0 - 360" for the database itself; the shapefiles' `center_lon` is east, 0..360, for all three (Mercury: Caloris Planitia 161.98, Rachmaninoff 57.37; Venus: Maxwell Montes 3.3; Pluto: Sputnik Planitia 178.69; the maps' bright features agree, see `check_maps.py`), so no flip is applied |
+| Selection | Features with approval "Adopted by IAU" (every feature in both files). The 30 largest by `diameter`, plus key features (key = 1). Moon: Mare Tranquillitatis, Mare Imbrium, Tycho, Copernicus, Mare Crisium, Oceanus Procellarum, and the Apollo landing sites. Mars: Olympus Mons, Valles Marineris, Hellas Planitia, Tharsis Montes, Syrtis Major Planum, Utopia Planitia, Gale, Jezero. Names keep the Gazetteer's diacritics; types are the Gazetteer's descriptor text. Mercury: Caloris Planitia, Rachmaninoff, Rembrandt, Beethoven. Venus: Maxwell Montes, Ishtar Terra, Aphrodite Terra, Beta Regio, Lakshmi Planum. Pluto: Sputnik Planitia, Tombaugh Regio, Wright Mons and Belton Regio. **Cthulhu Macula is not in the Gazetteer** (an informal New Horizons name, not adopted), so it is dropped; Belton Regio (9.21°S, 91.42°E), the adopted name for that dark region, is a key feature instead |
 
 Apollo landing sites: Apollo 11 is the Gazetteer's "Statio Tranquillitatis" (shown as "Statio Tranquillitatis
 (Apollo 11)"). The Gazetteer has no names for the other landing sites, so Apollo 12, 14, 15, 16 and 17 use NASA

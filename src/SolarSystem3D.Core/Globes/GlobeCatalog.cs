@@ -19,16 +19,16 @@ public static class GlobeCatalog
             "Viking mosaic, color added from low-resolution data.",
             "USGS Astrogeology (Viking MDIM 2.1 colorized)"),
         Make("199", "Mercury", "mercury", BodyRotations.Mercury,
-            "MESSENGER enhanced color: differences exaggerated.",
-            "NASA/JHU APL/Carnegie Institution (MESSENGER MDIS)"),
+            "MESSENGER enhanced color: not what the eye would see; color differences are exaggerated.",
+            "Applied Coherent Technology Corp.; NASA/JHU APL/ASU/Carnegie Science (MESSENGER MDIS); USGS Astrogeology"),
         MakeVenus(),
         Make("599", "Jupiter", "jupiter", BodyRotations.Jupiter, CloudCaption, "NASA/JPL (Cassini)", featureFile: null),
         Make("699", "Saturn", "saturn", BodyRotations.Saturn, CloudCaption, "NASA/JPL (Cassini)", featureFile: null),
         Make("799", "Uranus", "uranus", BodyRotations.Uranus, FaintCaption, "NASA/ESA Hubble", featureFile: null),
         Make("899", "Neptune", "neptune", BodyRotations.Neptune, FaintCaption, "NASA/ESA Hubble", featureFile: null),
         Make("999", "Pluto", "pluto", BodyRotations.Pluto,
-            "South of about 30°S was in darkness during the New Horizons flyby and is unmapped.",
-            "NASA/JHU APL/SwRI (New Horizons)"),
+            "Black-and-white New Horizons mosaic. South of about 30°S was in darkness during the flyby and is unmapped (black).",
+            "New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology"),
         MakeSun(),
     };
 
@@ -43,7 +43,8 @@ public static class GlobeCatalog
             "Clouds in ultraviolet light (Akatsuki). To the eye Venus looks nearly plain pale yellow. Cloud pattern is a sample, not this date's.",
             "JAXA/ISAS (Akatsuki UVI)");
         return new GlobeSpec("299", "Venus", "venus-radar.jpg", BodyRotations.Venus, eq, polar,
-            "Surface by radar (Magellan), seen through the clouds.", "NASA/JPL (Magellan)", "venus.tsv", clouds);
+            "Surface by radar (Magellan), seen through the clouds. Black patches were not mapped.",
+            "PDS Geosciences Node (NASA Magellan); USGS Astrogeology", "venus.tsv", clouds);
     }
 
     // Placeholder map epoch; Task 4 supplies the real value.

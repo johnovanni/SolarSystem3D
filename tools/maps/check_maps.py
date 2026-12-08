@@ -8,6 +8,8 @@ As a self-test, the same pairs are run on the map mirrored east-west, shifted by
 flipped north-south. Each of those wrong maps must fail at least one pair (so the check would reject it);
 the per-pair results are printed so a reader can see how strongly each pair discriminates.
 
+Stage 1 (earth, moon, mars) and Stage 2 (mercury, venus-radar, pluto; later tasks add more) are checked the same way.
+
 Usage: python tools/maps/check_maps.py [maps-dir]
 Exit code 0 when every check passes, 1 otherwise.
 """
@@ -18,7 +20,8 @@ import numpy as np
 from PIL import Image
 
 WIDTH, HEIGHT = 4096, 2048
-BUDGET_BYTES = 8 * 1024 * 1024
+BUDGET_BYTES = 8 * 1024 * 1024  # Stage 1: earth, moon, mars
+STAGE2_BUDGET_BYTES = 15 * 1024 * 1024  # Stage 2: every Stage 2 map file present (later tasks add theirs)
 BOX_DEG = 2.0
 
 # (body file, [(label, bright (lat, lon), dark (lat, lon), minimum bright/dark ratio)])
@@ -42,6 +45,31 @@ PAIRS = {
         ("Arabia Terra brighter than Syrtis Major", (21.0, 6.0), (8.4, 69.5), 1.0),
         ("Tharsis brighter than Acidalia Planitia", (0.0, -112.0), (46.7, -22.0), 1.0),
         ("Elysium (24.7N 150E) brighter than Terra Cimmeria (24.7S 150E)", (24.7, 150.0), (-24.7, 150.0), 1.1),
+    ],
+}
+
+# Stage 2. Points are Gazetteer coordinates (planetocentric latitude, east longitude) of the features named; the comparison
+# points are mirror images of them (same latitude and opposite longitude, or same longitude and opposite latitude) or a
+# second named feature, as in Stage 1.
+STAGE2_PAIRS = {
+    "mercury.jpg": [
+        ("Caloris Planitia (31.65N 162E) brighter than 162W", (31.65, 161.98), (31.65, -161.98), 1.5),
+        ("Caloris Planitia (31.65N 162E) brighter than 31.65S 162E", (31.65, 161.98), (-31.65, 161.98), 1.5),
+        ("Kuiper (11.34S 31.32W, bright rayed crater) brighter than 11.34N 31.32W", (-11.34, -31.32), (11.34, -31.32), 1.5),
+        ("Kuiper brighter than Rachmaninoff (27.66N 57.37E)", (-11.34, -31.32), (27.66, 57.37), 1.5),
+    ],
+    "venus-radar.jpg": [
+        ("Maxwell Montes (65.2N 3.3E, radar-bright) brighter than 65.2S 3.3E", (65.2, 3.3), (-65.2, 3.3), 1.25),
+        ("Maxwell Montes brighter than 65.2N 176.7W", (65.2, 3.3), (65.2, -176.7), 1.25),
+        ("Beta Regio (25.3N 282.8E) brighter than 25.3N 77.2E", (25.3, -77.2), (25.3, 77.2), 1.1),
+        ("Aphrodite Terra (5.8S 104.8E) brighter than 5.8S 104.8W", (-5.8, 104.8), (-5.8, -104.8), 1.1),
+    ],
+    "pluto.jpg": [
+        ("Sputnik Planitia (19.51N 178.69E) brighter than Belton Regio (9.21S 91.42E, Cthulhu Macula's area)",
+         (19.51, 178.69), (-9.21, 91.42), 3.0),
+        ("Sputnik Planitia brighter than 19.51S 178.69E", (19.51, 178.69), (-19.51, 178.69), 1.5),
+        ("Belton Regio (9.21S 91.42E) darker than 9.21S 91.42W", (-9.21, -91.42), (-9.21, 91.42), 1.25),
+        ("Belton Regio darker than 9.21N 91.42E", (9.21, 91.42), (-9.21, 91.42), 1.25),
     ],
 }
 
@@ -80,39 +108,47 @@ def run_pairs(y, pairs):
     return results
 
 
+def check_map(maps_dir, name, pairs):
+    """Run the checks for one map. Returns (ok, file size in bytes or 0 when missing)."""
+    path = maps_dir / name
+    print(f"== {name}")
+    if not path.is_file():
+        print(f"  FAIL: {path} does not exist")
+        return False, 0
+    nbytes = path.stat().st_size
+    size, y = luminance(path)
+    if size != (WIDTH, HEIGHT):
+        print(f"  FAIL: size {size[0]}x{size[1]}, expected {WIDTH}x{HEIGHT}")
+        return False, nbytes
+    print(f"  size {size[0]}x{size[1]}, {nbytes:,} bytes")
+    ok = True
+    for label, b, d, ratio, min_ratio, passed in run_pairs(y, pairs):
+        need = f">= {min_ratio}" if min_ratio > 1.0 else "> 1"
+        print(f"  {'PASS' if passed else 'FAIL'}: {label}: {b:.1f} / {d:.1f} = {ratio:.3f} (need {need})")
+        ok &= passed
+    for wrong, transform in WRONG_ORIENTATIONS.items():
+        results = run_pairs(transform(y), pairs)
+        rejected = not all(r[5] for r in results)
+        detail = ", ".join(f"{r[3]:.3f} {'pass' if r[5] else 'fail'}" for r in results)
+        print(f"  self-test {wrong}: {'rejected' if rejected else 'NOT REJECTED'} ({detail})")
+        ok &= rejected
+    return ok, nbytes
+
+
 def main():
     maps_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parents[2] / "src" / "SolarSystem3D.App" / "Assets" / "Maps")
     ok = True
-    total = 0
-    for name, pairs in PAIRS.items():
-        path = maps_dir / name
-        print(f"== {name}")
-        if not path.is_file():
-            print(f"  FAIL: {path} does not exist")
+    for stage, table, budget in (("Stage 1", PAIRS, BUDGET_BYTES), ("Stage 2", STAGE2_PAIRS, STAGE2_BUDGET_BYTES)):
+        total = 0
+        for name, pairs in table.items():
+            map_ok, nbytes = check_map(maps_dir, name, pairs)
+            ok &= map_ok
+            total += nbytes
+        print(f"== {stage} total {total:,} bytes ({total / 1024 / 1024:.2f} MB), budget {budget / 1024 / 1024:.0f} MB")
+        if total > budget:
+            print("  FAIL: over budget")
             ok = False
-            continue
-        total += path.stat().st_size
-        size, y = luminance(path)
-        if size != (WIDTH, HEIGHT):
-            print(f"  FAIL: size {size[0]}x{size[1]}, expected {WIDTH}x{HEIGHT}")
-            ok = False
-            continue
-        print(f"  size {size[0]}x{size[1]}, {path.stat().st_size:,} bytes")
-        for label, b, d, ratio, min_ratio, passed in run_pairs(y, pairs):
-            need = f">= {min_ratio}" if min_ratio > 1.0 else "> 1"
-            print(f"  {'PASS' if passed else 'FAIL'}: {label}: {b:.1f} / {d:.1f} = {ratio:.3f} (need {need})")
-            ok &= passed
-        for wrong, transform in WRONG_ORIENTATIONS.items():
-            results = run_pairs(transform(y), pairs)
-            rejected = not all(r[5] for r in results)
-            detail = ", ".join(f"{r[3]:.3f} {'pass' if r[5] else 'fail'}" for r in results)
-            print(f"  self-test {wrong}: {'rejected' if rejected else 'NOT REJECTED'} ({detail})")
-            ok &= rejected
-    print(f"== total {total:,} bytes ({total / 1024 / 1024:.2f} MB), budget {BUDGET_BYTES / 1024 / 1024:.0f} MB")
-    if total > BUDGET_BYTES:
-        print("  FAIL: over budget")
-        ok = False
     print("ALL CHECKS PASSED" if ok else "CHECKS FAILED")
     return 0 if ok else 1
 

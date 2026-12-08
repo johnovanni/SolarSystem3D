@@ -1,4 +1,4 @@
-"""Prepare the Earth, Moon and Mars globe maps.
+"""Prepare the Earth, Moon, Mars (Stage 1) and Mercury, Venus radar, Pluto (Stage 2) globe maps.
 
 Output format (Global Constraints): JPEG quality 85, 4096x2048, equirectangular, east-positive longitude,
 left edge -180, top edge +90, planetocentric latitude. Files: src/SolarSystem3D.App/Assets/Maps/<body>.jpg.
@@ -19,8 +19,22 @@ Sources and their documented conventions (details and licences in src/SolarSyste
   R = 3396190 m. Step: exact box resample of the -180..180, -90..90 region (from the .aux.xml geotransform) to
   4096x2048. Afterwards the result is compared with rows read from the 232 m GeoTIFF (best shift must be 0, 0).
 
+Stage 2 (all USGS Astrogeology products; the GeoTIFFs have no overviews, so each is downloaded whole, 0.2 to 0.8 GB,
+and read in strips):
+- Mercury: "Mercury MESSENGER MDIS Basemap Enhanced Color Global Mosaic 665m" (23040x11520, 3 bands). Product page:
+  Simple Cylindrical, "Latitude Type Planetocentric", "Longitude Direction Positive East", "Longitude Domain -180 to
+  180", radius 2439400 m. The GeoTIFF's central meridian is 0.
+- Venus: "Venus Magellan Global C3-MDIR Mosaic 2025m" (18775x9388, radar, 1 band). Product page: Equirectangular,
+  "Planetocentric", "Positive East", "-180 to 180", radius 6051000 m. Central meridian 0. Data gaps stay as delivered.
+- Pluto: "Pluto New Horizons LORRI - MVIC Global Mosaic 300m" (24888x12444, 1 band). Product page: Simple Cylindrical,
+  "Latitude Type Planetographic", "Longitude Direction Positive East", "Longitude Domain 0 to 360", radii
+  1188300 m (a sphere, so planetographic = planetocentric). The GeoTIFF's central meridian is 180 (left edge 0 deg),
+  so the columns are rolled by half a turn. The unmapped south stays as delivered.
+  Steps for each: exact box resample of the -180..180, -90..90 region (from the GeoTIFF geotransform) to 4096x2048,
+  then a check against the product page's own small JPEG of the same mosaic (best shift must be 0, 0).
+
 Downloads go to tools/maps/.cache/downloads/ (git-ignored). Run with the venv in tools/maps/.cache/venv:
-    python -I tools/maps/prepare_maps.py [--no-verify]
+    python -I tools/maps/prepare_maps.py [stage1|stage2|all] [--no-verify]
 """
 import hashlib
 import math
@@ -50,6 +64,26 @@ MARS_JPG_URL = MARS_CKAN + "5ea881c6-01b3-41fa-a7af-42d2131b54f1/download/mars_v
 MARS_AUX_URL = MARS_CKAN + "69f3953f-9791-4d92-bffe-ebe24945eb95/download/mars_viking_mdim21_clrmosaic_1km.jpg.aux.xml"
 MARS_FULL_GEOTIFF = "https://planetarymaps.usgs.gov/mosaic/Mars_Viking_MDIM21_ClrMosaic_global_232m.tif"
 MARS_RADIUS_M = 3396190.0
+
+USGS_MOSAIC = "https://planetarymaps.usgs.gov/mosaic/"
+USGS_CKAN = "https://astrogeology.usgs.gov/ckan/dataset/"
+# name: (GeoTIFF, product page's small JPEG, radius m, central meridian of the GeoTIFF, output file)
+STAGE2 = {
+    "Mercury": dict(
+        tif=USGS_MOSAIC + "Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m.tif",
+        sample=USGS_CKAN + "3599a192-1df1-49c7-a328-f5936df16155/resource/5196bc47-ec52-41c0-8396-90bae39a3068/download/"
+                           "mercury_messenger_mdis_basemap_enhancedcolor_mosaic_global_1024.jpg",
+        size=(23040, 11520, 3), radius=2439400.0, lon0=0.0, out="mercury.jpg", sample_lon0=0.0),
+    "Venus": dict(
+        tif=USGS_MOSAIC + "Venus_Magellan_C3-MDIR_Global_Mosaic_2025m.tif",
+        sample=USGS_CKAN + "bf10c4f9-7587-4357-b0d9-81d5b6e6637c/resource/2a364ac3-8787-467e-8f0d-68bacaa0c128/download/browse.jpg",
+        size=(18775, 9388, 1), radius=6051000.0, lon0=0.0, out="venus-radar.jpg", sample_lon0=0.0),
+    "Pluto": dict(
+        tif=USGS_MOSAIC + "Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
+        sample=USGS_CKAN + "a5f1b7f4-9822-4697-a201-e23ef4bd3e16/resource/96be2aa1-f384-4a9f-9458-a8431a0e7956/download/"
+                           "pluto_newhorizons_global_mosaic_300m_jul2017_1024.jpg",
+        size=(24888, 12444, 1), radius=1188300.0, lon0=180.0, out="pluto.jpg", sample_lon0=180.0),
+}
 
 GDAL_REMOTE = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
                    GDAL_HTTP_MAX_RETRY="3", GDAL_HTTP_RETRY_DELAY="2")
@@ -243,11 +277,93 @@ def prepare_mars(verify):
     save_jpeg(out, "mars.jpg")
 
 
+def resample_global_geotiff(path, radius, lon0, size):
+    """Exact box resample of a simple-cylindrical GeoTIFF (sphere of `radius`, central meridian `lon0`, x = R*(lon-lon0),
+    y = R*lat) to the -180..180, -90..90 region at WIDTH x HEIGHT. Returns float32 (HEIGHT, WIDTH, bands) with east-positive
+    longitude, -180 at the left. Read in row strips so the whole file is never held as floats."""
+    import rasterio
+    with rasterio.open(path) as ds:
+        t, params = ds.transform, ds.crs.to_dict()
+        w, h, bands = ds.width, ds.height, ds.count
+        print(f"  source {w}x{h}x{bands} {ds.dtypes[0]}, origin ({t.c:.2f}, {t.f:.2f}) m, pixel {t.a} x {t.e} m, CRS {params}")
+        assert (w, h, bands) == size, (w, h, bands)
+        assert t.b == 0 and t.d == 0 and abs(t.a + t.e) < 1e-9
+        assert params.get("proj") == "eqc" and params.get("lat_ts", 0) == 0 and params.get("lon_0", 0) == lon0, params
+        assert abs(params.get("R", params.get("a", 0)) - radius) < 1e-6, params
+        half_w, half_h = math.pi * radius, math.pi / 2 * radius
+        # Source pixel box of the region: columns span one full turn around the central meridian, rows -90..90.
+        box = ((-half_w - t.c) / t.a, (t.f - half_h) / -t.e, (half_w - t.c) / t.a, (t.f + half_h) / -t.e)
+        print(f"  source box (left, top, right, bottom) = ({box[0]:.4f}, {box[1]:.4f}, {box[2]:.4f}, {box[3]:.4f}) px "
+              f"of {w}x{h}")
+        # Allow the file to differ from the exact globe by under one pixel at the left, right and top (as Mars), and by
+        # less than a pixel and a half either way at the bottom; edges are clipped to the file, nothing is stretched.
+        assert box[0] > -1.5 and box[1] > -1.5 and box[2] < w + 1.5 and box[3] < h + 1.5, box
+        col_edges = np.linspace(box[0], box[2], WIDTH + 1)
+        row_edges = np.linspace(box[1], box[3], HEIGHT + 1)
+        for what, lo, hi, n in (("left", box[0], 0, 1), ("top", box[1], 0, 1)):
+            if lo < 0:
+                print(f"  note: the file begins {-lo:.4f} px after the {what} edge; the first output {what} cell "
+                      f"averages the part that exists")
+        if box[2] > w:
+            print(f"  note: the file ends {box[2] - w:.4f} px short of the right edge; the last output column averages "
+                  f"the part that exists")
+        if box[3] > h:
+            print(f"  note: the file ends {box[3] - h:.4f} px short of the south edge")
+        if box[3] < h:
+            print(f"  note: the file extends {h - box[3]:.4f} px beyond the south edge; those rows are not used")
+        wide = np.empty((h, WIDTH, bands), dtype=np.float32)
+        for r0 in range(0, h, 512):
+            r1 = min(h, r0 + 512)
+            block = np.moveaxis(ds.read(window=((r0, r1), (0, w))), 0, -1)  # (rows, w, bands)
+            wide[r0:r1] = box_resample_axis(block, col_edges, axis=1)
+    out = np.empty((HEIGHT, WIDTH, bands), dtype=np.float32)
+    for c0 in range(0, WIDTH, 512):
+        out[:, c0:c0 + 512] = box_resample_axis(wide[:, c0:c0 + 512], row_edges, axis=0)
+    # Columns now run lon0-180 .. lon0+180. Move -180 to the left.
+    per = 360.0 / WIDTH
+    shift = lon0 / per
+    assert shift == int(shift), lon0
+    return np.roll(out, -int(shift) % WIDTH, axis=1)
+
+
+def verify_against_sample(name, out_rgb, sample_path, sample_lon0):
+    """Compare the result with the product page's own small JPEG of the same mosaic (its columns start at sample_lon0-180)."""
+    with Image.open(sample_path) as im:
+        sample = np.asarray(im.convert("RGB"), dtype=np.float64)
+    h, w = sample.shape[:2]
+    assert w == 2 * h, sample.shape
+    # Put the result in the sample's layout (columns from sample_lon0 - 180), then box-reduce to the sample's size.
+    layout = np.roll(out_rgb, -int(sample_lon0 / (360.0 / WIDTH)), axis=1)
+    small = np.asarray(Image.fromarray(np.clip(np.rint(layout), 0, 255).astype(np.uint8), "RGB").resize((w, h), Image.BOX))
+    a, b = luminance(sample), luminance(small)
+    report_shift(f"{name} map vs the product page's {w}x{h} JPEG", correlation_by_shift(a, b, 3, 3))
+
+
+def prepare_stage2(verify):
+    for name, spec in STAGE2.items():
+        print(f"== {name}")
+        path = download(spec["tif"], CACHE / name.lower() / spec["tif"].rsplit("/", 1)[1])
+        sample = download(spec["sample"], CACHE / name.lower() / spec["sample"].rsplit("/", 1)[1])
+        print(f"  source sha256 {sha256(path)}")
+        out = resample_global_geotiff(path, spec["radius"], spec["lon0"], spec["size"])
+        rgb = np.repeat(out, 3, axis=2) if out.shape[2] == 1 else out
+        zero = float((rgb.max(axis=2) == 0).mean())
+        print(f"  output pixels that are exactly 0 in every band (no data or black): {zero * 100:.2f}%")
+        if verify:
+            verify_against_sample(name, rgb, sample, spec["sample_lon0"])
+        save_jpeg(rgb, spec["out"])
+
+
 def main():
-    verify = "--no-verify" not in sys.argv[1:]
-    prepare_earth(verify)
-    prepare_moon()
-    prepare_mars(verify)
+    args = sys.argv[1:]
+    verify = "--no-verify" not in args
+    which = next((a for a in args if a in ("stage1", "stage2", "all")), "all")
+    if which in ("stage1", "all"):
+        prepare_earth(verify)
+        prepare_moon()
+        prepare_mars(verify)
+    if which in ("stage2", "all"):
+        prepare_stage2(verify)
     return 0
 
 

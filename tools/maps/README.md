@@ -21,16 +21,19 @@ The GlobeCore submodule must be checked out (the Earth map's source is in it).
 
 ## Scripts
 
-1. **`prepare_maps.py`** writes `earth.jpg`, `moon.jpg` and `mars.jpg`. It downloads about 50 MB (Moon 13 MB,
+1. **`prepare_maps.py [stage1|stage2|all]`** writes `earth.jpg`, `moon.jpg` and `mars.jpg` (Stage 1), and `mercury.jpg`,
+   `venus-radar.jpg` and `pluto.jpg` (Stage 2: USGS GeoTIFFs with no overviews, downloaded whole, 0.2 to 0.8 GB, plus the
+   product pages' small JPEGs; each result is compared with that JPEG, best shift must be 0, 0; Pluto's columns are rolled
+   because its GeoTIFF is centered on 180°). Stage 1 downloads about 50 MB (Moon 13 MB,
    Mars 37 MB) and reads about 30 MB more remotely for its checks: it compares the Earth source with NASA's
    GeoTIFF of the same image, and the Mars result with rows of USGS's full 232 m GeoTIFF. Each comparison must be
    best aligned at a shift of (0, 0) or the script stops. `--no-verify` skips both.
 2. **`check_maps.py`** is the acceptance gate. It checks that each map is 4096×2048, that bright and dark regions
    are where they should be (mean luminance in ±2° boxes), that a mirrored, 180°-shifted or north-south flipped copy
-   of each map would be rejected, and that the three files total at most 8 MB.
-3. **`prepare_features.py`** writes `earth.tsv`, `moon.tsv` and `mars.tsv` (header
+   of each map would be rejected, and that the three Stage 1 files total at most 8 MB and all Stage 2 files at most 15 MB.
+3. **`prepare_features.py`** writes `earth.tsv`, `moon.tsv`, `mars.tsv`, `mercury.tsv`, `venus.tsv` and `pluto.tsv` (header
    `name	lat	lon_east	diameter_km	type	key`; planetocentric latitude, east longitude in (−180, 180]).
-   Moon and Mars come from the USGS Gazetteer of Planetary Nomenclature (IAU-adopted names: the 30 largest plus the
+   Moon, Mars, Mercury, Venus and Pluto come from the USGS Gazetteer of Planetary Nomenclature (IAU-adopted names: the 30 largest plus the
    key features); Earth's continents and oceans are computed from Natural Earth 1:110m polygons.
 
 ```

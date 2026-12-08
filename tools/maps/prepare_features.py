@@ -1,4 +1,4 @@
-"""Prepare the feature-name tables for the Earth, Moon and Mars globes.
+"""Prepare the feature-name tables for the Earth, Moon, Mars, Mercury, Venus and Pluto globes.
 
 Output: src/SolarSystem3D.Core/Data/Embedded/Features/<body>.tsv, UTF-8, tab-separated, header
     name  lat  lon_east  diameter_km  type  key
@@ -13,6 +13,12 @@ larger diameter first.
   Apollo landing sites: Apollo 11 is the Gazetteer's "Statio Tranquillitatis"; the Gazetteer has no names for the
   other landing sites, so Apollo 12, 14, 15, 16 and 17 use NASA NSSDCA's "Apollo Landing Site Coordinates" (from LRO
   images, Wagner et al. 2017). Apollo 13 did not land.
+- Mercury, Venus, Pluto: the same Gazetteer files and selection. The shapefiles hold east longitude 0..360 and
+  planetocentric latitude (GIS Downloads page: "The images and KML files are in east longitude, planetocentric
+  latitude"; the Gazetteer treats these bodies as spheres, so planetographic = planetocentric). The Target Coordinate
+  Systems page lists Mercury as "Planetographic, +West" in the database itself; the shapefile values are east (Caloris
+  Planitia 161.98, Rachmaninoff 57.37, matching MESSENGER's east-positive maps), so no flip is applied. Cthulhu Macula is
+  an informal New Horizons name and not in the Gazetteer; its adopted counterpart is Belton Regio (key).
 - Earth: the 7 continents and 5 oceans (key 1). Natural Earth 1:110m (v5.1.2, public domain) has no label points
   for these, so each label point is computed from Natural Earth's 1:110m region and marine polygons: the point
   inside the polygons farthest from their edge (on a 0.5 deg grid, great-circle distance). Its WGS 84 geodetic
@@ -41,6 +47,9 @@ GAZETTEER_URL = "https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/{0}_
 MOON_KEYS = ["Mare Tranquillitatis", "Mare Imbrium", "Tycho", "Copernicus", "Mare Crisium", "Oceanus Procellarum"]
 MARS_KEYS = ["Olympus Mons", "Valles Marineris", "Hellas Planitia", "Tharsis Montes", "Syrtis Major Planum",
              "Utopia Planitia", "Gale", "Jezero"]
+MERCURY_KEYS = ["Caloris Planitia", "Rachmaninoff", "Rembrandt", "Beethoven"]
+VENUS_KEYS = ["Maxwell Montes", "Ishtar Terra", "Aphrodite Terra", "Beta Regio", "Lakshmi Planum"]
+PLUTO_KEYS = ["Sputnik Planitia", "Tombaugh Regio", "Wright Mons", "Belton Regio"]  # Cthulhu Macula: see the docstring
 APOLLO_11_GAZETTEER = "Statio Tranquillitatis"
 # NASA NSSDCA, "Apollo Landing Site Coordinates" (last updated 06 March 2017), lunar module positions from LRO
 # images (Wagner et al., Icarus 283, 92-103, 2017): degrees N latitude, degrees E longitude.
@@ -150,6 +159,23 @@ def prepare_mars():
     write_tsv("mars", gazetteer_rows(adopted, MARS_KEYS), MARS_KEYS)
 
 
+def prepare_mercury():
+    print("== Mercury")
+    write_tsv("mercury", gazetteer_rows(gazetteer("MERCURY"), MERCURY_KEYS), MERCURY_KEYS)
+
+
+def prepare_venus():
+    print("== Venus")
+    write_tsv("venus", gazetteer_rows(gazetteer("VENUS"), VENUS_KEYS), VENUS_KEYS)
+
+
+def prepare_pluto():
+    print("== Pluto")
+    adopted = gazetteer("PLUTO")
+    assert not [r for r in adopted if "thulhu" in r["name"]], "Cthulhu is now in the Gazetteer: add it to PLUTO_KEYS"
+    write_tsv("pluto", gazetteer_rows(adopted, PLUTO_KEYS), PLUTO_KEYS)
+
+
 def unit_vectors(lat_deg, lon_deg):
     lat, lon = np.radians(lat_deg), np.radians(lon_deg)
     return np.stack([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], axis=-1)
@@ -220,6 +246,9 @@ def main():
     prepare_earth()
     prepare_moon()
     prepare_mars()
+    prepare_mercury()
+    prepare_venus()
+    prepare_pluto()
     return 0
 
 
