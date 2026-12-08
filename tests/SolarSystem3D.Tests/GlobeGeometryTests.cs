@@ -22,6 +22,14 @@ public class GlobeGeometryTests
     }
 
     [Fact]
+    public void Catalog_PlutoCaption_HasDegreeSign()
+    {
+        Assert.True(GlobeCatalog.TryGet("999", out var pluto));
+        Assert.Contains("30°S", pluto.Caption);
+        foreach (var g in GlobeCatalog.All) Assert.DoesNotContain('�', g.Caption);
+    }
+
+    [Fact]
     public void Catalog_Stage2Bodies()
     {
         var ids = new[] { "199", "299", "599", "699", "799", "899", "999", "10" };

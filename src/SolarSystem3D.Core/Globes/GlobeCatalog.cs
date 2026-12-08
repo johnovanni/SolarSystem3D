@@ -27,7 +27,7 @@ public static class GlobeCatalog
         Make("799", "Uranus", "uranus", BodyRotations.Uranus, FaintCaption, "NASA/ESA Hubble", featureFile: null),
         Make("899", "Neptune", "neptune", BodyRotations.Neptune, FaintCaption, "NASA/ESA Hubble", featureFile: null),
         Make("999", "Pluto", "pluto", BodyRotations.Pluto,
-            "South of about 30°S was in darkness during the New Horizons flyby and is unmapped.",
+            "South of about 30Â°S was in darkness during the New Horizons flyby and is unmapped.",
             "NASA/JHU APL/SwRI (New Horizons)"),
         MakeSun(),
     };
