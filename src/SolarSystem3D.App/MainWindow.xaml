@@ -223,7 +223,7 @@
                     </ItemsControl>
                     <TextBlock Text="Controls" Style="{StaticResource SectionTitle}" Margin="0,18,0,4"/>
                     <TextBlock Style="{StaticResource Muted}" FontSize="12" xml:space="preserve">Left-drag: rotate      Right-drag: pan
-Mouse wheel: zoom        Click: select
+Click: select            Mouse wheel: zoom toward it
 Double-click: centre and zoom on an object
 Space: play/pause   Home: overview   F: centre on selected</TextBlock>
                 </StackPanel>

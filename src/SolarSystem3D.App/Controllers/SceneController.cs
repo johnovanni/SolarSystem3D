@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Media3D;
 using HelixToolkit.Wpf;
 using SolarSystem3D.App.Rendering;
@@ -11,6 +12,7 @@ using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Diagnostics;
+using SolarSystem3D.Core.Viewing;
 
 namespace SolarSystem3D.App.Controllers;
 
@@ -35,6 +37,12 @@ public sealed class SceneController
     private bool _worldDirty = true, _viewDirty = true;
     private Point _mouseDown;
 
+    /// <summary>
+    /// The body the next wheel turn zooms toward: the most recently selected one, until a centring command (double-click,
+    /// Centre on it, Centre on Sun, a Go to button, Overview) or a wheel turn takes over.
+    /// </summary>
+    private CelestialBody? _zoomToward;
+
     /// <param name="drawGlobes">False draws every body as a plain ball (the <c>--no-globes</c> snapshot baseline).</param>
     public SceneController(HelixViewport3D viewport, LabelOverlay overlay, MainViewModel vm, bool drawGlobes = true)
     {
@@ -54,6 +62,7 @@ public sealed class SceneController
         viewport.SizeChanged += (_, _) => _viewDirty = true;
         viewport.PreviewMouseLeftButtonDown += OnMouseDown;
         viewport.PreviewMouseLeftButtonUp += OnMouseUp;
+        viewport.PreviewMouseWheel += OnMouseWheel; // replaces HelixToolkit's wheel zoom, which stops ~473,000 km out
 
         CompositionTarget.Rendering += OnRendering;
     }
@@ -101,6 +110,7 @@ public sealed class SceneController
         if (e.PropertyName == nameof(MainViewModel.SelectedBody))
         {
             _renderer.Selected = _vm.SelectedBody;
+            _zoomToward = _vm.SelectedBody;
             _worldDirty = true;
         }
     }
@@ -178,22 +188,120 @@ public sealed class SceneController
         var p = e.GetPosition(_viewport);
         if ((p - _mouseDown).Length > 4) return; // that was a drag (rotation), not a click
         var body = _renderer.Pick(p);
-        if (body != null) _vm.SelectedBody = body;
+        if (body == null) return;
+        _vm.SelectedBody = body;
+        _zoomToward = body; // also when it was already selected: clicking it again points the wheel back at it
     }
 
     // ------------------------------------------------------------------ camera
+
+    /// <summary>
+    /// Wheel zoom. After a body is selected, the first turn makes it the centre (the camera slides so it is in the middle,
+    /// keeping its direction, as double-click does) and zooms toward it. Otherwise it zooms toward the camera target, as
+    /// HelixToolkit did, but right down to the centred body's surface (see <see cref="WheelZoom"/>). Handling the preview
+    /// event keeps HelixToolkit's own wheel zoom, which stops ~473,000 km out, from running.
+    /// </summary>
+    private void OnMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (_system is null || _viewport.Camera is not PerspectiveCamera cam) return;
+        e.Handled = true;
+        if (e.Delta == 0) return;
+
+        if (_zoomToward is { } body && body != _renderer.Origin)
+        {
+            _zoomToward = null;
+            MakeOrigin(cam, body);
+            var dir = cam.LookDirection;
+            dir.Normalize();
+            double fromBody = ((Vector3D)cam.Position).Length;
+            double to = WheelZoom.NewDistance(fromBody, e.Delta, ClosestApproach());
+            AnimateCamera(cam, new Point3D(-dir.X * to, -dir.Y * to, -dir.Z * to), dir * to, RecentreMs);
+            return;
+        }
+        _zoomToward = null;
+
+        // Zoom from where the camera is heading (the end of any animation still running), so quick turns add up.
+        var pos = (Point3D)cam.GetAnimationBaseValue(ProjectionCamera.PositionProperty);
+        var look = (Vector3D)cam.GetAnimationBaseValue(ProjectionCamera.LookDirectionProperty);
+        double dist = look.Length;
+        if (!(dist > 0)) return;
+        double minDistance = ClosestApproach();
+        double next = WheelZoom.NewDistance(dist, e.Delta, minDistance);
+        if (next == dist) return;
+        var target = pos + look;
+        var newLook = look * (next / dist);
+        var newPos = target - newLook;
+        // After a pan the target is not the body's centre: never move into the body either way.
+        double newFromCentre = ((Vector3D)newPos).Length;
+        if (e.Delta > 0 && newFromCentre < minDistance && newFromCentre < ((Vector3D)pos).Length) return;
+        AnimateCamera(cam, newPos, newLook, ZoomStepMs);
+    }
+
+    private const double RecentreMs = 600, ZoomStepMs = 200;
+
+    /// <summary>
+    /// Moves the camera to <paramref name="position"/> / <paramref name="look"/> over <paramref name="ms"/>, starting from
+    /// what is on screen now and slowing to a stop. Starting at full speed means a new wheel turn mid-move carries on smoothly.
+    /// </summary>
+    private void AnimateCamera(ProjectionCamera cam, Point3D position, Vector3D look, double ms)
+    {
+        var fromPos = cam.Position; // the animated values, if a move is running
+        var fromLook = cam.LookDirection;
+        cam.Position = position; // base values: where the camera ends up
+        cam.LookDirection = look;
+        var duration = new Duration(TimeSpan.FromMilliseconds(ms));
+        cam.BeginAnimation(ProjectionCamera.PositionProperty,
+            new Point3DAnimation(fromPos, position, duration) { DecelerationRatio = 1, FillBehavior = FillBehavior.Stop });
+        cam.BeginAnimation(ProjectionCamera.LookDirectionProperty,
+            new Vector3DAnimation(fromLook, look, duration) { DecelerationRatio = 1, FillBehavior = FillBehavior.Stop });
+        _viewDirty = true;
+    }
+
+    /// <summary>Stops any camera animation, keeping the camera where it is on screen now.</summary>
+    private static void FreezeCamera(ProjectionCamera cam)
+    {
+        var (p, l, u) = (cam.Position, cam.LookDirection, cam.UpDirection);
+        StopCameraAnimation(cam);
+        (cam.Position, cam.LookDirection, cam.UpDirection) = (p, l, u);
+    }
+
+    /// <summary>
+    /// Makes <paramref name="body"/> the scene origin, shifting the camera by the same amount as the scene so nothing
+    /// visibly jumps, and brings positions up to date. Any camera move still running is stopped where it is first: it
+    /// would carry on in the old origin's coordinates.
+    /// </summary>
+    private void MakeOrigin(ProjectionCamera cam, CelestialBody body)
+    {
+        FreezeCamera(cam);
+        var shift = _renderer.SetOrigin(body);
+        cam.Position += shift;
+        _vm.FocusName = body.Name;
+        _system!.Update(_vm.Clock.JulianDateTT);
+        _renderer.SimulationUtc = _vm.Clock.Utc;
+        _renderer.UpdateWorld();
+    }
+
+    /// <summary>The closest the camera may come to the centre of the body at the scene origin (AU).</summary>
+    private double ClosestApproach()
+    {
+        var body = _renderer.Origin;
+        if (body is null) return 0;
+        double scale = body is Star ? Math.Min(_vm.Display.BodyScale, 10) : _vm.Display.BodyScale; // as SceneRenderer draws it
+        return body.RadiusKm / AuKm * scale * WheelZoom.SurfaceMargin;
+    }
+
+    private static void StopCameraAnimation(ProjectionCamera cam)
+    {
+        foreach (var dp in new[] { ProjectionCamera.PositionProperty, ProjectionCamera.LookDirectionProperty, ProjectionCamera.UpDirectionProperty })
+            cam.BeginAnimation(dp, null);
+    }
 
     /// <summary>Makes <paramref name="body"/> the scene origin and flies the camera to it.</summary>
     public void Focus(CelestialBody body, bool zoom)
     {
         if (_system is null || _viewport.Camera is not PerspectiveCamera cam) return;
-        // Shift the camera by the same amount as the scene so nothing visibly jumps, then animate.
-        var shift = _renderer.SetOrigin(body);
-        cam.Position += shift;
-        _vm.FocusName = body.Name;
-        _system.Update(_vm.Clock.JulianDateTT);
-        _renderer.SimulationUtc = _vm.Clock.Utc;
-        _renderer.UpdateWorld();
+        _zoomToward = null;
+        MakeOrigin(cam, body);
 
         var dir = cam.LookDirection;
         dir.Normalize();
@@ -225,9 +333,8 @@ public sealed class SceneController
     public void ResetView()
     {
         if (_system is null || _viewport.Camera is not PerspectiveCamera cam) return;
-        var shift = _renderer.SetOrigin(_system.Sun);
-        cam.Position += shift;
-        _vm.FocusName = "Sun";
+        _zoomToward = null;
+        MakeOrigin(cam, _system.Sun);
         _worldDirty = true;
         var pos = new Point3D(0, -11, 7.5);
         CameraHelper.AnimateTo(cam, pos, new Point3D(0, 0, 0) - pos, new Vector3D(0, 0, 1), 700);
@@ -251,8 +358,7 @@ public sealed class SceneController
     public void PlaceSnapshotCamera(CelestialBody body, SnapshotView view, double heightFraction, double fieldOfViewDeg)
     {
         if (_system is null || _viewport.Camera is not PerspectiveCamera cam) return;
-        foreach (var dp in new[] { ProjectionCamera.PositionProperty, ProjectionCamera.LookDirectionProperty, ProjectionCamera.UpDirectionProperty })
-            cam.BeginAnimation(dp, null); // stop the start-up fly-in
+        StopCameraAnimation(cam); // stop the start-up fly-in
         _renderer.SetOrigin(body);
         _vm.FocusName = body.Name;
         _system.Update(_vm.Clock.JulianDateTT);
