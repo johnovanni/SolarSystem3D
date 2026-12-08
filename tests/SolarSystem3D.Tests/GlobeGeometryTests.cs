@@ -22,6 +22,28 @@ public class GlobeGeometryTests
         Assert.False(GlobeCatalog.TryGet("599", out _));
     }
 
+    [Fact]
+    public void Catalog_CaptionsAndCredits()
+    {
+        string dir = AppContext.BaseDirectory;
+        while (dir != null && !File.Exists(Path.Combine(dir, "SolarSystem3D.sln"))) dir = Path.GetDirectoryName(dir)!;
+        Assert.NotNull(dir);
+        string credits = File.ReadAllText(Path.Combine(dir, "src", "SolarSystem3D.App", "Assets", "Maps", "CREDITS.md"));
+
+        var rotations = new Dictionary<string, IBodyRotation>
+        {
+            ["399"] = BodyRotations.Earth, ["301"] = BodyRotations.Moon, ["499"] = BodyRotations.Mars,
+        };
+        foreach (var g in GlobeCatalog.All)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(g.Caption), g.BodyId);
+            Assert.False(string.IsNullOrWhiteSpace(g.Credit), g.BodyId);
+            Assert.Contains("## " + g.MapFile, credits);
+            Assert.Contains(g.Credit, credits);
+            Assert.Same(rotations[g.BodyId], g.Rotation);
+        }
+    }
+
     private static void AssertClose(Vector3d expected, Vector3d actual, double rel = 1e-12)
     {
         double tol = rel * Math.Max(1, expected.Length);

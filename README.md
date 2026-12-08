@@ -103,3 +103,14 @@ Data comes from the NASA/JPL Solar System Dynamics group:
 [approximate planetary positions](https://ssd.jpl.nasa.gov/planets/approx_pos.html) and
 [Horizons](https://ssd.jpl.nasa.gov/horizons/), which was used for calibration and testing.
 Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
+
+## Map credits
+
+The globe maps for Earth, Moon and Mars, and the feature names, are credited in full (sources, licences and
+conversions) in [`src/SolarSystem3D.App/Assets/Maps/CREDITS.md`](src/SolarSystem3D.App/Assets/Maps/CREDITS.md).
+
+- Earth: NASA Earth Observatory (Blue Marble Next Generation)
+- Moon: NASA's Scientific Visualization Studio (CGI Moon Kit, LROC WAC)
+- Mars: USGS Astrogeology (Viking MDIM 2.1 colorized)
+
+The same credit shows in the info panel when one of these bodies is selected.

@@ -9,6 +9,7 @@ using SolarSystem3D.Core;
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Globes;
 using AstroCore.Orbits;
 
 namespace SolarSystem3D.App.ViewModels;
@@ -273,6 +274,11 @@ public sealed partial class MainViewModel : ObservableObject
         string radius = $"{b.RadiusKm:N1} km";
         if (b is Asteroid { RadiusIsEstimate: true } or NaturalSatellite { RadiusIsEstimate: true }) radius += " (estimate)";
         InfoRows.Add(new("Mean radius", radius));
+        if (GlobeCatalog.TryGet(b.Id, out var globe))
+        {
+            InfoRows.Add(new("Surface map", globe.Caption));
+            InfoRows.Add(new("Map credit", globe.Credit));
+        }
 
         foreach (var (label, value) in b.GetDetails()) InfoRows.Add(new(label, value));
 
