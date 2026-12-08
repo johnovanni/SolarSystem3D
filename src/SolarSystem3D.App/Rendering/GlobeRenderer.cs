@@ -36,9 +36,17 @@ public sealed class GlobeRenderer
         public double RadiusAu { get; set; }
         public Matrix3D Matrix { get; set; } = Matrix3D.Identity;
         public Vector3d SunDirBodyFixed { get; set; }
-        /// <summary>The day/night line, in body-fixed unit-ellipsoid coordinates (its Transform is the globe's model matrix).</summary>
+        /// <summary>
+        /// The day/night line, in scene coordinates. Its points are put through the globe's model matrix here rather than
+        /// given it as a Transform: HelixToolkit's screen-space lines drew a transformed line as a wide band near the limb
+        /// once the camera was close.
+        /// </summary>
         public LinesVisual3D Terminator { get; } = new() { Color = Palette.Terminator, Thickness = 1.2 };
+        /// <summary>The line in body-fixed unit-ellipsoid coordinates, for <see cref="TerminatorSunDir"/>.</summary>
+        public IReadOnlyList<Vector3d>? TerminatorRing { get; set; }
         public Vector3d? TerminatorSunDir { get; set; }
+        /// <summary>The model matrix the line's scene points were made with.</summary>
+        public Matrix3D? TerminatorMatrix { get; set; }
         public IReadOnlyList<FeatureName>? Features { get; set; }
     }
 
@@ -97,7 +105,6 @@ public sealed class GlobeRenderer
                 m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7],
                 m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
             g.Model.Transform = new MatrixTransform3D(matrix);
-            g.Terminator.Transform = new MatrixTransform3D(matrix);
             g.Matrix = matrix;
             g.SunDirBodyFixed = orientation.Transpose() * (sunHelio - g.Body.Position);
             g.Orientation = orientation;
@@ -125,8 +132,8 @@ public sealed class GlobeRenderer
     private static bool IsShown(Globe g, bool showMoons) => g.Body is not NaturalSatellite || showMoons;
 
     /// <summary>
-    /// Shows the day/night line when <paramref name="visible"/>, rebuilding its points only when the Sun's
-    /// body-fixed direction changed (the line's transform already follows position and scale).
+    /// Shows the day/night line when <paramref name="visible"/>. The ring is recomputed only when the Sun's body-fixed
+    /// direction changed, and its scene points only when that or the globe's model matrix changed.
     /// </summary>
     private static void UpdateTerminator(Globe g, bool visible)
     {
@@ -134,27 +141,36 @@ public sealed class GlobeRenderer
         {
             if (g.Terminator.Points.Count > 0) g.Terminator.Points = new Point3DCollection();
             g.TerminatorSunDir = null;
+            g.TerminatorMatrix = null;
             return;
         }
-        if (g.TerminatorSunDir is { } last && last == g.SunDirBodyFixed && g.Terminator.Points.Count > 0) return;
-        var ring = GlobeGeometry.Terminator(g.SunDirBodyFixed, g.Spec.PolarRatio, TerminatorPoints, TerminatorLift);
+        if (g.TerminatorRing is null || g.TerminatorSunDir != g.SunDirBodyFixed)
+        {
+            g.TerminatorRing = GlobeGeometry.Terminator(g.SunDirBodyFixed, g.Spec.PolarRatio, TerminatorPoints, TerminatorLift);
+            g.TerminatorSunDir = g.SunDirBodyFixed;
+            g.TerminatorMatrix = null;
+        }
+        if (g.TerminatorMatrix == g.Matrix) return;
+        var ring = g.TerminatorRing;
+        var m = g.Matrix;
         var pts = new Point3DCollection(2 * ring.Count);
         for (int i = 0; i < ring.Count; i++)
         {
             var a = ring[i];
             var b = ring[(i + 1) % ring.Count];
-            pts.Add(new Point3D(a.X, a.Y, a.Z));
-            pts.Add(new Point3D(b.X, b.Y, b.Z));
+            pts.Add(m.Transform(new Point3D(a.X, a.Y, a.Z)));
+            pts.Add(m.Transform(new Point3D(b.X, b.Y, b.Z)));
         }
         g.Terminator.Points = pts;
-        g.TerminatorSunDir = g.SunDirBodyFixed;
+        g.TerminatorMatrix = m;
     }
 
     /// <summary>
     /// Adds feature-name labels (and a dot for each one placed) for globes that are big enough and shown.
     /// Call after planet and moon labels so those keep priority. With <paramref name="enabled"/> false it only clears the dots.
     /// </summary>
-    public void PlaceFeatureLabels(Projector proj, LabelOverlay labels, bool enabled, bool showMoons)
+    /// <param name="hidden">True for a scene point hidden behind another ball (a globe's own face is handled by the horizon test).</param>
+    public void PlaceFeatureLabels(Projector proj, LabelOverlay labels, bool enabled, bool showMoons, Func<Point3D, bool> hidden)
     {
         var dots = new Point3DCollection();
         if (enabled)
@@ -167,11 +183,12 @@ public sealed class GlobeRenderer
                 if (g.Features.Count == 0) continue;
                 var eye = proj.Eye;
                 var camDir = orientation.Transpose() * new Vector3d(eye.X - g.ScenePosition.X, eye.Y - g.ScenePosition.Y, eye.Z - g.ScenePosition.Z);
-                foreach (var f in FeatureNames.Facing(g.Features, camDir))
+                double minCos = FeatureNames.MinCosForCamera(camDir.Length / g.RadiusAu); // only names this side of the horizon
+                foreach (var f in FeatureNames.Facing(g.Features, camDir, minCos: minCos))
                 {
                     var sp = GlobeGeometry.SurfacePoint(g.Spec, f.LatDeg, f.LonEastDeg) * DotLift;
                     var world = g.Matrix.Transform(new Point3D(sp.X, sp.Y, sp.Z));
-                    if (!proj.TryProject(world, out var screen) || !proj.IsOnScreen(screen)) continue;
+                    if (!proj.TryProject(world, out var screen) || !proj.IsOnScreen(screen) || hidden(world)) continue;
                     if (labels.TryAdd(f.Name, screen, Palette.FeatureLabel, force: false, fontSize: 12, backing: true)) dots.Add(world);
                 }
             }

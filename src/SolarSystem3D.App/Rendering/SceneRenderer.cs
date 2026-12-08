@@ -6,6 +6,7 @@ using SolarSystem3D.Core;
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.Viewing;
 using static SolarSystem3D.App.Rendering.Palette;
 
 namespace SolarSystem3D.App.Rendering;
@@ -408,9 +409,14 @@ public sealed class SceneRenderer
         var sys = _system!;
         _labels.Begin();
 
+        // Labels are drawn over the 3D view, so a label whose point is behind a ball would show on the ball's face.
+        var occluders = Occluders(proj);
+        var eye = new Vector3d(proj.Eye.X, proj.Eye.Y, proj.Eye.Z);
+        bool Hidden(Point3D p) => occluders.Count > 0 && Occlusion.IsHidden(eye, new Vector3d(p.X, p.Y, p.Z), occluders);
+
         // Selected body first so it always wins the space.
         Point? selScreen = null;
-        if (Selected != null && proj.TryProject(ToScene(Selected), out var sp) && proj.IsOnScreen(sp, 20))
+        if (Selected != null && proj.TryProject(ToScene(Selected), out var sp) && proj.IsOnScreen(sp, 20) && !Hidden(ToScene(Selected)))
         {
             selScreen = sp;
             _labels.TryAdd(Selected.Name, sp, Selection, force: true, fontSize: 13);
@@ -420,7 +426,8 @@ public sealed class SceneRenderer
         void Label(CelestialBody b, Color c, bool force, double size = 12)
         {
             if (b == Selected) return;
-            if (proj.TryProject(ToScene(b), out var s) && proj.IsOnScreen(s)) _labels.TryAdd(b.Name, s, c, force, size);
+            var p = ToScene(b);
+            if (proj.TryProject(p, out var s) && proj.IsOnScreen(s) && !Hidden(p)) _labels.TryAdd(b.Name, s, c, force, size);
         }
 
         if (_options.LabelPlanets)
@@ -441,13 +448,14 @@ public sealed class SceneRenderer
                          .OrderBy(m => m.IsIrregular).ThenByDescending(m => m.RadiusKm))
                 Label(m, MoonLabel, false, 11);
         }
-        _globes.PlaceFeatureLabels(proj, _labels, _options.LabelFeatures, _options.ShowMoons);
+        _globes.PlaceFeatureLabels(proj, _labels, _options.LabelFeatures, _options.ShowMoons, Hidden);
         if (_options.LabelAsteroids && _options.ShowAsteroids)
         {
             int placed = 0;
             foreach (var a in _asteroidsByBrightness.Take(5000))
             {
-                if (proj.TryProject(ToScene(a), out var s) && proj.IsOnScreen(s) && _labels.TryAdd(a.Name, s, SmallBodyLabel, false, 11))
+                var p = ToScene(a);
+                if (proj.TryProject(p, out var s) && proj.IsOnScreen(s) && !Hidden(p) && _labels.TryAdd(a.Name, s, SmallBodyLabel, false, 11))
                     if (++placed >= 40) break;
             }
         }
@@ -456,7 +464,8 @@ public sealed class SceneRenderer
             int placed = 0;
             foreach (var c in _labelComets)
             {
-                if (proj.TryProject(ToScene(c), out var s) && proj.IsOnScreen(s) && _labels.TryAdd(c.Name, s, CometMarker, false, 11))
+                var p = ToScene(c);
+                if (proj.TryProject(p, out var s) && proj.IsOnScreen(s) && !Hidden(p) && _labels.TryAdd(c.Name, s, CometMarker, false, 11))
                     if (++placed >= 30) break;
             }
         }
@@ -466,14 +475,35 @@ public sealed class SceneRenderer
             foreach (double r in GridRadii)
             {
                 double a = -60 * Math.PI / 180;
-                if (proj.TryProject(sunP + new Vector3D(r * Math.Cos(a), r * Math.Sin(a), 0), out var s) && proj.IsOnScreen(s))
+                var gp = sunP + new Vector3D(r * Math.Cos(a), r * Math.Sin(a), 0);
+                if (proj.TryProject(gp, out var s) && proj.IsOnScreen(s) && !Hidden(gp))
                     _labels.TryAdd($"{r:0} AU", s, GridLabel, false, 10);
             }
-            if (proj.TryProject(sunP + new Vector3D(GridRadii[^1] * 1.05, 0, 0), out var eq) && proj.IsOnScreen(eq))
+            var eqP = sunP + new Vector3D(GridRadii[^1] * 1.05, 0, 0);
+            if (proj.TryProject(eqP, out var eq) && proj.IsOnScreen(eq) && !Hidden(eqP))
                 _labels.TryAdd("♈ Vernal equinox", eq, GridLabel, false, 10);
         }
         _labels.End();
     }
+
+    /// <summary>Balls drawn now that are big enough on screen to hide a label (at least <see cref="MinOccluderPx"/> across).</summary>
+    private List<Sphere> Occluders(Projector proj)
+    {
+        var list = new List<Sphere>();
+        foreach (var body in _spheres.Keys)
+        {
+            if ((body is NaturalSatellite && !_options.ShowMoons) || (body is DwarfPlanet && !_options.ShowDwarfPlanets)) continue;
+            double scale = body is Star ? Math.Min(_options.BodyScale, 10) : _options.BodyScale; // as drawn in UpdateWorld
+            double km = _globes.Contains(body) && GlobeCatalog.TryGet(body.Id, out var spec) ? spec.EquatorialKm : body.RadiusKm;
+            double r = km / AuKm * scale;
+            var p = ToScene(body);
+            if (proj.PixelSize(2 * r, p) < MinOccluderPx) continue;
+            list.Add(new Sphere(new Vector3d(p.X, p.Y, p.Z), r));
+        }
+        return list;
+    }
+
+    private const double MinOccluderPx = 3;
 
     private static void AdjustClipPlanes(PerspectiveCamera camera)
     {

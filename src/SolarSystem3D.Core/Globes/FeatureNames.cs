@@ -38,6 +38,22 @@ public static class FeatureNames
         return list;
     }
 
+    /// <summary>How far inside the horizon names stop, so none sits on the foreshortened edge of the visible cap.</summary>
+    public const double HorizonMarginDeg = 12;
+
+    /// <summary>
+    /// The <c>minCos</c> for <see cref="Facing"/> with the camera <paramref name="cameraDistanceRadii"/> radii from the
+    /// body's centre. The camera sees the cap within acos(1/d) of the point below it (a hemisphere only from far away);
+    /// names stop <see cref="HorizonMarginDeg"/> inside that, which far away is the original 0.2 (about 78°).
+    /// Returns 1 (no names) when the camera is too close for any cap to remain.
+    /// </summary>
+    public static double MinCosForCamera(double cameraDistanceRadii)
+    {
+        if (!(cameraDistanceRadii > 1)) return 1;
+        double capDeg = Math.Acos(1 / cameraDistanceRadii) / DegToRad - HorizonMarginDeg;
+        return capDeg <= 0 ? 1 : Math.Cos(capDeg * DegToRad);
+    }
+
     /// <summary>
     /// Features whose direction from the body centre makes cos &gt; <paramref name="minCos"/> with the camera
     /// direction, key features first, then larger diameter first, at most <paramref name="max"/>.
