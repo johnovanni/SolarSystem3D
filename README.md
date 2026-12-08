@@ -10,7 +10,7 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
 - **Settable calendar and clock**, in UTC or local time. Step buttons (±1 hour, day, month, year),
   forward and reverse play, and speeds from real time to 10 years per second.
 - **A 3D view you can explore.** Left-drag rotates, right-drag pans and the mouse wheel zooms.
-  Click an object to select it. Double-click to centre on it: the camera then follows that object while time runs.
+  Click an object to select it. Double-click to center on it: the camera then follows that object while time runs.
 - **Orbits for every kind of body**, each switchable on or off: planets, dwarf planets, moons
   (shown when you zoom in), comets near perihelion or all periodic comets, the brightest N asteroids,
   and the selected object (highlighted).
@@ -63,7 +63,7 @@ dotnet test
 | Objects | Model | Accuracy vs. JPL Horizons (2026‑11‑10) |
 |---|---|---|
 | Planets | JPL "Keplerian elements for approximate positions" (Standish), 1800–2050 | 0.002°–0.024° |
-| Earth | Earth–Moon barycentre minus the Moon's offset | 0.002° |
+| Earth | Earth–Moon barycenter minus the Moon's offset | 0.002° |
 | Moon | ELP‑2000/82 principal terms (Meeus, ch. 47) | 0.002° |
 | Planetary moons | JPL mean elements in Laplace or equatorial frames with node and apsis precession; phase and rate **calibrated against JPL Horizons** (2000–2026) | Galileans 0.06°–0.8°, Titan 0.5°, Titania 0.04°, Triton 0.007° |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
@@ -106,7 +106,7 @@ Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
 
 ## Map credits
 
-The globe maps for Earth, Moon and Mars, and the feature names, are credited in full (sources, licences and
+The globe maps for Earth, Moon and Mars, and the feature names, are credited in full (sources, licenses and
 conversions) in [`src/SolarSystem3D.App/Assets/Maps/CREDITS.md`](src/SolarSystem3D.App/Assets/Maps/CREDITS.md).
 
 - Earth: NASA Earth Observatory (Blue Marble Next Generation)

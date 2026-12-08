@@ -163,7 +163,7 @@ public sealed class SceneController
         if (_viewport.Camera is not ProjectionCamera cam || _system is null) return;
         double dist = cam.LookDirection.Length;
         string d = dist < 0.01 ? $"{dist * AuKm:N0} km" : $"{dist:F3} AU";
-        _vm.StatusText = $"Centred on {_renderer.Origin?.Name}   ·   camera distance {d}   ·   {_renderer.VisibleMoons.Count} moons in view";
+        _vm.StatusText = $"Centered on {_renderer.Origin?.Name}   ·   camera distance {d}   ·   {_renderer.VisibleMoons.Count} moons in view";
     }
 
     // ------------------------------------------------------------------ picking

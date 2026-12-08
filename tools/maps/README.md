@@ -1,7 +1,7 @@
 # Globe map and feature-name tools
 
 These scripts make the globe maps in `src/SolarSystem3D.App/Assets/Maps/` and the feature-name tables in
-`src/SolarSystem3D.Core/Data/Embedded/Features/`. The app doesn't need them at run time. Sources, licences,
+`src/SolarSystem3D.Core/Data/Embedded/Features/`. The app doesn't need them at run time. Sources, licenses,
 conventions and conversion steps are recorded in `src/SolarSystem3D.App/Assets/Maps/CREDITS.md`.
 
 Map format: JPEG quality 85, 4096×2048, equirectangular, east-positive longitude, left edge −180°, top edge +90°,

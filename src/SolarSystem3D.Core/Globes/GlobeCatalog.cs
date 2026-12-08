@@ -13,10 +13,10 @@ public static class GlobeCatalog
             "NASA Blue Marble: a cloud-free composite of July 2004's satellite images.",
             "NASA Earth Observatory (Blue Marble Next Generation)"),
         Make("301", "Moon", "moon", BodyRotations.Moon,
-            "LRO colour mosaic, colour balanced for display. Polar regions (above 70°) in monochrome.",
+            "LRO color mosaic, color balanced for display. Polar regions (above 70°) in monochrome.",
             "NASA's Scientific Visualization Studio (CGI Moon Kit, LROC WAC)"),
         Make("499", "Mars", "mars", BodyRotations.Mars,
-            "Viking mosaic, colour added from low-resolution data.",
+            "Viking mosaic, color added from low-resolution data.",
             "USGS Astrogeology (Viking MDIM 2.1 colorized)"),
     };
 
