@@ -146,6 +146,7 @@
                                       IsEnabled="{Binding Display.LabelMoons}"/>
                             <CheckBox Content="Asteroids (brightest in view)" IsChecked="{Binding Display.LabelAsteroids}"/>
                             <CheckBox Content="Comets (closest to the Sun)" IsChecked="{Binding Display.LabelComets}"/>
+                            <CheckBox Content="Feature names (large or key features)" IsChecked="{Binding Display.LabelFeatures}"/>
                         </StackPanel>
                     </Expander>
 

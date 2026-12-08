@@ -29,6 +29,7 @@ public sealed partial class DisplayOptions : ObservableObject
     [ObservableProperty] private bool _labelIrregularMoons;
     [ObservableProperty] private bool _labelAsteroids;
     [ObservableProperty] private bool _labelComets;
+    [ObservableProperty] private bool _labelFeatures;                    // names on globes (large or key features)
 
     // Scene
     [ObservableProperty] private bool _showEclipticGrid = true;

@@ -92,4 +92,25 @@ public class GlobeGeometryTests
         var p = GlobeGeometry.SurfacePoint(earth, 45, 100);
         Assert.InRange(p.X * p.X + p.Y * p.Y + (p.Z / b) * (p.Z / b), 1 - 1e-12, 1 + 1e-12);
     }
+
+    [Fact]
+    public void SurfacePoint_MidLatitudeDirection()
+    {
+        double lat = 30 * Math.PI / 180, lon = 60 * Math.PI / 180;
+        var dir = new Vector3d(Math.Cos(lat) * Math.Cos(lon), Math.Cos(lat) * Math.Sin(lon), Math.Sin(lat));
+
+        // A sphere (b = 1): the point is exactly the direction.
+        var sphere = new GlobeSpec("x", "Sphere", "x.jpg", BodyRotations.Moon, 1000, 1000, "", "", null);
+        var q = GlobeGeometry.SurfacePoint(sphere, 30, 60);
+        Assert.InRange(q.X - dir.X, -1e-12, 1e-12);
+        Assert.InRange(q.Y - dir.Y, -1e-12, 1e-12);
+        Assert.InRange(q.Z - dir.Z, -1e-12, 1e-12);
+
+        // Mars: the point stays on the radial line (parallel to the direction) and on the ellipsoid.
+        Assert.True(GlobeCatalog.TryGet("499", out var mars));
+        double b = mars.PolarRatio;
+        var p = GlobeGeometry.SurfacePoint(mars, 30, 60);
+        Assert.InRange(Vector3d.Cross(p, dir).Length, 0, 1e-12);
+        Assert.InRange(p.X * p.X + p.Y * p.Y + (p.Z / b) * (p.Z / b), 1 - 1e-12, 1 + 1e-12);
+    }
 }

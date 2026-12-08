@@ -1,9 +1,11 @@
 using System.Diagnostics;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using AstroCore.Astronomy;
+using HelixToolkit.Wpf;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Globes;
 
@@ -20,6 +22,8 @@ public sealed class GlobeRenderer
     /// <summary>Width of the bundled maps (all 4096×2048).</summary>
     private const int MapFullWidth = 4096;
     private const int MeshLonSegments = 180, MeshLatSegments = 90;
+    private const int TerminatorPoints = 180;
+    private const double TerminatorLift = 1.003, DotLift = 1.001;
 
     private sealed class Globe(CelestialBody body, GeometryModel3D model, GlobeSpec spec)
     {
@@ -30,57 +34,142 @@ public sealed class GlobeRenderer
         public Matrix3d? Orientation { get; set; }
         public Point3D ScenePosition { get; set; }
         public double RadiusAu { get; set; }
+        public Matrix3D Matrix { get; set; } = Matrix3D.Identity;
+        public Vector3d SunDirBodyFixed { get; set; }
+        /// <summary>The day/night line, in body-fixed unit-ellipsoid coordinates (its Transform is the globe's model matrix).</summary>
+        public LinesVisual3D Terminator { get; } = new() { Color = Palette.Terminator, Thickness = 1.2 };
+        public Vector3d? TerminatorSunDir { get; set; }
+        public IReadOnlyList<FeatureName>? Features { get; set; }
     }
 
+    private readonly HelixViewport3D _viewport;
     private readonly Dispatcher _dispatcher;
+    private readonly PointsVisual3D _featureDots = new() { Color = Palette.FeatureLabel, Size = 3 };
     private readonly Dictionary<CelestialBody, Globe> _globes = new();
     private readonly Dictionary<double, MeshGeometry3D> _meshes = new();
     private int _decodesInFlight;
     private TaskCompletionSource? _idle;
 
-    public GlobeRenderer(Dispatcher dispatcher) => _dispatcher = dispatcher;
+    public GlobeRenderer(HelixViewport3D viewport)
+    {
+        _viewport = viewport;
+        _dispatcher = viewport.Dispatcher;
+        _viewport.Children.Add(_featureDots);
+    }
 
     /// <summary>Raised on the UI thread after a map has been applied to a globe.</summary>
     public event EventHandler? MapApplied;
 
     /// <summary>Forgets all globes (their models are being replaced). Decodes still running finish harmlessly.</summary>
-    public void Clear() => _globes.Clear();
+    public void Clear()
+    {
+        foreach (var g in _globes.Values) _viewport.Children.Remove(g.Terminator);
+        _globes.Clear();
+        _featureDots.Points = new Point3DCollection();
+    }
 
     /// <summary>Makes <paramref name="model"/> a globe: it gets the shared ellipsoid mesh now and its map later.</summary>
     public void Attach(CelestialBody body, GeometryModel3D model, GlobeSpec spec)
     {
         model.Geometry = MeshFor(spec.PolarRatio);
-        _globes[body] = new Globe(body, model, spec);
+        var globe = new Globe(body, model, spec);
+        _globes[body] = globe;
+        _viewport.Children.Add(globe.Terminator);
     }
 
     public bool Contains(CelestialBody body) => _globes.ContainsKey(body);
 
-    /// <summary>Sets each globe's transform: orientation at <paramref name="utc"/>, size and scene position.</summary>
-    public void UpdateWorld(DateTime utc, double bodyScale, Func<CelestialBody, Point3D> toScene)
+    /// <summary>
+    /// Sets each globe's transform: orientation at <paramref name="utc"/>, size and scene position.
+    /// <paramref name="sunHelio"/> is the Sun's heliocentric position, for the day/night line.
+    /// </summary>
+    public void UpdateWorld(DateTime utc, double bodyScale, Func<CelestialBody, Point3D> toScene, Vector3d sunHelio)
     {
         foreach (var g in _globes.Values)
         {
             var orientation = g.Spec.Rotation.BodyFixedToEcliptic(utc);
             var p = toScene(g.Body);
             var m = GlobeGeometry.ModelMatrix(g.Spec, orientation, bodyScale, new Vector3d(p.X, p.Y, p.Z));
-            g.Model.Transform = new MatrixTransform3D(new Matrix3D(
+            var matrix = new Matrix3D(
                 m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7],
-                m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]));
+                m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
+            g.Model.Transform = new MatrixTransform3D(matrix);
+            g.Terminator.Transform = new MatrixTransform3D(matrix);
+            g.Matrix = matrix;
+            g.SunDirBodyFixed = orientation.Transpose() * (sunHelio - g.Body.Position);
             g.Orientation = orientation;
             g.ScenePosition = p;
             g.RadiusAu = g.Spec.EquatorialKm / GlobeGeometry.AuKm * bodyScale;
         }
     }
 
-    /// <summary>Starts map decodes for globes that have become big enough on screen.</summary>
-    public void UpdateView(Projector proj)
+    /// <summary>Starts map decodes for globes that have become big enough on screen, and shows or hides each day/night line.</summary>
+    public void UpdateView(Projector proj, bool showMoons)
     {
         foreach (var g in _globes.Values)
         {
             if (g.Orientation is null) continue; // not placed yet
             double diameterPx = proj.PixelSize(2 * g.RadiusAu, g.ScenePosition);
             if (g.Policy.NextRequest(diameterPx, MapFullWidth) is int width) StartDecode(g, width);
+            UpdateTerminator(g, diameterPx >= GlobeThresholds.TerminatorPx && IsShown(g, showMoons));
         }
+    }
+
+    private static bool IsShown(Globe g, bool showMoons) => g.Body is not NaturalSatellite || showMoons;
+
+    /// <summary>
+    /// Shows the day/night line when <paramref name="visible"/>, rebuilding its points only when the Sun's
+    /// body-fixed direction changed (the line's transform already follows position and scale).
+    /// </summary>
+    private static void UpdateTerminator(Globe g, bool visible)
+    {
+        if (!visible)
+        {
+            if (g.Terminator.Points.Count > 0) g.Terminator.Points = new Point3DCollection();
+            g.TerminatorSunDir = null;
+            return;
+        }
+        if (g.TerminatorSunDir is { } last && last == g.SunDirBodyFixed && g.Terminator.Points.Count > 0) return;
+        var ring = GlobeGeometry.Terminator(g.SunDirBodyFixed, g.Spec.PolarRatio, TerminatorPoints, TerminatorLift);
+        var pts = new Point3DCollection(2 * ring.Count);
+        for (int i = 0; i < ring.Count; i++)
+        {
+            var a = ring[i];
+            var b = ring[(i + 1) % ring.Count];
+            pts.Add(new Point3D(a.X, a.Y, a.Z));
+            pts.Add(new Point3D(b.X, b.Y, b.Z));
+        }
+        g.Terminator.Points = pts;
+        g.TerminatorSunDir = g.SunDirBodyFixed;
+    }
+
+    /// <summary>
+    /// Adds feature-name labels (and a dot for each one placed) for globes that are big enough and shown.
+    /// Call after planet and moon labels so those keep priority. With <paramref name="enabled"/> false it only clears the dots.
+    /// </summary>
+    public void PlaceFeatureLabels(Projector proj, LabelOverlay labels, bool enabled, bool showMoons)
+    {
+        var dots = new Point3DCollection();
+        if (enabled)
+        {
+            foreach (var g in _globes.Values)
+            {
+                if (g.Orientation is not { } orientation || !IsShown(g, showMoons)) continue;
+                if (proj.PixelSize(2 * g.RadiusAu, g.ScenePosition) < GlobeThresholds.NamesPx) continue;
+                g.Features ??= FeatureNames.Load(g.Spec.FeatureFile);
+                if (g.Features.Count == 0) continue;
+                var eye = proj.Eye;
+                var camDir = orientation.Transpose() * new Vector3d(eye.X - g.ScenePosition.X, eye.Y - g.ScenePosition.Y, eye.Z - g.ScenePosition.Z);
+                foreach (var f in FeatureNames.Facing(g.Features, camDir))
+                {
+                    var sp = GlobeGeometry.SurfacePoint(g.Spec, f.LatDeg, f.LonEastDeg) * DotLift;
+                    var world = g.Matrix.Transform(new Point3D(sp.X, sp.Y, sp.Z));
+                    if (!proj.TryProject(world, out var screen) || !proj.IsOnScreen(screen)) continue;
+                    if (labels.TryAdd(f.Name, screen, Palette.FeatureLabel, force: false, fontSize: 11)) dots.Add(world);
+                }
+            }
+        }
+        if (dots.Count > 0 || _featureDots.Points.Count > 0) _featureDots.Points = dots;
     }
 
     /// <summary>Completes when no map decode is running (each finished decode has been applied or failed).</summary>

@@ -21,6 +21,8 @@ public static class Palette
     public static readonly Color PlanetLabel = Color.FromRgb(235, 235, 240);
     public static readonly Color DwarfLabel = Color.FromRgb(205, 175, 235);
     public static readonly Color MoonLabel = Color.FromRgb(175, 180, 190);
+    public static readonly Color FeatureLabel = Color.FromRgb(184, 196, 214);
+    public static readonly Color Terminator = Color.FromRgb(230, 195, 106);
     public static readonly Color SmallBodyLabel = Color.FromRgb(200, 185, 150);
 
     public static Color FromArgb(uint argb) =>

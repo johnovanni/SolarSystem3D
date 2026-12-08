@@ -74,7 +74,7 @@ public sealed class SceneRenderer
         _labels = labels;
         _options = options;
         _options.PropertyChanged += (_, _) => _layersDirty = true;
-        _globes = new GlobeRenderer(viewport.Dispatcher);
+        _globes = new GlobeRenderer(viewport);
         _globes.MapApplied += (_, _) => GlobeMapApplied?.Invoke(this, EventArgs.Empty);
 
         _sceneGroup.Children.Add(new AmbientLight(Color.FromRgb(36, 36, 44)));
@@ -210,7 +210,7 @@ public sealed class SceneRenderer
             var p = ToScene(body);
             model.Transform = new MatrixTransform3D(new Matrix3D(r, 0, 0, 0, 0, r, 0, 0, 0, 0, r, 0, p.X, p.Y, p.Z, 1));
         }
-        _globes.UpdateWorld(SimulationUtc, _options.BodyScale, ToScene);
+        _globes.UpdateWorld(SimulationUtc, _options.BodyScale, ToScene, _system.Sun.Position);
         SetChildPresent(_sceneGroup, _moonSpheres, _options.ShowMoons);
         UpdateDwarfSpheres();
         if (_rings != null && _ringedPlanet?.Rings is { } rings)
@@ -365,7 +365,7 @@ public sealed class SceneRenderer
         AdjustClipPlanes(camera);
         var proj = new Projector(camera, _viewport.ActualWidth, _viewport.ActualHeight);
         double jd = _system.JulianDateTT;
-        _globes.UpdateView(proj);
+        _globes.UpdateView(proj, _options.ShowMoons);
 
         // Moons: show a moon only once its orbit is big enough on screen to separate it from its planet.
         _visibleMoons.Clear();
@@ -435,6 +435,7 @@ public sealed class SceneRenderer
                          .OrderBy(m => m.IsIrregular).ThenByDescending(m => m.RadiusKm))
                 Label(m, MoonLabel, false, 11);
         }
+        _globes.PlaceFeatureLabels(proj, _labels, _options.LabelFeatures, _options.ShowMoons);
         if (_options.LabelAsteroids && _options.ShowAsteroids)
         {
             int placed = 0;
