@@ -10,6 +10,7 @@ using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Diagnostics;
 
 namespace SolarSystem3D.App.Controllers;
 
@@ -34,11 +35,12 @@ public sealed class SceneController
     private bool _worldDirty = true, _viewDirty = true;
     private Point _mouseDown;
 
-    public SceneController(HelixViewport3D viewport, LabelOverlay overlay, MainViewModel vm)
+    /// <param name="drawGlobes">False draws every body as a plain ball (the <c>--no-globes</c> snapshot baseline).</param>
+    public SceneController(HelixViewport3D viewport, LabelOverlay overlay, MainViewModel vm, bool drawGlobes = true)
     {
         _viewport = viewport;
         _vm = vm;
-        _renderer = new SceneRenderer(viewport, overlay, vm.Display);
+        _renderer = new SceneRenderer(viewport, overlay, vm.Display, drawGlobes);
 
         vm.Clock.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.Clock.Utc)) _worldDirty = true; };
         vm.Display.PropertyChanged += (_, _) => _worldDirty = true;
@@ -231,4 +233,85 @@ public sealed class SceneController
         CameraHelper.AnimateTo(cam, pos, new Point3D(0, 0, 0) - pos, new Vector3D(0, 0, 1), 700);
         _viewDirty = true;
     }
+
+    // ------------------------------------------------------------------ snapshot diagnostic
+
+    /// <summary>Completes when no globe map is being decoded. UI thread only.</summary>
+    public Task WhenGlobesIdle() => _renderer.WhenGlobesIdle();
+
+    /// <summary>Finds a body by name or JPL id.</summary>
+    public CelestialBody? FindBody(string nameOrId) =>
+        _system?.Find(nameOrId) ?? _system?.AllBodies.FirstOrDefault(b => b.Id == nameOrId);
+
+    /// <summary>
+    /// Snapshot camera: centres <paramref name="body"/> and places the camera, without animation, so that the body is
+    /// <paramref name="heightFraction"/> of the view's height, looking along <paramref name="view"/>. A narrow field of view
+    /// keeps the camera far away, so the visible hemisphere is nearly what a distant observer sees.
+    /// </summary>
+    public void PlaceSnapshotCamera(CelestialBody body, SnapshotView view, double heightFraction, double fieldOfViewDeg)
+    {
+        if (_system is null || _viewport.Camera is not PerspectiveCamera cam) return;
+        foreach (var dp in new[] { ProjectionCamera.PositionProperty, ProjectionCamera.LookDirectionProperty, ProjectionCamera.UpDirectionProperty })
+            cam.BeginAnimation(dp, null); // stop the start-up fly-in
+        _renderer.SetOrigin(body);
+        _vm.FocusName = body.Name;
+        _system.Update(_vm.Clock.JulianDateTT);
+        _renderer.SimulationUtc = _vm.Clock.Utc;
+
+        Vector3D dir = view switch
+        {
+            SnapshotView.FromSun => ToVector(body.Position),
+            SnapshotView.FromEarth => ToVector(body.Position - (_system.Find("Earth") ?? throw new InvalidOperationException("Earth not found")).Position),
+            _ => new Vector3D(0, 11, -7.5), // the overview camera's direction
+        };
+        if (dir.LengthSquared == 0) throw new InvalidOperationException($"No view direction for {body.Name} ({view}).");
+        dir.Normalize();
+
+        double radiusAu = body.RadiusKm / AuKm * _vm.Display.BodyScale;
+        double width = Math.Max(1, _viewport.ActualWidth), height = Math.Max(1, _viewport.ActualHeight);
+        double focal = width / 2 / Math.Tan(fieldOfViewDeg * Math.PI / 360); // WPF's FieldOfView is horizontal
+        double distance = 2 * radiusAu * focal / (heightFraction * height);
+        cam.FieldOfView = fieldOfViewDeg;
+        cam.Position = new Point3D(-dir.X * distance, -dir.Y * distance, -dir.Z * distance);
+        cam.LookDirection = dir * distance;
+        cam.UpDirection = Math.Abs(dir.Z) > 0.999 ? new Vector3D(0, 1, 0) : new Vector3D(0, 0, 1);
+        RefreshNow();
+    }
+
+    /// <summary>Recomputes positions and updates the scene and view now (not on the next frame).</summary>
+    public void RefreshNow()
+    {
+        if (_system is null) return;
+        _system.Update(_vm.Clock.JulianDateTT);
+        _renderer.SimulationUtc = _vm.Clock.Utc;
+        _renderer.UpdateWorld();
+        _renderer.UpdateView();
+        _worldDirty = _viewDirty = false;
+    }
+
+    /// <summary>
+    /// Steps the clock <paramref name="steps"/> times by <paramref name="stepDays"/> and times the scene work of each step
+    /// (<see cref="SceneRenderer.UpdateWorld"/> + <see cref="SceneRenderer.UpdateView"/>; the ephemeris is not timed).
+    /// Returns the milliseconds of each step.
+    /// </summary>
+    public double[] Benchmark(int steps, double stepDays)
+    {
+        if (_system is null) throw new InvalidOperationException("The scene is not loaded.");
+        var watch = new Stopwatch();
+        var ms = new double[steps];
+        for (int i = 0; i < steps; i++)
+        {
+            _vm.Clock.AddSeconds(stepDays * 86400);
+            _system.Update(_vm.Clock.JulianDateTT);
+            _renderer.SimulationUtc = _vm.Clock.Utc;
+            watch.Restart();
+            _renderer.UpdateWorld();
+            _renderer.UpdateView();
+            ms[i] = watch.Elapsed.TotalMilliseconds;
+        }
+        _worldDirty = _viewDirty = false;
+        return ms;
+    }
+
+    private static Vector3D ToVector(AstroCore.Astronomy.Vector3d v) => new(v.X, v.Y, v.Z);
 }

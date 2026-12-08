@@ -34,6 +34,7 @@ public sealed class SceneRenderer
     private readonly Model3DGroup _moonSpheres = new();
     private readonly Dictionary<CelestialBody, GeometryModel3D> _spheres = new();
     private readonly GlobeRenderer _globes;
+    private readonly bool _drawGlobes;
     private GeometryModel3D? _rings;
     private Planet? _ringedPlanet;
     private readonly PointLight _sunLight = new(Colors.White, new Point3D());
@@ -68,11 +69,13 @@ public sealed class SceneRenderer
     private readonly System.Diagnostics.Stopwatch _sinceSmallBodies = System.Diagnostics.Stopwatch.StartNew();
     private readonly Dictionary<CelestialBody, double> _orbitBuiltJd = new();
 
-    public SceneRenderer(HelixViewport3D viewport, LabelOverlay labels, DisplayOptions options)
+    /// <param name="drawGlobes">False draws every body as a plain ball (the <c>--no-globes</c> performance baseline).</param>
+    public SceneRenderer(HelixViewport3D viewport, LabelOverlay labels, DisplayOptions options, bool drawGlobes = true)
     {
         _viewport = viewport;
         _labels = labels;
         _options = options;
+        _drawGlobes = drawGlobes;
         _options.PropertyChanged += (_, _) => _layersDirty = true;
         _globes = new GlobeRenderer(viewport);
         _globes.MapApplied += (_, _) => GlobeMapApplied?.Invoke(this, EventArgs.Empty);
@@ -108,6 +111,9 @@ public sealed class SceneRenderer
 
     /// <summary>The simulation instant (UTC) that globes are oriented for; set beside every ephemeris update.</summary>
     public DateTime SimulationUtc { get; set; }
+
+    /// <summary>Completes when no globe map is being decoded. UI thread only.</summary>
+    public Task WhenGlobesIdle() => _globes.WhenIdle();
 
     /// <summary>Raised when a globe's map has been applied, so the view can be refreshed (a larger map may now be due).</summary>
     public event EventHandler? GlobeMapApplied;
@@ -159,7 +165,7 @@ public sealed class SceneRenderer
             var model = new GeometryModel3D(body is NaturalSatellite ? _sphereLo : _sphereHi, material);
             _spheres[body] = model;
             (body is NaturalSatellite ? _moonSpheres : _majorSpheres).Children.Add(model);
-            if (body is not Star && GlobeCatalog.TryGet(body.Id, out var globe)) _globes.Attach(body, model, globe);
+            if (_drawGlobes && body is not Star && GlobeCatalog.TryGet(body.Id, out var globe)) _globes.Attach(body, model, globe);
 
             if (body is Planet planet)
             {
