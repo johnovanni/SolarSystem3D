@@ -1,0 +1,2 @@
+# Feature tables are parsed to either line ending, but keep them LF in checkouts.
+src/SolarSystem3D.Core/Data/Embedded/Features/*.tsv text eol=lf
