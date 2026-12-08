@@ -1,0 +1,39 @@
+name	lat	lon_east	diameter_km	type	key
+Oceanus Procellarum	20.6714	-56.6774	2592.24	Oceanus, oceani	1
+Mare Imbrium	34.7244	-14.9086	1145.53	Mare, maria	1
+Mare Tranquillitatis	8.3487	30.8346	875.75	Mare, maria	1
+Mare Crisium	16.1774	59.1037	555.92	Mare, maria	1
+Copernicus	9.6209	-20.0786	96.07	Crater, craters	1
+Tycho	-43.2958	-11.2153	85.29	Crater, craters	1
+Statio Tranquillitatis (Apollo 11)	0.6741	23.4732	0.01	Statio	1
+Apollo 12 landing site	-3.0128	-23.4219	0.00	Landing site	1
+Apollo 14 landing site	-3.6459	-17.4719	0.00	Landing site	1
+Apollo 15 landing site	26.1324	3.6333	0.00	Landing site	1
+Apollo 16 landing site	-8.9734	15.5011	0.00	Landing site	1
+Apollo 17 landing site	20.1911	30.7723	0.00	Landing site	1
+Mare Frigoris	57.5923	-0.0064	1446.41	Mare, maria	0
+Mare Australe	-47.7705	91.9854	996.84	Mare, maria	0
+Montes Cordillera	-19.4358	-94.9310	963.50	Mons, montes	0
+Mare Fecunditatis	-7.8350	53.6691	840.35	Mare, maria	0
+Mare Nubium	-20.5894	-17.2872	714.50	Mare, maria	0
+Montes Rook	-19.4868	-94.9477	682.27	Mons, montes	0
+Mare Serenitatis	27.2879	18.3596	674.28	Mare, maria	0
+Vallis Snellius	-30.9262	57.8382	640.00	Vallis, valles	0
+Montes Apenninus	19.8714	0.0253	599.67	Mons, montes	0
+Rupes Altai	-24.3176	23.1240	545.19	Rupes, rupēs	0
+Hertzsprung	1.3651	-128.6561	536.37	Crater, craters	0
+Apollo	-35.6874	-151.4777	524.23	Crater, craters	0
+Mare Insularum	7.7920	-30.6402	511.93	Mare, maria	0
+Vallis Rheita	-42.5126	51.6540	509.07	Vallis, valles	0
+Vallis Planck	-57.2649	126.1559	502.90	Vallis, valles	0
+Catena Michelson (GIRD)	-0.4422	-113.5812	450.60	Catena, catenae	0
+Montes Caucasus	37.5188	9.9311	443.51	Mons, montes	0
+Lacus Somniorum	37.5622	30.8046	424.76	Lacus, lacūs	0
+Korolev	-4.1913	-157.4082	423.41	Crater, craters	0
+Montes Jura	47.4935	-36.1110	420.80	Mons, montes	0
+Mare Humorum	-24.4785	-38.5716	419.67	Mare, maria	0
+Rimae Sirsalis	-15.0053	-61.3564	405.00	Rima, rimae	0
+Montes Haemus	17.1071	12.0308	384.66	Mons, montes	0
+Lacus Veris	-16.4844	-85.9086	382.88	Lacus, lacūs	0
+Lorentz	34.5886	-97.1870	378.42	Crater, craters	0
+Mare Smythii	-1.7088	87.0495	373.97	Mare, maria	0

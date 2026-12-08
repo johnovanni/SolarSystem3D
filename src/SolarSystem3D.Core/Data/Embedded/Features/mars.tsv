@@ -1,0 +1,35 @@
+name	lat	lon_east	diameter_km	type	key
+Valles Marineris	-14.0059	-58.5877	3761.28	Vallis, valles	1
+Utopia Planitia	46.7363	117.5168	3560.45	Planitia, planitiae	1
+Hellas Planitia	-42.4301	70.5025	2299.16	Planitia, planitiae	1
+Tharsis Montes	1.5703	-112.5835	2058.91	Mons, montes	1
+Syrtis Major Planum	9.2007	67.1030	1214.86	Planum, plana	1
+Olympus Mons	18.6528	-133.8025	610.13	Mons, montes	1
+Gale	-5.3672	137.8110	154.08	Crater, craters	1
+Jezero	18.4082	77.6873	47.52	Crater, craters	1
+Terra Cimmeria	-32.6795	147.7458	5855.87	Terra, terrae	0
+Noachis Terra	-50.4072	-5.1567	5519.45	Terra, terrae	0
+Arabia Terra	21.2490	5.7185	4851.74	Terra, terrae	0
+Terra Sabaea	2.7188	51.3035	4688.44	Terra, terrae	0
+Aonia Terra	-60.2034	-97.0453	3873.48	Terra, terrae	0
+Terra Sirenum	-39.4946	-154.1521	3635.18	Terra, terrae	0
+Acidalia Planitia	49.7600	-20.7400	3505.00	Planitia, planitiae	0
+Promethei Terra	-64.3701	97.0044	3244.30	Terra, terrae	0
+Elysium Planitia	2.9790	154.7372	3000.79	Planitia, planitiae	0
+Phlegra Dorsa	25.0800	170.3700	2818.61	Dorsum, dorsa	0
+Amazonis Planitia	25.7461	-162.9128	2809.04	Planitia, planitiae	0
+Margaritifer Terra	-1.8497	-24.9223	2733.22	Terra, terrae	0
+Sirenum Fossae	-35.5739	-162.7382	2731.21	Fossa, fossae	0
+Utopia Rupēs	43.5326	86.0326	2492.68	Rupes, rupēs	0
+Tyrrhena Terra	-11.8990	88.8357	2470.14	Terra, terrae	0
+Tantalus Fossae	49.8345	-96.0870	2361.86	Fossa, fossae	0
+Arcadia Planitia	49.0200	-171.8500	2245.00	Planitia, planitiae	0
+Nepenthes Mensae	9.1922	119.4206	2176.23	Mensa, mensae	0
+Tempe Fossae	40.4186	-71.4002	2116.24	Fossa, fossae	0
+Icaria Fossae	-48.0888	-125.1617	2115.45	Fossa, fossae	0
+Alba Fossae	49.3945	-106.8249	2072.02	Fossa, fossae	0
+Claritas Fossae	-27.8873	-104.2377	2030.64	Fossa, fossae	0
+Vastitas Borealis	87.7297	32.5298	2002.91	Vastitas, vastitates	0
+Tempe Terra	38.6877	-70.6143	1954.94	Terra, terrae	0
+Arcadia Dorsa	55.8961	-137.5601	1952.65	Dorsum, dorsa	0
+Daedalia Planum	-18.3477	-125.9495	1922.02	Planum, plana	0

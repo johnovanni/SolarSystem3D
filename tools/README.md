@@ -27,3 +27,9 @@ Two adjustments were made by hand after calibration:
 
 The **Uranus** "equatorial" frame uses the spin (right-hand) pole, RA 77.311° and Dec +15.175°.
 That is the opposite of the IAU "north" pole, and it matches JPL's Uranian satellite elements.
+
+# Globe map tools
+
+The globe maps (`src/SolarSystem3D.App/Assets/Maps/`) and the globes' feature names
+(`src/SolarSystem3D.Core/Data/Embedded/Features/`) are made by the scripts in `tools/maps/`; see
+[`tools/maps/README.md`](maps/README.md).

@@ -1,0 +1,42 @@
+# Globe map and feature-name tools
+
+These scripts make the globe maps in `src/SolarSystem3D.App/Assets/Maps/` and the feature-name tables in
+`src/SolarSystem3D.Core/Data/Embedded/Features/`. The app doesn't need them at run time. Sources, licences,
+conventions and conversion steps are recorded in `src/SolarSystem3D.App/Assets/Maps/CREDITS.md`.
+
+Map format: JPEG quality 85, 4096×2048, equirectangular, east-positive longitude, left edge −180°, top edge +90°,
+planetocentric latitude (texture u = (lon + 180) / 360, v = (90 − lat) / 180).
+
+## Setup
+
+Python 3.13. Packages go into a venv in the git-ignored `tools/maps/.cache/`, never globally:
+
+```
+python -m venv tools/maps/.cache/venv
+tools/maps/.cache/venv/Scripts/python -m pip install -r tools/maps/requirements.txt
+```
+
+Downloads are kept in `tools/maps/.cache/downloads/` and treated as data only. Run the scripts with `python -I`.
+The GlobeCore submodule must be checked out (the Earth map's source is in it).
+
+## Scripts
+
+1. **`prepare_maps.py`** writes `earth.jpg`, `moon.jpg` and `mars.jpg`. It downloads about 50 MB (Moon 13 MB,
+   Mars 37 MB) and reads about 30 MB more remotely for its checks: it compares the Earth source with NASA's
+   GeoTIFF of the same image, and the Mars result with rows of USGS's full 232 m GeoTIFF. Each comparison must be
+   best aligned at a shift of (0, 0) or the script stops. `--no-verify` skips both.
+2. **`check_maps.py`** is the acceptance gate. It checks that each map is 4096×2048, that bright and dark regions
+   are where they should be (mean luminance in ±2° boxes), that a mirrored, 180°-shifted or north-south flipped copy
+   of each map would be rejected, and that the three files total at most 8 MB.
+3. **`prepare_features.py`** writes `earth.tsv`, `moon.tsv` and `mars.tsv` (header
+   `name	lat	lon_east	diameter_km	type	key`; planetocentric latitude, east longitude in (−180, 180]).
+   Moon and Mars come from the USGS Gazetteer of Planetary Nomenclature (IAU-adopted names: the 30 largest plus the
+   key features); Earth's continents and oceans are computed from Natural Earth 1:110m polygons.
+
+```
+tools/maps/.cache/venv/Scripts/python -I tools/maps/prepare_maps.py
+tools/maps/.cache/venv/Scripts/python -I tools/maps/check_maps.py
+tools/maps/.cache/venv/Scripts/python -I tools/maps/prepare_features.py
+```
+
+The Gazetteer is regenerated nightly, so a later run can give slightly different feature tables.

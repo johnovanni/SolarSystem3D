@@ -1,0 +1,8 @@
+# Install into a venv under tools/maps/.cache/ (git-ignored), never globally:
+#   python -m venv tools/maps/.cache/venv
+#   tools/maps/.cache/venv/Scripts/python -m pip install -r tools/maps/requirements.txt
+numpy==2.5.5
+Pillow==13.0.0
+pyshp==3.1.13
+rasterio==1.5.2
+requests==2.34.2

@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Map and feature preparation downloads and venv (tools/maps)
+tools/maps/.cache/

@@ -1,0 +1,13 @@
+name	lat	lon_east	diameter_km	type	key
+Pacific Ocean	-26.5956	-113.7500	13313.63	Ocean	1
+Atlantic Ocean	-33.0738	-14.2500	9544.37	Ocean	1
+Indian Ocean	-26.0977	84.7500	8771.21	Ocean	1
+Asia	44.5576	89.7500	7276.08	Continent	1
+Africa	5.7118	26.2500	6115.12	Continent	1
+North America	43.0580	-102.2500	5432.03	Continent	1
+South America	-13.6614	-56.7500	4738.50	Continent	1
+Southern Ocean	-66.1078	-179.7500	4610.30	Ocean	1
+Antarctica	-83.7082	54.7500	3945.18	Continent	1
+Europe	55.0696	40.2500	3452.32	Continent	1
+Australia	-23.1107	132.2500	3134.97	Continent	1
+Arctic Ocean	85.7215	179.7500	2560.43	Ocean	1
