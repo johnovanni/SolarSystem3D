@@ -8,6 +8,7 @@ using SolarSystem3D.App.Controllers;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.Diagnostics;
+using SolarSystem3D.Core.Viewing;
 
 namespace SolarSystem3D.App;
 
@@ -29,6 +30,7 @@ public partial class MainWindow : Window
             Loaded += async (_, _) => await RunSnapshotAsync(snapshot);
             return;
         }
+        SourceInitialized += (_, _) => OpenToFitScreen();
         Loaded += async (_, _) =>
         {
             try
@@ -42,6 +44,52 @@ public partial class MainWindow : Window
             LoadingText.Visibility = Visibility.Collapsed;
         };
     }
+
+    // ------------------------------------------------------------------ window placement
+
+    /// <summary>
+    /// Opens maximized on the monitor WPF picked, with an un-maximized size that fits inside that monitor's work area
+    /// (the XAML size, 1500 x 920, is taller than a 1536 x 816 laptop work area at 125 % scaling).
+    /// </summary>
+    private void OpenToFitScreen()
+    {
+        if (WorkAreaOfWindowMonitor() is { } work)
+        {
+            var (left, top, width, height) = WindowFit.Fit(work.Left, work.Top, work.Width, work.Height, Width, Height);
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            MinWidth = Math.Min(MinWidth, width);
+            MinHeight = Math.Min(MinHeight, height);
+            (Left, Top, Width, Height) = (left, top, width, height);
+        }
+        WindowState = WindowState.Maximized;
+    }
+
+    /// <summary>The work area (screen minus taskbar) of the monitor holding this window, in WPF units, or null.</summary>
+    private Rect? WorkAreaOfWindowMonitor()
+    {
+        var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        var monitor = MonitorFromWindow(hwnd, MonitorDefaultToNearest);
+        var info = new MonitorInfo { Size = System.Runtime.InteropServices.Marshal.SizeOf<MonitorInfo>() };
+        if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return null;
+        var fromDevice = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformFromDevice ?? Matrix.Identity;
+        var a = fromDevice.Transform(new Point(info.Work.Left, info.Work.Top));
+        var b = fromDevice.Transform(new Point(info.Work.Right, info.Work.Bottom));
+        return new Rect(a, b);
+    }
+
+    private const uint MonitorDefaultToNearest = 2;
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct NativeRect { public int Left, Top, Right, Bottom; }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct MonitorInfo { public int Size; public NativeRect Monitor, Work; public uint Flags; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
 
     // ------------------------------------------------------------------ --snapshot diagnostic
 
