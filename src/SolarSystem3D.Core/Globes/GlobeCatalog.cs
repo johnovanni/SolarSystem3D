@@ -10,10 +10,10 @@ public static class GlobeCatalog
     public static IReadOnlyList<GlobeSpec> All { get; } = new[]
     {
         Make("399", "Earth", "earth", BodyRotations.Earth,
-            "NASA Blue Marble: a cloud-free composite of one month's satellite images.",
+            "NASA Blue Marble: a cloud-free composite of July 2004's satellite images.",
             "NASA Earth Observatory (Blue Marble Next Generation)"),
         Make("301", "Moon", "moon", BodyRotations.Moon,
-            "LRO colour mosaic. Polar regions (above 70°) in monochrome.",
+            "LRO colour mosaic, colour balanced for display. Polar regions (above 70°) in monochrome.",
             "NASA's Scientific Visualization Studio (CGI Moon Kit, LROC WAC)"),
         Make("499", "Mars", "mars", BodyRotations.Mars,
             "Viking mosaic, colour added from low-resolution data.",

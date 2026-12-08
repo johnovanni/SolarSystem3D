@@ -44,6 +44,7 @@ public sealed class GlobeRenderer
 
     private readonly HelixViewport3D _viewport;
     private readonly Dispatcher _dispatcher;
+    private readonly PointsVisual3D _featureDotOutlines = new() { Color = Color.FromRgb(8, 12, 20), Size = 5.5 };
     private readonly PointsVisual3D _featureDots = new() { Color = Palette.FeatureLabel, Size = 3 };
     private readonly Dictionary<CelestialBody, Globe> _globes = new();
     private readonly Dictionary<double, MeshGeometry3D> _meshes = new();
@@ -54,6 +55,7 @@ public sealed class GlobeRenderer
     {
         _viewport = viewport;
         _dispatcher = viewport.Dispatcher;
+        _viewport.Children.Add(_featureDotOutlines); // under the dots, so each dot has a dark rim
         _viewport.Children.Add(_featureDots);
     }
 
@@ -66,6 +68,7 @@ public sealed class GlobeRenderer
         foreach (var g in _globes.Values) _viewport.Children.Remove(g.Terminator);
         _globes.Clear();
         _featureDots.Points = new Point3DCollection();
+        _featureDotOutlines.Points = new Point3DCollection();
     }
 
     /// <summary>Makes <paramref name="model"/> a globe: it gets the shared ellipsoid mesh now and its map later.</summary>
@@ -110,10 +113,14 @@ public sealed class GlobeRenderer
         {
             if (g.Orientation is null) continue; // not placed yet
             double diameterPx = proj.PixelSize(2 * g.RadiusAu, g.ScenePosition);
-            if (g.Policy.NextRequest(diameterPx, MapFullWidth) is int width) StartDecode(g, width);
+            if (InView(proj, g, diameterPx) && g.Policy.NextRequest(diameterPx, MapFullWidth) is int width) StartDecode(g, width);
             UpdateTerminator(g, diameterPx >= GlobeThresholds.TerminatorPx && IsShown(g, showMoons));
         }
     }
+
+    /// <summary>True when the globe's centre is in front of the camera and its disc overlaps the viewport.</summary>
+    private static bool InView(Projector proj, Globe g, double diameterPx) =>
+        proj.Depth(g.ScenePosition) > 0 && proj.TryProject(g.ScenePosition, out var c) && proj.IsOnScreen(c, diameterPx / 2);
 
     private static bool IsShown(Globe g, bool showMoons) => g.Body is not NaturalSatellite || showMoons;
 
@@ -165,11 +172,15 @@ public sealed class GlobeRenderer
                     var sp = GlobeGeometry.SurfacePoint(g.Spec, f.LatDeg, f.LonEastDeg) * DotLift;
                     var world = g.Matrix.Transform(new Point3D(sp.X, sp.Y, sp.Z));
                     if (!proj.TryProject(world, out var screen) || !proj.IsOnScreen(screen)) continue;
-                    if (labels.TryAdd(f.Name, screen, Palette.FeatureLabel, force: false, fontSize: 11)) dots.Add(world);
+                    if (labels.TryAdd(f.Name, screen, Palette.FeatureLabel, force: false, fontSize: 12, backing: true)) dots.Add(world);
                 }
             }
         }
-        if (dots.Count > 0 || _featureDots.Points.Count > 0) _featureDots.Points = dots;
+        if (dots.Count > 0 || _featureDots.Points.Count > 0)
+        {
+            _featureDots.Points = dots;
+            _featureDotOutlines.Points = dots;
+        }
     }
 
     /// <summary>Completes when no map decode is running (each finished decode has been applied or failed).</summary>
