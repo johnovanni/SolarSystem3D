@@ -48,6 +48,7 @@ public sealed class SceneController
         vm.CatalogsReloadRequested += async (_, _) => await ReloadSmallBodiesAsync();
 
         viewport.CameraChanged += (_, _) => _viewDirty = true;
+        _renderer.GlobeMapApplied += (_, _) => _viewDirty = true; // a larger map may now be due
         viewport.SizeChanged += (_, _) => _viewDirty = true;
         viewport.PreviewMouseLeftButtonDown += OnMouseDown;
         viewport.PreviewMouseLeftButtonUp += OnMouseUp;
@@ -66,6 +67,7 @@ public sealed class SceneController
         });
         _system = system;
         _system.Update(_vm.Clock.JulianDateTT);
+        _renderer.SimulationUtc = _vm.Clock.Utc;
         _renderer.Rebuild(system);
         _vm.AttachSystem(system, report);
         ResetView();
@@ -119,6 +121,7 @@ public sealed class SceneController
             _lastWorldUpdate = now;
             var t0 = _frameClock.Elapsed;
             _system.Update(_vm.Clock.JulianDateTT);
+            _renderer.SimulationUtc = _vm.Clock.Utc;
             var t1 = _frameClock.Elapsed;
             if (_renderer.UpdateWorld()) _worldDirty = true; // some layers deferred — finish them shortly
             _ephemerisMs = (t1 - t0).TotalMilliseconds;
@@ -187,6 +190,7 @@ public sealed class SceneController
         cam.Position += shift;
         _vm.FocusName = body.Name;
         _system.Update(_vm.Clock.JulianDateTT);
+        _renderer.SimulationUtc = _vm.Clock.Utc;
         _renderer.UpdateWorld();
 
         var dir = cam.LookDirection;

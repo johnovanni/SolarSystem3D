@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\SolarSystem3D.ico" />
+    <Resource Include="Assets\Maps\*.jpg" />
   </ItemGroup>
 
 </Project>

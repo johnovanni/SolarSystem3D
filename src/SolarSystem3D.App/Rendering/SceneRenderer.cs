@@ -5,6 +5,7 @@ using HelixToolkit.Wpf;
 using SolarSystem3D.Core;
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Globes;
 using static SolarSystem3D.App.Rendering.Palette;
 
 namespace SolarSystem3D.App.Rendering;
@@ -32,6 +33,7 @@ public sealed class SceneRenderer
     private readonly Model3DGroup _majorSpheres = new();
     private readonly Model3DGroup _moonSpheres = new();
     private readonly Dictionary<CelestialBody, GeometryModel3D> _spheres = new();
+    private readonly GlobeRenderer _globes;
     private GeometryModel3D? _rings;
     private Planet? _ringedPlanet;
     private readonly PointLight _sunLight = new(Colors.White, new Point3D());
@@ -72,6 +74,8 @@ public sealed class SceneRenderer
         _labels = labels;
         _options = options;
         _options.PropertyChanged += (_, _) => _layersDirty = true;
+        _globes = new GlobeRenderer(viewport.Dispatcher);
+        _globes.MapApplied += (_, _) => GlobeMapApplied?.Invoke(this, EventArgs.Empty);
 
         _sceneGroup.Children.Add(new AmbientLight(Color.FromRgb(36, 36, 44)));
         _sceneGroup.Children.Add(_sunLight);
@@ -101,6 +105,12 @@ public sealed class SceneRenderer
     }
     private CelestialBody? _selected;
     public IReadOnlyCollection<NaturalSatellite> VisibleMoons => _visibleMoons;
+
+    /// <summary>The simulation instant (UTC) that globes are oriented for; set beside every ephemeris update.</summary>
+    public DateTime SimulationUtc { get; set; }
+
+    /// <summary>Raised when a globe's map has been applied, so the view can be refreshed (a larger map may now be due).</summary>
+    public event EventHandler? GlobeMapApplied;
 
     /// <summary>Scene position of a heliocentric vector relative to the current origin.</summary>
     public Point3D ToScene(Vector3d helio)
@@ -133,6 +143,7 @@ public sealed class SceneRenderer
         _majorSpheres.Children.Clear();
         _moonSpheres.Children.Clear();
         _spheres.Clear();
+        _globes.Clear();
         foreach (var pm in _planetMarkers.Values) _viewport.Children.Remove(pm);
         foreach (var po in _planetOrbits.Values) _viewport.Children.Remove(po);
         _planetMarkers.Clear();
@@ -148,6 +159,7 @@ public sealed class SceneRenderer
             var model = new GeometryModel3D(body is NaturalSatellite ? _sphereLo : _sphereHi, material);
             _spheres[body] = model;
             (body is NaturalSatellite ? _moonSpheres : _majorSpheres).Children.Add(model);
+            if (body is not Star && GlobeCatalog.TryGet(body.Id, out var globe)) _globes.Attach(body, model, globe);
 
             if (body is Planet planet)
             {
@@ -192,11 +204,13 @@ public sealed class SceneRenderer
         // Spheres.
         foreach (var (body, model) in _spheres)
         {
+            if (_globes.Contains(body)) continue; // oriented and shaped below
             double scale = body is Star ? Math.Min(_options.BodyScale, 10) : _options.BodyScale;
             double r = body.RadiusKm / AuKm * scale;
             var p = ToScene(body);
             model.Transform = new MatrixTransform3D(new Matrix3D(r, 0, 0, 0, 0, r, 0, 0, 0, 0, r, 0, p.X, p.Y, p.Z, 1));
         }
+        _globes.UpdateWorld(SimulationUtc, _options.BodyScale, ToScene);
         SetChildPresent(_sceneGroup, _moonSpheres, _options.ShowMoons);
         UpdateDwarfSpheres();
         if (_rings != null && _ringedPlanet?.Rings is { } rings)
@@ -351,6 +365,7 @@ public sealed class SceneRenderer
         AdjustClipPlanes(camera);
         var proj = new Projector(camera, _viewport.ActualWidth, _viewport.ActualHeight);
         double jd = _system.JulianDateTT;
+        _globes.UpdateView(proj);
 
         // Moons: show a moon only once its orbit is big enough on screen to separate it from its planet.
         _visibleMoons.Clear();
