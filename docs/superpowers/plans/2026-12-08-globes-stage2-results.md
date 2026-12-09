@@ -9,8 +9,8 @@ Date: 2026-12-08. Branch `globes-stage2`. Measured on the owner's PC: the view i
 | Sun pictures north up; 2003 SOHO flip corrected | Passes |
 | Disk center and radius | Passes, without `scaleCorrection` |
 | Snapshots | Done |
-| Offline fallback | Shown correctly, but **once requested twice within 60 s** (see below) |
-| Benchmark, Earth | **Fails the 1.2× limit (1.25× and 1.32×)** |
+| Offline fallback | Passes after fix round 1 (ruling R15): at most one request per 60 s |
+| Benchmark, Earth | Passes on re-measurement (1.10× pooled over 3 pairs); the first runs' 1.25× and 1.32× were launch-to-launch noise (see section 4) |
 | Benchmark, Sun | Passes |
 | Installer size | Passes (+5.99 MB) |
 | Live toggles (Venus names, Dwarf planets) | Pass |
@@ -77,6 +77,7 @@ All are in `private\snapshots\stage2\` (not in git). They come from the app's ow
 - `…-venus-1-off.png`, `…-venus-2-on.png`, `…-venus-3-off.png` (new): Venus plain, then radar with 10 names, then plain again.
 - `…-pluto-1-shown.png`, `…-pluto-2-hidden.png` (new): Pluto with 15 names, then an empty view with Dwarf planets off.
 - `bench-*.png`, `bench2-*.png` (new): the benchmark runs.
+- `fix1\` (fix round 1): `sun-offline-2016-05-09T09-from-earth.png` (the offline re-run), the benchmark runs `bench-r1..3-earth-*.png` and `bench-sun-*.png`, and the profiling runs' timings.
 
 ## 3. Offline check
 
@@ -98,13 +99,31 @@ All are in `private\snapshots\stage2\` (not in git). They come from the app's ow
 | 02:17:59.9 | 2015-04-02 09:00 | **2.2 s** |
 | 02:19:02.0 | 2015-04-02 09:00 | 62.1 s |
 
-**Failure: one gap was 2.2 s, not 60 s.**
+**First run: one gap was 2.2 s, not 60 s.**
 - Cause:
   - Connecting to the dead address takes about 2 s on Windows. During that time the clock moved to the next day.
-  - The app cancels a download the clock has left. A cancelled download does not count as "offline".
+  - The app cancelled a download the clock had left, and a cancelled download never counted as "offline".
   - So the next date was asked for as soon as the clock had been still for 1 s.
-- Someone stepping through dates while offline, or on a very slow connection, therefore gets one attempt per date step, not one per minute. Only one attempt runs at a time.
-- This is not fixed; it waits for the owner's decision.
+
+**Fixed in fix round 1 (controller ruling R15).**
+- A download the clock has left is no longer cancelled. It runs to the end, which the 20 s timeout bounds, and its real outcome goes to the download policy. An "offline" result now starts the minute's pause even when the clock has moved on.
+- A stale picture is still not shown.
+- Only one download runs at a time, so a stale one only delays the next date.
+- New test: `Policy_StaleRequestFinishingOffline_PausesTheNewKey`.
+
+**Re-run.** The same dead address, starting 2016-05-09 09:00 (a date not in the cache). The clock moved +1 day every 3 s for 192 s.
+
+| Time (UTC) | Clock date asked for | Gap |
+|---|---|---|
+| 02:29:03.0 | 2016-05-09 09:00 | — |
+| 02:30:05.7 | 2016-05-29 09:00 | 62.6 s |
+| 02:31:10.1 | 2016-06-20 09:00 | 64.5 s |
+| 02:32:13.5 | 2016-07-11 09:00 | 63.4 s |
+
+- Every gap was over 60 s.
+- The row read "None: offline" at 61 of the 64 samples. At the other 3 a request was running, so the row was left out, as designed.
+- No message box; exit code 0.
+- Snapshot: `fix1\sun-offline-2016-05-09T09-from-earth.png`, showing the plain Sun and "None: offline".
 
 ## 4. Benchmark (`--bench`: 200 steps of 0.01 day, UpdateWorld + UpdateView, maximized)
 
@@ -121,15 +140,41 @@ All are in `private\snapshots\stage2\` (not in git). They come from the app's ow
 
 Earth was viewed from the Sun on 2026-06-21 12:00 with names, as in Stage 1. The Sun was viewed from Earth on 2024-05-10 12:00 with names.
 
-**Ratios and verdict:**
-- **Earth: 1.25× and 1.32× the no-globe baseline. This fails the ≤ 1.2× limit.**
-  - Stage 1 was 1.05×.
-  - Globes now add about 1.2–1.8 ms per step, against 0.3–0.5 ms in Stage 1.
-  - Not tuned, as instructed. The likely cause (not checked) is that every frame now updates all 12 globes, most of them off screen.
-- **Sun: 0.67×. This passes.**
-- **Maximum:** the largest single step is 34.1 ms with globes, against Stage 1's 41.7 ms; 25.3 ms without globes, against 32.1 ms.
-  - Both stages exceed 16 ms even without globes, as already noted in Stage 1.
-- Runs vary by about 20% between launches, but every Earth run was over the limit.
+**First ratios:** Earth 1.25× and 1.32× (over the limit); Sun 0.67×.
+
+**Fix round 1: finding the cause.** A temporary stopwatch breakdown of one benchmark pair, Earth with and without globes, in ms per step:
+
+| Part | Globes | No globes |
+|---|---|---|
+| Whole step | 5.13 | 7.78 |
+| Plain balls and moons repositioned (same work in both) | 2.25 | 3.81 |
+| Moons, view part (same work in both) | 0.93 | 1.57 |
+| Globes, world update: all 12 globes | 0.126 | — |
+| Globes, view update, total | 0.332 | — |
+| ... Earth | 0.167 | — |
+| ... Moon | 0.150 | — |
+| ... each of the 9 Stage 2 globes | about 0.001 | — |
+| Feature names | 0.092 | 0.003 |
+| Sun disk and picture | 0.013 | 0.003 |
+
+- The globes' own work is about 0.56 ms per step. About 0.32 ms of it is the day/night lines of Earth and the Moon, which are on screen; Stage 1 had the same.
+- The 9 globes added in Stage 2 cost about 0.1 ms per step together (about 10 µs each for orientation, and 1 µs each for the view).
+- The same plain-ball work, unchanged by globes, took 2.25 ms in one launch and 3.81 ms in the next. So the 1.25× and 1.32× came from the PC running at different speeds from launch to launch, not from the globes.
+- There was nothing worth cutting, so **no benchmark code was changed**.
+
+**Re-measured: 3 alternating pairs, plus the Sun:**
+
+| Pair | Globes, mean | No globes, mean | Ratio |
+|---|---|---|---|
+| Earth 1 | 4.395 ms (max 15.1) | 4.110 ms (max 18.6) | 1.07× |
+| Earth 2 | 5.430 ms (max 20.7) | 5.159 ms (max 23.8) | 1.05× |
+| Earth 3 | 5.668 ms (max 30.2) | 4.847 ms (max 22.6) | 1.17× |
+| Earth, pooled | 5.164 ms | 4.705 ms | **1.10×** |
+| Sun | 1.612 ms (max 10.9) | 3.938 ms (max 14.0) | **0.41×** |
+
+- **Verdict:** Earth passes, every pair ≤ 1.2× and 1.10× pooled; the Sun passes.
+- **Maximum:** the largest single step with globes is 30.2 ms; in Stage 1 it was 41.7 ms. Both stages exceed 16 ms even without globes, as noted in Stage 1.
+- Benchmark snapshots match the earlier ones pixel for pixel in the 3D view, for Earth and for the Sun. This also covers the Sun change above.
 
 ## 5. Installer size (`dotnet publish -c Release -r win-x64 --self-contained true`, zipped with Compress-Archive Optimal)
 
@@ -169,8 +214,8 @@ These were run with a temporary harness in a real app window, and it has been re
 
 ## 7. Not verified
 
-- The Earth benchmark failure's cause: all 12 globes updated each frame is an untested guess.
-- How the offline over-request should be fixed, or whether it matters; this waits for the owner.
+- The benchmark's launch-to-launch spread (about ±25%) was not traced to a cause (CPU clock, background load or garbage collection).
+- The offline fix was checked with a refused connection only, not with a connection that hangs until the 20 s timeout.
 - The DPD position is one observatory's measurement. It was not checked against a third catalog.
 - The 2024 picture has no DPD check, only NOAA's whole-degree positions.
 - The remembered 2024 flare position "S17 W29" was not looked up. The SRS settled the question without it.

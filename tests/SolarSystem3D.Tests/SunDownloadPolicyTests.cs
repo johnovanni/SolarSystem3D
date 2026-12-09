@@ -37,6 +37,25 @@ public class SunDownloadPolicyTests
     }
 
     [Fact]
+    public void Policy_StaleRequestFinishingOffline_PausesTheNewKey()
+    {
+        // Ruling R15: a request the clock has left runs to completion, and its real outcome is reported. An Offline result then
+        // pauses every key for a minute, so stepping through dates while offline cannot start a new request each second.
+        var p = new SunDownloadPolicy();
+        var keyB = Key.AddDays(1);
+        p.NextRequest(100, T0, Later);
+        Assert.Equal(Key, p.NextRequest(100, T0, Later.AddSeconds(1)));
+        p.Started(Key);
+        Assert.Null(p.NextRequest(100, keyB, Later.AddSeconds(1.5)));   // the clock moved on: one at a time, so B waits
+        Assert.Null(p.NextRequest(100, keyB, Later.AddSeconds(2.9)));
+        p.Finished(Key, SunPictureStatus.Offline, Later.AddSeconds(3));  // the stale request's real outcome
+        Assert.False(p.IsCurrent(Key));
+        Assert.Null(p.NextRequest(100, keyB, Later.AddSeconds(4)));
+        Assert.Null(p.NextRequest(100, keyB, Later.AddSeconds(62.9)));
+        Assert.Equal(keyB, p.NextRequest(100, keyB, Later.AddSeconds(63)));
+    }
+
+    [Fact]
     public void Policy_AfterPicture_SameKeyNull()
     {
         var p = new SunDownloadPolicy();

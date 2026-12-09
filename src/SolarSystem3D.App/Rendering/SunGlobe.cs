@@ -43,7 +43,6 @@ public sealed class SunGlobe
     /// <summary>The last result for each request time (key), for the status line.</summary>
     private readonly Dictionary<DateTime, SunPictureStatus> _outcomes = new();
     private bool _offline;
-    private CancellationTokenSource? _cts;
     private DateTime? _inFlightKey;
     private SunPictureInfo? _pictureInfo;
     /// <summary>The request time the shown picture was fetched for.</summary>
@@ -229,13 +228,18 @@ public sealed class SunGlobe
 
     // ------------------------------------------------------------------ the picture
 
-    /// <summary>Cancels a download the clock has left, and starts one if the policy asks for it.</summary>
+    /// <summary>
+    /// Starts a download if the policy asks for it. A download the clock has left is not cancelled (ruling R15): it runs to
+    /// the end (the service's 20 s timeout bounds it), its real outcome goes to the policy, so an Offline result still starts
+    /// the minute's pause, and <see cref="Finish"/> does not show a stale picture. Only one runs at a time, so a stale download
+    /// only delays the next key. (Task 8 cancelled it, and a cancelled download never reported Offline, so stepping through
+    /// dates while offline started a new request every second or two.)
+    /// </summary>
     private void Drive()
     {
         if (_service is null) return;
         var now = DateTime.UtcNow;
         var next = _policy.NextRequest(_requestDiameterPx, _clockUtc, now); // also tells the policy the current key
-        if (_inFlightKey is { } running && !_policy.IsCurrent(running)) _cts?.Cancel();
         if (next is { } key) Start(key);
         bool waiting = _inFlightKey is null && Due(now);
         if (waiting != _poll.IsEnabled) _poll.IsEnabled = waiting; // the policy only says yes once the clock has settled
@@ -278,20 +282,19 @@ public sealed class SunGlobe
     {
         _policy.Started(key);
         _inFlightKey = key;
-        var cts = _cts = new CancellationTokenSource();
         var service = _service!;
         var color = Color;
         Task.Run(async () =>
         {
-            SunPictureResult? result = null; // null: cancelled
+            SunPictureResult result;
             Material? material = null;
             try
             {
-                result = await service.GetAsync(key, cts.Token).ConfigureAwait(false);
+                // Never cancelled (ruling R15). At app exit the HTTP client is disposed, which ends the request; Finish is then a no-op.
+                result = await service.GetAsync(key, CancellationToken.None).ConfigureAwait(false);
                 if (result.Status == SunPictureStatus.Picture)
                 {
-                    try { material = BuildPicture(result.Png!, result.Info!, color, cts.Token); }
-                    catch (OperationCanceledException) when (cts.IsCancellationRequested) { result = null; }
+                    try { material = BuildPicture(result.Png!, result.Info!, color, CancellationToken.None); }
                     catch (Exception ex)
                     {
                         Debug.WriteLine($"Sun picture for {key:u} could not be built: {ex}");
@@ -299,35 +302,25 @@ public sealed class SunGlobe
                     }
                 }
             }
-            catch (OperationCanceledException) when (cts.IsCancellationRequested) { result = null; }
             catch (Exception ex)
             {
                 Debug.WriteLine($"Sun picture for {key:u} failed: {ex}");
                 result = new SunPictureResult(SunPictureStatus.Failed, null, null);
             }
-            _ = _dispatcher.InvokeAsync(() => Finish(key, cts, result, material));
+            _ = _dispatcher.InvokeAsync(() => Finish(key, result, material));
         });
     }
 
-    /// <summary>UI thread: records the outcome and shows the picture if the clock still wants it.</summary>
-    private void Finish(DateTime key, CancellationTokenSource cts, SunPictureResult? result, Material? material)
+    /// <summary>
+    /// UI thread: records the real outcome, also for a key the clock has left (ruling R15), and shows the picture only if the
+    /// clock still wants it.
+    /// </summary>
+    private void Finish(DateTime key, SunPictureResult result, Material? material)
     {
         try
         {
-            if (ReferenceEquals(_cts, cts))
-            {
-                _cts = null;
-                _inFlightKey = null;
-            }
-            cts.Dispose();
+            _inFlightKey = null;
             var now = DateTime.UtcNow;
-            if (result is null)
-            {
-                // Cancelled because the clock moved on. "Downloading" is no outcome: it only frees the policy's one download slot.
-                _policy.Finished(key, SunPictureStatus.Downloading, now);
-                return;
-            }
-
             var status = result.Status;
             if (status == SunPictureStatus.Picture && material != null && result.Info is { } info)
             {
