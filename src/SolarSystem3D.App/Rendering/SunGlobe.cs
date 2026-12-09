@@ -66,7 +66,7 @@ public sealed class SunGlobe
         _poll.Tick += (_, _) => { Drive(); Refresh(); CheckIdle(); };
     }
 
-    /// <summary>The edge-darkening disk. Transparent: the scene must draw it after the opaque bodies.</summary>
+    /// <summary>The edge-darkening disk. Transparent: the scene must draw it last, after every ball, line and marker.</summary>
     public GeometryModel3D LimbDisk { get; }
 
     /// <summary>The Sun's display color, used to tint pictures (value × color, clamped).</summary>
@@ -99,8 +99,13 @@ public sealed class SunGlobe
         bool big = inView && diameterPx >= SunDownloadPolicy.MinDiameterPx;
         _requestDiameterPx = inView ? diameterPx : 0; // no download for a Sun that is off screen
 
+        // Ruling R12 (Task 8 review): a picture stays while it is usable (within ±1 day of the clock), also while the next hour's
+        // picture downloads, so the Sun does not go plain every clock hour. Only an unusable picture is taken off here.
         if (_pictureInfo is { } shown && !SunPictureSources.IsUsable(clockUtc, shown.TakenUtc))
+        {
+            if (_pictureKey is { } hiddenKey) _policy.Hidden(hiddenKey); // so it is asked for again if the clock comes back
             ShowPicture(null, null);
+        }
         Drive();
         Refresh();
         CheckIdle();
@@ -163,7 +168,12 @@ public sealed class SunGlobe
     }
 
     /// <summary>
-    /// The darkening brush for a Sun of angular radius α (sin α = <paramref name="sinA"/>): black with alpha 1 − I(μ)/I(1).
+    /// The darkening brush for a Sun of angular radius α (sin α = <paramref name="sinA"/>): black with alpha a chosen so that the
+    /// displayed <b>light</b> follows I(μ)/I(1) (<see cref="LimbDarkening.Relative"/>). WPF blends in display (sRGB-encoded) values:
+    /// black at alpha a over code value c gives c(1 − a), whose light is decode(c(1 − a)). So 1 − a = encode(I), the exact sRGB
+    /// transfer function (IEC 61966-2-1), which is exact for a channel at full value (the Sun's red) and within 1.5 % in light
+    /// for its green; its weak blue channel comes out up to 18 % too bright at the very limb, where blue carries little light.
+    /// (Plain 1 − a = I, as first built, made the light fall as about I^2.2: 39 % too dark at ρ 0.9.)
     /// Stop k is at incidence angle θ = 90° · k / 15 (μ = cos θ), so the stops crowd toward the limb, where the law changes fastest.
     /// A ray at angle β from the line to the Sun's center meets the surface at incidence i with sin i = sin β / sin α (law of sines),
     /// so μ = √(1 − ρ²) with ρ = sin β / sin α, the fraction of the visible radius. On the disk the radial fraction is
@@ -179,12 +189,19 @@ public sealed class SunGlobe
             double mu = Math.Cos(theta);
             double sinB = Math.Sin(theta) * sinA;
             double offset = k == GradientStops - 1 ? 1 : Math.Tan(Math.Asin(sinB)) / tanA;
-            double alpha = 1 - LimbDarkening.Relative(mu);
+            double alpha = 1 - SrgbEncode(LimbDarkening.Relative(mu));
             stops.Add(new GradientStop(Color.FromArgb((byte)Math.Round(255 * Math.Clamp(alpha, 0, 1)), 0, 0, 0), offset));
         }
         var brush = new RadialGradientBrush(stops); // centered, radius 0.5 of the texture-coordinate box: the disk's edge
         brush.Freeze();
         return brush;
+    }
+
+    /// <summary>The sRGB transfer function: linear light (0..1) to display value (0..1).</summary>
+    public static double SrgbEncode(double linear)
+    {
+        linear = Math.Clamp(linear, 0, 1);
+        return linear <= 0.0031308 ? 12.92 * linear : 1.055 * Math.Pow(linear, 1 / 2.4) - 0.055;
     }
 
     /// <summary>A unit disk in the XY plane (center plus ring), texture coordinates filling [0, 1]² (the ring touches all four sides).</summary>
@@ -233,6 +250,7 @@ public sealed class SunGlobe
         if (_pictureInfo != null && _pictureKey == key) return false;
         if (_outcomes.TryGetValue(key, out var o))
             return o is SunPictureStatus.Failed or SunPictureStatus.Offline
+                   || o == SunPictureStatus.Picture // fetched before but not shown now (the clock came back): the disk cache answers
                    || (o == SunPictureStatus.NoPictureForDate && now - key <= SunDownloadPolicy.RecentNoPicture);
         return true;
     }
@@ -241,9 +259,10 @@ public sealed class SunGlobe
     {
         if (_inFlightKey != null) return false;
         if (!Due(DateTime.UtcNow)) return true;
-        // Already tried (a retry after a failure waits a minute), or every download is paused after going offline.
+        // Already tried and failed (a retry waits a minute), or every download is paused after going offline. A key whose picture
+        // was fetched before but is not shown now is still due: it comes back from the disk cache.
         var key = SunPictureSources.RequestTime(_clockUtc, DateTime.UtcNow);
-        return _outcomes.ContainsKey(key) || _offline;
+        return (_outcomes.TryGetValue(key, out var o) && o != SunPictureStatus.Picture) || _offline;
     }
 
     private void CheckIdle()

@@ -47,6 +47,41 @@ public class SunDownloadPolicyTests
         Assert.Null(p.NextRequest(100, T0, T0.AddMinutes(10)));
     }
 
+    /// <summary>
+    /// Review finding (Task 8): picture A shown, the clock goes to a date with no picture source (A is dropped as unusable), then back
+    /// to A with the view still. After <see cref="SunDownloadPolicy.Hidden"/> A is asked for again; without it, never.
+    /// </summary>
+    [Fact]
+    public void Policy_HiddenPicture_IsAskedForAgainWhenTheClockReturns()
+    {
+        var before1996 = new DateTime(1990, 3, 1, 0, 0, 0, DateTimeKind.Utc);
+        foreach (bool hide in new[] { true, false })
+        {
+            var p = new SunDownloadPolicy();
+            p.NextRequest(100, T0, Later);
+            Assert.Equal(Key, p.NextRequest(100, T0, Later.AddSeconds(1)));
+            p.Started(Key);
+            p.Finished(Key, SunPictureStatus.Picture, Later.AddSeconds(2));
+            Assert.Null(p.NextRequest(100, before1996, Later.AddSeconds(3))); // no source before 1996
+            if (hide) p.Hidden(Key);
+            Assert.Null(p.NextRequest(100, T0, Later.AddSeconds(5)));        // back to A: settling
+            var again = p.NextRequest(100, T0, Later.AddSeconds(6.5));
+            if (hide) Assert.Equal(Key, again); else Assert.Null(again);
+        }
+    }
+
+    [Fact]
+    public void Policy_Hidden_OtherKeyChangesNothing()
+    {
+        var p = new SunDownloadPolicy();
+        p.NextRequest(100, T0, Later);
+        p.NextRequest(100, T0, Later.AddSeconds(1));
+        p.Started(Key);
+        p.Finished(Key, SunPictureStatus.Picture, Later.AddSeconds(2));
+        p.Hidden(Key.AddHours(5));
+        Assert.Null(p.NextRequest(100, T0, Later.AddSeconds(10)));
+    }
+
     [Fact]
     public void Policy_AfterNoPicture_SameKeyNull()
     {

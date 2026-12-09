@@ -37,6 +37,8 @@ public sealed class SceneRenderer
     private readonly Dictionary<CelestialBody, GeometryModel3D> _spheres = new();
     private readonly GlobeRenderer _globes;
     private readonly SunGlobe _sun;
+    /// <summary>Holds the Sun's edge-darkening disk; kept the last visual of the viewport (see <see cref="UpdateSun"/>).</summary>
+    private readonly ModelVisual3D _sunDiskVisual = new();
     private readonly bool _drawGlobes;
     private GeometryModel3D? _rings;
     private Planet? _ringedPlanet;
@@ -217,7 +219,7 @@ public sealed class SceneRenderer
         }
 
         if (_globes.Contains(system.Sun)) _sun.Reapply(); // the Sun's model is new: put its picture back
-        else SetChildPresent(_sceneGroup, _sun.LimbDisk, false);
+        else _sunDiskVisual.Content = null;
 
         foreach (var list in _asteroidGroups.Values) list.Clear();
         foreach (var a in system.Asteroids) _asteroidGroups[GroupOf(a)].Add(a);
@@ -246,8 +248,7 @@ public sealed class SceneRenderer
             model.Transform = new MatrixTransform3D(new Matrix3D(r, 0, 0, 0, 0, r, 0, 0, 0, 0, r, 0, p.X, p.Y, p.Z, 1));
         }
         _globes.UpdateWorld(SimulationUtc, _options.BodyScale, ToScene, _system.Sun.Position);
-        // Before the Sun's edge-darkening disk, which is transparent and must be drawn after every opaque ball.
-        SetChildPresent(_sceneGroup, _moonSpheres, _options.ShowMoons, insertAt: _sceneGroup.Children.IndexOf(_majorSpheres) + 1);
+        SetChildPresent(_sceneGroup, _moonSpheres, _options.ShowMoons);
         UpdateDwarfSpheres();
         if (_rings != null && _ringedPlanet?.Rings is { } rings)
         {
@@ -436,9 +437,11 @@ public sealed class SceneRenderer
     }
 
     /// <summary>
-    /// The Sun's edge darkening and picture (<see cref="SunGlobe"/>), when the Sun is a globe. The disk is the last child of the scene
-    /// group: WPF writes depth for transparent pixels too, so a transparent model must be drawn after what lies behind it. It sits
-    /// just in front of the Sun's near surface, so anything nearer the camera (a planet crossing the Sun) still draws in front.
+    /// The Sun's edge darkening and picture (<see cref="SunGlobe"/>), when the Sun is a globe. The disk sits just in front of the Sun's
+    /// near surface and is the <b>last visual</b> of the viewport, after every ball, line and marker: WPF writes depth for transparent
+    /// pixels too, so whatever were drawn after it would be cut where it lies behind the disk plane (in the cap between that plane
+    /// and the Sun's near side, up to about one solar radius deep near the limb). Drawn last, such lines and markers are darkened
+    /// instead, and anything nearer the camera than the disk (a planet crossing the Sun) is not darkened at all.
     /// </summary>
     private void UpdateSun(Projector proj, PerspectiveCamera camera)
     {
@@ -449,9 +452,14 @@ public sealed class SceneRenderer
             double r = spec.EquatorialKm / AuKm * GlobeRenderer.DrawScale(sun, _options.BodyScale);
             disk = _sun.Update(proj, camera.NearPlaneDistance, ToScene(sun), r, SimulationUtc);
         }
-        int at = _sceneGroup.Children.IndexOf(_sun.LimbDisk);
-        if (disk && at >= 0 && at != _sceneGroup.Children.Count - 1) _sceneGroup.Children.RemoveAt(at); // keep it last
-        SetChildPresent(_sceneGroup, _sun.LimbDisk, disk);
+        var content = disk ? _sun.LimbDisk : null;
+        if (!ReferenceEquals(_sunDiskVisual.Content, content)) _sunDiskVisual.Content = content;
+        var children = _viewport.Children;
+        if (disk && (children.Count == 0 || !ReferenceEquals(children[^1], _sunDiskVisual)))
+        {
+            children.Remove(_sunDiskVisual); // other visuals were added since (Rebuild's markers, the globes' lines): go back to the end
+            children.Add(_sunDiskVisual);
+        }
     }
 
     private void PlaceLabels(Projector proj)

@@ -127,6 +127,7 @@ downloaded, it shows a plain Sun with its edge darkening. The info panel says wh
 - SOHO/MDI (1996 to 2011): "Courtesy of SOHO/MDI consortium. SOHO is a project of international cooperation between ESA and NASA."
   ([SOHO copyright notice](https://soho.nascom.nasa.gov/data/summary/copyright.html))
 - Pictures served by Helioviewer.org, part of the Helioviewer Project, funded by ESA and NASA.
+- SOHO and SDO encourage non-commercial and educational use of their pictures and need no permission for it; other uses are not covered.
 
 Details, terms and how each picture is processed are in the same `CREDITS.md`.
 

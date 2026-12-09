@@ -40,6 +40,15 @@ public sealed class SunDownloadPolicy
 
     public void Started(DateTime key) => _inFlight = true;
 
+    /// <summary>
+    /// The App stopped showing the picture for <paramref name="key"/> (the clock moved more than a day away), so it may be asked
+    /// for again when the clock comes back to that hour (the disk cache then answers at once).
+    /// </summary>
+    public void Hidden(DateTime key)
+    {
+        if (_shown == key) _shown = null;
+    }
+
     public void Finished(DateTime key, SunPictureStatus status, DateTime nowUtc)
     {
         _inFlight = false;
