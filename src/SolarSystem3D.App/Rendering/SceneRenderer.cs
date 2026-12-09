@@ -372,7 +372,7 @@ public sealed class SceneRenderer
         AdjustClipPlanes(camera);
         var proj = new Projector(camera, _viewport.ActualWidth, _viewport.ActualHeight);
         double jd = _system.JulianDateTT;
-        _globes.UpdateView(proj, _options.ShowMoons);
+        _globes.UpdateView(proj, _options.ShowMoons, _options.ShowDwarfPlanets, _options.LabelFeatures);
 
         // Moons: show a moon only once its orbit is big enough on screen to separate it from its planet.
         _visibleMoons.Clear();
@@ -448,7 +448,7 @@ public sealed class SceneRenderer
                          .OrderBy(m => m.IsIrregular).ThenByDescending(m => m.RadiusKm))
                 Label(m, MoonLabel, false, 11);
         }
-        _globes.PlaceFeatureLabels(proj, _labels, _options.LabelFeatures, _options.ShowMoons, Hidden);
+        _globes.PlaceFeatureLabels(proj, _labels, _options.LabelFeatures, _options.ShowMoons, _options.ShowDwarfPlanets, Hidden);
         if (_options.LabelAsteroids && _options.ShowAsteroids)
         {
             int placed = 0;
@@ -486,13 +486,16 @@ public sealed class SceneRenderer
         _labels.End();
     }
 
-    /// <summary>Balls drawn now that are big enough on screen to hide a label (at least <see cref="MinOccluderPx"/> across).</summary>
+    /// <summary>
+    /// Balls drawn now that are big enough on screen to hide a label (at least <see cref="MinOccluderPx"/> across). A globe
+    /// counts at its surface's equatorial radius, also while it is drawn plain (Venus with names off).
+    /// </summary>
     private List<Sphere> Occluders(Projector proj)
     {
         var list = new List<Sphere>();
         foreach (var body in _spheres.Keys)
         {
-            if ((body is NaturalSatellite && !_options.ShowMoons) || (body is DwarfPlanet && !_options.ShowDwarfPlanets)) continue;
+            if (!GlobeLayers.IsShown(body, _options.ShowMoons, _options.ShowDwarfPlanets)) continue;
             double scale = body is Star ? Math.Min(_options.BodyScale, 10) : _options.BodyScale; // as drawn in UpdateWorld
             double km = _globes.Contains(body) && GlobeCatalog.TryGet(body.Id, out var spec) ? spec.EquatorialKm : body.RadiusKm;
             double r = km / AuKm * scale;

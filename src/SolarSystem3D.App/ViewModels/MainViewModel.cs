@@ -34,6 +34,8 @@ public sealed partial class MainViewModel : ObservableObject
     public MainViewModel()
     {
         Clock.PropertyChanged += OnClockChanged;
+        // Venus's map note depends on "Feature names" (GlobeSpec.CaptionFor).
+        Display.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(DisplayOptions.LabelFeatures)) RefreshInfo(); };
     }
 
     public SimulationClock Clock { get; } = new();
@@ -276,7 +278,7 @@ public sealed partial class MainViewModel : ObservableObject
         InfoRows.Add(new("Mean radius", radius));
         if (GlobeCatalog.TryGet(b.Id, out var globe))
         {
-            InfoRows.Add(new("Surface map", globe.Caption));
+            InfoRows.Add(new("Surface map", globe.CaptionFor(Display.LabelFeatures)));
             InfoRows.Add(new("Map credit", globe.Credit));
         }
 

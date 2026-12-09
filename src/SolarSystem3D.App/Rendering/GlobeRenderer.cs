@@ -16,6 +16,8 @@ namespace SolarSystem3D.App.Rendering;
 /// gives each one GlobeCore's ellipsoid mesh from the start, orients and sizes it with <see cref="GlobeGeometry.ModelMatrix"/>,
 /// and decodes its map in the background once it is big enough on screen (<see cref="MapLoadPolicy"/>). Until a map
 /// lands the globe keeps its plain material; loading a map swaps only the material, so the shape never changes.
+/// A globe whose map shows only with feature names (Venus, <see cref="GlobeLayers.ShowSurfaceMap"/>) is a plain ball while
+/// names are off: its map is decoded only once names are first on, and kept for the next time they are.
 /// </summary>
 public sealed class GlobeRenderer
 {
@@ -31,6 +33,12 @@ public sealed class GlobeRenderer
         public GeometryModel3D Model { get; } = model;
         public GlobeSpec Spec { get; } = spec;
         public MapLoadPolicy Policy { get; } = new();
+        /// <summary>The ball's own plain material, shown until a map lands and while the map is not wanted.</summary>
+        public Material PlainMaterial { get; } = model.Material;
+        /// <summary>The latest decoded map, kept while the map is not wanted so it is not decoded again.</summary>
+        public Material? MapMaterial { get; set; }
+        /// <summary>Whether the map layer is wanted now (<see cref="GlobeLayers.ShowSurfaceMap"/>).</summary>
+        public bool MapWanted { get; set; } = !spec.SurfaceMapOnlyWithNames;
         public Matrix3d? Orientation { get; set; }
         public Point3D ScenePosition { get; set; }
         public double RadiusAu { get; set; }
@@ -113,23 +121,36 @@ public sealed class GlobeRenderer
         }
     }
 
-    /// <summary>Starts map decodes for globes that have become big enough on screen, and shows or hides each day/night line.</summary>
-    public void UpdateView(Projector proj, bool showMoons)
+    /// <summary>
+    /// Shows each globe's map or plain material (<see cref="GlobeLayers.ShowSurfaceMap"/>), starts map decodes for shown globes
+    /// that have become big enough on screen, and shows or hides each day/night line. A globe hidden by the display options
+    /// (<see cref="GlobeLayers.IsShown"/>) gets no decode and no line.
+    /// </summary>
+    public void UpdateView(Projector proj, bool showMoons, bool showDwarfPlanets, bool labelFeatures)
     {
         foreach (var g in _globes.Values)
         {
             if (g.Orientation is null) continue; // not placed yet
+            g.MapWanted = GlobeLayers.ShowSurfaceMap(g.Spec, labelFeatures);
+            ApplyMaterial(g);
+            bool shown = GlobeLayers.IsShown(g.Body, showMoons, showDwarfPlanets);
             double diameterPx = proj.PixelSize(2 * g.RadiusAu, g.ScenePosition);
-            if (InView(proj, g, diameterPx) && g.Policy.NextRequest(diameterPx, MapFullWidth) is int width) StartDecode(g, width);
-            UpdateTerminator(g, diameterPx >= GlobeThresholds.TerminatorPx && IsShown(g, showMoons));
+            if (shown && g.MapWanted && InView(proj, g, diameterPx) && g.Policy.NextRequest(diameterPx, MapFullWidth) is int width)
+                StartDecode(g, width);
+            UpdateTerminator(g, diameterPx >= GlobeThresholds.TerminatorPx && shown);
         }
+    }
+
+    /// <summary>Puts the map on the globe if it is wanted and decoded, otherwise the plain material. Changes nothing if already so.</summary>
+    private static void ApplyMaterial(Globe g)
+    {
+        var material = g.MapWanted && g.MapMaterial is { } map ? map : g.PlainMaterial;
+        if (!ReferenceEquals(g.Model.Material, material)) g.Model.Material = material;
     }
 
     /// <summary>True when the globe's centre is in front of the camera and its disc overlaps the viewport.</summary>
     private static bool InView(Projector proj, Globe g, double diameterPx) =>
         proj.Depth(g.ScenePosition) > 0 && proj.TryProject(g.ScenePosition, out var c) && proj.IsOnScreen(c, diameterPx / 2);
-
-    private static bool IsShown(Globe g, bool showMoons) => g.Body is not NaturalSatellite || showMoons;
 
     /// <summary>
     /// Shows the day/night line when <paramref name="visible"/>. The ring is recomputed only when the Sun's body-fixed
@@ -170,14 +191,14 @@ public sealed class GlobeRenderer
     /// Call after planet and moon labels so those keep priority. With <paramref name="enabled"/> false it only clears the dots.
     /// </summary>
     /// <param name="hidden">True for a scene point hidden behind another ball (a globe's own face is handled by the horizon test).</param>
-    public void PlaceFeatureLabels(Projector proj, LabelOverlay labels, bool enabled, bool showMoons, Func<Point3D, bool> hidden)
+    public void PlaceFeatureLabels(Projector proj, LabelOverlay labels, bool enabled, bool showMoons, bool showDwarfPlanets, Func<Point3D, bool> hidden)
     {
         var dots = new Point3DCollection();
         if (enabled)
         {
             foreach (var g in _globes.Values)
             {
-                if (g.Orientation is not { } orientation || !IsShown(g, showMoons)) continue;
+                if (g.Orientation is not { } orientation || !GlobeLayers.IsShown(g.Body, showMoons, showDwarfPlanets)) continue;
                 if (proj.PixelSize(2 * g.RadiusAu, g.ScenePosition) < GlobeThresholds.NamesPx) continue;
                 g.Features ??= FeatureNames.Load(g.Spec.FeatureFile);
                 if (g.Features.Count == 0) continue;
@@ -250,7 +271,8 @@ public sealed class GlobeRenderer
             }
             var material = new DiffuseMaterial(new ImageBrush(bitmap));
             material.Freeze();
-            globe.Model.Material = material;
+            globe.MapMaterial = material;
+            ApplyMaterial(globe); // the map may have been turned off while it decoded
             globe.Policy.Completed(width);
             MapApplied?.Invoke(this, EventArgs.Empty);
         }
