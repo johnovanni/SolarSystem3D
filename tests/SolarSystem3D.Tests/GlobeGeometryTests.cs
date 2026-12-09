@@ -106,7 +106,15 @@ public class GlobeGeometryTests
             Assert.Contains("A. A. Simon", g.Credit);
             Assert.Contains("M. H. Wong", g.Credit);
             Assert.Contains(year, g.Caption);
-            Assert.Contains("stretched for display", g.Caption);
+            // Jupiter uses OPAL's own preview (each filter stretched on its own); Saturn, Uranus and Neptune are built from the FITS
+            // with one gain for all three filters, so their color ratios are real and only the brightness is scaled (CREDITS.md).
+            if (id == "599")
+                Assert.Contains("stretched for display", g.Caption);
+            else
+            {
+                Assert.Contains("one brightness scale for all three filters", g.Caption);
+                Assert.DoesNotContain("stretched", g.Caption);
+            }
             Assert.Contains("will not match this date", g.Caption);
             int start = credits.IndexOf("## " + g.MapFile, StringComparison.Ordinal);
             int next = credits.IndexOf("\n## ", start + 1, StringComparison.Ordinal);
