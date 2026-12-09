@@ -125,7 +125,7 @@ OPAL = {
                        "Uranus data were acquired with WFC3/UVIS between October 19, 2026 00:50 UT and October 20, 2026 10:21 UT"]),
     "Neptune": dict(
         dir="cycle33/neptune/", stem="neptune-2026", filters="f467m-f547m-f657n", size=(721, 361), pitch=0.5, nodes=True,
-        radii=(24764.0, 24341.0), out="neptune.jpg", fits="f657n",
+        radii=(24764.0, 24341.0), out="neptune.jpg", fits="f657n", system_2009=True,
         readme_quotes=["equatorial and polar radii of 24764 and 24341 km",
                        "left edge = 360 deg W. longitude, decreasing to the right",
                        "between -90 and +90 deg planetographic latitude",
@@ -422,9 +422,10 @@ def interp_axis(a, pos, axis, wrap):
     return np.take(a, i0, axis=axis) * (1 - t) + np.take(a, i1, axis=axis) * t
 
 
-def opal_to_app_frame(rgb, spec):
+def opal_to_app_frame(rgb, spec, roll_deg=0.0):
     """OPAL map (north up, planetographic latitude, column angle x = east longitude, left edge 0) -> the app's 4096x2048
-    (planetocentric latitude, left edge -180, east-positive)."""
+    (planetocentric latitude, left edge -180, east-positive). roll_deg is added to every longitude (Neptune: from its own
+    System III to the IAU 2015 frame the app uses)."""
     h, w = rgb.shape[:2]
     pitch, nodes = spec["pitch"], spec["nodes"]
     a_eq, b_pol = spec["radii"]
@@ -435,13 +436,32 @@ def opal_to_app_frame(rgb, spec):
         assert (w, h) == (round(360 / pitch), round(180 / pitch)), (w, h)
     off = 0.0 if nodes else 0.5  # sample k is at k*pitch (nodes) or (k+0.5)*pitch (cell centers)
     lon = -180.0 + (np.arange(WIDTH) + 0.5) * 360.0 / WIDTH
-    col = (lon % 360.0) / pitch - off
+    col = ((lon - roll_deg) % 360.0) / pitch - off
     phi_c = np.radians(90.0 - (np.arange(HEIGHT) + 0.5) * 180.0 / HEIGHT)
     phi_g = np.degrees(np.arctan2(a_eq ** 2 * np.sin(phi_c), b_pol ** 2 * np.cos(phi_c)))  # tan(phi_g) = (a/b)^2 tan(phi_c)
     print(f"  planetographic minus planetocentric latitude: largest {np.max(np.abs(phi_g - np.degrees(phi_c))):.3f} deg")
     row = (90.0 - phi_g) / pitch - off
     out = interp_axis(np.asarray(rgb, dtype=np.float64), col, axis=1, wrap=True)
     return interp_axis(out, row, axis=0, wrap=False)
+
+
+def neptune_roll(fits_path):
+    """Longitude roll from Neptune's own System III (IAU 2009 / pck00010.tpc: W = 253.18 + 536.3128492 d - 0.48 sin N, which the OPAL
+    map uses, see verify_opal_longitude.py) to the IAU 2015 model AstroCore uses (W = 249.978 + 541.1397757 d - 0.48 sin N), at
+    the middle of the mosaic's observations and the time the light left Neptune (light time about 4 hours). A feature at east
+    longitude E in the first is at E + roll in the second at that moment. The two differ by 4.83 deg/day, so the 14 hours of the
+    mosaic span about 2.8 deg: that spread is the error of the roll."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves this folder off the path
+    from astropy.io import fits
+    from astropy.time import Time
+    from opal_geometry import neptune_roll_deg
+    h = fits.getheader(fits_path)
+    t0, t1 = Time(h["DATE-OBS"]), Time(h["EXPEND"], format="mjd", scale="utc")
+    ends = [neptune_roll_deg(t.utc.isot) for t in (t0, t1)]
+    roll = neptune_roll_deg((t0 + (t1 - t0) / 2).utc.isot)
+    print(f"  Neptune frame roll (2009 System III -> IAU 2015): {roll:.2f} deg at the mosaic's middle ({ends[0]:.2f} at the first "
+          f"observation, {ends[1]:.2f} at the last)")
+    return roll
 
 
 def prepare_opal(verify):
@@ -457,6 +477,8 @@ def prepare_opal(verify):
         print(f"  README (sha256 {sha256(readme)}) confirms: " + "; ".join(spec["readme_quotes"][:3]))
         tif_name = f"hlsp_opal_hst_wfc3-uvis_{spec['stem']}{OPAL_ROTATION}_{spec['filters']}_v1_globalmap.tif"
         tif = download(base + tif_name, cdir / tif_name)
+        tif_b = tif_name.replace(f"{spec['stem']}{OPAL_ROTATION}_", f"{spec['stem']}b_")  # rotation B: only used by verify_opal_longitude.py
+        download(base + tif_b, cdir / tif_b)
         print(f"  source sha256 {sha256(tif)}")
         if spec.get("fits"):  # one filter's FITS (about 1 to 6 MB): its header has the visit times, used by verify_opal_longitude.py
             fits_name = f"hlsp_opal_hst_wfc3-uvis_{spec['stem']}{OPAL_ROTATION}_{spec['fits']}_v1_globalmap.fits"
@@ -466,7 +488,10 @@ def prepare_opal(verify):
             rgb = np.asarray(im, dtype=np.float64)
         black = float((rgb.max(axis=2) == 0).mean())
         print(f"  source {spec['size'][0]}x{spec['size'][1]}, pixels that are exactly 0 in every band (not mapped): {black * 100:.2f}%")
-        out = opal_to_app_frame(rgb, spec)
+        roll = 0.0
+        if spec.get("system_2009"):
+            roll = neptune_roll(cdir / f"hlsp_opal_hst_wfc3-uvis_{spec['stem']}{OPAL_ROTATION}_{spec['fits']}_v1_globalmap.fits")
+        out = opal_to_app_frame(rgb, spec, roll)
         zero = float((out.max(axis=2) < 1).mean())
         print(f"  output pixels below 1 in every band: {zero * 100:.2f}%")
         save_jpeg(out, spec["out"])

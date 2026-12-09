@@ -75,25 +75,6 @@ public class GlobeGeometryTests
     }
 
     [Fact]
-    public void VenusClouds_MapEpochMatchesSurfaceFrame()
-    {
-        var epoch = new DateTime(2016, 3, 1, 12, 0, 0, DateTimeKind.Utc);
-        var clouds = VenusClouds.Rotation(epoch);
-        var a = clouds.BodyFixedToEcliptic(epoch);
-        var b = ((IBodyRotation)BodyRotations.Venus).BodyFixedToEcliptic(epoch);
-        for (int i = 0; i < 3; i++)
-        {
-            var v = new Vector3d(i == 0 ? 1 : 0, i == 1 ? 1 : 0, i == 2 ? 1 : 0);
-            Assert.True(Vector3d.Distance(a * v, b * v) < 1e-9);
-        }
-        // One day later the cloud W has advanced by omega (retrograde, -360/period) relative to epoch.
-        double omega = -360.0 / VenusClouds.PeriodDays;
-        var w0 = ((IauRotationModel)clouds).AnglesAt(AstroTime.ToJulianDayTT(epoch)).WDeg;
-        var w1 = ((IauRotationModel)clouds).AnglesAt(AstroTime.ToJulianDayTT(epoch.AddDays(1))).WDeg;
-        Assert.Equal(omega, w1 - w0, 6);
-    }
-
-    [Fact]
     public void Catalog_CaptionsAndCredits()
     {
         string dir = AppContext.BaseDirectory;
@@ -125,14 +106,21 @@ public class GlobeGeometryTests
             Assert.Contains("A. A. Simon", g.Credit);
             Assert.Contains("M. H. Wong", g.Credit);
             Assert.Contains(year, g.Caption);
-            Assert.Contains("CC BY 4.0", credits[credits.IndexOf("## " + g.MapFile, StringComparison.Ordinal)..]);
+            Assert.Contains("three-filter color", g.Caption);
+            Assert.Contains("will not match this date", g.Caption);
+            int start = credits.IndexOf("## " + g.MapFile, StringComparison.Ordinal);
+            int next = credits.IndexOf("\n## ", start + 1, StringComparison.Ordinal);
+            Assert.Contains("CC BY 4.0", credits[start..(next < 0 ? credits.Length : next)]);
         }
 
-        // The Venus cloud layer has a caption and credit; its map is not in CREDITS.md while the Akatsuki product is unresolved.
+        // Venus: plain ball with names off (own note), radar map with names on.
         Assert.True(GlobeCatalog.TryGet("299", out var venus));
-        Assert.NotNull(venus.Clouds);
-        Assert.False(string.IsNullOrWhiteSpace(venus.Clouds!.Caption));
-        Assert.False(string.IsNullOrWhiteSpace(venus.Clouds.Credit));
+        Assert.False(string.IsNullOrWhiteSpace(venus.CaptionWithoutNames));
+        Assert.Equal(venus.Caption, venus.CaptionFor(true));
+        Assert.Equal(venus.CaptionWithoutNames, venus.CaptionFor(false));
+        Assert.Contains("Feature names", venus.CaptionFor(false));
+        Assert.Contains("radar", venus.CaptionFor(true));
+        Assert.Equal(1, GlobeCatalog.All.Count(g => g.CaptionWithoutNames != null));
     }
 
     [Fact]
@@ -142,11 +130,7 @@ public class GlobeGeometryTests
         {
             Assert.DoesNotContain("<", g.Caption);
             Assert.DoesNotContain("year", g.Caption, StringComparison.OrdinalIgnoreCase);
-            if (g.Clouds is not null)
-            {
-                Assert.DoesNotContain("<", g.Clouds.Caption);
-                Assert.DoesNotContain("<", g.Clouds.Credit);
-            }
+            if (g.CaptionWithoutNames is not null) Assert.DoesNotContain("<", g.CaptionWithoutNames);
         }
     }
 

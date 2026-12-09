@@ -25,60 +25,17 @@ Usage: python -I tools/maps/verify_opal_longitude.py   (exit 0 when every expect
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script's folder off the path
+
 import numpy as np
-from astropy.coordinates import get_body_barycentric, solar_system_ephemeris
 from astropy.io import fits
 from astropy.time import Time
 from PIL import Image
 
+from opal_geometry import sub_earth
+
 ROOT = Path(__file__).resolve().parents[2]
 OPAL = ROOT / "tools" / "maps" / ".cache" / "downloads" / "opal"
-C_AU_PER_DAY = 173.1446327
-solar_system_ephemeris.set("builtin")
-
-
-def elements(body, d, neptune_2009=False):
-    """(alpha0, delta0, W) in degrees, d days from J2000 TDB. IAU 2015 (Archinal et al. 2018), as in AstroCore."""
-    T = d / 36525.0
-    if body == "jupiter":
-        a0, d0 = 268.056595 - 0.006499 * T, 64.495303 + 0.002413 * T
-        for sa, sd, ph, rate in ((0.000117, 0.000050, 99.360714, 4850.4046), (0.000938, 0.000404, 175.895369, 1191.9605),
-                                 (0.001432, 0.000617, 300.323162, 262.5475), (0.000030, -0.000013, 114.012305, 6070.2476),
-                                 (0.002150, 0.000926, 49.511251, 64.3)):
-            ang = np.radians(ph + rate * T)
-            a0 += sa * np.sin(ang)
-            d0 += sd * np.cos(ang)
-        return a0, d0, 284.95 + 870.536 * d
-    if body == "saturn":
-        return 40.589 - 0.036 * T, 83.537 - 0.004 * T, 38.90 + 810.7939024 * d
-    if body == "uranus":
-        return 257.311, -15.175, 203.81 - 501.1600928 * d
-    if body == "neptune":
-        n = np.radians(357.85 + 52.316 * T)
-        w = (253.18 + 536.3128492 * d if neptune_2009 else 249.978 + 541.1397757 * d) - 0.48 * np.sin(n)
-        return 299.36 + 0.70 * np.sin(n), 43.46 - 0.51 * np.cos(n), w
-    raise ValueError(body)
-
-
-def rot(axis, deg):
-    c, s = np.cos(np.radians(deg)), np.sin(np.radians(deg))
-    return np.array([[1, 0, 0], [0, c, s], [0, -s, c]]) if axis == "x" else np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
-
-
-def sub_earth(body, utc, neptune_2009=False):
-    """Right-handed east longitude (deg, 0..360) and latitude of the surface point facing Earth at the given UTC."""
-    tt = Time(utc, scale="utc").tt
-    earth = get_body_barycentric("earth", tt).xyz.to("au").value
-    tau = 0.0
-    for _ in range(6):
-        planet = get_body_barycentric(body, Time(tt.jd - tau, format="jd", scale="tt")).xyz.to("au").value
-        vec = earth - planet
-        tau = np.linalg.norm(vec) / C_AU_PER_DAY
-    a0, d0, w = elements(body, tt.jd - tau - 2451545.0, neptune_2009)
-    v = rot("z", w) @ rot("x", 90 - d0) @ rot("z", 90 + a0) @ (vec / np.linalg.norm(vec))
-    return np.degrees(np.arctan2(v[1], v[0])) % 360.0, np.degrees(np.arcsin(v[2]))
-
-
 def load(body, rot_letter="a"):
     stem = {"saturn": ("saturn-2026", "f395n-f502n-f631n", "f631n"), "uranus": ("uranus-2026", "f657n-f547m-f467m", "f657n"),
             "neptune": ("neptune-2026", "f467m-f547m-f657n", "f657n"), "jupiter": ("jupiter-2025", "f395n-f502n-f631n", "f631n")}[body]
@@ -137,27 +94,105 @@ def scallop_test(body, side, neptune_2009=False):
     return rms, east, xs, edge
 
 
+# Rotation A and B start times from each README ("Rotation 1 ... Rotation 2 ..." lists; the other-filters line where there are two).
+ROTATION_STARTS = {
+    "saturn": ("2026-09-14T09:19:28", "2026-09-14T18:43:57"),
+    "uranus": ("2026-10-19T00:50:00", "2026-10-19T19:38:00"),
+    "neptune": ("2026-08-31T04:00:57", "2026-09-01T03:30:24"),
+}
+
+
+def band_shifts(body, step=10.0):
+    """Shift (deg, + = toward larger column x) of the high-pass structure between map A and map B, per latitude band that is
+    mapped in both. Features of the planet (winds aside) do not move between the maps; what moves is the mosaic's own pattern
+    (limb-darkening residuals and seams tied to each visit's central meridian), which follows the sub-Earth longitude."""
+    maps = []
+    for letter in "ab":
+        rgb, _ = load(body, letter)
+        maps.append(rgb.sum(axis=2))
+    a, b = maps
+    h, w = a.shape
+    nodes = w % 2 == 1
+    if nodes:
+        a, b, w = a[:, :-1], b[:, :-1], w - 1
+    pitch = 360.0 / w
+    lats = np.array([90.0 - (r * 180.0 / (h - 1) if nodes else (r + 0.5) * 180.0 / h) for r in range(h)])
+
+    def high_pass(row):
+        k = max(3, int(round(w * 30 / 360)) | 1)
+        padded = np.concatenate([row[-k:], row, row[:k]])
+        return row - np.convolve(padded, np.ones(k) / k, "same")[k:-k]
+
+    shifts = (np.arange(w) * pitch + 180) % 360 - 180
+    out = []
+    for lat0 in np.arange(80, -81, -step):
+        rows = np.where(np.abs(lats - lat0) <= step / 2)[0]
+        if (a[rows] > 0).mean() < 0.97 or (b[rows] > 0).mean() < 0.97:
+            continue
+        fa, fb = high_pass(a[rows].mean(axis=0)), high_pass(b[rows].mean(axis=0))
+        fa, fb = (fa - fa.mean()) / (fa.std() + 1e-9), (fb - fb.mean()) / (fb.std() + 1e-9)
+        c = np.real(np.fft.ifft(np.fft.fft(fb) * np.conj(np.fft.fft(fa)))) / w
+        i = int(np.argmax(np.where(np.abs(shifts) <= 120, c, -9)))
+        out.append((lat0, float(shifts[i]), float(c[i])))
+    return out
+
+
+def drift_test(body, neptune_2009=False):
+    """Rotation A -> B meridian offset: the measured shift of the mosaic pattern against the shift of the sub-Earth longitude
+    computed for x = E (the direction the maps are read in) and for the mirror image (x = 360 - E). The pattern repeats with the
+    visits' spacing, so shifts are compared modulo that spacing. Returns True when x = E is confirmed with a margin."""
+    t_a, t_b = ROTATION_STARTS[body]
+    e_a, _ = sub_earth(body, t_a, neptune_2009)
+    e_b, _ = sub_earth(body, t_b, neptune_2009)
+    predicted = ((e_b - e_a + 180) % 360) - 180
+    _, fit = load(body)
+    visits, _, n, _ = visit_longitudes(body, fit, neptune_2009)
+    spacing = abs(((visits[1] - visits[0] + 180) % 360) - 180)
+    bands = band_shifts(body)
+    good = [s for _, s, c in bands if c >= 0.3]
+    meas = float(np.median(good))
+
+    def resid(x):
+        return ((x + spacing / 2) % spacing) - spacing / 2
+
+    err_e = resid(meas - predicted)
+    err_mirror = resid(meas + predicted)  # the mirror image moves the other way
+    print(f"  {body}: A -> B {t_a} -> {t_b}: sub-Earth east longitude moves {predicted:+.1f} deg; visit spacing {spacing:.1f} deg")
+    print(f"    measured pattern shift, median of {len(good)} of {len(bands)} latitude bands (correlation >= 0.3): {meas:+.1f} deg "
+          f"(bands within 3 deg of the median: {sum(abs(resid(s - meas)) <= 3 for s in good)})")
+    print(f"    x = E: residual {err_e:+.1f} deg (modulo the spacing); mirror image (x = 360 - E): residual {err_mirror:+.1f} deg")
+    return abs(err_e) <= 4.0 and abs(err_mirror) >= 3 * max(abs(err_e), 1.0) and abs(err_mirror) >= 10.0
+
+
 def main():
     ok = True
 
-    print("Neptune (README: left edge = 360 deg W. longitude, decreasing to the right, i.e. x = east longitude)")
-    for use_2009 in (False, True):
-        rms, *_ = scallop_test("neptune", "north", neptune_2009=use_2009)
-        keys = list(rms)
-        better = rms[keys[0]] < rms[keys[1]] / 2 and rms[keys[0]] < 1.0
-        print(f"    -> README direction and origin {'FIT' if better else 'do not fit'} with the "
-              f"{'IAU 2009 System III' if use_2009 else 'IAU 2015'} rotation")
-        if use_2009:
-            ok &= better
-        else:
-            ok &= not better  # the maps are not in AstroCore's (2015) frame: record that
+    print("DIRECTION (decisive): the mosaic pattern's shift between rotation A and rotation B follows the sub-Earth longitude's")
+    print("shift when the maps are read as x = east longitude (not as the mirror image)")
+    for body, n09 in (("saturn", False), ("uranus", False), ("neptune", True)):
+        passed = drift_test(body, n09)
+        print(f"    -> x = E confirmed with a margin: {passed}")
+        ok &= passed
 
-    print("Uranus (README: right edge = 0 deg E. longitude, increasing to the left)")
+    print("ORIGIN: scalloped unmapped edge against the visits' central meridians (x = E)")
+    print("Neptune (README: left edge = 360 deg W. longitude, decreasing to the right)")
+    rms09, *_ = scallop_test("neptune", "north", neptune_2009=True)
+    rms15, *_ = scallop_test("neptune", "north", neptune_2009=False)
+    key = next(iter(rms09))
+    fits09, fits15 = rms09[key] < 1.0, rms15[key] > 3.0
+    print(f"    -> x = E fits with the IAU 2009 System III ({rms09[key]:.2f} deg, need < 1): {fits09}; "
+          f"does not fit with the IAU 2015 model ({rms15[key]:.2f} deg, need > 3): {fits15}")
+    ok &= fits09 and fits15
+    from opal_geometry import neptune_roll_deg
+    print("    frame roll applied by prepare_maps.py (2009 System III -> IAU 2015), by observation time: "
+          + ", ".join(f"{neptune_roll_deg(t):.2f}" for t in ("2026-08-31T04:08:00", "2026-08-31T11:11:00", "2026-08-31T18:14:00")))
+
+    print("Uranus (README: right edge = 0 deg E. longitude, increasing to the left; the data say otherwise, see the direction test)")
     rms, *_ = scallop_test("uranus", "south")
-    keys = list(rms)
-    better = rms[keys[0]] < rms[keys[1]]
-    print(f"    -> x = IAU east longitude fits better than the README's literal direction: {better}")
-    ok &= better
+    key = next(iter(rms))
+    fit = rms[key] < 1.5
+    print(f"    -> x = E, IAU 2015 model, fits the edge ({rms[key]:.2f} deg, need < 1.5): {fit}")
+    ok &= fit
 
     print("Saturn (README: left edge = 360 System III W. longitude, decreasing to the right)")
     rms, east, xs, edge = scallop_test("saturn", "north")

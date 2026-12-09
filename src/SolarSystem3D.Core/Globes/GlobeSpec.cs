@@ -13,9 +13,14 @@ public sealed record GlobeSpec(
     string Caption,
     string Credit,
     string? FeatureFile,
-    GlobeCloudLayer? Clouds = null,
-    bool Emissive = false)
+    bool Emissive = false,
+    bool SurfaceMapOnlyWithNames = false,
+    string? CaptionWithoutNames = null)
 {
+    /// <summary>The map note for the current "Feature names" setting: bodies with <see cref="SurfaceMapOnlyWithNames"/> (Venus) show a
+    /// plain ball, with their own note, while names are off.</summary>
+    public string CaptionFor(bool labelFeatures) => !labelFeatures && CaptionWithoutNames != null ? CaptionWithoutNames : Caption;
+
     /// <summary>Polar radius divided by equatorial radius.</summary>
     public double PolarRatio => PolarKm / EquatorialKm;
 }

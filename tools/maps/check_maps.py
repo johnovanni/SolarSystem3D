@@ -12,7 +12,8 @@ Stage 1 (earth, moon, mars) and Stage 2 (mercury, venus-radar, pluto, jupiter, s
 way. Pairs normally compare mean luminance; a pair may name another measure ("redness": mean red / mean blue, for Jupiter's
 Great Red Spot). Saturn, Uranus and Neptune are banded or featureless planets with no persistent feature to tell east from
 west, so for them the east-west mirror and the 180-degree shift cannot be rejected by a pair; their east-west direction is
-established from the source's documentation and from the visit geometry (tools/maps/verify_opal_longitude.py, see CREDITS.md),
+established from the data: the shift of each mosaic's pattern between its rotation A and rotation B maps against the sub-Earth
+longitude (tools/maps/verify_opal_longitude.py, see CREDITS.md; for Uranus the README's words say the opposite),
 and the self-test says so instead of pretending. The north-south flip is always checked.
 
 Usage: python tools/maps/check_maps.py [maps-dir]
@@ -107,7 +108,7 @@ STAGE2_PAIRS.update({
 
 # Maps whose east-west direction no luminance pair can test (no persistent asymmetric feature): wrong orientation -> reason.
 EAST_WEST_NOT_CHECKABLE = {
-    name: "no persistent east-west feature; direction established from the OPAL README and the visit geometry (CREDITS.md)"
+    name: "no persistent east-west feature; direction established by the rotation A -> B drift test in verify_opal_longitude.py (CREDITS.md)"
     for name in ("saturn.jpg", "uranus.jpg", "neptune.jpg")
 }
 

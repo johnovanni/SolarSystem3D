@@ -23,14 +23,18 @@ public static class GlobeCatalog
             "Applied Coherent Technology Corp.; NASA/JHU APL/ASU/Carnegie Science (MESSENGER MDIS); USGS Astrogeology"),
         MakeVenus(),
         Make("599", "Jupiter", "jupiter", BodyRotations.Jupiter,
-            CloudCaption("2025", "The poles (beyond about 82°) were out of view and are unmapped (black)."), OpalCredit, featureFile: null),
+            CloudCaption("2025", "three-filter color, arbitrarily scaled",
+                "The poles (beyond about 82°) were out of view and are unmapped (black)."), OpalCredit, featureFile: null),
         Make("699", "Saturn", "saturn", BodyRotations.Saturn,
-            CloudCaption("2026", "Black areas were out of view and are unmapped: north of about 70°N, and a band just north of the equator."),
+            CloudCaption("2026", "three-filter color, slightly contrast enhanced",
+                "North of about 70°N was out of view and is unmapped (black), as is a band just north of the equator that the rings hid."),
             OpalCredit, featureFile: null),
         Make("799", "Uranus", "uranus", BodyRotations.Uranus,
-            FaintCaption("2026", "South of about 14°S was out of view from Earth and is unmapped (black)."), OpalCredit, featureFile: null),
+            FaintCaption("2026", "three-filter color, slightly contrast enhanced",
+                "South of about 14°S was out of view from Earth and is unmapped (black)."), OpalCredit, featureFile: null),
         Make("899", "Neptune", "neptune", BodyRotations.Neptune,
-            FaintCaption("2026", "North of about 68°N was out of view from Earth and is unmapped (black)."), OpalCredit, featureFile: null),
+            FaintCaption("2026", "three-filter color, contrast enhanced",
+                "North of about 68°N was out of view from Earth and is unmapped (black)."), OpalCredit, featureFile: null),
         Make("999", "Pluto", "pluto", BodyRotations.Pluto,
             "Black-and-white New Horizons mosaic. South of about 30°S was in darkness during the flyby and is unmapped (black).",
             "New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology"),
@@ -40,27 +44,25 @@ public static class GlobeCatalog
     // Hubble OPAL (Outer Planet Atmospheres Legacy), CC BY 4.0; the credit names are the product's own license attribution.
     private const string OpalCredit = "NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL)";
 
-    private static string CloudCaption(string year, string coverage) =>
-        $"Cloud map from {year}. Bands and spots drift, so features will not match this date. {coverage}";
+    private static string CloudCaption(string year, string color, string coverage) =>
+        $"Cloud map from {year} (Hubble, {color}). Bands and spots drift, so features will not match this date. {coverage}";
 
-    private static string FaintCaption(string year, string coverage) =>
-        $"Low-resolution Hubble map from {year}: real detail is faint. {coverage}";
+    private static string FaintCaption(string year, string color, string coverage) =>
+        $"Low-resolution Hubble map from {year} ({color}): real detail is faint. Clouds drift, so features will not match this date. {coverage}";
 
-    // Credits, years and wording of Mercury, Venus (surface), Jupiter to Neptune and Pluto are confirmed against each source and
-    // recorded in Assets/Maps/CREDITS.md. Not yet confirmed: the Venus cloud layer (credit, epoch and period are provisional).
+    // Credits, years and wording of every map are confirmed against its source and recorded in Assets/Maps/CREDITS.md.
+    // Venus: with "Feature names" off it is a plain pale-yellow ball (no global map of its ultraviolet clouds exists, see CREDITS.md);
+    // with names on it shows the Magellan radar surface.
     private static GlobeSpec MakeVenus()
     {
         var (eq, polar) = BodyConstants.Radii("venus");
-        var clouds = new GlobeCloudLayer("venus-clouds.jpg", VenusClouds.Rotation(VenusCloudMapEpochUtc), VenusClouds.RadiusFactor,
-            "Clouds in ultraviolet light (Akatsuki). To the eye Venus looks nearly plain pale yellow. Cloud pattern is a sample, not this date's.",
-            "JAXA/ISAS (Akatsuki UVI)");
         return new GlobeSpec("299", "Venus", "venus-radar.jpg", BodyRotations.Venus, eq, polar,
             "Surface by radar (Magellan), seen through the clouds. Black patches were not mapped.",
-            "PDS Geosciences Node (NASA Magellan); USGS Astrogeology", "venus.tsv", clouds);
+            "PDS Geosciences Node (NASA Magellan); USGS Astrogeology", "venus.tsv",
+            SurfaceMapOnlyWithNames: true,
+            CaptionWithoutNames: "Venus is covered in cloud and looks nearly plain pale yellow to the eye. No full map of its ultraviolet " +
+                                 "cloud patterns exists. Turn on Feature names to see the surface by radar (Magellan).");
     }
-
-    // Placeholder map epoch. Task 4 could not supply the real value: no global Akatsuki UVI map exists to take it from.
-    private static readonly DateTime VenusCloudMapEpochUtc = new(2016, 1, 1, 0, 0, 0, DateTimeKind.Utc); // unresolved, see the Task 4 report
 
     private static GlobeSpec MakeSun()
     {
