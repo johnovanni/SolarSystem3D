@@ -15,6 +15,29 @@ Date: 2026-12-08. Branch `globes-stage2`. Measured on the owner's PC: the view i
 | Installer size | Passes (+5.99 MB) |
 | Live toggles (Venus names, Dwarf planets) | Pass |
 
+## Decisions for you (read before merging)
+
+Seven choices were made during the build that you may want to change. Each says what it costs and how to undo it.
+
+1. **A picture stays on screen while the next one downloads (ruling R12).**
+   - Your words were "While the image is downloading, just show the plan C blank disk." The build reads that as applying to the first download only. While the next hour's picture downloads, the previous picture stays if it is still within 1 day of the clock. Otherwise the Sun would flash plain every hour.
+   - Cost: for a second or two the Sun shows the previous hour's picture, not the plain disk.
+   - To change: one branch in `SunGlobe` (show the plain disk as soon as a download starts).
+2. **No hard stop on the north-up check (ruling R14).**
+   - The plan said to stop if the check failed. NOAA's SRS tolerance was widened from 2° to 3°, and a 1° check against Debrecen (DPD) was added. For the 2003 picture the SRS is 2.28° off in longitude. The SRS gives preliminary, whole-degree positions. The independent DPD position agrees to 0.08° (latitude) and 0.28° (longitude), and the test still fails (23-80° off) if a picture is flipped.
+   - Cost: the 2003 check rests on one observatory; 2024 has the SRS only.
+   - To change: tolerances in `SunNorthUpTests`.
+3. **Saturn looks amber (ruling R11).**
+   - Its blue filter is violet (F395N), so the data-derived color is more orange than to the eye. The caption says so.
+   - Alternative: use a different blue filter or a white balance. That would be our choice, not the source's.
+   - Cost: one re-run of `tools/maps` with another filter or gain.
+4. **Unmapped (black) areas grew after you accepted 42% and 12.5%.**
+   - Removing the rainbow fringes at the coverage edges means masking more. Uranus is now about 51% black (south of about 1°N). Neptune is black north of about 50°N, and Saturn north of about 65°N. Every caption says so.
+   - To change: loosen the edge mask (more map, but with color fringes).
+5. **The Sun is drawn as a ball when zoomed out, up to ×10 size.** Before, it was only a marker. To change: turn the ball off in `SunGlobe`.
+6. **Venus with Feature names off is a plain pale-yellow ball**, as you chose; names on shows the Magellan radar. Please confirm this reads well.
+7. **Light-time is not applied to globes (a spec rule).** Example: Neptune's visible face is turned about 87° from Hubble's view on the observation date itself. A globe shows the planet's orientation at the clock's time. Pictures taken at one instant would need light-time to line up exactly.
+
 ## 1. The Sun is north up (test `SunNorthUpTests`)
 
 **Reference pictures** are in `tests/SolarSystem3D.Tests/Data/Sun/`: two Helioviewer pictures, 512×512 px at 4.8″ per pixel, each with its `getClosestImage` reply.

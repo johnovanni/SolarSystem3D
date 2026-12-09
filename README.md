@@ -106,12 +106,16 @@ Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
 
 ## Map credits
 
-The globe maps for Earth, Moon and Mars, and the feature names, are credited in full (sources, licenses and
-conversions) in [`src/SolarSystem3D.App/Assets/Maps/CREDITS.md`](src/SolarSystem3D.App/Assets/Maps/CREDITS.md).
+The globe maps (Earth, Moon, Mars, Mercury, Venus, Jupiter, Saturn, Uranus, Neptune and Pluto) and the feature names are credited in full
+(sources, licenses and conversions) in [`src/SolarSystem3D.App/Assets/Maps/CREDITS.md`](src/SolarSystem3D.App/Assets/Maps/CREDITS.md).
 
 - Earth: NASA Earth Observatory (Blue Marble Next Generation)
 - Moon: NASA's Scientific Visualization Studio (CGI Moon Kit, LROC WAC)
 - Mars: USGS Astrogeology (Viking MDIM 2.1 colorized)
+- Mercury: Applied Coherent Technology Corp.; NASA/JHU APL/ASU/Carnegie Science (MESSENGER MDIS); USGS Astrogeology
+- Venus (radar, shown with Feature names on): PDS Geosciences Node (NASA Magellan); USGS Astrogeology
+- Jupiter, Saturn, Uranus and Neptune: NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL), licensed CC BY 4.0
+- Pluto: New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology
 
 The same credit shows in the info panel when one of these bodies is selected.
 
