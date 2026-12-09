@@ -188,19 +188,12 @@ public sealed class SunGlobe
             double mu = Math.Cos(theta);
             double sinB = Math.Sin(theta) * sinA;
             double offset = k == GradientStops - 1 ? 1 : Math.Tan(Math.Asin(sinB)) / tanA;
-            double alpha = 1 - SrgbEncode(LimbDarkening.Relative(mu));
+            double alpha = 1 - Srgb.Encode(LimbDarkening.Relative(mu));
             stops.Add(new GradientStop(Color.FromArgb((byte)Math.Round(255 * Math.Clamp(alpha, 0, 1)), 0, 0, 0), offset));
         }
         var brush = new RadialGradientBrush(stops); // centered, radius 0.5 of the texture-coordinate box: the disk's edge
         brush.Freeze();
         return brush;
-    }
-
-    /// <summary>The sRGB transfer function: linear light (0..1) to display value (0..1).</summary>
-    public static double SrgbEncode(double linear)
-    {
-        linear = Math.Clamp(linear, 0, 1);
-        return linear <= 0.0031308 ? 12.92 * linear : 1.055 * Math.Pow(linear, 1 / 2.4) - 0.055;
     }
 
     /// <summary>A unit disk in the XY plane (center plus ring), texture coordinates filling [0, 1]² (the ring touches all four sides).</summary>
@@ -292,7 +285,10 @@ public sealed class SunGlobe
             {
                 // Never cancelled (ruling R15). At app exit the HTTP client is disposed, which ends the request; Finish is then a no-op.
                 result = await service.GetAsync(key, CancellationToken.None).ConfigureAwait(false);
-                if (result.Status == SunPictureStatus.Picture)
+                // Build only a picture the UI will show: the key is still current and the picture is within a day of the clock
+                // (a lagging Helioviewer can return one that is not, and building it, flatten plus map, would be wasted).
+                if (result.Status == SunPictureStatus.Picture && result.Info is { } takenInfo
+                    && await _dispatcher.InvokeAsync(() => _policy.IsCurrent(key) && SunPictureSources.IsUsable(_clockUtc, takenInfo.TakenUtc)))
                 {
                     try { material = BuildPicture(result.Png!, result.Info!, color, CancellationToken.None); }
                     catch (Exception ex)
@@ -322,7 +318,7 @@ public sealed class SunGlobe
             _inFlightKey = null;
             var now = DateTime.UtcNow;
             var status = result.Status;
-            if (status == SunPictureStatus.Picture && material != null && result.Info is { } info)
+            if (status == SunPictureStatus.Picture && result.Info is { } info)
             {
                 if (!_policy.IsCurrent(key))
                 {
@@ -332,6 +328,10 @@ public sealed class SunGlobe
                 {
                     status = SunPictureStatus.NoPictureForDate;
                     _policy.Finished(key, status, now);
+                }
+                else if (material is null)
+                {
+                    _policy.Finished(key, status, now); // the clock moved back after the check: the disk cache rebuilds it
                 }
                 else
                 {

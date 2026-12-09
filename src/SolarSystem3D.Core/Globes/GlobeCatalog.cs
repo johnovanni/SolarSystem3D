@@ -1,4 +1,5 @@
 using AstroCore.Bodies;
+using SolarSystem3D.Core.Sun;
 
 namespace SolarSystem3D.Core.Globes;
 
@@ -23,17 +24,17 @@ public static class GlobeCatalog
             "Applied Coherent Technology Corp.; NASA/JHU APL/ASU/Carnegie Science (MESSENGER MDIS); USGS Astrogeology"),
         MakeVenus(),
         Make("599", "Jupiter", "jupiter", BodyRotations.Jupiter,
-            CloudCaption("2025", "three-filter color, arbitrarily scaled",
+            CloudCaption("2025", "color stretched for display; not as the eye sees",
                 "The poles (beyond about 78°) were out of view or too near the limb and are unmapped (black)."), OpalCredit, featureFile: null),
         Make("699", "Saturn", "saturn", BodyRotations.Saturn,
-            CloudCaption("2026", "three-filter color, one brightness scale for all filters; its blue is violet, so it looks more orange than to the eye",
+            CloudCaption("2026", "color stretched for display; its blue filter is violet, so it looks more orange than to the eye",
                 "North of about 65°N (out of view or too near the limb) and a band just north of the equator (hidden by the rings) are unmapped (black)."),
             OpalCredit, featureFile: null),
         Make("799", "Uranus", "uranus", BodyRotations.Uranus,
-            FaintCaption("2026", "three-filter color, one brightness scale for all filters",
+            FaintCaption("2026", "color stretched for display; not as the eye sees",
                 "South of about 1°N was out of view from Earth or too near the limb and is unmapped (black)."), OpalCredit, featureFile: null),
         Make("899", "Neptune", "neptune", BodyRotations.Neptune,
-            FaintCaption("2026", "three-filter color, one brightness scale for all filters",
+            FaintCaption("2026", "color stretched for display; not as the eye sees",
                 "North of about 50°N was out of view from Earth or too near the limb and is unmapped (black)."), OpalCredit, featureFile: null),
         Make("999", "Pluto", "pluto", BodyRotations.Pluto,
             "Black-and-white New Horizons mosaic. South of about 30°S was in darkness during the flyby and is unmapped (black).",
@@ -68,7 +69,7 @@ public static class GlobeCatalog
     {
         var (eq, polar) = BodyConstants.Radii("sun");
         return new GlobeSpec("10", "Sun", null, BodyRotations.Sun, eq, polar,
-            "Shows only the side of the Sun that faced Earth; the far side is plain.", "", null, Emissive: true);
+            SunCaption.Note, "", null, Emissive: true);
     }
 
     public static bool TryGet(string bodyId, out GlobeSpec spec)

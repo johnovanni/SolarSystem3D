@@ -106,7 +106,7 @@ public class GlobeGeometryTests
             Assert.Contains("A. A. Simon", g.Credit);
             Assert.Contains("M. H. Wong", g.Credit);
             Assert.Contains(year, g.Caption);
-            Assert.Contains("three-filter color", g.Caption);
+            Assert.Contains("stretched for display", g.Caption);
             Assert.Contains("will not match this date", g.Caption);
             int start = credits.IndexOf("## " + g.MapFile, StringComparison.Ordinal);
             int next = credits.IndexOf("\n## ", start + 1, StringComparison.Ordinal);
