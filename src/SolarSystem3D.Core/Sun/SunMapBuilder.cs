@@ -43,6 +43,7 @@ public static class SunMapBuilder
     }
 
     /// <summary>Bilinear sample; pixel (x, y) has its center at integer coordinates. NaN if any of the four neighbors is NaN or outside.</summary>
+    // Samples within 75 degrees lie within about 0.966 R, so NaN neighbors should not occur when the radius is right.
     private static double Sample(float[] a, int w, int h, double x, double y)
     {
         int x0 = (int)Math.Floor(x), y0 = (int)Math.Floor(y);

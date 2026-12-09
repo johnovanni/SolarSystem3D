@@ -1,31 +1,42 @@
 namespace SolarSystem3D.Core.Sun;
 
-/// <summary>Decides when a Sun picture may be requested: big enough, settled, one at a time, no repeats, no hammering after failures.</summary>
+/// <summary>
+/// Decides when a Sun picture may be requested: big enough, settled, one at a time, no repeats, no hammering after failures.
+/// Not thread-safe: drive it from one thread (the UI thread).
+/// </summary>
 public sealed class SunDownloadPolicy
 {
     public const double MinDiameterPx = 24;
     public static readonly TimeSpan Settle = TimeSpan.FromSeconds(1);
     public static readonly TimeSpan Retry = TimeSpan.FromSeconds(60);
+    /// <summary>A "no picture" answer for a key this recent may be only a lag in the archive, so it is retried like a failure.</summary>
+    public static readonly TimeSpan RecentNoPicture = TimeSpan.FromDays(2);
 
     private DateTime? _lastKey;
     private DateTime _keyChangedAt;
     private bool _inFlight;
     private DateTime? _shown;
+    private DateTime? _offlineAt;
     private readonly HashSet<DateTime> _noPicture = new();
     private readonly Dictionary<DateTime, DateTime> _failed = new();
 
     /// <summary>The request time to start now, or null.</summary>
     public DateTime? NextRequest(double sunDiameterPx, DateTime clockUtc, DateTime nowUtc)
     {
-        var key = SunPictureSources.RequestTime(clockUtc);
+        var key = SunPictureSources.RequestTime(clockUtc, nowUtc);
         if (_lastKey != key) { _lastKey = key; _keyChangedAt = nowUtc; }
         if (sunDiameterPx < MinDiameterPx) return null;
+        if (SunPictureSources.For(clockUtc, nowUtc) == SunSource.None) return null;
         if (_inFlight) return null;
         if (nowUtc - _keyChangedAt < Settle) return null;
+        if (_offlineAt is { } off && nowUtc - off < Retry) return null;
         if (_shown == key || _noPicture.Contains(key)) return null;
         if (_failed.TryGetValue(key, out var when) && nowUtc - when < Retry) return null;
         return key;
     }
+
+    /// <summary>True when <paramref name="key"/> is still the request time of the latest clock seen; the App checks this before showing a result.</summary>
+    public bool IsCurrent(DateTime key) => _lastKey == key;
 
     public void Started(DateTime key) => _inFlight = true;
 
@@ -34,9 +45,15 @@ public sealed class SunDownloadPolicy
         _inFlight = false;
         switch (status)
         {
-            case SunPictureStatus.Picture: _shown = key; _failed.Remove(key); break;
-            case SunPictureStatus.NoPictureForDate: _noPicture.Add(key); break;
+            case SunPictureStatus.Picture:
+                _failed.Remove(key);
+                if (key == _lastKey) _shown = key;
+                break;
+            case SunPictureStatus.NoPictureForDate:
+                if (nowUtc - key <= RecentNoPicture) _failed[key] = nowUtc; else _noPicture.Add(key);
+                break;
             case SunPictureStatus.Offline:
+                _offlineAt = nowUtc; _failed[key] = nowUtc; break;
             case SunPictureStatus.Failed: _failed[key] = nowUtc; break;
         }
     }

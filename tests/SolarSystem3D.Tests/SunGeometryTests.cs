@@ -18,11 +18,14 @@ public class SunGeometryTests
         Assert.Equal(SunSource.SdoHmi, SunPictureSources.For(U(2010, 12, 6), now));
         Assert.Equal(SunSource.SdoHmi, SunPictureSources.For(U(2024, 5, 10), now));
         Assert.Equal(SunSource.None, SunPictureSources.For(now.AddDays(1), now));
+        Assert.Equal(SunSource.SdoHmi, SunPictureSources.For(now.AddHours(2), now));
         Assert.Equal(7, SunPictureSources.MdiSourceId);
         Assert.Equal(18, SunPictureSources.HmiSourceId);
-        Assert.Equal(U(2026, 3, 1, 10), SunPictureSources.RequestTime(U(2026, 3, 1, 10, 29)));
-        Assert.Equal(U(2026, 3, 1, 11), SunPictureSources.RequestTime(U(2026, 3, 1, 10, 31)));
-        Assert.Equal(U(2026, 3, 1, 11), SunPictureSources.RequestTime(U(2026, 3, 1, 10, 30)));
+        Assert.Equal(U(2026, 3, 1, 10), SunPictureSources.RequestTime(U(2026, 3, 1, 10, 29), U(2026, 3, 2)));
+        Assert.Equal(U(2026, 3, 1, 11), SunPictureSources.RequestTime(U(2026, 3, 1, 10, 31), U(2026, 3, 2)));
+        Assert.Equal(U(2026, 3, 1, 11), SunPictureSources.RequestTime(U(2026, 3, 1, 10, 30), U(2026, 3, 2)));
+        Assert.Equal(U(2026, 3, 1, 12), SunPictureSources.RequestTime(U(2026, 3, 1, 12, 45), U(2026, 3, 1, 12, 50)));
+        Assert.Equal(U(2026, 3, 1, 12), SunPictureSources.RequestTime(U(2026, 3, 1, 12, 10), U(2026, 3, 1, 12, 50)));
         var c = U(2026, 3, 1, 10);
         Assert.True(SunPictureSources.IsUsable(c, c.AddHours(24)));
         Assert.True(SunPictureSources.IsUsable(c, c.AddHours(-24)));

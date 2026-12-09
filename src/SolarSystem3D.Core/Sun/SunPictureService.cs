@@ -30,6 +30,7 @@ public sealed class SunPictureService(HttpClient http, string cacheDirectory, Fu
 
     public async Task<SunPictureResult> GetAsync(DateTime requestUtc, CancellationToken ct)
     {
+        requestUtc = requestUtc.ToUniversalTime();
         var source = SunPictureSources.For(requestUtc, utcNow());
         if (source == SunSource.None) return new(SunPictureStatus.NoPictureForDate, null, null);
         int sourceId = source == SunSource.SdoHmi ? SunPictureSources.HmiSourceId : SunPictureSources.MdiSourceId;
@@ -41,13 +42,15 @@ public sealed class SunPictureService(HttpClient http, string cacheDirectory, Fu
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(_timeout);
-            var infoTask = FetchAsync(InfoUrl(requestUtc, sourceId), cts.Token);
-            var pngTask = FetchAsync(PictureUrl(requestUtc, sourceId), cts.Token);
+            var infoTask = FetchAsync(InfoUrl(requestUtc, sourceId), cts);
+            var pngTask = FetchAsync(PictureUrl(requestUtc, sourceId), cts);
             try { await Task.WhenAll(infoTask, pngTask).ConfigureAwait(false); }
             catch
             {
-                // Observe the other task so nothing is left unobserved, then report the first failure.
-                try { await Task.WhenAll(infoTask, pngTask).ConfigureAwait(false); } catch { }
+                // A failure cancels the other request (see FetchAsync); report the real cause, not the cancellation it caused.
+                var causes = new[] { infoTask, pngTask }.Where(t => t.IsFaulted).Select(t => t.Exception!.InnerException!).ToList();
+                var cause = causes.FirstOrDefault(c => c is HttpRequestException { StatusCode: null }) ?? causes.FirstOrDefault();
+                if (cause != null && !ct.IsCancellationRequested) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(cause).Throw();
                 throw;
             }
             string json = System.Text.Encoding.UTF8.GetString(infoTask.Result);
@@ -73,7 +76,13 @@ public sealed class SunPictureService(HttpClient http, string cacheDirectory, Fu
         catch (Exception) { return new(SunPictureStatus.Failed, null, null); }
     }
 
-    private async Task<byte[]> FetchAsync(string url, CancellationToken token)
+    private async Task<byte[]> FetchAsync(string url, CancellationTokenSource cts)
+    {
+        try { return await FetchCoreAsync(url, cts.Token).ConfigureAwait(false); }
+        catch { cts.Cancel(); throw; }
+    }
+
+    private async Task<byte[]> FetchCoreAsync(string url, CancellationToken token)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
         req.Headers.UserAgent.Add(new ProductInfoHeaderValue(UserAgent, null));

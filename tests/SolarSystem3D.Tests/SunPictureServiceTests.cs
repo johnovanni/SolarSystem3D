@@ -181,4 +181,18 @@ public sealed class SunPictureServiceTests : IDisposable
         Assert.Contains(h.Requests, r => r.RequestUri!.OriginalString.Contains("sourceId=7"));
         Assert.Contains(h.Requests, r => r.RequestUri!.OriginalString.Contains("layers=[7,1,100]"));
     }
+
+    [Fact]
+    public async Task Service_OneRequestFails_OtherCancelledAtOnce()
+    {
+        var h = new Fake(async (r, ct) =>
+        {
+            if (r.RequestUri!.AbsolutePath.EndsWith("takeScreenshot/")) { await Task.Delay(Timeout.Infinite, ct); return null!; }
+            throw new HttpRequestException("no route", new SocketException());
+        });
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var res = await Make(h).GetAsync(Req, default);   // default 20 s timeout: must not be waited for
+        Assert.Equal(SunPictureStatus.Offline, res.Status);
+        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(5));
+    }
 }

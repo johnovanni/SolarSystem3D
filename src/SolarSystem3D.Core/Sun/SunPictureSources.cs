@@ -15,18 +15,28 @@ public static class SunPictureSources
     public static readonly DateTime MdiLast = new(2011, 1, 11, 23, 59, 59, DateTimeKind.Utc);
     public static readonly DateTime HmiFirst = new(2010, 12, 6, 0, 0, 0, DateTimeKind.Utc);
 
-    /// <summary>HMI from <see cref="HmiFirst"/>; MDI from <see cref="MdiFirst"/> up to it; None before, or after <paramref name="nowUtc"/>.</summary>
+    /// <summary>
+    /// HMI from <see cref="HmiFirst"/>; MDI from <see cref="MdiFirst"/> up to it; None before <see cref="MdiFirst"/>, or when the
+    /// clock is more than 23 hours after <paramref name="nowUtc"/>. A picture can only exist up to now, but
+    /// <see cref="RequestTime"/> clamps the request to the last whole hour before now, so a clock up to 23 h ahead still
+    /// maps to a real request, and a picture at most 24 h from the clock is still <see cref="IsUsable"/>.
+    /// </summary>
     public static SunSource For(DateTime clockUtc, DateTime nowUtc)
     {
-        if (clockUtc > nowUtc || clockUtc < MdiFirst) return SunSource.None;
+        if (clockUtc > nowUtc.AddHours(23) || clockUtc < MdiFirst) return SunSource.None;
         return clockUtc >= HmiFirst ? SunSource.SdoHmi : SunSource.SohoMdi;
     }
 
-    /// <summary>The clock time rounded to the nearest hour (halves round up).</summary>
-    public static DateTime RequestTime(DateTime clockUtc)
+    /// <summary>
+    /// The clock time rounded to the nearest hour (halves round up), but never later than the last whole hour before
+    /// <paramref name="nowUtc"/>: a picture for a future hour cannot exist.
+    /// </summary>
+    public static DateTime RequestTime(DateTime clockUtc, DateTime nowUtc)
     {
         var floor = new DateTime(clockUtc.Year, clockUtc.Month, clockUtc.Day, clockUtc.Hour, 0, 0, clockUtc.Kind);
-        return (clockUtc - floor) >= TimeSpan.FromMinutes(30) ? floor.AddHours(1) : floor;
+        var rounded = (clockUtc - floor) >= TimeSpan.FromMinutes(30) ? floor.AddHours(1) : floor;
+        var nowFloor = new DateTime(nowUtc.Year, nowUtc.Month, nowUtc.Day, nowUtc.Hour, 0, 0, clockUtc.Kind);
+        return rounded < nowFloor ? rounded : nowFloor;
     }
 
     /// <summary>True when the picture was taken within one day of the clock.</summary>
