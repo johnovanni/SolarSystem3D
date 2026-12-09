@@ -14,8 +14,10 @@ public static class SunCaption
         switch (status)
         {
             case SunPictureStatus.Downloading: return null;
-            case SunPictureStatus.Picture when info != null:
-                string who = info.Source == SunSource.SdoHmi ? "SDO/HMI" : "SOHO/MDI";
+            case SunPictureStatus.Picture:
+                if (info == null) throw new ArgumentException("A picture status needs the picture info.", nameof(info));
+                var which = info.Source != SunSource.None ? info.Source : source;
+                string who = which == SunSource.SdoHmi ? "SDO/HMI" : "SOHO/MDI";
                 return $"{who} white-light picture, {info.TakenUtc:yyyy-MM-dd HH:mm} UTC. Color is for display.";
             case SunPictureStatus.Offline: return "None: offline";
             case SunPictureStatus.Failed: return "None: the download failed";

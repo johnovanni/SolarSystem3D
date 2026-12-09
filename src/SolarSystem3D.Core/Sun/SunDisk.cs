@@ -16,6 +16,7 @@ public static class SunDisk
     /// <summary>Orthographic inverse: pixel to Carrington latitude and longitude (degrees, longitude 0..360), or null off the disk.</summary>
     public static (double LatDeg, double LonDeg)? ToHeliographic(double x, double y, double cx, double cy, double radiusPx, double b0Deg, double l0Deg)
     {
+        if (radiusPx <= 0) throw new ArgumentOutOfRangeException(nameof(radiusPx));
         double px = (x - cx) / radiusPx;   // toward west
         double py = (cy - y) / radiusPx;   // toward north
         double rr = px * px + py * py;
@@ -32,6 +33,7 @@ public static class SunDisk
     /// <summary>Carrington latitude and longitude to pixel, or null on the far side.</summary>
     public static (double X, double Y)? ToPixel(double latDeg, double lonDeg, double cx, double cy, double radiusPx, double b0Deg, double l0Deg)
     {
+        if (radiusPx <= 0) throw new ArgumentOutOfRangeException(nameof(radiusPx));
         double phi = latDeg * D2R, lam = (lonDeg - l0Deg) * D2R, b = b0Deg * D2R;
         double west = Math.Cos(phi) * Math.Sin(lam);
         double north = Math.Sin(phi) * Math.Cos(b) - Math.Cos(phi) * Math.Cos(lam) * Math.Sin(b);

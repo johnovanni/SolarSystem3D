@@ -22,6 +22,7 @@ public class SunCaptionTests
         Assert.Equal("None for this date", SunCaption.Status(SunPictureStatus.NoPictureForDate, SunSource.None, U(2030, 1, 1), null));
         Assert.Equal("None: offline", SunCaption.Status(SunPictureStatus.Offline, SunSource.SdoHmi, clock, null));
         Assert.Equal("None: the download failed", SunCaption.Status(SunPictureStatus.Failed, SunSource.SdoHmi, clock, null));
+        Assert.Throws<ArgumentException>(() => SunCaption.Status(SunPictureStatus.Picture, SunSource.SdoHmi, clock, null));
         Assert.Equal("Shows only the side of the Sun that faced Earth; the far side is plain.", SunCaption.Note);
         Assert.Contains("NASA/SDO", SunCaption.Credit(SunSource.SdoHmi));
         Assert.Equal("", SunCaption.Credit(SunSource.SohoMdi));

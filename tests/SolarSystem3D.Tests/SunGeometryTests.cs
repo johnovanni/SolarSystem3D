@@ -22,6 +22,7 @@ public class SunGeometryTests
         Assert.Equal(18, SunPictureSources.HmiSourceId);
         Assert.Equal(U(2026, 3, 1, 10), SunPictureSources.RequestTime(U(2026, 3, 1, 10, 29)));
         Assert.Equal(U(2026, 3, 1, 11), SunPictureSources.RequestTime(U(2026, 3, 1, 10, 31)));
+        Assert.Equal(U(2026, 3, 1, 11), SunPictureSources.RequestTime(U(2026, 3, 1, 10, 30)));
         var c = U(2026, 3, 1, 10);
         Assert.True(SunPictureSources.IsUsable(c, c.AddHours(24)));
         Assert.True(SunPictureSources.IsUsable(c, c.AddHours(-24)));
@@ -32,8 +33,10 @@ public class SunGeometryTests
     [Fact]
     public void Info_Parse()
     {
-        const string mdi = """{"id":"99398031","date":"2000-01-01 11:11:32","name":"MDI Int","scale":1.9808334,"rsun":497.19502}""";
-        const string hmi = """{"id":"156614210","date":"2024-05-10 12:00:00","name":"HMI Int","scale":0.6059792067733836,"rsun":1583.625294850877,"scaleCorrection":0.990}""";
+        // Verbatim from https://api.helioviewer.org/v2/getClosestImage/?date=2000-01-01T12:00:00Z&sourceId=7 (2026-12-08)
+        const string mdi = """{"id":"99398031","date":"2000-01-01 11:11:32","name":"MDI Int","scale":1.9808334,"scaleCorrection":1,"width":1024,"height":1024,"refPixelX":512.38226,"refPixelY":512.77829,"offsetX":0,"offsetY":0,"rotation":0,"rsun":497.19502,"dsun":149597870700,"sunCenterOffsetParams":[],"layeringOrder":1}""";
+        // Verbatim from https://api.helioviewer.org/v2/getClosestImage/?date=2024-05-10T12:00:00Z&sourceId=18 (2026-12-08)
+        const string hmi = """{"id":"156614210","date":"2024-05-10 11:59:51","name":"HMI Int","scale":0.6059792067733836,"scaleCorrection":0.9901330166009811,"width":4096,"height":4096,"refPixelX":2048.5,"refPixelY":2048.5,"offsetX":0,"offsetY":0,"rotation":0,"rsun":1583.625294850877,"dsun":151088660000,"sunCenterOffsetParams":[],"layeringOrder":1}""";
         var m = SunPictureInfo.Parse(mdi);
         Assert.Equal(99398031L, m.Id);
         Assert.Equal(U(2000, 1, 1, 11, 11).AddSeconds(32), m.TakenUtc);
@@ -44,6 +47,7 @@ public class SunGeometryTests
         var h = SunPictureInfo.Parse(hmi);
         Assert.Equal(156614210L, h.Id);
         Assert.Equal(SunSource.SdoHmi, h.Source);
+        Assert.Equal(U(2024, 5, 10, 11, 59).AddSeconds(51), h.TakenUtc);
         Assert.Equal(399.85, h.RadiusPx(2.4), 2);
     }
 
@@ -71,6 +75,11 @@ public class SunGeometryTests
         Assert.Equal(120 + 87.4, west.LonDeg, 0.1);
         var top = SunDisk.ToHeliographic(c, c - r * 0.999, c, c, r, 0, 120)!.Value;
         Assert.Equal(87.4, top.LatDeg, 0.1);
+        var pole = SunDisk.ToPixel(90, 17, c, c, r, 5, 120)!.Value; // north pole, B0 > 0: above center
+        Assert.True(pole.Y < c);
+        Assert.Equal(c, pole.X, 6);
+        Assert.Throws<ArgumentOutOfRangeException>(() => SunDisk.ToHeliographic(c, c, c, c, 0, 5, 120));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SunDisk.ToPixel(0, 0, c, c, -1, 5, 120));
         Assert.Null(SunDisk.ToPixel(5, 300, c, c, r, 5, 120));
         Assert.Null(SunDisk.ToHeliographic(c + r * 1.01, c, c, c, r, 5, 120));
     }
@@ -104,7 +113,8 @@ public class SunGeometryTests
     public void LimbDarkening_Law()
     {
         Assert.Equal(1, LimbDarkening.Relative(1), 12);
-        Assert.Equal(1 - 0.6, LimbDarkening.Relative(0), 12);
+        Assert.Equal(0.3, LimbDarkening.Relative(0), 12); // Cox 2000, 550 nm: a0 = 0.3
+        Assert.Equal(1 - 0.47 * 0.5 - 0.23 * 0.25, LimbDarkening.Relative(0.5), 12); // equivalent (1 - mu) form
         double prev = LimbDarkening.Relative(0);
         for (double mu = 0.05; mu <= 1.0001; mu += 0.05)
         {
