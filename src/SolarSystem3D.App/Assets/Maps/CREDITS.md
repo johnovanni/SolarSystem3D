@@ -2,8 +2,8 @@
 
 All the maps share one format: JPEG (quality 85), 4096×2048, equirectangular, east-positive longitude, left edge
 −180°, top edge +90°, planetocentric latitude. They are made by `tools/maps/prepare_maps.py` and checked by
-`tools/maps/check_maps.py` (see `tools/maps/README.md`). Stage 1 maps: earth, moon, mars. Stage 2 maps: mercury, venus-radar, pluto (and, in a later task, the others). Sources were
-read on 2026-12-08.
+`tools/maps/check_maps.py` (see `tools/maps/README.md`). Stage 1 maps: earth, moon, mars. Stage 2 maps: mercury, venus-radar, pluto, jupiter, saturn, uranus, neptune (the Venus cloud
+map is not made yet, see the last section of the maps). Sources were read on 2026-12-08.
 
 ## earth.jpg
 
@@ -83,6 +83,123 @@ read on 2026-12-08.
 | Source conventions | Product page: Map Projection Name "Simple Cylindrical", "Latitude Type Planetographic", "Longitude Direction Positive East", "Longitude Domain 0 to 360", Radius A and Radius C 1188300 m ("produced using radii of 1188.3 kilometers for Pluto"), 69.13 pixels/degree. The radii are equal (a sphere), so planetographic and planetocentric latitude are the same. The GeoTIFF: sphere R 1188300 m, **central meridian 180°**, so its left edge is 0°E and its columns run 0° to 360° east |
 | Data gaps | The unmapped south, in darkness during the flyby, stays as the product delivers it: black, no fill. The map is black south of about 30°S (fully black south of about 40°S); 24% of the globe's area |
 | Conversion | 1. Source pixel box of the whole globe from the geotransform (left 0.15, right 24887.85, top 0.08, bottom 12443.92 px of 24888×12444). 2. Exact box average to 4096×2048 (about 6.08 source pixels per output pixel). 3. Columns rolled by half a turn (2048 columns), so the left edge is −180° (source 180°E) and 0° is in the middle. 4. Compared with the product page's 1024×512 JPEG, whose columns run 0°–360°: correlation 0.969 at shift (0, 0), best within ±3 px (next best 0.947). 5. Grayscale stored as RGB, JPEG quality 85: 1,080,423 bytes, SHA-256 `d288dad49d2288d1f91b360c7f80ec395644d7aa30b625db2b8787410438e65a`. `check_maps.py`: Sputnik Planitia is bright and Belton Regio dark where the Gazetteer puts them; the wrong orientations are rejected |
+
+## Hubble OPAL maps: jupiter.jpg, saturn.jpg, uranus.jpg, neptune.jpg
+
+Common to the four maps. Program: OPAL (Outer Planet Atmospheres Legacy), PI Amy Simon, Hubble Space Telescope WFC3/UVIS; a
+MAST high-level science product (HLSP), https://archive.stsci.edu/hlsp/opal , DOI https://dx.doi.org/10.17909/T9G593 ,
+references Simon et al. 2015 (ApJ 812, 55) and Wong et al. 2020 (ApJS 247, 58). License, from the page: "These HLSP data
+products are licensed for use under CC BY 4.0" (https://creativecommons.org/licenses/by/4.0/); each FITS header repeats
+`LICENSE = 'CC BY 4.0'` and `LIC_ATTR = 'NASA, ESA, A.A. Simon, M.H. Wong'`. The page asks for this acknowledgment: "This work used data
+acquired from the NASA/ESA HST Space Telescope, associated with OPAL program (PI: Simon, GO13937)," and archived by STScI, "All maps
+are available at http://dx.doi.org/10.17909/T9G593." The credit line used in the app is **NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL)**.
+Nothing was changed in the data besides the conversion below, which is an adaptation in the CC BY 4.0 sense: the app shows the credit
+line and this file records the changes.
+
+**Year chosen.** The most recent complete observation set the program lists on the page (read 2026-12-08): Jupiter Cycle 32
+(December 2025; the page has no Cycle 33 Jupiter yet), Saturn Cycle 33 (September 2026), Uranus Cycle 34 (October 2026), Neptune
+Cycle 33 (August to September 2026). Each set has two rotations (A and B, "Rotation 1" and "Rotation 2" in the READMEs); rotation A
+is used for all (for Saturn the README says moons and their shadows "can be seen crossing the mosaics, especially in rotation 2").
+
+**File used.** The product's color preview, `hlsp_opal_hst_wfc3-uvis_<planet>-<year>a_<three filters>_v1_globalmap.tif` (RGB TIFF,
+from `https://archive.stsci.edu/missions/hlsp/opal/<cycle>/<planet>/`). The README: color maps (TIFF only) are generated from three
+filters "with slight contrast enhancement" (Neptune's: "some contrast enhancement"), and that the TIFFs are "arbitrarily scaled". Red, green and blue are F631N, F502N and
+F395N (631, 502, 395 nm) for Jupiter and Saturn, and F657N, F547M and F467M (657, 547, 467 nm) for Uranus and Neptune (Neptune's
+filename lists them blue first). So the colors are a near-true-color composite with enhanced contrast, not a calibrated photograph.
+The READMEs (one per planet and cycle) are `hlsp_opal_hst_wfc3-uvis_<planet>-<year>_all_v1_readme.txt` in the same directories;
+`prepare_maps.py` asserts that the quotes below are still in them. Each map is a mosaic of a few Hubble visits spaced over about
+8 to 15 hours (about one rotation), seams "interpolated to smooth, where needed"; the READMEs list the Minnaert limb-darkening
+correction applied to each filter.
+
+**Conversion (the same for all four).** 1. Orientation: north up, all four maps. 2. Longitude: in every map the column's angle
+from the left edge is the right-handed east longitude E (east-positive, as the app and the IAU rotation models use it): see the
+per-map sections for the quotes and the checks. The output's left edge is −180°, i.e. source x = 180°, so the source is read at
+x = E mod 360. 3. Latitude: the README of each map says its latitude is planetographic, with the equatorial and polar radii it quotes
+(quoted per map), so each output row (planetocentric latitude at the row's center) is read at the planetographic latitude
+tan φ_g = (a/b)² tan φ_c (largest difference: Jupiter 3.84°, Saturn 5.90°, Uranus 1.33°, Neptune 0.99°, as for Earth in earth.jpg). The
+README's phrase "pixels/deg" is taken as uniform in planetographic latitude. 4. Both axes are interpolated linearly (Jupiter's
+grid is 3600×1800, 0.1° per pixel, a 1.14× upsampling; Saturn's 1800×900, 0.2°; Uranus's and Neptune's 721×361, 0.5°, whose
+360° column repeats the 0° one and whose samples sit on the degree nodes; Jupiter's and Saturn's samples are taken at pixel
+centers: a half-pixel, at most 0.1°, is the uncertainty). 5. JPEG quality 85. 6. Areas the mosaic does not cover are black (0 in
+every band) in the source and stay black here with no fill; the caption says so. A black line of one source pixel borders them and
+some edges have colored fringes (the sources' own).
+
+**Longitude checks.** `tools/maps/verify_opal_longitude.py` (needs astropy and the downloads) computes, for each map's visits,
+the sub-Earth longitude from the planet and Earth positions (astropy's built-in ephemeris with light time) and the rotation model.
+The mosaic's unmapped edge is scalloped, highest at each visit's central meridian, so the edge's shape fixes where those meridians
+are. Times: the FITS header's `DATE-OBS` to `EXPEND`, visits taken as equally spaced (the header does not list them). Results below.
+`tools/maps/check_maps.py` checks north-south with each map and, for Jupiter, east-west with the Great Red Spot. For Saturn,
+Uranus and Neptune no pair of map positions can tell east from west (banded or featureless), so the check script says "not applicable"
+for the east-west mirror and the 180° shift of those three and relies on the verification script and the READMEs.
+
+## jupiter.jpg
+
+| | |
+|---|---|
+| Product | Hubble OPAL Jupiter Cycle 32 (observed 2025-12-11 07:24 UT to 2025-12-12 02:54 UT), rotation A (2025-12-11 07:24 to 15:40 UT), color preview of F395N, F502N and F631N: `hlsp_opal_hst_wfc3-uvis_jupiter-2025a_f395n-f502n-f631n_v1_globalmap.tif` (3600×1800, 19,444,834 bytes, SHA-256 `52b6cc32639f699ff5614b169c4c2727fff98e7eb432aff7c718177191716e6c`; file dated 2026-03-31) |
+| URL | https://archive.stsci.edu/hlsp/opal/opal-jupiter-cycle-32 ; README https://archive.stsci.edu/missions/hlsp/opal/cycle32/jupiter/hlsp_opal_hst_wfc3-uvis_jupiter-2025_all_v1_readme.txt (SHA-256 `344f5c1bcae360edfc7b4f1183b9ed47f887cbbe7fa0518fdf577c915784fdad`) |
+| License, credit | See the common section: CC BY 4.0; NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL) |
+| README statements | "equatorial and polar radii of 71492 and 66854 km"; "Maps were mosaicked to cover 360 deg of longitude (left edge = 0 System III W. longitude, decreasing to the right)"; "Each map was generated at the sub-earth longitude at 10 pixels/deg resolution, between 0 and +90 deg planetographic latitude" (evidently each visit's map; the mosaic covers both hemispheres, and its Great Red Spot sits at planetographic 22°S, see below) |
+| Longitude system | **System III (1965), west longitude**, the system of the IAU 2015 rotation model for Jupiter that AstroCore uses (W = 284.95° + 870.536°/day; AstroCore's `BodyRotations.Jupiter`). Left edge 0° W = 360° W, west longitude decreasing to the right, so east longitude E = 360° − W increases to the right and the column angle x equals E. No conversion beyond that. The model's rate was not checked against the OPAL pipeline's directly; the Great Red Spot check below does that to about 1° over the 6.5 years since the anchor measurements |
+| East-west check | The Great Red Spot is at x = 38.9° from the left edge, i.e. System III W = 321.1° in the map (found by `verify_opal_longitude.py`, the reddest 1.5° patch between 10°S and 35°S). Expected from published measurements independent of the map: the BAA Jupiter Section's Report no. 7 of 2019 (https://britastro.org/?p=219143) gives the Spot's longitude about 2019-07-21 as L2 = 313.8° and L3 = 295.0° (System III) from eight images; JUPOS (via the table at https://mail.projectpluto.com/grs_lon.txt, System II longitudes) puts it at L2 = 79° on 2025-12-01, +0.6° a month; Systems II and III differ by 870.536 − 870.270 = 0.266°/day, so on 2025-12-11 it is at L3 = 321.5° (uncertainty about 5°). Map minus expected: −0.4°. A mirrored map would put it 77° off, and a 180° shift 180° off. (Also: at the time of the first visit, 2025-12-11 07:24 UT, the sub-Earth point was at W = 321.0°, from the IAU model and ephemeris, so the Spot was near the center of the first strip.) `check_maps.py` repeats this with the Spot's redness (mean red / mean blue about 3.5 to 4.1 times that of the mirror, flipped and shifted positions) |
+| North-south check | The Spot is in the southern hemisphere, planetographic 22°S (the literature value, e.g. Wong et al. 2021 use planetographic latitude and System III longitude; the map has the Spot's center at about 22° to 23°S), planetocentric about 19.5°S in the converted map. The flipped map is rejected. This also supports the README's statement that the rows are planetographic: as planetocentric they would put the Spot at 19.5°S before conversion |
+| Coverage | 6.35% of the source is black (not mapped), near the poles: north of about 85°N and south of about 82°S in the output; the jagged edges and colored fringes are the source's |
+| Output | 616,807 bytes, SHA-256 `88282c751362b2fc52d9384b4a805a36ddb83567b0389e57c1c90b465dcf49ef` |
+
+## saturn.jpg
+
+| | |
+|---|---|
+| Product | Hubble OPAL Saturn Cycle 33 (observed 2026-09-14 09:19 UT to 2026-09-15 03:08 UT), rotation A (2026-09-14 09:19 to 17:43 UT), color preview: `hlsp_opal_hst_wfc3-uvis_saturn-2026a_f395n-f502n-f631n_v1_globalmap.tif` (1800×900, 4,882,016 bytes, SHA-256 `40299aea6fcbde8a6b69286f5dac6acaab2377b58f47d0c43f9d9a9220ae0ad1`); header times from `…saturn-2026a_f631n_v1_globalmap.fits` (6 visits) |
+| URL | https://archive.stsci.edu/hlsp/opal/opal-saturn-cycle-33 ; README https://archive.stsci.edu/missions/hlsp/opal/cycle33/saturn/hlsp_opal_hst_wfc3-uvis_saturn-2026_all_v1_readme.txt (SHA-256 `c2f819e8d5c3516062f601864bf5394439e05be92b48c96886b12e86ed7b6b56`) |
+| Why not Cassini | The spec's first choice, a Cassini ISS global map (Li et al. 2023, PDS), was not pursued: its product page, projection and license were never verified (spec §7) and the brief makes OPAL the fallback. OPAL's product is documented, licensed and verified above |
+| License, credit | See the common section: CC BY 4.0; NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL) |
+| README statements | "equatorial and polar radii of 60268 and 54364 km"; "Each map was generated at the sub-earth longitude +/- 90 at 5 pixels/deg resolution, between -90 and +90 deg planetographic latitude"; "Maps were mosaicked to cover 360 deg of longitude (left edge = 360 System III W. longitude, decreasing to the right)" |
+| Longitude system | **System III (1980, Voyager radio), west longitude**: the system of the IAU 2015 rotation model that AstroCore uses (W = 38.90° + 810.7939024°/day). Left edge 360° W = 0° E, so the column angle x equals the east longitude E; no conversion |
+| East-west check | Computed visit meridians (x = E) are at 239°, 187°, 134°, 81°, 28° and 335°, so the first and last visits (95.8° apart) meet at x = 287.2°; the mosaic's edge has its largest jump at x = 284.0°. Mirrored (x = 360° − E) they would meet at 72.8°. This also confirms to a few degrees that OPAL's longitude uses the same rotation rate as the IAU model (a rate error of 0.01°/day would move the 2026 meridians by about 100° from the model's J2000 epoch) |
+| North-south check | The sub-Earth latitude on 2026-09-14 is −8.1° (computed from the IAU pole), so the north pole was turned away: the map is black north of about 70°N and complete to the south pole. `check_maps.py` tests that, and the flipped map is rejected. The README warns that moons and their shadows cross the mosaics (mostly in rotation 2); any such spot in this map was not removed |
+| Coverage | 12.5% of the source is black: north of about 70°N, and a band between about 3°N and 13°N (it follows the front arc of the rings, which cross the disk north of the equator when Earth is south of the ring plane, but the README does not say why it is black) |
+| Output | 289,208 bytes, SHA-256 `602a50c7b4cb7d4c6fdbbf0954b9ddd1972ff040d458fccb53dc22eb6bf9a891` |
+
+## uranus.jpg
+
+| | |
+|---|---|
+| Product | Hubble OPAL Uranus Cycle 34 (observed 2026-10-19 00:50 UT to 2026-10-20 10:21 UT), rotation A (2026-10-19 00:50 to 15:33 UT), color preview of F657N (red), F547M (green) and F467M (blue): `hlsp_opal_hst_wfc3-uvis_uranus-2026a_f657n-f547m-f467m_v1_globalmap.tif` (721×361, 789,926 bytes, SHA-256 `047ef5642a4c3a1346a642579103b7aa1a06ef092e8020a4358214b12db303eb`); header times from `…uranus-2026a_f657n_v1_globalmap.fits` (4 visits) |
+| URL | https://archive.stsci.edu/hlsp/opal/opal-uranus-cycle-34 ; README https://archive.stsci.edu/missions/hlsp/opal/cycle34/uranus/hlsp_opal_hst_wfc3-uvis_uranus-2026_all_v1_readme.txt (SHA-256 `2530829e8a7ba42afaf649a05f36f39ce8f5b5309b9b16775b8cbcd02fdd8520`) |
+| License, credit | See the common section: CC BY 4.0; NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL) |
+| README statements | "equatorial and polar radii of 25559 and 24973 km"; "Each map was generated at the sub-earth longitude +/-90 at 2 pixels/deg resolution, between -90 and +90 deg planetographic latitude; this oversamples the data"; "Maps were mosaicked to cover 360 deg of longitude (right edge = 0 deg E. longitude, increasing to the left)"; "In addition, north polar maps were generated in each filter" |
+| Longitude system | The README does not name a system. The map is a north-up view of the planet (see the north-south row), so east longitude (right-handed about the north pole, which for retrograde Uranus is also the IAU planetographic longitude) increases to the right, as it does in the Jupiter and Saturn maps from the same pipeline, where this is verified; the column angle from the left edge is the east longitude: **x = E**. **The README's words describe the opposite** (0° at the right edge, "E. longitude, increasing to the left"); this is read as that README's longitude being the IAU west longitude labeled "E" (west increasing to the left is east increasing to the right). The visit geometry (next row) then fixes the origin: the map's meridians agree with the IAU 2015 rotation model's (W = 203.81° − 501.1600928°/day, retrograde; AstroCore's `BodyRotations.Uranus`) to within about 3°. Left uncertain: the README's text and this reading disagree, and the edge shape alone discriminates the two directions only weakly (RMS edge mismatch 1.10° for x = E against 1.97° for the literal reading; computed meridians within 3° of the observed plateaus for x = E, 13° to 18° off for the literal reading, because four equally spaced visits make the edge nearly mirror-symmetric). The argument for x = E is physical (a north-up view cannot have east on the left), not the geometry. Uranus's clouds are faint, so a wrong direction would change little that is visible |
+| East-west check | Computed visit meridians (IAU model, light time 155 min) at x = 73.7°, 171.8°, 269.9° and 8.0° (x = E); the mosaic's unmapped southern edge reaches farthest south on plateaus centered at about 72°, 175°, 269° and 8° (within 3°). Read literally from the README (x = 360° − E) they would be at 286°, 188°, 90° and 352° |
+| North-south check | The sub-Earth latitude on 2026-10-19 is +75.1° (computed): the north pole is turned toward Earth, and OPAL provides north-polar maps of Uranus for this cycle. The map is mapped to the north pole and black south of about 14°S. `check_maps.py` tests that; the flipped map is rejected |
+| Coverage | 42.1% of the source is black (unmapped). The cloud features are faint at these wavelengths: a pale yellow-white north polar region fading to cyan toward the equator is most of what the map shows; the south edge of the mapped region has colored fringes |
+| Output | 173,426 bytes, SHA-256 `5246d58d58e5c458edd3830cc67ab29a6eb5cc0984ee233984728a84225ef727` |
+
+## neptune.jpg
+
+| | |
+|---|---|
+| Product | Hubble OPAL Neptune Cycle 33 (observed 2026-08-31 03:55 UT to 2026-09-01 18:04 UT), rotation A (2026-08-31 04:00 to 18:29 UT), color preview of F467M (blue), F547M (green) and F657N (red): `hlsp_opal_hst_wfc3-uvis_neptune-2026a_f467m-f547m-f657n_v1_globalmap.tif` (721×361, 789,926 bytes, SHA-256 `6a4d8be60f3eb81dbf06d332e9cc4c19ba070931a16d59f30fbe63145003aeee`); header times from `…neptune-2026a_f657n_v1_globalmap.fits` (4 visits) |
+| URL | https://archive.stsci.edu/hlsp/opal/opal-neptune-cycle-33 ; README https://archive.stsci.edu/missions/hlsp/opal/cycle33/neptune/hlsp_opal_hst_wfc3-uvis_neptune-2026_all_v1_readme.txt (SHA-256 `f97b4f9f57c8363419c7f59076ad6050341a2fdb21241420dbd3b9b495dd6101`) |
+| License, credit | See the common section: CC BY 4.0; NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL) |
+| README statements | "equatorial and polar radii of 24764 and 24341 km"; "Each map was generated at the sub-earth longitude +/-90 at 2 pixels/deg resolution, between -90 and +90 deg planetographic latitude; this oversamples the data"; "Maps were mosaicked to cover 360 deg of longitude (left edge = 360 deg W. longitude, decreasing to the right)" |
+| Longitude system | West longitude, left edge 360° W = 0° E, decreasing to the right: the column angle x equals the east longitude E (the same orientation as the verified Jupiter and Saturn maps). **The system is the older Neptune System III (Voyager radio rotation, 16.11 h: W = 253.18° + 536.3128492°/day − 0.48° sin N, the constants of the IAU 2009 report, not re-fetched this session), not the IAU 2015 model that AstroCore uses (W = 249.978° + 541.1397757°/day − 0.48° sin N).** With x = E the visit geometry fits the 2009 rate to 0.43° (RMS edge mismatch; each visit's meridian within 1° of the observed plateau) and does not fit the 2015 rate (4.30°). The mirror image with the 2015 rate (x = 2015 west longitude, increasing to the right) also fits (1.26°, within 7°): four equally spaced visits make the edge nearly mirror-symmetric, so geometry alone can't exclude it. It is rejected because it would need a mirror image of a north-up view of the planet (the Jupiter and Saturn maps from the same pipeline are not mirrored) and because the README's direction and origin both fit the 2009 rate. The two models' prime meridians differ by 4.83°/day, so at the map date they are about 204° apart (first visit: sub-Earth W = 97.1° in the 2009 system, 301.0° in the 2015 one). **So this map is not aligned with AstroCore's Neptune meridians. Where its features appear on the globe is arbitrary, as it is for any date other than the map's; no conversion is applied.** The faint features make this matter little |
+| East-west check | Computed visit meridians with the 2009 System III (light time 241 min, x = E): 262.9°, 157.8°, 52.7° and 307.7°; the mosaic's unmapped northern edge reaches farthest north on plateaus centered at about 264°, 157°, 53° and 308°. Mirrored they would be at 97°, 202°, 307° and 52° |
+| North-south check | The sub-Earth latitude on 2026-08-31 is −18.7° (computed), so the north is turned away: black north of about 68°N, complete to the south pole. `check_maps.py` tests that; the flipped map is rejected |
+| Coverage | 11.9% of the source is black. A few faint bright cloud patches (southern hemisphere) are about all that is visible at these wavelengths |
+| Output | 226,572 bytes, SHA-256 `dec62504e6bb014509727e446162c509d8c721800a7b8374b32f0f3b3f5e0d25` |
+
+## Venus clouds: no map yet (venus-clouds.jpg is not made)
+
+The spec asks for an Akatsuki UVI 365 nm longitude-latitude map (JAXA DARTS, dataset `darts:vco-00016`, "Venus Climate Orbiter
+Akatsuki UVI Level3 dataset: Map data", v1.1, 2010-12-09 to 2023-12-02). It exists and its license is acceptable, but the product is one
+map per image, not a global map, so no map for the cloud layer was made and the app's cloud layer has no image (details in the task
+report): files `uvi_<date>_<time>_365_l3b_v21.nc`, about 12 MB each, 2880×1440; the one examined (2018-11-27 07:04 UT) has valid data
+over 45% of the grid. License, from the dataset's `00readme.txt`: distributed "under 'ISAS Data Policy'. Rules described in the
+policy follow 'Government of Japan Standard Terms of Use (Version 2.0)' and are compatible with Creative Commons Attribution 4.0
+International License (CC BY 4.0)". Longitude: the algorithm document (`vco_l3_algorithm_v01.pdf`) uses the IAU_VENUS frame and
+the variable document gives `degrees_east`, so longitude is east-positive in the IAU Venus body-fixed frame at the time of the image.
+The catalog's cloud epoch (2016-01-01) and `VenusClouds.PeriodDays` (4.0) remain unconfirmed placeholders.
 
 ## Feature names (src/SolarSystem3D.Core/Data/Embedded/Features/)
 

@@ -22,20 +22,32 @@ public static class GlobeCatalog
             "MESSENGER enhanced color: not what the eye would see; color differences are exaggerated.",
             "Applied Coherent Technology Corp.; NASA/JHU APL/ASU/Carnegie Science (MESSENGER MDIS); USGS Astrogeology"),
         MakeVenus(),
-        Make("599", "Jupiter", "jupiter", BodyRotations.Jupiter, CloudCaption, "NASA/JPL (Cassini)", featureFile: null),
-        Make("699", "Saturn", "saturn", BodyRotations.Saturn, CloudCaption, "NASA/JPL (Cassini)", featureFile: null),
-        Make("799", "Uranus", "uranus", BodyRotations.Uranus, FaintCaption, "NASA/ESA Hubble", featureFile: null),
-        Make("899", "Neptune", "neptune", BodyRotations.Neptune, FaintCaption, "NASA/ESA Hubble", featureFile: null),
+        Make("599", "Jupiter", "jupiter", BodyRotations.Jupiter,
+            CloudCaption("2025", "The poles (beyond about 82°) were out of view and are unmapped (black)."), OpalCredit, featureFile: null),
+        Make("699", "Saturn", "saturn", BodyRotations.Saturn,
+            CloudCaption("2026", "Black areas were out of view and are unmapped: north of about 70°N, and a band just north of the equator."),
+            OpalCredit, featureFile: null),
+        Make("799", "Uranus", "uranus", BodyRotations.Uranus,
+            FaintCaption("2026", "South of about 14°S was out of view from Earth and is unmapped (black)."), OpalCredit, featureFile: null),
+        Make("899", "Neptune", "neptune", BodyRotations.Neptune,
+            FaintCaption("2026", "North of about 68°N was out of view from Earth and is unmapped (black)."), OpalCredit, featureFile: null),
         Make("999", "Pluto", "pluto", BodyRotations.Pluto,
             "Black-and-white New Horizons mosaic. South of about 30°S was in darkness during the flyby and is unmapped (black).",
             "New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology"),
         MakeSun(),
     };
 
-    private const string CloudCaption = "Cloud map from <year>. Bands and spots drift, so features will not match this date.";
-    private const string FaintCaption = "Low-resolution Hubble map: real detail is faint.";
+    // Hubble OPAL (Outer Planet Atmospheres Legacy), CC BY 4.0; the credit names are the product's own license attribution.
+    private const string OpalCredit = "NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL)";
 
-    // Credits, years and wording are confirmed against each source when the maps are added (Tasks 3 and 4).
+    private static string CloudCaption(string year, string coverage) =>
+        $"Cloud map from {year}. Bands and spots drift, so features will not match this date. {coverage}";
+
+    private static string FaintCaption(string year, string coverage) =>
+        $"Low-resolution Hubble map from {year}: real detail is faint. {coverage}";
+
+    // Credits, years and wording of Mercury, Venus (surface), Jupiter to Neptune and Pluto are confirmed against each source and
+    // recorded in Assets/Maps/CREDITS.md. Not yet confirmed: the Venus cloud layer (credit, epoch and period are provisional).
     private static GlobeSpec MakeVenus()
     {
         var (eq, polar) = BodyConstants.Radii("venus");
@@ -47,8 +59,8 @@ public static class GlobeCatalog
             "PDS Geosciences Node (NASA Magellan); USGS Astrogeology", "venus.tsv", clouds);
     }
 
-    // Placeholder map epoch; Task 4 supplies the real value.
-    private static readonly DateTime VenusCloudMapEpochUtc = new(2016, 1, 1, 0, 0, 0, DateTimeKind.Utc); // cite in Task 4
+    // Placeholder map epoch. Task 4 could not supply the real value: no global Akatsuki UVI map exists to take it from.
+    private static readonly DateTime VenusCloudMapEpochUtc = new(2016, 1, 1, 0, 0, 0, DateTimeKind.Utc); // unresolved, see the Task 4 report
 
     private static GlobeSpec MakeSun()
     {

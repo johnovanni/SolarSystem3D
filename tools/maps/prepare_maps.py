@@ -1,4 +1,4 @@
-"""Prepare the Earth, Moon, Mars (Stage 1) and Mercury, Venus radar, Pluto (Stage 2) globe maps.
+"""Prepare the Earth, Moon, Mars (Stage 1) and Mercury, Venus radar, Pluto, Jupiter, Saturn, Uranus, Neptune (Stage 2) globe maps.
 
 Output format (Global Constraints): JPEG quality 85, 4096x2048, equirectangular, east-positive longitude,
 left edge -180, top edge +90, planetocentric latitude. Files: src/SolarSystem3D.App/Assets/Maps/<body>.jpg.
@@ -33,8 +33,21 @@ and read in strips):
   Steps for each: exact box resample of the -180..180, -90..90 region (from the GeoTIFF geotransform) to 4096x2048,
   then a check against the product page's own small JPEG of the same mosaic (best shift must be 0, 0).
 
+Hubble OPAL (Outer Planet Atmospheres Legacy, MAST HLSP, CC BY 4.0), the 2025 Jupiter and 2026 Saturn, Uranus and Neptune
+global maps, rotation A of each, "color map" previews built from three filters (TIFF only: 395/502/631 nm for Jupiter and
+Saturn; 467/547/657 nm for Uranus and Neptune). The grids: Jupiter 3600x1800 (0.1 deg per pixel), Saturn 1800x900 (0.2), Uranus
+and Neptune 721x361 (0.5 deg, nodes at 0 and 360 both included). Latitude is planetographic (README: "between -90 and +90 deg
+planetographic latitude"; Jupiter "between 0 and +90"), with the README's equatorial and polar radii, so the rows are converted
+to planetocentric latitude, tan(phi_c) = (b/a)^2 tan(phi_g), by interpolating the source at the planetographic latitude of each
+output row's center. Longitude: in all four maps the column's east longitude (right-handed, east-positive as the app and the IAU
+rotation models use it) equals the column's angle from the left edge, x = E (Jupiter, Saturn, Neptune: README "left edge = 360 [or
+0] System III W. longitude, decreasing to the right", i.e. east longitude increasing to the right; Uranus: the README says
+"right edge = 0 deg E. longitude, increasing to the left" but the visit geometry shows x = IAU east longitude, see
+tools/maps/verify_opal_longitude.py and CREDITS.md). The output's -180 edge is at x = 180. Columns and rows are interpolated
+bilinearly (the sources are coarser than the output except Jupiter's, which is 1.14 times coarser).
+
 Downloads go to tools/maps/.cache/downloads/ (git-ignored). Run with the venv in tools/maps/.cache/venv:
-    python -I tools/maps/prepare_maps.py [stage1|stage2|all] [--no-verify]
+    python -I tools/maps/prepare_maps.py [stage1|stage2|opal|all] [--no-verify]
 """
 import hashlib
 import math
@@ -84,6 +97,41 @@ STAGE2 = {
                            "pluto_newhorizons_global_mosaic_300m_jul2017_1024.jpg",
         size=(24888, 12444, 1), radius=1188300.0, lon0=180.0, out="pluto.jpg", sample_lon0=180.0),
 }
+
+OPAL_MAST = "https://archive.stsci.edu/missions/hlsp/opal/"
+# name: cycle dir, product stem, color filters, grid size (w, h), degrees per pixel, node grid?, README quotes that must be present,
+#       output file. The README (one per planet and cycle) gives the radii and the longitude convention.
+OPAL = {
+    "Jupiter": dict(
+        dir="cycle32/jupiter/", stem="jupiter-2025", filters="f395n-f502n-f631n", size=(3600, 1800), pitch=0.1, nodes=False,
+        radii=(71492.0, 66854.0), out="jupiter.jpg",
+        readme_quotes=["equatorial and polar radii of 71492 and 66854 km",
+                       "left edge = 0 System III W. longitude, decreasing to the right",
+                       "between 0 and +90 deg planetographic latitude",
+                       "Cycle 32 Jupiter data were acquired with WFC3/UVIS between December 11, 2025 07:24UT and December 12, 2025 02:54UT"]),
+    "Saturn": dict(
+        dir="cycle33/saturn/", stem="saturn-2026", filters="f395n-f502n-f631n", size=(1800, 900), pitch=0.2, nodes=False,
+        radii=(60268.0, 54364.0), out="saturn.jpg", fits="f631n",
+        readme_quotes=["equatorial and polar radii of 60268 and 54364 km",
+                       "left edge = 360 System III W. longitude, decreasing to the right",
+                       "between -90 and +90 deg planetographic latitude",
+                       "Cycle 33 Saturn data were acquired with WFC3/UVIS between September 14, 2026 09:19 to September 15, 2026 03:08 UT"]),
+    "Uranus": dict(
+        dir="cycle34/uranus/", stem="uranus-2026", filters="f657n-f547m-f467m", size=(721, 361), pitch=0.5, nodes=True,
+        radii=(25559.0, 24973.0), out="uranus.jpg", fits="f657n",
+        readme_quotes=["equatorial and polar radii of 25559 and 24973 km",
+                       "right edge = 0 deg E. longitude, increasing to the left",
+                       "between -90 and +90 deg planetographic latitude",
+                       "Uranus data were acquired with WFC3/UVIS between October 19, 2026 00:50 UT and October 20, 2026 10:21 UT"]),
+    "Neptune": dict(
+        dir="cycle33/neptune/", stem="neptune-2026", filters="f467m-f547m-f657n", size=(721, 361), pitch=0.5, nodes=True,
+        radii=(24764.0, 24341.0), out="neptune.jpg", fits="f657n",
+        readme_quotes=["equatorial and polar radii of 24764 and 24341 km",
+                       "left edge = 360 deg W. longitude, decreasing to the right",
+                       "between -90 and +90 deg planetographic latitude",
+                       "Neptune data were acquired with WFC3/UVIS between August 31, 2026 03:55 UT and September 1, 2026 18:04 UT"]),
+}
+OPAL_ROTATION = "a"
 
 GDAL_REMOTE = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
                    GDAL_HTTP_MAX_RETRY="3", GDAL_HTTP_RETRY_DELAY="2")
@@ -354,16 +402,88 @@ def prepare_stage2(verify):
         save_jpeg(rgb, spec["out"])
 
 
+
+def interp_axis(a, pos, axis, wrap):
+    """Linear interpolation of array a along `axis` at fractional index positions `pos` (sample k is at index k). With wrap the
+    axis is periodic with period a.shape[axis]; otherwise positions are clamped to the ends."""
+    n = a.shape[axis]
+    pos = np.asarray(pos, dtype=np.float64)
+    i0 = np.floor(pos).astype(int)
+    t = pos - i0
+    if wrap:
+        i0, i1 = i0 % n, (i0 + 1) % n
+    else:
+        i0 = np.clip(i0, 0, n - 1)
+        i1 = np.clip(i0 + 1, 0, n - 1)
+        t = np.where(pos < 0, 0.0, np.where(pos > n - 1, 0.0, t))
+    shape = [1] * a.ndim
+    shape[axis] = -1
+    t = t.reshape(shape)
+    return np.take(a, i0, axis=axis) * (1 - t) + np.take(a, i1, axis=axis) * t
+
+
+def opal_to_app_frame(rgb, spec):
+    """OPAL map (north up, planetographic latitude, column angle x = east longitude, left edge 0) -> the app's 4096x2048
+    (planetocentric latitude, left edge -180, east-positive)."""
+    h, w = rgb.shape[:2]
+    pitch, nodes = spec["pitch"], spec["nodes"]
+    a_eq, b_pol = spec["radii"]
+    if nodes:
+        assert (w, h) == (round(360 / pitch) + 1, round(180 / pitch) + 1), (w, h)
+        rgb = rgb[:, :-1]  # the 360-degree column repeats the 0-degree one
+    else:
+        assert (w, h) == (round(360 / pitch), round(180 / pitch)), (w, h)
+    off = 0.0 if nodes else 0.5  # sample k is at k*pitch (nodes) or (k+0.5)*pitch (cell centers)
+    lon = -180.0 + (np.arange(WIDTH) + 0.5) * 360.0 / WIDTH
+    col = (lon % 360.0) / pitch - off
+    phi_c = np.radians(90.0 - (np.arange(HEIGHT) + 0.5) * 180.0 / HEIGHT)
+    phi_g = np.degrees(np.arctan2(a_eq ** 2 * np.sin(phi_c), b_pol ** 2 * np.cos(phi_c)))  # tan(phi_g) = (a/b)^2 tan(phi_c)
+    print(f"  planetographic minus planetocentric latitude: largest {np.max(np.abs(phi_g - np.degrees(phi_c))):.3f} deg")
+    row = (90.0 - phi_g) / pitch - off
+    out = interp_axis(np.asarray(rgb, dtype=np.float64), col, axis=1, wrap=True)
+    return interp_axis(out, row, axis=0, wrap=False)
+
+
+def prepare_opal(verify):
+    for name, spec in OPAL.items():
+        print(f"== {name}")
+        base = OPAL_MAST + spec["dir"]
+        cdir = CACHE / "opal"
+        readme_name = f"hlsp_opal_hst_wfc3-uvis_{spec['stem']}_all_v1_readme.txt"
+        readme = download(base + readme_name, cdir / readme_name)
+        text = readme.read_text(encoding="utf-8", errors="replace")
+        for quote in spec["readme_quotes"]:
+            assert quote in text, f"README no longer says: {quote}"
+        print(f"  README (sha256 {sha256(readme)}) confirms: " + "; ".join(spec["readme_quotes"][:3]))
+        tif_name = f"hlsp_opal_hst_wfc3-uvis_{spec['stem']}{OPAL_ROTATION}_{spec['filters']}_v1_globalmap.tif"
+        tif = download(base + tif_name, cdir / tif_name)
+        print(f"  source sha256 {sha256(tif)}")
+        if spec.get("fits"):  # one filter's FITS (about 1 to 6 MB): its header has the visit times, used by verify_opal_longitude.py
+            fits_name = f"hlsp_opal_hst_wfc3-uvis_{spec['stem']}{OPAL_ROTATION}_{spec['fits']}_v1_globalmap.fits"
+            download(base + fits_name, cdir / fits_name)
+        with Image.open(tif) as im:
+            assert im.mode == "RGB" and im.size == spec["size"], (im.mode, im.size)
+            rgb = np.asarray(im, dtype=np.float64)
+        black = float((rgb.max(axis=2) == 0).mean())
+        print(f"  source {spec['size'][0]}x{spec['size'][1]}, pixels that are exactly 0 in every band (not mapped): {black * 100:.2f}%")
+        out = opal_to_app_frame(rgb, spec)
+        zero = float((out.max(axis=2) < 1).mean())
+        print(f"  output pixels below 1 in every band: {zero * 100:.2f}%")
+        save_jpeg(out, spec["out"])
+
+
 def main():
     args = sys.argv[1:]
     verify = "--no-verify" not in args
-    which = next((a for a in args if a in ("stage1", "stage2", "all")), "all")
+    which = next((a for a in args if a in ("stage1", "stage2", "opal", "all")), "all")
     if which in ("stage1", "all"):
         prepare_earth(verify)
         prepare_moon()
         prepare_mars(verify)
     if which in ("stage2", "all"):
         prepare_stage2(verify)
+    if which in ("stage2", "opal", "all"):
+        prepare_opal(verify)
     return 0
 
 

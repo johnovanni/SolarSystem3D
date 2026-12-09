@@ -105,15 +105,48 @@ public class GlobeGeometryTests
         {
             ["399"] = BodyRotations.Earth, ["301"] = BodyRotations.Moon, ["499"] = BodyRotations.Mars,
             ["199"] = BodyRotations.Mercury, ["299"] = BodyRotations.Venus, ["999"] = BodyRotations.Pluto,
+            ["599"] = BodyRotations.Jupiter, ["699"] = BodyRotations.Saturn, ["799"] = BodyRotations.Uranus,
+            ["899"] = BodyRotations.Neptune,
         };
         foreach (var g in GlobeCatalog.All)
         {
             Assert.False(string.IsNullOrWhiteSpace(g.Caption), g.BodyId);
-            if (!rotations.TryGetValue(g.BodyId, out var rotation)) continue; // Jupiter to Neptune, the Sun and the Venus clouds: maps and credits arrive in Task 4
+            if (!rotations.TryGetValue(g.BodyId, out var rotation)) continue; // the Sun has no map
             Assert.False(string.IsNullOrWhiteSpace(g.Credit), g.BodyId);
             Assert.Contains("## " + g.MapFile, credits);
             Assert.Contains(g.Credit, credits);
             Assert.Same(rotation, g.Rotation);
+        }
+
+        // Hubble OPAL bodies: the credit line names the program's authors and the caption states the map's year.
+        foreach (var (id, year) in new[] { ("599", "2025"), ("699", "2026"), ("799", "2026"), ("899", "2026") })
+        {
+            Assert.True(GlobeCatalog.TryGet(id, out var g));
+            Assert.Contains("A. A. Simon", g.Credit);
+            Assert.Contains("M. H. Wong", g.Credit);
+            Assert.Contains(year, g.Caption);
+            Assert.Contains("CC BY 4.0", credits[credits.IndexOf("## " + g.MapFile, StringComparison.Ordinal)..]);
+        }
+
+        // The Venus cloud layer has a caption and credit; its map is not in CREDITS.md while the Akatsuki product is unresolved.
+        Assert.True(GlobeCatalog.TryGet("299", out var venus));
+        Assert.NotNull(venus.Clouds);
+        Assert.False(string.IsNullOrWhiteSpace(venus.Clouds!.Caption));
+        Assert.False(string.IsNullOrWhiteSpace(venus.Clouds.Credit));
+    }
+
+    [Fact]
+    public void Catalog_CaptionsHaveNoPlaceholders()
+    {
+        foreach (var g in GlobeCatalog.All)
+        {
+            Assert.DoesNotContain("<", g.Caption);
+            Assert.DoesNotContain("year", g.Caption, StringComparison.OrdinalIgnoreCase);
+            if (g.Clouds is not null)
+            {
+                Assert.DoesNotContain("<", g.Clouds.Caption);
+                Assert.DoesNotContain("<", g.Clouds.Credit);
+            }
         }
     }
 

@@ -12,7 +12,7 @@ public static class VenusClouds
     public const double RadiusFactor = 1.0116;
 
     /// <summary>Super-rotation period of the cloud tops in days (retrograde, like the surface).</summary>
-    public const double PeriodDays = 4.0; // cite in Task 4
+    public const double PeriodDays = 4.0; // provisional and not cited: the published values run about 4 to 5 days; see the Task 4 report
 
     /// <summary>
     /// A rotation with Venus's pole whose prime meridian turns at the cloud rate and matches the surface

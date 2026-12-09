@@ -8,7 +8,12 @@ As a self-test, the same pairs are run on the map mirrored east-west, shifted by
 flipped north-south. Each of those wrong maps must fail at least one pair (so the check would reject it);
 the per-pair results are printed so a reader can see how strongly each pair discriminates.
 
-Stage 1 (earth, moon, mars) and Stage 2 (mercury, venus-radar, pluto; later tasks add more) are checked the same way.
+Stage 1 (earth, moon, mars) and Stage 2 (mercury, venus-radar, pluto, jupiter, saturn, uranus, neptune) are checked the same
+way. Pairs normally compare mean luminance; a pair may name another measure ("redness": mean red / mean blue, for Jupiter's
+Great Red Spot). Saturn, Uranus and Neptune are banded or featureless planets with no persistent feature to tell east from
+west, so for them the east-west mirror and the 180-degree shift cannot be rejected by a pair; their east-west direction is
+established from the source's documentation and from the visit geometry (tools/maps/verify_opal_longitude.py, see CREDITS.md),
+and the self-test says so instead of pretending. The north-south flip is always checked.
 
 Usage: python tools/maps/check_maps.py [maps-dir]
 Exit code 0 when every check passes, 1 otherwise.
@@ -73,6 +78,39 @@ STAGE2_PAIRS = {
     ],
 }
 
+# Jupiter: Great Red Spot, planetographic 22 S (Wong et al. 2021 and others), System III longitude about 322 W on 2025-12-11 (see
+# CREDITS.md), i.e. 38 E in the app's east-positive convention. Planetocentric latitude from tan(phi_c) = (b/a)^2 tan(phi_g)
+# with the OPAL README's radii 71492 and 66854 km: -19.45. "redness" = mean red / mean blue.
+# Saturn, Uranus, Neptune: the OPAL maps cover -90..+90 planetographic latitude only where the planet was in view. Earth was
+# south of Saturn's equatorial plane (sub-Earth latitude -8.1 deg), north of Uranus's (+75.1 deg) and south of Neptune's (-18.7
+# deg), computed from the IAU poles (CREDITS.md), so Saturn's and Neptune's far north and Uranus's far south are out of view and
+# stay black as delivered; a north-south flipped map would have them at the wrong pole.
+STAGE2_PAIRS.update({
+    "jupiter.jpg": [
+        ("Great Red Spot (19.45S 38E, redness) redder than 19.45S 38W", (-19.45, 38.0), (-19.45, -38.0), 1.15, "redness"),
+        ("Great Red Spot redder than 19.45N 38E", (-19.45, 38.0), (19.45, 38.0), 1.15, "redness"),
+        ("Great Red Spot redder than 19.45S 142W", (-19.45, 38.0), (-19.45, -142.0), 1.15, "redness"),
+    ],
+    "saturn.jpg": [
+        ("South (60S) mapped, far north (85N, out of view of Earth) black", (-60.0, 0.0), (85.0, 0.0), 2.0),
+        ("South (60S) mapped, far north (85N) black, other longitude", (-60.0, 135.0), (85.0, 135.0), 2.0),
+    ],
+    "uranus.jpg": [
+        ("North (60N) mapped, far south (60S, out of view of Earth) black", (60.0, 0.0), (-60.0, 0.0), 2.0),
+        ("North (60N) mapped, far south (60S) black, other longitude", (60.0, 135.0), (-60.0, 135.0), 2.0),
+    ],
+    "neptune.jpg": [
+        ("South (60S) mapped, far north (85N, out of view of Earth) black", (-60.0, 0.0), (85.0, 0.0), 2.0),
+        ("South (60S) mapped, far north (85N) black, other longitude", (-60.0, 135.0), (85.0, 135.0), 2.0),
+    ],
+})
+
+# Maps whose east-west direction no luminance pair can test (no persistent asymmetric feature): wrong orientation -> reason.
+EAST_WEST_NOT_CHECKABLE = {
+    name: "no persistent east-west feature; direction established from the OPAL README and the visit geometry (CREDITS.md)"
+    for name in ("saturn.jpg", "uranus.jpg", "neptune.jpg")
+}
+
 WRONG_ORIENTATIONS = {
     "mirrored east-west": lambda y: y[:, ::-1],
     "shifted 180 deg": lambda y: np.roll(y, y.shape[1] // 2, axis=1),
@@ -88,6 +126,15 @@ def luminance(path):
     return size, y
 
 
+def measure(path, kind):
+    """Image as a 2-D array: luminance, or for kind "redness" the ratio image red / (blue + 1)."""
+    with Image.open(path) as im:
+        rgb = np.asarray(im.convert("RGB"), dtype=np.float64)
+    if kind == "redness":
+        return rgb[..., 0] / (rgb[..., 2] + 1.0)
+    raise ValueError(kind)
+
+
 def box_mean(y, lat, lon):
     """Mean of pixels whose centres lie within +/-BOX_DEG of (lat, lon); longitude wraps at +/-180."""
     h, w = y.shape
@@ -99,9 +146,12 @@ def box_mean(y, lat, lon):
     return float(y[np.ix_(rows, cols)].mean())
 
 
-def run_pairs(y, pairs):
+def run_pairs(images, pairs):
+    """images: {measure kind: 2-D array}. A pair is (label, bright, dark, min ratio[, kind]); kind defaults to luminance."""
     results = []
-    for label, bright, dark, min_ratio in pairs:
+    for pair in pairs:
+        label, bright, dark, min_ratio = pair[:4]
+        y = images[pair[4] if len(pair) > 4 else "luminance"]
         b, d = box_mean(y, *bright), box_mean(y, *dark)
         ratio = b / d if d > 0 else float("inf")
         results.append((label, b, d, ratio, min_ratio, ratio >= min_ratio if min_ratio > 1.0 else ratio > 1.0))
@@ -121,13 +171,19 @@ def check_map(maps_dir, name, pairs):
         print(f"  FAIL: size {size[0]}x{size[1]}, expected {WIDTH}x{HEIGHT}")
         return False, nbytes
     print(f"  size {size[0]}x{size[1]}, {nbytes:,} bytes")
+    images = {"luminance": y}
+    for kind in {p[4] for p in pairs if len(p) > 4}:
+        images[kind] = measure(path, kind)
     ok = True
-    for label, b, d, ratio, min_ratio, passed in run_pairs(y, pairs):
+    for label, b, d, ratio, min_ratio, passed in run_pairs(images, pairs):
         need = f">= {min_ratio}" if min_ratio > 1.0 else "> 1"
         print(f"  {'PASS' if passed else 'FAIL'}: {label}: {b:.1f} / {d:.1f} = {ratio:.3f} (need {need})")
         ok &= passed
     for wrong, transform in WRONG_ORIENTATIONS.items():
-        results = run_pairs(transform(y), pairs)
+        if wrong != "flipped north-south" and name in EAST_WEST_NOT_CHECKABLE:
+            print(f"  self-test {wrong}: not applicable: {EAST_WEST_NOT_CHECKABLE[name]}")
+            continue
+        results = run_pairs({k: transform(v) for k, v in images.items()}, pairs)
         rejected = not all(r[5] for r in results)
         detail = ", ".join(f"{r[3]:.3f} {'pass' if r[5] else 'fail'}" for r in results)
         print(f"  self-test {wrong}: {'rejected' if rejected else 'NOT REJECTED'} ({detail})")
