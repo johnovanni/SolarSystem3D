@@ -10,6 +10,7 @@ using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.Sun;
 using AstroCore.Orbits;
 
 namespace SolarSystem3D.App.ViewModels;
@@ -276,10 +277,17 @@ public sealed partial class MainViewModel : ObservableObject
         string radius = $"{b.RadiusKm:N1} km";
         if (b is Asteroid { RadiusIsEstimate: true } or NaturalSatellite { RadiusIsEstimate: true }) radius += " (estimate)";
         InfoRows.Add(new("Mean radius", radius));
-        if (GlobeCatalog.TryGet(b.Id, out var globe))
+        if (b is Star && GlobeCatalog.TryGet(b.Id, out _))
+        {
+            InfoRows.Add(new("Surface map", SunCaption.Note));
+            if (_sunStatus != null) InfoRows.Add(new("Sun picture", _sunStatus)); // left out while a picture downloads
+            if (_sunCredit != "") InfoRows.Add(new("Map credit", _sunCredit));   // only while a picture is shown
+        }
+        else if (GlobeCatalog.TryGet(b.Id, out var globe))
         {
             InfoRows.Add(new("Surface map", globe.CaptionFor(Display.LabelFeatures)));
-            InfoRows.Add(new("Map credit", globe.Credit));
+            // No credit for a map that is not shown (Venus while feature names are off is a plain ball).
+            if (GlobeLayers.ShowSurfaceMap(globe, Display.LabelFeatures)) InfoRows.Add(new("Map credit", globe.Credit));
         }
 
         foreach (var (label, value) in b.GetDetails()) InfoRows.Add(new(label, value));
@@ -300,6 +308,18 @@ public sealed partial class MainViewModel : ObservableObject
             InfoRows.Add(new("Data source", o.Source));
         }
         InfoRows.Add(new("ID (JPL)", b.Id));
+    }
+
+    private string? _sunStatus;
+    private string _sunCredit = "";
+
+    /// <summary>The Sun's picture status line (null while downloading) and credit ("" when no picture is shown), from the scene.</summary>
+    public void SetSunPicture(string? status, string credit)
+    {
+        if (status == _sunStatus && credit == _sunCredit) return;
+        _sunStatus = status;
+        _sunCredit = credit;
+        if (SelectedBody is Star) RefreshInfo();
     }
 
     // ------------------------------------------------------------------ catalogs

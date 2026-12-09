@@ -18,6 +18,8 @@ namespace SolarSystem3D.App.Rendering;
 /// lands the globe keeps its plain material; loading a map swaps only the material, so the shape never changes.
 /// A globe whose map shows only with feature names (Venus, <see cref="GlobeLayers.ShowSurfaceMap"/>) is a plain ball while
 /// names are off: its map is decoded only once names are first on, and kept for the next time they are.
+/// The Sun (<see cref="GlobeSpec.Emissive"/>) has no bundled map and no day/night line: its picture is set from outside
+/// (<see cref="SetPicture"/>, by <see cref="SunGlobe"/>), and it is drawn at the Sun's capped scale (<see cref="DrawScale"/>).
 /// </summary>
 public sealed class GlobeRenderer
 {
@@ -75,6 +77,12 @@ public sealed class GlobeRenderer
         _viewport.Children.Add(_featureDots);
     }
 
+    /// <summary>The Sun is drawn at most 10 times its true size, whatever the body-scale slider says; every other body at the slider's scale.</summary>
+    public const double StarScaleCap = 10;
+
+    /// <summary>The scale <paramref name="body"/> is drawn at for the slider value <paramref name="bodyScale"/>.</summary>
+    public static double DrawScale(CelestialBody body, double bodyScale) => body is Star ? Math.Min(bodyScale, StarScaleCap) : bodyScale;
+
     /// <summary>Raised on the UI thread after a map has been applied to a globe.</summary>
     public event EventHandler? MapApplied;
 
@@ -108,7 +116,8 @@ public sealed class GlobeRenderer
         {
             var orientation = g.Spec.Rotation.BodyFixedToEcliptic(utc);
             var p = toScene(g.Body);
-            var m = GlobeGeometry.ModelMatrix(g.Spec, orientation, bodyScale, new Vector3d(p.X, p.Y, p.Z));
+            double scale = DrawScale(g.Body, bodyScale);
+            var m = GlobeGeometry.ModelMatrix(g.Spec, orientation, scale, new Vector3d(p.X, p.Y, p.Z));
             var matrix = new Matrix3D(
                 m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7],
                 m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
@@ -117,7 +126,7 @@ public sealed class GlobeRenderer
             g.SunDirBodyFixed = orientation.Transpose() * (sunHelio - g.Body.Position);
             g.Orientation = orientation;
             g.ScenePosition = p;
-            g.RadiusAu = g.Spec.EquatorialKm / GlobeGeometry.AuKm * bodyScale;
+            g.RadiusAu = g.Spec.EquatorialKm / GlobeGeometry.AuKm * scale;
         }
     }
 
@@ -135,9 +144,22 @@ public sealed class GlobeRenderer
             ApplyMaterial(g);
             bool shown = GlobeLayers.IsShown(g.Body, showMoons, showDwarfPlanets);
             double diameterPx = proj.PixelSize(2 * g.RadiusAu, g.ScenePosition);
-            if (shown && g.MapWanted && InView(proj, g, diameterPx) && g.Policy.NextRequest(diameterPx, MapFullWidth) is int width)
+            if (shown && g.MapWanted && g.Spec.MapFile != null && InView(proj, g, diameterPx) && g.Policy.NextRequest(diameterPx, MapFullWidth) is int width)
                 StartDecode(g, width);
-            UpdateTerminator(g, diameterPx >= GlobeThresholds.TerminatorPx && shown);
+            UpdateTerminator(g, diameterPx >= GlobeThresholds.TerminatorPx && shown && !g.Spec.Emissive); // the Sun has no night side
+        }
+    }
+
+    /// <summary>
+    /// Sets the picture of a globe that has no bundled map (the Sun), or null for its plain material. The material must be frozen.
+    /// Does nothing if <paramref name="body"/> is not a globe (for example with <c>--no-globes</c>).
+    /// </summary>
+    public void SetPicture(CelestialBody body, Material? material)
+    {
+        if (_globes.TryGetValue(body, out var g))
+        {
+            g.MapMaterial = material;
+            ApplyMaterial(g);
         }
     }
 

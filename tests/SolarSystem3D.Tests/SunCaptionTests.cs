@@ -24,7 +24,11 @@ public class SunCaptionTests
         Assert.Equal("None: the download failed", SunCaption.Status(SunPictureStatus.Failed, SunSource.SdoHmi, clock, null));
         Assert.Throws<ArgumentException>(() => SunCaption.Status(SunPictureStatus.Picture, SunSource.SdoHmi, clock, null));
         Assert.Equal("Shows only the side of the Sun that faced Earth; the far side is plain.", SunCaption.Note);
-        Assert.Contains("NASA/SDO", SunCaption.Credit(SunSource.SdoHmi));
-        Assert.Equal("", SunCaption.Credit(SunSource.SohoMdi));
+        Assert.StartsWith("Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams. ", SunCaption.Credit(SunSource.SdoHmi));
+        Assert.StartsWith("Courtesy of SOHO/MDI consortium. SOHO is a project of international cooperation between ESA and NASA. ",
+            SunCaption.Credit(SunSource.SohoMdi));
+        Assert.EndsWith(SunCaption.HelioviewerCredit, SunCaption.Credit(SunSource.SdoHmi));
+        Assert.EndsWith(SunCaption.HelioviewerCredit, SunCaption.Credit(SunSource.SohoMdi));
+        Assert.Equal("", SunCaption.Credit(SunSource.None));
     }
 }

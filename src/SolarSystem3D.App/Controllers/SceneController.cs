@@ -12,6 +12,7 @@ using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Diagnostics;
+using SolarSystem3D.Core.Sun;
 using SolarSystem3D.Core.Viewing;
 
 namespace SolarSystem3D.App.Controllers;
@@ -44,11 +45,14 @@ public sealed class SceneController
     private CelestialBody? _zoomToward;
 
     /// <param name="drawGlobes">False draws every body as a plain ball (the <c>--no-globes</c> snapshot baseline).</param>
-    public SceneController(HelixViewport3D viewport, LabelOverlay overlay, MainViewModel vm, bool drawGlobes = true)
+    /// <param name="sunPictures">Fetches the Sun's white-light pictures; null shows the plain Sun only.</param>
+    public SceneController(HelixViewport3D viewport, LabelOverlay overlay, MainViewModel vm, bool drawGlobes = true,
+        SunPictureService? sunPictures = null)
     {
         _viewport = viewport;
         _vm = vm;
-        _renderer = new SceneRenderer(viewport, overlay, vm.Display, drawGlobes);
+        _renderer = new SceneRenderer(viewport, overlay, vm.Display, drawGlobes, sunPictures);
+        _renderer.SunPictureChanged += (_, _) => _vm.SetSunPicture(_renderer.SunStatusText, _renderer.SunCredit);
 
         vm.Clock.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.Clock.Utc)) _worldDirty = true; };
         vm.Display.PropertyChanged += (_, _) => _worldDirty = true;
@@ -286,7 +290,7 @@ public sealed class SceneController
     {
         var body = _renderer.Origin;
         if (body is null) return 0;
-        double scale = body is Star ? Math.Min(_vm.Display.BodyScale, 10) : _vm.Display.BodyScale; // as SceneRenderer draws it
+        double scale = GlobeRenderer.DrawScale(body, _vm.Display.BodyScale); // as SceneRenderer draws it
         return body.RadiusKm / AuKm * scale * WheelZoom.SurfaceMargin;
     }
 
@@ -346,6 +350,9 @@ public sealed class SceneController
     /// <summary>Completes when no globe map is being decoded. UI thread only.</summary>
     public Task WhenGlobesIdle() => _renderer.WhenGlobesIdle();
 
+    /// <summary>Completes when no Sun picture is downloading or due. UI thread only.</summary>
+    public Task WhenSunIdle() => _renderer.WhenSunIdle();
+
     /// <summary>Finds a body by name or JPL id.</summary>
     public CelestialBody? FindBody(string nameOrId) =>
         _system?.Find(nameOrId) ?? _system?.AllBodies.FirstOrDefault(b => b.Id == nameOrId);
@@ -373,7 +380,7 @@ public sealed class SceneController
         if (dir.LengthSquared == 0) throw new InvalidOperationException($"No view direction for {body.Name} ({view}).");
         dir.Normalize();
 
-        double radiusAu = body.RadiusKm / AuKm * _vm.Display.BodyScale;
+        double radiusAu = body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _vm.Display.BodyScale);
         double width = Math.Max(1, _viewport.ActualWidth), height = Math.Max(1, _viewport.ActualHeight);
         double focal = width / 2 / Math.Tan(fieldOfViewDeg * Math.PI / 360); // WPF's FieldOfView is horizontal
         double distance = 2 * radiusAu * focal / (heightFraction * height);

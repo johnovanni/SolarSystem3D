@@ -114,3 +114,27 @@ conversions) in [`src/SolarSystem3D.App/Assets/Maps/CREDITS.md`](src/SolarSystem
 - Mars: USGS Astrogeology (Viking MDIM 2.1 colorized)
 
 The same credit shows in the info panel when one of these bodies is selected.
+
+### The Sun
+
+When you zoom in on the Sun, the app downloads the real white-light picture of the Sun for the date on the clock (one
+picture per hour, cached in `%LOCALAPPDATA%\SolarSystem3D\SunPictures`) from [Helioviewer](https://api.helioviewer.org/docs/v2/),
+and shows the side that faced Earth with that day's sunspots. Before May 19, 1996, more than a day ahead of now, offline, or until a picture has
+downloaded, it shows a plain Sun with its edge darkening. The info panel says which. Credits, shown in the info panel with the picture:
+
+- SDO/HMI (2010 on): "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams."
+  ([SDO data rules](https://sdo.gsfc.nasa.gov/data/rules.php))
+- SOHO/MDI (1996 to 2011): "Courtesy of SOHO/MDI consortium. SOHO is a project of international cooperation between ESA and NASA."
+  ([SOHO copyright notice](https://soho.nascom.nasa.gov/data/summary/copyright.html))
+- Pictures served by Helioviewer.org, part of the Helioviewer Project, funded by ESA and NASA.
+
+Details, terms and how each picture is processed are in the same `CREDITS.md`.
+
+## Developer notes
+
+- **Sun picture server (test only).** Set the environment variable `SOLARSYSTEM3D_SUN_API` to another base URL to send the
+  Sun picture requests (normally `https://api.helioviewer.org/v2/`) there instead, for example `http://127.0.0.1:9/` to check the
+  offline fallback. Pictures already in the cache are shown without any request, so use a date that is not cached, or empty
+  `%LOCALAPPDATA%\SolarSystem3D\SunPictures` first.
+- **Snapshots.** `SolarSystem3D.App.exe --snapshot <body> <utcIso> <out.png> [--from-earth | --from-sun] [--names] [--no-globes] [--bench] [--select]`
+  renders one view to a PNG and exits. It waits for the globe maps and for the Sun picture (or its failure).

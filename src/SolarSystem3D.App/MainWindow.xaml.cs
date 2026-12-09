@@ -23,7 +23,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = _vm;
         var snapshot = App.Snapshot;
-        _controller = new SceneController(Viewport, new LabelOverlay(Overlay), _vm, drawGlobes: snapshot is not { NoGlobes: true });
+        _controller = new SceneController(Viewport, new LabelOverlay(Overlay), _vm, drawGlobes: snapshot is not { NoGlobes: true },
+            sunPictures: App.SunPictures);
         if (snapshot != null)
         {
             WindowState = WindowState.Maximized; // "full screen" for the visual checks and the benchmark
@@ -118,15 +119,16 @@ public partial class MainWindow : Window
             _vm.RefreshInfo(); // the info rows were filled before the bodies moved to the new time
 
             // A finished map can make a larger one due (preview first, then full width), so repeat until nothing starts.
+            // The Sun's picture is asked for once the clock has been still for a second, then downloaded and built.
             var deadline = DateTime.UtcNow + SnapshotMapTimeout;
             while (true)
             {
                 _controller.RefreshNow();
-                var idle = _controller.WhenGlobesIdle();
+                var idle = Task.WhenAll(_controller.WhenGlobesIdle(), _controller.WhenSunIdle());
                 if (idle.IsCompleted) break;
                 var left = deadline - DateTime.UtcNow;
                 if (left <= TimeSpan.Zero || await Task.WhenAny(idle, Task.Delay(left)) != idle)
-                    throw new TimeoutException($"The globe maps did not load within {SnapshotMapTimeout.TotalSeconds:0} s.");
+                    throw new TimeoutException($"The globe maps and the Sun picture did not load within {SnapshotMapTimeout.TotalSeconds:0} s.");
             }
             await NextFrameAsync();
             await NextFrameAsync();

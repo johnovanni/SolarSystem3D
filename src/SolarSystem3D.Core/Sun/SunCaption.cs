@@ -28,9 +28,20 @@ public static class SunCaption
         }
     }
 
+    /// <summary>Helioviewer asks for no credit line; its About page names the project and its funders, so the app says where the picture came from.</summary>
+    public const string HelioviewerCredit = "Picture served by Helioviewer.org (the Helioviewer Project, funded by ESA and NASA).";
+
+    /// <summary>
+    /// The credit line each mission asks for, from its own page (read 2026-12-08; see Assets/Maps/CREDITS.md), then
+    /// <see cref="HelioviewerCredit"/>. Empty for <see cref="SunSource.None"/>.
+    /// SDO (https://sdo.gsfc.nasa.gov/data/rules.php): "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams."
+    /// SOHO (https://soho.nascom.nasa.gov/data/summary/copyright.html): "Courtesy of SOHO/[instrument] consortium. SOHO is a project of
+    /// international cooperation between ESA and NASA.", with the instrument MDI.
+    /// </summary>
     public static string Credit(SunSource source) => source switch
     {
-        SunSource.SdoHmi => "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams.",
-        _ => "", // SOHO line: filled in by Task 8
+        SunSource.SdoHmi => "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams. " + HelioviewerCredit,
+        SunSource.SohoMdi => "Courtesy of SOHO/MDI consortium. SOHO is a project of international cooperation between ESA and NASA. " + HelioviewerCredit,
+        _ => "",
     };
 }

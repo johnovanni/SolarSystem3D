@@ -6,6 +6,7 @@ using SolarSystem3D.Core;
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.Sun;
 using SolarSystem3D.Core.Viewing;
 using static SolarSystem3D.App.Rendering.Palette;
 
@@ -35,6 +36,7 @@ public sealed class SceneRenderer
     private readonly Model3DGroup _moonSpheres = new();
     private readonly Dictionary<CelestialBody, GeometryModel3D> _spheres = new();
     private readonly GlobeRenderer _globes;
+    private readonly SunGlobe _sun;
     private readonly bool _drawGlobes;
     private GeometryModel3D? _rings;
     private Planet? _ringedPlanet;
@@ -71,7 +73,9 @@ public sealed class SceneRenderer
     private readonly Dictionary<CelestialBody, double> _orbitBuiltJd = new();
 
     /// <param name="drawGlobes">False draws every body as a plain ball (the <c>--no-globes</c> performance baseline).</param>
-    public SceneRenderer(HelixViewport3D viewport, LabelOverlay labels, DisplayOptions options, bool drawGlobes = true)
+    /// <param name="sunPictures">Fetches the Sun's white-light pictures; null shows the plain Sun only.</param>
+    public SceneRenderer(HelixViewport3D viewport, LabelOverlay labels, DisplayOptions options, bool drawGlobes = true,
+        SunPictureService? sunPictures = null)
     {
         _viewport = viewport;
         _labels = labels;
@@ -80,6 +84,8 @@ public sealed class SceneRenderer
         _options.PropertyChanged += (_, _) => _layersDirty = true;
         _globes = new GlobeRenderer(viewport);
         _globes.MapApplied += (_, _) => GlobeMapApplied?.Invoke(this, EventArgs.Empty);
+        _sun = new SunGlobe(sunPictures, viewport.Dispatcher, m => { if (_system?.Sun is { } s) _globes.SetPicture(s, m); });
+        _sun.Changed += (_, _) => SunPictureChanged?.Invoke(this, EventArgs.Empty);
 
         _sceneGroup.Children.Add(new AmbientLight(Color.FromRgb(36, 36, 44)));
         _sceneGroup.Children.Add(_sunLight);
@@ -119,6 +125,18 @@ public sealed class SceneRenderer
     /// <summary>Raised when a globe's map has been applied, so the view can be refreshed (a larger map may now be due).</summary>
     public event EventHandler? GlobeMapApplied;
 
+    /// <summary>The Sun's "Sun picture" info row, or null while a picture downloads (the row is then left out).</summary>
+    public string? SunStatusText => _sun.StatusText;
+
+    /// <summary>The credit of the Sun picture shown, or "" when the plain Sun shows.</summary>
+    public string SunCredit => _sun.Credit;
+
+    /// <summary>Raised on the UI thread when <see cref="SunStatusText"/> or <see cref="SunCredit"/> changed.</summary>
+    public event EventHandler? SunPictureChanged;
+
+    /// <summary>Completes when no Sun picture is downloading or due. UI thread only.</summary>
+    public Task WhenSunIdle() => _sun.WhenIdle();
+
     /// <summary>Scene position of a heliocentric vector relative to the current origin.</summary>
     public Point3D ToScene(Vector3d helio)
     {
@@ -156,7 +174,10 @@ public sealed class SceneRenderer
         _planetMarkers.Clear();
         _planetOrbits.Clear();
 
-        foreach (var body in system.MajorBodies)
+        // SolarSystem registers the Sun by name but keeps it out of MajorBodies, so until Stage 2 the Sun was drawn only as a
+        // marker (the Star branch below never ran). It is now drawn as a ball too: the plain Sun, or its picture.
+        var bodies = system.MajorBodies.Contains(system.Sun) ? system.MajorBodies : system.MajorBodies.Prepend(system.Sun);
+        foreach (var body in bodies)
         {
             var color = FromArgb(body.ColorArgb);
             Material material = body is Star
@@ -166,7 +187,12 @@ public sealed class SceneRenderer
             var model = new GeometryModel3D(body is NaturalSatellite ? _sphereLo : _sphereHi, material);
             _spheres[body] = model;
             (body is NaturalSatellite ? _moonSpheres : _majorSpheres).Children.Add(model);
-            if (_drawGlobes && body is not Star && GlobeCatalog.TryGet(body.Id, out var globe)) _globes.Attach(body, model, globe);
+            // Every globe body, and of the stars only the Sun (the catalog's one emissive globe).
+            if (_drawGlobes && (body is not Star || body == system.Sun) && GlobeCatalog.TryGet(body.Id, out var globe))
+            {
+                _globes.Attach(body, model, globe);
+                if (body == system.Sun) _sun.Color = color;
+            }
 
             if (body is Planet planet)
             {
@@ -190,6 +216,9 @@ public sealed class SceneRenderer
             _majorSpheres.Children.Add(_rings); // transparent — keep it last
         }
 
+        if (_globes.Contains(system.Sun)) _sun.Reapply(); // the Sun's model is new: put its picture back
+        else SetChildPresent(_sceneGroup, _sun.LimbDisk, false);
+
         foreach (var list in _asteroidGroups.Values) list.Clear();
         foreach (var a in system.Asteroids) _asteroidGroups[GroupOf(a)].Add(a);
         _asteroidsByBrightness = system.Asteroids.OrderBy(a => a.AbsoluteMagnitude).ToList();
@@ -212,13 +241,13 @@ public sealed class SceneRenderer
         foreach (var (body, model) in _spheres)
         {
             if (_globes.Contains(body)) continue; // oriented and shaped below
-            double scale = body is Star ? Math.Min(_options.BodyScale, 10) : _options.BodyScale;
-            double r = body.RadiusKm / AuKm * scale;
+            double r = body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale);
             var p = ToScene(body);
             model.Transform = new MatrixTransform3D(new Matrix3D(r, 0, 0, 0, 0, r, 0, 0, 0, 0, r, 0, p.X, p.Y, p.Z, 1));
         }
         _globes.UpdateWorld(SimulationUtc, _options.BodyScale, ToScene, _system.Sun.Position);
-        SetChildPresent(_sceneGroup, _moonSpheres, _options.ShowMoons);
+        // Before the Sun's edge-darkening disk, which is transparent and must be drawn after every opaque ball.
+        SetChildPresent(_sceneGroup, _moonSpheres, _options.ShowMoons, insertAt: _sceneGroup.Children.IndexOf(_majorSpheres) + 1);
         UpdateDwarfSpheres();
         if (_rings != null && _ringedPlanet?.Rings is { } rings)
         {
@@ -349,15 +378,16 @@ public sealed class SceneRenderer
         if (_system is null) return;
         foreach (var d in _system.DwarfPlanets)
             if (_spheres.TryGetValue(d, out var model))
-                SetChildPresent(_majorSpheres, model, _options.ShowDwarfPlanets, insertAtStart: true);
+                SetChildPresent(_majorSpheres, model, _options.ShowDwarfPlanets, insertAt: 0);
     }
 
-    private static void SetChildPresent(Model3DGroup parent, Model3D child, bool present, bool insertAtStart = false)
+    /// <param name="insertAt">Where to insert a child that is not there yet; -1 adds it at the end.</param>
+    private static void SetChildPresent(Model3DGroup parent, Model3D child, bool present, int insertAt = -1)
     {
         bool has = parent.Children.Contains(child);
         if (present && !has)
         {
-            if (insertAtStart) parent.Children.Insert(0, child);
+            if (insertAt >= 0) parent.Children.Insert(insertAt, child);
             else parent.Children.Add(child);
         }
         else if (!present && has) parent.Children.Remove(child);
@@ -373,6 +403,7 @@ public sealed class SceneRenderer
         var proj = new Projector(camera, _viewport.ActualWidth, _viewport.ActualHeight);
         double jd = _system.JulianDateTT;
         _globes.UpdateView(proj, _options.ShowMoons, _options.ShowDwarfPlanets, _options.LabelFeatures);
+        UpdateSun(proj, camera);
 
         // Moons: show a moon only once its orbit is big enough on screen to separate it from its planet.
         _visibleMoons.Clear();
@@ -402,6 +433,25 @@ public sealed class SceneRenderer
         }
 
         PlaceLabels(proj);
+    }
+
+    /// <summary>
+    /// The Sun's edge darkening and picture (<see cref="SunGlobe"/>), when the Sun is a globe. The disk is the last child of the scene
+    /// group: WPF writes depth for transparent pixels too, so a transparent model must be drawn after what lies behind it. It sits
+    /// just in front of the Sun's near surface, so anything nearer the camera (a planet crossing the Sun) still draws in front.
+    /// </summary>
+    private void UpdateSun(Projector proj, PerspectiveCamera camera)
+    {
+        var sun = _system!.Sun;
+        bool disk = false;
+        if (_globes.Contains(sun) && GlobeCatalog.TryGet(sun.Id, out var spec))
+        {
+            double r = spec.EquatorialKm / AuKm * GlobeRenderer.DrawScale(sun, _options.BodyScale);
+            disk = _sun.Update(proj, camera.NearPlaneDistance, ToScene(sun), r, SimulationUtc);
+        }
+        int at = _sceneGroup.Children.IndexOf(_sun.LimbDisk);
+        if (disk && at >= 0 && at != _sceneGroup.Children.Count - 1) _sceneGroup.Children.RemoveAt(at); // keep it last
+        SetChildPresent(_sceneGroup, _sun.LimbDisk, disk);
     }
 
     private void PlaceLabels(Projector proj)
@@ -496,7 +546,7 @@ public sealed class SceneRenderer
         foreach (var body in _spheres.Keys)
         {
             if (!GlobeLayers.IsShown(body, _options.ShowMoons, _options.ShowDwarfPlanets)) continue;
-            double scale = body is Star ? Math.Min(_options.BodyScale, 10) : _options.BodyScale; // as drawn in UpdateWorld
+            double scale = GlobeRenderer.DrawScale(body, _options.BodyScale); // as drawn in UpdateWorld
             double km = _globes.Contains(body) && GlobeCatalog.TryGet(body.Id, out var spec) ? spec.EquatorialKm : body.RadiusKm;
             double r = km / AuKm * scale;
             var p = ToScene(body);
@@ -531,7 +581,7 @@ public sealed class SceneRenderer
             var p = ToScene(b);
             if (!proj.TryProject(p, out var s)) return;
             double d = (s - screen).Length;
-            double scale = b is Star ? Math.Min(_options.BodyScale, 10) : _options.BodyScale;
+            double scale = GlobeRenderer.DrawScale(b, _options.BodyScale);
             double radiusPx = proj.PixelSize(b.RadiusKm / AuKm * scale, p);
             if (d > Math.Max(tolerancePx, radiusPx)) return;
             double score = d + bias;
