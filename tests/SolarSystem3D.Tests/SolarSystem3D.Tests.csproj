@@ -22,6 +22,8 @@
 
   <ItemGroup>
     <None Include="Data\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Read by GlobeGeometryTests from the output folder, which may be under %TEMP% (see Directory.Build.props). -->
+    <None Include="..\..\src\SolarSystem3D.App\Assets\Maps\CREDITS.md" Link="Data\Maps\CREDITS.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

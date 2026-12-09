@@ -77,10 +77,8 @@ public class GlobeGeometryTests
     [Fact]
     public void Catalog_CaptionsAndCredits()
     {
-        string dir = AppContext.BaseDirectory;
-        while (dir != null && !File.Exists(Path.Combine(dir, "SolarSystem3D.sln"))) dir = Path.GetDirectoryName(dir)!;
-        Assert.NotNull(dir);
-        string credits = File.ReadAllText(Path.Combine(dir, "src", "SolarSystem3D.App", "Assets", "Maps", "CREDITS.md"));
+        // CREDITS.md is copied into the test output (see the .csproj), so this works wherever bin is (SS-006).
+        string credits = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Maps", "CREDITS.md"));
 
         var rotations = new Dictionary<string, IBodyRotation>
         {
