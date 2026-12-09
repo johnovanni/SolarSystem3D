@@ -30,7 +30,11 @@ there is no global composite, and the cloud-top rotation period is "roughly 4 to
 1. **`prepare_maps.py [stage1|stage2|opal|all]`** writes `earth.jpg`, `moon.jpg` and `mars.jpg` (Stage 1), and `mercury.jpg`,
    `venus-radar.jpg` and `pluto.jpg` (Stage 2: USGS GeoTIFFs with no overviews, downloaded whole, 0.2 to 0.8 GB, plus the
    product pages' small JPEGs; each result is compared with that JPEG, best shift must be 0, 0; Pluto's columns are rolled
-   because its GeoTIFF is centered on 180°). `jupiter.jpg`, `saturn.jpg`, `uranus.jpg` and `neptune.jpg` come from the Hubble OPAL color previews (0.8 to 19 MB each; read
+   because its GeoTIFF is centered on 180°). `jupiter.jpg`, `saturn.jpg`, `uranus.jpg` and `neptune.jpg` come from Hubble OPAL (Jupiter: its color preview, 19 MB; Saturn, Uranus, Neptune: a composite of the three FITS mosaics
+   weighted by the README's I/F factors with one common gain, because OPAL's own previews stretch each filter separately and look teal
+   or gray-green; see CREDITS.md. Every map also gets an edge mask: pixels where any channel lacks data, within 3 degrees of such a
+   pixel, or (Saturn, Uranus, Neptune) at an emission angle above 80, 75 and 75 degrees become black, which removes the colored limb
+   streaks; read
    latitude as planetographic and converted to planetocentric; Neptune's longitudes are also rolled from its own System III to the
    IAU 2015 frame; `opal` runs only these). Stage 1 downloads about 50 MB (Moon 13 MB,
    Mars 37 MB) and reads about 30 MB more remotely for its checks: it compares the Earth source with NASA's

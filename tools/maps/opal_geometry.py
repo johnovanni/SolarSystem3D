@@ -77,3 +77,26 @@ def neptune_roll_deg(utc):
     w09 = elements("neptune", d, neptune_2009=True)[2]
     w15 = elements("neptune", d, neptune_2009=False)[2]
     return (w09 - w15) % 360.0
+
+
+def visit_geometry(body, fits_path, neptune_2009=False):
+    """(east longitudes of the visits' sub-Earth points, mean sub-Earth latitude) from a mosaic's FITS header: one visit per DATAnnn
+    keyword, equally spaced from DATE-OBS to EXPEND (the header does not list the visits' times)."""
+    from astropy.io import fits
+    h = fits.getheader(fits_path)
+    n = sum(1 for k in h if k.startswith("DATA0"))
+    t0, t1 = Time(h["DATE-OBS"]), Time(h["EXPEND"], format="mjd", scale="utc")
+    pts = [sub_earth(body, (t0 + (t1 - t0) * (k / (n - 1))).utc.isot, neptune_2009) for k in range(n)]
+    return np.array([p[0] for p in pts]), float(np.mean([p[1] for p in pts]))
+
+
+def emission_angle_deg(h, w, nodes, east_cm, b_deg):
+    """Emission angle (deg) of each map pixel as seen from the nearest visit's sub-Earth meridian (sphere approximation; the map
+    columns are east longitude from the left edge). Pixel rows are planetographic latitude, treated as latitude on a sphere."""
+    pitch = 360.0 / (w - 1 if nodes else w)
+    x = (np.arange(w - 1 if nodes else w) + (0 if nodes else 0.5)) * pitch
+    lat = np.radians(90.0 - (np.arange(h) * 180.0 / (h - 1) if nodes else (np.arange(h) + 0.5) * 180.0 / h))
+    d = np.abs((x[:, None] - np.asarray(east_cm)[None, :] + 180) % 360 - 180).min(axis=1)
+    b = np.radians(b_deg)
+    cos_e = np.sin(lat)[:, None] * np.sin(b) + np.cos(lat)[:, None] * np.cos(b) * np.cos(np.radians(d))[None, :]
+    return np.degrees(np.arccos(np.clip(cos_e, -1, 1)))

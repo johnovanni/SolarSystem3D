@@ -93,16 +93,16 @@ STAGE2_PAIRS.update({
         ("Great Red Spot redder than 19.45S 142W", (-19.45, 38.0), (-19.45, -142.0), 1.15, "redness"),
     ],
     "saturn.jpg": [
-        ("South (60S) mapped, far north (85N, out of view of Earth) black", (-60.0, 0.0), (85.0, 0.0), 2.0),
-        ("South (60S) mapped, far north (85N) black, other longitude", (-60.0, 135.0), (85.0, 135.0), 2.0),
+        ("South (50S) mapped, far north (75N, out of view of Earth) black", (-50.0, 0.0), (75.0, 0.0), 2.0),
+        ("South (50S) mapped, far north (75N) black, other longitude", (-50.0, 135.0), (75.0, 135.0), 2.0),
     ],
     "uranus.jpg": [
-        ("North (60N) mapped, far south (60S, out of view of Earth) black", (60.0, 0.0), (-60.0, 0.0), 2.0),
-        ("North (60N) mapped, far south (60S) black, other longitude", (60.0, 135.0), (-60.0, 135.0), 2.0),
+        ("North (60N) mapped, far south (30S, out of view of Earth) black", (60.0, 0.0), (-30.0, 0.0), 2.0),
+        ("North (60N) mapped, far south (30S) black, other longitude", (60.0, 135.0), (-30.0, 135.0), 2.0),
     ],
     "neptune.jpg": [
-        ("South (60S) mapped, far north (85N, out of view of Earth) black", (-60.0, 0.0), (85.0, 0.0), 2.0),
-        ("South (60S) mapped, far north (85N) black, other longitude", (-60.0, 135.0), (85.0, 135.0), 2.0),
+        ("South (50S) mapped, far north (70N, out of view of Earth) black", (-50.0, 0.0), (70.0, 0.0), 2.0),
+        ("South (50S) mapped, far north (70N) black, other longitude", (-50.0, 135.0), (70.0, 135.0), 2.0),
     ],
 })
 

@@ -34,8 +34,10 @@ and read in strips):
   then a check against the product page's own small JPEG of the same mosaic (best shift must be 0, 0).
 
 Hubble OPAL (Outer Planet Atmospheres Legacy, MAST HLSP, CC BY 4.0), the 2025 Jupiter and 2026 Saturn, Uranus and Neptune
-global maps, rotation A of each, "color map" previews built from three filters (TIFF only: 395/502/631 nm for Jupiter and
-Saturn; 467/547/657 nm for Uranus and Neptune). The grids: Jupiter 3600x1800 (0.1 deg per pixel), Saturn 1800x900 (0.2), Uranus
+global maps, rotation A of each. Jupiter uses OPAL's own color preview (395/502/631 nm). OPAL's previews of the other three stretch
+each filter on its own (teal Neptune, gray-green Saturn), so they are rebuilt from the FITS mosaics: FITS value x the README's I/F
+factor, README filters as R,G,B (Saturn 631/502/395 nm, Uranus and Neptune 657/547/467 nm), one gain for all channels, no gamma.
+Every map gets an edge mask (MASK_DEG, max_emission) that blacks out the colored limb streaks. The grids: Jupiter 3600x1800 (0.1 deg per pixel), Saturn 1800x900 (0.2), Uranus
 and Neptune 721x361 (0.5 deg, nodes at 0 and 360 both included). Latitude is planetographic (README: "between -90 and +90 deg
 planetographic latitude"; Jupiter "between 0 and +90"), with the README's equatorial and polar radii, so the rows are converted
 to planetocentric latitude, tan(phi_c) = (b/a)^2 tan(phi_g), by interpolating the source at the planetographic latitude of each
@@ -111,27 +113,34 @@ OPAL = {
                        "Cycle 32 Jupiter data were acquired with WFC3/UVIS between December 11, 2025 07:24UT and December 12, 2025 02:54UT"]),
     "Saturn": dict(
         dir="cycle33/saturn/", stem="saturn-2026", filters="f395n-f502n-f631n", size=(1800, 900), pitch=0.2, nodes=False,
-        radii=(60268.0, 54364.0), out="saturn.jpg", fits="f631n",
+        radii=(60268.0, 54364.0), out="saturn.jpg", fits="f631n", rgb=("f631n", "f502n", "f395n"), max_emission=80.0,
         readme_quotes=["equatorial and polar radii of 60268 and 54364 km",
                        "left edge = 360 System III W. longitude, decreasing to the right",
                        "between -90 and +90 deg planetographic latitude",
                        "Cycle 33 Saturn data were acquired with WFC3/UVIS between September 14, 2026 09:19 to September 15, 2026 03:08 UT"]),
     "Uranus": dict(
         dir="cycle34/uranus/", stem="uranus-2026", filters="f657n-f547m-f467m", size=(721, 361), pitch=0.5, nodes=True,
-        radii=(25559.0, 24973.0), out="uranus.jpg", fits="f657n",
+        radii=(25559.0, 24973.0), out="uranus.jpg", fits="f657n", rgb=("f657n", "f547m", "f467m"), max_emission=75.0,
         readme_quotes=["equatorial and polar radii of 25559 and 24973 km",
                        "right edge = 0 deg E. longitude, increasing to the left",
                        "between -90 and +90 deg planetographic latitude",
                        "Uranus data were acquired with WFC3/UVIS between October 19, 2026 00:50 UT and October 20, 2026 10:21 UT"]),
     "Neptune": dict(
         dir="cycle33/neptune/", stem="neptune-2026", filters="f467m-f547m-f657n", size=(721, 361), pitch=0.5, nodes=True,
-        radii=(24764.0, 24341.0), out="neptune.jpg", fits="f657n", system_2009=True,
+        radii=(24764.0, 24341.0), out="neptune.jpg", fits="f657n", rgb=("f657n", "f547m", "f467m"), max_emission=75.0, system_2009=True,
         readme_quotes=["equatorial and polar radii of 24764 and 24341 km",
                        "left edge = 360 deg W. longitude, decreasing to the right",
                        "between -90 and +90 deg planetographic latitude",
                        "Neptune data were acquired with WFC3/UVIS between August 31, 2026 03:55 UT and September 1, 2026 18:04 UT"]),
 }
 OPAL_ROTATION = "a"
+# Edge mask: a pixel is kept only if every channel has data there and it is at least this many degrees (of map, any direction) from
+# the nearest pixel where a channel has none. The mosaics' edges are the planet's limb as seen on each visit; there the three
+# filters cover slightly different areas and the limb-darkening (Minnaert) correction amplifies noise, which shows as red, green and
+# blue streaks. Masked pixels are black (unmapped), with a clean edge.
+MASK_DEG = 3.0  # edge erosion for every map (clean edge, nothing feathered)
+# Saturn, Uranus, Neptune: also drop pixels seen at an emission angle above max_emission degrees from the nearest visit's meridian
+# (0 deg = looking straight down, 90 = at the limb; computed from the visit geometry, see opal_geometry.py).
 
 GDAL_REMOTE = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
                    GDAL_HTTP_MAX_RETRY="3", GDAL_HTTP_RETRY_DELAY="2")
@@ -422,7 +431,32 @@ def interp_axis(a, pos, axis, wrap):
     return np.take(a, i0, axis=axis) * (1 - t) + np.take(a, i1, axis=axis) * t
 
 
-def opal_to_app_frame(rgb, spec, roll_deg=0.0):
+def erode_mask(valid, deg, pitch):
+    """Valid pixels at least `deg` degrees (Chebyshev distance on the map) from any invalid pixel; longitude wraps, and the top and
+    bottom rows (the poles) do not count as edges."""
+    out = valid.copy()
+    for _ in range(int(round(deg / pitch))):
+        p = np.pad(out, ((1, 1), (0, 0)), constant_values=True)
+        grown = p[:-2] & p[1:-1] & p[2:]
+        out = grown & np.roll(grown, 1, axis=1) & np.roll(grown, -1, axis=1)
+    return out
+
+
+def read_if_factors(readme_text, filters):
+    """I/F scale factors per filter from the README's table (rows like 'F631N<TAB>0.80<TAB>.00378'): FITS value * factor = I/F."""
+    out = {}
+    for f in filters:
+        for line in readme_text.splitlines():
+            parts = line.split()
+            if parts and parts[0].lower() == f.lower() and len(parts) >= 3:
+                out[f] = float(parts[2])
+                break
+        else:
+            raise SystemExit(f"README has no I/F factor row for {f}")
+    return out
+
+
+def opal_to_app_frame(rgb, spec, roll_deg=0.0, valid=None):
     """OPAL map (north up, planetographic latitude, column angle x = east longitude, left edge 0) -> the app's 4096x2048
     (planetocentric latitude, left edge -180, east-positive). roll_deg is added to every longitude (Neptune: from its own
     System III to the IAU 2015 frame the app uses)."""
@@ -441,8 +475,16 @@ def opal_to_app_frame(rgb, spec, roll_deg=0.0):
     phi_g = np.degrees(np.arctan2(a_eq ** 2 * np.sin(phi_c), b_pol ** 2 * np.cos(phi_c)))  # tan(phi_g) = (a/b)^2 tan(phi_c)
     print(f"  planetographic minus planetocentric latitude: largest {np.max(np.abs(phi_g - np.degrees(phi_c))):.3f} deg")
     row = (90.0 - phi_g) / pitch - off
-    out = interp_axis(np.asarray(rgb, dtype=np.float64), col, axis=1, wrap=True)
-    return interp_axis(out, row, axis=0, wrap=False)
+    rgb = np.asarray(rgb, dtype=np.float64)
+    if valid is None:
+        out = interp_axis(rgb, col, axis=1, wrap=True)
+        return interp_axis(out, row, axis=0, wrap=False)
+    # Masked: interpolate color weighted by the mask and the mask itself, so no dark halo; keep where over half is valid.
+    valid = valid[:, :-1] if nodes else valid
+    m = valid.astype(np.float64)
+    num = interp_axis(interp_axis(rgb * m[..., None], col, axis=1, wrap=True), row, axis=0, wrap=False)
+    den = interp_axis(interp_axis(m, col, axis=1, wrap=True), row, axis=0, wrap=False)[..., None]
+    return np.where(den >= 0.5, num / np.maximum(den, 1e-9), 0.0)
 
 
 def neptune_roll(fits_path):
@@ -485,13 +527,52 @@ def prepare_opal(verify):
             download(base + fits_name, cdir / fits_name)
         with Image.open(tif) as im:
             assert im.mode == "RGB" and im.size == spec["size"], (im.mode, im.size)
-            rgb = np.asarray(im, dtype=np.float64)
-        black = float((rgb.max(axis=2) == 0).mean())
-        print(f"  source {spec['size'][0]}x{spec['size'][1]}, pixels that are exactly 0 in every band (not mapped): {black * 100:.2f}%")
+            preview = np.asarray(im, dtype=np.float64)
+        black = float((preview.max(axis=2) == 0).mean())
+        print(f"  OPAL's own color preview {spec['size'][0]}x{spec['size'][1]}: mean R,G,B over its mapped pixels "
+              f"{np.round(preview[preview.max(axis=2) > 8].mean(axis=0), 1)}; pixels 0 in every band: {black * 100:.2f}%")
+        if spec.get("rgb"):
+            # OPAL's preview stretches each filter on its own ("arbitrarily scaled"), which makes Neptune teal and Saturn gray-green
+            # (every year's preview does). Build the color from the products' FITS mosaics instead: FITS value x the README's I/F
+            # factor = I/F (reflectivity) per filter, red, green and blue as the README assigns them, ONE common gain for the three
+            # channels (so colors keep the filters' true ratios), no gamma, no contrast enhancement.
+            from astropy.io import fits as pyfits
+            factors = read_if_factors(text, spec["rgb"])
+            chans = []
+            for f in spec["rgb"]:
+                fname = f"hlsp_opal_hst_wfc3-uvis_{spec['stem']}{OPAL_ROTATION}_{f}_v1_globalmap.fits"
+                chans.append(pyfits.getdata(download(base + fname, cdir / fname)).astype(np.float64) * factors[f])
+            raw_valid = np.all([np.isfinite(c) & (c > 0) for c in chans], axis=0)
+            assert raw_valid.shape == preview.shape[:2]
+            cube = np.stack([np.where(raw_valid, c, 0.0) for c in chans], axis=2)
+            gain = 255.0 / np.percentile(cube[raw_valid].max(axis=1), 99.5)
+            rgb = cube * gain
+            print(f"  FITS composite {', '.join(spec['rgb'])} as R,G,B, I/F factors {factors}, one gain {gain:.1f} (99.5th percentile "
+                  f"of the brightest channel -> 255); mean R,G,B over mapped pixels {np.round(rgb[raw_valid].mean(axis=0), 1)}")
+            lum_f, lum_p = luminance(rgb)[raw_valid], luminance(preview)[raw_valid]
+            print(f"  orientation check: correlation of the FITS composite with OPAL's preview luminance {np.corrcoef(lum_f, lum_p)[0, 1]:.3f}")
+        else:
+            rgb = preview
+            raw_valid = np.all(preview > 0, axis=2)
+        pitch = spec["pitch"]
+        valid = erode_mask(raw_valid, MASK_DEG, pitch)
+        if spec.get("max_emission"):
+            sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves this folder off the path
+            from opal_geometry import emission_angle_deg, visit_geometry
+            fits_path = cdir / f"hlsp_opal_hst_wfc3-uvis_{spec['stem']}{OPAL_ROTATION}_{spec['fits']}_v1_globalmap.fits"
+            east, b_deg = visit_geometry(name.lower(), fits_path, neptune_2009=bool(spec.get("system_2009")))
+            h_, w_ = raw_valid.shape
+            emission = emission_angle_deg(h_, w_, spec["nodes"], east, b_deg)
+            if spec["nodes"]:
+                emission = np.concatenate([emission, emission[:, :1]], axis=1)  # the repeated 360-degree column
+            valid &= emission <= spec["max_emission"]
+        print(f"  edge mask: pixels with data in every channel {raw_valid.mean() * 100:.2f}% of the map; kept {valid.mean() * 100:.2f}% "
+              f"(at least {MASK_DEG:g} deg from a pixel without data in some channel"
+              + (f", and emission angle at most {spec['max_emission']:g} deg" if spec.get("max_emission") else "") + ")")
         roll = 0.0
         if spec.get("system_2009"):
             roll = neptune_roll(cdir / f"hlsp_opal_hst_wfc3-uvis_{spec['stem']}{OPAL_ROTATION}_{spec['fits']}_v1_globalmap.fits")
-        out = opal_to_app_frame(rgb, spec, roll)
+        out = opal_to_app_frame(rgb, spec, roll, valid)
         zero = float((out.max(axis=2) < 1).mean())
         print(f"  output pixels below 1 in every band: {zero * 100:.2f}%")
         save_jpeg(out, spec["out"])
