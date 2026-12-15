@@ -114,4 +114,27 @@ public class MissionPaceTests(ITestOutputHelper output)
         // Just before the launch it is still slowed for it.
         Assert.Same(m.Events[0], MissionPace.At(m, first.AddDays(-5)).SlowedFor);
     }
+
+    /// <summary>
+    /// The app limits a frame to a quarter of a second after a stall. Even such a step, from anywhere and in either direction, never passes over
+    /// a slow window: it ends at most a little way into it.
+    /// </summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void TheLongestFrameDoesNotPassOverASlowWindow(int mission)
+    {
+        const double longest = 0.25;
+        var m = MissionCatalog.All[mission];
+        foreach (var e in m.Events)
+        {
+            double half = e.SlowHalfWidth.TotalSeconds;
+            for (double outside = 1; outside < 20 * 365.25 * 86400; outside *= 1.1)
+                foreach (int side in new[] { -1, 1 })
+                {
+                    double step = longest * MissionPace.At(m, e.Utc.AddSeconds(side * (half + outside))).Rate;
+                    Assert.True(step < outside + 0.1 * half, $"{e.Name}: a step of {step / 86400:F2} days from {outside / 86400:F2} days outside");
+                }
+        }
+    }
 }

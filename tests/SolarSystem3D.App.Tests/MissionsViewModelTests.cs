@@ -1,0 +1,352 @@
+using SolarSystem3D.App.Simulation;
+using SolarSystem3D.App.ViewModels;
+using SolarSystem3D.Core;
+using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Missions;
+
+namespace SolarSystem3D.App.Tests;
+
+/// <summary>Missions on the view model, without a scene.</summary>
+public class MissionsViewModelTests
+{
+    private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
+    private static readonly DateTime Before = new(2026, 12, 15, 18, 30, 21, 345, DateTimeKind.Utc);
+    private static readonly TimeSpan Frame = TimeSpan.FromSeconds(1 / 60.0);
+
+    /// <summary>Stands in for the scene and writes down what it is asked.</summary>
+    private sealed class Scene : IMissionScene
+    {
+        public readonly List<string> Asked = [];
+        public object View = new();
+        public object CaptureView() { Asked.Add("capture"); return View; }
+        public void RideAlong(bool waitForCamera) => Asked.Add(waitForCamera ? "arrive" : "ride");
+        public void WholePath() => Asked.Add("whole");
+        public void EventReached() => Asked.Add("event");
+        public void Leave(object? view) => Asked.Add(ReferenceEquals(view, View) ? "leave to the same view" : "leave to another view");
+    }
+
+    private static (MainViewModel Vm, MissionsViewModel Missions, SolarSystem System, Scene Scene) Open()
+    {
+        var vm = TestApp.ViewModel(out var system);
+        var scene = new Scene();
+        vm.Missions.Scene = scene;
+        vm.Clock.Utc = Before;
+        return (vm, vm.Missions, system, scene);
+    }
+
+    private static MissionEvent Named(Mission m, string name) => m.Events.Single(e => e.Name == name);
+
+    private static DateTime Utc(int year, int month = 1, int day = 1) => new(year, month, day, 0, 0, 0, DateTimeKind.Utc);
+
+    [Fact]
+    public void NothingIsOnAtFirst()
+    {
+        var (vm, missions, _, _) = Open();
+        Assert.False(missions.IsOn);
+        Assert.Null(missions.Current);
+        Assert.Null(missions.Craft);
+        Assert.Null(missions.Message);
+        Assert.Equal((MissionState.None, -1, false, false, false),
+            (missions.State, missions.EventIndex, missions.IsAuto, missions.IsRideAlong, missions.IsWholePath));
+        Assert.Equal(TimeRate.All, missions.SpeedChoices);
+        Assert.Same(vm.Clock.Rate, missions.SpeedChoice);
+        Assert.True(missions.StartCommand.CanExecute(Voyager1));
+        foreach (var command in new[] { missions.LeaveCommand, missions.RideAlongCommand, missions.WholePathCommand, missions.NextEventCommand, missions.PreviousEventCommand })
+            Assert.False(command.CanExecute(null));
+        missions.IsAuto = true; // not offered outside a mission
+        Assert.False(missions.IsAuto);
+    }
+
+    [Fact]
+    public void AMissionNeedsTheCatalogs()
+    {
+        var vm = new MainViewModel();
+        Assert.False(vm.Missions.StartCommand.CanExecute(Voyager1));
+        vm.Missions.StartCommand.Execute(Voyager1);
+        Assert.False(vm.Missions.IsOn);
+    }
+
+    [Fact]
+    public void StartingGoesToTheLaunchAndRides()
+    {
+        var (vm, missions, _, scene) = Open();
+        vm.Clock.IsReversed = true;
+        missions.StartCommand.Execute(Voyager1);
+
+        Assert.Same(Voyager1, missions.Current);
+        Assert.Equal("Voyager 1", missions.Craft!.Name);
+        Assert.Equal((Voyager1.Events[0].Utc, true, false), (vm.Clock.Utc, vm.Clock.IsRunning, vm.Clock.IsReversed));
+        Assert.Equal((MissionState.Flying, 0, true, true, false),
+            (missions.State, missions.EventIndex, missions.IsAuto, missions.IsRideAlong, missions.IsWholePath));
+        Assert.Equal(MissionMessages.For(Voyager1.Events[0]), missions.Message);
+        Assert.Same(missions.Craft, vm.SelectedBody);
+        Assert.Equal(["capture", "arrive"], scene.Asked);
+    }
+
+    /// <summary>The whole cycle: start, switch, change things, leave. What comes back is from before the first mission.</summary>
+    [Fact]
+    public void StartSwitchAndLeave()
+    {
+        var (vm, missions, system, scene) = Open();
+        var jupiter = system.Find("Jupiter");
+        var week = TimeRate.All.Single(r => r.Name == "1 week / s");
+        (vm.SelectedBody, vm.Clock.Rate, vm.Clock.IsReversed, vm.Clock.IsRunning) = (jupiter, week, true, true);
+
+        missions.StartCommand.Execute(Voyager1);
+        var first = missions.Craft;
+        for (int k = 0; k < 600; k++) vm.Clock.Advance(Frame);
+        missions.NextEventCommand.Execute(null);
+        missions.StartCommand.Execute(Voyager2);
+        Assert.NotSame(first, missions.Craft);
+        Assert.Same(missions.Craft, vm.SelectedBody);
+        Assert.Equal(MissionMessages.For(Voyager2.Events[0]), missions.Message);
+
+        vm.SelectedBody = system.Find("Vesta") ?? system.Asteroids.First();
+        (vm.Clock.Rate, vm.Clock.IsRunning, vm.Clock.Utc) = (TimeRate.All[0], false, Utc(1600));
+        missions.WholePathCommand.Execute(null);
+        missions.LeaveCommand.Execute(null);
+
+        Assert.Equal((Before, true, true, week), (vm.Clock.Utc, vm.Clock.IsRunning, vm.Clock.IsReversed, vm.Clock.Rate));
+        Assert.Null(vm.Clock.AutoSecondsPerSecond);
+        Assert.Null(vm.Clock.PauseAt);
+        Assert.Same(jupiter, vm.SelectedBody);
+        Assert.Equal((false, null, null, null, MissionState.None, -1, false),
+            (missions.IsOn, missions.Current, missions.Craft, missions.Message, missions.State, missions.EventIndex, missions.IsAuto));
+        Assert.Equal(1, scene.Asked.Count(a => a == "capture"));
+        Assert.Equal("leave to the same view", scene.Asked[^1]);
+        Assert.False(missions.LeaveCommand.CanExecute(null));
+
+        // The clock is an ordinary one again: no messages, and it does not stop in 2050.
+        vm.Clock.Utc = Voyager1.Events[3].Utc;
+        Assert.Null(missions.Message);
+        (vm.Clock.IsReversed, vm.Clock.Utc) = (false, MissionPace.PathEnd.AddSeconds(-1));
+        vm.Clock.Advance(Frame);
+        Assert.True(vm.Clock.IsRunning);
+        Assert.True(vm.Clock.Utc > MissionPace.PathEnd);
+    }
+
+    [Fact]
+    public void LeavingRestoresNoSelection()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        missions.LeaveCommand.Execute(null);
+        Assert.Null(vm.SelectedBody);
+        Assert.Equal((Before, false), (vm.Clock.Utc, vm.Clock.IsRunning));
+    }
+
+    [Fact]
+    public void AnAsteroidReplacedByAReloadIsNotSelectedAgain()
+    {
+        var (vm, missions, system, _) = Open();
+        vm.SelectedBody = system.Asteroids.First();
+        missions.StartCommand.Execute(Voyager1);
+        TestApp.ViewModel(out var fresh);
+        system.ReplaceSmallBodies(fresh.SmallBodies.ToList());
+        missions.LeaveCommand.Execute(null);
+        Assert.Null(vm.SelectedBody);
+        Assert.Equal(Before, vm.Clock.Utc);
+    }
+
+    [Fact]
+    public void ABodyStillThereIsSelectedAgain()
+    {
+        var (vm, missions, system, _) = Open();
+        foreach (var body in new CelestialBody[] { system.Asteroids.First(), system.Comets.First(), system.Sun, system.Moons.First(), system.DwarfPlanets.First() })
+        {
+            vm.SelectedBody = body;
+            missions.StartCommand.Execute(Voyager1);
+            missions.LeaveCommand.Execute(null);
+            Assert.Same(body, vm.SelectedBody);
+        }
+    }
+
+    // ------------------------------------------------------------------ speed
+
+    [Fact]
+    public void AutoFollowsTheDateBothWaysAndSaysWhatItIsSlowedFor()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        foreach (bool back in new[] { false, true })
+        {
+            vm.Clock.IsReversed = back;
+            for (int k = 0; k < 2000; k++)
+            {
+                var (rate, slowedFor) = MissionPace.At(Voyager1, vm.Clock.Utc);
+                Assert.Equal(rate, vm.Clock.AutoSecondsPerSecond);
+                Assert.Same(slowedFor, missions.SlowedFor);
+                vm.Clock.Advance(Frame);
+            }
+        }
+        vm.Clock.Utc = Named(Voyager1, "Saturn").Utc;
+        Assert.Equal("Auto, slowed for Saturn", missions.AutoText);
+        vm.Clock.Utc = Utc(1985);
+        Assert.Equal("Auto", missions.AutoText);
+    }
+
+    [Fact]
+    public void ChoosingASpeedTurnsAutoOffAndAutoCanBeChosenAgain()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        Assert.Same(TimeRate.Auto, missions.SpeedChoice);
+        Assert.Equal([TimeRate.Auto, .. TimeRate.All], missions.SpeedChoices);
+        var raised = new List<string?>();
+        missions.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        missions.SpeedChoice = vm.Clock.Rate; // also the one that was chosen before Auto
+        Assert.False(missions.IsAuto);
+        Assert.Null(vm.Clock.AutoSecondsPerSecond);
+        Assert.Null(missions.SlowedFor);
+        Assert.Contains(nameof(missions.IsAuto), raised);
+        Assert.Contains(nameof(missions.SpeedChoice), raised);
+
+        missions.SpeedChoice = TimeRate.Auto;
+        Assert.True(missions.IsAuto);
+        vm.Clock.Rate = TimeRate.All[2];
+        Assert.False(missions.IsAuto);
+        Assert.Same(TimeRate.All[2], missions.SpeedChoice);
+        missions.IsAuto = true;
+        Assert.Equal(MissionPace.At(Voyager1, vm.Clock.Utc).Rate, vm.Clock.AutoSecondsPerSecond);
+
+        // The list offers nothing for a moment while its choices change.
+        missions.SpeedChoice = null;
+        Assert.True(missions.IsAuto);
+        missions.StartCommand.Execute(Voyager2);
+        Assert.True(missions.IsAuto);
+    }
+
+    [Fact]
+    public void TheClockPausesAtTheEndWithAMessage()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        vm.Clock.Utc = Utc(2049, 12, 20);
+        Assert.Equal(MissionState.Flying, missions.State);
+        for (int k = 0; k < 60 && vm.Clock.IsRunning; k++) vm.Clock.Advance(Frame);
+        Assert.Equal((MissionPace.PathEnd, false), (vm.Clock.Utc, vm.Clock.IsRunning));
+        Assert.Equal(MissionState.AfterEnd, missions.State);
+        Assert.Equal(MissionMessages.Hidden(Voyager1, MissionState.AfterEnd), missions.Message);
+        Assert.Equal(Voyager1.Events.Count - 1, missions.EventIndex);
+    }
+
+    // ------------------------------------------------------------------ events and messages
+
+    /// <summary>Running through the mission at the automatic speed shows every event's message, and running back shows them all again.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void EveryEventShowsItsMessageInBothDirections(int mission)
+    {
+        var m = MissionCatalog.All[mission];
+        var (vm, missions, _, scene) = Open();
+        missions.StartCommand.Execute(m);
+        var shown = new List<string>();
+        missions.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(missions.Message)) shown.Add(missions.Message?.Title ?? "none"); };
+        while (vm.Clock.IsRunning) vm.Clock.Advance(Frame);
+        Assert.Equal([.. m.Events.Skip(1).Select(e => e.Name), "After the path ends"], shown);
+        Assert.Equal(m.Events.Count - 1, scene.Asked.Count(a => a == "event"));
+
+        shown.Clear();
+        (vm.Clock.IsReversed, vm.Clock.IsRunning) = (true, true);
+        while (vm.Clock.Utc > m.LaunchUtc.AddYears(-1)) vm.Clock.Advance(Frame);
+        // The path starts less than a minute before the launch event, so the same step passes both, and what counts is why the craft is gone.
+        Assert.Equal(["none", .. m.Events.Reverse().SkipLast(1).Select(e => e.Name), "Before the path starts"], shown);
+        Assert.Equal((MissionState.BeforeLaunch, -1), (missions.State, missions.EventIndex));
+    }
+
+    [Fact]
+    public void AMessageStaysUntilTheNextEventOrUntilClosed()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        vm.Clock.Utc = Utc(1978);
+        Assert.Equal("Launch", missions.Message!.Title);
+        missions.CloseMessageCommand.Execute(null);
+        Assert.Null(missions.Message);
+        vm.Clock.Utc = Utc(1979);
+        Assert.Null(missions.Message);
+        vm.Clock.Utc = Utc(1980);
+        Assert.Equal("Io", missions.Message!.Title);
+
+        // Going to the same event again shows it again.
+        missions.GoToEventCommand.Execute(Voyager1.Events[2]);
+        missions.CloseMessageCommand.Execute(null);
+        missions.GoToEventCommand.Execute(Voyager1.Events[2]);
+        Assert.Equal("Io", missions.Message!.Title);
+    }
+
+    [Fact]
+    public void EditingTheClockHidesAndShows()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        foreach (var utc in new[] { Voyager1.LaunchUtc.AddMinutes(10), Utc(1960), DateTime.MinValue, Utc(1977, 9, 5) })
+        {
+            vm.Clock.Utc = utc;
+            Assert.Equal(MissionState.BeforeLaunch, missions.State);
+            Assert.Equal(MissionMessages.Hidden(Voyager1, MissionState.BeforeLaunch), missions.Message);
+            Assert.Same(Voyager1.Events[0], missions.Session.Next(vm.Clock.Utc));
+            Assert.True(missions.NextEventCommand.CanExecute(null));
+            Assert.False(missions.PreviousEventCommand.CanExecute(null));
+        }
+        missions.CloseMessageCommand.Execute(null);
+        vm.StepCommand.Execute("-1d");
+        Assert.Null(missions.Message); // closed, and nothing new to say
+
+        vm.NowCommand.Execute(null);
+        Assert.Equal(MissionState.Flying, missions.State);
+        Assert.NotNull(missions.Message);
+        vm.Clock.Utc = DateTime.MaxValue;
+        Assert.Equal("After the path ends", missions.Message!.Title);
+        Assert.False(missions.NextEventCommand.CanExecute(null));
+        Assert.True(missions.PreviousEventCommand.CanExecute(null));
+        vm.Clock.Utc = Utc(2045);
+        Assert.Null(missions.Message); // it is shown again, so the message no longer holds
+        vm.SelectedDate = Utc(1981, 6, 1);
+        Assert.Equal((MissionState.Flying, 4), (missions.State, missions.EventIndex));
+    }
+
+    [Fact]
+    public void NextAndPreviousStepThroughTheEvents()
+    {
+        var (vm, missions, system, scene) = Open();
+        missions.StartCommand.Execute(Voyager2);
+        missions.WholePathCommand.Execute(null);
+        Assert.Equal((false, true), (missions.IsRideAlong, missions.IsWholePath));
+        vm.Clock.IsRunning = false;
+        vm.SelectedBody = system.Find("Earth");
+        for (int k = 1; k < Voyager2.Events.Count; k++)
+        {
+            missions.NextEventCommand.Execute(null);
+            Assert.Equal((Voyager2.Events[k].Utc, k), (vm.Clock.Utc, missions.EventIndex));
+            Assert.Equal(MissionMessages.For(Voyager2.Events[k]), missions.Message);
+            Assert.Equal((true, "arrive"), (missions.IsRideAlong, scene.Asked[^1]));
+            Assert.Same(missions.Craft, vm.SelectedBody);
+        }
+        Assert.False(missions.NextEventCommand.CanExecute(null));
+        for (int k = Voyager2.Events.Count - 2; k >= 0; k--)
+        {
+            missions.PreviousEventCommand.Execute(null);
+            Assert.Equal((Voyager2.Events[k].Utc, k), (vm.Clock.Utc, missions.EventIndex));
+        }
+        Assert.False(missions.PreviousEventCommand.CanExecute(null));
+        Assert.False(vm.Clock.IsRunning); // a jump neither starts nor stops the clock
+        missions.GoToEventCommand.Execute(Voyager1.Events[3]); // not of this mission
+        Assert.Equal(0, missions.EventIndex);
+    }
+
+    [Fact]
+    public void AnotherBodyCanBeSelectedWithoutLeaving()
+    {
+        var (vm, missions, system, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        vm.SelectedBody = system.Find("Saturn");
+        for (int k = 0; k < 100; k++) vm.Clock.Advance(Frame);
+        Assert.True(missions.IsOn && missions.IsRideAlong);
+        Assert.Equal("Saturn", vm.SelectedBody!.Name);
+        missions.RideAlongCommand.Execute(null);
+        Assert.Same(missions.Craft, vm.SelectedBody);
+    }
+}

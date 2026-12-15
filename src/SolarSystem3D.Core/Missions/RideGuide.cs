@@ -1,0 +1,72 @@
+using AstroCore.Astronomy;
+
+namespace SolarSystem3D.Core.Missions;
+
+/// <summary>
+/// Keeps the planet or moon being passed behind the craft while riding along: turns the view, rolls it level, and moves nearer or farther, all
+/// gently and at the same pace at any frame rate. It starts from whatever the view is, so it can be stopped and started at any time.
+/// </summary>
+public sealed class RideGuide
+{
+    /// <summary>The fastest the view turns, in degrees per real second.</summary>
+    public const double FastestTurn = 40;
+
+    /// <summary>The fastest the view rolls, in degrees per real second.</summary>
+    private const double FastestRoll = 20;
+
+    /// <summary>The fastest the distance changes: by a factor of e to this power in a real second.</summary>
+    private const double FastestZoom = 1.5;
+
+    /// <summary>Seconds to reach full speed.</summary>
+    private const double StartSeconds = 0.5;
+
+    /// <summary>Near the end, the part of what is left that is done in a second, as a rate.</summary>
+    private const double Settle = 2.5;
+
+    private double _turn, _roll, _zoom; // speeds now
+
+    /// <summary>Says that the view stands still, so that the next move starts gently.</summary>
+    public void Rest() => (_turn, _roll, _zoom) = (0, 0, 0);
+
+    /// <summary>The view after some more real time, looking at the craft in the scene's center.</summary>
+    /// <param name="body">The center of the planet or moon, from the craft, in AU.</param>
+    /// <param name="bodyRadiusAu">Its radius as it is drawn.</param>
+    public CameraPose Next(CameraPose now, Vector3d body, double bodyRadiusAu, double realSeconds)
+    {
+        double distance = now.Look.Length;
+        if (!(realSeconds > 0) || !(distance > 0)) return now;
+
+        var direction = now.Look.Normalized();
+        var target = RideCamera.DirectionToward(Vector3d.Zero, body);
+        var turned = RideCamera.Turn(direction, target, Step(ref _turn, RideCamera.AngleDegrees(direction, target), FastestTurn, realSeconds));
+
+        // Looking almost straight north or south, a small turn swings north far round, so roll more slowly there.
+        var up = RideCamera.Carry(now.Up, direction, turned);
+        double level = Math.Sqrt(Math.Max(0, 1 - turned.Z * turned.Z));
+        up = RideCamera.Level(turned, up, level * Step(ref _roll, Math.Abs(RideCamera.RollToNorth(turned, up)), FastestRoll, realSeconds));
+
+        distance *= ZoomFactor(distance, RideCamera.Distance(body.Length, bodyRadiusAu), realSeconds);
+        return new CameraPose(-turned * distance, turned * distance, up);
+    }
+
+    /// <summary>The view after some more real time, moving only nearer to or farther from the scene's center.</summary>
+    public CameraPose Zoom(CameraPose now, double distance, double realSeconds)
+    {
+        if (!(realSeconds > 0) || !(now.Look.Length > 0) || !(distance > 0)) return now;
+        double factor = ZoomFactor(now.Look.Length, distance, realSeconds);
+        return now with { Position = now.Position * factor, Look = now.Look * factor };
+    }
+
+    private double ZoomFactor(double distance, double wanted, double realSeconds)
+    {
+        double left = Math.Log(wanted / distance);
+        return Math.Exp(Math.CopySign(Step(ref _zoom, Math.Abs(left), FastestZoom, realSeconds), left));
+    }
+
+    /// <summary>How much of what is left to do now: gathering speed at first, then at full speed, then slowing to a stop.</summary>
+    private static double Step(ref double speed, double left, double fastest, double seconds)
+    {
+        speed = Math.Min(Math.Min(fastest, speed + fastest / StartSeconds * seconds), left * (1 - Math.Exp(-Settle * seconds)) / seconds);
+        return speed * seconds;
+    }
+}

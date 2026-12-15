@@ -1,0 +1,326 @@
+using System.Windows.Media.Media3D;
+using AstroCore.Astronomy;
+using HelixToolkit.Wpf;
+using SolarSystem3D.App.Rendering;
+using SolarSystem3D.App.ViewModels;
+using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Missions;
+using SolarSystem3D.Core.Viewing;
+
+namespace SolarSystem3D.App.Controllers;
+
+/// <summary>
+/// The camera during a mission. It flies to the view asked for, then keeps it: riding along, the planet being passed stays behind the craft, and
+/// in the whole path, the path flown so far stays in view. A drag or a turn of the wheel stops it at once and hands the camera to the user.
+/// </summary>
+/// <remarks>
+/// It moves the camera once a frame (<see cref="Move"/>), as <see cref="RideCamera"/>, <see cref="CameraFlight"/> and <see cref="RideGuide"/>
+/// work out. Positions are relative to the body at the scene's center, as for the rest of the app.
+/// </remarks>
+internal sealed class MissionController : IMissionScene
+{
+    private const double AuKm = 149_597_870.7;
+    private const double FlightSeconds = 1.5;
+    private const string EarthId = "399";
+
+    private readonly SceneController _scene;
+    private readonly SceneRenderer _renderer;
+    private readonly HelixViewport3D _viewport;
+    private readonly MainViewModel _vm;
+    private readonly RideGuide _guide = new();
+
+    private Flight? _flight;
+    private bool _guided; // the camera is ours, not the user's
+    private (Point3D, Vector3D, Vector3D) _left; // how we last left the camera
+    private bool _pressed, _clicked;
+    private MissionState _shownFor; // what the ride-along view was chosen for
+    private PathExtent? _extent;
+    private Spacecraft? _extentOf;
+
+    /// <param name="Finish">Exactly where it ends, for a view to be restored to the last bit.</param>
+    private sealed record Flight(CameraFlight Path, double Seconds, bool ClockWaits, (Point3D, Vector3D, Vector3D)? Finish)
+    {
+        public double Elapsed { get; set; }
+    }
+
+    private sealed record SavedView(CelestialBody Center, Point3D Position, Vector3D Look, Vector3D Up, CelestialBody? ZoomToward);
+
+    public MissionController(SceneController scene, SceneRenderer renderer, HelixViewport3D viewport, MainViewModel vm)
+    {
+        (_scene, _renderer, _viewport, _vm) = (scene, renderer, viewport, vm);
+        vm.Missions.Scene = this;
+    }
+
+    /// <summary>The clock stands still until the camera has arrived at an event, so that the event is seen as it was.</summary>
+    public bool ClockWaits => _flight is { ClockWaits: true };
+
+    private PerspectiveCamera? Camera => _viewport.Camera as PerspectiveCamera;
+    private MissionsViewModel Missions => _vm.Missions;
+
+    // ------------------------------------------------------------------ what the view model asks
+
+    public object CaptureView()
+    {
+        var cam = Camera!;
+        // Where the camera is heading, if a move is still running: our own flight back from a mission, or one that WPF animates.
+        var (position, look, up) = _flight?.Finish ?? (
+            (Point3D)cam.GetAnimationBaseValue(ProjectionCamera.PositionProperty),
+            (Vector3D)cam.GetAnimationBaseValue(ProjectionCamera.LookDirectionProperty),
+            (Vector3D)cam.GetAnimationBaseValue(ProjectionCamera.UpDirectionProperty));
+        return new SavedView(_renderer.Origin!, position, look, up, _scene.ZoomToward);
+    }
+
+    public void RideAlong(bool waitForCamera)
+    {
+        var craft = Missions.Craft!;
+        _scene.UpdateBodies(); // first, so that the view stays beside its old center while the date changes
+        if (_scene.System!.Craft != craft) _renderer.ShowMission(craft, PathFrame.Flyby);
+        else _renderer.MissionFrame = PathFrame.Flyby;
+        _scene.ZoomToward = null;
+        _scene.CenterOn(Missions.State == MissionState.BeforeLaunch ? Earth : craft);
+        _shownFor = Missions.State;
+        FlyTo(RideView(), waitForCamera);
+    }
+
+    public void WholePath()
+    {
+        _renderer.MissionFrame = PathFrame.Sun;
+        _scene.ZoomToward = null;
+        _scene.CenterOn(_scene.System!.Sun);
+        var direction = Extent().ViewDirection;
+        FlyTo(CameraPose.Toward(direction, WholePathDistance(direction, RideCamera.Level(direction, new Vector3d(0, 0, 1), 180)), new Vector3d(0, 0, 1)));
+    }
+
+    public void EventReached()
+    {
+        if (!Missions.IsRideAlong || _guided || _pressed || Camera is not { } cam) return;
+        Take(cam);
+    }
+
+    public void Leave(object? view)
+    {
+        _flight = null;
+        _guided = false;
+        (_extent, _extentOf) = (null, null);
+        // By way of the Sun, which does not move, so that the camera sets out from where it was and not from where the craft is on the old date.
+        _scene.CenterOn(_scene.System!.Sun, update: false);
+        _renderer.HideMission();
+        _scene.UpdateBodies();
+        if (view is SavedView saved && Present(saved.Center) is { } center)
+        {
+            _scene.CenterOn(center);
+            var end = (saved.Position, saved.Look, saved.Up);
+            FlyTo(ToPose(end), finish: end);
+            _guided = false;
+        }
+        else _scene.ResetView();
+        // The wheel goes toward what it would have before, if that is still there.
+        _scene.ZoomToward = view is SavedView { ZoomToward: { } body } && _scene.System.Contains(body) ? body : null;
+    }
+
+    /// <summary>The body itself, or the one that has taken its place after the catalogs were reloaded, or null.</summary>
+    private CelestialBody? Present(CelestialBody body) =>
+        _scene.System!.Contains(body) ? body : _scene.System.SmallBodies.FirstOrDefault(b => b.Id == body.Id);
+
+    // ------------------------------------------------------------------ what the user does
+
+    /// <summary>A mouse button went down in the view. The camera waits until it is known whether this is a click or a drag.</summary>
+    public void Press() => _pressed = true;
+
+    /// <summary>The mouse has moved with a button down: the camera is the user's.</summary>
+    public void Drag()
+    {
+        if (_pressed) HandOver();
+    }
+
+    public void Release()
+    {
+        _clicked |= _pressed;
+        _pressed = false;
+    }
+
+    /// <summary>The user has the camera until the next event, or until a view is asked for.</summary>
+    public void HandOver()
+    {
+        _flight = null;
+        _guided = false;
+        _guide.Rest();
+    }
+
+    /// <summary>A turn of the wheel while flying changes how far off the flight ends. Returns false if there is no flight.</summary>
+    public bool ZoomFlight(int delta, double closest)
+    {
+        if (_flight is not { } flight || Camera is not { } cam) return false;
+        var end = flight.Path.End;
+        double factor = WheelZoom.NewDistance(end.Look.Length, delta, closest) / end.Look.Length;
+        end = end with { Position = end.Position * factor, Look = end.Look * factor };
+        double seconds = Math.Max(0.4, flight.Seconds - flight.Elapsed);
+        _flight = new Flight(new CameraFlight(ToPose(Read(cam)), end, seconds), seconds, flight.ClockWaits, flight.Finish is null ? null : FromPose(end));
+        _guided = false;
+        return true;
+    }
+
+    /// <summary>The user has centered the view on a body by another way than the two mission views.</summary>
+    public void CenteredByUser(CelestialBody body)
+    {
+        HandOver();
+        if (!Missions.IsOn) return;
+        bool craft = body == Missions.Craft;
+        if (craft) _renderer.MissionFrame = PathFrame.Flyby;
+        _shownFor = Missions.State;
+        Missions.View = craft ? MissionView.RideAlong : MissionView.Elsewhere;
+    }
+
+    // ------------------------------------------------------------------ every frame
+
+    /// <summary>
+    /// Call after the bodies have moved and before they are drawn. Riding along, the center changes between the craft and Earth when the clock
+    /// passes the start of the path, and the view is chosen again when the craft disappears or comes back.
+    /// </summary>
+    public void FollowState()
+    {
+        var state = Missions.State;
+        if (!Missions.IsRideAlong || state == _shownFor || Camera is not { } cam) return;
+        bool wasEarth = _shownFor == MissionState.BeforeLaunch, toEarth = state == MissionState.BeforeLaunch;
+        _shownFor = state;
+        if (wasEarth != toEarth)
+        {
+            // The path starts near Earth. Moving the camera by that much keeps it where it is beside Earth.
+            var craft = Missions.Craft!;
+            var fromEarth = craft.Track.RelativeAt(craft.Track.StartJd);
+            SceneController.FreezeCamera(cam);
+            cam.Position += ToVector(toEarth ? fromEarth : -fromEarth);
+            var center = toEarth ? Earth : craft;
+            _renderer.SetOrigin(center);
+            _vm.FocusName = center.Name;
+        }
+        if (!_pressed) FlyTo(RideView());
+    }
+
+    /// <summary>Moves the camera on by some real time. Call after the bodies have moved.</summary>
+    public void Move(double seconds)
+    {
+        if (Camera is not { } cam) return;
+        if (_flight is { } flight)
+        {
+            flight.Elapsed += seconds;
+            var pose = flight.Path.Advance(seconds);
+            bool done = flight.Path.IsDone;
+            Write(cam, done && flight.Finish is { } exact ? exact : FromPose(pose));
+            if (done) _flight = null;
+            _clicked = false;
+            return;
+        }
+        if (!_guided || _pressed) return;
+        if (_clicked)
+        {
+            // Only a click, but the mouse may have turned the view by a hair and set it spinning.
+            _clicked = false;
+            Take(cam);
+        }
+        // Anything else that moves the camera is the user's: the view cube, the arrow keys, a touch.
+        if (cam.HasAnimatedProperties || _left != Read(cam))
+        {
+            HandOver();
+            return;
+        }
+
+        var now = ToPose(Read(cam));
+        CameraPose next;
+        if (Missions.IsWholePath)
+        {
+            next = _guide.Zoom(now, WholePathDistance(now.Look.Normalized(), now.Up), seconds);
+        }
+        else if (Missions.IsRideAlong && BodyToWatch() is { } body)
+        {
+            if ((now.Position + now.Look).Length > 1e-6 * now.Look.Length)
+            {
+                FlyTo(RideView()); // the user had moved the craft out of the middle
+                return;
+            }
+            next = _guide.Next(now, body.Position - Missions.Craft!.Position, DrawnRadius(body), seconds);
+        }
+        else
+        {
+            _guide.Rest();
+            return;
+        }
+        if (next != now) Write(cam, FromPose(next));
+    }
+
+    // ------------------------------------------------------------------ the views
+
+    private CelestialBody Earth => Body(EarthId);
+
+    private CelestialBody Body(string id) => _scene.System!.MajorBodies.First(b => b.Id == id);
+
+    private CelestialBody? BodyToWatch() => Missions.Session.BodyToWatch(_vm.Clock.Utc) is { } id ? Body(id) : null;
+
+    private double DrawnRadius(CelestialBody body) => body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _vm.Display.BodyScale);
+
+    /// <summary>
+    /// The planet or moon being passed behind the craft, or the Sun and the planets if nothing is near. That is also the view of the craft's
+    /// last place after its path has ended. Before the path starts, the day side of Earth.
+    /// </summary>
+    private CameraPose RideView()
+    {
+        var sun = _scene.System!.Sun;
+        var up = new Vector3d(0, 0, 1);
+        if (Missions.State == MissionState.BeforeLaunch)
+            return CameraPose.Toward(RideCamera.DirectionToward(sun.Position, Earth.Position), RideCamera.Distance(0, DrawnRadius(Earth)), up);
+        var craft = Missions.Craft!.Position;
+        var body = BodyToWatch() ?? sun;
+        return CameraPose.Toward(RideCamera.DirectionToward(craft, body.Position), RideCamera.Distance((body.Position - craft).Length, DrawnRadius(body)), up);
+    }
+
+    private PathExtent Extent()
+    {
+        var craft = Missions.Craft!;
+        if (_extent is null || _extentOf != craft) (_extent, _extentOf) = (new PathExtent(craft.Track, craft.BodyPositionAt), craft);
+        return _extent;
+    }
+
+    private double WholePathDistance(Vector3d direction, Vector3d up)
+    {
+        double width = Math.Max(1, _viewport.ActualWidth), height = Math.Max(1, _viewport.ActualHeight);
+        double across = Math.Tan(Camera!.FieldOfView * Math.PI / 360); // WPF's FieldOfView is horizontal
+        return RideCamera.FitDistance(Extent().FlownBy(_vm.Clock.JulianDateTT), direction, up, across, across * height / width);
+    }
+
+    // ------------------------------------------------------------------ the camera
+
+    /// <summary>Flies from what is on screen now. Afterwards the camera is kept on the view.</summary>
+    private void FlyTo(CameraPose end, bool clockWaits = false, (Point3D, Vector3D, Vector3D)? finish = null)
+    {
+        var cam = Camera!;
+        Take(cam);
+        _flight = new Flight(new CameraFlight(ToPose(Read(cam)), end, FlightSeconds), FlightSeconds, clockWaits, finish);
+        _scene.Redraw();
+    }
+
+    /// <summary>Takes the camera as it is on screen, and stops whatever was moving it.</summary>
+    private void Take(PerspectiveCamera cam)
+    {
+        SceneController.FreezeCamera(cam);
+        _viewport.CameraController?.StopSpin();
+        _guide.Rest();
+        _left = Read(cam);
+        _guided = true;
+    }
+
+    private static (Point3D, Vector3D, Vector3D) Read(PerspectiveCamera cam) => (cam.Position, cam.LookDirection, cam.UpDirection);
+
+    private void Write(PerspectiveCamera cam, (Point3D Position, Vector3D Look, Vector3D Up) view)
+    {
+        (cam.Position, cam.LookDirection, cam.UpDirection) = view;
+        _left = Read(cam);
+    }
+
+    private static CameraPose ToPose((Point3D Position, Vector3D Look, Vector3D Up) view) =>
+        new(new(view.Position.X, view.Position.Y, view.Position.Z), new(view.Look.X, view.Look.Y, view.Look.Z), new(view.Up.X, view.Up.Y, view.Up.Z));
+
+    private static (Point3D, Vector3D, Vector3D) FromPose(CameraPose pose) =>
+        (new(pose.Position.X, pose.Position.Y, pose.Position.Z), ToVector(pose.Look), ToVector(pose.Up));
+
+    private static Vector3D ToVector(Vector3d v) => new(v.X, v.Y, v.Z);
+}

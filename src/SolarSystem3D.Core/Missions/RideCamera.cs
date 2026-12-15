@@ -1,0 +1,135 @@
+using AstroCore.Astronomy;
+
+namespace SolarSystem3D.Core.Missions;
+
+/// <summary>
+/// The arithmetic of the mission camera. Directions are unit vectors from the camera toward what it looks at, J2000 ecliptic. The scene's
+/// center, such as the craft, is at (0,0,0).
+/// </summary>
+public static class RideCamera
+{
+    private const double AuKm = 149_597_870.7;
+
+    /// <summary>How far the body is turned away from straight behind the craft, so that the marker does not cover its middle.</summary>
+    private const double AsideDegrees = 8;
+
+    /// <summary>The body's middle is at least this many of its radii from the camera, so that all of it is in view.</summary>
+    private const double RadiiInView = 5;
+
+    /// <summary>Farther from the body, the camera steps back by this part of the craft's distance from it.</summary>
+    private const double StepBack = 0.25;
+
+    /// <summary>The part of the view, from the middle to the edge, that the whole path may fill. The rest leaves room for the craft's name.</summary>
+    private const double FillOfView = 0.85;
+
+    private static readonly Vector3d North = new(0, 0, 1);
+
+    /// <summary>Camera direction (from camera to craft) that keeps the body behind the craft, a little to one side; unit vector.</summary>
+    public static Vector3d DirectionToward(Vector3d craft, Vector3d body)
+    {
+        var way = (body - craft).Normalized();
+        if (way == Vector3d.Zero) return new Vector3d(1, 0, 0);
+        return Rotate(way, Vector3d.Cross(SquareTo(way), way), AsideDegrees * Frames.Deg); // to the side, where the view has more room
+    }
+
+    /// <summary>Turns from one direction toward another by at most maxDegrees, the short way round.</summary>
+    public static Vector3d Turn(Vector3d from, Vector3d to, double maxDegrees)
+    {
+        (from, to) = (from.Normalized(), to.Normalized());
+        double angle = AngleDegrees(from, to);
+        return angle <= maxDegrees ? to : Rotate(from, TurnAxis(from, to), Math.Max(0, maxDegrees) * Frames.Deg).Normalized();
+    }
+
+    /// <summary>Comfortable distance (AU): shows the craft with the body behind it. Never under 2,000 km.</summary>
+    /// <param name="distanceToBodyAu">From the craft to the body's center.</param>
+    public static double Distance(double distanceToBodyAu, double bodyRadiusAu) =>
+        Math.Max(Spacecraft.ClosestViewKm / AuKm, Math.Max(StepBack * distanceToBodyAu, RadiiInView * bodyRadiusAu - distanceToBodyAu));
+
+    public static double AngleDegrees(Vector3d a, Vector3d b) => Math.Atan2(Vector3d.Cross(a, b).Length, Vector3d.Dot(a, b)) / Frames.Deg;
+
+    /// <summary>Turns <paramref name="v"/>, the camera's up direction, along with the view when that turns the short way from one direction to another.</summary>
+    public static Vector3d Carry(Vector3d v, Vector3d from, Vector3d to) =>
+        Square(Rotate(v, TurnAxis(from, to), AngleDegrees(from, to) * Frames.Deg), to);
+
+    /// <summary>
+    /// The up direction, at a right angle to the view, after rolling it toward north by at most <paramref name="maxDegrees"/>. Looking almost
+    /// straight north or south, where no way up is the right one, it is not rolled.
+    /// </summary>
+    public static Vector3d Level(Vector3d direction, Vector3d up, double maxDegrees)
+    {
+        var square = Square(up, direction);
+        double left = RollToNorth(direction, square);
+        return Rotate(square, direction, Math.Clamp(left, -maxDegrees, maxDegrees) * Frames.Deg).Normalized();
+    }
+
+    /// <summary>The signed roll about the view direction, in degrees, that would turn north up; 0 looking almost straight north or south.</summary>
+    internal static double RollToNorth(Vector3d direction, Vector3d up)
+    {
+        var north = North - direction * direction.Z;
+        return north.Length < 0.05 ? 0 : SignedAngle(up, north, direction);
+    }
+
+    /// <summary>The signed angle in degrees from one direction to another, both at a right angle to the axis.</summary>
+    internal static double SignedAngle(Vector3d from, Vector3d to, Vector3d axis) =>
+        Math.Atan2(Vector3d.Dot(Vector3d.Cross(from, to), axis), Vector3d.Dot(from, to)) / Frames.Deg;
+
+    /// <summary>How far back the camera must be, looking along <paramref name="direction"/> at (0,0,0), to see all the points.</summary>
+    /// <param name="up">At a right angle to the direction.</param>
+    /// <param name="tanHalfWidth">Tangent of half the view's width as an angle.</param>
+    public static double FitDistance(IEnumerable<Vector3d> points, Vector3d direction, Vector3d up, double tanHalfWidth, double tanHalfHeight)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        var right = Vector3d.Cross(direction, up);
+        double distance = 0;
+        foreach (var p in points)
+        {
+            double across = Math.Abs(Vector3d.Dot(p, right)) / tanHalfWidth, upward = Math.Abs(Vector3d.Dot(p, up)) / tanHalfHeight;
+            double inFront = Math.Max(Math.Max(across, upward) / FillOfView, 0.1 * p.Length); // a point on the line of sight is never at the camera
+            distance = Math.Max(distance, inFront - Vector3d.Dot(p, direction));
+        }
+        return distance;
+    }
+
+    /// <summary>
+    /// The direction that shows a path from the side, looking down on the planets at 35 degrees, where <paramref name="farEnd"/> is the far end
+    /// of the path from the Sun. Of the two sides, the one nearer to the app's opening view.
+    /// </summary>
+    public static Vector3d WholePathDirection(Vector3d farEnd)
+    {
+        const double down = 35 * Frames.Deg;
+        var side = SquareTo(farEnd.Normalized());
+        if (side.Y < 0) side = -side; // the opening view looks along +Y
+        return side * Math.Cos(down) - North * Math.Sin(down);
+    }
+
+    /// <summary>A horizontal direction at a right angle to this one.</summary>
+    private static Vector3d SquareTo(Vector3d way)
+    {
+        var across = Vector3d.Cross(way, North);
+        return across.Length > 1e-9 ? across.Normalized() : new Vector3d(1, 0, 0);
+    }
+
+    /// <summary><paramref name="up"/> made exactly square to the direction.</summary>
+    private static Vector3d Square(Vector3d up, Vector3d direction)
+    {
+        var square = up - direction * Vector3d.Dot(up, direction);
+        return square.Length > 1e-6 * up.Length ? square.Normalized() : SquareTo(direction);
+    }
+
+    private static Vector3d TurnAxis(Vector3d from, Vector3d to)
+    {
+        var axis = Vector3d.Cross(from, to);
+        if (axis.Length > 1e-9) return axis.Normalized();
+        // The same direction, or the opposite one: then any way round is as short, so stay as level as possible.
+        return Square(North, from);
+    }
+
+    /// <summary>Right-handed rotation about a unit axis (Rodrigues).</summary>
+    private static Vector3d Rotate(Vector3d v, Vector3d axis, double radians)
+    {
+        double cos = Math.Cos(radians), sin = Math.Sin(radians);
+        return v * cos + Vector3d.Cross(axis, v) * sin + axis * (Vector3d.Dot(axis, v) * (1 - cos));
+    }
+
+    internal static Vector3d Roll(Vector3d up, Vector3d direction, double degrees) => Rotate(up, direction, degrees * Frames.Deg);
+}

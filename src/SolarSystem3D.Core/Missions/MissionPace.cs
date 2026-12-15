@@ -5,7 +5,8 @@ public static class MissionPace
 {
     public const double CruiseSeconds = 20, EventSeconds = 30, EaseSeconds = 1.5;
 
-    private static readonly DateTime PathEnd = new(2050, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    /// <summary>Where every path so far ends, because the app's precise planets end there.</summary>
+    public static readonly DateTime PathEnd = new(2050, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     /// <summary>
     /// Simulated seconds per real second, and the event it is slowed for (null in cruise). Each stretch between events has a cruise speed, and

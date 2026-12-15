@@ -1,0 +1,94 @@
+using System.IO;
+using System.Runtime.ExceptionServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Media3D;
+using HelixToolkit.Wpf;
+using SolarSystem3D.App.Controllers;
+using SolarSystem3D.App.Rendering;
+using SolarSystem3D.App.ViewModels;
+using SolarSystem3D.Core;
+using SolarSystem3D.Core.Data;
+
+namespace SolarSystem3D.App.Tests;
+
+internal static class TestApp
+{
+    /// <summary>The built-in catalogs, whatever has been downloaded on this computer.</summary>
+    private static readonly CatalogStore BuiltIn = new(Path.Combine(Path.GetTempPath(), "SolarSystem3D.no-such-folder"));
+
+    /// <summary>A view model with the solar system loaded, and no scene.</summary>
+    public static MainViewModel ViewModel(out SolarSystem system)
+    {
+        system = new SolarSystemFactory(BuiltIn).Create(out var report);
+        var vm = new MainViewModel();
+        system.Update(vm.Clock.JulianDateTT);
+        vm.AttachSystem(system, report);
+        return vm;
+    }
+
+    /// <summary>Runs a test on a thread that WPF accepts.</summary>
+    public static void OnUiThread(Action test)
+    {
+        ExceptionDispatchInfo? failed = null;
+        var thread = new Thread(() =>
+        {
+            try { test(); }
+            catch (Exception ex) { failed = ExceptionDispatchInfo.Capture(ex); }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        failed?.Throw();
+    }
+}
+
+/// <summary>The app's own scene, camera and view models, with a 3D view of 1,150 x 760 that is in no window. Its frames are made by hand.</summary>
+internal sealed class TestScene
+{
+    private const double FrameSeconds = 1 / 30.0;
+    private TimeSpan _now = TimeSpan.FromSeconds(1);
+
+    public TestScene()
+    {
+        Vm = new MainViewModel();
+        Vm.Clock.Utc = new DateTime(2026, 12, 15, 18, 30, 0, DateTimeKind.Utc);
+        Viewport = new HelixViewport3D
+        {
+            Camera = new PerspectiveCamera(new Point3D(0, -11, 7.5), new Vector3D(0, 11, -7.5), new Vector3D(0, 0, 1), 45),
+        };
+        Viewport.Measure(new Size(1150, 760));
+        Viewport.Arrange(new Rect(0, 0, 1150, 760));
+        Controller = new SceneController(Viewport, new LabelOverlay(new Canvas()), Vm, drawGlobes: false);
+        TestApp.ViewModel(out var loaded);
+        loaded.ReplaceSmallBodies(loaded.SmallBodies.Take(40).ToList()); // the missions do not need thousands of asteroids, and the tests are quicker
+        System = loaded;
+        Controller.Attach(loaded, new CatalogLoadReport(0, 0, 0, 0, false, false, false));
+        Settle();
+        Frames(2);
+    }
+
+    public MainViewModel Vm { get; }
+    public MissionsViewModel Missions => Vm.Missions;
+    public SolarSystem System { get; }
+    public HelixViewport3D Viewport { get; }
+    public SceneController Controller { get; }
+    public PerspectiveCamera Camera => (PerspectiveCamera)Viewport.Camera!;
+
+    public void Frame(double seconds = FrameSeconds)
+    {
+        _now += TimeSpan.FromSeconds(seconds);
+        Controller.Frame(_now);
+    }
+
+    public void Frames(int count) { for (int k = 0; k < count; k++) Frame(); }
+
+    /// <summary>Ends the moves that WPF animates, which stand still here, as no window draws them.</summary>
+    public void Settle()
+    {
+        foreach (var property in new[] { ProjectionCamera.PositionProperty, ProjectionCamera.LookDirectionProperty, ProjectionCamera.UpDirectionProperty })
+            Camera.BeginAnimation(property, null);
+    }
+
+    public void Seconds(double seconds) => Frames((int)Math.Round(seconds / FrameSeconds));
+}

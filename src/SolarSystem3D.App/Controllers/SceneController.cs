@@ -45,6 +45,8 @@ public sealed class SceneController
     /// </summary>
     private CelestialBody? _zoomToward;
 
+    private readonly MissionController _missions;
+
     /// <param name="drawGlobes">False draws every body as a plain ball (the <c>--no-globes</c> snapshot baseline).</param>
     /// <param name="sunPictures">Fetches the Sun's white-light pictures; null shows the plain Sun only.</param>
     public SceneController(HelixViewport3D viewport, LabelOverlay overlay, MainViewModel vm, bool drawGlobes = true,
@@ -54,6 +56,8 @@ public sealed class SceneController
         _vm = vm;
         _renderer = new SceneRenderer(viewport, overlay, vm.Display, drawGlobes, sunPictures);
         _renderer.SunPictureChanged += (_, _) => _vm.SetSunPicture(_renderer.SunStatusText, _renderer.SunCredit);
+
+        _missions = new MissionController(this, _renderer, viewport, vm);
 
         vm.Clock.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.Clock.Utc)) _worldDirty = true; };
         vm.Display.PropertyChanged += (_, _) => _worldDirty = true;
@@ -68,6 +72,9 @@ public sealed class SceneController
         viewport.PreviewMouseLeftButtonDown += OnMouseDown;
         viewport.PreviewMouseLeftButtonUp += OnMouseUp;
         viewport.PreviewMouseWheel += OnMouseWheel; // replaces HelixToolkit's wheel zoom, which stops ~473,000 km out
+        viewport.PreviewMouseDown += OnAnyButtonDown;
+        viewport.PreviewMouseMove += OnMouseMove;
+        viewport.PreviewMouseUp += OnAnyButtonUp;
 
         CompositionTarget.Rendering += OnRendering;
     }
@@ -81,6 +88,12 @@ public sealed class SceneController
             var s = new SolarSystemFactory(store).Create(out var r);
             return (s, r);
         });
+        Attach(system, report);
+    }
+
+    /// <summary>Builds the scene of a loaded solar system.</summary>
+    internal void Attach(SolarSystem system, CatalogLoadReport report)
+    {
         _system = system;
         _system.Update(_vm.Clock.JulianDateTT);
         _renderer.SimulationUtc = _vm.Clock.Utc;
@@ -122,29 +135,34 @@ public sealed class SceneController
 
     // ------------------------------------------------------------------ frame loop
 
-    private void OnRendering(object? sender, EventArgs e)
+    private void OnRendering(object? sender, EventArgs e) => Frame(_frameClock.Elapsed);
+
+    /// <summary>Advances the clock and the camera to <paramref name="now"/>, in real time since the app started, and redraws what has changed.</summary>
+    internal void Frame(TimeSpan now)
     {
-        var now = _frameClock.Elapsed;
         var elapsed = now - _lastFrame;
         _lastFrame = now;
         if (_system is null) return;
 
         if (elapsed > TimeSpan.FromSeconds(0.25)) elapsed = TimeSpan.FromSeconds(0.25); // after a stall, don't jump
-        _vm.Clock.Advance(elapsed);
+        if (!_missions.ClockWaits) _vm.Clock.Advance(elapsed);
 
         if (_worldDirty && now - _lastWorldUpdate >= MinWorldInterval)
         {
             _worldDirty = false;
             _lastWorldUpdate = now;
             var t0 = _frameClock.Elapsed;
-            _system.Update(_vm.Clock.JulianDateTT);
-            _renderer.SimulationUtc = _vm.Clock.Utc;
+            UpdateBodies();
+            _missions.FollowState();
+            // With the clock stopped, the facts were filled in before the spacecraft moved to the date, or was hidden.
+            if (_vm.Missions.IsOn && !_vm.Clock.IsRunning) _vm.RefreshInfo();
             var t1 = _frameClock.Elapsed;
             if (_renderer.UpdateWorld()) _worldDirty = true; // some layers deferred — finish them shortly
             _ephemerisMs = (t1 - t0).TotalMilliseconds;
             _sceneMs = (_frameClock.Elapsed - t1).TotalMilliseconds;
             _viewDirty = true;
         }
+        _missions.Move(elapsed.TotalSeconds);
         if (_viewDirty)
         {
             _viewDirty = false;
@@ -198,6 +216,60 @@ public sealed class SceneController
         _zoomToward = body; // also when it was already selected: clicking it again points the wheel back at it
     }
 
+    private void OnAnyButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _pressedAt = e.GetPosition(_viewport);
+        _missions.Press();
+    }
+
+    private void OnMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!IsAnyButtonDown(e)) _missions.Release(); // also if the button was let go outside the view
+        else if ((e.GetPosition(_viewport) - _pressedAt).Length > 4) _missions.Drag();
+    }
+
+    private void OnAnyButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!IsAnyButtonDown(e)) _missions.Release();
+    }
+
+    private static bool IsAnyButtonDown(MouseEventArgs e) =>
+        e.LeftButton == MouseButtonState.Pressed || e.RightButton == MouseButtonState.Pressed || e.MiddleButton == MouseButtonState.Pressed ||
+        e.XButton1 == MouseButtonState.Pressed || e.XButton2 == MouseButtonState.Pressed;
+
+    private Point _pressedAt;
+
+    // ------------------------------------------------------------------ what the mission camera uses
+
+    internal SolarSystem? System => _system;
+
+    /// <summary>The camera during a mission.</summary>
+    internal MissionController Missions => _missions;
+
+    /// <summary>The body in the scene's center.</summary>
+    internal CelestialBody? Center => _renderer.Origin;
+
+    /// <summary>The Horizons id of the body that the path is drawn around now; null while no path shows.</summary>
+    internal string? PathSeenFrom => _renderer.MissionFrameBodyId;
+
+    internal CelestialBody? ZoomToward { get => _zoomToward; set => _zoomToward = value; }
+
+    /// <summary>Centers the scene on a body. Nothing visibly moves.</summary>
+    /// <param name="update">False leaves the bodies where they were last, though the clock may have moved on.</param>
+    internal void CenterOn(CelestialBody body, bool update = true)
+    {
+        if (_viewport.Camera is PerspectiveCamera cam) MakeOrigin(cam, body, update);
+    }
+
+    /// <summary>Moves the bodies to the clock's date.</summary>
+    internal void UpdateBodies()
+    {
+        _system!.Update(_vm.Clock.JulianDateTT);
+        _renderer.SimulationUtc = _vm.Clock.Utc;
+    }
+
+    internal void Redraw() => _worldDirty = _viewDirty = true;
+
     // ------------------------------------------------------------------ camera
 
     /// <summary>
@@ -208,22 +280,31 @@ public sealed class SceneController
     /// </summary>
     private void OnMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        if (_system is null || _viewport.Camera is not PerspectiveCamera cam) return;
+        if (_system is null) return;
         e.Handled = true;
-        if (e.Delta == 0) return;
+        Wheel(e.Delta);
+    }
 
+    internal void Wheel(int delta)
+    {
+        if (delta == 0 || _system is null || _viewport.Camera is not PerspectiveCamera cam) return;
+
+        if (_zoomToward is Spacecraft { HasPosition: false }) _zoomToward = null; // it is hidden, so there is nothing to go to
         if (_zoomToward is { } body && body != _renderer.Origin)
         {
             _zoomToward = null;
+            _missions.CenteredByUser(body);
             MakeOrigin(cam, body);
             var dir = cam.LookDirection;
             dir.Normalize();
             double fromBody = ((Vector3D)cam.Position).Length;
-            double to = WheelZoom.NewDistance(fromBody, e.Delta, ClosestApproach());
+            double to = WheelZoom.NewDistance(fromBody, delta, ClosestApproach());
             AnimateCamera(cam, new Point3D(-dir.X * to, -dir.Y * to, -dir.Z * to), dir * to, RecentreMs);
             return;
         }
         _zoomToward = null;
+        if (_missions.ZoomFlight(delta, ClosestApproach())) return;
+        _missions.HandOver();
 
         // Zoom from where the camera is heading (the end of any animation still running), so quick turns add up.
         var pos = (Point3D)cam.GetAnimationBaseValue(ProjectionCamera.PositionProperty);
@@ -231,14 +312,14 @@ public sealed class SceneController
         double dist = look.Length;
         if (!(dist > 0)) return;
         double minDistance = ClosestApproach();
-        double next = WheelZoom.NewDistance(dist, e.Delta, minDistance);
+        double next = WheelZoom.NewDistance(dist, delta, minDistance);
         if (next == dist) return;
         var target = pos + look;
         var newLook = look * (next / dist);
         var newPos = target - newLook;
         // After a pan the target is not the body's centre: never move into the body either way.
         double newFromCentre = ((Vector3D)newPos).Length;
-        if (e.Delta > 0 && newFromCentre < minDistance && newFromCentre < ((Vector3D)pos).Length) return;
+        if (delta > 0 && newFromCentre < minDistance && newFromCentre < ((Vector3D)pos).Length) return;
         AnimateCamera(cam, newPos, newLook, ZoomStepMs);
     }
 
@@ -263,7 +344,7 @@ public sealed class SceneController
     }
 
     /// <summary>Stops any camera animation, keeping the camera where it is on screen now.</summary>
-    private static void FreezeCamera(ProjectionCamera cam)
+    internal static void FreezeCamera(ProjectionCamera cam)
     {
         var (p, l, u) = (cam.Position, cam.LookDirection, cam.UpDirection);
         StopCameraAnimation(cam);
@@ -275,14 +356,14 @@ public sealed class SceneController
     /// visibly jumps, and brings positions up to date. Any camera move still running is stopped where it is first: it
     /// would carry on in the old origin's coordinates.
     /// </summary>
-    private void MakeOrigin(ProjectionCamera cam, CelestialBody body)
+    private void MakeOrigin(ProjectionCamera cam, CelestialBody body, bool update = true)
     {
         FreezeCamera(cam);
         var shift = _renderer.SetOrigin(body);
         cam.Position += shift;
         _vm.FocusName = body.Name;
-        _system!.Update(_vm.Clock.JulianDateTT);
-        _renderer.SimulationUtc = _vm.Clock.Utc;
+        if (!update) return;
+        UpdateBodies();
         _renderer.UpdateWorld();
     }
 
@@ -306,7 +387,13 @@ public sealed class SceneController
     public void Focus(CelestialBody body, bool zoom)
     {
         if (_system is null || _viewport.Camera is not PerspectiveCamera cam) return;
+        if (body is Spacecraft)
+        {
+            _vm.Missions.RideAlongCommand.Execute(null); // its own view, which also knows where to look while it is hidden
+            return;
+        }
         _zoomToward = null;
+        _missions.CenteredByUser(body);
         MakeOrigin(cam, body);
 
         var dir = cam.LookDirection;
@@ -341,6 +428,7 @@ public sealed class SceneController
     {
         if (_system is null || _viewport.Camera is not PerspectiveCamera cam) return;
         _zoomToward = null;
+        _missions.CenteredByUser(_system.Sun);
         MakeOrigin(cam, _system.Sun);
         _worldDirty = true;
         var pos = new Point3D(0, -11, 7.5);
@@ -369,6 +457,7 @@ public sealed class SceneController
     {
         if (_system is null || _viewport.Camera is not PerspectiveCamera cam) return;
         StopCameraAnimation(cam); // stop the start-up fly-in
+        _missions.CenteredByUser(body);
         _renderer.SetOrigin(body);
         _vm.FocusName = body.Name;
         _system.Update(_vm.Clock.JulianDateTT);

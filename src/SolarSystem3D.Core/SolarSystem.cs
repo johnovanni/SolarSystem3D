@@ -91,6 +91,9 @@ public sealed class SolarSystem
         BodiesChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Whether this very body is still here. A catalog reload puts new bodies in place of the asteroids and comets.</summary>
+    public bool Contains(CelestialBody body) => body == Sun || _majorBodies.Contains(body) || _smallBodies.Contains(body);
+
     private void Register(CelestialBody body) => _byName.TryAdd(body.Name, body);
 
     public CelestialBody? Find(string name) => _byName.TryGetValue(name, out var b) ? b : null;

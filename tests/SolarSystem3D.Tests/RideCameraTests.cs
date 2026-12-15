@@ -1,0 +1,334 @@
+using AstroCore.Astronomy;
+using SolarSystem3D.Core;
+using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Missions;
+using Xunit.Abstractions;
+
+namespace SolarSystem3D.Tests;
+
+/// <summary>Where the camera goes while riding along with a spacecraft, and how it gets there.</summary>
+public class RideCameraTests(ITestOutputHelper output)
+{
+    private const double AuKm = 149_597_870.7;
+    private static readonly Vector3d North = new(0, 0, 1);
+
+    private static readonly SolarSystem Bodies =
+        new SolarSystemFactory(new CatalogStore(Path.Combine(Path.GetTempPath(), "SolarSystem3D.no-such-folder"))).Create(out _);
+
+    private static double RadiusAu(string id) => Bodies.MajorBodies.Single(b => b.Id == id).RadiusKm / AuKm;
+
+    private static Vector3d Direction(double longitude, double latitude)
+    {
+        double a = longitude * Math.PI / 180, b = latitude * Math.PI / 180;
+        return new Vector3d(Math.Cos(a) * Math.Cos(b), Math.Sin(a) * Math.Cos(b), Math.Sin(b));
+    }
+
+    private static double Angle(Vector3d a, Vector3d b) =>
+        Math.Atan2(Vector3d.Cross(a, b).Length, Vector3d.Dot(a, b)) * 180 / Math.PI;
+
+    private static void IsUnit(Vector3d v) => Assert.Equal(1, v.Length, 1e-12);
+
+    /// <summary>Every 30 degrees round the sky, and both poles.</summary>
+    private static IEnumerable<Vector3d> Sky() =>
+        from latitude in new[] { -90, -89.9, -60, -30, 0, 30, 60, 89.9, 90 }
+        from longitude in Enumerable.Range(0, 12)
+        select Direction(longitude * 30, latitude);
+
+    // ------------------------------------------------------------------ the parts
+
+    [Fact]
+    public void TheBodyIsBehindTheCraftALittleToOneSide()
+    {
+        var craft = new Vector3d(3, -4, 0.5);
+        foreach (var way in Sky())
+        {
+            var direction = RideCamera.DirectionToward(craft, craft + way * 0.002);
+            IsUnit(direction);
+            Assert.InRange(Angle(direction, way), 3, 12);
+        }
+    }
+
+    [Fact]
+    public void ADirectionExistsWhenTheBodyIsAtTheCraft() => IsUnit(RideCamera.DirectionToward(new(1, 2, 3), new(1, 2, 3)));
+
+    [Fact]
+    public void TurnGoesTheShortWayByAtMostTheLimit()
+    {
+        foreach (var from in Sky())
+            foreach (var to in Sky())
+            {
+                double apart = Angle(from, to);
+                var turned = RideCamera.Turn(from, to, 10);
+                IsUnit(turned);
+                Assert.Equal(Math.Min(10, apart), Angle(from, turned), 1e-5);
+                Assert.Equal(Math.Max(0, apart - 10), Angle(turned, to), 1e-5);
+                Assert.Equal(0, Angle(RideCamera.Turn(from, to, 180), to), 1e-5);
+                Assert.Equal(0, Angle(RideCamera.Turn(from, to, 0), from), 1e-5);
+            }
+    }
+
+    /// <summary>At every event with a body, the whole body is in the view, which is 45 degrees wide and, in a 1,150 x 760 window, 30.6 high.</summary>
+    [Fact]
+    public void TheDistanceShowsTheWholeBodyBehindTheCraft()
+    {
+        foreach (var (mission, e) in MissionCatalog.All.SelectMany(m => m.Events.Where(e => e.LookAtBodyId != null).Select(e => (m, e))))
+        {
+            double jd = AstroTime.ToJulianDayTT(e.Utc), radius = RadiusAu(e.LookAtBodyId!);
+            var craft = CraftAt(mission, jd);
+            var body = Bodies.PositionAt(e.LookAtBodyId!, jd);
+            double away = (craft - body).Length, distance = RideCamera.Distance(away, radius);
+            var direction = RideCamera.DirectionToward(craft, body);
+            var fromEye = body - (craft - direction * distance);
+            double half = Math.Asin(radius / fromEye.Length) * 180 / Math.PI;
+            output.WriteLine($"{mission.Name}, {e.Name}: camera {distance * AuKm:N0} km from the craft; the body is {2 * half:F1} degrees wide");
+            Assert.InRange(half, 0.5, 12.5);
+            var up = RideCamera.Level(direction, North, 180);
+            double above = Math.Abs(90 - Angle(fromEye, up)), aside = Math.Abs(90 - Angle(fromEye, Vector3d.Cross(direction, up)));
+            Assert.True(above + half < 14 && aside + half < 21, $"{e.Name}: {above:F1} above or below, {aside:F1} to the side, {half:F1} in radius");
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1e-9, 0)]
+    [InlineData(3e-5, 1e-9)]
+    [InlineData(1e9, 1e-5)]
+    public void TheDistanceIsNeverUnder2000Km(double toBody, double radius) =>
+        Assert.True(RideCamera.Distance(toBody, radius) >= 2000 / AuKm);
+
+    [Fact]
+    public void CarryingKeepsTheRightAngleAndLevelingTurnsNorthUp()
+    {
+        foreach (var from in Sky())
+        {
+            var up = RideCamera.Level(from, new Vector3d(1, 0.1, 0.2), 180);
+            IsUnit(up);
+            Assert.Equal(90, Angle(up, from), 1e-6);
+            if (Math.Abs(from.Z) < 0.99) Assert.True(Vector3d.Dot(up, North) > 0.1);
+            foreach (var to in Sky())
+            {
+                var carried = RideCamera.Carry(up, from, to);
+                IsUnit(carried);
+                Assert.Equal(90, Angle(carried, to), 1e-5);
+            }
+        }
+        // A small limit rolls by that much only.
+        var start = new Vector3d(0, 0, -1);
+        Assert.Equal(7, Angle(start, RideCamera.Level(new Vector3d(1, 0, 0), start, 7)), 1e-6);
+    }
+
+    // ------------------------------------------------------------------ flying to a view
+
+    private static CameraPose At(Vector3d direction, double distance) => CameraPose.Toward(direction, distance, North);
+
+    [Fact]
+    public void AFlightStartsAndEndsExactlyAndHasNoJump()
+    {
+        var views = new[]
+        {
+            At(Direction(90, -34), 13), At(Direction(200, -5), 3e-5), At(Direction(20, -5), 3e-5), At(Direction(30, -89), 400),
+            new CameraPose(new(1, 2, 3), new(0.1, 0.2, -7), North), // moved aside by the user, not looking at the center
+        };
+        foreach (var from in views)
+            foreach (var to in views)
+            {
+                var flight = new CameraFlight(from, to, 1.5);
+                var last = from;
+                int steps = 0;
+                while (!flight.IsDone)
+                {
+                    Assert.True(++steps < 200, "The flight does not end.");
+                    var next = flight.Advance(1 / 60.0);
+                    Assert.True(Angle(last.Look, next.Look) < 8, $"Turned {Angle(last.Look, next.Look):F1} degrees in one frame");
+                    Assert.InRange(next.Position.Length / last.Position.Length, 1 / 1.8, 1.8);
+                    last = next;
+                }
+                Assert.Equal(to, last); // to the last bit
+                Assert.Equal(90, steps, 2.0);
+            }
+    }
+
+    [Fact]
+    public void AFlightWithALongFrameStillEndsExactly()
+    {
+        var to = At(Direction(200, -5), 3e-5);
+        Assert.Equal(to, new CameraFlight(At(Direction(90, -34), 13), to, 1.5).Advance(10));
+    }
+
+    // ------------------------------------------------------------------ riding along
+
+    private static Vector3d CraftAt(Mission m, double jd) => PathData.Default.Track(m.NaifId).HeliocentricAt(jd, id => Bodies.PositionAt(id, jd));
+
+    /// <summary>Flies a mission at the automatic speed with the camera guided, and calls back at each frame.</summary>
+    private static void Ride(Mission m, double framesPerSecond, bool backwards, DateTime from, DateTime to, Action<DateTime, CameraPose, Vector3d> seen)
+    {
+        var session = new MissionSession();
+        session.Start(m, () => new BeforeMission(from, true, false, "", null, null));
+        var guide = new RideGuide();
+        double dt = 1 / framesPerSecond;
+        var pose = At(Direction(100, 10), 12_000 / AuKm);
+        for (var utc = from; backwards ? utc > to : utc < to; utc = utc.AddSeconds((backwards ? -dt : dt) * MissionPace.At(m, utc).Rate))
+        {
+            double jd = AstroTime.ToJulianDayTT(utc);
+            var craft = CraftAt(m, jd);
+            if (session.BodyToWatch(utc) is { } id) pose = guide.Next(pose, Bodies.PositionAt(id, jd) - craft, RadiusAu(id), dt);
+            else guide.Rest();
+            seen(utc, pose, craft);
+        }
+    }
+
+    /// <summary>Through both missions, forwards and backwards, the view turns at 40 degrees a second at most and is never inside a planet or moon.</summary>
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    [InlineData(1, true)]
+    public void RidingAlongIsSmoothAndNeverInsideABody(int mission, bool backwards)
+    {
+        const double fps = 60;
+        var m = MissionCatalog.All[mission];
+        DateTime first = m.Events[0].Utc, end = m.Events.Last(e => e.LookAtBodyId != null).Utc.AddDays(60);
+        string[] balls = ["399", "301", "501", "502", "503", "504", "599", "606", "699", "701", "702", "703", "704", "705", "799", "801", "899"];
+        CameraPose? last = null;
+        double fastest = 0, nearest = double.PositiveInfinity, zoom = 1, worstRoll = 0;
+        Ride(m, fps, backwards, backwards ? end : first, backwards ? first : end, (utc, pose, craft) =>
+        {
+            IsUnit(pose.Up);
+            Assert.Equal(0, (pose.Position + pose.Look).Length / pose.Look.Length, 1e-9); // the craft stays in the middle
+            if (last is { } before)
+            {
+                fastest = Math.Max(fastest, Angle(before.Look, pose.Look) * fps);
+                zoom = Math.Max(zoom, Math.Max(pose.Look.Length / before.Look.Length, before.Look.Length / pose.Look.Length));
+                worstRoll = Math.Max(worstRoll, Angle(RideCamera.Carry(before.Up, before.Look.Normalized(), pose.Look.Normalized()), pose.Up) * fps);
+            }
+            last = pose;
+            if (!m.Events.Any(e => e.LookAtBodyId != null && (utc - e.Utc).Duration() < TimeSpan.FromDays(60))) return; // nothing is near
+            double jd = AstroTime.ToJulianDayTT(utc);
+            foreach (var id in balls)
+            {
+                double away = (craft + pose.Position - Bodies.PositionAt(id, jd)).Length / RadiusAu(id);
+                if (away < nearest) nearest = away;
+                Assert.True(away > 1.05, $"{away:F2} radii from {id} at {utc:u}");
+            }
+        });
+        output.WriteLine($"Fastest turn {fastest:F1} and roll {worstRoll:F1} degrees a second; nearest to a body {nearest:F2} radii; zoom {zoom:F3} a frame");
+        Assert.InRange(fastest, 5, 40.0001);
+        Assert.True(worstRoll < 25);
+        Assert.True(zoom < 1.04);
+    }
+
+    /// <summary>The same view after the same time, whatever the frame rate.</summary>
+    [Fact]
+    public void TheTurnDoesNotDependOnTheFrameRate()
+    {
+        var body = Direction(170, 20) * 0.002;
+        CameraPose After(double fps, double seconds)
+        {
+            var guide = new RideGuide();
+            var pose = At(Direction(0, 0), 1e-4);
+            for (int k = 0; k < (int)Math.Round(seconds * fps); k++) pose = guide.Next(pose, body, 4e-4, 1 / fps);
+            return pose;
+        }
+        foreach (double seconds in new[] { 1.0, 2, 3, 5, 8 })
+        {
+            var smooth = After(1000, seconds);
+            foreach (double fps in new[] { 15.0, 30, 60, 144 })
+            {
+                var pose = After(fps, seconds);
+                Assert.True(Angle(pose.Look, smooth.Look) < 3, $"{Angle(pose.Look, smooth.Look):F2} degrees off at {fps} fps after {seconds} s");
+                Assert.InRange(pose.Look.Length / smooth.Look.Length, 0.93, 1.07);
+            }
+        }
+        // It gets there, stops, and stays.
+        var done = After(60, 15);
+        Assert.True(Angle(done.Look, RideCamera.DirectionToward(Vector3d.Zero, body)) < 0.01);
+        Assert.Equal(0, Angle(After(60, 15.5).Look, done.Look), 0.01);
+    }
+
+    [Fact]
+    public void AVeryLongFrameDoesNotOvershoot()
+    {
+        var body = Direction(20, 0) * 0.002;
+        var pose = new RideGuide().Next(At(Direction(0, 0), 1e-4), body, 4e-4, 30);
+        Assert.True(Angle(pose.Look, body) < 21);
+        Assert.Equal(pose, new RideGuide().Next(pose, body, 4e-4, 0));
+    }
+
+    // ------------------------------------------------------------------ the whole path
+
+    /// <summary>All of the path flown, and Jupiter's orbit, are in view, with the Sun in the middle, in a wide, a small and a tall window.</summary>
+    [Theory]
+    [InlineData(1150, 760)]
+    [InlineData(390, 500)]
+    [InlineData(1400, 400)]
+    public void TheWholePathFits(double width, double height)
+    {
+        double across = Math.Tan(22.5 * Math.PI / 180), upward = across * height / width;
+        foreach (var m in MissionCatalog.All)
+        {
+            var track = PathData.Default.Track(m.NaifId);
+            var extent = new PathExtent(track, Bodies.PositionAt);
+            var direction = extent.ViewDirection;
+            IsUnit(direction);
+            Assert.True(direction.Z < -0.2, "It looks down from the north.");
+            var up = RideCamera.Level(direction, North, 180);
+            var right = Vector3d.Cross(direction, up);
+
+            foreach (int year in new[] { 1960, 1977, 1978, 1981, 1990, 2026, 2049, 2080 })
+            {
+                double now = AstroTime.ToJulianDayTT(new DateTime(year, 12, 1, 0, 0, 0, DateTimeKind.Utc));
+                double distance = RideCamera.FitDistance(extent.FlownBy(now), direction, up, across, upward);
+                var flown = Enumerable.Range(0, 3000).Select(k => track.StartJd + k * 9.0).Where(jd => jd <= now && jd < track.EndJd)
+                    .Select(jd => CraftAt(m, jd)).Concat(Enumerable.Range(0, 90).Select(k => Direction(4 * k, 0) * 5.2)).ToList();
+                double widest = flown.Max(p => Math.Max(Math.Abs(Vector3d.Dot(p, right)) / across, Math.Abs(Vector3d.Dot(p, up)) / upward)
+                                               / (distance + Vector3d.Dot(p, direction)));
+                Assert.All(flown, p => Assert.True(distance + Vector3d.Dot(p, direction) > 0));
+                output.WriteLine($"{m.Name} in {year}, {width}x{height}: {distance:F0} AU, filling {widest:P0}");
+                Assert.InRange(widest, 0.7, 0.93);
+            }
+        }
+    }
+
+    [Fact]
+    public void TheWholePathGrowsSmoothly()
+    {
+        var m = MissionCatalog.All[0];
+        var extent = new PathExtent(PathData.Default.Track(m.NaifId), Bodies.PositionAt);
+        var up = RideCamera.Level(extent.ViewDirection, North, 180);
+        double last = 0;
+        for (double jd = AstroTime.ToJulianDayTT(m.Events[0].Utc); jd < AstroTime.ToJulianDayTT(new DateTime(2049, 1, 1, 0, 0, 0, DateTimeKind.Utc)); jd += 5)
+        {
+            double distance = RideCamera.FitDistance(extent.FlownBy(jd), extent.ViewDirection, up, 0.41, 0.27);
+            if (last > 0) Assert.InRange(distance / last, 0.9999, 1.02);
+            last = distance;
+        }
+    }
+
+    // ------------------------------------------------------------------ what to keep in view
+
+    [Theory]
+    [InlineData(0, "1977-09-05 14:30", "399")]
+    [InlineData(0, "1978-06-01 00:00", null)]
+    [InlineData(0, "1979-02-10 00:00", "599")]
+    [InlineData(0, "1979-03-05 12:04", "599")]
+    [InlineData(0, "1979-03-05 15:13", "501")]
+    [InlineData(0, "1979-03-06 00:00", "599")]
+    [InlineData(0, "1980-11-12 05:40", "606")]
+    [InlineData(0, "1980-11-12 23:46", "699")]
+    [InlineData(0, "1990-02-14 04:48", null)]
+    [InlineData(0, "1960-01-01 00:00", null)]
+    [InlineData(0, "2070-01-01 00:00", null)]
+    [InlineData(1, "1989-08-25 03:56", "899")]
+    [InlineData(1, "1989-08-25 09:10", "801")]
+    public void TheBodyToWatch(int mission, string date, string? id)
+    {
+        var session = new MissionSession();
+        session.Start(MissionCatalog.All[mission], () => new BeforeMission(default, true, false, "", null, null));
+        Assert.Equal(id, session.BodyToWatch(Utc(date)));
+        session.Leave();
+        Assert.Null(session.BodyToWatch(Utc(date)));
+    }
+
+    private static DateTime Utc(string date) =>
+        DateTime.SpecifyKind(DateTime.Parse(date, System.Globalization.CultureInfo.InvariantCulture), DateTimeKind.Utc);
+}

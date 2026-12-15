@@ -74,4 +74,17 @@ public sealed class MissionSession
         if (k == 0) return utc > latest.Utc ? latest : null;
         return utc - latest.Utc <= latest.SlowHalfWidth ? Current.Events[k - 1] : latest;
     }
+
+    /// <summary>
+    /// The Horizons id of the planet or moon to keep in view while riding along: the one of the nearest event in whose slow window the clock is,
+    /// or else the planet whose flyby window it is in. Null between flybys, outside the path, and with no mission.
+    /// </summary>
+    public string? BodyToWatch(DateTime utc)
+    {
+        if (StateAt(utc) != MissionState.Flying) return null;
+        var near = Current!.Events.Where(e => e.LookAtBodyId is not null && (utc - e.Utc).Duration() <= e.SlowHalfWidth).MinBy(e => (utc - e.Utc).Duration());
+        if (near is not null) return near.LookAtBodyId;
+        string center = PathData.Default.Track(Current.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc));
+        return center == PathLines.SunId ? null : center;
+    }
 }

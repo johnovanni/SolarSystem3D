@@ -1,0 +1,50 @@
+using AstroCore.Astronomy;
+
+namespace SolarSystem3D.Core.Missions;
+
+/// <summary>Where the camera is and what it looks at, in AU from the scene's center.</summary>
+/// <param name="Look">From the camera to the point it turns about.</param>
+public readonly record struct CameraPose(Vector3d Position, Vector3d Look, Vector3d Up)
+{
+    /// <summary>Looking along a direction (unit vector) at the scene's center, with north up, or as near <paramref name="up"/> as can be when looking straight north or south.</summary>
+    public static CameraPose Toward(Vector3d direction, double distance, Vector3d up) =>
+        new(-direction * distance, direction * distance, RideCamera.Level(direction, up, 180));
+}
+
+/// <summary>
+/// Moves the camera from one view to another. It turns first, so that what it flies to is soon in the middle, and the distance changes by equal
+/// factors in equal times, so that flying from the whole solar system to a spacecraft does not end in a jump.
+/// </summary>
+public sealed class CameraFlight(CameraPose from, CameraPose to, double seconds)
+{
+    /// <summary>The turn is over after this part of the time.</summary>
+    private const double TurnPart = 0.65;
+
+    private double _elapsed;
+
+    public CameraPose End { get; } = to;
+    public bool IsDone => _elapsed >= seconds;
+
+    /// <summary>The view after some more real time. The last one is exactly <see cref="End"/>.</summary>
+    public CameraPose Advance(double realSeconds)
+    {
+        _elapsed += realSeconds;
+        if (IsDone) return End;
+        double part = _elapsed / seconds, zoomed = Ease(part), turned = Ease(Math.Min(1, part / TurnPart));
+        var position = Between(from.Position, End.Position, turned, zoomed);
+        var look = Between(from.Look, End.Look, turned, zoomed);
+
+        Vector3d first = from.Look.Normalized(), last = End.Look.Normalized(), now = look.Normalized();
+        double roll = RideCamera.SignedAngle(RideCamera.Carry(from.Up, first, last), RideCamera.Carry(End.Up, last, last), last);
+        return new CameraPose(position, look, RideCamera.Roll(RideCamera.Carry(from.Up, first, now), now, roll * turned));
+    }
+
+    private static Vector3d Between(Vector3d a, Vector3d b, double turned, double zoomed)
+    {
+        double start = a.Length, end = b.Length;
+        if (!(start > 0) || !(end > 0)) return a + (b - a) * zoomed;
+        return RideCamera.Turn(a, b, RideCamera.AngleDegrees(a, b) * turned) * (start * Math.Pow(end / start, zoomed));
+    }
+
+    private static double Ease(double t) => t * t * (3 - 2 * t);
+}

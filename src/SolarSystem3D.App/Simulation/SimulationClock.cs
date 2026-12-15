@@ -20,6 +20,9 @@ public sealed record TimeRate(string Name, double SecondsPerSecond)
         new TimeRate("10 years / s", 3652.5 * 86400),
     };
 
+    /// <summary>The automatic speed of a mission, as a choice in the speed box. It is not in <see cref="All"/>, and has no speed of its own.</summary>
+    public static TimeRate Auto { get; } = new("Auto", 0);
+
     public override string ToString() => Name;
 }
 
@@ -37,6 +40,12 @@ public sealed partial class SimulationClock : ObservableObject
     [ObservableProperty] private bool _isReversed;
     [ObservableProperty] private TimeRate _rate = TimeRate.All[5];
 
+    /// <summary>The automatic speed, used instead of <see cref="Rate"/> when set. Choosing a rate clears it.</summary>
+    [ObservableProperty] private double? _autoSecondsPerSecond;
+
+    /// <summary>Running forwards, the clock stops exactly here and pauses. Started again from here, it runs on. Null for no such moment.</summary>
+    public DateTime? PauseAt { get; set; }
+
     public double JulianDateTT => AstroTime.ToJulianDayTT(Utc);
 
     partial void OnUtcChanged(DateTime value)
@@ -46,11 +55,19 @@ public sealed partial class SimulationClock : ObservableObject
         else if (value > MaxTime) Utc = MaxTime;
     }
 
-    /// <summary>Advances the clock by the given real-time interval at the current rate.</summary>
+    partial void OnRateChanged(TimeRate value) => AutoSecondsPerSecond = null;
+
+    /// <summary>Advances the clock by the given real-time interval at the automatic speed if set, or else at the current rate.</summary>
     public void Advance(TimeSpan realElapsed)
     {
         if (!IsRunning) return;
-        double seconds = realElapsed.TotalSeconds * Rate.SecondsPerSecond * (IsReversed ? -1 : 1);
+        double seconds = realElapsed.TotalSeconds * (AutoSecondsPerSecond ?? Rate.SecondsPerSecond) * (IsReversed ? -1 : 1);
+        if (!IsReversed && Utc < PauseAt && seconds >= (PauseAt.Value - Utc).TotalSeconds)
+        {
+            IsRunning = false;
+            Utc = PauseAt.Value;
+            return;
+        }
         AddSeconds(seconds);
     }
 

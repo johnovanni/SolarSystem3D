@@ -36,12 +36,19 @@ public sealed partial class MainViewModel : ObservableObject
     public MainViewModel()
     {
         Clock.PropertyChanged += OnClockChanged;
+        Missions = new MissionsViewModel(this);
         // Venus's map note depends on "Feature names" (GlobeSpec.CaptionFor).
         Display.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(DisplayOptions.LabelFeatures)) RefreshInfo(); };
     }
 
     public SimulationClock Clock { get; } = new();
     public DisplayOptions Display { get; } = new();
+
+    /// <summary>The mission that is on, if any: its timeline, messages, automatic speed and view.</summary>
+    public MissionsViewModel Missions { get; }
+
+    /// <summary>The bodies, once loaded.</summary>
+    internal SolarSystem? System => _system;
     public IReadOnlyList<TimeRate> Rates => TimeRate.All;
     public CatalogStore Store => _store;
 
@@ -383,5 +390,6 @@ public sealed partial class MainViewModel : ObservableObject
     {
         DownloadCatalogsCommand.NotifyCanExecuteChanged();
         UseBuiltInCatalogsCommand.NotifyCanExecuteChanged();
+        Missions.StartCommand.NotifyCanExecuteChanged();
     }
 }
