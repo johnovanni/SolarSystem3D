@@ -16,6 +16,8 @@ The app doesn't need them at run time.
    epochs from J2000 to 2026, then fits each moon's mean anomaly and rate (`M_fit_deg`, `n_fit_deg_d`)
    using exactly the same orbit model as `KeplerOrbit.ForSatellite`. Allow about 8 minutes.
    For strongly perturbed irregular moons (residual > 10°), it keeps JPL's mean period and fits only the phase.
+   The epochs are at different hours on purpose: whole days apart, a rate that is wrong by a whole turn a day fits just as well.
+   To fit only some moons and leave every other line as it is, add their numbers: `<satellites.tsv> <out.tsv> 603 613`.
 
 Two adjustments were made by hand after calibration:
 
