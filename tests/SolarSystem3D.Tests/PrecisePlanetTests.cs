@@ -59,6 +59,24 @@ public class PrecisePlanetTests(ITestOutputHelper output)
         Assert.True(offKm < 100, $"{name} is {offKm:N0} km off");
     }
 
+    /// <summary>The same check starting from the UTC date, as the app's clock does. Reference: JPL Horizons vectors at that UT.</summary>
+    [Theory]
+    [InlineData("Mars", "1965-07-15T01:00:00Z", -1.547180096596340E+08, -1.735498454965236E+08, 1.812889513950050E+05)]
+    [InlineData("Mercury", "1986-01-24T18:00:00Z", 2.166058526644863E+07, -6.323919552985223E+07, -7.153645278908931E+06)]
+    [InlineData("Uranus", "1986-01-24T18:00:00Z", -5.487344089010277E+08, -2.807548862836934E+09, -3.294000288389921E+06)]
+    [InlineData("Neptune", "1989-08-25T04:00:00Z", 8.976345415723026E+08, -4.429293331748247E+09, 7.052797904860735E+07)]
+    [InlineData("Mercury", "2015-04-15T00:00:00Z", 3.190560937169443E+07, 3.463040298315690E+07, -9.757436956232227E+04)]
+    [InlineData("Earth", "2026-12-15T18:00:00Z", 1.692362247230399E+07, 1.462685584882501E+08, -9.352170330069959E+03)]
+    public void PlanetIsWithin20KmAtTheUtcOnTheClock(string name, string utc, double xKm, double yKm, double zKm)
+    {
+        var time = DateTime.Parse(utc, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal);
+        var system = MajorBodyCatalog.CreateSkeleton();
+        system.Update(AstroTime.ToJulianDayTT(time));
+        double offKm = (system.Find(name)!.Position * AuKm - new Vector3d(xKm, yKm, zKm)).Length;
+        output.WriteLine($"{name} at {utc}: {offKm:N1} km");
+        Assert.True(offKm < 20, $"{name} is {offKm:N0} km off at {utc}");
+    }
+
     [Theory]
     [InlineData("Io")]
     [InlineData("Callisto")]

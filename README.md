@@ -62,7 +62,7 @@ dotnet test
 
 | Objects | Model | Accuracy vs. JPL Horizons (2026‑11‑10) |
 |---|---|---|
-| Planets, Pluto and the Moon, 1950–2050 | JPL Horizons positions, stored as short polynomial pieces (AstroCore.Ephemeris) | within 10 km at the same dynamical time, checked on 33 dates per body |
+| Planets, Pluto and the Moon, 1950–2050 | JPL Horizons positions, stored as short polynomial pieces (AstroCore.Ephemeris) | within 10 km, checked on 33 dates per body |
 | The same, other years | Approximate formulas: JPL "Keplerian elements for approximate positions" (Standish), and ELP‑2000/82 principal terms (Meeus, ch. 47) for the Moon | see below |
 | Planetary moons | JPL mean elements in Laplace or equatorial frames with node and apsis precession; phase and rate **calibrated against JPL Horizons** (2000–2026) | Galileans 0.06°–0.8°, Titan 0.5°, Titania 0.04°, Triton 0.007° |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
@@ -90,8 +90,8 @@ Orbital elements are two-body approximations. Expect asteroid and comet position
 as you move away from their element epochs, mostly because of Jupiter's pull. Planet accuracy drops outside 1950–2050
 (see the table) and again outside 1800–2050, where the status bar warns you.
 
-The clock shows UTC, and the positions need dynamical time. The conversion is up to 12.6 seconds off in 1986, falling to 2 seconds in 1992,
-and at most 2 seconds off in other years since 1972. In 12.6 seconds Mercury moves about 500 km and Saturn about 110 km.
+The clock shows UTC, and the positions need dynamical time. The conversion is exact from 1972 to today and within a fraction of a second
+from 1950 to 1971. Future leap seconds can't be known, so dates up to 2049 assume there are none.
 
 ## Project layout
 
