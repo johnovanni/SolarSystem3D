@@ -62,7 +62,7 @@ dotnet test
 
 | Objects | Model | Accuracy vs. JPL Horizons (2026‑11‑10) |
 |---|---|---|
-| Planets, Pluto and the Moon, 1950–2050 | JPL Horizons positions, stored as short polynomial pieces (AstroCore.Ephemeris) | within 10 km, checked on 33 dates per body |
+| Planets, Pluto and the Moon, 1950–2050 | JPL Horizons positions, stored as short polynomial pieces (AstroCore.Ephemeris) | within 10 km at the same dynamical time, checked on 33 dates per body |
 | The same, other years | Approximate formulas: JPL "Keplerian elements for approximate positions" (Standish), and ELP‑2000/82 principal terms (Meeus, ch. 47) for the Moon | see below |
 | Planetary moons | JPL mean elements in Laplace or equatorial frames with node and apsis precession; phase and rate **calibrated against JPL Horizons** (2000–2026) | Galileans 0.06°–0.8°, Titan 0.5°, Titania 0.04°, Triton 0.007° |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
@@ -77,6 +77,8 @@ further off again outside 1800–2050:
 |---|---|---|
 | Mercury | 1,500 km | 6,400 km |
 | Venus | 5,700 km | 14,600 km |
+| Earth | 5,500 km | 16,500 km |
+| The Moon, from Earth | 33 km | 150 km |
 | Mars | 26,000 km | 95,000 km |
 | Jupiter | 666,000 km | 1,861,000 km |
 | Saturn | 2,661,000 km | 3,963,000 km |
@@ -85,8 +87,11 @@ further off again outside 1800–2050:
 | Pluto | 837,000 km | 1,394,000 km |
 
 Orbital elements are two-body approximations. Expect asteroid and comet positions to drift slowly
-as you move away from their element epochs, mostly because of Jupiter's pull. Planet accuracy degrades outside 1800–2050,
-and the status bar warns you when you go there.
+as you move away from their element epochs, mostly because of Jupiter's pull. Planet accuracy drops outside 1950–2050
+(see the table) and again outside 1800–2050, where the status bar warns you.
+
+The clock shows UTC, and the positions need dynamical time. The conversion is up to 12.6 seconds off in 1986, falling to 2 seconds in 1992,
+and at most 2 seconds off in other years since 1972. In 12.6 seconds Mercury moves about 500 km and Saturn about 110 km.
 
 ## Project layout
 

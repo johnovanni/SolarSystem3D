@@ -23,7 +23,9 @@
 | 1989-08-25 (Voyager 2) | Neptune | 475,314 km | 1.3 km |
 | 2015-07-14 (New Horizons) | Pluto | 553,915 km | 1.2 km |
 
-- On 330 other dates (33 per body, none used to make the data), the worst error was 7.4 km. The limit was 100 km.
+- On 330 other dates (33 per body, none used to make the data), the worst error was 7.4 km. The limit was 100 km. A fresh reviewer
+  checked 300 more against JPL and found 8.1 km at worst.
+- These compare positions at the same dynamical time, the steady time scale JPL uses. See the decision below about the clock.
 - **Speed:** a step of the Earth view took 3.6 ms on average, against 4.3 ms before (3 runs each).
 - **Starting up:** about the same (4.4 to 5.1 s for the test run, both versions).
 - **Size:** about 2.8 MB more when compressed, of the 20 MB allowed for the whole project.
@@ -38,7 +40,25 @@
 
 ## Decisions for you
 
-None are needed before stage 2. Two things to know:
+**Fix the clock conversion in AstroCore? (recommended, before stage 2)**
+
+The app turns the clock's UTC into JPL's time scale with `AstroTime.DeltaTSeconds` in AstroCore. Its formula for 1986 to 2005 is missing
+the last two terms of the published one. The final review found this. It was there before this work, but the old planets' much
+larger errors hid it.
+
+| Date | Conversion is off by | Mercury | Saturn | Uranus |
+|---|---|---|---|---|
+| 1986-01-24, Voyager 2 at Uranus | 12.4 s | 504 km | 114 km | 85 km |
+| 1989-08-25, Voyager 2 at Neptune | 4.2 s | 162 km | 38 km | 28 km |
+| 2015-04-15 | 2.0 s | 114 km | 18 km | 13 km |
+
+Everything also jumps by 12 seconds of motion at New Year 1986. The fix: restore the two terms, and use the official leap-second table from
+1972 on, which makes past dates exact. It changes something that already exists in AstroCore, so it needs your OK. Other apps would get it
+only when they next update AstroCore, and would hardly notice: about 0.002° for the Moon, and 0.05° in how far Mars has turned, in 1986.
+
+Three more things to know:
+- The line of a planet's orbit no longer closes exactly on the far side from the planet. Saturn's ends are up to 6 million km apart
+  (0.45% of its distance from the Sun). Real orbits don't close either, but you could notice it if you zoom in there.
 - "Semi-major axis", "Eccentricity" and the other orbit figures in the info panel still come from the approximate formulas. Only the
   position changed, and the panel says so.
 - The Sun pictures still use the older Earth model to work out which side faces us. They were checked against it, and the difference
