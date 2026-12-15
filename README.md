@@ -71,7 +71,7 @@ dotnet test
 
 During 1949 and 2050 the planets glide from one model to the other, so nothing jumps. The approximate formulas leave out most of the
 planets' pull on each other. Compared with JPL Horizons every 100 days or so from 1950 to 2050, they are off by this much, and
-more in years further away:
+further off again outside 1800–2050:
 
 | Planet | Typically | At worst |
 |---|---|---|
