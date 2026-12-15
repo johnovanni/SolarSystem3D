@@ -1,4 +1,6 @@
+using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Missions;
 
 namespace SolarSystem3D.Core;
 
@@ -30,6 +32,20 @@ public sealed class SolarSystem
     public IEnumerable<NaturalSatellite> Moons => _majorBodies.OfType<NaturalSatellite>();
     public IEnumerable<Asteroid> Asteroids => _smallBodies.OfType<Asteroid>();
     public IEnumerable<Comet> Comets => _smallBodies.OfType<Comet>();
+
+    /// <summary>
+    /// The spacecraft of the mission that is on, or null. It moves with the clock, but it is in none of the lists above and not in the search.
+    /// </summary>
+    public Spacecraft? Craft
+    {
+        get => _craft;
+        set
+        {
+            _craft = value;
+            if (!double.IsNaN(JulianDateTT)) _craft?.UpdatePosition(JulianDateTT);
+        }
+    }
+    private Spacecraft? _craft;
 
     /// <summary>Raised after the set of bodies changes (e.g. catalogs reloaded).</summary>
     public event EventHandler? BodiesChanged;
@@ -79,6 +95,19 @@ public sealed class SolarSystem
 
     public CelestialBody? Find(string name) => _byName.TryGetValue(name, out var b) ? b : null;
 
+    /// <summary>Where the Sun, a planet, a dwarf planet or a moon is from the Sun at any date, by its Horizons id ("599" is Jupiter).</summary>
+    public Vector3d PositionAt(string bodyId, double jdTT)
+    {
+        if (bodyId == Sun.Id) return Vector3d.Zero;
+        CelestialBody? body = null;
+        foreach (var b in _majorBodies) // planets come first, and they are asked for most
+            if (b.Id == bodyId) { body = b; break; }
+        if (body is null) throw new ArgumentException($"No body has the id {bodyId}.", nameof(bodyId));
+        var position = body.RelativePositionAt(jdTT);
+        for (var parent = body.Parent; parent is not null; parent = parent.Parent) position = parent.RelativePositionAt(jdTT) + position;
+        return position;
+    }
+
     /// <summary>Case-insensitive substring search, major bodies first.</summary>
     public IEnumerable<CelestialBody> Search(string text, int max = 50)
     {
@@ -101,5 +130,6 @@ public sealed class SolarSystem
             Parallel.For(0, _smallBodies.Count, i => _smallBodies[i].UpdatePosition(jdTT));
         else
             foreach (var b in _smallBodies) b.UpdatePosition(jdTT);
+        _craft?.UpdatePosition(jdTT);
     }
 }

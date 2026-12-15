@@ -3,7 +3,7 @@ using AstroCore.Orbits;
 
 namespace SolarSystem3D.Core.Bodies;
 
-public enum BodyKind { Star, Planet, DwarfPlanet, Moon, Asteroid, Comet }
+public enum BodyKind { Star, Planet, DwarfPlanet, Moon, Asteroid, Comet, Spacecraft }
 
 /// <summary>Base class for every object in the simulation.</summary>
 public abstract class CelestialBody
@@ -39,14 +39,10 @@ public abstract class CelestialBody
     public int Depth => Parent is null ? 0 : Parent.Depth + 1;
 
     /// <summary>Recomputes <see cref="Position"/>. The parent must already be updated.</summary>
-    public void UpdatePosition(double jdTT)
-    {
-        var parentPos = Parent?.Position ?? Vector3d.Zero;
-        Position = Orbit is null ? parentPos : parentPos + Orbit.PositionAt(jdTT);
-    }
+    public virtual void UpdatePosition(double jdTT) => Position = (Parent?.Position ?? Vector3d.Zero) + RelativePositionAt(jdTT);
 
     /// <summary>Position relative to the parent computed directly (no caching).</summary>
-    public Vector3d RelativePositionAt(double jdTT) => Orbit?.PositionAt(jdTT) ?? Vector3d.Zero;
+    public virtual Vector3d RelativePositionAt(double jdTT) => Orbit?.PositionAt(jdTT) ?? Vector3d.Zero;
 
     /// <summary>Text shown in the "type" line of the information panel.</summary>
     public virtual string TypeDescription => Kind.ToString();

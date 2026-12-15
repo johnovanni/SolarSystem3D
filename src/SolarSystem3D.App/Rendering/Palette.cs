@@ -18,6 +18,9 @@ public static class Palette
     public static readonly Color DwarfMarker = Color.FromRgb(200, 160, 235);
     public static readonly Color CometMarker = Color.FromRgb(120, 230, 255);
 
+    /// <summary>A spacecraft's path and name: a bright green-blue that no orbit line has.</summary>
+    public static readonly Color Mission = Color.FromRgb(30, 240, 195);
+
     public static readonly Color PlanetLabel = Color.FromRgb(235, 235, 240);
     public static readonly Color DwarfLabel = Color.FromRgb(205, 175, 235);
     public static readonly Color MoonLabel = Color.FromRgb(175, 180, 190);

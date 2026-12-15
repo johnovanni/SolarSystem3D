@@ -15,6 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="SolarSystem3D.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Offline snapshots of the JPL catalogs (refreshable at runtime via CatalogDownloader). -->
     <EmbeddedResource Include="Data\Embedded\*.tsv" />
     <!-- Feature names for the globes (tools/maps/prepare_features.py). -->

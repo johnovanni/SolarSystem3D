@@ -12,6 +12,7 @@ using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Diagnostics;
+using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Sun;
 using SolarSystem3D.Core.Viewing;
 
@@ -290,6 +291,7 @@ public sealed class SceneController
     {
         var body = _renderer.Origin;
         if (body is null) return 0;
+        if (body is Spacecraft) return Spacecraft.ClosestViewKm / AuKm; // it has no surface to stop at
         double scale = GlobeRenderer.DrawScale(body, _vm.Display.BodyScale); // as SceneRenderer draws it
         return body.RadiusKm / AuKm * scale * WheelZoom.SurfaceMargin;
     }
@@ -319,6 +321,7 @@ public sealed class SceneController
     private double ViewingDistance(CelestialBody body)
     {
         if (body is Star) return 4.0;
+        if (body is Spacecraft) return 2 * Spacecraft.ClosestViewKm / AuKm;
         double radiusAu = body.RadiusKm / AuKm * Math.Max(1, _vm.Display.BodyScale);
         var bigMoons = body.Satellites.Where(m => m.RadiusKm >= 200).ToList();
         if (bigMoons.Count > 0)

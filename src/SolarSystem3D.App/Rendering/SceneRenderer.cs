@@ -6,6 +6,7 @@ using SolarSystem3D.Core;
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Sun;
 using SolarSystem3D.Core.Viewing;
 using static SolarSystem3D.App.Rendering.Palette;
@@ -37,6 +38,7 @@ public sealed class SceneRenderer
     private readonly Dictionary<CelestialBody, GeometryModel3D> _spheres = new();
     private readonly GlobeRenderer _globes;
     private readonly SunGlobe _sun;
+    private readonly MissionRenderer _mission;
     /// <summary>Holds the Sun's edge-darkening disk; kept the last visual of the viewport (see <see cref="UpdateSun"/>).</summary>
     private readonly ModelVisual3D _sunDiskVisual = new();
     private readonly bool _drawGlobes;
@@ -107,6 +109,7 @@ public sealed class SceneRenderer
         }
         foreach (var v in new Visual3D[] { _cometMarkers, _moonMarkers, _dwarfMarkers, _sunMarker })
             _viewport.Children.Add(v);
+        _mission = new MissionRenderer(viewport); // before the Sun's disk, which UpdateSun keeps last
     }
 
     public CelestialBody? Origin { get; private set; }
@@ -117,6 +120,67 @@ public sealed class SceneRenderer
     }
     private CelestialBody? _selected;
     public IReadOnlyCollection<NaturalSatellite> VisibleMoons => _visibleMoons;
+
+    // ------------------------------------------------------------------ mission
+
+    /// <summary>
+    /// Shows a spacecraft with its marker, name and path, instead of any shown before, and has it move with the clock
+    /// (<see cref="SolarSystem.Craft"/>). It can then be clicked, selected and made the origin. Nothing of it shows on dates when
+    /// <see cref="Spacecraft.HasPosition"/> is false. The next <see cref="UpdateWorld"/> and <see cref="UpdateView"/> draw it.
+    /// </summary>
+    public void ShowMission(Spacecraft craft, PathFrame frame)
+    {
+        if (_system is null) throw new InvalidOperationException("The scene is not loaded.");
+        _system.Craft = craft;
+        _mission.Show(craft, frame);
+    }
+
+    /// <summary>Where the path is seen from. Changing it moves neither the craft nor the camera.</summary>
+    public PathFrame MissionFrame
+    {
+        get => _mission.Frame;
+        set => _mission.Frame = value;
+    }
+
+    /// <summary>
+    /// The Horizons id of the body the path is drawn around now: "10" for the Sun, or the planet being passed. Null while no path shows.
+    /// </summary>
+    public string? MissionFrameBodyId => _mission.FrameBodyId;
+
+    /// <summary>Takes the spacecraft and its path away. If it is the origin or selected, choose another origin and selection first.</summary>
+    public void HideMission()
+    {
+        if (_system is not null) _system.Craft = null;
+        _mission.Hide();
+    }
+
+    private void UpdateMission()
+    {
+        if (_system is null || _viewport.Camera is not PerspectiveCamera camera) return;
+        var eye = camera.Position;
+        _mission.Update(_system.JulianDateTT, new Vector3d(eye.X, eye.Y, eye.Z), Origin?.Position ?? Vector3d.Zero);
+    }
+
+    /// <summary>Where the spacecraft's marker is on screen, or null if it has no position, is out of view, or is behind a ball.</summary>
+    private Point? CraftOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders)
+    {
+        if (_system?.Craft is not { HasPosition: true } craft) return null;
+        var p = ToScene(craft);
+        if (!proj.TryProject(p, out var screen) || !proj.IsOnScreen(screen)) return null;
+        var eye = new Vector3d(proj.Eye.X, proj.Eye.Y, proj.Eye.Z);
+        var point = new Vector3d(p.X, p.Y, p.Z);
+        foreach (var (body, ball) in occluders)
+        {
+            // A globe is flattened, and a craft passing over its pole is not behind it.
+            bool hidden = _globes.OrientationOf(body) is { } orientation && GlobeCatalog.TryGet(body.Id, out var spec)
+                ? Occlusion.IsHidden(eye, point, ball, orientation * new Vector3d(0, 0, 1), spec.PolarRatio)
+                : Occlusion.IsHidden(eye, point, [ball]);
+            if (hidden) return null;
+        }
+        return screen;
+    }
+
+    // ------------------------------------------------------------------
 
     /// <summary>The simulation instant (UTC) that globes are oriented for; set beside every ephemeris update.</summary>
     public DateTime SimulationUtc { get; set; }
@@ -349,6 +413,7 @@ public sealed class SceneRenderer
             _selectedOrbit.Points = Segments(DensePath(Selected, jd, 720), parentP);
         }
         else _selectedOrbit.Points = new Point3DCollection();
+        UpdateMission();
         return pending;
     }
 
@@ -405,6 +470,7 @@ public sealed class SceneRenderer
         double jd = _system.JulianDateTT;
         _globes.UpdateView(proj, _options.ShowMoons, _options.ShowDwarfPlanets, _options.LabelFeatures);
         UpdateSun(proj, camera);
+        UpdateMission(); // the line is built finer as the camera comes closer
 
         // Moons: show a moon only once its orbit is big enough on screen to separate it from its planet.
         _visibleMoons.Clear();
@@ -468,13 +534,20 @@ public sealed class SceneRenderer
         _labels.Begin();
 
         // Labels are drawn over the 3D view, so a label whose point is behind a ball would show on the ball's face.
-        var occluders = Occluders(proj);
+        var balls = Occluders(proj);
+        var occluders = balls.ConvertAll(b => b.Ball);
         var eye = new Vector3d(proj.Eye.X, proj.Eye.Y, proj.Eye.Z);
         bool Hidden(Point3D p) => occluders.Count > 0 && Occlusion.IsHidden(eye, new Vector3d(p.X, p.Y, p.Z), occluders);
 
-        // Selected body first so it always wins the space.
+        // The spacecraft before everything else, so that nothing takes its place.
+        var craft = sys.Craft;
+        var craftScreen = CraftOnScreen(proj, balls);
+        _labels.ShowCraft(craft?.Name ?? "", craftScreen);
+
+        // Then the selected body, so it wins the space among the rest.
         Point? selScreen = null;
-        if (Selected != null && proj.TryProject(ToScene(Selected), out var sp) && proj.IsOnScreen(sp, 20) && !Hidden(ToScene(Selected)))
+        if (Selected is Spacecraft) selScreen = Selected == craft ? craftScreen : null; // its name is already there
+        else if (Selected != null && proj.TryProject(ToScene(Selected), out var sp) && proj.IsOnScreen(sp, 20) && !Hidden(ToScene(Selected)))
         {
             selScreen = sp;
             _labels.TryAdd(Selected.Name, sp, Selection, force: true, fontSize: 13);
@@ -548,9 +621,9 @@ public sealed class SceneRenderer
     /// Balls drawn now that are big enough on screen to hide a label (at least <see cref="MinOccluderPx"/> across). A globe
     /// counts at its surface's equatorial radius, also while it is drawn plain (Venus with names off).
     /// </summary>
-    private List<Sphere> Occluders(Projector proj)
+    private List<(CelestialBody Body, Sphere Ball)> Occluders(Projector proj)
     {
-        var list = new List<Sphere>();
+        var list = new List<(CelestialBody, Sphere)>();
         foreach (var body in _spheres.Keys)
         {
             if (!GlobeLayers.IsShown(body, _options.ShowMoons, _options.ShowDwarfPlanets)) continue;
@@ -559,12 +632,15 @@ public sealed class SceneRenderer
             double r = km / AuKm * scale;
             var p = ToScene(body);
             if (proj.PixelSize(2 * r, p) < MinOccluderPx) continue;
-            list.Add(new Sphere(new Vector3d(p.X, p.Y, p.Z), r));
+            list.Add((body, new Sphere(new Vector3d(p.X, p.Y, p.Z), r)));
         }
         return list;
     }
 
     private const double MinOccluderPx = 3;
+
+    /// <summary>A click this close to the center of the spacecraft's marker picks it: just over the ring.</summary>
+    private const double CraftPickPx = 10;
 
     private static void AdjustClipPlanes(PerspectiveCamera camera)
     {
@@ -581,6 +657,9 @@ public sealed class SceneRenderer
     {
         if (_system is null || _viewport.Camera is not PerspectiveCamera camera) return null;
         var proj = new Projector(camera, _viewport.ActualWidth, _viewport.ActualHeight);
+        // The spacecraft's marker is drawn over everything, so a click on it means the spacecraft, also in front of a planet.
+        if (CraftOnScreen(proj, Occluders(proj)) is Point marker && (marker - screen).Length <= CraftPickPx) return _system.Craft;
+
         CelestialBody? best = null;
         double bestScore = double.MaxValue;
 

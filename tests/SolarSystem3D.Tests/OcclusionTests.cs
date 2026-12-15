@@ -40,6 +40,23 @@ public class OcclusionTests
         Assert.True(Occlusion.IsHidden(Eye, At(limb * 0.99), new[] { Earth }));
     }
 
+    /// <summary>Saturn's poles are a tenth nearer its center than its equator, so a spacecraft just over a pole is in plain view.</summary>
+    [Fact]
+    public void AFlattenedBallHidesOnlyWhatIsBehindItsOwnShape()
+    {
+        var pole = new Vector3d(0, 0.6, 0.8);
+        var across = new Vector3d(0, 0.8, -0.6); // in the equator's plane, seen from the side
+        bool Hidden(Vector3d offset, double ratio = 0.9) =>
+            Occlusion.IsHidden(new Vector3d(-1e6, 0, 0), new Vector3d(5, 0, 0) + offset, new Sphere(Vector3d.Zero, 1), pole, ratio);
+
+        Assert.False(Hidden(pole * 0.95));  // over the pole: outside the flattened shape
+        Assert.True(Hidden(pole * 0.95, 1)); // a round ball would have hidden it
+        Assert.True(Hidden(pole * 0.89));
+        Assert.True(Hidden(across * 0.99));
+        Assert.False(Hidden(across * 1.01));
+        Assert.False(Occlusion.IsHidden(new Vector3d(-1e6, 0, 0), new Vector3d(-5, 0, 0), new Sphere(Vector3d.Zero, 1), pole, 0.9)); // in front
+    }
+
     [Fact]
     public void FeatureMinCos_MatchesTheOldValueFarAway_AndTheHorizonClose()
     {

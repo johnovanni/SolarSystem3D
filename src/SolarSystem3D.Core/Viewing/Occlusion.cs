@@ -29,4 +29,19 @@ public static class Occlusion
         }
         return false;
     }
+
+    /// <summary>The same for one ball that is flattened at its poles, such as Saturn.</summary>
+    /// <param name="ball">The ball, with the radius of its equator.</param>
+    /// <param name="pole">Unit vector along its axis.</param>
+    /// <param name="polarRatio">Polar radius divided by equatorial radius.</param>
+    public static bool IsHidden(Vector3d eye, Vector3d point, Sphere ball, Vector3d pole, double polarRatio)
+    {
+        // Stretching everything along the axis makes the ball round and keeps straight lines straight.
+        Vector3d Stretched(Vector3d p)
+        {
+            var offset = p - ball.Centre;
+            return offset + pole * (Vector3d.Dot(offset, pole) * (1 / polarRatio - 1));
+        }
+        return IsHidden(Stretched(eye), Stretched(point), [new Sphere(Vector3d.Zero, ball.Radius)]);
+    }
 }

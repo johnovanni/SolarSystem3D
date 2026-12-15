@@ -10,6 +10,7 @@ using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Sun;
 using AstroCore.Orbits;
 
@@ -249,6 +250,11 @@ public sealed partial class MainViewModel : ObservableObject
         var b = SelectedBody;
         if (b is null || _system is null) return;
         double jd = Clock.JulianDateTT;
+        if (b is Spacecraft { HasPosition: false })
+        {
+            InfoRows.Add(new("Position", "None on this date"));
+            return;
+        }
 
         static string Au(double au) => au < 0.01
             ? $"{au * AuKm:N0} km"
@@ -276,7 +282,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         string radius = $"{b.RadiusKm:N1} km";
         if (b is Asteroid { RadiusIsEstimate: true } or NaturalSatellite { RadiusIsEstimate: true }) radius += " (estimate)";
-        InfoRows.Add(new("Mean radius", radius));
+        if (b is not Spacecraft) InfoRows.Add(new("Mean radius", radius));
         if (b is Star && GlobeCatalog.TryGet(b.Id, out _))
         {
             InfoRows.Add(new("Surface map", SunCaption.Note));
