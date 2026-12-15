@@ -64,12 +64,17 @@
 | V2 | Neptune | 1989-08-25 03:56 | 29,246 km | 4,482 km |
 | V2 | Triton | 1989-08-25 09:10 | 39,734 km | 38,381 km |
 
+**Correction (Task 1, 2026-12-15):** the "From surface" column above subtracts the planet's equatorial radius. Planets are flattened, and
+Voyager 2 passed Neptune near its pole, so the true height there is about 4,900 km. **Heights above a planet are measured from its
+flattened (IAU) shape**, with the planet turned as it was; heights above moons use their mean radius. Task 2 provides this, and the
+messages and facts use it. The "From center" values stand.
+
 **Size:** about 60 KB for both paths (pieces of degree 10; 2 km near planets, 100 km in cruise).
 
 ## Choices made here (owner may change any)
 
 1. **Joining the pieces.** Each approximate piece is eased into its tracked neighbor over the last and first 30 days (or half the piece, if shorter), so the spacecraft never jumps. The size of each correction is recorded in the credits file. Tracked pieces are not bent toward approximate ones.
-2. **Moons by date, not by mission.** The 18 moons the Voyagers visited use JPL's positions whenever the clock is inside a flyby window, whether or not a mission is on. The design said "during a mission"; this is simpler and the moons are right for everyone.
+2. **Moons by date, not by mission.** The 19 moons the Voyagers visited use JPL's positions whenever the clock is inside a flyby window, whether or not a mission is on. The design said "during a mission"; this is simpler and the moons are right for everyone.
 3. **The camera keeps the planet in view.** During a flyby, Ride along turns the camera smoothly so the planet stays behind the spacecraft. The first drag or wheel turn hands the camera to the user until the next event or until Ride along is clicked again.
 4. **The path data starts about an hour after launch.** The mission begins there, and the launch message gives the real launch time.
 5. **Both missions end on 2050-01-01**, where the precise planets end. The clock pauses with a message.
@@ -79,7 +84,7 @@
 1. **Editing the clock during a mission** (typing a date before launch, "Now", −1y, running backwards past launch): marker hidden, message says why, nothing crashes, and coming back shows it again. Pinned in Tasks 3 and 5.
 2. **Leaving after changing things** (another mission, another selection, Explore tab used, catalogs reloaded): the date, speed, selection and view from before the *first* mission return. Pinned in Tasks 3 and 5.
 3. **Switching between Sun and planet frames** (entering a flyby window, jumping between events): the spacecraft and camera don't jump. Pinned in Tasks 2 and 5.
-4. **Very close and very far views** (4,482 km above Neptune; 170 AU out): marker, name and path stay visible and steady. Pinned in Tasks 4 and 7.
+4. **Very close and very far views** (about 4,900 km above Neptune; 170 AU out): marker, name and path stay visible and steady. Pinned in Tasks 4 and 7.
 5. **Laptop window, 1536×816, and the 1000×640 minimum**: timeline, message and tabs fit, no text cut off. Pinned in Tasks 6 and 7.
 
 ---
@@ -93,7 +98,7 @@
 
 **Interfaces — file format**, little-endian: 8 bytes `SS3DPTH1`; int32 track count; per track: int32 NAIF id (−31, −32, or a moon), int32 piece count; then per piece: float64 start JD, float64 end JD (TDB), int32 center id (10 Sun, 399 Earth, 599, 699, 799, 899), int32 label (0 Tracked, 1 Approximate, 2 Predicted, 3 Calculated), int32 degree, then x, y, z: degree+1 float64 coefficients each, km, J2000 ecliptic. Last 32 bytes: SHA-256 of the rest. Pieces of a track are in time order with no gaps. Planet centers are the planet's own center, not its system's.
 
-- [ ] **Step 1: Write the tool**: `fetch` (NASA's files, and from Horizons the planet centers and 18 moons in the flyby windows), `build`, `reference`, `check`. Planet-centered windows: V1 Jupiter 1979-02-01 to 03-19, Saturn 1980-10-07 to 11-20; V2 Jupiter 1979-06-04 17:00 to 07-21, Saturn 1981-07-05 to 09-22, Uranus 1985-12-15 to 1986-02-14, Neptune 1989-07-01 to 10-01. Earth-centered for the first 3 days. Everything else Sun-centered. Labels from the table above; a label change always starts a new piece.
+- [ ] **Step 1: Write the tool**: `fetch` (NASA's files, and from Horizons the planet centers and 19 moons in the flyby windows), `build`, `reference`, `check`. Planet-centered windows: V1 Jupiter 1979-02-01 to 03-19, Saturn 1980-10-07 to 11-20; V2 Jupiter 1979-06-04 17:00 to 07-21, Saturn 1981-07-05 to 09-22, Uranus 1985-12-15 to 1986-02-14, Neptune 1989-07-01 to 10-01. Earth-centered for the first 3 days. Everything else Sun-centered. Labels from the table above; a label change always starts a new piece.
 - [ ] **Step 2: Join** as in choice 1, against the same planet centers the app uses (Horizons 599, 699, 799, 899 from the Sun), so a change of center is also continuous. Print every correction. Expected: none over 70,000 km, and none inside a tracked piece over 1,000 km. If one is, stop and find out why.
 - [ ] **Step 3: Moons**, planet-centered, ±1 day beyond each window: 501 to 505, 601 to 608, 701 to 705 and 801, as far as that craft's planet applies.
 - [ ] **Step 4: Reference**: 20 random times per label per craft from the original files, the flybys in the table, and 20 times per moon. `check`: tracked within 2 km near planets and 1,000 km in cruise, moons within 2 km. Print the file size (limit 1 MB).
@@ -102,7 +107,7 @@
 
 ### Task 2: Reading the paths (Core)
 
-**Files:** Create `src/SolarSystem3D.Core/Missions/PathLabel.cs`, `PathData.cs`, `PathTrack.cs`, `FlybyMoonOrbit.cs`; modify `Data/CatalogReader.cs` (wrap the 18 moons). Test: `tests/SolarSystem3D.Tests/MissionPathTests.cs`.
+**Files:** Create `src/SolarSystem3D.Core/Missions/PathLabel.cs`, `PathData.cs`, `PathTrack.cs`, `FlybyMoonOrbit.cs`; modify `Data/CatalogReader.cs` (wrap the 19 moons). Test: `tests/SolarSystem3D.Tests/MissionPathTests.cs`.
 
 **Interfaces — Produces** (namespace `SolarSystem3D.Core.Missions`):
 
@@ -123,9 +128,11 @@ public sealed class PathTrack
 }
 /// JPL position inside a flyby window, the moon's own model outside, eased over the last day.
 public sealed class FlybyMoonOrbit : IOrbitModel { public FlybyMoonOrbit(PathTrack track, IOrbitModel outside); }
+/// Height above a body's surface in km: the flattened IAU shape, turned for the time, where AstroCore has it; else the mean radius.
+public static class SurfaceHeight { public static double Km(CelestialBody body, Vector3d heliocentricAu, DateTime utc); }
 ```
 
-- [ ] **Step 1: Failing tests**: `TrackedPiecesMatchNasa` (reference rows: 100 km near planets, 10,000 km cruise); `FlybyDistancesAndTimesAreRight` (every row of the flyby table, within 1% and 1 minute, using the app's own planets and moons); `TheCraftNeverJumps` (1 s either side of every piece joint: less than 50 km beyond its motion, using app planets); `LabelsMatchTheTable` (a date in each of the 17 rows); `OnlyTrackedIsSolid`; `VisitedMoonsReturnToTheirOwnModelOutsideTheWindow`; `MoonsDoNotJumpAtWindowEdges`; `DamagedFileIsRefusedByName`; `OutsideTheTrackThrows`.
+- [ ] **Step 1: Failing tests**: `TrackedPiecesMatchNasa` (reference rows: 100 km near planets, 10,000 km cruise); `FlybyDistancesAndTimesAreRight` (every row of the flyby table, within 1% and 1 minute, using the app's own planets and moons); `TheCraftNeverJumps` (1 s either side of every piece joint: less than 50 km beyond its motion, using app planets); `LabelsMatchTheTable` (a date in each of the 17 rows); `OnlyTrackedIsSolid`; `VisitedMoonsReturnToTheirOwnModelOutsideTheWindow`; `MoonsDoNotJumpAtWindowEdges`; `DamagedFileIsRefusedByName`; `OutsideTheTrackThrows`; `HeightsUseTheFlattenedShape` (Voyager 2 at Neptune is 4,800 to 5,000 km up; over the equator and the pole of Saturn the height is the distance minus the equatorial and the polar radius).
 - [ ] **Step 2:** run, see them fail. **Step 3:** implement. **Step 4:** run everything; all 177 earlier tests still pass.
 - [ ] **Step 5: Commit** "Read the Voyager paths".
 
@@ -166,7 +173,7 @@ Pace: the smallest of the cruise rate (time between the events on each side ÷ 2
 **Events.** Planet flybys use a half width of 1.5 days, moon flybys 3 hours, others 10 days.
 - **Voyager 1:** Launch (1977-09-05 12:56), Jupiter, Io, Titan, Saturn, "Pale Blue Dot" photo (1990-02-14), Interstellar space (2012-08-25), One light-day from Earth (2026-11-18, from the path itself).
 - **Voyager 2:** Launch (1977-08-20 14:29), Jupiter, Saturn, Uranus, Neptune, Triton, Interstellar space (2018-11-05).
-- Flyby times come from the table. Check each other date against a NASA page and record the page. JPL Horizons gives 2018-11-15 for Voyager 2's crossing; use NASA's announcement and note the difference. Messages are one or two plain sentences; flyby messages give the distance above the surface.
+- Flyby times come from the table. Check each other date against a NASA page and record the page. JPL Horizons gives 2018-11-15 for Voyager 2's crossing; use NASA's announcement and note the difference. Messages are one or two plain sentences; flyby messages give the height above the surface from `SurfaceHeight`, rounded as NASA would. Compare every flyby distance with a published NASA or JPL figure (design §6.3) and record both, saying whether the published one is from the center or from the cloud tops.
 
 - [ ] **Step 1: Failing tests**: pace from each event to the next takes 12 to 45 real seconds (moon events on the same day as a planet: at least 8), the whole mission under 8 minutes, no step changes the rate by more than 3× in 0.5 real seconds, rate always positive; `StartTwiceKeepsTheFirstBefore`; `LeaveReturnsItOnce`; states before launch, in flight, after the end; next and previous at, just before and just after an event; search finds "voy", "VOYAGER 2" and "saturn" (by event); `OneLightDayMatchesThePath` (the distance from Earth that day is 25.902 billion km within 0.2%); every message under 160 characters.
 - [ ] **Step 2:** fail. **Step 3:** implement. **Step 4:** pass. **Step 5: Commit** "Mission list, events, pace and session".
@@ -229,7 +236,7 @@ public static class RideCamera
 - **Left panel:** tabs "Explore" (today's content, moved unchanged) and "Missions": "Find a mission", the grouped list, and the key: solid line "Tracked", dashed line "Not tracked".
 - **Bar over the bottom of the 3D view**, only during a mission: evenly spaced events with name and year, the reached ones filled and the current one larger; "◀ Previous event" and "Next event ▶"; the speed in words, "Speed: auto, slowed for Saturn".
 - **Message** at the top of the view, size 18, with a close button. It does not cover the bar or the view cube.
-- **Right panel during a mission:** name, "NASA, launched 1977", **Ride along**, **Whole path**, **Leave mission**, then: Nearest body, Distance to it (from its surface), Distance from the Sun, Distance from Earth, Light time from Earth, Speed relative to the Sun, Speed relative to the nearest body, Path (the label), Accuracy (one sentence for that label), Source. Clicking a planet shows the planet's usual panel with a "Back to Voyager 1" button.
+- **Right panel during a mission:** name, "NASA, launched 1977", **Ride along**, **Whole path**, **Leave mission**, then: Nearest body, Distance to it (`SurfaceHeight`), Distance from the Sun, Distance from Earth, Light time from Earth, Speed relative to the Sun, Speed relative to the nearest body, Path (the label), Accuracy (one sentence for that label), Source. Clicking a planet shows the planet's usual panel with a "Back to Voyager 1" button.
 - **Speed box:** "Auto" appears only during a mission.
 - **Keyboard:** Tab order left to right; Enter or Space on a focused button or list item acts on it, and Space elsewhere still plays and pauses; Ctrl+Left and Ctrl+Right for previous and next event; Esc closes the message. Accessible names on every control.
 
