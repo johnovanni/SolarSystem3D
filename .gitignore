@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Map and feature preparation downloads and venv (tools/maps)
 tools/maps/.cache/
+
+# Mission path downloads and venv (tools/missions)
+tools/missions/.cache/

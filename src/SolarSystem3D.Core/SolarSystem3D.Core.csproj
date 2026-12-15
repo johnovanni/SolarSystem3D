@@ -19,6 +19,8 @@
     <EmbeddedResource Include="Data\Embedded\*.tsv" />
     <!-- Feature names for the globes (tools/maps/prepare_features.py). -->
     <EmbeddedResource Include="Data\Embedded\Features\*.tsv" />
+    <!-- Spacecraft paths and the moons they passed (tools/missions/build_paths.py). -->
+    <EmbeddedResource Include="Data\Embedded\Missions\*.paths" />
   </ItemGroup>
 
 </Project>
