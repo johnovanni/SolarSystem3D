@@ -188,7 +188,7 @@
                                     ToolTip="Fetches current asteroid and comet orbital elements from the JPL Small-Body Database"/>
                             <Button Content="Use built-in snapshot" Command="{Binding UseBuiltInCatalogsCommand}" Margin="0,2"/>
                             <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0"
-                                       Text="Planets: JPL approximate elements. Moon: ELP-2000/82 (Meeus). Moons: JPL mean elements calibrated to JPL Horizons. Asteroids, dwarf planets and comets: JPL Small-Body Database."/>
+                                       Text="Planets, Pluto and the Moon: JPL Horizons positions for 1950–2050, approximate formulas outside that. Moons: JPL mean elements calibrated to JPL Horizons. Asteroids, dwarf planets and comets: JPL Small-Body Database."/>
                         </StackPanel>
                     </Expander>
                 </StackPanel>

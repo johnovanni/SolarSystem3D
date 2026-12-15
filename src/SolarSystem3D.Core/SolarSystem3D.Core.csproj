@@ -10,6 +10,8 @@
   <ItemGroup>
     <!-- Shared astronomy core (git submodule): vectors, time scales, frames, planet/Moon/Earth models. -->
     <ProjectReference Include="..\..\external\AstroCore\src\AstroCore\AstroCore.csproj" />
+    <!-- JPL positions of the planets, Pluto and the Moon for 1950 to 2050 (about 3 MB of data). -->
+    <ProjectReference Include="..\..\external\AstroCore\src\AstroCore.Ephemeris\AstroCore.Ephemeris.csproj" />
   </ItemGroup>
 
   <ItemGroup>

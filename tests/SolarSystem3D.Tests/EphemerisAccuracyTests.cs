@@ -47,7 +47,7 @@ public class EphemerisAccuracyTests
     public void PlanetsMatchHorizons(string name, double x, double y, double z)
     {
         var body = System.Value.Find(name)!;
-        Check(name, body.Position, new Vector3d(x, y, z), maxAngleDeg: 0.1, maxRelDistance: 0.002);
+        Check(name, body.Position, new Vector3d(x, y, z), maxAngleDeg: 0.001, maxRelDistance: 0.00001);
     }
 
     [Theory]
@@ -67,7 +67,7 @@ public class EphemerisAccuracyTests
         var moon = System.Value.Find("Moon")!;
         var earth = System.Value.Find("Earth")!;
         Check("Moon", moon.Position - earth.Position,
-              new Vector3d(-1.518324045628562E-03, -2.186718077083572E-03, -2.324870968031709E-04), 0.05, 0.002);
+              new Vector3d(-1.518324045628562E-03, -2.186718077083572E-03, -2.324870968031709E-04), 0.001, 0.00001);
     }
 
     /// <summary>Planet-centric satellite positions (JPL mean elements are not perturbation-complete, so tolerances are looser).</summary>

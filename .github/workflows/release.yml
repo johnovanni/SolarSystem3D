@@ -73,6 +73,7 @@ jobs:
             ${{ github.workspace }}\publish\SolarSystem3D.App.dll
             ${{ github.workspace }}\publish\SolarSystem3D.Core.dll
             ${{ github.workspace }}\publish\AstroCore.dll
+            ${{ github.workspace }}\publish\AstroCore.Ephemeris.dll
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
@@ -81,7 +82,7 @@ jobs:
         if: env.SIGN == 'true'
         shell: pwsh
         run: |
-          $bad = 'SolarSystem3D.App.exe', 'SolarSystem3D.App.dll', 'SolarSystem3D.Core.dll', 'AstroCore.dll' |
+          $bad = 'SolarSystem3D.App.exe', 'SolarSystem3D.App.dll', 'SolarSystem3D.Core.dll', 'AstroCore.dll', 'AstroCore.Ephemeris.dll' |
             ForEach-Object { Get-AuthenticodeSignature "publish\$_" } |
             Where-Object Status -ne 'Valid'
           if ($bad) { $bad | Format-Table Path, Status, StatusMessage; throw 'Signature check failed.' }

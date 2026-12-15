@@ -62,13 +62,27 @@ dotnet test
 
 | Objects | Model | Accuracy vs. JPL Horizons (2026‑11‑10) |
 |---|---|---|
-| Planets | JPL "Keplerian elements for approximate positions" (Standish), 1800–2050 | 0.002°–0.024° |
-| Earth | Earth–Moon barycenter minus the Moon's offset | 0.002° |
-| Moon | ELP‑2000/82 principal terms (Meeus, ch. 47) | 0.002° |
+| Planets, Pluto and the Moon, 1950–2050 | JPL Horizons positions, stored as short polynomial pieces (AstroCore.Ephemeris) | within 10 km, checked on 33 dates per body |
+| The same, other years | Approximate formulas: JPL "Keplerian elements for approximate positions" (Standish), and ELP‑2000/82 principal terms (Meeus, ch. 47) for the Moon | see below |
 | Planetary moons | JPL mean elements in Laplace or equatorial frames with node and apsis precession; phase and rate **calibrated against JPL Horizons** (2000–2026) | Galileans 0.06°–0.8°, Titan 0.5°, Titania 0.04°, Triton 0.007° |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
 | Dwarf planets, asteroids | JPL SBDB osculating elements, two-body propagation | Ceres 0.014°, Eris 0.01° |
 | Comets | JPL SBDB elements (elliptic, parabolic and hyperbolic) | Encke 0.6° (planetary perturbations) |
+
+During 1949 and 2050 the planets glide from one model to the other, so nothing jumps. The approximate formulas leave out most of the
+planets' pull on each other. Compared with JPL Horizons every 100 days or so from 1950 to 2050, they are off by this much, and
+more in years further away:
+
+| Planet | Typically | At worst |
+|---|---|---|
+| Mercury | 1,500 km | 6,400 km |
+| Venus | 5,700 km | 14,600 km |
+| Mars | 26,000 km | 95,000 km |
+| Jupiter | 666,000 km | 1,861,000 km |
+| Saturn | 2,661,000 km | 3,963,000 km |
+| Uranus | 956,000 km | 1,663,000 km |
+| Neptune | 828,000 km | 1,606,000 km |
+| Pluto | 837,000 km | 1,394,000 km |
 
 Orbital elements are two-body approximations. Expect asteroid and comet positions to drift slowly
 as you move away from their element epochs, mostly because of Jupiter's pull. Planet accuracy degrades outside 1800–2050,
@@ -79,6 +93,7 @@ and the status bar warns you when you go there.
 ```
 external/AstroCore         Shared astronomy core (git submodule): Vector3d, Matrix3d, AstroTime (Julian dates, ΔT),
                            Frames, Conic (Kepler solvers), IOrbitModel → PlanetOrbit, LunarOrbit, EarthOrbit
+                           AstroCore.Ephemeris: JPL positions of the planets, Pluto and the Moon, 1950–2050
 src/SolarSystem3D.Core     Solar-system model (no UI), built on AstroCore
   Orbits/                  KeplerOrbit (two-body orbits for moons, asteroids and comets)
   Bodies/                  CelestialBody → Star, Planet, DwarfPlanet, NaturalSatellite, Asteroid, Comet
@@ -101,7 +116,8 @@ Data comes from the NASA/JPL Solar System Dynamics group:
 [planetary satellite mean elements](https://ssd.jpl.nasa.gov/sats/elem/) and
 [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/),
 [approximate planetary positions](https://ssd.jpl.nasa.gov/planets/approx_pos.html) and
-[Horizons](https://ssd.jpl.nasa.gov/horizons/), which was used for calibration and testing.
+[Horizons](https://ssd.jpl.nasa.gov/horizons/), which gives the planet, Pluto and Moon positions for 1950–2050 and was used for
+calibration and testing.
 Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
 
 ## Map credits

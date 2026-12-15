@@ -1,4 +1,5 @@
 using SolarSystem3D.Core.Bodies;
+using AstroCore.Ephemeris;
 using AstroCore.Orbits;
 
 namespace SolarSystem3D.Core.Data;
@@ -31,7 +32,8 @@ public static class MajorBodyCatalog
         var sun = new Star("10", "Sun", 695_700) { ColorArgb = 0xFFFFD84D };
         var system = new SolarSystem(sun);
 
-        // JPL approximate elements, Table 1 (J2000, valid 1800–2050):
+        // JPL approximate elements, Table 1 (J2000, valid 1800–2050). Positions come from JPL Horizons for 1950–2050 (PreciseOrbit);
+        // these give them outside that, and the orbit figures in the info panel for every date:
         // a, ȧ | e, ė | I, İ | L, L̇ | ϖ, ϖ̇ | Ω, Ω̇
         var mercury = new PlanetOrbit(0.38709927, 0.00000037, 0.20563593, 0.00001906, 7.00497902, -0.00594749,
                                       252.25032350, 149472.67411175, 77.45779628, 0.16047689, 48.33076593, -0.12534081);
@@ -53,21 +55,21 @@ public static class MajorBodyCatalog
                                     238.92903833, 145.20780515, 224.06891629, -0.04062942, 110.30393684, -0.01183482);
 
         var lunar = new LunarOrbit();
-        var earth = new Planet("399", "Earth", 6371.0, new EarthOrbit(emb, lunar), Poles["Earth"]) { ColorArgb = 0xFF4F8FE0 };
+        var earth = new Planet("399", "Earth", 6371.0, new PreciseOrbit("399", new EarthOrbit(emb, lunar)), Poles["Earth"]) { ColorArgb = 0xFF4F8FE0 };
 
         var bodies = new List<CelestialBody>
         {
-            new Planet("199", "Mercury", 2439.7, mercury, Poles["Mercury"]) { ColorArgb = 0xFFA8A8A8 },
-            new Planet("299", "Venus", 6051.8, venus, Poles["Venus"]) { ColorArgb = 0xFFE8CDA0 },
+            new Planet("199", "Mercury", 2439.7, new PreciseOrbit("199", mercury), Poles["Mercury"]) { ColorArgb = 0xFFA8A8A8 },
+            new Planet("299", "Venus", 6051.8, new PreciseOrbit("299", venus), Poles["Venus"]) { ColorArgb = 0xFFE8CDA0 },
             earth,
-            new Planet("499", "Mars", 3389.5, mars, Poles["Mars"]) { ColorArgb = 0xFFD0603A },
-            new Planet("599", "Jupiter", 69_911, jupiter, Poles["Jupiter"]) { ColorArgb = 0xFFD8B48A },
-            new Planet("699", "Saturn", 58_232, saturn, Poles["Saturn"]) { ColorArgb = 0xFFE6D08A, Rings = (74_500, 140_220) },
-            new Planet("799", "Uranus", 25_362, uranus, Poles["Uranus"]) { ColorArgb = 0xFF9FDCE6 },
-            new Planet("899", "Neptune", 24_622, neptune, Poles["Neptune"]) { ColorArgb = 0xFF5A7FF0 },
-            new DwarfPlanet("999", "Pluto", 1188.3, pluto, iauRecognized: true, "TNO") { ColorArgb = 0xFFD9C3A5 },
+            new Planet("499", "Mars", 3389.5, new PreciseOrbit("499", mars), Poles["Mars"]) { ColorArgb = 0xFFD0603A },
+            new Planet("599", "Jupiter", 69_911, new PreciseOrbit("599", jupiter), Poles["Jupiter"]) { ColorArgb = 0xFFD8B48A },
+            new Planet("699", "Saturn", 58_232, new PreciseOrbit("699", saturn), Poles["Saturn"]) { ColorArgb = 0xFFE6D08A, Rings = (74_500, 140_220) },
+            new Planet("799", "Uranus", 25_362, new PreciseOrbit("799", uranus), Poles["Uranus"]) { ColorArgb = 0xFF9FDCE6 },
+            new Planet("899", "Neptune", 24_622, new PreciseOrbit("899", neptune), Poles["Neptune"]) { ColorArgb = 0xFF5A7FF0 },
+            new DwarfPlanet("999", "Pluto", 1188.3, new PreciseOrbit("999", pluto), iauRecognized: true, "TNO") { ColorArgb = 0xFFD9C3A5 },
         };
-        bodies.Add(new NaturalSatellite("301", "Moon", 1737.4, earth, lunar, radiusIsEstimate: false) { ColorArgb = 0xFFC8C8C8 });
+        bodies.Add(new NaturalSatellite("301", "Moon", 1737.4, earth, new PreciseOrbit("301", lunar), radiusIsEstimate: false) { ColorArgb = 0xFFC8C8C8 });
 
         system.AddRange(bodies);
         return system;
