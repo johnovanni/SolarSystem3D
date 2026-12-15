@@ -13,12 +13,18 @@ public enum PathFrame
 
 /// <summary>
 /// The line of one spacecraft, kept up to date as the clock and the camera move. It always ends exactly at the craft. The rest of it is built
-/// again only when the craft has moved enough to show.
+/// again only when the craft has moved enough to show, or when the camera has moved enough to change how long the dashes look.
 /// </summary>
 public sealed class MissionLine
 {
     /// <summary>A move this small beside the camera's distance is under half a pixel on a 1,500-pixel view.</summary>
     private const double Shows = 3e-4;
+
+    /// <summary>
+    /// The dashes are chosen again when the camera has moved by this part of its distance from the nearest of them, or when the size of things on
+    /// screen has changed by this part. The cuts stay at the same dates, so this moves no dash.
+    /// </summary>
+    private const double ViewChange = 0.02;
 
     /// <summary>Forget the known points beyond this many. A build uses about 2,000 and adds about 100.</summary>
     private const int MostKnown = 20_000;
@@ -27,6 +33,8 @@ public sealed class MissionLine
     private readonly Func<string, double, Vector3d> _bodyPositionAt;
     private List<Vector3d> _past = [], _future = [];
     private Vector3d _builtAt, _end;
+    private PathView _builtFor;
+    private double _clearance;
     private readonly Dictionary<double, PathLines.Point> _known = [];
 
     /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date.</param>
@@ -50,9 +58,20 @@ public sealed class MissionLine
     /// <summary>How many times the line was built.</summary>
     internal int Builds { get; private set; }
 
-    /// <summary>Brings the line up to date. Returns whether <see cref="Past"/>, <see cref="Future"/> or <see cref="FrameBodyId"/> changed.</summary>
-    /// <param name="viewDistanceAu">How far the camera is from the craft.</param>
-    public bool Update(double jdNow, PathFrame seenFrom, double viewDistanceAu)
+    /// <summary>Where the center of <see cref="FrameBodyId"/> is now, from the scene's origin.</summary>
+    public Vector3d CenterInScene { get; private set; }
+
+    /// <summary>Points of <see cref="Past"/> or <see cref="Future"/> relative to the scene's origin.</summary>
+    public IEnumerable<Vector3d> InScene(IReadOnlyList<Vector3d> points)
+    {
+        var center = CenterInScene;
+        return points.Select(p => center + p);
+    }
+
+    /// <summary>Brings the line up to date. Returns whether anything changed: the points, the frame, or <see cref="CenterInScene"/>.</summary>
+    /// <param name="origin">What is at the scene's (0,0,0), in AU from the Sun.</param>
+    /// <param name="view">The camera, relative to the scene's origin.</param>
+    public bool Update(double jdNow, PathFrame seenFrom, Vector3d origin, PathView view)
     {
         if (!_track.Covers(jdNow))
         {
@@ -62,19 +81,27 @@ public sealed class MissionLine
         }
 
         string frame = seenFrom == PathFrame.Flyby ? _track.CenterIdAt(jdNow) : PathLines.SunId;
+        var center = (frame == PathLines.SunId ? Vector3d.Zero : _bodyPositionAt(frame, jdNow)) - origin;
+        bool changed = center != CenterInScene;
+        CenterInScene = center;
+
         var craft = PathLines.PositionIn(_track, frame, jdNow, _bodyPositionAt);
+        view = view with { Eye = view.Eye - center };
         double moved = (craft - _builtAt).Length;
-        if (frame != FrameBodyId || moved > 0 && !(moved <= Shows * viewDistanceAu))
+        bool craftShows = moved > 0 && !(moved <= Shows * (craft - view.Eye).Length);
+        bool viewChanged = (view.Eye - _builtFor.Eye).Length > ViewChange * _clearance ||
+                           Math.Abs(view.PixelsPerRadian - _builtFor.PixelsPerRadian) > ViewChange * _builtFor.PixelsPerRadian;
+        if (frame != FrameBodyId || craftShows || viewChanged)
         {
             if (frame != FrameBodyId || _known.Count > MostKnown) _known.Clear();
             var (from, to) = PathLines.Span(_track, frame, jdNow);
-            var (past, future) = PathLines.BuildDated(_track, frame, jdNow, from, to, _bodyPositionAt, _known);
+            var (past, future, clearance) = PathLines.BuildDated(_track, frame, jdNow, from, to, _bodyPositionAt, view, _known);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
-            (FrameBodyId, _builtAt, _end) = (frame, craft, craft);
+            (FrameBodyId, _builtAt, _end, _builtFor, _clearance) = (frame, craft, craft, view, clearance);
             Builds++;
             return true;
         }
-        if (craft == _end) return false;
+        if (craft == _end) return changed;
         _end = craft;
         if (_past.Count > 0) _past[^1] = craft;
         if (_future.Count > 0) _future[0] = craft;

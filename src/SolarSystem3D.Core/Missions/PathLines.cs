@@ -2,13 +2,22 @@ using AstroCore.Astronomy;
 
 namespace SolarSystem3D.Core.Missions;
 
+/// <summary>Where the camera is, for choosing dashes that can be seen.</summary>
+/// <param name="Eye">The camera, in AU from the center of the frame the line is drawn in.</param>
+/// <param name="PixelsPerRadian">The size on screen of a small angle in the middle of the view.</param>
+public readonly record struct PathView(Vector3d Eye, double PixelsPerRadian);
+
 /// <summary>
 /// Turns a track into pieces of line to draw. Each stretch of the track is halved again and again until a piece is short enough. The cuts
-/// therefore stay at the same dates while the craft moves, so dashes far from it stand still.
+/// therefore stay at the same dates while the craft or the camera moves: a dash stands still until it is cut in two or joined.
 /// <para>
-/// A piece is short enough when it is small beside its distance from the craft, from the frame's center and from the body being passed, and
-/// when the path hardly turns along it. Dashes follow the same rule, so they show at any zoom: from 2,000 km to 200 AU, a dashed line near
-/// what the camera looks at never passes for a solid one.
+/// Only a tracked path may look solid, so dashes are cut by their size on screen, as seen by the camera, also where the path runs toward it.
+/// Every gap is at least 4 pixels wide, beside a line 3 pixels thick, and a dash with its gap is at most 64. A piece with no room for a dash
+/// between two such gaps is left open. Only right beside the craft, under its marker, can a gap be narrower.
+/// </para>
+/// <para>
+/// A solid piece is short enough when it is small beside its distance from the craft, from the frame's center and from the body being
+/// passed, and when the path hardly turns along it. It does not depend on the camera.
 /// </para>
 /// </summary>
 public static class PathLines
@@ -21,11 +30,20 @@ public static class PathLines
     /// <summary>The most a solid piece's length may be, as a part of its distance from what it is near.</summary>
     private const double SolidStep = 0.3;
 
-    /// <summary>The same for a dash together with its gap: beside the distance from the craft, and from the frame's center.</summary>
-    private const double DashStepFromCraft = 0.5, DashStepFromCenter = 0.3;
+    /// <summary>The least that is left open on each side of a dash, in pixels on screen.</summary>
+    private const double SmallestGapPixels = 4;
 
-    /// <summary>A dashed stretch has at least this many dashes, however short it is.</summary>
-    private const int FewestDashes = 8;
+    /// <summary>A dash together with its gap is always cut in two from this size on screen, in pixels.</summary>
+    private const double LargestDashPixels = 64;
+
+    /// <summary>The same for the dash that the craft is on. The craft's marker, 16 pixels wide, covers most of what is left.</summary>
+    private const double LargestCraftDashPixels = 16;
+
+    /// <summary>
+    /// Where a dash may lie in its piece, in eighths, best first: the middle half, so that the gap between two pieces is as long as their
+    /// dashes, or a quarter. A piece seen at a slant has its room to one side.
+    /// </summary>
+    private static readonly (int From, int To)[] DashPlaces = [(2, 6), (3, 5), (2, 4), (4, 6), (1, 3), (5, 7)];
 
     /// <summary>Pieces are not cut shorter than this. The craft's marker covers it, as the camera stays 2,000 km away.</summary>
     private const double ShortestAu = 10 / AuKm;
@@ -38,17 +56,17 @@ public static class PathLines
 
     /// <summary>
     /// Line pieces for drawing, in AU relative to the frame's center: pairs of points, in order of date. The past ends exactly at the craft
-    /// and the future starts there. Tracked stretches are unbroken. The others are dashed, with gaps as long as the dashes, and with a gap
-    /// where the label changes. The dash that the craft is on reaches it from both sides.
+    /// and the future starts there. Tracked stretches are unbroken. The others are dashed, with gaps as long as the dashes, and with half a
+    /// gap where the label changes. The dash nearest the craft reaches it from both sides.
     /// </summary>
     /// <param name="frameBodyId">"10" draws the path as seen from the Sun. A planet's id draws only the pieces centered on that planet, as seen from it.</param>
     /// <param name="jdNow">Where the craft is. If that is outside the dates drawn, the line is all future or all past.</param>
     /// <param name="jdFrom">The first date to draw; the line starts with the track if that is later. See <see cref="Span"/>.</param>
     /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date. Not asked for the Sun.</param>
     public static (IReadOnlyList<Vector3d> Past, IReadOnlyList<Vector3d> Future) Build(
-        PathTrack track, string frameBodyId, double jdNow, double jdFrom, double jdTo, Func<string, double, Vector3d> bodyPositionAt)
+        PathTrack track, string frameBodyId, double jdNow, double jdFrom, double jdTo, Func<string, double, Vector3d> bodyPositionAt, PathView view)
     {
-        var (past, future) = BuildDated(track, frameBodyId, jdNow, jdFrom, jdTo, bodyPositionAt);
+        var (past, future, _) = BuildDated(track, frameBodyId, jdNow, jdFrom, jdTo, bodyPositionAt, view);
         return (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
     }
 
@@ -74,19 +92,23 @@ public static class PathLines
     /// Points already worked out for this track and frame, by date; new ones are added. The cuts fall on the same dates each time, so building
     /// again with it is several times quicker.
     /// </param>
-    internal static (List<Point> Past, List<Point> Future) BuildDated(PathTrack track, string frameBodyId, double jdNow, double jdFrom, double jdTo,
-        Func<string, double, Vector3d> bodyPositionAt, Dictionary<double, Point>? known = null)
+    /// <returns>
+    /// The line, and how near the camera is to any dashed stretch. The dashes keep nearly the same size on screen until the camera has moved by
+    /// a fair part of that distance. Infinite if nothing is dashed.
+    /// </returns>
+    internal static (List<Point> Past, List<Point> Future, double Clearance) BuildDated(PathTrack track, string frameBodyId, double jdNow, double jdFrom, double jdTo,
+        Func<string, double, Vector3d> bodyPositionAt, PathView view, Dictionary<double, Point>? known = null)
     {
         ArgumentNullException.ThrowIfNull(track);
         ArgumentNullException.ThrowIfNull(frameBodyId);
         ArgumentNullException.ThrowIfNull(bodyPositionAt);
-        var builder = new Builder(track, frameBodyId, jdNow, bodyPositionAt, known ?? []);
+        var builder = new Builder(track, frameBodyId, jdNow, bodyPositionAt, view, known ?? []);
         foreach (var (start, end, label, center) in track.Stretches)
         {
             double from = Math.Max(start, jdFrom), to = Math.Min(end, jdTo);
             if (from < to && (frameBodyId == SunId || center == frameBodyId)) builder.Add(from, to, label.IsSolid());
         }
-        return (builder.Past, builder.Future);
+        return (builder.Past, builder.Future, builder.Clearance);
     }
 
     private sealed class Builder
@@ -95,19 +117,27 @@ public static class PathLines
         private readonly string _frame;
         private readonly double _now;
         private readonly Func<string, double, Vector3d> _bodies;
+        private readonly PathView _view;
         private readonly Dictionary<double, Point> _known;
         private readonly Point? _craft;
 
-        public Builder(PathTrack track, string frame, double now, Func<string, double, Vector3d> bodies, Dictionary<double, Point> known)
+        public Builder(PathTrack track, string frame, double now, Func<string, double, Vector3d> bodies, PathView view, Dictionary<double, Point> known)
         {
-            (_track, _frame, _now, _bodies, _known) = (track, frame, now, bodies, known);
+            (_track, _frame, _now, _bodies, _view, _known) = (track, frame, now, bodies, view, known);
             if (track.Covers(now)) _craft = At(now);
         }
 
         public List<Point> Past { get; } = [];
         public List<Point> Future { get; } = [];
 
-        public void Add(double from, double to, bool solid) => Cut(At(from), At(to), solid ? double.PositiveInfinity : (to - from) / FewestDashes);
+        public double Clearance { get; private set; } = double.PositiveInfinity;
+
+        public void Add(double from, double to, bool solid)
+        {
+            Point a = At(from), b = At(to);
+            if (solid) Solid(a, b);
+            else Dashes(a, b);
+        }
 
         private Point At(double jd)
         {
@@ -118,63 +148,110 @@ public static class PathLines
             return _known[jd] = new Point(jd, at, fromCenter);
         }
 
-        /// <summary>Draws from <paramref name="a"/> to <paramref name="b"/> as one piece, or one dash with half a gap on each side, or cuts it in two.</summary>
-        /// <param name="longestDays">The longest a dash with its gap may be, in days. Infinite for a solid line.</param>
-        private void Cut(Point a, Point b, double longestDays)
+        private Point Middle(Point a, Point b) => At(a.Jd + (b.Jd - a.Jd) / 2);
+
+        private bool HasCraft(Point a, Point b) => _craft is not null && a.Jd <= _now && _now <= b.Jd;
+
+        private static bool CanCut(Point a, Point middle, Point b) =>
+            (middle.At - a.At).Length + (b.At - middle.At).Length > ShortestAu && a.Jd < middle.Jd && middle.Jd < b.Jd;
+
+        private void Solid(Point a, Point b)
         {
-            var middle = At(a.Jd + (b.Jd - a.Jd) / 2);
-            bool solid = double.IsPositiveInfinity(longestDays);
-            bool hasCraft = _craft is not null && a.Jd <= _now && _now <= b.Jd;
-            double length = (middle.At - a.At).Length + (b.At - middle.At).Length;
-            if (length > ShortestAu && a.Jd < middle.Jd && middle.Jd < b.Jd)
+            var middle = Middle(a, b);
+            if (CanCut(a, middle, b) && (HasCraft(a, b) || Turns(a, middle, b) ||
+                (middle.At - a.At).Length + (b.At - middle.At).Length > Math.Min(Longest(a), Math.Min(Longest(middle), Longest(b)))))
             {
-                if (hasCraft || length > Math.Min(Longest(a, solid), Math.Min(Longest(middle, solid), Longest(b, solid))) ||
-                    (solid ? Turns(a, middle, b) : b.Jd - a.Jd > longestDays))
+                Solid(a, middle);
+                Solid(middle, b);
+            }
+            else Draw(a, b);
+        }
+
+        /// <summary>Draws one dash with half a gap on each side, or cuts the piece in two, or leaves it open.</summary>
+        private void Dashes(Point a, Point b)
+        {
+            Point middle = Middle(a, b), early = Middle(a, middle), late = Middle(middle, b);
+            Clearance = Math.Min(Clearance, Math.Min(FromEye(a).Length, Math.Min(FromEye(middle).Length, FromEye(b).Length)));
+            bool hasCraft = HasCraft(a, b);
+            if (CanCut(a, middle, b))
+            {
+                double pixels = Pixels(a, early) + Pixels(early, middle) + Pixels(middle, late) + Pixels(late, b);
+                if (pixels >= (hasCraft ? LargestCraftDashPixels : LargestDashPixels) || !hasCraft && HasRoom(a, middle) && HasRoom(middle, b))
                 {
-                    Cut(a, middle, longestDays);
-                    Cut(middle, b, longestDays);
+                    Dashes(a, middle);
+                    Dashes(middle, b);
                     return;
                 }
             }
 
             if (hasCraft)
             {
-                Draw(Past, a, _craft!.Value);
-                Draw(Future, _craft.Value, b);
+                // It reaches the craft from both sides. Near an end of the piece it goes halfway on to that end, so a gap is left there too.
+                Dash(early.Jd <= _now ? early : At(a.Jd + (_now - a.Jd) / 2), late.Jd >= _now ? late : At(_now + (b.Jd - _now) / 2));
+                return;
             }
-            else if (solid) Draw(Side(b), a, b);
-            else
+            double eighth = (b.Jd - a.Jd) / 8;
+            foreach (var (from, to) in DashPlaces)
             {
-                double quarter = (b.Jd - a.Jd) / 4;
-                Dash(At(a.Jd + quarter), At(b.Jd - quarter), Side(b));
+                Point start = At(a.Jd + from * eighth), end = At(a.Jd + to * eighth);
+                if (!IsOpen(a, start) || !IsOpen(end, b)) continue;
+                Dash(start, end);
+                return;
             }
         }
 
-        private void Dash(Point a, Point b, List<Point> side)
+        /// <summary>Whether a piece has room for a dash in its middle half.</summary>
+        private bool HasRoom(Point a, Point b)
         {
-            var middle = At(a.Jd + (b.Jd - a.Jd) / 2);
-            if ((b.At - a.At).Length > ShortestAu && Turns(a, middle, b))
-            {
-                Dash(a, middle, side);
-                Dash(middle, b, side);
-            }
-            else Draw(side, a, b);
+            var middle = Middle(a, b);
+            return IsOpen(a, Middle(a, middle)) && IsOpen(Middle(middle, b), b);
         }
 
-        private List<Point> Side(Point end) => end.Jd <= _now ? Past : Future;
+        private bool IsOpen(Point a, Point b) => Pixels(a, b) >= SmallestGapPixels;
 
-        private static void Draw(List<Point> side, Point a, Point b)
+        private Vector3d FromEye(Point p) => p.At - _view.Eye;
+
+        /// <summary>How far apart two points are on screen. Away from the middle of the view they show a little farther apart.</summary>
+        private double Pixels(Point a, Point b)
+        {
+            Vector3d first = FromEye(a), second = FromEye(b);
+            return Math.Atan2(Vector3d.Cross(first, second).Length, Vector3d.Dot(first, second)) * _view.PixelsPerRadian;
+        }
+
+        private void Dash(Point a, Point b)
+        {
+            var middle = Middle(a, b);
+            if (CanCut(a, middle, b) && Turns(a, middle, b))
+            {
+                Dash(a, middle);
+                Dash(middle, b);
+            }
+            else Draw(a, b);
+        }
+
+        /// <summary>Adds a piece to the past or the future, or to both if the craft is on it.</summary>
+        private void Draw(Point a, Point b)
+        {
+            if (HasCraft(a, b))
+            {
+                Add(Past, a, _craft!.Value);
+                Add(Future, _craft.Value, b);
+            }
+            else Add(b.Jd <= _now ? Past : Future, a, b);
+        }
+
+        private static void Add(List<Point> side, Point a, Point b)
         {
             if (a.Jd == b.Jd) return;
             side.Add(a);
             side.Add(b);
         }
 
-        /// <summary>The longest a piece here may be, for its distance from what the camera may be close to: the craft, the frame's center, the body being passed.</summary>
-        private double Longest(Point p, bool solid)
+        /// <summary>The longest a solid piece here may be, for its distance from the craft, the frame's center and the body being passed.</summary>
+        private double Longest(Point p)
         {
             double fromCraft = _craft is { } craft ? (p.At - craft.At).Length : double.PositiveInfinity;
-            return solid ? SolidStep * Math.Min(fromCraft, p.FromCenter) : Math.Min(DashStepFromCraft * fromCraft, DashStepFromCenter * p.FromCenter);
+            return SolidStep * Math.Min(fromCraft, p.FromCenter);
         }
 
         private static bool Turns(Point a, Point middle, Point b)

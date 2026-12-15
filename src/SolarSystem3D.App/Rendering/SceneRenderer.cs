@@ -127,11 +127,16 @@ public sealed class SceneRenderer
     /// Shows a spacecraft with its marker, name and path, instead of any shown before, and has it move with the clock
     /// (<see cref="SolarSystem.Craft"/>). It can then be clicked, selected and made the origin. Nothing of it shows on dates when
     /// <see cref="Spacecraft.HasPosition"/> is false. The next <see cref="UpdateWorld"/> and <see cref="UpdateView"/> draw it.
+    /// <para>
+    /// If the scene is centered on the spacecraft shown before, it is centered on this one instead, and the camera keeps its place beside it.
+    /// The selection is not changed: a spacecraft no longer shown gets no ring, so select another body.
+    /// </para>
     /// </summary>
     public void ShowMission(Spacecraft craft, PathFrame frame)
     {
         if (_system is null) throw new InvalidOperationException("The scene is not loaded.");
         _system.Craft = craft;
+        if (Origin is Spacecraft) Origin = craft; // the one before stands still from now on
         _mission.Show(craft, frame);
     }
 
@@ -157,8 +162,9 @@ public sealed class SceneRenderer
     private void UpdateMission()
     {
         if (_system is null || _viewport.Camera is not PerspectiveCamera camera) return;
-        var eye = camera.Position;
-        _mission.Update(_system.JulianDateTT, new Vector3d(eye.X, eye.Y, eye.Z), Origin?.Position ?? Vector3d.Zero);
+        var proj = new Projector(camera, _viewport.ActualWidth, _viewport.ActualHeight);
+        _mission.Update(_system.JulianDateTT, Origin?.Position ?? Vector3d.Zero,
+            new PathView(new Vector3d(proj.Eye.X, proj.Eye.Y, proj.Eye.Z), proj.PixelsPerRadian));
     }
 
     /// <summary>Where the spacecraft's marker is on screen, or null if it has no position, is out of view, or is behind a ball.</summary>
@@ -470,7 +476,7 @@ public sealed class SceneRenderer
         double jd = _system.JulianDateTT;
         _globes.UpdateView(proj, _options.ShowMoons, _options.ShowDwarfPlanets, _options.LabelFeatures);
         UpdateSun(proj, camera);
-        UpdateMission(); // the line is built finer as the camera comes closer
+        UpdateMission(); // the dashes are chosen for what the camera sees
 
         // Moons: show a moon only once its orbit is big enough on screen to separate it from its planet.
         _visibleMoons.Clear();

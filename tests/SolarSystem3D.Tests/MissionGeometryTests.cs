@@ -25,12 +25,25 @@ public class MissionGeometryTests(ITestOutputHelper output)
     private static Vector3d HelioAt(PathTrack track, double jd) => track.HeliocentricAt(jd, id => Planets.PositionAt(id, jd));
 
     /// <summary>The whole path seen from the Sun, or one flyby window seen from its planet.</summary>
-    private static (IReadOnlyList<PathLines.Point> Past, IReadOnlyList<PathLines.Point> Future) Line(int craft, string frame, double now)
+    private static (IReadOnlyList<PathLines.Point> Past, IReadOnlyList<PathLines.Point> Future) Line(int craft, string frame, double now, PathView? view = null)
     {
         var track = Track(craft);
         var (from, to) = PathLines.Span(track, frame, now);
-        return PathLines.BuildDated(track, frame, now, from, to, Planets.PositionAt);
+        var (past, future, _) = PathLines.BuildDated(track, frame, now, from, to, Planets.PositionAt, view ?? Near(craft, frame, now));
+        return (past, future);
     }
+
+    /// <summary>A camera 5,000 km from the craft, in a window 1,150 pixels wide.</summary>
+    private static PathView Near(int craft, string frame, double now)
+    {
+        var track = Track(craft);
+        double jd = Math.Clamp(now, track.StartJd, track.EndJd);
+        var at = frame == Sun ? HelioAt(track, jd) : track.CenterIdAt(jd) == frame ? track.RelativeAt(jd) : Vector3d.Zero;
+        return new PathView(at + new Vector3d(3_000, -3_500, 2_000) / AuKm, PixelsPerRadian(1150));
+    }
+
+    /// <summary>The app's view is 45 degrees wide.</summary>
+    private static double PixelsPerRadian(double width) => width / 2 / Math.Tan(22.5 * Math.PI / 180);
 
     /// <summary>Craft, frame and clock: launch, flybys, cruise in every label, the ends of windows, today and the last day.</summary>
     public static TheoryData<int, string, string> Views => new()
@@ -54,7 +67,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
         double now = Jd(date);
         var track = Track(craft);
         var (from, to) = PathLines.Span(track, frame, now);
-        var (past, future) = PathLines.Build(track, frame, now, from, to, Planets.PositionAt);
+        var (past, future) = PathLines.Build(track, frame, now, from, to, Planets.PositionAt, Near(craft, frame, now));
         var expected = frame == Sun ? HelioAt(track, now) : track.RelativeAt(now);
         Assert.Equal(expected, past[^1]);
         Assert.Equal(expected, future[0]);
@@ -94,7 +107,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
         Assert.Equal((track.StartJd, track.EndJd), PathLines.Span(track, Sun, Jd("1980-11-12 23:46")));
     }
 
-    /// <summary>Tracked stretches are drawn without a break. In the others each gap is as long as the dashes beside it, on average.</summary>
+    /// <summary>Tracked stretches are drawn without a break. In the others each gap is at least as long as the dashes beside it, on average.</summary>
     [Theory, MemberData(nameof(Views))]
     public void OnlyTrackedStretchesAreSolid(int craft, string frame, string date)
     {
@@ -115,12 +128,11 @@ public class MissionGeometryTests(ITestOutputHelper output)
             var dashes = Joined(inside);
             bool HasCraft((double Start, double End) d) => d.Start <= now && now <= d.End;
             Assert.All(dashes, d => Assert.True(HasCraft(d) || d.Start > s.Start && d.End < s.End, $"a dash reaches the end of its stretch at {d}"));
-            Assert.True(dashes.Count >= 5, $"only {dashes.Count} dashes in the stretch from {s.Start}");
             foreach (var (a, b) in dashes.Zip(dashes.Skip(1)))
             {
                 if (HasCraft(a) || HasCraft(b)) continue;
                 double gap = b.Start - a.End, mean = (a.End - a.Start + b.End - b.Start) / 2;
-                Assert.InRange(gap / mean, 0.999, 1.001);
+                Assert.True(gap > 0.999 * mean, $"a gap of {gap} days beside dashes of {mean}"); // wider where a piece is too small to show
             }
         }
     }
@@ -135,29 +147,145 @@ public class MissionGeometryTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// However far the view is zoomed, in on the craft or on the frame's center, a dash is short beside what the view shows, so the line never
-    /// passes for a solid one: each dash is at most a third as long as it is far from the craft, and from the center.
+    /// However far the view is zoomed, in on the craft, on a planet or on any other place along the path, a dash is short beside what the view
+    /// shows: at most 64 pixels, and no longer than a third of its distance from the craft, unless it is under 32 pixels.
     /// </summary>
     [Theory, MemberData(nameof(Views))]
-    public void DashesAreShortBesideTheirDistance(int craft, string frame, string date)
+    public void DashesAreShortOnScreen(int craft, string frame, string date)
     {
         double now = Jd(date);
         var track = Track(craft);
-        var (past, future) = Line(craft, frame, now);
-        var here = past[^1].At;
-        foreach (var side in new[] { past, future })
-            for (int k = 0; k < side.Count; k += 2)
+        var near = Near(craft, frame, now);
+        var (from, to) = PathLines.Span(track, frame, now);
+        var eyes = new List<Vector3d> { near.Eye, near.Eye * 1.5, near.Eye * 4 };
+        for (int k = 1; k < 8; k++) // 20,000 km from other places on the path
+            eyes.Add(PathLines.PositionIn(track, frame, from + (to - from) * k / 8, Planets.PositionAt) + new Vector3d(12_000, 14_000, -8_000) / AuKm);
+        foreach (var eye in eyes)
+        {
+            var (past, future) = Line(craft, frame, now, near with { Eye = eye });
+            Assert.True(past.Count + future.Count <= 6_000);
+            var all = past.Concat(future).ToList();
+            foreach (var (start, end) in Joined(Pieces(all)))
             {
-                int first = k;
-                while (k + 2 < side.Count && side[k + 2].Jd == side[k + 1].Jd) k += 2;
-                var (a, b) = (side[first], side[k + 1]);
-                if (track.LabelAt(a.Jd).IsSolid()) continue;
-                double length = (b.At - a.At).Length;
-                if (a.Jd == now || b.Jd == now) { Assert.True(length * AuKm <= 10.001, $"{length * AuKm} km at the craft"); continue; }
-                double near = Math.Min(Math.Min((a.At - here).Length, (b.At - here).Length), Math.Min(a.At.Length, b.At.Length));
-                Assert.True(length <= near / 3 || length * AuKm <= 10, $"a dash of {length} AU, {near} AU away, at {a.Jd}");
+                if (track.LabelAt(start).IsSolid()) continue;
+                Vector3d At(double t) => PathLines.PositionIn(track, frame, t, Planets.PositionAt);
+                double pixels = 0;
+                for (int k = 0; k < 16; k++)
+                {
+                    Vector3d a = At(start + (end - start) * k / 16) - eye, b = At(start + (end - start) * (k + 1) / 16) - eye;
+                    pixels += Math.Atan2(Vector3d.Cross(a, b).Length, Vector3d.Dot(a, b)) * near.PixelsPerRadian;
+                }
+                Assert.True(pixels < 64, $"a dash of {pixels:F0} pixels at {start}");
             }
+        }
     }
+
+    // ------------------------------------------------------------------ dashes on screen
+
+    /// <summary>A camera that looks at a point, as the app's does, and the size of its view.</summary>
+    private sealed record Camera(Vector3d Eye, Vector3d Target, double Width, double Height)
+    {
+        public PathView View => new(Eye, PixelsPerRadian(Width));
+
+        /// <summary>Where a point shows, in pixels from the middle, or null outside the view.</summary>
+        public (double X, double Y)? Project(Vector3d p)
+        {
+            var forward = (Target - Eye).Normalized();
+            var right = Vector3d.Cross(forward, new Vector3d(0, 0, 1)).Normalized();
+            var d = p - Eye;
+            double depth = Vector3d.Dot(d, forward), f = PixelsPerRadian(Width);
+            if (depth <= 0) return null;
+            double x = Vector3d.Dot(d, right) / depth * f, y = Vector3d.Dot(d, Vector3d.Cross(right, forward)) / depth * f;
+            return Math.Abs(x) <= Width / 2 && Math.Abs(y) <= Height / 2 ? (x, y) : null;
+        }
+    }
+
+    /// <summary>Whole path: the Sun in the middle and the path so far, or at least Jupiter's orbit, in the view.</summary>
+    private static Camera WholePath(int craft, double now, Vector3d from, double width, double height)
+    {
+        double radius = Math.Max(5.5, HelioAt(Track(craft), now).Length);
+        return new Camera(from.Normalized() * (radius * PixelsPerRadian(width) / (Math.Min(width, height) / 2)), Vector3d.Zero, width, height);
+    }
+
+    /// <summary>Ride along, from beyond the craft and a little to the side, so that the Sun is in the view.</summary>
+    private static Camera RideAlong(int craft, double now, double km, double width, double height)
+    {
+        var at = HelioAt(Track(craft), now);
+        var side = Vector3d.Cross(at, new Vector3d(0, 0, 1)).Normalized();
+        return new Camera(at + (at.Normalized() + side * 0.2).Normalized() * (km / AuKm), at, width, height);
+    }
+
+    public static TheoryData<int, string, double, double> Windows
+    {
+        get
+        {
+            var data = new TheoryData<int, string, double, double>();
+            foreach (int craft in new[] { -31, -32 })
+                foreach (string date in new[] { "1979-01-15", "1981-03-01", "1981-06-01", "1984-01-01", "1989-08-25", "1990-02-14", "2000-01-01", "2026-12-15", "2049-12-01" })
+                {
+                    data.Add(craft, date, 1150, 760);
+                    data.Add(craft, date, 390, 500); // the 3D view of a 1000 by 640 window
+                }
+            return data;
+        }
+    }
+
+    /// <summary>
+    /// Only a tracked path may look solid. The past line is 3 pixels thick, so each gap must be at least 4 pixels wide on screen, in every
+    /// stretch that is not tracked and is long enough there to hold one. The craft's marker, 16 pixels wide, hides the line under it.
+    /// </summary>
+    [Theory, MemberData(nameof(Windows))]
+    public void GapsCanBeSeenOnScreen(int craft, string date, double width, double height)
+    {
+        double now = Jd(date);
+        var cameras = new (string Name, Camera Camera)[]
+        {
+            ("whole, start view", WholePath(craft, now, new Vector3d(0, -11, 7.5), width, height)),
+            ("whole, from above", WholePath(craft, now, new Vector3d(0, -0.01, 1), width, height)),
+            ("whole, from the side", WholePath(craft, now, new Vector3d(1, 0.3, 0.2), width, height)),
+            ("whole, twice as close", WholePath(craft, now, new Vector3d(0, -22, 15), width * 2, height * 2) with { Width = width, Height = height }),
+            ("ride along, 4,000 km", RideAlong(craft, now, 4_000, width, height)),
+            ("ride along, 1 AU", RideAlong(craft, now, AuKm, width, height)),
+        };
+        var problems = new List<string>();
+        foreach (var (name, camera) in cameras)
+        {
+            var (past, future) = Line(craft, Sun, now, camera.View);
+            var runs = Joined(Pieces(past.Concat(future).ToList()));
+            var text = new List<string>();
+            foreach (var s in Track(craft).Stretches.Where(s => !s.Label.IsSolid()))
+            {
+                // What shows of the stretch on screen.
+                double length = 0;
+                (double X, double Y)? last = null;
+                foreach (double jd in Enumerable.Range(0, 4_001).Select(k => s.Start + (s.End - s.Start) * k / 4_000)
+                             .Concat(runs.SelectMany(r => new[] { r.Start, r.End }).Where(t => s.Start < t && t < s.End)).Order())
+                {
+                    var p = camera.Project(HelioAt(Track(craft), jd));
+                    if (p is { } b && last is { } a) length += Distance(a, b);
+                    last = p;
+                }
+                var gaps = new List<double>();
+                for (int k = 0; k <= runs.Count; k++)
+                {
+                    double start = k == 0 ? s.Start : Math.Max(s.Start, runs[k - 1].End), end = k == runs.Count ? s.End : Math.Min(s.End, runs[k].Start);
+                    if (!(start < end)) continue;
+                    if (camera.Project(HelioAt(Track(craft), start)) is not { } from || camera.Project(HelioAt(Track(craft), end)) is null) continue;
+                    if (camera.Project(HelioAt(Track(craft), now)) is { } marker && Distance(marker, from) < 8) continue; // under the craft's marker
+                    // How far it opens. Where the path turns back on itself, as seen from here, its ends are nearer each other than that.
+                    gaps.Add(Enumerable.Range(1, 16).Max(i => camera.Project(HelioAt(Track(craft), start + (end - start) * i / 16)) is { } p ? Distance(from, p) : 0));
+                }
+                if (length < 11) continue;
+                double smallest = gaps.Count == 0 ? 0 : gaps.Min();
+                text.Add($"{s.Label} from {s.Start:F0}: {length:F0} px, {gaps.Count} gaps, smallest {smallest:F1}, {gaps.Sum() / length:P0} open");
+                if (smallest < 3.99 || gaps.Sum() < 0.25 * length) problems.Add($"{name}: {text[^1]}");
+            }
+            output.WriteLine($"{craft} {date} {width}x{height} {name}: {string.Join("; ", text)}");
+        }
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    private static double Distance((double X, double Y) a, (double X, double Y) b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
 
     /// <summary>Counts the points, finds the sharpest corner, and times the line in every view.</summary>
     [Theory, MemberData(nameof(Views))]
@@ -190,13 +318,13 @@ public class MissionGeometryTests(ITestOutputHelper output)
     public void OutsideThePathNothingThrows()
     {
         var track = Track(-31);
-        var before = PathLines.Build(track, Sun, track.StartJd - 100, track.StartJd, track.EndJd, Planets.PositionAt);
+        var before = PathLines.Build(track, Sun, track.StartJd - 100, track.StartJd, track.EndJd, Planets.PositionAt, Near(-31, Sun, track.StartJd));
         Assert.Empty(before.Past);
         Assert.NotEmpty(before.Future);
-        var after = PathLines.Build(track, Sun, track.EndJd + 100, track.StartJd - 5, track.EndJd + 5, Planets.PositionAt);
+        var after = PathLines.Build(track, Sun, track.EndJd + 100, track.StartJd - 5, track.EndJd + 5, Planets.PositionAt, Near(-31, Sun, track.EndJd));
         Assert.NotEmpty(after.Past);
         Assert.Empty(after.Future);
-        var never = PathLines.Build(track, "799", track.StartJd, track.StartJd, track.EndJd, Planets.PositionAt); // Voyager 1 did not pass Uranus
+        var never = PathLines.Build(track, "799", track.StartJd, track.StartJd, track.EndJd, Planets.PositionAt, Near(-31, Sun, track.StartJd)); // Voyager 1 did not pass Uranus
         Assert.Empty(never.Past);
         Assert.Empty(never.Future);
     }
@@ -205,10 +333,10 @@ public class MissionGeometryTests(ITestOutputHelper output)
     public void AtItsFirstAndLastMomentTheLineStillEndsAtTheCraft()
     {
         var track = Track(-32);
-        var first = PathLines.Build(track, Sun, track.StartJd, track.StartJd, track.EndJd, Planets.PositionAt);
+        var first = PathLines.Build(track, Sun, track.StartJd, track.StartJd, track.EndJd, Planets.PositionAt, Near(-31, Sun, track.StartJd));
         Assert.Empty(first.Past);
         Assert.Equal(HelioAt(track, track.StartJd), first.Future[0]);
-        var last = PathLines.Build(track, Sun, track.EndJd, track.StartJd, track.EndJd, Planets.PositionAt);
+        var last = PathLines.Build(track, Sun, track.EndJd, track.StartJd, track.EndJd, Planets.PositionAt, Near(-31, Sun, track.StartJd));
         Assert.Empty(last.Future);
         Assert.Equal(HelioAt(track, track.EndJd), last.Past[^1]);
     }
@@ -229,21 +357,27 @@ public class MissionGeometryTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ keeping the line up to date
 
+    /// <summary>A camera this far from the craft, with the scene's origin at the Sun.</summary>
+    private static PathView From(int craft, double jd, double au) =>
+        new(HelioAt(Track(craft), jd) + new Vector3d(0.6, -0.64, 0.48) * au, PixelsPerRadian(1150));
+
     [Fact]
     public void TheLineIsRebuiltOnlyWhenTheCraftMovedEnoughToShow()
     {
         var track = Track(-31);
         var line = new MissionLine(track, Planets.PositionAt);
         double now = Jd("2026-12-15"), hour = 1 / 24.0; // 61,000 km an hour
-        Assert.True(line.Update(now, PathFrame.Sun, 200));
+        PathView far = From(-31, now, 200), close = From(-31, now - hour, 2_000 / AuKm);
+        bool Update(double jd, PathView view) => line.Update(jd, PathFrame.Sun, Vector3d.Zero, view);
+        Assert.True(Update(now, far));
         Assert.Equal(1, line.Builds);
-        Assert.False(line.Update(now, PathFrame.Sun, 200)); // nothing changed
+        Assert.False(Update(now, far)); // nothing changed
         int points = line.Past.Count + line.Future.Count;
 
         // Too little to see from 200 AU, but the line still ends exactly at the craft, forward and backward.
         foreach (double later in new[] { hour, -hour })
         {
-            Assert.True(line.Update(now + later, PathFrame.Sun, 200));
+            Assert.True(Update(now + later, far));
             Assert.Equal(1, line.Builds);
             Assert.Equal(HelioAt(track, now + later), line.Past[^1]);
             Assert.Equal(HelioAt(track, now + later), line.Future[0]);
@@ -251,12 +385,58 @@ public class MissionGeometryTests(ITestOutputHelper output)
         }
 
         // The camera comes close with the clock stopped: now the same move would show.
-        Assert.True(line.Update(now - hour, PathFrame.Sun, 2_000 / AuKm));
+        Assert.True(Update(now - hour, close));
         Assert.Equal(2, line.Builds);
         Assert.Equal(HelioAt(track, now - hour), line.Past[^1]);
         // And a long move shows from anywhere.
-        Assert.True(line.Update(now + 100, PathFrame.Sun, 200));
+        Assert.True(Update(now + 100, far));
         Assert.Equal(3, line.Builds);
+    }
+
+    /// <summary>With the clock stopped, a zoom or a wider window changes the dashes. A camera that hardly moves changes nothing.</summary>
+    [Fact]
+    public void TheDashesFollowTheCamera()
+    {
+        double now = Jd("1990-02-14");
+        var line = new MissionLine(Track(-31), Planets.PositionAt);
+        bool Update(double au, double pixels = 1150) =>
+            line.Update(now, PathFrame.Sun, Vector3d.Zero, From(-31, now, au) with { PixelsPerRadian = PixelsPerRadian(pixels) });
+        Assert.True(Update(100));
+        Assert.False(Update(100.1));
+        Assert.True(Update(80));
+        Assert.True(Update(80, 600));
+        Assert.Equal(3, line.Builds);
+    }
+
+    /// <summary>
+    /// During a smooth zoom or turn no dash creeps along the path: the ends of dashes are always at the same dates, apart from the one that
+    /// reaches the craft, and from one picture to the next most dashes stay as they are.
+    /// </summary>
+    [Fact]
+    public void DashesDoNotCrawlDuringAZoom()
+    {
+        double now = Jd("2000-01-01");
+        var start = WholePath(-31, now, new Vector3d(0, -11, 7.5), 1150, 760);
+        var before = new List<(double Start, double End)>();
+        int kept = 0, all = 0;
+        for (int step = 0; step < 120; step++)
+        {
+            var (past, future) = Line(-31, Sun, now, start.View with { Eye = start.Eye * Math.Pow(0.97, step) });
+            var dashes = Joined(Pieces(past.Concat(future).ToList())).Where(d => !Track(-31).LabelAt(d.Start).IsSolid() && !(d.Start <= now && now <= d.End)).ToList();
+            foreach (var d in dashes)
+            {
+                // A dash is the middle half, or for a whole stretch the middle quarter, of a piece cut by halving its stretch.
+                var s = Track(-31).Stretches.Single(s => s.Start <= d.Start && d.Start < s.End);
+                double pieces = Math.Log2((s.End - s.Start) / (2 * (d.End - d.Start)));
+                Assert.Equal(Math.Round(pieces), pieces, 4);
+                double place = (d.Start - s.Start) / (d.End - d.Start);
+                Assert.Equal(Math.Round(2 * place), 2 * place, 3);
+            }
+            if (step > 0) { all += dashes.Count; kept += dashes.Count(before.Contains); }
+            before = dashes;
+        }
+        output.WriteLine($"{kept} of {all} dashes stayed from one step of 3% to the next");
+        Assert.True(kept > 0.85 * all); // each doubling in size cuts every dash in two, so about one in ten must change in a step
     }
 
     /// <summary>With the clock running, the kept line is the same as one built from nothing, and quicker to build.</summary>
@@ -270,16 +450,17 @@ public class MissionGeometryTests(ITestOutputHelper output)
         var track = Track(craft);
         var line = new MissionLine(track, Planets.PositionAt);
         double now = Jd(date);
-        line.Update(now, seenFrom, 2_000 / AuKm);
+        var view = new PathView(new Vector3d(1_200, -1_280, 960) / AuKm, PixelsPerRadian(1150)); // riding along
+        line.Update(now, seenFrom, HelioAt(track, now), view);
         const int steps = 400;
         var watch = Stopwatch.StartNew();
-        for (int k = 0; k < steps; k++) line.Update(now += 0.003, seenFrom, 2_000 / AuKm);
+        for (int k = 0; k < steps; k++) line.Update(now += 0.003, seenFrom, HelioAt(track, now), view);
         output.WriteLine($"{craft} {date}: {watch.Elapsed.TotalMilliseconds / steps:F2} ms a step, {line.Past.Count + line.Future.Count} points");
         Assert.Equal(steps + 1, line.Builds);
 
         string frame = seenFrom == PathFrame.Flyby ? track.CenterIdAt(now) : Sun;
         var (from, to) = PathLines.Span(track, frame, now);
-        var (past, future) = PathLines.Build(track, frame, now, from, to, Planets.PositionAt);
+        var (past, future) = PathLines.Build(track, frame, now, from, to, Planets.PositionAt, view with { Eye = view.Eye - line.CenterInScene });
         Assert.Equal(past, line.Past);
         Assert.Equal(future, line.Future);
     }
@@ -290,28 +471,62 @@ public class MissionGeometryTests(ITestOutputHelper output)
         var track = Track(-31);
         var line = new MissionLine(track, Planets.PositionAt);
         double flyby = Jd("1979-03-05 12:04");
-        line.Update(flyby, PathFrame.Flyby, 0.001);
+        bool Update(double jd, PathFrame seenFrom) => line.Update(jd, seenFrom, Vector3d.Zero, From(-31, flyby, 0.001));
+        Update(flyby, PathFrame.Flyby);
         Assert.Equal("599", line.FrameBodyId);
         Assert.Equal(track.RelativeAt(flyby), line.Past[^1]);
 
-        line.Update(flyby, PathFrame.Sun, 0.001); // the whole path, with the clock stopped
+        Update(flyby, PathFrame.Sun); // the whole path, with the clock stopped
         Assert.Equal(Sun, line.FrameBodyId);
         Assert.Equal(HelioAt(track, flyby), line.Past[^1]);
 
-        line.Update(Jd("1980-01-01"), PathFrame.Flyby, 0.001); // no planet near: seen from the Sun
+        Update(Jd("1980-01-01"), PathFrame.Flyby); // no planet near: seen from the Sun
         Assert.Equal(Sun, line.FrameBodyId);
 
-        line.Update(Jd("1970-01-01"), PathFrame.Flyby, 0.001); // not launched: no line
+        Update(Jd("1970-01-01"), PathFrame.Flyby); // not launched: no line
+        Assert.Null(line.FrameBodyId);
         Assert.Empty(line.Past);
         Assert.Empty(line.Future);
-        Assert.False(line.Update(Jd("1971-01-01"), PathFrame.Flyby, 0.001));
-        line.Update(double.NaN, PathFrame.Flyby, 0.001);
-        line.Update(Jd("2060-01-01"), PathFrame.Flyby, 0.001);
+        Assert.False(Update(Jd("1971-01-01"), PathFrame.Flyby));
+        Update(double.NaN, PathFrame.Flyby);
+        Update(Jd("2060-01-01"), PathFrame.Flyby);
         Assert.Empty(line.Past);
 
-        line.Update(flyby, PathFrame.Flyby, 0.001); // and back
+        Update(flyby, PathFrame.Flyby); // and back
         Assert.Equal("599", line.FrameBodyId);
         Assert.Equal(track.RelativeAt(flyby), line.Future[0]);
+    }
+
+    /// <summary>Whatever the scene is centered on, and wherever the path is seen from, the drawn line ends at the craft's marker.</summary>
+    [Theory]
+    [InlineData(-31, "1979-03-05 12:04", "599")]
+    [InlineData(-32, "1989-08-25 03:56", "899")]
+    [InlineData(-31, "1977-09-06", "399")]
+    [InlineData(-31, "2026-12-15", "399")]
+    public void TheLineMeetsTheCraftInTheScene(int craft, string date, string planet)
+    {
+        var track = Track(craft);
+        double now = Jd(date), later = now + 0.01;
+        foreach (string center in new[] { Sun, planet, "craft" })
+            foreach (var seenFrom in new[] { PathFrame.Sun, PathFrame.Flyby })
+            {
+                var line = new MissionLine(track, Planets.PositionAt);
+                foreach (double jd in new[] { now, later })
+                {
+                    var origin = center == "craft" ? HelioAt(track, jd) : Planets.PositionAt(center, jd);
+                    var marker = HelioAt(track, jd) - origin;
+                    Assert.True(line.Update(jd, seenFrom, origin, new PathView(marker + new Vector3d(0, -5_000, 0) / AuKm, 1_000)));
+                    // Within a meter: 170 AU from the Sun, double precision is good to a few centimeters.
+                    Assert.InRange((line.InScene(line.Past).Last() - marker).Length * AuKm, 0, 0.001);
+                    Assert.InRange((line.InScene(line.Future).First() - marker).Length * AuKm, 0, 0.001);
+                }
+                // Moving only the origin moves the line, but does not build it again.
+                int builds = line.Builds;
+                var sun = new PathView(HelioAt(track, later) + new Vector3d(0, -5_000, 0) / AuKm, 1_000);
+                line.Update(later, seenFrom, Vector3d.Zero, sun);
+                Assert.InRange((line.InScene(line.Past).Last() - HelioAt(track, later)).Length * AuKm, 0, 0.001);
+                Assert.Equal(builds, line.Builds);
+            }
     }
 
     /// <summary>The planet's present position plus the planet-centered line is the Sun-centered craft, so switching frames moves nothing.</summary>

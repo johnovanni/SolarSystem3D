@@ -32,6 +32,9 @@ public readonly struct Projector
     public double Height { get; }
     public Point3D Eye => _eye;
 
+    /// <summary>The size on screen of a small angle in the middle of the view.</summary>
+    public double PixelsPerRadian => _focal;
+
     /// <summary>Distance along the view direction (negative = behind the camera).</summary>
     public double Depth(Point3D p) => Vector3D.DotProduct(p - _eye, _forward);
 
