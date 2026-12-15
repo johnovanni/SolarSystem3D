@@ -1,6 +1,8 @@
 using System.Globalization;
 using AstroCore.Astronomy;
+using AstroCore.Orbits;
 using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Orbits;
 
 namespace SolarSystem3D.Core.Data;
@@ -71,9 +73,12 @@ public static class CatalogReader
             // Prefer the phase and rate calibrated against JPL Horizons (see tools/calibrate_satellites.py).
             double mFit = Num(row, "M_fit_deg"), nFit = Num(row, "n_fit_deg_d");
             bool calibrated = !double.IsNaN(mFit) && !double.IsNaN(nFit);
-            var orbit = KeplerOrbit.ForSatellite(a, Num(row, "e", 0), Num(row, "w_deg", 0), calibrated ? mFit : Num(row, "M_deg", 0),
+            IOrbitModel orbit = KeplerOrbit.ForSatellite(a, Num(row, "e", 0), Num(row, "w_deg", 0), calibrated ? mFit : Num(row, "M_deg", 0),
                 Num(row, "i_deg", 0), Num(row, "node_deg", 0), period, Num(row, "Papsis_yr", 0), Num(row, "Pnode_yr", 0),
                 Num(row, "epoch_jd", AstroTime.J2000), frame, planeName, calibrated ? nFit : null);
+            // The moons the Voyagers passed are where JPL has them during the flybys.
+            if (int.TryParse(id, NumberStyles.None, Inv, out int naifId) && PathData.Default.Contains(naifId))
+                orbit = new FlybyMoonOrbit(PathData.Default.Track(naifId), orbit);
 
             double radius = Num(row, "radius_km");
             bool estimate = double.IsNaN(radius);
