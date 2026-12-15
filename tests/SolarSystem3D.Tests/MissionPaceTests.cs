@@ -83,6 +83,35 @@ public class MissionPaceTests(ITestOutputHelper output)
     {
         foreach (var m in MissionCatalog.All)
             foreach (var utc in new[] { DateTime.MinValue, m.LaunchUtc, End, DateTime.MaxValue })
-                Assert.True(MissionPace.At(m, utc).Rate > 0);
+            {
+                double rate = MissionPace.At(m, utc).Rate;
+                Assert.True(double.IsFinite(rate) && rate > 0, $"{m.Name}: {rate} at {utc:u}");
+            }
+    }
+
+    /// <summary>Outside the path the speed is never above the cruise speed of the stretch next to it, however far the clock goes.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void TheSpeedLevelsOffOutsideThePath(int mission)
+    {
+        var m = MissionCatalog.All[mission];
+        DateTime first = m.Events[0].Utc, last = m.Events[^1].Utc;
+        double firstCruise = (m.Events[1].Utc - first).TotalSeconds / MissionPace.CruiseSeconds;
+        double lastCruise = (End - last).TotalSeconds / MissionPace.CruiseSeconds;
+
+        var start = new DateTime(1000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var dates = Enumerable.Range(0, 2001).Select(y => start.AddYears(y))
+            .Concat(Enumerable.Range(0, 1000).SelectMany(d => new[] { first.AddDays(-d), End.AddDays(d) }));
+        foreach (var utc in dates.Where(d => d < first || d >= End))
+        {
+            var (rate, slowedFor) = MissionPace.At(m, utc);
+            Assert.True(double.IsFinite(rate) && rate > 0, $"{rate} at {utc:u}");
+            double cruise = utc < first ? firstCruise : lastCruise;
+            Assert.True(rate <= cruise, $"{rate / cruise:F1} times the cruise speed at {utc:u}");
+            if (utc < first.AddYears(-1) || utc >= End) Assert.True(slowedFor is null, $"Slowed for {slowedFor?.SlowedFor} at {utc:u}");
+        }
+        // Just before the launch it is still slowed for it.
+        Assert.Same(m.Events[0], MissionPace.At(m, first.AddDays(-5)).SlowedFor);
     }
 }

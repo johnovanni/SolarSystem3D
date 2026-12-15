@@ -198,7 +198,9 @@ They are compared here only for information. The published heights are from NASA
 - **Miranda.** PDS has 29,000 km, a round number, and the Voyager 2 page has 28,260 km.
 - **Voyager 2 at Jupiter.** A history article has 350,000 miles (563,000 km) from the cloud tops, and the fact sheet has 650,180 km
   (https://www.nasa.gov/feature/40-years-ago-voyager-2-explores-jupiter).
-- **Distance at the Pale Blue Dot photo.** See the last list below.
+- **Pale Blue Dot photo, size of Earth.** NASA's Pale Blue Dot page has about one pixel. JPL's caption for the same picture (below) has 0.12
+  pixel. The message says smaller than one dot, as JPL does.
+- **Pale Blue Dot photo, distance.** See the last list below.
 
 **A trap in the published times.** NSSDCA's table (https://nssdc.gsfc.nasa.gov/planetary/voyager-periapse.html) gives times such as
 12:05:26 for Voyager 1 at Jupiter and calls them UTC. NASA's Planetary Voyage page (above) gives the same times as Ephemeris Time, which was
@@ -209,8 +211,12 @@ NASA's Voyager 2 page has 01:21 for Saturn; PDS has 03:24, as the app does.
 
 - First active volcanoes seen on another world: https://science.nasa.gov/photojournal/io-volcanic-eruption/
 - Titan's haze, and Saturn's gravity turning Voyager 1 away from the planets' plane: https://www.nasa.gov/history/40-years-ago-voyager-1-explores-saturn/
+  That article has 4,034 miles (6,492 km) for Titan and does not say from where. It is the distance from Titan's center, as a second NASA
+  article says of its 4,033 miles (https://www.nasa.gov/history/45-years-ago-voyager-1-begins-its-epic-journey-to-the-outer-planets-and-beyond/).
+  So it agrees with 3,900 km above the surface.
+- Saturn turning Voyager 2 toward Uranus: https://science.nasa.gov/mission/voyager/planetary-voyage/
 - Earth smaller than one dot (0.12 pixel): https://www.jpl.nasa.gov/images/pia00452-solar-system-portrait-earth-as-pale-blue-dot/ . That caption
   also says more than 4 billion miles (6.4 billion km) from Earth, 6% more than the app's 6.055 billion km. The Pale Blue Dot page (above) has
   6 billion km from the Sun, which fits the app.
-- First spacecraft one light-day away: https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/
+- First spacecraft one light-day away: the light-day page in the table of dates, which says no other human-made object has reached it.
 - First to visit Uranus, closest pass of any planet at Neptune, and signs of geysers on Triton: https://www.nasa.gov/history/30-years-ago-voyager-2-explores-neptune/

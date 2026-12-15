@@ -10,7 +10,8 @@ public static class MissionPace
     /// <summary>
     /// Simulated seconds per real second, and the event it is slowed for (null in cruise). Each stretch between events has a cruise speed, and
     /// each event has a slow speed in its window. Away from its stretch or window, each allows more speed the farther off it is, and the
-    /// lowest one counts, so the speed never jumps. It depends only on the date, so it is the same running backwards.
+    /// lowest one counts, so the speed never jumps. Before the first event and after the path ends, the speed levels off at the cruise speed
+    /// of the stretch next to it. It depends only on the date, so it is the same running backwards.
     /// </summary>
     public static (double Rate, MissionEvent? SlowedFor) At(Mission m, DateTime utc)
     {
@@ -20,8 +21,10 @@ public static class MissionPace
         for (int k = 0; k < events.Count; k++)
         {
             // The last stretch runs to the end of the path.
-            DateTime start = events[k].Utc, end = k + 1 < events.Count ? events[k + 1].Utc : PathEnd;
-            double outside = Math.Max(0, Math.Max((start - utc).TotalSeconds, (utc - end).TotalSeconds));
+            bool isFirst = k == 0, isLast = k == events.Count - 1;
+            DateTime start = events[k].Utc, end = isLast ? PathEnd : events[k + 1].Utc;
+            double before = isFirst ? 0 : (start - utc).TotalSeconds, after = isLast ? 0 : (utc - end).TotalSeconds;
+            double outside = Math.Max(0, Math.Max(before, after));
             rate = Math.Min(rate, (end - start).TotalSeconds / CruiseSeconds + outside / EaseSeconds);
         }
 
