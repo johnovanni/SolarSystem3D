@@ -1,0 +1,77 @@
+using AstroCore.Astronomy;
+
+namespace SolarSystem3D.Core.Missions;
+
+/// <summary>What the app looked like before the first mission, to be restored on leaving. Core does not look inside <c>View</c>.</summary>
+public sealed record BeforeMission(DateTime Utc, bool IsRunning, bool IsReversed, string RateName, string? SelectedBodyId, object? View);
+
+public enum MissionState
+{
+    /// <summary>No mission is on.</summary>
+    None,
+    /// <summary>The path has not started. It starts about an hour after the real launch, so this includes that hour.</summary>
+    BeforeLaunch,
+    /// <summary>The path covers the date, so the spacecraft can be shown.</summary>
+    Flying,
+    /// <summary>The path has ended.</summary>
+    AfterEnd,
+}
+
+/// <summary>The mission that is on, if any, and what to go back to when it is left.</summary>
+public sealed class MissionSession
+{
+    public Mission? Current { get; private set; }
+    public BeforeMission? Before { get; private set; }
+
+    /// <summary>Starts a mission, or changes to another one.</summary>
+    /// <param name="capture">Says what the app looks like now. Asked only if no mission is on, so the first answer is kept.</param>
+    public void Start(Mission m, Func<BeforeMission> capture)
+    {
+        ArgumentNullException.ThrowIfNull(m);
+        ArgumentNullException.ThrowIfNull(capture);
+        if (Current is null) Before = capture();
+        Current = m;
+    }
+
+    /// <summary>Ends the mission and returns what to restore, or null if none is on.</summary>
+    public BeforeMission? Leave()
+    {
+        var before = Before;
+        Current = null;
+        Before = null;
+        return before;
+    }
+
+    public MissionState StateAt(DateTime utc)
+    {
+        if (Current is null) return MissionState.None;
+        var track = PathData.Default.Track(Current.NaifId);
+        double jdTT = AstroTime.ToJulianDayTT(utc);
+        return jdTT < track.StartJd ? MissionState.BeforeLaunch : jdTT > track.EndJd ? MissionState.AfterEnd : MissionState.Flying;
+    }
+
+    /// <summary>The place in <see cref="Mission.Events"/> of the latest event reached, or -1 before the first or with no mission.</summary>
+    public int EventIndexAt(DateTime utc)
+    {
+        int index = -1;
+        if (Current is not null)
+            while (index + 1 < Current.Events.Count && Current.Events[index + 1].Utc <= utc) index++;
+        return index;
+    }
+
+    /// <summary>The first event after this moment.</summary>
+    public MissionEvent? Next(DateTime utc) => Current?.Events.FirstOrDefault(e => e.Utc > utc);
+
+    /// <summary>
+    /// Where "Previous event" goes: the latest event reached, or the one before it while the clock is still in that event's slow window, so
+    /// that pressing again steps back even with the clock running. Nothing comes before the launch, so in its window that is the launch.
+    /// </summary>
+    public MissionEvent? Previous(DateTime utc)
+    {
+        int k = EventIndexAt(utc);
+        if (k < 0) return null;
+        var latest = Current!.Events[k];
+        if (k == 0) return utc > latest.Utc ? latest : null;
+        return utc - latest.Utc <= latest.SlowHalfWidth ? Current.Events[k - 1] : latest;
+    }
+}

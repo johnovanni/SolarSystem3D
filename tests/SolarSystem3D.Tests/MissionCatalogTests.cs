@@ -1,0 +1,204 @@
+using System.Globalization;
+using AstroCore.Astronomy;
+using SolarSystem3D.Core;
+using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Missions;
+using Xunit.Abstractions;
+
+namespace SolarSystem3D.Tests;
+
+/// <summary>The missions and their events. Every number in a message is worked out again here from the path and the planets the app draws.</summary>
+public class MissionCatalogTests(ITestOutputHelper output)
+{
+    private const double AuKm = 149_597_870.7, LightDayKm = 299_792.458 * 86_400;
+
+    private static readonly Lazy<SolarSystem> LazySystem = new(() =>
+        new SolarSystemFactory(new CatalogStore(Path.Combine(Path.GetTempPath(), "SolarSystem3D-tests-empty-cache"))).Create(out _));
+
+    private static DateTime Utc(string date) =>
+        DateTime.Parse(date, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+
+    private static CelestialBody Body(string id) => LazySystem.Value.MajorBodies.Single(b => b.Id == id);
+
+    private static Vector3d PositionOf(CelestialBody body, double jd) =>
+        body.RelativePositionAt(jd) + (body.Parent is null ? Vector3d.Zero : PositionOf(body.Parent, jd));
+
+    private static Vector3d CraftAt(Mission m, DateTime utc)
+    {
+        double jd = AstroTime.ToJulianDayTT(utc);
+        return PathData.Default.Track(m.NaifId).HeliocentricAt(jd, id => PositionOf(Body(id), jd));
+    }
+
+    private static double DistanceKm(Mission m, string bodyId, DateTime utc) =>
+        (CraftAt(m, utc) - PositionOf(Body(bodyId), AstroTime.ToJulianDayTT(utc))).Length * AuKm;
+
+    private static DateTime Closest(Mission m, string bodyId, DateTime near) =>
+        Enumerable.Range(-2400, 4801).Select(s => near.AddSeconds(s)).MinBy(t => DistanceKm(m, bodyId, t));
+
+    private static Mission Get(string id) => MissionCatalog.All.Single(m => m.Id == id);
+    private static MissionEvent Event(string mission, string name) => Get(mission).Events.Single(e => e.Name == name);
+
+    public static TheoryData<string, string> Flybys => new()
+    {
+        { "voyager-1", "Jupiter" }, { "voyager-1", "Io" }, { "voyager-1", "Titan" }, { "voyager-1", "Saturn" },
+        { "voyager-2", "Jupiter" }, { "voyager-2", "Saturn" }, { "voyager-2", "Uranus" }, { "voyager-2", "Neptune" }, { "voyager-2", "Triton" },
+    };
+
+    [Fact]
+    public void BothVoyagersHaveTheirEventsOnTheRightDates()
+    {
+        (string, string, string, DateTime, int)[] missions =
+        {
+            ("voyager-1", "Voyager 1", "NASA", Utc("1977-09-05 12:56"), -31),
+            ("voyager-2", "Voyager 2", "NASA", Utc("1977-08-20 14:29"), -32),
+        };
+        Assert.Equal(missions, MissionCatalog.All.Select(m => (m.Id, m.Name, m.Operator, m.LaunchUtc, m.NaifId)));
+        Assert.All(MissionCatalog.All, m => Assert.Equal("Outer planets", m.Group));
+
+        static string[] Rows(string id) => Get(id).Events.Select(e => $"{e.Name} | {e.Utc:yyyy-MM-dd HH:mm} | {e.DateText}").ToArray();
+        Assert.Equal(new[]
+        {
+            "Launch | 1977-09-05 13:59 | September 5, 1977",
+            "Jupiter | 1979-03-05 12:04 | March 5, 1979",
+            "Io | 1979-03-05 15:13 | March 5, 1979",
+            "Titan | 1980-11-12 05:40 | November 12, 1980",
+            "Saturn | 1980-11-12 23:46 | November 12, 1980",
+            "Pale Blue Dot photo | 1990-02-14 04:48 | February 14, 1990",
+            "Interstellar space | 2012-08-25 12:00 | August 25, 2012",
+            "One light-day from Earth | 2026-11-18 10:16 | November 18, 2026",
+        }, Rows("voyager-1"));
+        Assert.Equal(new[]
+        {
+            "Launch | 1977-08-20 15:32 | August 20, 1977",
+            "Jupiter | 1979-07-09 22:29 | July 9, 1979",
+            "Saturn | 1981-08-26 03:24 | August 26, 1981",
+            "Uranus | 1986-01-24 17:59 | January 24, 1986",
+            "Neptune | 1989-08-25 03:56 | August 25, 1989",
+            "Triton | 1989-08-25 09:10 | August 25, 1989",
+            "Interstellar space | 2018-11-05 12:00 | November 5, 2018",
+        }, Rows("voyager-2"));
+    }
+
+    [Fact]
+    public void EventsAreInOrderOnThePathAndReadable()
+    {
+        foreach (var m in MissionCatalog.All)
+        {
+            var track = PathData.Default.Track(m.NaifId);
+            Assert.All(m.Events.Zip(m.Events.Skip(1)), p => Assert.True(p.First.Utc < p.Second.Utc));
+            foreach (var e in m.Events)
+            {
+                output.WriteLine($"{m.Name}, {e.Name}, {e.Utc:yyyy-MM-dd HH:mm} ({e.Message.Length}): {e.Message}");
+                Assert.Equal(DateTimeKind.Utc, e.Utc.Kind);
+                Assert.True(track.Covers(AstroTime.ToJulianDayTT(e.Utc)), $"{m.Name}: no path at {e.Name}");
+                Assert.Equal(e.DateText, e.Utc.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture));
+                Assert.InRange(e.Message.Length, 20, 159);
+                Assert.EndsWith(".", e.Message);
+                Assert.False(string.IsNullOrWhiteSpace(e.SlowedFor));
+                if (e.LookAtBodyId is string id) Assert.NotNull(Body(id));
+            }
+            // The path starts with the mission: less than a minute before the first event.
+            Assert.InRange(AstroTime.ToJulianDayTT(m.Events[0].Utc) - track.StartJd, 0, 1 / 1440.0);
+            Assert.Contains($"{m.LaunchUtc:HH:mm} UTC", m.Events[0].Message);
+        }
+    }
+
+    [Fact]
+    public void SlowWidthsFollowTheKindOfEvent()
+    {
+        foreach (var e in MissionCatalog.All.SelectMany(m => m.Events))
+        {
+            var expected = e.Name switch
+            {
+                "Jupiter" or "Saturn" or "Uranus" or "Neptune" => TimeSpan.FromDays(1.5),
+                "Io" or "Titan" or "Triton" => TimeSpan.FromHours(3),
+                _ => TimeSpan.FromDays(10),
+            };
+            Assert.Equal(expected, e.SlowHalfWidth);
+        }
+    }
+
+    /// <summary>The height in each flyby message: to the nearest 1,000 km above 100,000 km, and to the nearest 100 km below.</summary>
+    [Theory]
+    [MemberData(nameof(Flybys))]
+    public void FlybyMessagesGiveTheMeasuredHeight(string mission, string name)
+    {
+        var m = Get(mission);
+        var e = Event(mission, name);
+        var body = Body(e.LookAtBodyId!);
+        Assert.Equal(name, body.Name);
+
+        var closest = Closest(m, body.Id, e.Utc);
+        Assert.InRange((e.Utc - closest).TotalSeconds, -60, 60);
+        double height = SurfaceHeight.Km(body, CraftAt(m, closest), closest), step = height > 100_000 ? 1_000 : 100;
+        string text = string.Create(CultureInfo.InvariantCulture, $"about {Math.Round(height / step) * step:N0} km above");
+        output.WriteLine($"{m.Name} {name}: {DistanceKm(m, body.Id, closest):N0} km from center, {height:N0} km up, \"{text}\"");
+        Assert.Contains(text, e.Message);
+        Assert.Contains(body is NaturalSatellite ? "surface" : "cloud tops", e.Message);
+    }
+
+    /// <summary>NASA's published distances from the center (Planetary Data System, and NASA's Voyager 2 page for Miranda). See CREDITS.md.</summary>
+    [Theory]
+    [InlineData("voyager-1", "599", "1979-03-05 12:04", 348_890)]
+    [InlineData("voyager-1", "501", "1979-03-05 15:13", 20_570)]
+    [InlineData("voyager-1", "606", "1980-11-12 05:40", 6_490)]
+    [InlineData("voyager-1", "699", "1980-11-12 23:46", 184_300)]
+    [InlineData("voyager-2", "503", "1979-07-09 07:14", 62_130)]
+    [InlineData("voyager-2", "599", "1979-07-09 22:29", 721_670)]
+    [InlineData("voyager-2", "699", "1981-08-26 03:24", 161_000)]
+    [InlineData("voyager-2", "705", "1986-01-24 17:03", 28_260)]
+    [InlineData("voyager-2", "799", "1986-01-24 17:59", 107_000)]
+    [InlineData("voyager-2", "899", "1989-08-25 03:56", 29_240)]
+    [InlineData("voyager-2", "801", "1989-08-25 09:10", 39_790)]
+    public void FlybysMatchThePublishedDistances(string mission, string bodyId, string utc, double publishedKm)
+    {
+        var m = Get(mission);
+        double km = DistanceKm(m, bodyId, Closest(m, bodyId, Utc(utc)));
+        output.WriteLine($"{m.Name} {Body(bodyId).Name}: {km:N0} km, published {publishedKm:N0}, {(km / publishedKm - 1) * 100:+0.00;-0.00} %");
+        Assert.InRange(km / publishedKm, 0.995, 1.005);
+    }
+
+    [Fact]
+    public void OneLightDayMatchesThePath()
+    {
+        var m = Get("voyager-1");
+        var e = Event("voyager-1", "One light-day from Earth");
+        double km = DistanceKm(m, "399", e.Utc);
+        Assert.InRange(km, 25.902e9 * 0.998, 25.902e9 * 1.002);
+        Assert.Contains("25.9 billion km", e.Message);
+
+        // The first time it is that far from Earth, which NASA puts at 10:16:07 UTC.
+        var start = Utc("2025-06-01");
+        var reached = Enumerable.Range(0, 24 * 900).Select(h => start.AddHours(h)).First(t => DistanceKm(m, "399", t) >= LightDayKm);
+        var minute = Enumerable.Range(-60, 61).Select(k => reached.AddMinutes(k)).First(t => DistanceKm(m, "399", t) >= LightDayKm);
+        output.WriteLine($"{km:N0} km at {e.Utc:u}; first a light-day away at {minute:u}");
+        Assert.InRange((minute - e.Utc).TotalMinutes, -5, 5);
+    }
+
+    /// <summary>The far-away events say how far, in round billions of km.</summary>
+    [Theory]
+    [InlineData("voyager-1", "Pale Blue Dot photo", false, "about 6 billion km")]
+    [InlineData("voyager-1", "Interstellar space", true, "about 18 billion km from the Sun")]
+    [InlineData("voyager-2", "Interstellar space", true, "about 18 billion km from the Sun")]
+    public void FarEventsGiveTheMeasuredDistance(string mission, string name, bool fromSun, string text)
+    {
+        var e = Event(mission, name);
+        double km = fromSun ? CraftAt(Get(mission), e.Utc).Length * AuKm : DistanceKm(Get(mission), "399", e.Utc);
+        output.WriteLine($"{mission} {name}: {km / 1e9:N3} billion km from {(fromSun ? "the Sun" : "Earth")}");
+        Assert.StartsWith($"about {Math.Round(km / 1e9)} billion km", text);
+        Assert.Contains(text, e.Message);
+    }
+
+    [Theory]
+    [InlineData("voy", "voyager-1 voyager-2")]
+    [InlineData("VOYAGER 2", "voyager-2")]
+    [InlineData("saturn", "voyager-1 voyager-2")]
+    [InlineData("pale blue", "voyager-1")]
+    [InlineData(" uranus ", "voyager-2")]
+    [InlineData("", "voyager-1 voyager-2")]
+    [InlineData("   ", "voyager-1 voyager-2")]
+    [InlineData("Apollo", "")]
+    public void SearchFindsNamesAndEvents(string text, string ids) =>
+        Assert.Equal(ids, string.Join(' ', MissionCatalog.Search(text).Select(m => m.Id)));
+}

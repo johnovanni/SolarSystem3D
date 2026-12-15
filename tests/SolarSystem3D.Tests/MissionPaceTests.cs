@@ -1,0 +1,88 @@
+using SolarSystem3D.Core.Missions;
+using Xunit.Abstractions;
+
+namespace SolarSystem3D.Tests;
+
+/// <summary>The automatic speed, by flying each mission with it in small steps of real time.</summary>
+public class MissionPaceTests(ITestOutputHelper output)
+{
+    private const double Step = 0.01;
+    private static readonly DateTime End = new(2050, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>The clock and the rate at every step, from the first event to the end or back.</summary>
+    private static List<(DateTime Utc, double Rate)> Fly(Mission m, bool backwards = false)
+    {
+        var flown = new List<(DateTime, double)>();
+        DateTime first = m.Events[0].Utc, utc = backwards ? End : first;
+        while (utc >= first && utc <= End)
+        {
+            double rate = MissionPace.At(m, utc).Rate;
+            Assert.True(rate > 0 && double.IsFinite(rate), $"{rate} at {utc:u}");
+            flown.Add((utc, rate));
+            Assert.True(flown.Count < 1_000 / Step, "The mission does not end.");
+            utc = utc.AddSeconds((backwards ? -Step : Step) * rate);
+        }
+        return flown;
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void EachStretchAndTheWholeMissionTakeTheRightTime(int mission)
+    {
+        var m = MissionCatalog.All[mission];
+        var flown = Fly(m);
+        var took = m.Events.Zip(m.Events.Skip(1)).Select(p => (p.First, p.Second,
+            Seconds: flown.Count(f => f.Utc >= p.First.Utc && f.Utc < p.Second.Utc) * Step)).ToList();
+        foreach (var (from, to, seconds) in took) output.WriteLine($"{m.Name}, {from.Name} to {to.Name}: {seconds:F1} s");
+        output.WriteLine($"{m.Name}, last event to 2050: {flown.Count(f => f.Utc >= m.Events[^1].Utc) * Step:F1} s; whole mission: {flown.Count * Step:F0} s");
+
+        Assert.All(took, t => Assert.InRange(t.Seconds, t.First.Utc.Date == t.Second.Utc.Date ? 8 : 12, 90));
+        Assert.True(flown.Count * Step < 8 * 60);
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    [InlineData(1, true)]
+    public void TheSpeedChangesSmoothly(int mission, bool backwards)
+    {
+        var flown = Fly(MissionCatalog.All[mission], backwards);
+        int half = (int)(0.5 / Step);
+        var worst = flown.Skip(half).Zip(flown, (b, a) => (a.Utc, Factor: Math.Max(a.Rate / b.Rate, b.Rate / a.Rate))).MaxBy(p => p.Factor);
+        output.WriteLine($"Largest change in half a second: {worst.Factor:F2} times, at {worst.Utc:u}");
+        Assert.True(worst.Factor <= 3, $"{worst.Factor:F2} times at {worst.Utc:u}");
+    }
+
+    [Fact]
+    public void ItSaysWhatItIsSlowedFor()
+    {
+        var m = MissionCatalog.All[0];
+        MissionEvent Named(string name) => m.Events.Single(e => e.Name == name);
+        Assert.Same(Named("Saturn"), MissionPace.At(m, Named("Saturn").Utc.AddDays(1)).SlowedFor);
+        Assert.Same(Named("Jupiter"), MissionPace.At(m, Named("Jupiter").Utc.AddDays(-1)).SlowedFor);
+        Assert.Same(Named("Io"), MissionPace.At(m, Named("Io").Utc).SlowedFor);
+        Assert.Null(MissionPace.At(m, new DateTime(1985, 1, 1, 0, 0, 0, DateTimeKind.Utc)).SlowedFor);
+        // Between two events on one day the gap sets the speed, but it is still slow because of them. The nearer one is named.
+        Assert.Same(Named("Jupiter"), MissionPace.At(m, Named("Jupiter").Utc.AddMinutes(30)).SlowedFor);
+        Assert.Same(Named("Io"), MissionPace.At(m, Named("Io").Utc.AddMinutes(-30)).SlowedFor);
+    }
+
+    /// <summary>The speed of the stretch before an event and of the one after it meet there, with no step.</summary>
+    [Fact]
+    public void TheSpeedDoesNotStepAtAnEvent()
+    {
+        foreach (var m in MissionCatalog.All)
+            foreach (var e in m.Events.Skip(1))
+                Assert.Equal(1, MissionPace.At(m, e.Utc).Rate / MissionPace.At(m, e.Utc.AddMilliseconds(-1)).Rate, 0.001);
+    }
+
+    [Fact]
+    public void AnyDateHasASpeed()
+    {
+        foreach (var m in MissionCatalog.All)
+            foreach (var utc in new[] { DateTime.MinValue, m.LaunchUtc, End, DateTime.MaxValue })
+                Assert.True(MissionPace.At(m, utc).Rate > 0);
+    }
+}

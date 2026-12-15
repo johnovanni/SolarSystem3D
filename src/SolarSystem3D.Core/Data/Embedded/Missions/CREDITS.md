@@ -134,4 +134,83 @@ windows. Horizons named these sources:
 
 ## Event sources
 
-To be added with the mission events.
+Pages read on 2026-12-15. Times are UTC unless another scale is named. This part is kept by hand.
+
+### Dates
+
+| Event | In the app | NASA page |
+|---|---|---|
+| Voyager 1 launch | 1977-09-05 12:56 | 12:56:01 UT: https://science.nasa.gov/mission/voyager/voyager-1/ |
+| Voyager 2 launch | 1977-08-20 14:29 | 14:29:44 UT: https://science.nasa.gov/mission/voyager/voyager-2/ |
+| Pale Blue Dot photo | 1990-02-14 04:48 | 04:48 GMT: https://science.nasa.gov/mission/voyager/voyager-1s-pale-blue-dot/ |
+| Voyager 1, interstellar space | 2012-08-25 | August 25, 2012: https://www.nasa.gov/news-release/nasa-spacecraft-embarks-on-historic-journey-into-interstellar-space/ |
+| Voyager 2, interstellar space | 2018-11-05 | November 5, 2018: https://www.nasa.gov/news-release/nasas-voyager-2-probe-enters-interstellar-space/ |
+| One light-day from Earth | 2026-11-18 10:16 | 5:16:07 a.m. EST (10:16:07 UTC), 25,902,068,356 km: https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/ |
+
+- The app's path starts about an hour after each launch, so the clock goes to 13:59 and 15:32. The message gives the launch time.
+- For interstellar space only the day is given here, and the clock goes to 12:00. NASA says Voyager 1's change took about 13 hours
+  (https://science.nasa.gov/mission/voyager/questions-and-answers-with-dr-ed-stone/).
+- Voyager 2's crossing has other dates too. JPL Horizons has November 15, 2018. The key dates on NASA's Voyager 2 page have November 25.
+  The app uses the announcement.
+- One light-day comes from the app's own path and Earth: 25,902,068,194 km at 10:16:00, and one light-day is first passed between 10:16 and 10:17.
+
+### Flyby distances compared with published ones
+
+**This table is the check.** All eleven agree within 0.15%. The app's values are from its own paths, planets and moons at closest
+approach. Published distances are from the **center**, from the mission description in NASA's Planetary Data System (PDS),
+http://pds-rings.seti.org/voyager/mission/. It says "center" for the planets. Its tables of moons do not say, but their numbers fit the
+center and not the surface.
+
+| Craft | Body | Time in the app | App, from center | Published, from center | Difference | App, height |
+|---|---|---|---|---|---|---|
+| Voyager 1 | Jupiter | 1979-03-05 12:04:35 | 348,892 km | 348,890 km | 0.00% | 277,445 km |
+| Voyager 1 | Io | 1979-03-05 15:13:20 | 20,569 km | 20,570 km | 0.00% | 18,748 km |
+| Voyager 1 | Titan | 1980-11-12 05:40:22 | 6,499 km | 6,490 km | +0.14% | 3,924 km |
+| Voyager 1 | Saturn | 1980-11-12 23:45:43 | 184,141 km | 184,300 km | -0.09% | 126,295 km |
+| Voyager 2 | Ganymede | 1979-07-09 07:14:31 | 62,127 km | 62,130 km | 0.00% | 59,496 km |
+| Voyager 2 | Jupiter | 1979-07-09 22:29:02 | 721,673 km | 721,670 km | 0.00% | 650,292 km |
+| Voyager 2 | Saturn | 1981-08-26 03:24:05 | 161,126 km | 161,000 km | +0.08% | 101,155 km |
+| Voyager 2 | Miranda | 1986-01-24 17:02:52 | 28,242 km | 28,260 km (NASA's Voyager 2 page; PDS has 29,000) | -0.06% | 28,006 km |
+| Voyager 2 | Uranus | 1986-01-24 17:58:51 | 107,153 km | 107,000 km | +0.14% | 81,686 km |
+| Voyager 2 | Neptune | 1989-08-25 03:55:40 | 29,241 km | 29,240 km | 0.00% | 4,881 km |
+| Voyager 2 | Triton | 1989-08-25 09:10:09 | 39,734 km | 39,790 km | -0.14% | 38,381 km |
+
+Heights above planets are from the flattened shape at 1 bar of pressure, which is close to the **cloud tops** but not the same thing.
+They are compared here only for information. The published heights are from NASA's fact sheet
+(https://science.nasa.gov/mission/voyager/fact-sheet/), NASA's pages for each Voyager (above), and its history articles:
+
+| Flyby | App | Published | Difference |
+|---|---|---|---|
+| Voyager 1, Jupiter | 277,445 km | 277,400 km from the cloud tops (fact sheet); 280,000 km (Voyager 1 page) | 0.0%; -0.9% |
+| Voyager 2, Jupiter | 650,292 km | 650,180 km from the cloud tops (fact sheet); 645,000 km (Voyager 2 page) | 0.0%; +0.8% |
+| Voyager 1, Saturn | 126,295 km | 126,000 km (Voyager 1 page); **64,200 km from the cloud tops (fact sheet)** | +0.2%; **does not agree** |
+| Voyager 2, Saturn | 101,155 km | 101,000 km (Voyager 2 page); **41,000 km from the cloud tops (fact sheet)** | +0.2%; **does not agree** |
+| Voyager 2, Uranus | 81,686 km | 81,500 km from the cloud tops (fact sheet) | +0.2% |
+| Voyager 2, Neptune | 4,881 km | 4,950 km above the north pole (https://science.nasa.gov/mission/voyager/planetary-voyage/); 4,800 km over the cloud tops (Voyager 2 page); 5,000 km (fact sheet); **3,408 miles, 5,485 km (https://www.nasa.gov/history/30-years-ago-voyager-2-explores-neptune/)** | -1.4%; +1.7%; -2.4%; **-11%** |
+
+**Where NASA's own pages disagree with each other** (in each, one or more figures are over 2% from the app):
+
+- **Saturn.** The fact sheet has 64,200 km and 41,000 km. NASA's pages for each craft have 126,000 km and 101,000 km, and the PDS distances
+  from the center fit those, as the app does. The fact sheet's two heights look as if Saturn's radius (60,330 km) was taken off twice:
+  184,300 - 2 x 60,330 = 63,640, and 161,000 - 2 x 60,330 = 40,340. This is a guess.
+- **Neptune.** Its height is 4,800, 4,950, 5,000 or 5,485 km, depending on the page. 5,485 km does not fit the
+  published distance from the center, 29,240 km, which leaves at most 4,900 km above a pole with a radius of 24,341 km. 5,000 km is a round number.
+- **Miranda.** PDS has 29,000 km, a round number, and the Voyager 2 page has 28,260 km.
+- **Voyager 2 at Jupiter.** A history article has 350,000 miles (563,000 km) from the cloud tops, and the fact sheet has 650,180 km
+  (https://www.nasa.gov/feature/40-years-ago-voyager-2-explores-jupiter).
+- **Distance at the Pale Blue Dot photo.** See the last list below.
+
+**A trap in the published times.** NSSDCA's table (https://nssdc.gsfc.nasa.gov/planetary/voyager-periapse.html) gives times such as
+12:05:26 for Voyager 1 at Jupiter and calls them UTC. NASA's Planetary Voyage page (above) gives the same times as Ephemeris Time, which was
+50 to 56 seconds ahead of UTC. Read that way they agree with the app within about 5 seconds. Read as UTC they would be about a minute late.
+NASA's Voyager 2 page has 01:21 for Saturn; PDS has 03:24, as the app does.
+
+### Other facts in the messages
+
+- First active volcanoes seen on another world: https://science.nasa.gov/photojournal/io-volcanic-eruption/
+- Titan's haze, and Saturn's gravity turning Voyager 1 away from the planets' plane: https://www.nasa.gov/history/40-years-ago-voyager-1-explores-saturn/
+- Earth smaller than one dot (0.12 pixel): https://www.jpl.nasa.gov/images/pia00452-solar-system-portrait-earth-as-pale-blue-dot/ . That caption
+  also says more than 4 billion miles (6.4 billion km) from Earth, 6% more than the app's 6.055 billion km. The Pale Blue Dot page (above) has
+  6 billion km from the Sun, which fits the app.
+- First spacecraft one light-day away: https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/
+- First to visit Uranus, closest pass of any planet at Neptune, and signs of geysers on Triton: https://www.nasa.gov/history/30-years-ago-voyager-2-explores-neptune/
