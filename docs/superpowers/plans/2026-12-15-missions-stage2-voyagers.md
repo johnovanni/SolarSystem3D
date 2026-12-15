@@ -168,14 +168,14 @@ public sealed class MissionSession
 }
 ```
 
-Pace: the smallest of the cruise rate (time between the events on each side ÷ 20 s) and, for each event, `2 × SlowHalfWidth ÷ 30 s + distance to its window ÷ 1.5 s`. It is the same running backwards.
+Pace: the smallest of the cruise rate (time between the events on each side ÷ 20 s) and, for each event, `2 × SlowHalfWidth ÷ 30 s + distance to its window ÷ 1.5 s`. It is the same running backwards. Where the cruise rate changes from one stretch to the next, it is eased the same way, so it never jumps.
 
 **Events.** Planet flybys use a half width of 1.5 days, moon flybys 3 hours, others 10 days.
 - **Voyager 1:** Launch (1977-09-05 12:56), Jupiter, Io, Titan, Saturn, "Pale Blue Dot" photo (1990-02-14), Interstellar space (2012-08-25), One light-day from Earth (2026-11-18, from the path itself).
 - **Voyager 2:** Launch (1977-08-20 14:29), Jupiter, Saturn, Uranus, Neptune, Triton, Interstellar space (2018-11-05).
 - Flyby times come from the table. Check each other date against a NASA page and record the page. JPL Horizons gives 2018-11-15 for Voyager 2's crossing; use NASA's announcement and note the difference. Messages are one or two plain sentences; flyby messages give the height above the surface from `SurfaceHeight`, rounded as NASA would. Compare every flyby distance with a published NASA or JPL figure (design §6.3) and record both, saying whether the published one is from the center or from the cloud tops.
 
-- [ ] **Step 1: Failing tests**: pace from each event to the next takes 12 to 45 real seconds (moon events on the same day as a planet: at least 8), the whole mission under 8 minutes, no step changes the rate by more than 3× in 0.5 real seconds, rate always positive; `StartTwiceKeepsTheFirstBefore`; `LeaveReturnsItOnce`; states before launch, in flight, after the end; next and previous at, just before and just after an event; search finds "voy", "VOYAGER 2" and "saturn" (by event); `OneLightDayMatchesThePath` (the distance from Earth that day is 25.902 billion km within 0.2%); every message under 160 characters.
+- [ ] **Step 1: Failing tests**: pace from each event to the next takes 12 to 90 real seconds (moon events on the same day as a planet: at least 8), the whole mission under 8 minutes, no step changes the rate by more than 3× in 0.5 real seconds, rate always positive; `StartTwiceKeepsTheFirstBefore`; `LeaveReturnsItOnce`; states before launch, in flight, after the end; next and previous at, just before and just after an event (`Previous` goes back to the latest event, or to the one before it while still inside that event's slow window, so repeated presses step back even with the clock running); search finds "voy", "VOYAGER 2" and "saturn" (by event); `OneLightDayMatchesThePath` (the distance from Earth that day is 25.902 billion km within 0.2%); every message under 160 characters.
 - [ ] **Step 2:** fail. **Step 3:** implement. **Step 4:** pass. **Step 5: Commit** "Mission list, events, pace and session".
 
 ### Task 4: Drawing the spacecraft and its path
