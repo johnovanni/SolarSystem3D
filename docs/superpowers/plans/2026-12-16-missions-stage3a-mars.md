@@ -37,7 +37,7 @@ down and touch the ground. The marker stays at the landing place as Mars turns t
 | Mission | Solid | Dashed |
 |---|---|---|
 | Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance | All of it, to the ground | Nothing |
-| Pathfinder | February 1997 to just above Mars | The first two months (calculated) and the last five minutes |
+| Pathfinder | February 1997 to 9 km above the ground, the last part from what the probe itself measured (found on 2026-12-16) | The first two months (calculated), 49 seconds before the measurements start, and the last two minutes |
 | Tianwen-1 | July to November 5, 2020 (tracked by volunteers) | November to its arrival, and the landing. Its three months in orbit are not drawn |
 
 ## Choices I made (change any)
