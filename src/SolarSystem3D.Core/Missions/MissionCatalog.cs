@@ -3,8 +3,9 @@ using System.Globalization;
 namespace SolarSystem3D.Core.Missions;
 
 /// <summary>
-/// The missions the app knows. Dates are from NASA, JPL, ESA's and China's pages, each read by hand; the sources are in
-/// Data/Embedded/Missions/CREDITS.md (the Voyagers) and MARS-CREDITS.md (the Mars missions, under "Event sources"). The heights in the Voyagers'
+/// The missions the app knows. The Voyagers' dates are from NASA; the Mars missions' are from NASA, JPL, NASA's Planetary Data System, NSSDCA, a
+/// Chinese news agency, Springer articles, Spaceflight Now, Universe Today and Wikipedia, each page opened and listed in the credits. The sources
+/// are in Data/Embedded/Missions/CREDITS.md (the Voyagers) and MARS-CREDITS.md (the Mars missions, under "Event sources"). The heights in the Voyagers'
 /// messages are above the flattened planet (<see cref="SurfaceHeight"/>), rounded to 1,000 km, or to 100 km below 100,000 km. Tests work them out again.
 /// </summary>
 public static class MissionCatalog
@@ -75,71 +76,61 @@ public static class MissionCatalog
             Launch("1996-12-04 06:58:30",
                 "Mars Pathfinder lifted off from Cape Canaveral, Florida, at 06:58 UTC. The path shown here starts at the moment of launch."),
             Entry("1997-07-04 16:51:51.9",
-                "Pathfinder reaches the top of Mars's atmosphere, 125 km above the ground. A parachute, rockets and airbags slow it for the landing."),
+                "Pathfinder reaches the top of Mars's atmosphere, 125 km up. A heat shield, parachute and rockets slow it; airbags soften the landing."),
             Landing("1997-07-04 16:56:55",
                 "Pathfinder lands in Ares Vallis, on airbags, before dawn. The marker stays at the landing place as Mars turns."),
             Later("Last message", "1997-09-27 12:00", "the last message",
                 "Pathfinder sends its last data to Earth, after nearly three months on Mars. It had sent back 2.3 billion bits of information."),
-        })) { Landing = LandingSites.Pathfinder, Source = "NASA/JPL (Horizons, NAIF archive) and NASA's Planetary Data System; first two months calculated here",
-              AccuracyNote = "Its first two months and the last two minutes of its descent are calculated; the rest of the descent is from what the probe itself measured." },
+        })) { SearchWords = "rover lander Sojourner", Landing = LandingSites.Pathfinder, Source = "NASA/JPL (Horizons, NAIF archive) and NASA's Planetary Data System; first two months calculated here",
+              AccuracyNote = "Its first two months, the 49 seconds before its sensors' record begins, and the last two minutes of its descent are calculated." },
         new Mission("spirit", "Spirit", "Mars", "NASA", Utc("2003-06-10 17:58"), -254, Array.AsReadOnly(new[]
         {
             Launch("2003-06-10 18:31",
                 "Spirit lifted off from Cape Canaveral, Florida, at 17:58 UTC. The path shown here starts about half an hour later."),
-            Entry("2004-01-04 04:19:54.5", "Spirit reaches the top of Mars's atmosphere, 125 km above the ground. A parachute, rockets and airbags slow it for the landing."),
+            Entry("2004-01-04 04:19:54.5", "Spirit reaches the top of Mars's atmosphere, 125 km up. A heat shield, parachute and rockets slow it; airbags soften the landing."),
             Landing("2004-01-04 04:25:32",
-                "Spirit lands in Gusev Crater, on airbags. The marker stays at the landing place; its drives are not drawn."),
+                "Spirit lands in Gusev Crater, on airbags. The marker stays there; the rover's drives are not drawn."),
             Later("Last message", "2010-03-22 12:00", "the last message",
-                "Spirit sends its last message, after more than six years on Mars. Stuck in sand, it could not tilt its panels toward the winter Sun."),
-        })) { Landing = LandingSites.Spirit, Source = "NASA/JPL, Spirit path files (NAIF archive)", AccuracyNote = RoverDrives },
+                "Spirit sends its last message, after more than six years on Mars. Stuck in sand, it could not tilt its panels to get through winter."),
+        })) { SearchWords = "rover", Landing = LandingSites.Spirit, Source = "NASA/JPL, Spirit path files (NAIF archive)", AccuracyNote = RoverDrives },
         new Mission("opportunity", "Opportunity", "Mars", "NASA", Utc("2003-07-08 03:18"), -253, Array.AsReadOnly(new[]
         {
             Launch("2003-07-08 04:36",
                 "Opportunity lifted off from Cape Canaveral, Florida, at 03:18 UTC. The path shown here starts about 78 minutes later."),
-            Entry("2004-01-25 04:48:43.4", "Opportunity reaches the top of Mars's atmosphere, 125 km up. A parachute, rockets and airbags slow it for the landing."),
+            Entry("2004-01-25 04:48:43.4", "Opportunity reaches the top of Mars's atmosphere, 125 km up. A heat shield, parachute and rockets slow it; airbags soften the landing."),
             Landing("2004-01-25 04:54:21",
-                "Opportunity lands inside Eagle Crater on Meridiani Planum. The marker stays at the landing place; its drives are not drawn."),
+                "Opportunity lands inside Eagle Crater on Meridiani Planum. The marker stays there; the rover's drives are not drawn."),
             Later("Last message", "2018-06-10 12:00", "the last message",
-                "Opportunity sends its last message, after more than 14 years on Mars. A planet-wide dust storm had blocked the Sun from its panels."),
-        })) { Landing = LandingSites.Opportunity, Source = "NASA/JPL, Opportunity path files (NAIF archive)", AccuracyNote = RoverDrives },
+                "Opportunity sends its last message, after more than 14 years on Mars. A dust storm that soon covered the planet had blocked the Sun."),
+        })) { SearchWords = "rover", Landing = LandingSites.Opportunity, Source = "NASA/JPL, Opportunity path files (NAIF archive)", AccuracyNote = RoverDrives },
         new Mission("phoenix", "Phoenix", "Mars", "NASA", Utc("2007-08-04 09:26"), -84, Array.AsReadOnly(new[]
         {
             Launch("2007-08-04 10:47",
-                "Phoenix lifted off from Cape Canaveral, Florida, at 09:26 UTC. The path shown here starts about 81 minutes later."),
-            Entry("2008-05-25 23:31:13.1", "Phoenix reaches the top of Mars's atmosphere, 125 km above the ground. A parachute and rockets slow it for the landing."),
+                "Phoenix lifted off from Cape Canaveral, Florida, at 09:26 UTC. The path shown here starts about 80 minutes later."),
+            Entry("2008-05-25 23:31:13.1", "Phoenix reaches the top of Mars's atmosphere, 125 km above the ground. A heat shield, parachute and rockets slow it for the landing."),
             Landing("2008-05-25 23:38:24",
-                "Phoenix lands in Green Valley on Vastitas Borealis, near the north pole, using rockets. The marker stays at the landing place."),
+                "Phoenix lands in Green Valley on Vastitas Borealis, in the far north, using rockets. The marker stays at the landing place."),
             Later("Last message", "2008-11-02 12:00", "the last message",
-                "Phoenix sends its last message, after more than five months on Mars. In the arctic winter the Sun is too low to recharge its batteries."),
-        })) { Landing = LandingSites.Phoenix, Source = "NASA/JPL, Phoenix path files (NAIF archive)" },
+                "Phoenix sends its last message, after more than five months on Mars. Summer is ending there, and the Sun is too low to charge it."),
+        })) { SearchWords = "lander", Landing = LandingSites.Phoenix, Source = "NASA/JPL, Phoenix path files (NAIF archive)" },
         new Mission("curiosity", "Curiosity", "Mars", "NASA", Utc("2011-11-26 15:02"), -76, Array.AsReadOnly(new[]
         {
             Launch("2011-11-26 15:52",
                 "Curiosity lifted off from Cape Canaveral, Florida, at 15:02 UTC. The path shown here starts about 50 minutes later."),
-            Entry("2012-08-06 05:10:46.3", "Curiosity reaches the top of Mars's atmosphere, 125 km above the ground. A parachute and rockets slow it for the landing."),
+            Entry("2012-08-06 05:10:46.3", "Curiosity reaches the top of Mars's atmosphere, 125 km above the ground. A heat shield, parachute and rockets slow it for the landing."),
             Landing("2012-08-06 05:17:57",
-                "Curiosity lands in Gale Crater, lowered on cables by a rocket stage. The marker stays at the landing place; its drives are not drawn."),
-        })) { Landing = LandingSites.Curiosity, Source = "NASA/JPL, Curiosity path files (NAIF archive)", AccuracyNote = RoverDrives },
+                "Curiosity lands in Gale Crater, lowered on cables by a rocket stage. The marker stays there; the rover's drives are not drawn."),
+        })) { SearchWords = "rover", Landing = LandingSites.Curiosity, Source = "NASA/JPL, Curiosity path files (NAIF archive)", AccuracyNote = RoverDrives },
         new Mission("insight", "InSight", "Mars", "NASA", Utc("2018-05-05 11:05"), -189, Array.AsReadOnly(new[]
         {
             Launch("2018-05-05 12:39",
                 "InSight lifted off from Vandenberg, California, at 11:05 UTC. The path shown here starts about 94 minutes later."),
-            Entry("2018-11-26 19:39:04.4", "InSight reaches the top of Mars's atmosphere, 125 km above the ground. A parachute and rockets slow it for the landing."),
+            Entry("2018-11-26 19:39:04.4", "InSight reaches the top of Mars's atmosphere, 125 km above the ground. A heat shield, parachute and rockets slow it for the landing."),
             Landing("2018-11-26 19:44:52",
                 "InSight lands in Elysium Planitia, a flat plain, using rockets. The marker stays at the landing place as Mars turns."),
             Later("End of mission", "2022-12-21 12:00", "the end of the mission",
                 "NASA ends the InSight mission. The lander had not answered two calls since its last message on December 15, so its batteries had run out."),
-        })) { Landing = LandingSites.InSight, Source = "NASA/JPL, InSight path files (NAIF archive)" },
-        new Mission("perseverance", "Perseverance", "Mars", "NASA", Utc("2020-07-30 11:50"), -168, Array.AsReadOnly(new[]
-        {
-            Launch("2020-07-30 12:52",
-                "Perseverance lifted off from Cape Canaveral, Florida, at 11:50 UTC. The path shown here starts about an hour later."),
-            Entry("2021-02-18 20:36:52.5", "Perseverance reaches the top of Mars's atmosphere, 125 km above the ground. A parachute and rockets slow it for the landing."),
-            Landing("2021-02-18 20:43:49",
-                "Perseverance lands in Jezero Crater, lowered on cables by a rocket stage. The marker stays at the landing place; its drives are not drawn."),
-            Later("First flight of Ingenuity", "2021-04-19 07:34", "Ingenuity's first flight",
-                "Ingenuity, a helicopter carried by Perseverance, makes the first powered flight on another planet. It stays in the air for 39 seconds."),
-        })) { Landing = LandingSites.Perseverance, Source = "NASA/JPL, Perseverance path files (NAIF archive)", AccuracyNote = RoverDrives },
+        })) { SearchWords = "lander", Landing = LandingSites.InSight, Source = "NASA/JPL, InSight path files (NAIF archive)" },
         new Mission("tianwen-1", "Tianwen-1", "Mars", "China (CNSA)", Utc("2020-07-23 04:41"), -9901491, Array.AsReadOnly(new[]
         {
             Launch("2020-07-23 05:59",
@@ -152,17 +143,27 @@ public static class MissionCatalog
                 "Tianwen-1 fires its main engine for about 15 minutes and goes into orbit around Mars. Its orbit is not drawn, so the marker disappears.",
                 TimeSpan.Zero, "orbit", null),
             Entry("2021-05-14 23:08:54.9",
-                "The Zhurong lander reaches 125 km above the ground. China has not published the descent, so the path from here is calculated."),
+                "The Zhurong lander reaches 125 km above the ground. The app has no measurements of its descent, so the path shown is calculated."),
             Landing("2021-05-14 23:18",
-                "The lander carrying the Zhurong rover touches down in Utopia Planitia. The marker stays at the landing place; its drives are not drawn."),
-            Later("Zhurong rover's last activity", "2022-05-20 12:00", "the rover's last activity",
+                "The lander carrying the Zhurong rover touches down in Utopia Planitia. The marker stays there; the rover's drives are not drawn."),
+            Later("Zhurong rover's last activity", "2022-05-18 12:00", "the rover's last activity",
                 "Zhurong goes into hibernation for the Martian winter. China has not heard from the rover since, and dust may be covering its solar panels."),
-        })) { Landing = LandingSites.Tianwen1, Source = "Volunteers' path in JPL Horizons; later parts calculated here",
-              AccuracyNote = "Its descent is calculated from the landing place, which was probably planned and not measured, and the rover's drives are not drawn." },
+        })) { SearchWords = "rover lander orbiter", Landing = LandingSites.Tianwen1, Source = "Volunteers' path in JPL Horizons; later parts calculated here",
+              AccuracyNote = "Its descent is calculated, from a position it radioed, which was probably a planned one, to the published landing place. The rover's drives are not drawn." },
+        new Mission("perseverance", "Perseverance", "Mars", "NASA", Utc("2020-07-30 11:50"), -168, Array.AsReadOnly(new[]
+        {
+            Launch("2020-07-30 12:52",
+                "Perseverance lifted off from Cape Canaveral, Florida, at 11:50 UTC. The path shown here starts about an hour later."),
+            Entry("2021-02-18 20:36:52.5", "Perseverance reaches the top of Mars's atmosphere, 125 km up. A heat shield, parachute and rockets slow it for the landing."),
+            Landing("2021-02-18 20:43:49",
+                "Perseverance lands in Jezero Crater, lowered on cables by a rocket stage. The marker stays there; the rover's drives are not drawn."),
+            Later("First flight of Ingenuity", "2021-04-19 07:34", "Ingenuity's first flight",
+                "Ingenuity, a helicopter carried by Perseverance, makes the first powered, controlled flight on another planet. It lasts 39 seconds."),
+        })) { SearchWords = "rover helicopter", Landing = LandingSites.Perseverance, Source = "NASA/JPL, Perseverance path files (NAIF archive)", AccuracyNote = RoverDrives },
     });
 
     /// <summary>
-    /// The missions with this text in their name, group or operator, or in the name of one of their events, ignoring case: "mars" finds the eight
+    /// The missions with this text in their name, group, operator or search words (rover, lander, helicopter), or in the name of one of their events, ignoring case: "mars" finds the eight
     /// Mars missions and "china" Tianwen-1. All of them for no text.
     /// </summary>
     public static IReadOnlyList<Mission> Search(string text)
@@ -170,7 +171,7 @@ public static class MissionCatalog
         ArgumentNullException.ThrowIfNull(text);
         text = text.Trim();
         bool Has(string name) => name.Contains(text, StringComparison.OrdinalIgnoreCase);
-        return All.Where(m => Has(m.Name) || Has(m.Group) || Has(m.Operator) || m.Events.Any(e => Has(e.Name))).ToArray();
+        return All.Where(m => Has(m.Name) || Has(m.Group) || Has(m.Operator) || Has(m.SearchWords) || m.Events.Any(e => Has(e.Name))).ToArray();
     }
 
     private static MissionEvent Launch(string utc, string message) => Event("Launch", utc, message, LaunchSlow, "launch", "399");

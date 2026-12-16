@@ -170,7 +170,7 @@ public class MissionPaceTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ Mars
 
-    private static readonly string[] MarsIds = ["pathfinder", "spirit", "opportunity", "phoenix", "curiosity", "insight", "perseverance", "tianwen-1"];
+    private static readonly string[] MarsIds = ["pathfinder", "spirit", "opportunity", "phoenix", "curiosity", "insight", "tianwen-1", "perseverance"];
     private static IEnumerable<Mission> Mars => MarsIds.Select(id => MissionCatalog.All.Single(m => m.Id == id));
     public static TheoryData<string> MarsMissions
     {

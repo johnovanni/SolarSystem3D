@@ -318,7 +318,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
 
     // ------------------------------------------------------------------ the Mars missions
 
-    private static readonly string[] MarsIds = ["pathfinder", "spirit", "opportunity", "phoenix", "curiosity", "insight", "perseverance", "tianwen-1"];
+    private static readonly string[] MarsIds = ["pathfinder", "spirit", "opportunity", "phoenix", "curiosity", "insight", "tianwen-1", "perseverance"];
     public static TheoryData<string> MarsMissions
     {
         get
@@ -408,6 +408,10 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         // At 125 km the height says so, and it falls to nothing at the touchdown.
         Assert.Matches("^(About )?1[23]\\d km$", Value(At(m, entry).Rows, "Height above the landing place"));
         Assert.Matches("^(About )?[0-9.,]+ (m|km)$", Value(At(m, m.Landing.TouchdownUtc.AddSeconds(-1)).Rows, "Height above the landing place"));
+        // Tracked, the descent rests on the craft's own sensors, not on radio tracking alone.
+        var tracked = At(m, m.Landing.TouchdownUtc.AddSeconds(-30));
+        if (tracked.Label == PathLabel.Tracked)
+            Assert.StartsWith("Radio tracking as far as Mars, then a descent worked out from the craft's own sensors.", Value(tracked.Rows, "Accuracy"));
         // Before it is down to 1,000 km, and after the 125 km, it is the usual rows with the speed relative to Mars.
         var far = At(m, entry.AddMinutes(-40)); // for Tianwen-1 the hours before are in its gap
         Assert.Equal(MissionFactsKind.Flying, far.Kind);
@@ -448,13 +452,14 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
             Assert.Equal(MissionFactsKind.InOrbit, facts.Kind);
             Assert.Equal(["Where", "Distance from the Sun", "Distance from Earth", "Light time from Earth", "Accuracy", "Source"], facts.Rows.Select(r => r.Label));
             Assert.Equal("In orbit around Mars. Its orbit is not drawn.", facts.Rows[0].Value);
-            Assert.StartsWith("About ", Value(facts.Rows, "Distance from Earth"));
+            Assert.DoesNotContain("About", string.Join(" ", facts.Rows.Select(r => r.Value))); // Mars itself, exactly
             Assert.Equal(m.Source, Value(facts.Rows, "Source"));
         }
         double jd = AstroTime.ToJulianDayTT(Utc(2021, 3, 20));
         double earthKm = (System.PositionAt("499", jd) - System.PositionAt("399", jd)).Length * AuKm;
-        double unit = Math.Pow(10, Math.Floor(Math.Log10(earthKm)) - 1); // two figures
-        Assert.Equal("About " + MissionFacts.Distance(Math.Round(earthKm / unit) * unit), Value(At(m, Utc(2021, 3, 20)).Rows, "Distance from Earth"));
+        Assert.Equal(MissionFacts.Distance(earthKm), Value(At(m, Utc(2021, 3, 20)).Rows, "Distance from Earth"));
+        Assert.Equal(MissionFacts.Distance((System.PositionAt("499", jd)).Length * AuKm), Value(At(m, Utc(2021, 3, 20)).Rows, "Distance from the Sun"));
+        Assert.Equal(MissionFacts.LightTime(earthKm / 299_792.458), Value(At(m, Utc(2021, 3, 20)).Rows, "Light time from Earth"));
     }
 
     /// <summary>All eight at exactly the published touchdown are on the ground (the shared rule), as at any time up to the end of the mission.</summary>
@@ -541,5 +546,36 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(h, MissionFacts.LocalMeanSolarHours(10, jd + 88_775.244 / 86400), 1e-4);
         Assert.Equal((h + 90 / 15.0) % 24, MissionFacts.LocalMeanSolarHours(100, jd), 1e-9);
         Assert.InRange(MissionFacts.LocalMeanSolarHours(-30, jd), 0, 24);
+    }
+
+    /// <summary>Tianwen-1 is as near Mars and as low in the minutes before its gap, three months before it lands: that is not a descent.</summary>
+    [Fact]
+    public void TheMinutesBeforeTianwensGapAreNotADescent()
+    {
+        var m = Get("tianwen-1");
+        var orbit = m.Events.Single(e => e.Name == "Orbit around Mars").Utc;
+        foreach (var utc in new[] { Utc(2021, 2, 10, 11).AddMinutes(51), orbit, orbit.AddMinutes(5), orbit.AddMinutes(7.9) })
+        {
+            var facts = At(m, utc);
+            Assert.Equal(MissionFactsKind.Flying, facts.Kind);
+            Assert.Contains(facts.Rows, r => r.Label == "Distance to Mars");
+            Assert.DoesNotContain(facts.Rows, r => r.Label.Contains("landing place"));
+        }
+    }
+
+    [Fact]
+    public void ACalculatedHeightHasNoFalseDecimals()
+    {
+        foreach (var id in new[] { "tianwen-1", "pathfinder" })
+        {
+            var m = Get(id);
+            for (var utc = m.Landing!.TouchdownUtc.AddMinutes(-9); utc < m.Landing.TouchdownUtc; utc = utc.AddSeconds(3))
+            {
+                var facts = At(m, utc);
+                if (facts.Kind != MissionFactsKind.Descending || facts.Label == PathLabel.Tracked) continue;
+                foreach (var label in new[] { "Height above the landing place", "Distance to the landing place" })
+                    Assert.DoesNotMatch("^About [0-9,]+\\.0 ", Value(facts.Rows, label));
+            }
+        }
     }
 }

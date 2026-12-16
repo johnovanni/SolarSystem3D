@@ -111,7 +111,10 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         {
             Source = craft.Source, AccuracyNote = craft.AccuracyNote, Utc = utc,
         };
-        if (craft.Landing is { } landing && nearest.Body.Id == landing.BodyId && nearest.HeightKm < DescentKm)
+        // Coming down only if the unbroken run of the path that holds the date ends at the touchdown: Tianwen-1 is just as near Mars, and low, in
+        // the minutes before its gap, three months before it lands.
+        if (craft.Landing is { } landing && nearest.Body.Id == landing.BodyId && nearest.HeightKm < DescentKm
+            && craft.Track.RunAt(jd).End >= landing.LandedFromJd(craft.Track))
         {
             double siteKm = (position - (craft.BodyPositionAt(landing.BodyId, jd) + landing.FromCenterAt(jd))).Length * AuKm;
             return facts with { Kind = MissionFactsKind.Descending, Site = landing, SiteKm = siteKm, GroundSpeed = SpeedOverTheGround(craft, landing, utc) };
@@ -253,10 +256,10 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     private List<(string, string)> OrbitRows() =>
     [
         ("Where", $"In orbit around {Nearest.Body.Name}. Its orbit is not drawn."),
-        ("Distance from the Sun", "About " + Distance(Rounded(SunKm, 2))),
-        ("Distance from Earth", "About " + Distance(Rounded(EarthKm, 2))),
-        ("Light time from Earth", "About " + LightTime(Rounded(EarthKm / LightKmPerSecond, 2))),
-        ("Accuracy", $"The orbit is not drawn, so these are the distances of {Nearest.Body.Name} itself, which the craft stays near."),
+        ("Distance from the Sun", Distance(SunKm)),
+        ("Distance from Earth", Distance(EarthKm)),
+        ("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)),
+        ("Accuracy", $"The orbit is not drawn, so these are the exact distances of {Nearest.Body.Name} itself, which the craft stays near."),
         ("Source", Source),
     ];
 
@@ -285,6 +288,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     private string AccuracyText()
     {
         string sentence = IsTrackingInferred ? PathLabels.InferredTracking
+            : Kind == MissionFactsKind.Descending && Label == PathLabel.Tracked ? "Radio tracking as far as Mars, then a descent worked out from the craft's own sensors."
             : Label == PathLabel.Predicted && Source != MissionCatalog.VoyagerSource ? "Predicted from the last positions that the probe radioed; China has not published its path."
             : Label.Accuracy();
         return AccuracyNote is null ? sentence : sentence + " " + AccuracyNote;
@@ -332,7 +336,9 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
             double step = Math.Pow(10, Math.Floor(Math.Log10(value)) - 1);
             value = Math.Round(value / step, MidpointRounding.AwayFromZero) * step;
         }
-        string text = value < 100 && unit == "km" ? string.Create(Inv, $"{value:F1} {unit}") : string.Create(Inv, $"{value:N0} {unit}");
+        // Two figures are all a calculated path allows, so no decimal where the second figure is before the point: "About 45 km", not "45.0".
+        string text = exact ? (value < 100 && unit == "km" ? string.Create(Inv, $"{value:F1} {unit}") : string.Create(Inv, $"{value:N0} {unit}"))
+            : value < 10 ? string.Create(Inv, $"{value:0.#} {unit}") : string.Create(Inv, $"{value:N0} {unit}");
         return exact ? text : "About " + text;
     }
 

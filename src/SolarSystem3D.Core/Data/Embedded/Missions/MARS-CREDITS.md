@@ -290,12 +290,12 @@ the real launch time.
 |---|---|---|---|
 | Pathfinder | 1996-12-04 06:58 | https://pds.nasa.gov/data/mpfl-m-imp-2-edr-v1.0/mpim_0002/document/mission.htm (read): "launched December 4, 1996, at 6:58 am UTC (1:58 am EST)". NSSDCA 1996-068A (read): "at 6:58:00 UT". | Wikipedia (read): 06:58:07 UTC. |
 | Spirit | 2003-06-10 17:58 | NSSDCA 2003-027A (read): "10 June 2003 at 17:58:46.773 UT". | Wikipedia (read): 17:58:47. |
-| Opportunity | 2003-07-08 03:18 | Wikipedia, Opportunity (read): "July 8, 2003, 03:18 UTC", and in the text "July 7, 2003, at 11:18 p.m. EDT", the same moment. | NSSDCA 2003-032A (read) gives no time. No NASA page with the time was read. |
+| Opportunity | 2003-07-08 03:18 | NASA, https://science.nasa.gov/mission/mer-opportunity/ (read): "July 7, 2003 / 20:18:15 PDT", which is 03:18:15 UTC on July 8. | Wikipedia (read): "July 8, 2003, 03:18 UTC". NSSDCA 2003-032A (read) gives no time. |
 | Phoenix | 2007-08-04 09:26 | NSSDCA 2007-034A (read): "04 August 2007 at 09:26:34 UT (5:26 a.m. EDT)". | Wikipedia (read): the same. |
 | Curiosity | 2011-11-26 15:02 | NSSDCA 2011-070A (read): "26 November 2011 at 15:02 UT (10:52 a.m. EST)". | Wikipedia (read): 15:02:00. |
 | InSight | 2018-05-05 11:05 | NSSDCA 2018-042A (read): "5 May 2018 at 11:05 UT". NASA, https://blogs.nasa.gov/kennedy/2018/05/05/insight-headed-for-mars-following-launch-on-atlas-v/ (search result only): 4:05 a.m. PDT. | Wikipedia (read): 11:05:01. |
 | Perseverance | 2020-07-30 11:50 | NSSDCA 2020-052A (read): "30 July 2020 at 11:50 UT". NASA, https://www.nasa.gov/news-release/nasa-ula-launch-mars-2020-perseverance-rover-mission-to-red-planet/ (search result only): 7:50 a.m. EDT. | Wikipedia (read): 11:50:00. |
-| Tianwen-1 | 2020-07-23 04:41 | Wikipedia, Tianwen-1 (read): "23 July 2020, 04:41:15 UTC", citing Space.com and SpaceNews; launch site Wenchang. Space.com (search result only): "12:41 a.m. EDT (0441 GMT; 12:41 p.m. local)". | No CNSA page was read. |
+| Tianwen-1 | 2020-07-23 04:41 | JPL Horizons' notes for -9901491 (read, https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-9901491'&OBJ_DATA='YES'&MAKE_EPHEM='NO'): "Jul 23, 2020 04:41 UTC", "Long March 5 from Wenchang (Hainan Island)". | Wikipedia, Tianwen-1 (read): "04:41:15 UTC". Space.com (search result only): "0441 GMT". |
 
 ### Entering the atmosphere, and the landing
 
@@ -308,10 +308,14 @@ Perseverance, NSSDCA 2020-052A (read): "heat shield, parachute, retrorockets, an
 Opportunity's landing in Eagle Crater, on Meridiani Planum, is the place in "Landing places" above. The rovers' later drives are not drawn, which the
 messages say.
 
-**Tianwen-1's entry and landing are calculated, and its messages do not say they were measured.** China has not published its descent. The landing place
-(Springer, https://link.springer.com/article/10.1038/s41550-021-01519-5) was probably the planned one, and the time is to the minute (23:18 UTC; 7:18 a.m.
-on May 15 in Beijing, CNSA, as Wikipedia, read, and https://www.globalsecurity.org/space/library/news/2021/space-210515-pdo01.htm give it). Its entry
-moment, 23:08:54.9, is from the tool's calculation, not from a report.
+**Tianwen-1's entry and landing are calculated, and its messages do not say they were measured.** The app has no measurements of its descent. (Chinese teams
+have published reconstructions of it, in Astrodynamics, which this app does not use: "Tianwen-1 Mars entry vehicle trajectory and atmosphere reconstruction
+preliminary analysis", https://link.springer.com/article/10.1007/s42064-021-0116-y, and "Landing site positioning and descent trajectory reconstruction of
+Tianwen-1 on Mars", https://link.springer.com/article/10.1007/s42064-021-0121-1; both opened 2026-12-16, abstracts read.) What was probably planned, not
+measured, is the position the probe radioed before entry, from which the path is calculated down to the landing place. The landing place itself was
+measured (Springer, https://link.springer.com/article/10.1038/s41550-021-01519-5), and the time is to the minute (23:18 UTC; 7:18 a.m. on May 15 in
+Beijing, CNSA, as Wikipedia, read, and https://www.globalsecurity.org/space/library/news/2021/space-210515-pdo01.htm give it). Its entry moment, 23:08:54.9,
+is from the tool's calculation, not from a report.
 
 ### Events after the launch
 
@@ -324,7 +328,7 @@ moment, 23:08:54.9, is from the tool's calculation, not from a report.
 | InSight | End of mission, 2022-12-21 12:00 (only the day) | JPL, https://www.jpl.nasa.gov/news/nasa-retires-insight-mars-lander-mission-after-years-of-science/ (read): announced December 21, 2022; "last communicated" on December 15; the mission was to be declared over if the lander missed two communication attempts; batteries out of power ("dead bus"). NSSDCA 2018-042A (read): the same dates. | NASA Science lists the end of mission as Dec. 15, 2022 (search result only). The event is the declaration, and the message gives the last message. |
 | Perseverance | First flight of Ingenuity, 2021-04-19 07:34 | JPL, https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/ (read): "first became airborne at 3:34 a.m. EDT (12:34 a.m. PDT) - 12:33 Local Mean Solar Time (Mars time)". NSSDCA 2020-052A (read): "19 April at 07:34 UT. The flight lasted 39.1 seconds". | Wikipedia, Perseverance (read): 07:15 UTC, which is the planned time. Guinness World Records (search result only): 07:46, not supported by any other page. |
 | Tianwen-1 | Orbit around Mars, 2021-02-10 11:52 | Spaceflight Now, https://spaceflightnow.com/2021/02/10/chinas-first-mars-mission-enters-orbit-around-red-planet/ (read): "ignited its main engine at around 1152 GMT", a "successful 15-minute burn". Wikipedia (read): 11:52 UTC. | EarthSky (search result only) has the burn starting at 12:03:30 UTC. NPR (search result only): "just before 8:00 p.m. Beijing time", which is 11:52. |
-| Tianwen-1 | Zhurong rover's last activity, 2022-05-20 12:00 (only the day) | Universe Today, https://www.universetoday.com/articles/china-finally-tells-us-whats-going-on-with-its-mars-rover (read): it entered hibernation on May 20, 2022, and chief designer Zhang Rongqiao said "We have not had any communication from the rover since it entered hibernation", likely because dust covers its solar panels. Wikipedia (read): hibernation on 20 May 2022. | **May 18, 2022** according to a statement of the Chinese Lunar Exploration Program, as Space.com is said to report (search result only; the page gave HTTP 403). Not settled: the day may be wrong by two days. The message gives no day. |
+| Tianwen-1 | Zhurong rover's last activity, 2022-05-18 12:00 (only the day) | China News Service, https://www.chinanews.com.cn/gn/2022/05-20/9759045.shtml (read, Chinese): "祝融号火星车5月18日转入休眠模式" (the rover went into hibernation mode on May 18); the Lunar and Deep Space Exploration Center announced it on May 20. Universe Today, https://www.universetoday.com/articles/china-finally-tells-us-whats-going-on-with-its-mars-rover (read): chief designer Zhang Rongqiao said "We have not had any communication from the rover since it entered hibernation", likely because dust covers its solar panels. | Universe Today and Wikipedia (read) say May 20, which is the day of the announcement, not of the hibernation. |
 
 **Tianwen-1's orbit event is at 11:52 UTC on purpose, and that moment is Flying, not InOrbit.** The path has a gap from 12:00:00.001 UTC on February 10, 2021
 (the calculated line ends there) to 22:18 UTC on May 14, so 11:52 is eight minutes before the gap and the marker is on the calculated path then. A moment

@@ -91,4 +91,12 @@ public class MissionMessageTests
                 Assert.DoesNotContain("centre", message.Text);
             }
     }
+
+    [Fact]
+    public void AfterTheEndALandedCraftIsNotCalledAPredictedPath()
+    {
+        var spirit = MissionCatalog.All.Single(m => m.Id == "spirit");
+        Assert.Equal("Spirit is not shown on this date. The app shows it until January 1, 2050 UTC.", MissionMessages.Hidden(spirit, MissionState.AfterEnd).Text);
+        Assert.Equal("Voyager 1 is not shown on this date. Its predicted path ends on January 1, 2050 UTC.", MissionMessages.Hidden(Voyager1, MissionState.AfterEnd).Text);
+    }
 }

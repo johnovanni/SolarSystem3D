@@ -25,6 +25,9 @@ public sealed record Mission(
     /// <summary>Where it came down, or null if it did not: the Voyagers fly on.</summary>
     public LandingSite? Landing { get; init; }
 
+    /// <summary>Words the search also finds, beside the name, group, operator and events: what kind of craft it is, such as "rover lander".</summary>
+    public string SearchWords { get; init; } = "";
+
     /// <summary>Where its path comes from, in a few words, for the facts shown with it.</summary>
     public string Source { get; init; } = "";
 

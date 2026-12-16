@@ -31,8 +31,10 @@ public static class MissionMessages
                 return new MissionMessage("Before the path starts", "", string.Create(Inv,
                     $"{m.Name} is not shown on this date. Its path starts on {start:MMMM d, yyyy}, at {start:HH:mm} UTC, {after}."));
             case MissionState.AfterEnd:
-                return new MissionMessage("After the path ends", "", string.Create(Inv,
-                    $"{m.Name} is not shown on this date. Its predicted path ends on {m.EndUtc:MMMM d, yyyy} UTC."));
+                // A craft that stands on the ground has no "predicted path": the app only shows it until its mission's end.
+                return new MissionMessage("After the path ends", "", m.Landing is null
+                    ? string.Create(Inv, $"{m.Name} is not shown on this date. Its predicted path ends on {m.EndUtc:MMMM d, yyyy} UTC.")
+                    : string.Create(Inv, $"{m.Name} is not shown on this date. The app shows it until {m.EndUtc:MMMM d, yyyy} UTC."));
             case MissionState.InOrbit:
                 // A first wording: the views and texts for landings are made later.
                 return new MissionMessage("In orbit", "", $"{m.Name} is in orbit on this date, and its orbit is not drawn.");

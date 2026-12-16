@@ -210,20 +210,23 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("saturn", "voyager-1 voyager-2")]
     [InlineData("pale blue", "voyager-1")]
     [InlineData(" uranus ", "voyager-2")]
-    [InlineData("", "voyager-1 voyager-2 pathfinder spirit opportunity phoenix curiosity insight perseverance tianwen-1")]
-    [InlineData("   ", "voyager-1 voyager-2 pathfinder spirit opportunity phoenix curiosity insight perseverance tianwen-1")]
+    [InlineData("", "voyager-1 voyager-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("   ", "voyager-1 voyager-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("Apollo", "")]
-    [InlineData("mars", "pathfinder spirit opportunity phoenix curiosity insight perseverance tianwen-1")]
+    [InlineData("mars", "pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("China", "tianwen-1")]
     [InlineData("zhurong", "tianwen-1")]
     [InlineData("Ingenuity", "perseverance")]
-    [InlineData("rover", "tianwen-1")]
+    [InlineData("rover", "pathfinder spirit opportunity curiosity tianwen-1 perseverance")]
+    [InlineData("lander", "pathfinder phoenix insight tianwen-1")]
+    [InlineData("helicopter", "perseverance")]
+    [InlineData("Sojourner", "pathfinder")]
     public void SearchFindsNamesAndEvents(string text, string ids) =>
         Assert.Equal(ids, string.Join(' ', MissionCatalog.Search(text).Select(m => m.Id)));
 
     // ------------------------------------------------------------------ the Mars missions
 
-    private static readonly string[] MarsIds = ["pathfinder", "spirit", "opportunity", "phoenix", "curiosity", "insight", "perseverance", "tianwen-1"];
+    private static readonly string[] MarsIds = ["pathfinder", "spirit", "opportunity", "phoenix", "curiosity", "insight", "tianwen-1", "perseverance"];
 
     private static string Row(MissionEvent e) => $"{e.Name} | {e.Utc:yyyy-MM-dd HH:mm:ss.f} | {e.DateText}";
 
@@ -242,7 +245,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
             ("pathfinder", "Mars Pathfinder", Utc("1996-12-04 06:58"), -530), ("spirit", "Spirit", Utc("2003-06-10 17:58"), -254),
             ("opportunity", "Opportunity", Utc("2003-07-08 03:18"), -253), ("phoenix", "Phoenix", Utc("2007-08-04 09:26"), -84),
             ("curiosity", "Curiosity", Utc("2011-11-26 15:02"), -76), ("insight", "InSight", Utc("2018-05-05 11:05"), -189),
-            ("perseverance", "Perseverance", Utc("2020-07-30 11:50"), -168), ("tianwen-1", "Tianwen-1", Utc("2020-07-23 04:41"), -9901491),
+            ("tianwen-1", "Tianwen-1", Utc("2020-07-23 04:41"), -9901491), ("perseverance", "Perseverance", Utc("2020-07-30 11:50"), -168),
         ];
         Assert.Equal(missions, MarsIds.Select(Get).Select(m => (m.Id, m.Name, m.LaunchUtc, m.NaifId)));
 
@@ -263,13 +266,15 @@ public class MissionCatalogTests(ITestOutputHelper output)
             "Landing | 2021-02-18 20:43:49.0 | February 18, 2021 UTC", "First flight of Ingenuity | 2021-04-19 07:34:00.0 | April 19, 2021 UTC"], Rows("perseverance"));
         Assert.Equal(["Launch | 2020-07-23 05:59:00.0 | July 23, 2020 UTC", "Orbit around Mars | 2021-02-10 11:52:00.0 | February 10, 2021 UTC",
             "Entering the atmosphere | 2021-05-14 23:08:54.9 | May 14, 2021 UTC", "Landing | 2021-05-14 23:18:00.0 | May 14, 2021 UTC",
-            "Zhurong rover's last activity | 2022-05-20 12:00:00.0 | May 20, 2022 UTC"], Rows("tianwen-1"));
+            "Zhurong rover's last activity | 2022-05-18 12:00:00.0 | May 18, 2022 UTC"], Rows("tianwen-1"));
     }
 
     [Fact]
     public void EachLandingIsAtTheSiteAndTheMissionSaysWhereItsPathComesFrom()
     {
-        Assert.Equal(LandingSites.All, MarsIds.Select(Get).Select(m => m.Landing));
+        var landings = MarsIds.Select(Get).Select(m => m.Landing).ToList(); // in the missions' order, not the sites'
+        Assert.Equal(LandingSites.All.Count, landings.Count);
+        Assert.All(LandingSites.All, site => Assert.Contains(site, landings));
         Assert.All(MarsIds.Select(Get), m =>
         {
             Assert.False(string.IsNullOrWhiteSpace(m.Source));
@@ -323,15 +328,27 @@ public class MissionCatalogTests(ITestOutputHelper output)
         {
             var landing = m.Events.Single(e => e.Name == "Landing");
             Assert.Contains(m.Landing!.Place.Split(',')[0], landing.Message);
-            Assert.Contains("stays at the landing place", landing.Message);
-            Assert.Equal(m.Id is "spirit" or "opportunity" or "curiosity" or "perseverance" or "tianwen-1", landing.Message.Contains("drives are not drawn"));
+            bool rover = m.Id is "spirit" or "opportunity" or "curiosity" or "perseverance" or "tianwen-1";
+            Assert.Contains(rover ? "The marker stays there; the rover's drives are not drawn." : "The marker stays at the landing place", landing.Message);
+            Assert.Equal(rover, landing.Message.Contains("drives are not drawn"));
+            Assert.Contains("heat shield", m.Id == "tianwen-1" ? "heat shield" : m.Events.Single(e => e.Name == "Entering the atmosphere").Message);
             Assert.All(m.Events, e => Assert.DoesNotContain("NASA says", e.Message));
             Assert.Contains($"{m.LaunchUtc:HH:mm} UTC", m.Events[0].Message);
         }
         // Tianwen-1's descent is calculated, from a place that was probably planned. Nothing may suggest that it was measured.
         var tianwen = Get("tianwen-1");
-        Assert.Contains("calculated", Event("tianwen-1", "Entering the atmosphere").Message);
-        Assert.Contains("has not published", Event("tianwen-1", "Entering the atmosphere").Message);
+        // Chinese teams have published reconstructions (Springer, Astrodynamics, 2022), so the message may not say that nothing was published.
+        Assert.Equal("The Zhurong lander reaches 125 km above the ground. The app has no measurements of its descent, so the path shown is calculated.",
+            Event("tianwen-1", "Entering the atmosphere").Message);
+        Assert.DoesNotContain("not published", Event("tianwen-1", "Entering the atmosphere").Message);
+        Assert.Equal("Its descent is calculated, from a position it radioed, which was probably a planned one, to the published landing place. The rover's drives are not drawn.",
+            tianwen.AccuracyNote);
+        Assert.Equal("Its first two months, the 49 seconds before its sensors' record begins, and the last two minutes of its descent are calculated.", Get("pathfinder").AccuracyNote);
+        Assert.Equal("Phoenix sends its last message, after more than five months on Mars. Summer is ending there, and the Sun is too low to charge it.",
+            Event("phoenix", "Last message").Message);
+        Assert.Contains("about 80 minutes later", Event("phoenix", "Launch").Message);
+        Assert.Equal("Ingenuity, a helicopter carried by Perseverance, makes the first powered, controlled flight on another planet. It lasts 39 seconds.",
+            Event("perseverance", "First flight of Ingenuity").Message);
         Assert.All(new[] { "Entering the atmosphere", "Landing" }, name => Assert.DoesNotContain("measured", Event("tianwen-1", name).Message));
 
         static double Years(DateTime from, DateTime to) => (to - from).TotalDays / 365.2422;
