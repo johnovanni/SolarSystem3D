@@ -53,12 +53,12 @@ It has the same four commands and uses the same venv, and shares the fitting and
 tools/missions/.cache/venv/Scripts/python tools/missions/build_mars_paths.py fetch      # then build, reference, check
 ```
 
-- **fetch** downloads 18 files from NASA (about 220 MB) and eight series of positions from JPL Horizons, into `.cache/mars-kernels` and
+- **fetch** downloads 19 files from NASA (about 220 MB) and eight series of positions from JPL Horizons, into `.cache/mars-kernels` and
   `.cache/mars-horizons`. It stops if a file has changed.
 - **build** first tries the calculated start of Pathfinder's path on the six missions whose real start is known, and tests the axes of the
   positions Tianwen-1 radioed. Then it joins, fits and writes the file, and `MARS-CREDITS.md` down to "Event sources". It stops at a calculated
-  start over 0.3% off, axes over 200 km off, a correction over 1,000 km in a solid piece or 10 km at a landing, or a touchdown more than 60
-  seconds from the source's own.
+  start over 0.3% off, axes over 200 km off, a correction over 1,000 km in a solid piece or 10 km at a landing, a touchdown more than 60
+  seconds from the source's own, or a measured descent of Pathfinder over 30 km from JPL's path.
 - **reference** writes `mars-reference.json` for the tests: the landing places and times, every minute of each descent, the corrections, and 20
   random dates for each label and craft in cruise and near planets.
 - **check** compares the written file with those, with the landing places, with NAIF's rotation of Mars, and with the planets the app uses.
@@ -66,6 +66,12 @@ tools/missions/.cache/venv/Scripts/python tools/missions/build_mars_paths.py fet
 **Landings.** Each path ends at the published touchdown, on the landing place on Mars's smooth ellipsoid. The last piece is moved there, nothing at
 125 km up and all of it at touchdown. The tool reads Mars's rotation from AstroCore's source, so the landing place turns as it does in the app.
 Tianwen-1 has a gap, its three months in orbit before the landing.
+
+Pathfinder's descent is a table in NASA's Planetary Data System, with an older map grid and a clock that its own description corrects by 1.5 seconds.
+It covers 141 to 9 km. The 48 seconds before it and the 135 seconds after it are calculated.
+
+**Straight lines.** Pathfinder's last kilometers and Tianwen-1 below 125 km follow a straight line to the landing place. They start at the craft's own
+speed and slow down to rest: `1 - (1 - u)^n` of the way after the part `u` of the time. The tool stops if n is not between 1 and 10.
 
 **Joins.** A dashed piece is moved to meet a solid one. Otherwise the Sun-centered one meets the planet-centered one, and the earlier one meets the
 later one. The fit is within 10 km in cruise, 1 km near planets, and 0.1 km below 1,000 km from Mars.
@@ -78,7 +84,9 @@ later one. The fit is within 10 km in cruise, 1 km near planets, and 0.1 km belo
 | Corrections of NASA's files | 4.74 km at most between pieces, 4.92 km at most at a landing |
 | Corrections between the volunteers' solutions for Tianwen-1 | 103 to 198 km |
 | Landing places | under 1 m from the published ones; before the move, NASA's files were within 0.26 km along the ground |
+| Pathfinder's measured descent | starts 4.84 km from JPL's path |
+| n of the straight lines | 6.29 Pathfinder, 3.41 Tianwen-1 |
 | Calculated start, tried on six missions | 0.017% to 0.080% of the path |
 | Step between pieces, with the app's planets | 2.00 km at most |
 
-The file is 68,728 bytes.
+The file is 69,312 bytes.

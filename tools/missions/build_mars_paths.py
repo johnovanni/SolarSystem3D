@@ -34,6 +34,7 @@ GM_MARS, J2_MARS, GM_SUN = 42828.37362, 1.95545e-3, 132712440041.94
 ENTRY_KM, LOW_KM = 125.0, 1000.0             # where a descent begins, and below which the path is fitted more closely
 EARTH_DAYS, MARS_DAYS, EASE_DAYS = 3, 5, 30
 MAX_SOLID_KM, MAX_SITE_KM, MAX_DASHED_KM, MAX_TOUCHDOWN_SECONDS = 1_000, 10, 10_000, 60
+MAX_MEASURED_GAP_KM, SLOWING = 30, (1, 10)   # Pathfinder's measured descent against JPL's path; the exponents allowed for a straight line
 FIT_CRUISE_KM, FIT_NEAR_KM, FIT_LOW_KM = 10.0, 1.0, 0.1
 CHECK_JOINT_KM, CHECK_SITE_KM, CHECK_CALCULATED = 50.0, 1.0, 0.003
 RANDOM_DATES, SEED = 20, 20261216
@@ -80,11 +81,13 @@ FILES = {
 # Where a cruise file goes over to JPL's next solution so near Earth that the step of a few km shows (TDB). Later ones are under 4 km, in cruise.
 NEAR_EARTH_SEAMS = {PHOENIX: "2007-08-04T15:05", INSIGHT: "2018-05-05T21:00"}
 LEAPS, PLANETS, MARS_PCK = "naif0012.tls", "de440s.bsp", "pck00011.tpc"
-# file: folder at NAIF, SHA-256, what its own notes say (path files only)
+# file: folder at NAIF (or a full address), SHA-256, what its own notes say (path files only)
 DOWNLOADS = {
     LEAPS: ("generic_kernels/lsk/", "678e32bdb5a744117a467cd9601cd6b373f0e9bc9bbde1371d5eee39600a039b", None),
     MARS_PCK: ("generic_kernels/pck/", "3dff7b1dbeceaa01f25467767d3fa25816051c85d162d1edf04acb310ee28bb1", None),
     PLANETS: ("generic_kernels/spk/planets/", "c1c7feeab882263fc493a9d5a5b2ddd71b54826cdf65d8d17a76126b260a49f2", None),
+    "edl_ddr.tab": ("https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/edl_ddr/",
+                    "9e150ded3cdde2acde1858723fd6b6eed0b5154fd2c470b7e5d19fee77154275", None),
     "de425s.bsp": ("MSL/kernels/spk/", "afe71e1a93392fd73d2abaab5410892705ffaedab3addc9f0f05ce635fcdb4fd", None),
     "de430s.bsp": ("INSIGHT/kernels/spk/", "488970e63ddc0537964431da007336005be0a79ad36b041471b8a043f6457787", None),
     "de438s.bsp": ("MARS2020/kernels/spk/", "b8e8ecfccdb180a739af71216e417cc80c54d30a44caf324972f6128478d77ad", None),
@@ -121,6 +124,11 @@ LAUNCHES = {PATHFINDER: ("1996-12-04T06:58:00", 28.5, -80.6), SPIRIT: ("2003-06-
             CURIOSITY: ("2011-11-26T15:02:00", 28.5, -80.6), INSIGHT: ("2018-05-05T11:05:00", 34.6, -120.6),
             PERSEVERANCE: ("2020-07-30T11:50:00", 28.5, -80.6)}
 PATHFINDER_START, PATHFINDER_LAST = "1997-02-04T02:31", "1997-07-04T16:51:59"      # TDB; after this Horizons jumps to the ground
+# Pathfinder's measured descent, and what its description (edlddrds.htm beside it) says about the numbers in it:
+MEASURED, MEASURED_NOTES = "edl_ddr.tab", "https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/document/edlddrds.htm"
+MEASURED_CLOCK = (1246725418.0, "1997-07-04T16:36:50.172")        # the better setting of the probe's clock, 1.5 s earlier than the times in the label
+MEASURED_GROUND_KM = 3389.72                                     # heights are above the landing place, this far from Mars's center
+OLD_GRID = ((317.681, -0.108), (52.886, -0.061), (176.901, 350.8919830))       # Mars's rotation of the time, from NAIF's pck00007.tpc
 TIANWEN_START, TIANWEN_PREDICTED, TIANWEN_COAST = "2020-07-23T06:00", "2020-11-05", "2021-02-05"                       # TDB
 # Where Horizons goes over to the volunteers' next solution, at each course correction (TDB, found to the second on 2026-12-16)
 TIANWEN_SEAMS = ["2020-08-01T23:01:30", "2020-09-20T15:00:06", "2020-10-09T15:03:24", "2020-10-28T13:58:42"]
@@ -366,10 +374,35 @@ def from_launch(craft, end, state):
     raise SystemExit(f"{LANDINGS[craft][0]}: found no path from the launch to {text_of(end)}")
 
 
-def straight(craft, start, km):
-    """A straight line, at an even speed, to the landing place, seen by somebody who turns with Mars."""
-    end, above, ground = utc(LANDINGS[craft][3]), mars_axes(start) @ km, on_ground(craft)
-    return lambda t: np.array([mars_axes(s).T @ (above + (ground - above) * (s - start) / (end - start)) for s in np.atleast_1d(t)])
+def straight(craft, start, before):
+    """A straight line to the landing place, seen by somebody who turns with Mars. It starts at the speed the path had before it and
+    slows down to rest at touchdown. The slowing-down is a simple curve, not measured: 1 - (1 - u)^n of the way after the part u of the time."""
+    end, ground = utc(LANDINGS[craft][3]), on_ground(craft)
+    seen = lambda t: mars_axes(t) @ before(t)[0]
+    above, speed = seen(start), np.linalg.norm(seen(start) - seen(start - 5)) / 5
+    length = np.linalg.norm(ground - above)
+    n = float(speed * (end - start) / length)
+    print(f"{LANDINGS[craft][0]}: straight for {length:.1f} km in {end - start:.1f} s, from {speed:.3f} km/s, n = {n:.2f}")
+    if not SLOWING[0] <= n <= SLOWING[1]:
+        raise SystemExit(f"n must be {SLOWING[0]} to {SLOWING[1]}")
+    way = lambda t: 1 - max(0.0, (end - t) / (end - start)) ** n
+    return lambda t: np.array([mars_axes(s).T @ (above + (ground - above) * way(s)) for s in np.atleast_1d(t)])
+
+
+def measured():
+    """Pathfinder's descent, worked out at NASA from the push its sensors measured: start, end, and position from Mars's center."""
+    table = np.loadtxt(os.path.join(KERNELS, MEASURED), delimiter=",", usecols=(0, 2, 3, 4))       # clock, height, latitude, longitude
+    count, when = MEASURED_CLOCK
+    times = utc(when) + table[:, 0] - count
+
+    def position(t):
+        out = []
+        for s in np.atleast_1d(t):
+            up, latitude, longitude = (np.interp(s, times, table[:, k]) for k in (1, 2, 3))
+            alpha, delta, w = (first + rate * s / DAY / (1 if k == 2 else 36525) for k, (first, rate) in enumerate(OLD_GRID))
+            out.append(axes(alpha, delta, w).T @ sp.latrec(MEASURED_GROUND_KM + up, *np.radians([longitude, latitude])))
+        return np.array(out)
+    return times[0], times[-1], position
 
 
 def radioed(vector, of_date=True):
@@ -415,22 +448,30 @@ def nasa(craft):
     if seam:                                               # a millisecond to each side, because the file has both solutions at the seam itself
         first = [Stretch(craft, start, seam, cruise, TRACKED, EARTH, lambda t: native(files, craft, EARTH, np.minimum(t, seam - 0.001))),
                  Stretch(craft, seam, leave, cruise, TRACKED, EARTH, lambda t: native(files, craft, EARTH, np.maximum(t, seam + 0.001)))]
+    last = Stretch(craft, entry, down, descent, TRACKED, MARS, lambda t: native([descent], body, MARS, t))
     return first + [part(leave, near, SUN, SUN), part(near, entry, MARS, 4),
-            Stretch(craft, entry, down, descent, TRACKED, MARS, lambda t: native([descent], body, MARS, t))]
+            last], *land(last, down, last.source(np.array([down]))[0])
 
 
 def pathfinder():
     craft, cruise, near = PATHFINDER, samples("pathfinder-cruise"), samples("pathfinder-mars")
     made = from_launch(craft, cruise.start, cruise.state(cruise.start))
     leave = made.start + EARTH_DAYS * DAY
-    falling = coast(mars_gravity, near.end, near.state(near.end), near.end, near.end + 60, 5)
-    entry = passing(lambda t: falling.at(t)[0], ENTRY_KM, falling.start, falling.end)
+    start, end, position = measured()
+    falling = coast(mars_gravity, near.end, near.state(near.end), near.end, start, 1)
+    gap = float(np.linalg.norm(position(start)[0] - falling.at(start)[0]))
+    print(f"Pathfinder: the measured descent starts {gap:.1f} km from JPL's path")
+    if gap > MAX_MEASURED_GAP_KM:
+        raise SystemExit(f"Over {MAX_MEASURED_GAP_KM} km")
+    descent = Stretch(craft, start, end, MEASURED, TRACKED, MARS, position)
+    ground = on_ground(craft)
+    lift = land(descent, utc(LANDINGS[craft][3]), mars_axes(utc(LANDINGS[craft][3])).T @ (ground * MEASURED_GROUND_KM / np.linalg.norm(ground)))
     return [Stretch(craft, made.start, leave, "calculated from the launch", CALCULATED, EARTH, lambda t: made.at(t) - planet(EARTH, SUN, t)),
             Stretch(craft, leave, cruise.start, "calculated from the launch", CALCULATED, SUN, made.at),
             Stretch(craft, cruise.start, near.start, "JPL Horizons", TRACKED, SUN, cruise.at),
             Stretch(craft, near.start, near.end, "JPL Horizons", TRACKED, MARS, near.at),
-            Stretch(craft, near.end, entry, "coasting", CALCULATED, MARS, falling.at),
-            Stretch(craft, entry, utc(LANDINGS[craft][3]), "straight line", CALCULATED, MARS, straight(craft, entry, falling.at(entry)[0]))]
+            Stretch(craft, near.end, start, "coasting", CALCULATED, MARS, falling.at), descent,
+            Stretch(craft, end, utc(LANDINGS[craft][3]), "straight line", CALCULATED, MARS, straight(craft, end, descent.at))], *lift
 
 
 def tianwen():
@@ -448,7 +489,7 @@ def tianwen():
     falling = coast(mars_gravity, t, state, start, start + 3300, 30)
     entry = passing(lambda t: falling.at(t)[0], ENTRY_KM, falling.start, falling.end)
     return out + [Stretch(craft, start, entry, "coasting", CALCULATED, MARS, falling.at),
-                  Stretch(craft, entry, down, "straight line", CALCULATED, MARS, straight(craft, entry, falling.at(entry)[0]))]
+                  Stretch(craft, entry, down, "straight line", CALCULATED, MARS, straight(craft, entry, falling.at))], None, entry
 
 
 def arrival():
@@ -471,8 +512,22 @@ def frame_test():
     return off
 
 
+def land(descent, down, real):
+    """Moves a descent so that it ends on the app's ground: nothing at 125 km up, all of it at touchdown. "real" is where the craft came down,
+    from Mars's center. Returns what was corrected, and when the craft passes 125 km."""
+    entry = passing(lambda t: descent.at(t)[0], ENTRY_KM, descent.start, descent.end)
+    km = mars_axes(down).T @ on_ground(descent.craft) - real
+    size = float(np.linalg.norm(km))
+    descent.offsets.append((down, -1, down - entry, km))
+    found = dict(craft=descent.craft, jdTdb=jd_of(down), date=text_of(down), label=descent.label, onto=None, km=size, days=(down - entry) / DAY,
+                 after=False, file=descent.file, ontoFile="landing place", ontoCenter=MARS)
+    if size > MAX_SITE_KM:
+        raise SystemExit(f"{found}: over the {MAX_SITE_KM} km limit for a landing")
+    return found, entry
+
+
 def join(path):
-    """Moves stretches so that they meet, and the ground. Returns what was corrected.
+    """Moves stretches so that they meet. Returns what was corrected.
     A dashed stretch bends to a solid one. Otherwise a Sun-centered one bends to a planet-centered one, and an earlier one to a later one."""
     found = []
     for a, b in zip(path, path[1:]):
@@ -496,27 +551,15 @@ def join(path):
         limit = MAX_SOLID_KM if bent.solid else MAX_DASHED_KM
         if size > limit:
             raise SystemExit(f"{found[-1]}: over the {limit:,} km limit for this label")
-    descent = path[-1]
-    down = descent.end
-    entry = passing(lambda t: descent.at(t)[0], ENTRY_KM, descent.start, down) if descent.solid else descent.start
-    km = mars_axes(down).T @ on_ground(descent.craft) - descent.source(np.array([down]))[0]
-    size = float(np.linalg.norm(km))
-    if size > 1e-2:
-        descent.offsets.append((down, -1, down - entry, km))
-        found.append(dict(craft=descent.craft, jdTdb=jd_of(down), date=text_of(down), label=descent.label, onto=None, km=size,
-                          days=(down - entry) / DAY, after=False, file=descent.file, ontoFile="landing place", ontoCenter=MARS))
-        if size > MAX_SITE_KM:
-            raise SystemExit(f"{found[-1]}: over the {MAX_SITE_KM} km limit for a landing")
-    return found, entry
+    return found
 
 
 def paths():
     """Every craft with its stretches, all corrections, and when each descent passes 125 km."""
     out, corrections, entries = {}, [], {}
     for craft in LANDINGS:
-        out[craft] = pathfinder() if craft == PATHFINDER else tianwen() if craft == TIANWEN else nasa(craft)
-        found, entries[craft] = join(out[craft])
-        corrections += found
+        out[craft], lift, entries[craft] = pathfinder() if craft == PATHFINDER else tianwen() if craft == TIANWEN else nasa(craft)
+        corrections += join(out[craft]) + ([lift] if lift else [])
     return out, corrections, entries
 
 
@@ -541,7 +584,7 @@ def fetch():
     for file, (folder, sha, _) in DOWNLOADS.items():
         path = os.path.join(KERNELS, file)
         if not os.path.exists(path):
-            with urllib.request.urlopen(urllib.request.Request(NAIF + folder + file, headers=AGENT), timeout=300) as r, open(path + ".part", "wb") as f:
+            with urllib.request.urlopen(urllib.request.Request((NAIF if folder[:4] != "http" else "") + folder + file, headers=AGENT), timeout=300) as r, open(path + ".part", "wb") as f:
                 f.write(r.read())
             os.replace(path + ".part", path)
             time.sleep(1)
@@ -563,7 +606,7 @@ def test_calculation():
     """The calculated start of Pathfinder's path, tried on the six missions whose real start is known: worst error as a part of the path's length."""
     days, errors = seconds(PATHFINDER_START) - utc(LAUNCHES[PATHFINDER][0]), {}
     for craft in FILES:
-        stretches = nasa(craft)
+        stretches, *_ = nasa(craft)
         real = lambda t: native([f for f in (FILES[craft][1], FILES[craft][0]) if f], craft, SUN, np.atleast_1d(t))
         end = utc(LAUNCHES[craft][0]) + days
         made = from_launch(craft, end, np.r_[real(end)[0], (real(end + 1) - real(end - 1))[0] / 2])
@@ -618,6 +661,9 @@ def write_credits(stretches, corrections, entries, errors, frames):
             raise SystemExit(f"MARS-CREDITS.md has lost its '{EVENT_HEADING}' heading; nothing written there.")
         events = old[old.index(EVENT_HEADING):]
     name = lambda craft: LANDINGS[craft][0]
+    coasted, descent, last = stretches[PATHFINDER][-3:]
+    pathfinder_gap = next(c["km"] for c in corrections if c["craft"] == PATHFINDER and c["file"] == coasted.file)
+    pathfinder_up, pathfinder_left = np.linalg.norm(descent.source(np.array([descent.end]))[0]) - MEASURED_GROUND_KM, last.end - last.start
     lines = ["# Paths to Mars: sources and credits", "",
              "`mars.paths` is made by `tools/missions/build_mars_paths.py`, which also writes this page down to the event sources.",
              "Dates are TDB, about a minute ahead of UTC, unless marked UTC. Heights are above Mars's smooth shape (the IAU ellipsoid,",
@@ -625,7 +671,7 @@ def write_credits(stretches, corrections, entries, errors, frames):
              "Credit: NASA/JPL-Caltech. Paths from NASA's Navigation and Ancillary Information Facility (NAIF) and JPL Horizons.",
              "Tianwen-1: volunteers led by Daniel Estévez (https://destevez.net/tag/tianwen/) and AMSAT-DL, with the 20 m dish at Bochum,",
              "Germany, and Bill Gray (https://www.projectpluto.com/pluto/mpecs/tianwea.htm).", "",
-             "**A solid line was fitted to real tracking. Everything else is dashed.** In the six solid descents the last minutes come from",
+             "**A solid line was fitted to real tracking. Everything else is dashed.** In the seven solid descents the last minutes come from",
              "measurements on board, joined to the tracked path.", "",
              "## NASA's path files", "", f"From {NAIF}", "", "| File | Used for | What its own notes say |", "|---|---|---|"]
     uses = {file: name(craft) for craft, (cruise, _, _, descent) in FILES.items() for file in (cruise, descent)}
@@ -645,21 +691,37 @@ def write_credits(stretches, corrections, entries, errors, frames):
               "| " + " | ".join(name(c) for c in errors) + " |", "|" + "---|" * len(errors),
               "| " + " | ".join(f"{km:,.0f} km, {100 * part:.3f}%" for km, part in errors.values()) + " |", "",
               "The percentage is of the path's length. So Pathfinder's dashed start is probably right to about 0.1%. It is not measured.", "",
-              f"**Pathfinder's landing.** JPL's path stops at {PATHFINDER_LAST[-8:]} on 1997-07-04, {height(seconds(PATHFINDER_LAST), stretches[PATHFINDER][-2].at(seconds(PATHFINDER_LAST))[0]):.0f} km up. "
-              f"From there it coasts to {ENTRY_KM:.0f} km up,", "then it goes straight to the landing place, seen from the ground of Mars, at an even speed. The real one curved, and slowed down in",
-              "the air. NASA's archive has its descent down to 9 km, worked out from measurements on board",
-              "(https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/). The app does not use it. Compared on 2026-12-16, the two are about 9 km",
-              "apart near 125 km up, and up to 390 km apart later, because the real craft kept its speed longer and then fell almost straight down.", "",
+              f"**Pathfinder's last kilometers.** The measured descent (next section) ends {pathfinder_up:.1f} km up, {pathfinder_left:.0f} seconds before touchdown. From there the",
+              "path is a straight line to the landing place, seen from the ground of Mars. It starts at the craft's own speed and slows down to rest at",
+              "touchdown. **The slowing-down is a simple curve, not measured.** The real craft was slowed to about 68 m/s by its parachute, and still fell",
+              "at 61 m/s when its rockets fired 98 m up (https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/document/edler_ds.htm).",
+              "The curve comes close to the ground sooner: it is under 100 m up for the last minute.", "",
+              "Also calculated: the 48 seconds between JPL's last position, 239 km up, and the start of the measured descent.", "",
               "**Tianwen-1's last days before Mars.** JPL's copy of the volunteers' path is a forecast after November 5, 2020: it has no course",
               "corrections after that. From 2021-02-05 the path is coasted, both ways, from the position the probe radioed home on",
               f"2021-02-07 23:23:03.7441 UTC (https://destevez.net/2021/02/tianwen-1-mars-centric-state-vectors/), to {TIANWEN_ARRIVAL[:10]} 12:00 UTC.",
               "It leaves out the course correction of 2021-02-05 12:00 UTC, about 0.64 m/s (https://destevez.net/?p=9609), and the burn that put the",
               "probe in orbit, from 11:52 UTC on February 10 (https://www.chinadaily.com.cn/a/202102/10/WS6023d925a31024ad0baa8a92.html).", "",
               "**Tianwen-1's landing.** The last hour is coasted from the position radioed on 2021-05-14 18:05:05.3488 UTC, after the burn toward",
-              f"the ground (https://destevez.net/2021/05/tianwen-1-landing/), to {ENTRY_KM:.0f} km up. Then it goes straight to the landing place, as",
-              "Pathfinder does. The probe gives these positions on axes of its own, which are not documented. With Mars's equator of the day",
+              f"the ground (https://destevez.net/2021/05/tianwen-1-landing/), to {ENTRY_KM:.0f} km up. Then it goes straight to the landing place and",
+              "slows down to rest, on the same kind of simple curve as Pathfinder's end. That part is not measured.", "",
+              "The probe gives these positions on axes of its own, which are not documented. With Mars's equator of the day",
               f"as the axes (IAU 2000 numbers), the one of 2021-02-08 22:14:25.0493 UTC is {frames[0]:.0f} km from the coasted path. With the equator of 2000,",
               f"which the volunteers used, it is {frames[1]:.0f} km off. So the app uses the equator of the day.", "",
+              "## Pathfinder's measured descent", "",
+              "From 141 km to 9 km above the landing place the path is NASA's own reconstruction, in the Planetary Data System:",
+              f"`{DOWNLOADS[MEASURED][0]}{MEASURED}`. It was worked out from the push measured by the sensors on",
+              "board, starting from a position and speed that the navigation team had fitted to tracking. So it is of the same kind as the other six descents.",
+              f"What its description ({MEASURED_NOTES}) says, and how it is used:", "",
+              "- **Time.** The times in its label are 1.5 seconds late: the description gives a better setting of the probe's clock, which \"has not been",
+              "  incorporated\" in the file. It is used here.",
+              "- **Place.** Latitude from Mars's center. Longitude to the east on the map grid of 1997, as its landing place (326.48°) shows. On today's grid the",
+              "  craft would have been past the landing place already, and still moving away.",
+              f"- **Height** above the landing place, which it puts {MEASURED_GROUND_KM} km from Mars's center.",
+              "- **Accuracy.** It gives none for the path. For the starting position it gives (1 sigma) 1.7 km in height and 0.04° and 0.01° in place, about 2.4",
+              "  and 0.5 km. The place printed there (23° N, 343.67° E) is 83 km from JPL's path at that moment. The table itself fits JPL's path.",
+              f"- **Check.** It starts {pathfinder_gap:.1f} km from JPL's path, coasted to the same moment; with the label's times it would be 15.5 km, and with today's grid 11 km.",
+              "  Neither solid path is moved for this. The dashed 48 seconds between them bend to meet the measured descent.", "",
               "## Landing places", "",
               "Latitude from Mars's center, longitude to the east, on today's map grid (IAU 2000 and later).", "",
               "| Craft | Place | Latitude | Longitude | Touchdown, UTC | Passes 125 km, UTC | Moved at touchdown |", "|---|---|---|---|---|---|---|"]
@@ -668,9 +730,10 @@ def write_credits(stretches, corrections, entries, errors, frames):
         shown = when[:16] if craft == TIANWEN else when
         lines.append(f"| {title} | {place} | {latitude}° | {longitude}° | {shown.replace('T', ' ')} | {utc_text(entries[craft])[:-1].replace('T', ' ')} | "
                      f"{moved.get(craft, 'made to end there')} |")
-    lines += ["", "**Moved at touchdown.** The app's Mars is smooth, and the real ground at these places is 2 to 5 km lower. So the end of each descent",
+    lines += ["", "**Moved at touchdown.** The app's Mars is smooth, and the real ground at these places is 2 to 5 km lower. So the end of each solid descent",
               "is moved onto the app's ground, nothing at 125 km up and all of it at touchdown. Nearly all of the move is upward: along the ground",
-              "NASA's files end within 0.26 km of the places in the table.", "", "Sources:", ""]
+              "NASA's files end within 0.26 km of the places in the table. Pathfinder's is moved by the height of the app's ground above the real one, and",
+              "its last kilometers then go from there to the place.", "", "Sources:", ""]
     for title, *_, source, clock, remark in LANDINGS.values():
         lines.append(f"- **{title}.** Place: {source} . Time: {clock} . {remark}")
     lines += ["", "The place and time for Phoenix, Curiosity, InSight and Perseverance come from the notes and numbers inside NAIF's files where a file is named.",
@@ -714,9 +777,9 @@ def reference():
                 km = horizons_at(craft, s.center, times) if s.file == "JPL Horizons" else s.source(np.array(times))
                 rows += [row(s, t, p) for t, p in sorted(zip(times, km.tolist()))]
             print(f"{LANDINGS[craft][0]}, {LABELS[label]}, {'near a planet' if near else 'cruise'}: {RANDOM_DATES} dates", flush=True)
-        s, down = path[-1], path[-1].end
-        first = entries[craft]
+        first, down = entries[craft], path[-1].end
         for t in [first, *(down - 60 * k for k in range(int((down - first) // 60), 0, -1)), down]:
+            s = [s for s in path if s.start <= t][-1]
             descents.append(row(s, t, s.source(np.array([t]))[0]))
         title, latitude, longitude, when, place, source, clock, remark = LANDINGS[craft]
         landings.append(dict(id=craft, name=title, latitudeDeg=latitude, longitudeEastDeg=longitude, touchdownUtc=when + "Z", touchdownJdTdb=jd_of(down),

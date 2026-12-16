@@ -1,6 +1,6 @@
 {
  "source": "NASA/NAIF SPK files, the JPL Horizons API, and calculated pieces, geometric, J2000 ecliptic, km, TDB; written by tools/missions/build_mars_paths.py",
- "fetchedUtc": "2026-12-16T19:34:22Z",
+ "fetchedUtc": "2026-12-16T19:40:22Z",
  "notes": "rows and descents: the original sources, before any correction; movedKm: how far the corrections move the path at that time. descents: 125 km up, every whole minute before touchdown, and touchdown. landings: planetocentric latitude, on Mars's IAU ellipsoid (3396.19 km, 3376.20 km); entry is 125 km above it, going down. corrections: where mars.paths was moved, and how far; onto null is the landing place. The Calculated rows come from the tool's own calculation.",
  "landings": [
   {
@@ -11,8 +11,8 @@
    "touchdownUtc": "1997-07-04T16:56:55Z",
    "touchdownJdTdb": 2450634.206923426,
    "secondsPublished": true,
-   "entryUtc": "1997-07-04T16:51:51.2Z",
-   "entryJdTdb": 2450634.2034067386,
+   "entryUtc": "1997-07-04T16:51:51.9Z",
+   "entryJdTdb": 2450634.203415384,
    "place": "Ares Vallis",
    "placeSource": "https://ode.rsl.wustl.edu/mars/pagehelp/Content/Missions_Instruments/Landing_Sites.htm",
    "timeSource": "https://pds.nasa.gov/data/mpfl-m-imp-2-edr-v1.0/mpim_0002/document/mission.htm",
@@ -136,6 +136,32 @@
    "after": false,
    "file": "JPL Horizons",
    "ontoFile": "JPL Horizons",
+   "ontoCenter": 499
+  },
+  {
+   "craft": -530,
+   "jdTdb": 2450634.20333456,
+   "date": "1997-07-04 16:52",
+   "label": 3,
+   "onto": 0,
+   "km": 4.836421858454256,
+   "days": 0.00028417826802642256,
+   "after": false,
+   "file": "coasting",
+   "ontoFile": "edl_ddr.tab",
+   "ontoCenter": 499
+  },
+  {
+   "craft": -530,
+   "jdTdb": 2450634.206923426,
+   "date": "1997-07-04 16:57",
+   "label": 0,
+   "onto": null,
+   "km": 4.313736521130866,
+   "days": 0.003508041985505433,
+   "after": false,
+   "file": "edl_ddr.tab",
+   "ontoFile": "landing place",
    "ontoCenter": 499
   },
   {
@@ -546,51 +572,51 @@
   {
    "id": -530,
    "center": 499,
-   "label": "Calculated",
-   "jdTdb": 2450634.2034067386,
-   "xKm": 1346.0616756666889,
-   "yKm": -3185.040060682588,
-   "zKm": 649.098890348522,
+   "label": "Tracked",
+   "jdTdb": 2450634.203415384,
+   "xKm": 1344.3800228472596,
+   "yKm": -3186.3249166247215,
+   "zKm": 646.347361604992,
    "movedKm": 0.0
   },
   {
    "id": -530,
    "center": 499,
-   "label": "Calculated",
+   "label": "Tracked",
    "jdTdb": 2450634.2034512036,
-   "xKm": 1338.2051397269652,
-   "yKm": -3185.6396810073124,
-   "zKm": 649.4931015124258,
-   "movedKm": 0.0
+   "xKm": 1322.17251378868,
+   "yKm": -3189.3430915324725,
+   "zKm": 648.3652969941892,
+   "movedKm": 0.0013
   },
   {
    "id": -530,
    "center": 499,
-   "label": "Calculated",
+   "label": "Tracked",
    "jdTdb": 2450634.204145648,
-   "xKm": 1215.548986891218,
-   "yKm": -3195.5425203114,
-   "zKm": 655.5941085504153,
-   "movedKm": 0.0
+   "xKm": 896.8086064201849,
+   "yKm": -3240.894749751424,
+   "zKm": 684.9161469795793,
+   "movedKm": 0.483
   },
   {
    "id": -530,
    "center": 499,
-   "label": "Calculated",
+   "label": "Tracked",
    "jdTdb": 2450634.2048400925,
-   "xKm": 1092.9805134660633,
-   "yKm": -3206.4563777270137,
-   "zKm": 661.5885268343434,
-   "movedKm": 0.0
+   "xKm": 722.7401081445581,
+   "yKm": -3255.4457120219186,
+   "zKm": 695.6054803978824,
+   "movedKm": 1.5566
   },
   {
    "id": -530,
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2450634.205534537,
-   "xKm": 970.5056248954965,
-   "yKm": -3218.380400952589,
-   "zKm": 667.4734595759903,
+   "xKm": 704.2604747508896,
+   "yKm": -3250.9444545590554,
+   "zKm": 691.187556967993,
    "movedKm": 0.0
   },
   {
@@ -598,9 +624,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2450634.2062289817,
-   "xKm": 848.1302230767611,
-   "yKm": -3231.313700114525,
-   "zKm": 673.2460140922814,
+   "xKm": 713.7254330448692,
+   "yKm": -3246.732389890936,
+   "zKm": 684.8964951603491,
    "movedKm": 0.0
   },
   {
@@ -1098,9 +1124,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4653840885,
-   "xKm": 3163.706447482619,
-   "yKm": -1337.4900528032997,
-   "zKm": 731.3809274843201,
+   "xKm": 3161.6408238681784,
+   "yKm": -1339.8063469393878,
+   "zKm": 714.7190045520595,
    "movedKm": 0.0
   },
   {
@@ -1108,9 +1134,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4660785333,
-   "xKm": 3158.376734495447,
-   "yKm": -1338.2576627344158,
-   "zKm": 646.6584376032812,
+   "xKm": 3136.782371441625,
+   "yKm": -1362.3722184991407,
+   "zKm": 471.342262974685,
    "movedKm": 0.0
   },
   {
@@ -1118,9 +1144,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4667729777,
-   "xKm": 3153.1326147747454,
-   "yKm": -1338.7660148371885,
-   "zKm": 561.9094073380845,
+   "xKm": 3119.947263132749,
+   "yKm": -1375.6656023445696,
+   "zKm": 290.74542313175436,
    "movedKm": 0.0
   },
   {
@@ -1128,9 +1154,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.467467422,
-   "xKm": 3147.972663169238,
-   "yKm": -1339.0144528724022,
-   "zKm": 477.13458952432336,
+   "xKm": 3109.6756393358473,
+   "yKm": -1381.409464103078,
+   "zKm": 162.1779665603332,
    "movedKm": 0.0
   },
   {
@@ -1138,9 +1164,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4681618665,
-   "xKm": 3142.8954506985247,
-   "yKm": -1339.0023296942932,
-   "zKm": 392.3347383415189,
+   "xKm": 3104.617093536091,
+   "yKm": -1381.1831079408562,
+   "zKm": 75.49832358790832,
    "movedKm": 0.0
   },
   {
@@ -1148,9 +1174,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.468856311,
-   "xKm": 3137.8995446799668,
-   "yKm": -1338.7290070845552,
-   "zKm": 307.51060926012053,
+   "xKm": 3103.5349655295395,
+   "yKm": -1376.418411738512,
+   "zKm": 21.234802175552588,
    "movedKm": 0.0
   },
   {
@@ -1158,9 +1184,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4695507553,
-   "xKm": 3132.9835086769226,
-   "yKm": -1338.1938559839584,
-   "zKm": 222.6629590528876,
+   "xKm": 3105.3126626888625,
+   "yKm": -1368.394167312835,
+   "zKm": -9.334594319243568,
    "movedKm": 0.0
   },
   {
@@ -1168,9 +1194,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4702451997,
-   "xKm": 3128.145902626386,
-   "yKm": -1337.3962563222465,
-   "zKm": 137.79254574176574,
+   "xKm": 3108.9633832128743,
+   "yKm": -1358.2271307308679,
+   "zKm": -24.07108768255444,
    "movedKm": 0.0
   },
   {
@@ -1178,9 +1204,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.470939644,
-   "xKm": 3123.385282829928,
-   "yKm": -1336.3355971552069,
-   "zKm": 52.90012859384763,
+   "xKm": 3113.6464011609,
+   "yKm": -1346.8565299178326,
+   "zKm": -29.804631457203197,
    "movedKm": 0.0
   },
   {

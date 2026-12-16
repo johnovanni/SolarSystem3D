@@ -8,7 +8,7 @@ Credit: NASA/JPL-Caltech. Paths from NASA's Navigation and Ancillary Information
 Tianwen-1: volunteers led by Daniel Estévez (https://destevez.net/tag/tianwen/) and AMSAT-DL, with the 20 m dish at Bochum,
 Germany, and Bill Gray (https://www.projectpluto.com/pluto/mpecs/tianwea.htm).
 
-**A solid line was fitted to real tracking. Everything else is dashed.** In the six solid descents the last minutes come from
+**A solid line was fitted to real tracking. Everything else is dashed.** In the seven solid descents the last minutes come from
 measurements on board, joined to the tracked path.
 
 ## NASA's path files
@@ -37,6 +37,7 @@ SHA-256 of each file, with the planets, leap seconds and the rotation of Mars th
 - `generic_kernels/lsk/naif0012.tls` `678e32bdb5a744117a467cd9601cd6b373f0e9bc9bbde1371d5eee39600a039b`
 - `generic_kernels/pck/pck00011.tpc` `3dff7b1dbeceaa01f25467767d3fa25816051c85d162d1edf04acb310ee28bb1`
 - `generic_kernels/spk/planets/de440s.bsp` `c1c7feeab882263fc493a9d5a5b2ddd71b54826cdf65d8d17a76126b260a49f2`
+- `https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/edl_ddr/edl_ddr.tab` `9e150ded3cdde2acde1858723fd6b6eed0b5154fd2c470b7e5d19fee77154275`
 - `MSL/kernels/spk/de425s.bsp` `afe71e1a93392fd73d2abaab5410892705ffaedab3addc9f0f05ce635fcdb4fd`
 - `INSIGHT/kernels/spk/de430s.bsp` `488970e63ddc0537964431da007336005be0a79ad36b041471b8a043f6457787`
 - `MARS2020/kernels/spk/de438s.bsp` `b8e8ecfccdb180a739af71216e417cc80c54d30a44caf324972f6128478d77ad`
@@ -62,7 +63,8 @@ SHA-256 of each file, with the planets, leap seconds and the rotation of Mars th
 | Pathfinder | 1997-02-04 02:31 | Tracked | Sun | JPL Horizons |
 | Pathfinder | 1997-06-29 16:51 | Tracked | Mars | JPL Horizons |
 | Pathfinder | 1997-07-04 16:51 | Calculated | Mars | coasting |
-| Pathfinder | 1997-07-04 16:52 | Calculated | Mars | straight line |
+| Pathfinder | 1997-07-04 16:52 | Tracked | Mars | edl_ddr.tab |
+| Pathfinder | 1997-07-04 16:55 | Calculated | Mars | straight line |
 | Spirit | 2003-06-10 18:31 | Tracked | Earth | mer2_cruise.bsp |
 | Spirit | 2003-06-13 18:31 | Tracked | Sun | mer2_cruise.bsp |
 | Spirit | 2003-12-30 04:26 | Tracked | Mars | mer2_cruise.bsp |
@@ -115,11 +117,13 @@ corrections. The same calculation, made for the six missions whose real start is
 
 The percentage is of the path's length. So Pathfinder's dashed start is probably right to about 0.1%. It is not measured.
 
-**Pathfinder's landing.** JPL's path stops at 16:51:59 on 1997-07-04, 239 km up. From there it coasts to 125 km up,
-then it goes straight to the landing place, seen from the ground of Mars, at an even speed. The real one curved, and slowed down in
-the air. NASA's archive has its descent down to 9 km, worked out from measurements on board
-(https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/). The app does not use it. Compared on 2026-12-16, the two are about 9 km
-apart near 125 km up, and up to 390 km apart later, because the real craft kept its speed longer and then fell almost straight down.
+**Pathfinder's last kilometers.** The measured descent (next section) ends 9.0 km up, 135 seconds before touchdown. From there the
+path is a straight line to the landing place, seen from the ground of Mars. It starts at the craft's own speed and slows down to rest at
+touchdown. **The slowing-down is a simple curve, not measured.** The real craft was slowed to about 68 m/s by its parachute, and still fell
+at 61 m/s when its rockets fired 98 m up (https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/document/edler_ds.htm).
+The curve comes close to the ground sooner: it is under 100 m up for the last minute.
+
+Also calculated: the 48 seconds between JPL's last position, 239 km up, and the start of the measured descent.
 
 **Tianwen-1's last days before Mars.** JPL's copy of the volunteers' path is a forecast after November 5, 2020: it has no course
 corrections after that. From 2021-02-05 the path is coasted, both ways, from the position the probe radioed home on
@@ -128,10 +132,29 @@ It leaves out the course correction of 2021-02-05 12:00 UTC, about 0.64 m/s (htt
 probe in orbit, from 11:52 UTC on February 10 (https://www.chinadaily.com.cn/a/202102/10/WS6023d925a31024ad0baa8a92.html).
 
 **Tianwen-1's landing.** The last hour is coasted from the position radioed on 2021-05-14 18:05:05.3488 UTC, after the burn toward
-the ground (https://destevez.net/2021/05/tianwen-1-landing/), to 125 km up. Then it goes straight to the landing place, as
-Pathfinder does. The probe gives these positions on axes of its own, which are not documented. With Mars's equator of the day
+the ground (https://destevez.net/2021/05/tianwen-1-landing/), to 125 km up. Then it goes straight to the landing place and
+slows down to rest, on the same kind of simple curve as Pathfinder's end. That part is not measured.
+
+The probe gives these positions on axes of its own, which are not documented. With Mars's equator of the day
 as the axes (IAU 2000 numbers), the one of 2021-02-08 22:14:25.0493 UTC is 21 km from the coasted path. With the equator of 2000,
 which the volunteers used, it is 146 km off. So the app uses the equator of the day.
+
+## Pathfinder's measured descent
+
+From 141 km to 9 km above the landing place the path is NASA's own reconstruction, in the Planetary Data System:
+`https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/edl_ddr/edl_ddr.tab`. It was worked out from the push measured by the sensors on
+board, starting from a position and speed that the navigation team had fitted to tracking. So it is of the same kind as the other six descents.
+What its description (https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/document/edlddrds.htm) says, and how it is used:
+
+- **Time.** The times in its label are 1.5 seconds late: the description gives a better setting of the probe's clock, which "has not been
+  incorporated" in the file. It is used here.
+- **Place.** Latitude from Mars's center. Longitude to the east on the map grid of 1997, as its landing place (326.48°) shows. On today's grid the
+  craft would have been past the landing place already, and still moving away.
+- **Height** above the landing place, which it puts 3389.72 km from Mars's center.
+- **Accuracy.** It gives none for the path. For the starting position it gives (1 sigma) 1.7 km in height and 0.04° and 0.01° in place, about 2.4
+  and 0.5 km. The place printed there (23° N, 343.67° E) is 83 km from JPL's path at that moment. The table itself fits JPL's path.
+- **Check.** It starts 4.8 km from JPL's path, coasted to the same moment; with the label's times it would be 15.5 km, and with today's grid 11 km.
+  Neither solid path is moved for this. The dashed 48 seconds between them bend to meet the measured descent.
 
 ## Landing places
 
@@ -139,7 +162,7 @@ Latitude from Mars's center, longitude to the east, on today's map grid (IAU 200
 
 | Craft | Place | Latitude | Longitude | Touchdown, UTC | Passes 125 km, UTC | Moved at touchdown |
 |---|---|---|---|---|---|---|
-| Pathfinder | Ares Vallis | 19.095° | 326.747° | 1997-07-04 16:56:55 | 1997-07-04 16:51:51 | made to end there |
+| Pathfinder | Ares Vallis | 19.095° | 326.747° | 1997-07-04 16:56:55 | 1997-07-04 16:51:52 | 4.3 km |
 | Spirit | Gusev Crater | -14.5692° | 175.4729° | 2004-01-04 04:25:32 | 2004-01-04 04:19:55 | 2.5 km |
 | Opportunity | Eagle Crater, Meridiani Planum | -1.9462° | 354.4734° | 2004-01-25 04:54:21 | 2004-01-25 04:48:43 | 2.1 km |
 | Phoenix | Green Valley, Vastitas Borealis | 68.2184° | 234.2487° | 2008-05-25 23:38:24 | 2008-05-25 23:31:13 | 2.6 km |
@@ -148,9 +171,10 @@ Latitude from Mars's center, longitude to the east, on today's map grid (IAU 200
 | Perseverance | Jezero Crater | 18.4446° | 77.4509° | 2021-02-18 20:43:49 | 2021-02-18 20:36:52 | 2.2 km |
 | Tianwen-1 | Utopia Planitia | 25.066° | 109.925° | 2021-05-14 23:18 | 2021-05-14 23:08:55 | made to end there |
 
-**Moved at touchdown.** The app's Mars is smooth, and the real ground at these places is 2 to 5 km lower. So the end of each descent
+**Moved at touchdown.** The app's Mars is smooth, and the real ground at these places is 2 to 5 km lower. So the end of each solid descent
 is moved onto the app's ground, nothing at 125 km up and all of it at touchdown. Nearly all of the move is upward: along the ground
-NASA's files end within 0.26 km of the places in the table.
+NASA's files end within 0.26 km of the places in the table. Pathfinder's is moved by the height of the app's ground above the real one, and
+its last kilometers then go from there to the place.
 
 Sources:
 
@@ -174,6 +198,8 @@ below moves the end of one piece onto its neighbor, or onto the landing place, a
 | Craft | Join | Piece that was moved | Moved onto | Size | Fades over |
 |---|---|---|---|---|---|
 | Pathfinder | 1997-06-29 16:51 | Tracked (JPL Horizons) | Tracked (JPL Horizons), from Mars | 1.69 km | 30.0 days before |
+| Pathfinder | 1997-07-04 16:52 | Calculated (coasting) | Tracked (edl_ddr.tab), from Mars | 4.84 km | 0.4 minutes before |
+| Pathfinder | 1997-07-04 16:57 | Tracked (edl_ddr.tab) | landing place | 4.31 km | 5.1 minutes before |
 | Spirit | 2003-06-13 18:31 | Tracked (mer2_cruise.bsp) | Tracked (mer2_cruise.bsp), from Earth | 0.05 km | 30.0 days after |
 | Spirit | 2003-12-30 04:26 | Tracked (mer2_cruise.bsp) | Tracked (mer2_cruise.bsp), from Mars | 0.40 km | 30.0 days before |
 | Spirit | 2004-01-04 04:20 | Tracked (mer2_cruise.bsp) | Tracked (mer2_edl_rcb_v1.bsp), from Mars | 1.54 km | 2.5 days before |
