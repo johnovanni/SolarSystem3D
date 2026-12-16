@@ -258,36 +258,59 @@ public class RideCameraTests(ITestOutputHelper output)
 
     private static readonly IReadOnlyList<Mission> Landings = MissionCatalog.All.Where(m => m.Landing is not null).ToArray();
 
-    /// <summary>25 degrees above the horizon, square to the way in, on the side of the Sun, 1,500 km off or as much more as it takes to see the landing place.</summary>
+    /// <summary>
+    /// On the side asked for, square to the way in, as near as asked or as much farther as it takes to see the landing place, 25 degrees above the horizon or
+    /// as much more as it takes to stay 250 km above the ground.
+    /// </summary>
     [Fact]
-    public void ALandingIsSeenFromTheSunnySideWithItsPlaceInTheView()
+    public void ALandingIsSeenFromTheSideWithItsPlaceInTheView()
     {
         const double radius = 3_390 / AuKm;
         foreach (var down in Sky())
             foreach (double along in new[] { 0, 2.0, 12, 55 }) // degrees round the planet from under the craft to the landing place
                 foreach (double height in new[] { 1.0, 125, 2_000 })
-                    foreach (double sunAt in new[] { 20.0, 80, 200 })
+                    foreach (double closest in new[] { 300.0, 500, 1_500, 4_000 })
                     {
                         var east = RideCamera.Level(down, new Vector3d(0.3, 0.5, 0.8), 0);
                         Vector3d Around(double degrees) => down * Math.Cos(degrees * Math.PI / 180) + east * Math.Sin(degrees * Math.PI / 180);
-                        var (craft, site) = (Around(0) * (radius + height / AuKm), Around(along) * radius);
-                        var normal = Vector3d.Cross(down, east);
-                        var sun = (normal * Math.Cos(sunAt * Math.PI / 180) + east * Math.Sin(sunAt * Math.PI / 180)) * 1.5;
-                        var (direction, distance) = RideCamera.LandingAim(craft, site, Around(12) - Around(0), sun);
+                        var (craft, site, side) = (Around(0) * (radius + height / AuKm), Around(along) * radius, Vector3d.Cross(down, east));
+                        var (direction, distance) = RideCamera.LandingAim(craft, site, side * 3, closest / AuKm);
                         IsUnit(direction);
-                        Assert.Equal(90 + 25, Angle(direction, down), 1e-6);
+                        Assert.True(Angle(direction, down) >= 90 + 25 - 1e-6);
                         Assert.Equal(90, Angle(direction, east), 1e-6);
-                        Assert.True(Vector3d.Dot(-direction, sun - down * Vector3d.Dot(sun, down)) > 0, "It is on the side of the Sun.");
-                        Assert.True(distance >= 1_500 / AuKm * 0.999999);
+                        Assert.True(Vector3d.Dot(-direction, side) > 0);
+                        Assert.True(distance >= closest / AuKm * 0.999999);
+                        double above = (craft - direction * distance).Length - radius;
+                        Assert.True(above * AuKm > 254.9, $"{above * AuKm:F0} km above the ground");
+                        if (Angle(direction, down) > 90 + 25 + 1e-6) Assert.Equal(255, above * AuKm, 0.1); // no higher than it must
                         var up = RideCamera.Level(direction, down, 180, down);
                         var seen = site - (craft - direction * distance);
-                        double depth = Vector3d.Dot(seen, direction), beside = Vector3d.Dot(seen, Vector3d.Cross(direction, up)) / depth, above = Vector3d.Dot(seen, up) / depth;
-                        Assert.True(depth > 0 && Math.Abs(beside) < Math.Tan(19 * Math.PI / 180) && above <= 1e-9 && above > -Math.Tan(13.5 * Math.PI / 180));
-                        if (along == 0 && height < 2) Assert.Equal(1_500, distance * AuKm, 1e-6);
+                        double depth = Vector3d.Dot(seen, direction), beside = Vector3d.Dot(seen, Vector3d.Cross(direction, up)) / depth, upward = Vector3d.Dot(seen, up) / depth;
+                        Assert.True(depth > 0 && Math.Abs(beside) < Math.Tan(21 * Math.PI / 180) && upward <= 1e-9 && upward > -Math.Tan(14 * Math.PI / 180),
+                            $"{along} degrees, {height} km high, {closest} km: {beside:F2}, {upward:F2}");
+                        if (along == 0 && height < 2) Assert.Equal(closest, distance * AuKm, 1e-6);
                     }
     }
 
-    /// <summary>The view depends on the date and on nothing else, changes smoothly from date to date, and stays well above the ground.</summary>
+    /// <summary>Straight down, straight up or nowhere is no side of the path. There is a view all the same.</summary>
+    [Fact]
+    public void ALandingIsSeenAlsoWithoutASide()
+    {
+        foreach (var down in Sky())
+            foreach (double side in new[] { 0.0, 1, -1 })
+            {
+                var craft = down * (3_400 / AuKm);
+                var (direction, distance) = RideCamera.LandingAim(craft, craft * 0.99, down * side, 500 / AuKm);
+                IsUnit(direction);
+                Assert.True(Angle(direction, down) >= 90 + 25 - 1e-6);
+                Assert.Equal(500, distance * AuKm, 1e-6);
+            }
+    }
+
+    /// <summary>
+    /// The view depends on the date and on nothing else. At the automatic speed it comes closer and rises gently, rolls less than a quarter turn to have
+    /// north up, and stays well above the ground. A minute before the touchdown it is near enough for the last kilometers to be seen.
+    /// </summary>
     [Fact]
     public void TheViewOfALandingIsSmoothFromDateToDate()
     {
@@ -295,38 +318,52 @@ public class RideCameraTests(ITestOutputHelper output)
         {
             var craft = Spacecraft.For(m, Bodies);
             var landing = new LandingView(m, craft);
-            double landed = AstroTime.ToJulianDayTT(m.Landing!.TouchdownUtc), entry = AstroTime.ToJulianDayTT(m.Events.Last(e => e.Utc < m.Landing.TouchdownUtc).Utc);
+            DateTime touchdown = m.Landing!.TouchdownUtc, entry = m.Events.Last(e => e.Utc < touchdown).Utc;
             double radius = RadiusAu("499");
-            CameraPose? View(double jd, double scale = 1) =>
-                landing.At(jd, craft.RelativePositionAt(jd) - Bodies.PositionAt("499", jd), radius * scale, scale);
-
-            Assert.Null(View(entry - 10.1 / 1440));
-            Assert.False(landing.IsComingDown(entry - 10.1 / 1440) || landing.IsComingDown(landed));
-            Assert.True(landing.IsComingDown(entry - 9.9 / 1440) && landing.IsComingDown(landed - 1e-5));
-            Assert.Null(View(entry, 1.5)); // it would look out from inside the planet
-            Assert.NotNull(View(landed, 1.5));
-            CameraPose? last = null;
-            double turn = 0, zoom = 1, roll = 0, lowest = double.PositiveInfinity, farthest = 0;
-            for (double s = -9.9 * 60 - (landed - entry) * 86400; s < 3_600; s += 2) // a tenth of a real second on the way down, and a twentieth after it
+            CameraPose? View(DateTime utc, double scale = 1)
             {
-                double jd = landed + s / 86400;
-                var view = View(jd)!.Value;
+                double jd = AstroTime.ToJulianDayTT(utc);
+                return landing.At(jd, craft.RelativePositionAt(jd) - Bodies.PositionAt("499", jd), radius * scale, scale);
+            }
+            bool ComingDown(DateTime utc) => landing.IsComingDown(AstroTime.ToJulianDayTT(utc));
+
+            Assert.Null(View(entry.AddMinutes(-10.1)));
+            Assert.False(ComingDown(entry.AddMinutes(-10.1)) || ComingDown(touchdown));
+            Assert.True(ComingDown(entry.AddMinutes(-9.9)) && ComingDown(touchdown.AddSeconds(-1)));
+            Assert.Null(View(entry, 1.5)); // it would look out from inside the planet
+            Assert.NotNull(View(touchdown, 1.5));
+
+            const double step = 0.05; // real seconds
+            double turn = 0, roll = 0, rise = 0, rolled = 0, nearing = 0, early = 0, lowest = double.PositiveInfinity, seconds = 0, arrived = 0;
+            CameraPose? last = null;
+            for (var utc = entry.AddMinutes(-9.99); utc < touchdown.AddMinutes(20); utc = utc.AddSeconds(step * MissionPace.At(m, utc).Rate))
+            {
+                double jd = AstroTime.ToJulianDayTT(utc);
+                var view = View(utc)!.Value;
                 var eye = craft.RelativePositionAt(jd) - Bodies.PositionAt("499", jd) + view.Position;
-                lowest = Math.Min(lowest, eye.Length * AuKm - 3_396.2);
-                farthest = Math.Max(farthest, view.Look.Length * AuKm);
+                lowest = Math.Min(lowest, SurfaceHeight.Km(Bodies.MajorBodies.Single(b => b.Id == "499"), Bodies.PositionAt("499", jd) + eye, utc));
                 IsUnit(view.Up);
                 Assert.Equal(90, Angle(view.Up, view.Look), 1e-6);
                 if (last is { } before)
                 {
-                    turn = Math.Max(turn, Angle(before.Look, view.Look));
-                    roll = Math.Max(roll, Angle(RideCamera.Carry(before.Up, before.Look.Normalized(), view.Look.Normalized()), view.Up));
-                    zoom = Math.Max(zoom, Math.Max(view.Look.Length / before.Look.Length, before.Look.Length / view.Look.Length));
+                    double turned = Angle(before.Look, view.Look) / step, closer = Math.Log(before.Look.Length / view.Look.Length) / step;
+                    double rolls = Angle(RideCamera.Carry(before.Up, before.Look.Normalized(), view.Look.Normalized()), view.Up);
+                    turn = Math.Max(turn, turned);
+                    if (utc > touchdown) (rise, roll, rolled) = (Math.Max(rise, -closer), Math.Max(roll, rolls / step), rolled + rolls);
+                    else if (before.Look.Length * AuKm > 1.0001 * 500 && utc > entry) (nearing, arrived) = (Math.Max(nearing, closer), (touchdown - utc).TotalSeconds);
+                    else if (utc <= entry) early = Math.Max(early, closer);
                 }
                 last = view;
+                seconds += step;
             }
-            output.WriteLine($"{m.Name}: in 2 s at most {turn:F2} degrees turned, {roll:F2} rolled, {zoom:F3} zoomed; {lowest:N0} km above the ground at the lowest, {farthest:N0} km from the craft at the farthest");
-            Assert.True(turn < 2.5 && zoom < 1.1);
+            output.WriteLine($"{m.Name}: at most {turn:F1} degrees turned a second; comes {early:P0} closer a second before the entry and {nearing:P1} after it, and is there {arrived:F0} s before the touchdown; " +
+                             $"then rolls {rolled:F0} degrees, at most {roll:F1} a second, and goes {rise:F2} e-folds back a second; {lowest:N0} km above the ground at the lowest");
+            Assert.True(turn < 30);
+            Assert.True(rolled < 91 && roll < 25);
+            Assert.True(early < 0.15 && nearing < 0.15);
             Assert.True(lowest >= 250);
+            Assert.InRange(View(touchdown.AddSeconds(-60))!.Value.Look.Length * AuKm, 499.9, 520);
+            Assert.Equal(500, View(touchdown)!.Value.Look.Length * AuKm, 1e-3);
         }
     }
 

@@ -19,9 +19,9 @@ public readonly record struct CameraPose(Vector3d Position, Vector3d Look, Vecto
 /// Moves the camera from one view to another. It turns first, so that what it flies to is soon in the middle, and the distance changes by equal
 /// factors in equal times, so that flying from the whole solar system to a spacecraft does not end in a jump.
 /// </summary>
-public sealed class CameraFlight(CameraPose from, CameraPose to, double seconds)
+/// <param name="turnPart">The turn is over after this part of the time.</param>
+public sealed class CameraFlight(CameraPose from, CameraPose to, double seconds, double turnPart = CameraFlight.TurnPart)
 {
-    /// <summary>The turn is over after this part of the time.</summary>
     private const double TurnPart = 0.65;
 
     /// <summary>How much faster than on average the view turns in the middle of the turn (see <see cref="Ease"/>).</summary>
@@ -40,7 +40,7 @@ public sealed class CameraFlight(CameraPose from, CameraPose to, double seconds)
     }
 
     /// <summary>What is left to roll, in degrees, after the view has turned the short way.</summary>
-    private static double RollBetween(CameraPose from, CameraPose to)
+    internal static double RollBetween(CameraPose from, CameraPose to)
     {
         Vector3d first = from.Look.Normalized(), last = to.Look.Normalized();
         return RideCamera.SignedAngle(RideCamera.Carry(from.Up, first, last), RideCamera.Carry(to.Up, last, last), last);
@@ -51,7 +51,7 @@ public sealed class CameraFlight(CameraPose from, CameraPose to, double seconds)
     {
         _elapsed += realSeconds;
         if (IsDone) return End;
-        double part = _elapsed / seconds, zoomed = Ease(part), turned = Ease(Math.Min(1, part / TurnPart));
+        double part = _elapsed / seconds, zoomed = Ease(part), turned = Ease(Math.Min(1, part / turnPart));
         var position = Between(from.Position, End.Position, turned, zoomed);
         var look = Between(from.Look, End.Look, turned, zoomed);
 

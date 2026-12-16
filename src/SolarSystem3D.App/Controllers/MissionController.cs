@@ -250,6 +250,7 @@ internal sealed class MissionController : IMissionScene
     /// <summary>Tells the user when the path is drawn around a planet, and when a planet in view has a map with black areas. Call after the view was drawn.</summary>
     public void NotePath()
     {
+        Missions.PathTurnsWithTheGround = _renderer.MissionTurnsWithTheGround;
         Missions.PathSeenFrom = _renderer.MissionFrameBodyId is { } id && id != PathLines.SunId ? Body(id).Name : null;
         Missions.MapNote = Missions.IsOn ? _renderer.MapNote : "";
         if (Missions.CloseUpNote != "" && !IsFlying && !IsCloseUpNoteTrue()) // on the way there the camera may pass the dark side

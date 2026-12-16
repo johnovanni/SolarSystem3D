@@ -126,7 +126,8 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
             Assert.True((craft - new Point(575, 380)).Length < 0.01);
             Assert.True(down.Y > 0 && Math.Abs(down.X) < 0.05 * down.Y, $"down is {down} at {name}");
             Assert.True(site.Y >= craft.Y - 0.5);
-            Assert.InRange(away, 1_499, 25_000);
+            Assert.InRange(away, 499, 25_000);
+            if (name == "touchdown") Assert.Equal(500, away, 0.1);
             Assert.True(above >= 250, $"{above:F0} km above the ground at {name}");
             foreach (var (width, height) in new[] { (1150.0, 760.0), (926.0, 583.0), (376.0, 392.0) })
             {
@@ -159,7 +160,7 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
                 var carried = RideCamera.Carry(V(before.UpDirection), V(before.LookDirection).Normalized(), V(now.LookDirection).Normalized());
                 roll = Math.Max(roll, RideCamera.AngleDegrees(carried, V(now.UpDirection)) / frame);
                 zoom = Math.Max(zoom, Math.Max(now.LookDirection.Length / before.LookDirection.Length, before.LookDirection.Length / now.LookDirection.Length));
-                lowest = Math.Min(lowest, Eye(s).Length - 3_396.2); // from Mars's equator, its highest ground here
+                if (Eye(s).Length - 3_376 < Math.Min(lowest, 300) + 25) lowest = Math.Min(lowest, AboveGround(s)); // worked out only where it can count
                 before = now;
                 Assert.Same(s.Missions.Craft, s.Controller.Center);
                 Assert.True((s.Camera.Position + s.Camera.LookDirection - new Point3D()).Length < 1e-6 * s.Camera.LookDirection.Length);
@@ -167,10 +168,10 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
                 Assert.True(seconds < 240);
             }
             output.WriteLine($"{m.Name}, {(back ? "backward" : "forward")}: {seconds:F0} s, at most {turn:F1} degrees turned and {roll:F1} rolled a second, {zoom:F3} zoomed a frame, {lowest:N0} km above the ground at the lowest");
+            Assert.InRange(lowest, 250, 300);
             Assert.True(turn < 40.01, $"{turn:F1} degrees a second");
             Assert.True(roll < 25, $"{roll:F1} degrees a second");
             Assert.True(zoom < 1.11);
-            Assert.True(lowest >= 250);
         }
     });
 
@@ -235,9 +236,9 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         }
     });
 
-    /// <summary>The camera is on one side of the path from ten minutes before the entry to the touchdown, the side that the Sun is on.</summary>
+    /// <summary>The camera is on one side of the path from ten minutes before the entry to the touchdown: the side that looks north rather than south.</summary>
     [Theory, MemberData(nameof(Ids))]
-    public void TheCameraStaysOnTheSunnySide(string id) => TestApp.OnUiThread(() =>
+    public void TheCameraStaysOnOneSideLookingNorth(string id) => TestApp.OnUiThread(() =>
     {
         var m = Find(id);
         var s = Starting(m);
@@ -253,7 +254,7 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
             var side = (eye - up * Vector3d.Dot(eye, up)).Normalized();
             first ??= side;
             most = Math.Max(most, RideCamera.AngleDegrees(first.Value, side));
-            Assert.True(Vector3d.Dot(side, Turning(s.System.Sun.Position - Mars(s).Position)) > 0);
+            if (utc > Entry(m).Utc) Assert.True(side.Z < 0.1, $"It looks south at {utc:u}"); // Tianwen-1 comes from the north, so there it looks west or east
         }
         output.WriteLine($"{m.Name}: the side turns by {most:F2} degrees");
         Assert.True(most < 3, $"{most:F1} degrees round");
@@ -328,6 +329,28 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         Assert.True(s.Vm.Clock.Utc > Touchdown(Curiosity).AddHours(4));
     });
 
+    /// <summary>
+    /// The arrow keys, a touch or the view cube move the camera without a word to us. On the ground the camera is also turned with Mars in every frame, and
+    /// that must not hide the user's move: the view stays where the user put it over the ground.
+    /// </summary>
+    [Fact]
+    public void AnyOtherMoveOnTheRunningGroundHandsTheCameraOver() => TestApp.OnUiThread(() =>
+    {
+        var s = At(Curiosity, Touchdown(Curiosity).AddHours(2));
+        s.Vm.Clock.IsRunning = true;
+        s.Seconds(1);
+        Vector3d Place() => Curiosity.Landing!.ToBodyFixedKm(V(s.Camera.Position), DrawnJd(s));
+        var m = new Matrix3D();
+        m.Rotate(new Quaternion(s.Camera.UpDirection, 5));
+        (s.Camera.Position, s.Camera.LookDirection) = (m.Transform(s.Camera.Position), m.Transform(s.Camera.LookDirection));
+        var put = Place();
+        for (int k = 0; k < 90; k++)
+        {
+            s.Frame();
+            Assert.True(RideCamera.AngleDegrees(put, Place()) < 0.01, $"{RideCamera.AngleDegrees(put, Place()):F2} degrees after {k + 1} frames");
+        }
+    });
+
     [Fact]
     public void TheWheelComesTo300KmNearTheGroundAnd2000KmElsewhere() => TestApp.OnUiThread(() =>
     {
@@ -375,6 +398,41 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         output.WriteLine($"shown {shown} of {steps}, {changes} changes");
         Assert.Equal(2, changes);
         Assert.InRange(shown, 0.3 * steps, 0.5 * steps);
+    });
+
+    /// <summary>
+    /// Also in the last minutes before the touchdown, when the craft is within a few km of the ground, it is hidden behind Mars, from straight behind and from
+    /// just round the edge. A click there does not pick it.
+    /// </summary>
+    [Fact]
+    public void MarkerIsHiddenBehindMarsOnTheWayDownToo() => TestApp.OnUiThread(() =>
+    {
+        foreach (var m in Landings)
+        {
+            var s = Starting(m);
+            s.Vm.Clock.IsRunning = false;
+            s.Vm.GoToCommand.Execute("Mars");
+            s.Settle();
+            foreach (double minutes in new[] { -5.0, -3, -1, 0 })
+            {
+                s.Vm.Clock.Utc = Touchdown(m).AddMinutes(minutes);
+                s.Frames(3);
+                var craft = s.Missions.Craft!.Position - Mars(s).Position;
+                var across = RideCamera.Level(craft.Normalized(), new Vector3d(0, 0, 1), 180);
+                double ground = m.Landing!.FromCenterAt(DrawnJd(s)).Length * AuKm, far = 20_000, edge = Math.Acos(ground / far) + Math.Acos(Math.Min(1, ground / (craft.Length * AuKm)));
+                foreach (double round in new[] { Math.PI, edge + 0.06, edge - 0.06 }) // from over the craft to over the camera
+                {
+                    var eye = (craft.Normalized() * Math.Cos(round) + across * Math.Sin(round)) * (far / AuKm);
+                    (s.Camera.Position, s.Camera.LookDirection) = (new Point3D(eye.X, eye.Y, eye.Z), new Vector3D(-eye.X, -eye.Y, -eye.Z));
+                    s.Controller.RefreshNow();
+                    var at = OnScreen(s, s.ScenePoint(s.Missions.Craft));
+                    bool behind = round > edge;
+                    Assert.True(behind == s.Controller.CraftMarker is null, $"{m.Name}, {minutes} minutes, {round - edge:F2} past the edge: shown at {s.Controller.CraftMarker}");
+                    Assert.Equal(behind, s.Controller.BodyAt(at) != s.Missions.Craft);
+                    if (round == Math.PI) Assert.Null(s.Controller.LandingPlaceMarker);
+                }
+            }
+        }
     });
 
     /// <summary>With "Body size" above 1 the marker stays on the ground of the Mars that is drawn, also behind its edge, and the camera stays outside.</summary>
@@ -430,6 +488,45 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
             s.Seconds(2);
             Assert.Null(s.Controller.LandingPlaceMarker);
         }
+    });
+
+    /// <summary>
+    /// While the landing place is marked, the craft's name is on the other side of the craft, and the two names and the pin keep clear of each other, whatever
+    /// the size that Mars is drawn at. They do not change sides back and forth.
+    /// </summary>
+    [Theory]
+    [InlineData("curiosity", 1)]
+    [InlineData("curiosity", 3)]
+    [InlineData("perseverance", 1)]
+    [InlineData("perseverance", 3)]
+    public void TheNamesKeepClearOfTheWayAhead(string id, double scale) => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow().Load();
+        var m = Find(id);
+        w.Vm.Missions.StartCommand.Execute(m);
+        w.Vm.Clock.IsRunning = false;
+        w.Vm.Display.BodyScale = scale;
+        var overlay = w.Named<System.Windows.Controls.Canvas>("Overlay");
+        Rect Label(string text)
+        {
+            var box = TestWindow.Visible<System.Windows.Controls.Border>(overlay).Single(b => b.Child is System.Windows.Controls.TextBlock t && t.Text == text);
+            return new Rect(System.Windows.Controls.Canvas.GetLeft(box), System.Windows.Controls.Canvas.GetTop(box), box.ActualWidth, box.ActualHeight);
+        }
+        var sides = new List<bool>();
+        for (double minutes = -8; minutes < (Touchdown(m) - Entry(m).Utc).TotalMinutes - 0.2; minutes += 1)
+        {
+            w.Vm.Clock.Utc = Entry(m).Utc.AddMinutes(minutes);
+            w.Seconds(4);
+            Point craft = w.Controller.CraftMarker!.Value, pin = w.Controller.LandingPlaceMarker!.Value;
+            Rect name = Label(m.Name), place = Label("Landing place");
+            output.WriteLine($"{minutes} min: craft {craft}, pin {pin}, name {name}, landing place {place}");
+            bool left = name.Right < craft.X;
+            if (sides.Count == 0 || sides[^1] != left) sides.Add(left);
+            if (Math.Abs(pin.X - craft.X) > 10) Assert.Equal(pin.X > craft.X, left);
+            Assert.False(name.IntersectsWith(place));
+            if (Math.Abs(pin.X - craft.X) > 10) Assert.False(name.IntersectsWith(new Rect(pin.X - 2, pin.Y - 26, 4, 28)));
+        }
+        Assert.True(sides.Count <= 2);
     });
 
     // ------------------------------------------------------------------ dates across a landing
@@ -560,6 +657,32 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
             s.Seconds(2);
             Assert.Equal("10", s.Controller.PathSeenFrom);
         }
+    });
+
+    /// <summary>The note under the view says how the path is drawn: as seen from Mars, and from ten minutes before the entry over its turning ground.</summary>
+    [Fact]
+    public void TheNoteSaysWhenThePathTurnsWithTheGround() => TestApp.OnUiThread(() =>
+    {
+        const string seen = "Path shown as seen from Mars", over = "Path shown over the ground of Mars, turning with it";
+        foreach (var m in new[] { Curiosity, Tianwen })
+        {
+            var s = Starting(m);
+            foreach (var (utc, note) in new[] { (Entry(m).Utc.AddMinutes(-25), seen), (Entry(m).Utc.AddMinutes(-9), over), (Touchdown(m), over), (Touchdown(m).AddDays(50), over) })
+            {
+                GoTo(s, utc);
+                Assert.Equal(note, s.Missions.PathNote);
+                s.Vm.GoToCommand.Execute("Mars"); // with Mars in the middle too
+                s.Settle();
+                s.Frames(2);
+                Assert.Equal(note, s.Missions.PathNote);
+                s.Missions.WholePathCommand.Execute(null);
+                s.Seconds(2);
+                Assert.Equal("", s.Missions.PathNote);
+                s.Missions.RideAlongCommand.Execute(null);
+            }
+        }
+        var orbit = At(Tianwen, new DateTime(2021, 3, 20, 0, 0, 0, DateTimeKind.Utc));
+        Assert.Equal(seen, orbit.Missions.PathNote);
     });
 
     // ------------------------------------------------------------------ the Voyagers

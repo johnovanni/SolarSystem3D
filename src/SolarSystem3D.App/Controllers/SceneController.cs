@@ -264,6 +264,9 @@ public sealed class SceneController
     /// <summary>Where the mark of the coming landing is on screen, or null without one.</summary>
     internal Point? LandingPlaceMarker => _renderer.LandingPlaceMarker;
 
+    /// <summary>What a click at a point of the view would select.</summary>
+    internal CelestialBody? BodyAt(Point screen) => _renderer.Pick(screen);
+
     internal CelestialBody? ZoomToward { get => _zoomToward; set => _zoomToward = value; }
 
     /// <summary>Centers the scene on a body. Nothing visibly moves.</summary>

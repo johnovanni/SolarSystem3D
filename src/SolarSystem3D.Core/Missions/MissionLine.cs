@@ -77,6 +77,9 @@ public sealed class MissionLine
     /// <summary>Pairs of points where the craft is going.</summary>
     public IReadOnlyList<Vector3d> Future => _future;
 
+    /// <summary>Whether the line is drawn over the turning ground of the planet that the craft lands on: from where the <see cref="LandingView"/> begins.</summary>
+    public bool TurnsWithTheGround => _ground is not null && _groundJd >= _landing!.FromJd;
+
     /// <summary>How many times the line was built.</summary>
     internal int Builds { get; private set; }
 
@@ -118,9 +121,8 @@ public sealed class MissionLine
         {
             placed = (jd, p) => _landing.GroundAt(jd).Transpose() * p;
             craft = placed(end, craft);
-            double groundJd = Math.Max(jdNow, _landing.FromJd);
-            changed |= _ground is null || groundJd != _groundJd;
-            (_ground, _groundJd) = (_landing.GroundAt(groundJd), groundJd);
+            changed |= _ground is null || jdNow != _groundJd;
+            (_ground, _groundJd) = (_landing.GroundAt(jdNow), jdNow);
             view = view with { Eye = _ground.Value.Transpose() * view.Eye };
         }
         else _ground = null;

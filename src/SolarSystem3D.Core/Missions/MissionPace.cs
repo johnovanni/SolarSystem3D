@@ -46,6 +46,16 @@ public static class MissionPace
         return (rate, slowedFor);
     }
 
+    /// <summary>
+    /// How many real seconds the automatic speed takes from some simulated seconds before an event until the event, if nothing else slows it: evenly within the
+    /// event's slow window, and quicker the farther off it is.
+    /// </summary>
+    internal static double RealSecondsTo(MissionEvent e, double secondsBefore)
+    {
+        double half = e.SlowHalfWidth.TotalSeconds, slow = 2 * half / EventSeconds;
+        return secondsBefore <= half ? secondsBefore / slow : half / slow + EaseSeconds * Math.Log(1 + (secondsBefore - half) / (EaseSeconds * slow));
+    }
+
     private static (double Rate, MissionEvent? SlowedFor) Uncapped(Mission m, DateTime utc)
     {
         var events = m.Events;

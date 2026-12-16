@@ -395,33 +395,41 @@ public class MissionGeometryTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>The path bends from almost level to straight down within a few km. No corner of the line is sharper than 3 degrees, also right beside the craft.</summary>
+    /// <summary>
+    /// The path bends from almost level to straight down within a few km. No corner of the line that is drawn is sharper than 3 degrees, also where the part
+    /// over the turning ground begins, and after the landing. A corner that moves the line by less than a pixel does not count.
+    /// </summary>
     [Fact]
     public void ThePathToTheGroundHasNoCorners()
     {
         foreach (var m in Landings)
         {
-            var track = Track(m.NaifId);
-            foreach (double minutes in new[] { 55, 12, 6, 3, 1, 0.1 })
-            {
-                double now = track.EndJd - minutes / 1440;
-                var (from, to) = PathLines.Span(track, "499", now);
-                var view = new PathView(track.RelativeAt(now) + new Vector3d(900, -1_000, 600) / AuKm, PixelsPerRadian(1150));
-                var (past, future, _) = PathLines.BuildDated(track, "499", now, from, to, Planets.PositionAt, view, null, PathLines.ShortestToTheGroundAu);
-                var all = past.Concat(future).ToList();
-                double sharpest = 0, at = 0;
-                for (int k = 0; k + 3 < all.Count; k += 2)
+            var craft = Spacecraft.For(m, Planets);
+            var line = new MissionLine(craft, new LandingView(m, craft));
+            double landed = Tt(m.Landing!.TouchdownUtc), entry = Tt(m.Events.Last(e => e.Utc < m.Landing.TouchdownUtc).Utc);
+            foreach (var (now, name) in new[] { (entry - 35 / 1440.0, "35 min before the entry"), (entry - 15 / 1440.0, "15 min before"), (entry - 9 / 1440.0, "9 min before"), (entry, "entry"),
+                         (entry + 2 / 1440.0, "2 min after"), (landed - 3 / 1440.0, "3 min before the touchdown"), (landed - 1 / 1440.0, "1 min before"), (landed + 0.2, "on the ground") })
+                foreach (double km in new[] { 400.0, 1_500, 15_000 })
                 {
-                    if (all[k + 1].Jd != all[k + 2].Jd) continue; // a gap
-                    Vector3d a = all[k + 1].At - all[k].At, b = all[k + 3].At - all[k + 2].At;
-                    if (a.Length * AuKm < 0.02 || b.Length * AuKm < 0.02) continue; // a hundredth of a pixel
-                    double corner = Math.Atan2(Vector3d.Cross(a, b).Length, Vector3d.Dot(a, b)) * 180 / Math.PI;
-                    if (corner > sharpest) (sharpest, at) = (corner, (track.EndJd - all[k + 1].Jd) * 86400);
+                    var origin = craft.RelativePositionAt(now);
+                    var view = new PathView(new Vector3d(0.6, -0.64, 0.48) * (km / AuKm), PixelsPerRadian(1150));
+                    line.Update(now, PathFrame.Flyby, origin, view);
+                    Assert.Equal("499", line.FrameBodyId);
+                    var points = line.InScene(line.Past).Concat(line.InScene(line.Future)).ToList();
+                    double Pixels(Vector3d a, Vector3d b) => Math.Atan2(Vector3d.Cross(a - view.Eye, b - view.Eye).Length, Vector3d.Dot(a - view.Eye, b - view.Eye)) * view.PixelsPerRadian;
+                    double sharpest = 0, at = 0;
+                    for (int k = 0; k + 3 < points.Count; k += 2)
+                    {
+                        if ((points[k + 1] - points[k + 2]).Length * AuKm > 1e-3) continue; // a gap
+                        Vector3d a = points[k + 1] - points[k], b = points[k + 3] - points[k + 2];
+                        double corner = Math.Atan2(Vector3d.Cross(a, b).Length, Vector3d.Dot(a, b));
+                        if (Math.Min(Pixels(points[k], points[k + 1]), Pixels(points[k + 2], points[k + 3])) * Math.Sin(Math.Min(corner, Math.PI / 2)) < 1) continue;
+                        if (corner * 180 / Math.PI > sharpest) (sharpest, at) = (corner * 180 / Math.PI, points[k + 1].Length * AuKm);
+                    }
+                    output.WriteLine($"{m.Name}, {name}, from {km:N0} km: {points.Count} points, sharpest {sharpest:F2} degrees, {at:N0} km from the craft");
+                    Assert.True(points.Count <= 6_000);
+                    Assert.True(sharpest < 3, $"{m.Name}, {name}, from {km:N0} km: a corner of {sharpest:F2} degrees, {at:N0} km from the craft");
                 }
-                output.WriteLine($"{m.Name}, {minutes} min before the touchdown: {past.Count} + {future.Count} points, sharpest {sharpest:F2} degrees, {at:F0} s before the touchdown");
-                Assert.True(all.Count <= 6_000);
-                Assert.True(sharpest < 3, $"{m.Name}: a corner of {sharpest:F2} degrees {at:F0} s before the touchdown");
-            }
         }
     }
 

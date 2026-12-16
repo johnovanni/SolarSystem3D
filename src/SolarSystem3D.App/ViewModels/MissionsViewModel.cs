@@ -285,6 +285,11 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PathNote), nameof(HasNotes))]
     private string? _pathSeenFrom;
 
+    /// <summary>Whether the path is drawn over the ground of that planet, and turns with it: during a landing and after it. Set by the scene.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PathNote))]
+    private bool _pathTurnsWithTheGround;
+
     /// <summary>What to say about a planet in view of which a clear part has no picture in its map (<see cref="Core.Globes.GlobeSpec.MissingNote"/>). Set by the scene.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNotes))]
@@ -311,7 +316,9 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     public bool HasNotes => PathNote != "" || MapNote != "" || SizeNote != "" || CloseUpNote != "";
 
-    public string PathNote => PathSeenFrom is null ? "" : $"Path shown as seen from {PathSeenFrom}";
+    public string PathNote => PathSeenFrom is null ? ""
+        : PathTurnsWithTheGround ? $"Path shown over the ground of {PathSeenFrom}, turning with it"
+        : $"Path shown as seen from {PathSeenFrom}";
 
     // ------------------------------------------------------------------ events and messages
 

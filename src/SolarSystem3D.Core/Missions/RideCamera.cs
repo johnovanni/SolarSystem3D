@@ -69,36 +69,40 @@ public static class RideCamera
         return (direction, Math.Max(Distance(craft.Length, bodyRadiusAu), fits));
     }
 
-    /// <summary>How far off the craft is seen during a landing, in km, unless the landing place needs more room.</summary>
-    private const double LandingKm = 1_500;
-
-    /// <summary>How far above the craft's horizon the camera is during a landing.</summary>
+    /// <summary>How far above the craft's horizon the camera is during a landing. Near the ground it can be a little more: see <see cref="LandingHeightKm"/>.</summary>
     private const double LandingDegrees = 25;
+
+    /// <summary>The camera stays this far above the ground during a landing, in km. (A little over 250, as Mars is not quite round.)</summary>
+    private const double LandingHeightKm = 255;
 
     /// <summary>
     /// The view of a landing from the side: the ground along the bottom, the path curving down to the craft. The camera is square to the way the
-    /// craft comes in, on the side that the Sun is on, 1,500 km away, or as much farther as it takes to have the landing place in the view.
-    /// The way up on the screen is away from the body's center.
+    /// craft comes in, as near as asked, or as much farther as it takes to have the landing place in the view. The way up on the screen is away from the
+    /// body's center.
     /// </summary>
     /// <param name="craft">All vectors are from the body's center, in AU, in any axes.</param>
-    /// <param name="incoming">
-    /// From where the craft comes in toward the landing place. Give the same one, turned with the body, for the whole landing: if it followed the path
-    /// as that bends, the view would swing about.
+    /// <param name="side">
+    /// The side of the path that the camera is on, square to the way in. Give the same one, turned with the body, for the whole landing: if it followed the
+    /// path as that bends, the view would swing about. Zero, straight up or straight down name no side, and then any one is taken.
     /// </param>
-    /// <param name="sun">The Sun. It chooses the side, so give the same one for the whole landing too.</param>
+    /// <param name="closestAu">How near the camera may come to the craft.</param>
     /// <returns>The direction from camera to craft (unit vector) and the distance.</returns>
-    public static (Vector3d Direction, double Distance) LandingAim(Vector3d craft, Vector3d site, Vector3d incoming, Vector3d sun)
+    public static (Vector3d Direction, double Distance) LandingAim(Vector3d craft, Vector3d site, Vector3d side, double closestAu)
     {
         var up = craft.Normalized();
-        var side = Vector3d.Cross(up, incoming).Normalized();
-        if (Vector3d.Dot(side, sun) < 0) side = -side;
-        var direction = -(side * Math.Cos(LandingDegrees * Frames.Deg) + up * Math.Sin(LandingDegrees * Frames.Deg));
+        side = Square(side, up);
+        Vector3d Toward(double sin) => -(side * Math.Sqrt(1 - sin * sin) + up * sin);
+        double least = Math.Sin(LandingDegrees * Frames.Deg);
+        var direction = Toward(least);
 
         var top = Square(up, direction);
         var toSite = site - craft;
         double beside = Math.Abs(Vector3d.Dot(toSite, Vector3d.Cross(direction, top))), below = Math.Abs(Vector3d.Dot(toSite, top));
-        double fits = Math.Max(beside / TanBeside, below / TanAbove) - Vector3d.Dot(toSite, direction);
-        return (direction, Math.Max(LandingKm / AuKm, fits));
+        double distance = Math.Max(closestAu, Math.Max(beside / TanBeside, below / TanAbove) - Vector3d.Dot(toSite, direction));
+
+        // How high it must look down from to be that far above the ground, by the cosine rule.
+        double r = craft.Length, eye = site.Length + LandingHeightKm / AuKm, sin = (eye * eye - r * r - distance * distance) / (2 * r * distance);
+        return (sin > least ? Toward(Math.Min(1, sin)) : direction, distance);
     }
 
     /// <summary>Turns from one direction toward another by at most maxDegrees, the short way round.</summary>

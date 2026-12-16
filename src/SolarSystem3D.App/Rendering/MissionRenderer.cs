@@ -29,6 +29,9 @@ public sealed class MissionRenderer
     /// <summary>The Horizons id of the body the path is drawn around, or null while none shows.</summary>
     public string? FrameBodyId => _line?.FrameBodyId;
 
+    /// <summary>Whether the path is drawn over the turning ground of the planet that the craft lands on.</summary>
+    public bool TurnsWithTheGround => _line is { TurnsWithTheGround: true };
+
     /// <param name="landing">The landing of the craft, or null if it does not land.</param>
     public void Show(Spacecraft craft, PathFrame frame, LandingView? landing)
     {

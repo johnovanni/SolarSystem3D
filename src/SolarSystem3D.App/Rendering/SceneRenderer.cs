@@ -155,6 +155,9 @@ public sealed class SceneRenderer
     /// </summary>
     public string? MissionFrameBodyId => _mission.FrameBodyId;
 
+    /// <summary>Whether the path is drawn over the turning ground of the planet that the craft lands on.</summary>
+    public bool MissionTurnsWithTheGround => _mission.TurnsWithTheGround;
+
     /// <summary>Takes the spacecraft and its path away. If it is the origin or selected, choose another origin and selection first.</summary>
     public void HideMission()
     {
@@ -186,17 +189,30 @@ public sealed class SceneRenderer
     private Point? CraftOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders)
     {
         if (_system?.Craft is not { HasPosition: true } craft) return null;
-        if (craft.IsLanded) return GroundOnScreen(proj, occluders, craft.Landing!);
-        var p = ToScene(craft);
+        return craft.IsLanded ? GroundOnScreen(proj, occluders, craft.Landing!) : OnScreen(proj, occluders, ToScene(craft), craft.Landing);
+    }
+
+    /// <summary>Where a point of the scene is on screen, or null if it is out of view or behind a ball.</summary>
+    /// <param name="near">
+    /// A landing place that the point is at, or may be near: the planet there hides everything round its edge, down to the ground. (A name may shine through
+    /// a ball that it belongs to, so the usual rule does not hide what is just above the surface.)
+    /// </param>
+    private Point? OnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders, Point3D p, LandingSite? near)
+    {
         if (!proj.TryProject(p, out var screen) || !proj.IsOnScreen(screen)) return null;
-        var eye = new Vector3d(proj.Eye.X, proj.Eye.Y, proj.Eye.Z);
-        var point = new Vector3d(p.X, p.Y, p.Z);
+        var (eye, point) = (new Vector3d(proj.Eye.X, proj.Eye.Y, proj.Eye.Z), new Vector3d(p.X, p.Y, p.Z));
         foreach (var (body, ball) in occluders)
         {
-            // A globe is flattened, and a craft passing over its pole is not behind it.
-            bool hidden = _globes.OrientationOf(body) is { } orientation && GlobeCatalog.TryGet(body.Id, out var spec)
-                ? Occlusion.IsHidden(eye, point, ball, orientation * new Vector3d(0, 0, 1), spec.PolarRatio)
-                : Occlusion.IsHidden(eye, point, [ball]);
+            bool hidden;
+            if (body.Id == near?.BodyId && GlobeCatalog.TryGet(body.Id, out var ground))
+            {
+                var drawn = ball with { Radius = ground.EquatorialKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale) };
+                hidden = Occlusion.IsOverTheHorizon(eye, point, drawn, near.AxesAt(_system!.JulianDateTT) * new Vector3d(0, 0, 1), ground.PolarRatio);
+            }
+            else // A globe is flattened, and a craft passing over its pole is not behind it.
+                hidden = _globes.OrientationOf(body) is { } orientation && GlobeCatalog.TryGet(body.Id, out var spec)
+                    ? Occlusion.IsHidden(eye, point, ball, orientation * new Vector3d(0, 0, 1), spec.PolarRatio)
+                    : Occlusion.IsHidden(eye, point, [ball]);
             if (hidden) return null;
         }
         return screen;
@@ -210,17 +226,7 @@ public sealed class SceneRenderer
     {
         if (_system!.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId) is not { } planet) return null;
         double scale = GlobeRenderer.DrawScale(planet, _options.BodyScale);
-        var p = ToScene(planet.Position + site.FromCenterAt(_system.JulianDateTT, scale));
-        if (!proj.TryProject(p, out var screen) || !proj.IsOnScreen(screen)) return null;
-        var (eye, point) = (new Vector3d(proj.Eye.X, proj.Eye.Y, proj.Eye.Z), new Vector3d(p.X, p.Y, p.Z));
-        foreach (var (body, ball) in occluders)
-        {
-            bool hidden = body == planet && GlobeCatalog.TryGet(body.Id, out var spec)
-                ? Occlusion.IsOverTheHorizon(eye, point, ball with { Radius = spec.EquatorialKm / AuKm * scale }, site.AxesAt(_system.JulianDateTT) * new Vector3d(0, 0, 1), spec.PolarRatio)
-                : Occlusion.IsHidden(eye, point, [ball]);
-            if (hidden) return null;
-        }
-        return screen;
+        return OnScreen(proj, occluders, ToScene(planet.Position + site.FromCenterAt(_system.JulianDateTT, scale)), site);
     }
 
     /// <summary>Where to mark the place that the craft will land on, or null: only while it comes in, and not where its planet looks small.</summary>
@@ -231,9 +237,13 @@ public sealed class SceneRenderer
             ? GroundOnScreen(proj, occluders, site) : null;
     }
 
-    /// <summary>Whether the craft comes in from the left, as seen on the screen. It is asked of the whole way down, so that the answer stays the same when the craft is nearly there.</summary>
-    private bool ComesFromLeft(Projector proj, Spacecraft craft)
+    /// <summary>
+    /// Whether the craft comes in from the left, as seen on the screen: the pin is to its right. When the two are nearly one above the other, the whole way down
+    /// decides, so that the answer stays the same at the end.
+    /// </summary>
+    private bool ComesFromLeft(Projector proj, Spacecraft craft, Point? marker, Point pin)
     {
+        if (marker is { } m && Math.Abs(pin.X - m.X) > 10) return pin.X > m.X;
         var way = _landing!.IncomingAt(_system!.JulianDateTT) * 0.01;
         var at = ToScene(craft);
         return proj.TryProject(at, out var now) && proj.TryProject(at + new Vector3D(way.X, way.Y, way.Z), out var later) && later.X > now.X;
@@ -629,7 +639,7 @@ public sealed class SceneRenderer
         var craft = sys.Craft;
         var craftScreen = CraftMarker = CraftOnScreen(proj, balls);
         LandingPlaceMarker = LandingPlaceOnScreen(proj, balls);
-        _labels.ShowCraft(craft?.Name ?? "", craftScreen, craft is { IsLanded: true }, LandingPlaceMarker is null ? null : ComesFromLeft(proj, craft!));
+        _labels.ShowCraft(craft?.Name ?? "", craftScreen, craft is { IsLanded: true }, LandingPlaceMarker is { } pin ? ComesFromLeft(proj, craft!, craftScreen, pin) : null);
         _labels.ShowLandingPlace(LandingPlaceMarker);
 
         // Then the selected body, so it wins the space among the rest.
