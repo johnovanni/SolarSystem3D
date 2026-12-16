@@ -47,8 +47,8 @@ Most of what the first check found is fixed. These are left.
 
 | | Pictures a second | Without a mission | Fewer | Processor time per picture, with and without |
 |---|---|---|---|---|
-| Whole path, Voyager 1, October 1981 (grows fastest) | 70.3 | 73.2 | 4.0% | 10.5 and 7.9 ms |
-| Whole path, Voyager 2, March 1985 (grows fastest) | 71.6 | 73.2 | 2.2% | 9.0 and 7.3 ms |
+| Whole path, Voyager 1, October 1981 (near its fastest growth) | 70.3 | 73.2 | 4.0% | 10.5 and 7.9 ms |
+| Whole path, Voyager 2, March 1985 (near its fastest growth) | 71.6 | 73.2 | 2.2% | 9.0 and 7.3 ms |
 | Whole path, Voyager 2, August 1992 | 69.3 | 70.7 | 2.0% | 10.0 and 8.8 ms |
 | Whole path, Voyager 1, December 2032 | 72.6 | 72.7 | 0.2% | 7.7 and 8.3 ms |
 | Ride along, Voyager 1, launch | 74.1 | 74.6 | 0.7% | 8.3 and 8.8 ms |
@@ -62,6 +62,8 @@ Most of what the first check found is fixed. These are left.
 
 - **Your screen shows at most 75 pictures a second, and that hides part of the cost.** The processor time shows it better: near Saturn, Uranus and
   Neptune a mission takes about 40 to 60% more of it. On a slower computer the pictures could drop by more than 10%.
+- The whole path grows fastest in late August 1981 for Voyager 1, about a fifth faster than in October, and in late February 1985 for Voyager 2.
+  Those very days were not measured.
 - The numbers change by a few percent from run to run. Each is the average of four runs on this computer, with no other work of mine running.
 - On the way from Jupiter to Io, neither is in view for 1.5 seconds while the camera turns. From Titan to Saturn it is 2.2 seconds, and from Neptune to Triton 2.6.
 - The positions come from the tests and the tool.
