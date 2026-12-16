@@ -103,7 +103,7 @@ public static class MissionCatalog
             Later("Last message", "2018-06-10 12:00", "the last message",
                 "Opportunity sends its last message, after more than 14 years on Mars. A dust storm that soon covered the planet had blocked the Sun."),
         })) { SearchWords = "rover", Landing = LandingSites.Opportunity, Source = "NASA/JPL, Opportunity path files (NAIF archive)", AccuracyNote = RoverDrives },
-        new Mission("phoenix", "Phoenix", "Mars", "NASA", Utc("2007-08-04 09:26"), -84, Array.AsReadOnly(new[]
+        new Mission("phoenix", "Phoenix", "Mars", "NASA", Utc("2007-08-04 09:26:34"), -84, Array.AsReadOnly(new[]
         {
             Launch("2007-08-04 10:47",
                 "Phoenix lifted off from Cape Canaveral, Florida, at 09:26 UTC. The path shown here starts about 80 minutes later."),
@@ -143,13 +143,13 @@ public static class MissionCatalog
                 "Tianwen-1 fires its main engine for about 15 minutes and goes into orbit around Mars. Its orbit is not drawn, so the marker disappears.",
                 TimeSpan.Zero, "orbit", null),
             Entry("2021-05-14 23:08:54.9",
-                "The Zhurong lander reaches 125 km above the ground. The app has no measurements of its descent, so the path shown is calculated."),
-            Landing("2021-05-14 23:18",
+                "The Zhurong lander reaches 125 km above the ground. The shape of its descent is from China's flight data, but the path is calculated."),
+            Landing("2021-05-14 23:17:51",
                 "The lander carrying the Zhurong rover touches down in Utopia Planitia. The marker stays there; the rover's drives are not drawn."),
             Later("Zhurong rover's last activity", "2022-05-18 12:00", "the rover's last activity",
                 "Zhurong goes into hibernation for the Martian winter. China has not heard from the rover since, and dust may be covering its solar panels."),
         })) { SearchWords = "rover lander orbiter", Landing = LandingSites.Tianwen1, Source = "Volunteers' path in JPL Horizons; later parts calculated here",
-              AccuracyNote = "Its descent is calculated, from a position it radioed, which was probably a planned one, to the published landing place. The rover's drives are not drawn." },
+              AccuracyNote = "The shape of its descent comes from China's published flight data, but it is not a measured path. The rover's drives are not drawn." },
         new Mission("perseverance", "Perseverance", "Mars", "NASA", Utc("2020-07-30 11:50"), -168, Array.AsReadOnly(new[]
         {
             Launch("2020-07-30 12:52",

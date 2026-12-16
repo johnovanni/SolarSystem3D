@@ -12,7 +12,7 @@ The path of the first nine days is by Bill Gray (https://www.projectpluto.com/pl
 **A solid line was fitted to real tracking. Everything else is dashed.** In seven descents the solid line goes on near Mars with
 measurements on board, joined to the tracked path.
 
-**Tianwen-1 is an exception.** China has not published its path. Only the first nine days, to August 1, 2020, are a fit to what volunteers
+**Tianwen-1 is an exception.** No official path from China was found for its flight to Mars (its descent was published). Only the first nine days, to August 1, 2020, are a fit to what volunteers
 measured: where they saw the probe in their telescopes. After that, the solid line rests on positions and speeds that the probe itself radioed to
 Earth. Volunteers received them and calculated the path from there. Those numbers come from China's own tracking, or from its plan for a burn.
 See "Where Tianwen-1's path comes from" below.
@@ -106,7 +106,7 @@ SHA-256 of each file, with the planets, leap seconds and the rotation of Mars th
 | Tianwen-1 | 2020-11-05 00:00 | Predicted | Sun | JPL Horizons |
 | Tianwen-1 | 2021-02-05 00:00 | Calculated | Mars | coasting |
 | Tianwen-1 | 2021-05-14 22:19 | Calculated | Mars | coasting |
-| Tianwen-1 | 2021-05-14 23:10 | Calculated | Mars | straight line |
+| Tianwen-1 | 2021-05-14 23:10 | Calculated | Mars | figures of Zhurong's descent |
 
 Each path ends at touchdown. The six from NASA's files start when the files do, 32 to 93 minutes after launch.
 Tianwen-1 has no path from 2021-02-10 to 2021-05-14, when it was in orbit around Mars.
@@ -158,14 +158,37 @@ corrections after that. From 2021-02-05 the path is coasted, both ways, from the
 It leaves out the course correction of 2021-02-05 12:00 UTC, about 0.64 m/s (https://destevez.net/?p=9609), and the burn that put the
 probe in orbit, from 11:52 UTC on February 10 (https://www.chinadaily.com.cn/a/202102/10/WS6023d925a31024ad0baa8a92.html).
 
-**Tianwen-1's landing.** The last hour is coasted from the position radioed on 2021-05-14 18:05:05.3488 UTC, after the burn toward
-the ground (https://destevez.net/2021/05/tianwen-1-landing/). **That position is probably planned, not measured:** the page says it "most likely
-corresponds to a pre-programmed expected trajectory rather than the actual results of the burn". So this shows how the landing was
-meant to begin. The pages read for this do not say how far the real one was from it. The path coasts to 125 km up. Then it goes straight to the landing place and
-slows down to 65 m/s, on the same kind of simple curve as Pathfinder's end. The line and the curve are not measured. The line
-is shallow, so the craft comes to the ground at a slant. Under a parachute it would come down more steeply.
+**Tianwen-1's landing.** The last hour is coasted from the position radioed on 2021-05-14 18:05:05.3488 UTC. That position was probably
+planned, not measured: the page says it "most likely corresponds to a pre-programmed expected trajectory rather than the actual results of the
+burn" (https://destevez.net/2021/05/tianwen-1-landing/). But it fits the real flight. China's engineers published that the lander entered the
+atmosphere at 23:08:54 UTC; this path passes 125 km at 23:08:54.9.
 
-The probe gives these positions on axes of its own, which are not documented. With Mars's equator of the day
+From there the shape of the descent is real, but the line stays dashed, because the positions themselves were not found published. They are put together here:
+
+- **Height.** Read from the line of the flight data in figure 9a of Huang and others (2021). The line jumps up by 1.3 km 298 seconds after the entry,
+  where the radar corrected the height; here the craft goes smoothly between the two. So the height is within 1.5 km of the published one. The last
+  32 seconds follow the text of Huang and others (2022): waiting 100 m up, and 1.5 m/s at the end.
+- **Distance along the ground.** From the speeds in figure 5a of Wei and others (2022), which were read from a picture. They lead to 755 km; the
+  landing place is 745 km from where the descent starts. Moving the heights in that figure by 0.3 km makes the two agree. It is probably good to about 10 km.
+- **Direction.** The shortest way to the landing place. The real craft turned a little to both sides.
+- **Time.** Touchdown is 537 seconds after the entry: 279 to the parachute, 168 under it and 90 on the engine.
+
+The papers:
+
+- Huang and others (2021), "The Tianwen-1 Guidance, Navigation, and Control for Mars Entry, Descent, and Landing",
+  https://www.sciopen.com/article/10.34133/2021/9846185 . CC BY 4.0.
+- Wei and others (2022), "Tianwen-1 Mars entry vehicle trajectory and atmosphere reconstruction preliminary analysis",
+  https://link.springer.com/article/10.1007/s42064-021-0116-y . CC BY 4.0.
+- Huang and others (2022), "Powered-descent landing GNC system design and flight results for Tianwen-1 mission",
+  https://link.springer.com/article/10.1007/s42064-021-0118-9 . CC BY 4.0.
+- Wang and others (2022), "Landing site positioning and descent trajectory reconstruction of Tianwen-1 on Mars",
+  https://link.springer.com/article/10.1007/s42064-021-0121-1 . CC BY 4.0. Read to check the landing place and the last 10 km; nothing in the path is from it.
+- Rao and others (2022), "Design and implementation of the Mars entry, descent, and landing system for the Tianwen-1 mission" (in Chinese),
+  https://doi.org/10.1360/SST-2021-0548 . Read to check the times, which agree; nothing in the path is from it. No license was seen in it.
+
+What was changed: curves were read from the figures, made smooth, and turned into positions. The license is at https://creativecommons.org/licenses/by/4.0/ .
+
+The probe gives its radioed positions on axes of its own, which are not documented. With Mars's equator of the day
 as the axes (IAU 2000 numbers), the one of 2021-02-08 22:14:25.0493 UTC is 21 km from the coasted path. With the equator of 2000,
 which the volunteers used, it is 146 km off. So the app uses the equator of the day.
 
@@ -201,7 +224,7 @@ Latitude from Mars's center, longitude to the east, on today's map grid (IAU 200
 | Curiosity | Gale Crater | -4.5895° | 137.4417° | 2012-08-06 05:17:57 | 2012-08-06 05:10:46 | 4.9 km |
 | InSight | Elysium Planitia | 4.5024° | 135.6234° | 2018-11-26 19:44:52 | 2018-11-26 19:39:04 | 3.0 km |
 | Perseverance | Jezero Crater | 18.4446° | 77.4509° | 2021-02-18 20:43:49 | 2021-02-18 20:36:52 | 2.2 km |
-| Tianwen-1 | Utopia Planitia | 25.066° | 109.925° | 2021-05-14 23:18 | 2021-05-14 23:08:55 | made to end there |
+| Tianwen-1 | Utopia Planitia | 25.066° | 109.925° | 2021-05-14 23:17:51 | 2021-05-14 23:08:55 | made to end there |
 
 **Moved at touchdown.** The app's Mars is smooth, and the real ground where the solid descents end is 2.1 to 4.9 km lower. So the end of each solid descent
 is moved onto the app's ground, nothing at 125 km up and all of it at touchdown. Nearly all of the move is upward: along the ground
@@ -217,7 +240,7 @@ Sources:
 - **Curiosity.** Place: https://naif.jpl.nasa.gov/pub/naif/MSL/kernels/spk/msl_ls_ops120808_iau2000_v1.bsp . Time: https://naif.jpl.nasa.gov/pub/naif/MSL/kernels/spk/msl_edl_v01.bsp . The official touchdown in NAIF's file is 05:17:57.3. JPL Horizons' page has 05:17:56.
 - **InSight.** Place: https://naif.jpl.nasa.gov/pub/naif/INSIGHT/kernels/spk/insight_ls_ops181206_iau2000_v1.bsp . Time: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-189'&OBJ_DATA='YES'&MAKE_EPHEM='NO' . Golombek and others (2020) have the same place: https://pmc.ncbi.nlm.nih.gov/articles/PMC7583488
 - **Perseverance.** Place: https://naif.jpl.nasa.gov/pub/naif/MARS2020/kernels/spk/m2020_ls_ops210303_iau2000_v1.bsp . Time: https://naif.jpl.nasa.gov/pub/naif/MARS2020/kernels/spk/m2020_edl_v01.bsp . The official touchdown in NAIF's file is 20:43:48.8.
-- **Tianwen-1.** Place: https://link.springer.com/article/10.1038/s41550-021-01519-5 . Time: https://www.globalsecurity.org/space/library/news/2021/space-210515-pdo01.htm . The time is published only to the minute: 7:18 a.m. on May 15 in Beijing.
+- **Tianwen-1.** Place: https://link.springer.com/article/10.1038/s41550-021-01519-5 . Time: https://www.sciopen.com/article/10.34133/2021/9846185 . The place was measured in a picture from orbit; Wang and others (2022) found the same place within 50 m. Touchdown is 537 seconds after the entry at 23:08:54 UTC, both from Huang and others (2021). China's announcement has 7:18 a.m. in Beijing.
 
 The place and time for Phoenix, Curiosity, InSight and Perseverance come from the notes and numbers inside NAIF's files where a file is named.
 The places are from grids a little older than the one the app turns Mars with (IAU 2015). The two differ by up to 0.15 km on the ground.
@@ -291,7 +314,7 @@ the real launch time.
 | Pathfinder | 1996-12-04 06:58 | https://pds.nasa.gov/data/mpfl-m-imp-2-edr-v1.0/mpim_0002/document/mission.htm (read): "launched December 4, 1996, at 6:58 am UTC (1:58 am EST)". NSSDCA 1996-068A (read): "at 6:58:00 UT". | Wikipedia (read): 06:58:07 UTC. |
 | Spirit | 2003-06-10 17:58 | NSSDCA 2003-027A (read): "10 June 2003 at 17:58:46.773 UT". | Wikipedia (read): 17:58:47. |
 | Opportunity | 2003-07-08 03:18 | NASA, https://science.nasa.gov/mission/mer-opportunity/ (read): "July 7, 2003 / 20:18:15 PDT", which is 03:18:15 UTC on July 8. | Wikipedia (read): "July 8, 2003, 03:18 UTC". NSSDCA 2003-032A (read) gives no time. |
-| Phoenix | 2007-08-04 09:26 | NSSDCA 2007-034A (read): "04 August 2007 at 09:26:34 UT (5:26 a.m. EDT)". | Wikipedia (read): the same. |
+| Phoenix | 2007-08-04 09:26:34 | NSSDCA 2007-034A (read): "04 August 2007 at 09:26:34 UT (5:26 a.m. EDT)". | Wikipedia (read): the same. |
 | Curiosity | 2011-11-26 15:02 | NSSDCA 2011-070A (read): "26 November 2011 at 15:02 UT (10:52 a.m. EST)". | Wikipedia (read): 15:02:00. |
 | InSight | 2018-05-05 11:05 | NSSDCA 2018-042A (read): "5 May 2018 at 11:05 UT". NASA, https://blogs.nasa.gov/kennedy/2018/05/05/insight-headed-for-mars-following-launch-on-atlas-v/ (search result only): 4:05 a.m. PDT. | Wikipedia (read): 11:05:01. |
 | Perseverance | 2020-07-30 11:50 | NSSDCA 2020-052A (read): "30 July 2020 at 11:50 UT". NASA, https://www.nasa.gov/news-release/nasa-ula-launch-mars-2020-perseverance-rover-mission-to-red-planet/ (search result only): 7:50 a.m. EDT. | Wikipedia (read): 11:50:00. |
@@ -308,14 +331,12 @@ Perseverance, NSSDCA 2020-052A (read): "heat shield, parachute, retrorockets, an
 Opportunity's landing in Eagle Crater, on Meridiani Planum, is the place in "Landing places" above. The rovers' later drives are not drawn, which the
 messages say.
 
-**Tianwen-1's entry and landing are calculated, and its messages do not say they were measured.** The app has no measurements of its descent. (Chinese teams
-have published reconstructions of it, in Astrodynamics, which this app does not use: "Tianwen-1 Mars entry vehicle trajectory and atmosphere reconstruction
-preliminary analysis", https://link.springer.com/article/10.1007/s42064-021-0116-y, and "Landing site positioning and descent trajectory reconstruction of
-Tianwen-1 on Mars", https://link.springer.com/article/10.1007/s42064-021-0121-1; both opened 2026-12-16, abstracts read.) What was probably planned, not
-measured, is the position the probe radioed before entry, from which the path is calculated down to the landing place. The landing place itself was
-measured (Springer, https://link.springer.com/article/10.1038/s41550-021-01519-5), and the time is to the minute (23:18 UTC; 7:18 a.m. on May 15 in
-Beijing, CNSA, as Wikipedia, read, and https://www.globalsecurity.org/space/library/news/2021/space-210515-pdo01.htm give it). Its entry moment, 23:08:54.9,
-is from the tool's calculation, not from a report.
+**Tianwen-1's entry and landing are calculated, and its messages do not say they were measured.** The shape of the descent comes from flight data that
+China's engineers published, but the positions are put together here; "Tianwen-1's landing" above says how, and names the papers (read on
+2026-12-16). Its entry moment in the app, 23:08:54.9, is where the calculated path passes 125 km. The published one is 07:08:54 a.m. Beijing time, 23:08:54 UTC,
+and the landing is the published 537 seconds after that, 23:17:51 UTC (Huang and others 2021, https://www.sciopen.com/article/10.34133/2021/9846185, read). China's
+announcement has 7:18 a.m. in Beijing (https://www.globalsecurity.org/space/library/news/2021/space-210515-pdo01.htm, read). The landing place was measured in
+a picture from orbit (Springer, https://link.springer.com/article/10.1038/s41550-021-01519-5).
 
 ### Events after the launch
 
@@ -328,7 +349,7 @@ is from the tool's calculation, not from a report.
 | InSight | End of mission, 2022-12-21 12:00 (only the day) | JPL, https://www.jpl.nasa.gov/news/nasa-retires-insight-mars-lander-mission-after-years-of-science/ (read): announced December 21, 2022; "last communicated" on December 15; the mission was to be declared over if the lander missed two communication attempts; batteries out of power ("dead bus"). NSSDCA 2018-042A (read): the same dates. | NASA Science lists the end of mission as Dec. 15, 2022 (search result only). The event is the declaration, and the message gives the last message. |
 | Perseverance | First flight of Ingenuity, 2021-04-19 07:34 | JPL, https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/ (read): "first became airborne at 3:34 a.m. EDT (12:34 a.m. PDT) - 12:33 Local Mean Solar Time (Mars time)". NSSDCA 2020-052A (read): "19 April at 07:34 UT. The flight lasted 39.1 seconds". | Wikipedia, Perseverance (read): 07:15 UTC, which is the planned time. Guinness World Records (search result only): 07:46, not supported by any other page. |
 | Tianwen-1 | Orbit around Mars, 2021-02-10 11:52 | Spaceflight Now, https://spaceflightnow.com/2021/02/10/chinas-first-mars-mission-enters-orbit-around-red-planet/ (read): "ignited its main engine at around 1152 GMT", a "successful 15-minute burn". Wikipedia (read): 11:52 UTC. | EarthSky (search result only) has the burn starting at 12:03:30 UTC. NPR (search result only): "just before 8:00 p.m. Beijing time", which is 11:52. |
-| Tianwen-1 | Zhurong rover's last activity, 2022-05-18 12:00 (only the day) | China News Service, https://www.chinanews.com.cn/gn/2022/05-20/9759045.shtml (read, Chinese): "祝融号火星车5月18日转入休眠模式" (the rover went into hibernation mode on May 18); the Lunar and Deep Space Exploration Center announced it on May 20. Universe Today, https://www.universetoday.com/articles/china-finally-tells-us-whats-going-on-with-its-mars-rover (read): chief designer Zhang Rongqiao said "We have not had any communication from the rover since it entered hibernation", likely because dust covers its solar panels. | Universe Today and Wikipedia (read) say May 20, which is the day of the announcement, not of the hibernation. |
+| Tianwen-1 | Zhurong rover's last activity, 2022-05-18 12:00 (only the day) | China News Service, https://www.chinanews.com.cn/gn/2022/05-20/9759045.shtml (read, Chinese): "祝融号火星车5月18日转入休眠模式" (the rover went into hibernation mode on May 18); CNSA's Lunar Exploration and Space Engineering Center (探月与航天工程中心) announced it on May 20. Universe Today, https://www.universetoday.com/articles/china-finally-tells-us-whats-going-on-with-its-mars-rover (read): chief designer Zhang Rongqiao said "We have not had any communication from the rover since it entered hibernation", likely because dust covers its solar panels. | Universe Today and Wikipedia (read) say May 20, which is the day of the announcement, not of the hibernation. |
 
 **Tianwen-1's orbit event is at 11:52 UTC on purpose, and that moment is Flying, not InOrbit.** The path has a gap from 12:00:00.001 UTC on February 10, 2021
 (the calculated line ends there) to 22:18 UTC on May 14, so 11:52 is eight minutes before the gap and the marker is on the calculated path then. A moment

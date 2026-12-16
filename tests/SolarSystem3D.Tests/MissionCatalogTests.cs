@@ -232,7 +232,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
 
     /// <summary>
     /// Launch times are from NASA's, JPL's and CNSA-reported pages and the first event is the minute the path starts (MARS-CREDITS.md, Event sources).
-    /// Tianwen-1 is last, as in the owner's table, though it launched a week before Perseverance.
+    /// They are in order of launch: Tianwen-1 left a week before Perseverance.
     /// </summary>
     [Fact]
     public void TheEightMarsMissionsAreListedWithTheirEvents()
@@ -243,7 +243,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
         (string Id, string Name, DateTime Launch, int Naif)[] missions =
         [
             ("pathfinder", "Mars Pathfinder", Utc("1996-12-04 06:58"), -530), ("spirit", "Spirit", Utc("2003-06-10 17:58"), -254),
-            ("opportunity", "Opportunity", Utc("2003-07-08 03:18"), -253), ("phoenix", "Phoenix", Utc("2007-08-04 09:26"), -84),
+            ("opportunity", "Opportunity", Utc("2003-07-08 03:18"), -253), ("phoenix", "Phoenix", Utc("2007-08-04 09:26:34"), -84),
             ("curiosity", "Curiosity", Utc("2011-11-26 15:02"), -76), ("insight", "InSight", Utc("2018-05-05 11:05"), -189),
             ("tianwen-1", "Tianwen-1", Utc("2020-07-23 04:41"), -9901491), ("perseverance", "Perseverance", Utc("2020-07-30 11:50"), -168),
         ];
@@ -265,7 +265,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
         Assert.Equal(["Launch | 2020-07-30 12:52:00.0 | July 30, 2020 UTC", "Entering the atmosphere | 2021-02-18 20:36:52.5 | February 18, 2021 UTC",
             "Landing | 2021-02-18 20:43:49.0 | February 18, 2021 UTC", "First flight of Ingenuity | 2021-04-19 07:34:00.0 | April 19, 2021 UTC"], Rows("perseverance"));
         Assert.Equal(["Launch | 2020-07-23 05:59:00.0 | July 23, 2020 UTC", "Orbit around Mars | 2021-02-10 11:52:00.0 | February 10, 2021 UTC",
-            "Entering the atmosphere | 2021-05-14 23:08:54.9 | May 14, 2021 UTC", "Landing | 2021-05-14 23:18:00.0 | May 14, 2021 UTC",
+            "Entering the atmosphere | 2021-05-14 23:08:54.9 | May 14, 2021 UTC", "Landing | 2021-05-14 23:17:51.0 | May 14, 2021 UTC",
             "Zhurong rover's last activity | 2022-05-18 12:00:00.0 | May 18, 2022 UTC"], Rows("tianwen-1"));
     }
 
@@ -335,13 +335,12 @@ public class MissionCatalogTests(ITestOutputHelper output)
             Assert.All(m.Events, e => Assert.DoesNotContain("NASA says", e.Message));
             Assert.Contains($"{m.LaunchUtc:HH:mm} UTC", m.Events[0].Message);
         }
-        // Tianwen-1's descent is calculated, from a place that was probably planned. Nothing may suggest that it was measured.
+        // Tianwen-1's descent has the shape of China's published flight data, but its positions are calculated. Nothing may suggest that they were measured.
         var tianwen = Get("tianwen-1");
-        // Chinese teams have published reconstructions (Springer, Astrodynamics, 2022), so the message may not say that nothing was published.
-        Assert.Equal("The Zhurong lander reaches 125 km above the ground. The app has no measurements of its descent, so the path shown is calculated.",
+        Assert.Equal("The Zhurong lander reaches 125 km above the ground. The shape of its descent is from China's flight data, but the path is calculated.",
             Event("tianwen-1", "Entering the atmosphere").Message);
         Assert.DoesNotContain("not published", Event("tianwen-1", "Entering the atmosphere").Message);
-        Assert.Equal("Its descent is calculated, from a position it radioed, which was probably a planned one, to the published landing place. The rover's drives are not drawn.",
+        Assert.Equal("The shape of its descent comes from China's published flight data, but it is not a measured path. The rover's drives are not drawn.",
             tianwen.AccuracyNote);
         Assert.Equal("Its first two months, the 49 seconds before its sensors' record begins, and the last two minutes of its descent are calculated.", Get("pathfinder").AccuracyNote);
         Assert.Equal("Phoenix sends its last message, after more than five months on Mars. Summer is ending there, and the Sun is too low to charge it.",

@@ -198,7 +198,7 @@ public class LandingTests(ITestOutputHelper output)
             var backward = dates.Reverse().Select(jd => FromMars(craft, jd)).Reverse().ToArray(); // time running the other way
             for (int k = 0; k < 3; k++) Assert.Equal(forward[k], backward[k]);
 
-            // In the axes that turn with Mars: before touchdown the craft comes down at 2.5 to 65 m/s (measured: Curiosity 2.5, Tianwen-1 65), so a second moves it by under 0.1 km.
+            // In the axes that turn with Mars: before touchdown the craft comes down at 0.8 to 64 m/s (measured: Tianwen-1 0.8, Spirit 64), so a second moves it by under 0.1 km.
             // After it, the craft is on the ground and does not move at all (a meter allows for the rounding of dates).
             double before = (Fixed(forward[1], dates[1]) - Fixed(forward[0], dates[0])).Length, after = (Fixed(forward[2], dates[2]) - Fixed(forward[1], dates[1])).Length;
             output.WriteLine($"{site.Place}: {before * 1000:N1} m in the second before touchdown, {after * 1000:N1} m in the second after");

@@ -12,8 +12,9 @@ public enum PathLabel
     /// <summary>Worked out, not tracked. The moons carry it too, since no spacecraft is tracked there; it is never shown for them.</summary>
     Calculated = 3,
     /// <summary>
-    /// Tianwen-1's path before November 2020. China has not published it. Volunteers received positions that the probe radioed, which come from
-    /// China's own tracking or its plans, and worked out the path from them; the first nine days are from their telescope sightings. Drawn solid.
+    /// Tianwen-1's path before November 2020. No official path from China was found. The first nine days, July 23 to August 1, 2020, are fitted to
+    /// what volunteers saw in their telescopes. After that they received positions that the probe radioed, which come from China's own tracking or
+    /// its plans, and worked out the path from them. Drawn solid.
     /// </summary>
     TrackedByVolunteers = 4,
 }
@@ -48,7 +49,7 @@ public static class PathLabels
         PathLabel.Approximate => "This is JPL's design path: where it meets tracked parts it was mostly within 15,000 km of them, at worst about 65,000 km, and in between its error is not known.",
         PathLabel.Predicted => "Predicted from the last tracking used for this path, in 1992.",
         PathLabel.Calculated => "Worked out from the known dates and gravity, not tracked.",
-        PathLabel.TrackedByVolunteers => "Worked out by volunteers from positions the probe radioed, which come from China's own tracking or plans; China has not published its path.",
+        PathLabel.TrackedByVolunteers => "Volunteers fitted it to their own sightings until August 1, 2020, and then worked it out from positions the probe radioed, from China's own tracking or plans; no official path was found.",
         _ => throw new ArgumentOutOfRangeException(nameof(l), l, null),
     };
 

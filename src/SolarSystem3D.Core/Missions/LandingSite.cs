@@ -67,8 +67,8 @@ public static class LandingSites
     public static LandingSite Curiosity { get; } = new(Mars, -4.5895, 137.4417, Utc(2012, 8, 6, 5, 17, 57), "Gale Crater");
     public static LandingSite InSight { get; } = new(Mars, 4.5024, 135.6234, Utc(2018, 11, 26, 19, 44, 52), "Elysium Planitia");
     public static LandingSite Perseverance { get; } = new(Mars, 18.4446, 77.4509, Utc(2021, 2, 18, 20, 43, 49), "Jezero Crater");
-    /// <summary>China has not published the time to the second, or the place to the meter; these are the best that are known.</summary>
-    public static LandingSite Tianwen1 { get; } = new(Mars, 25.066, 109.925, Utc(2021, 5, 14, 23, 18, 0), "Utopia Planitia");
+    /// <summary>The time is the published entry into the atmosphere, 23:08:54 UTC, and the published 537 seconds after it.</summary>
+    public static LandingSite Tianwen1 { get; } = new(Mars, 25.066, 109.925, Utc(2021, 5, 14, 23, 17, 51), "Utopia Planitia");
 
     public static IReadOnlyList<LandingSite> All { get; } =
         [Pathfinder, Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance, Tianwen1];
