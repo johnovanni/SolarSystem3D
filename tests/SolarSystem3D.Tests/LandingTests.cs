@@ -198,12 +198,60 @@ public class LandingTests(ITestOutputHelper output)
             var backward = dates.Reverse().Select(jd => FromMars(craft, jd)).Reverse().ToArray(); // time running the other way
             for (int k = 0; k < 3; k++) Assert.Equal(forward[k], backward[k]);
 
-            // In the axes that turn with Mars, the craft only comes down at its last speed (about 0.06 km/s), so a second moves it by under 0.1 km.
+            // In the axes that turn with Mars: before touchdown the craft comes down at 65 to 100 m/s at most, so a second moves it by under 0.1 km.
+            // After it, the craft is on the ground and does not move at all (a meter allows for the rounding of dates).
             double before = (Fixed(forward[1], dates[1]) - Fixed(forward[0], dates[0])).Length, after = (Fixed(forward[2], dates[2]) - Fixed(forward[1], dates[1])).Length;
             output.WriteLine($"{site.Place}: {before * 1000:N1} m in the second before touchdown, {after * 1000:N1} m in the second after");
-            Assert.True(before < 1 && after < 1, $"{site.Place}: {before:N3} km, {after:N3} km");
-            Assert.True(Math.Abs(after - before) < 1, $"{site.Place}: the speed changes by {Math.Abs(after - before):N3} km in a second");
+            Assert.True(before < 0.1, $"{site.Place}: {before * 1000:N1} m in the second before touchdown");
+            Assert.True(after < 0.001, $"{site.Place}: {after * 1000:N1} m in the second after touchdown");
         }
+    }
+
+    [Fact]
+    public void AtExactlyThePublishedTouchdownAllEightAreLanded()
+    {
+        foreach (int id in Craft)
+        {
+            var site = SiteOf(id);
+            var session = SessionOf(id);
+            var craft = CraftOf(id);
+            double jd = Tt(site.TouchdownUtc);
+            Assert.True(MissionState.Landed == session.StateAt(site.TouchdownUtc), $"{site.Place}: {session.StateAt(site.TouchdownUtc)}");
+            craft.UpdatePosition(jd);
+            Assert.True(craft.IsLanded, site.Place);
+            Assert.True(craft.HasPosition, site.Place);
+            Near(Mars.PositionAt(jd) + site.FromCenterAt(jd), craft.Position);
+            // A few seconds earlier it still flies.
+            Assert.Equal(MissionState.Flying, session.StateAt(site.TouchdownUtc.AddSeconds(-5)));
+        }
+    }
+
+    [Fact]
+    public void SpeedsNearTheGapAndTouchdownAreNotMadeByTheJumpOverThem()
+    {
+        var craft = CraftOf(Tianwen);
+        var track = craft.Track;
+        var gap = track.Stretches.Zip(track.Stretches.Skip(1)).Single(p => p.First.End < p.Second.Start);
+        double Speed(double jd) => MissionFacts.SpeedRelativeTo(craft, Mars, UtcOf(jd));
+        void Near(double jd, double reference, string what)
+        {
+            double speed = Speed(jd);
+            output.WriteLine($"{what}: {speed:N3} km/s against {reference:N3}");
+            Assert.True(Math.Abs(speed / reference - 1) < 0.05, $"{what}: {speed:N3} km/s, expected about {reference:N3}");
+        }
+        double before = Speed(gap.First.End - 90 * Second), after = Speed(gap.Second.Start + 90 * Second);
+        foreach (double inside in new[] { 1, 29 })
+        {
+            Near(gap.First.End - inside * Second, before, $"{inside} s before the gap");
+            Near(gap.Second.Start + inside * Second, after, $"{inside} s after the gap");
+        }
+
+        // The minute does not reach past touchdown: the speed 1 s before it is about the speed over the last second.
+        double end = track.EndJd, now = Speed(end - Second);
+        Vector3d Offset(double jd) => craft.PositionAt(jd) - Mars.PositionAt(jd);
+        double last = (Offset(end) - Offset(end - 2 * Second)).Length * AuKm / (2 * 86400 * Second);
+        output.WriteLine($"1 s before touchdown: {now:N3} km/s against {last:N3} over the last 2 s");
+        Assert.True(Math.Abs(now / last - 1) < 0.25, $"{now:N3} km/s against {last:N3}");
     }
 
     /// <summary>The same place to a millimeter (AU).</summary>

@@ -63,13 +63,18 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     private static bool IsWhereJplHasIt(CelestialBody moon, double jd) =>
         moon.Id == MoonId || (int.TryParse(moon.Id, Inv, out int id) && PathData.Default.Contains(id) && PathData.Default.Track(id).Covers(jd));
 
-    /// <summary>How fast the craft moves relative to a body, km/s: the change of place along both paths over a minute around the date.</summary>
+    /// <summary>
+    /// How fast the craft moves relative to a body, km/s: the change of place along both paths over a minute around the date. The minute stops at
+    /// the ends of the unbroken run of the path that holds the date (a gap for orbit, or the touchdown), as the craft is elsewhere beyond them.
+    /// </summary>
     public static double SpeedRelativeTo(Spacecraft craft, CelestialBody body, DateTime utc)
     {
         ArgumentNullException.ThrowIfNull(craft);
         ArgumentNullException.ThrowIfNull(body);
         double jd = AstroTime.ToJulianDayTT(utc);
-        double from = Math.Max(craft.Track.StartJd, jd - HalfStepDays), to = Math.Min(craft.Track.EndJd, jd + HalfStepDays);
+        var (runStart, runEnd) = craft.Track.Covers(jd) ? craft.Track.RunAt(jd) : (craft.Track.StartJd, craft.Track.EndJd);
+        if (craft.Landing is { } site) runEnd = Math.Min(runEnd, site.LandedFromJd(craft.Track));
+        double from = Math.Max(runStart, jd - HalfStepDays), to = Math.Min(runEnd, jd + HalfStepDays);
         Vector3d Offset(double at) => craft.PositionAt(at) - body.PositionAt(at);
         return (Offset(to) - Offset(from)).Length * AuKm / ((to - from) * 86400);
     }

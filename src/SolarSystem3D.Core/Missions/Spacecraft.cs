@@ -66,7 +66,7 @@ public sealed class Spacecraft : CelestialBody
     }
 
     /// <summary>Whether the craft is on the ground at the date: from the end of its path to the end of the mission.</summary>
-    private bool IsLandedAt(double jdTT) => Landing is not null && jdTT > Track.EndJd && jdTT <= _endJd;
+    private bool IsLandedAt(double jdTT) => Landing is not null && jdTT >= Landing.LandedFromJd(Track) && jdTT <= _endJd;
 
     /// <summary>
     /// Position from the Sun. Outside the path's dates, where the path starts or ends; in a gap, the center of the body orbited. After a landing
@@ -74,7 +74,7 @@ public sealed class Spacecraft : CelestialBody
     /// </summary>
     public override Vector3d RelativePositionAt(double jdTT)
     {
-        if (Landing is not null && jdTT > Track.EndJd)
+        if (Landing is not null && jdTT >= Landing.LandedFromJd(Track))
         {
             double jd = Math.Min(jdTT, _endJd);
             return BodyPositionAt(Landing.BodyId, jd) + Landing.FromCenterAt(jd);

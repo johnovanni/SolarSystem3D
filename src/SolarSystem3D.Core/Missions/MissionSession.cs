@@ -53,8 +53,9 @@ public sealed class MissionSession
         var track = PathData.Default.Track(Current.NaifId);
         double jdTT = AstroTime.ToJulianDayTT(utc);
         if (jdTT < track.StartJd) return MissionState.BeforeLaunch;
+        if (Current.Landing is { } site && jdTT >= site.LandedFromJd(track)) return utc <= Current.EndUtc ? MissionState.Landed : MissionState.AfterEnd;
         if (jdTT <= track.EndJd) return track.IsInGap(jdTT) ? MissionState.InOrbit : MissionState.Flying;
-        return Current.Landing is not null && utc <= Current.EndUtc ? MissionState.Landed : MissionState.AfterEnd;
+        return MissionState.AfterEnd;
     }
 
     /// <summary>The place in <see cref="Mission.Events"/> of the latest event reached, or -1 before the first or with no mission.</summary>

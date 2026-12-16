@@ -43,6 +43,20 @@ public sealed class PathTrack
     /// <summary>Whether the date is between the start and end of the track, in a stretch that it does not cover.</summary>
     public bool IsInGap(double jdTT) => StartJd < jdTT && jdTT < EndJd && Find(jdTT) is null;
 
+    /// <summary>
+    /// The first and last dates of the unbroken run of the track that holds the date: no gap inside it. Labels and centers may change within it.
+    /// </summary>
+    public (double Start, double End) RunAt(double jdTT)
+    {
+        int k = 0;
+        while (k < Stretches.Count && !(Stretches[k].Start <= jdTT && jdTT <= Stretches[k].End)) k++;
+        if (k == Stretches.Count) throw new ArgumentOutOfRangeException(nameof(jdTT), jdTT, "The path does not cover the date.");
+        int first = k, last = k;
+        while (first > 0 && Stretches[first - 1].End == Stretches[first].Start) first--;
+        while (last + 1 < Stretches.Count && Stretches[last].End == Stretches[last + 1].Start) last++;
+        return (Stretches[first].Start, Stretches[last].End);
+    }
+
     /// <summary>The body that the track was centered on just before the gap that holds the date, by its Horizons id: the one the craft is orbiting.</summary>
     public string GapCenterIdAt(double jdTT)
     {

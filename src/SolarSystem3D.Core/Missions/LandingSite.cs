@@ -28,6 +28,13 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     }
 
     /// <summary>
+    /// The first date, as a TT Julian date, from which the craft counts as landed: the end of its path or the published touchdown, whichever is
+    /// earlier. The file's end and the published second differ by a millisecond or so, and the clock is often set to exactly the published time.
+    /// This is the one rule for <see cref="Spacecraft.IsLanded"/>, <see cref="MissionState.Landed"/> and the position on the ground.
+    /// </summary>
+    public double LandedFromJd(PathTrack track) => Math.Min(track.EndJd, AstroTime.ToJulianDayTT(TouchdownUtc));
+
+    /// <summary>
     /// The UTC of a TT Julian date. TT is ahead of UTC by the leap seconds and 32.184 s, and which leap seconds count depends on the date, so
     /// the answer is found by trying again. Two rounds are exact, as a leap second can only change the guess once.
     /// </summary>
