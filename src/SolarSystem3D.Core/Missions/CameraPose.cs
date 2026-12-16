@@ -7,8 +7,12 @@ namespace SolarSystem3D.Core.Missions;
 public readonly record struct CameraPose(Vector3d Position, Vector3d Look, Vector3d Up)
 {
     /// <summary>Looking along a direction (unit vector) at the scene's center, with north up, or as near <paramref name="up"/> as can be when looking straight north or south.</summary>
-    public static CameraPose Toward(Vector3d direction, double distance, Vector3d up) =>
-        new(-direction * distance, direction * distance, RideCamera.Level(direction, up, 180));
+    /// <param name="north">What to take for north, as a unit vector; null for the north of the ecliptic.</param>
+    public static CameraPose Toward(Vector3d direction, double distance, Vector3d up, Vector3d? north = null) =>
+        new(-direction * distance, direction * distance, RideCamera.Level(direction, up, 180, north));
+
+    /// <summary>The same view with everything turned about the scene's center.</summary>
+    public CameraPose Turned(Matrix3d by) => new(by * Position, by * Look, by * Up);
 }
 
 /// <summary>

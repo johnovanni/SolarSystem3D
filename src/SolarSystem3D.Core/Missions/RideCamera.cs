@@ -69,6 +69,38 @@ public static class RideCamera
         return (direction, Math.Max(Distance(craft.Length, bodyRadiusAu), fits));
     }
 
+    /// <summary>How far off the craft is seen during a landing, in km, unless the landing place needs more room.</summary>
+    private const double LandingKm = 1_500;
+
+    /// <summary>How far above the craft's horizon the camera is during a landing.</summary>
+    private const double LandingDegrees = 25;
+
+    /// <summary>
+    /// The view of a landing from the side: the ground along the bottom, the path curving down to the craft. The camera is square to the way the
+    /// craft comes in, on the side that the Sun is on, 1,500 km away, or as much farther as it takes to have the landing place in the view.
+    /// The way up on the screen is away from the body's center.
+    /// </summary>
+    /// <param name="craft">All vectors are from the body's center, in AU, in any axes.</param>
+    /// <param name="incoming">
+    /// From where the craft comes in toward the landing place. Give the same one, turned with the body, for the whole landing: if it followed the path
+    /// as that bends, the view would swing about.
+    /// </param>
+    /// <param name="sun">The Sun. It chooses the side, so give the same one for the whole landing too.</param>
+    /// <returns>The direction from camera to craft (unit vector) and the distance.</returns>
+    public static (Vector3d Direction, double Distance) LandingAim(Vector3d craft, Vector3d site, Vector3d incoming, Vector3d sun)
+    {
+        var up = craft.Normalized();
+        var side = Vector3d.Cross(up, incoming).Normalized();
+        if (Vector3d.Dot(side, sun) < 0) side = -side;
+        var direction = -(side * Math.Cos(LandingDegrees * Frames.Deg) + up * Math.Sin(LandingDegrees * Frames.Deg));
+
+        var top = Square(up, direction);
+        var toSite = site - craft;
+        double beside = Math.Abs(Vector3d.Dot(toSite, Vector3d.Cross(direction, top))), below = Math.Abs(Vector3d.Dot(toSite, top));
+        double fits = Math.Max(beside / TanBeside, below / TanAbove) - Vector3d.Dot(toSite, direction);
+        return (direction, Math.Max(LandingKm / AuKm, fits));
+    }
+
     /// <summary>Turns from one direction toward another by at most maxDegrees, the short way round.</summary>
     public static Vector3d Turn(Vector3d from, Vector3d to, double maxDegrees)
     {
@@ -92,18 +124,20 @@ public static class RideCamera
     /// The up direction, at a right angle to the view, after rolling it toward north by at most <paramref name="maxDegrees"/>. Looking almost
     /// straight north or south, where no way up is the right one, it is not rolled.
     /// </summary>
-    public static Vector3d Level(Vector3d direction, Vector3d up, double maxDegrees)
+    /// <param name="north">What to take for north, as a unit vector; null for the north of the ecliptic.</param>
+    public static Vector3d Level(Vector3d direction, Vector3d up, double maxDegrees, Vector3d? north = null)
     {
         var square = Square(up, direction);
-        double left = RollToNorth(direction, square);
+        double left = RollToNorth(direction, square, north);
         return Rotate(square, direction, Math.Clamp(left, -maxDegrees, maxDegrees) * Frames.Deg).Normalized();
     }
 
     /// <summary>The signed roll about the view direction, in degrees, that would turn north up; 0 looking almost straight north or south.</summary>
-    internal static double RollToNorth(Vector3d direction, Vector3d up)
+    internal static double RollToNorth(Vector3d direction, Vector3d up, Vector3d? north = null)
     {
-        var north = North - direction * direction.Z;
-        return north.Length < 0.05 ? 0 : SignedAngle(up, north, direction);
+        var toward = north ?? North;
+        var across = toward - direction * Vector3d.Dot(direction, toward);
+        return across.Length < 0.05 ? 0 : SignedAngle(up, across, direction);
     }
 
     /// <summary>The signed angle in degrees from one direction to another, both at a right angle to the axis.</summary>

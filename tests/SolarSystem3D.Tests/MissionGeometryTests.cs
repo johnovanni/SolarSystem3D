@@ -355,6 +355,146 @@ public class MissionGeometryTests(ITestOutputHelper output)
         return dashes;
     }
 
+    // ------------------------------------------------------------------ down to the ground
+
+    private static readonly IReadOnlyList<Mission> Landings = MissionCatalog.All.Where(m => m.Landing is not null).ToArray();
+
+    private static double Tt(DateTime utc) => AstroTime.ToJulianDayTT(utc);
+
+    /// <summary>
+    /// Pathfinder's last days have four labels one after another. The line around Mars is all of them at any date, each still solid or dashed as its own label
+    /// says. (It was only the one that held the date, so it shrank to 49 seconds on the way down.)
+    /// </summary>
+    [Theory]
+    [InlineData("1997-07-04 16:45:00")]
+    [InlineData("1997-07-04 16:51:40")]
+    [InlineData("1997-07-04 16:53:00")]
+    [InlineData("1997-07-04 16:56:30")]
+    public void PathfindersLineAroundMarsDoesNotShrinkOnTheWayDown(string date)
+    {
+        double now = Tt(DateTime.Parse(date, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal));
+        var m = Landings.Single(x => x.Id == "pathfinder");
+        var track = Track(m.NaifId);
+        var around = track.Stretches.Where(s => s.CenterId == "499").ToList();
+        Assert.Equal(4, around.Count);
+        Assert.Equal((around[0].Start, track.EndJd), PathLines.Span(track, "499", now));
+
+        var view = new PathView(track.RelativeAt(now) + new Vector3d(900, -1_000, 600) / AuKm, PixelsPerRadian(1150));
+        var (past, future, _) = PathLines.BuildDated(track, "499", now, around[0].Start, track.EndJd, Planets.PositionAt, view, null, PathLines.ShortestToTheGroundAu);
+        Assert.Equal(around[0].Start, past[0].Jd);
+        Assert.Equal(track.RelativeAt(now), past[^1].At);
+        Assert.Equal(track.RelativeAt(now), future[0].At);
+        var runs = Joined(Pieces(past.Concat(future).ToList()));
+        foreach (var s in around)
+        {
+            double drawn = runs.Sum(r => Math.Max(0, Math.Min(r.End, s.End) - Math.Max(r.Start, s.Start))) / (s.End - s.Start);
+            output.WriteLine($"{s.Label}, {(s.End - s.Start) * 86400:N0} s: {drawn:P0} drawn");
+            if (s.Label.IsSolid()) Assert.Equal(1, drawn, 1e-9);
+            else if (s.End == track.EndJd && (track.EndJd - now) * 1440 > 6) Assert.Equal(0, drawn); // the last 9 km, four pixels from so far off: no room for a dash
+            else Assert.InRange(drawn, 0.2, 0.75);
+        }
+    }
+
+    /// <summary>The path bends from almost level to straight down within a few km. No corner of the line is sharper than 3 degrees, also right beside the craft.</summary>
+    [Fact]
+    public void ThePathToTheGroundHasNoCorners()
+    {
+        foreach (var m in Landings)
+        {
+            var track = Track(m.NaifId);
+            foreach (double minutes in new[] { 55, 12, 6, 3, 1, 0.1 })
+            {
+                double now = track.EndJd - minutes / 1440;
+                var (from, to) = PathLines.Span(track, "499", now);
+                var view = new PathView(track.RelativeAt(now) + new Vector3d(900, -1_000, 600) / AuKm, PixelsPerRadian(1150));
+                var (past, future, _) = PathLines.BuildDated(track, "499", now, from, to, Planets.PositionAt, view, null, PathLines.ShortestToTheGroundAu);
+                var all = past.Concat(future).ToList();
+                double sharpest = 0, at = 0;
+                for (int k = 0; k + 3 < all.Count; k += 2)
+                {
+                    if (all[k + 1].Jd != all[k + 2].Jd) continue; // a gap
+                    Vector3d a = all[k + 1].At - all[k].At, b = all[k + 3].At - all[k + 2].At;
+                    if (a.Length * AuKm < 0.02 || b.Length * AuKm < 0.02) continue; // a hundredth of a pixel
+                    double corner = Math.Atan2(Vector3d.Cross(a, b).Length, Vector3d.Dot(a, b)) * 180 / Math.PI;
+                    if (corner > sharpest) (sharpest, at) = (corner, (track.EndJd - all[k + 1].Jd) * 86400);
+                }
+                output.WriteLine($"{m.Name}, {minutes} min before the touchdown: {past.Count} + {future.Count} points, sharpest {sharpest:F2} degrees, {at:F0} s before the touchdown");
+                Assert.True(all.Count <= 6_000);
+                Assert.True(sharpest < 3, $"{m.Name}: a corner of {sharpest:F2} degrees {at:F0} s before the touchdown");
+            }
+        }
+    }
+
+    /// <summary>After the touchdown the path stays, seen from Mars as from the Sun. Around Mars it turns with the ground, and so ends at the landing place, until the mission's end.</summary>
+    [Fact]
+    public void TheFlownPathStaysAfterTheLanding()
+    {
+        foreach (var m in Landings)
+        {
+            var craft = Spacecraft.For(m, Planets);
+            var line = new MissionLine(craft, new LandingView(m, craft));
+            double landed = Tt(m.Landing!.TouchdownUtc);
+            var mars = Planets.PositionAt("499", landed);
+            bool Update(double jd, PathFrame frame) => line.Update(jd, frame, Vector3d.Zero,
+                new PathView(frame == PathFrame.Sun ? mars + new Vector3d(1, 1, 1) : Planets.PositionAt("499", jd) + new Vector3d(1e-4, 0, 0), 1400));
+
+            foreach (double minutes in new[] { 9.0, 4, 1 }) // before the touchdown the line ahead leads to the landing place too, where that is now
+            {
+                double now = landed - minutes / 1440;
+                Update(now, PathFrame.Flyby);
+                Assert.True((line.InScene(line.Past).Last() - craft.RelativePositionAt(now)).Length * AuKm < 0.1);
+                var ahead = line.InScene(line.Future).Last() - Planets.PositionAt("499", now) - m.Landing.FromCenterAt(now);
+                Assert.True(ahead.Length * AuKm < (m.Id is "pathfinder" or "tianwen-1" ? 600 : 0.1), $"{m.Name}: {ahead.Length * AuKm:F1} km"); // a dashed line ends with half a gap, 40 pixels here
+            }
+            double longest = line.Past.Max(p => p.Length);
+            foreach (double days in new[] { 0, 0.25, 0.7, 400 })
+            {
+                Assert.True(Update(landed + days, PathFrame.Flyby));
+                Assert.Equal("499", line.FrameBodyId);
+                Assert.Empty(line.Future);
+                var end = line.InScene(line.Past).Last();
+                var site = Planets.PositionAt("499", landed + days) + m.Landing.FromCenterAt(landed + days);
+                Assert.True((end - site).Length * AuKm < 0.1, $"{m.Name}: {(end - site).Length * AuKm:F2} km from the landing place after {days} days");
+                Assert.Equal(1, line.Past.Max(p => p.Length) / longest, 0.05); // none of it is gone
+            }
+            Assert.True(Update(landed + 400, PathFrame.Sun));
+            Assert.Equal("10", line.FrameBodyId);
+            Assert.Empty(line.Future);
+            Assert.True((line.InScene(line.Past).Last() - mars - m.Landing.FromCenterAt(landed)).Length * AuKm < 0.1); // where Mars was then
+            int builds = line.Builds;
+            Update(landed + 401, PathFrame.Sun);
+            Assert.Equal(builds, line.Builds);
+            Assert.True(Update(Tt(m.EndUtc) + 1, PathFrame.Sun)); // nothing is shown any more
+            Assert.Null(line.FrameBodyId);
+        }
+    }
+
+    /// <summary>During Tianwen-1's three months in orbit the path to Mars stays drawn, and nothing is drawn across the gap.</summary>
+    [Fact]
+    public void InOrbitThePathFlownStays()
+    {
+        var m = Landings.Single(x => x.Id == "tianwen-1");
+        var craft = Spacecraft.For(m, Planets);
+        var track = craft.Track;
+        var (before, after) = track.Stretches.Zip(track.Stretches.Skip(1)).Single(p => p.First.End != p.Second.Start);
+        var line = new MissionLine(craft, new LandingView(m, craft));
+        foreach (double now in new[] { before.End + 1e-3, (before.End + after.Start) / 2, after.Start - 1e-3 })
+        {
+            var view = new PathView(new Vector3d(1e-4, 0, 0), 1400);
+            line.Update(now, PathFrame.Flyby, Planets.PositionAt("499", now), view); // so Mars is at (0,0,0)
+            var flown = line.InScene(line.Past).ToList();
+            Assert.Equal("499", line.FrameBodyId);
+            Assert.Empty(line.Future); // the descent is three months off, and Mars will have turned
+            Assert.InRange(flown[0].Length, 0.001, track.RelativeAt(before.Start).Length); // it comes from far off
+            Assert.InRange((flown[^1] - track.RelativeAt(before.End)).Length * AuKm, 0, 3_000);
+
+            line.Update(now, PathFrame.Sun, Vector3d.Zero, view);
+            Assert.Equal("10", line.FrameBodyId);
+            Assert.InRange((line.Past[^1] - HelioAt(track, before.End)).Length * AuKm, 0, 5e6); // the last dash
+            Assert.All(line.Future, p => Assert.InRange((p - HelioAt(track, track.EndJd)).Length * AuKm, 0, 1e5 + 25 * 3600));
+        }
+    }
+
     // ------------------------------------------------------------------ keeping the line up to date
 
     /// <summary>A camera this far from the craft, with the scene's origin at the Sun.</summary>

@@ -14,6 +14,14 @@ public enum PathFrame
 /// <summary>
 /// The line of one spacecraft, kept up to date as the clock and the camera move. It always ends exactly at the craft. The rest of it is built
 /// again only when the craft has moved enough to show, or when the camera has moved enough to change how long the dashes look.
+/// <para>
+/// When the craft has landed, or is in an orbit that is not drawn, the path flown so far stays.
+/// </para>
+/// <para>
+/// Seen from the planet that it lands on, the way down is drawn over the turning ground, from where the <see cref="LandingView"/> begins: each place of
+/// the path is above the ground that it was above at its time. So the line ends at the landing place at any date, while the craft comes down and while
+/// the planet turns afterwards. Drawn as it was among the stars, it would run some 100 km past the landing place, as that is still on its way.
+/// </para>
 /// </summary>
 public sealed class MissionLine
 {
@@ -36,6 +44,17 @@ public sealed class MissionLine
     private PathView _builtFor;
     private double _clearance;
     private readonly Dictionary<double, PathLines.Point> _known = [];
+    private readonly LandingView? _landing;
+    private readonly double _endJd = double.PositiveInfinity;
+    private Matrix3d? _ground; // the axes that the points are in, if they turn with a planet
+    private double _groundJd;
+    private Part _part;
+
+    /// <summary>Where on its path the craft is.</summary>
+    private enum Part { Flying, InOrbit, Landed }
+
+    /// <param name="landing">The landing of this craft, or null if it does not land.</param>
+    public MissionLine(Spacecraft craft, LandingView? landing) : this(craft.Track, craft.BodyPositionAt) => (_landing, _endJd) = (landing, craft.EndJd);
 
     /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date.</param>
     public MissionLine(PathTrack track, Func<string, double, Vector3d> bodyPositionAt)
@@ -49,7 +68,10 @@ public sealed class MissionLine
     /// <summary>The body the line is drawn around: "10" for the Sun, or the planet being passed. Null while there is no line.</summary>
     public string? FrameBodyId { get; private set; }
 
-    /// <summary>Pairs of points where the craft has been, in AU from the center of <see cref="FrameBodyId"/>.</summary>
+    /// <summary>
+    /// Pairs of points where the craft has been, in AU from the center of <see cref="FrameBodyId"/>. Around a planet that the craft lands on they are in axes
+    /// that turn with it: <see cref="InScene"/> turns them.
+    /// </summary>
     public IReadOnlyList<Vector3d> Past => _past;
 
     /// <summary>Pairs of points where the craft is going.</summary>
@@ -65,39 +87,56 @@ public sealed class MissionLine
     public IEnumerable<Vector3d> InScene(IReadOnlyList<Vector3d> points)
     {
         var center = CenterInScene;
-        return points.Select(p => center + p);
+        return _ground is { } ground ? points.Select(p => center + ground * p) : points.Select(p => center + p);
     }
 
-    /// <summary>Brings the line up to date. Returns whether anything changed: the points, the frame, or <see cref="CenterInScene"/>.</summary>
+    /// <summary>Brings the line up to date. Returns whether anything changed: the points, the frame, <see cref="CenterInScene"/>, or how far a planet has turned.</summary>
     /// <param name="origin">What is at the scene's (0,0,0), in AU from the Sun.</param>
     /// <param name="view">The camera, relative to the scene's origin.</param>
     public bool Update(double jdNow, PathFrame seenFrom, Vector3d origin, PathView view)
     {
-        if (!_track.Covers(jdNow))
+        var part = _landing is not null && jdNow >= _landing.LandedJd && jdNow <= _endJd ? Part.Landed : _track.IsInGap(jdNow) ? Part.InOrbit : Part.Flying;
+        if (part == Part.Flying && !_track.Covers(jdNow))
         {
             if (FrameBodyId is null) return false;
-            (FrameBodyId, _past, _future) = (null, [], []);
+            (FrameBodyId, _past, _future, _ground) = (null, [], [], null);
             return true;
         }
 
-        string frame = seenFrom == PathFrame.Flyby ? _track.CenterIdAt(jdNow) : PathLines.SunId;
+        // Where the line ends: at the craft, at the landing place, or where the craft went into orbit.
+        string near = part switch { Part.Landed => _landing!.BodyId, Part.InOrbit => _track.GapCenterIdAt(jdNow), _ => _track.CenterIdAt(jdNow) };
+        double end = part switch { Part.Landed => _landing!.LandedJd, Part.InOrbit => PathLines.Span(_track, near, jdNow).To, _ => jdNow };
+        string frame = seenFrom == PathFrame.Flyby ? near : PathLines.SunId;
         var center = (frame == PathLines.SunId ? Vector3d.Zero : _bodyPositionAt(frame, jdNow)) - origin;
         bool changed = center != CenterInScene;
         CenterInScene = center;
 
-        var craft = PathLines.PositionIn(_track, frame, jdNow, _bodyPositionAt);
+        var craft = PathLines.PositionIn(_track, frame, end, _bodyPositionAt);
         view = view with { Eye = view.Eye - center };
+        Func<double, Vector3d, Vector3d>? placed = null;
+        if (_landing is not null && frame == _landing.BodyId)
+        {
+            placed = (jd, p) => _landing.GroundAt(jd).Transpose() * p;
+            craft = placed(end, craft);
+            double groundJd = Math.Max(jdNow, _landing.FromJd);
+            changed |= _ground is null || groundJd != _groundJd;
+            (_ground, _groundJd) = (_landing.GroundAt(groundJd), groundJd);
+            view = view with { Eye = _ground.Value.Transpose() * view.Eye };
+        }
+        else _ground = null;
         double moved = (craft - _builtAt).Length;
         bool craftShows = moved > 0 && !(moved <= Shows * (craft - view.Eye).Length);
         bool viewChanged = (view.Eye - _builtFor.Eye).Length > ViewChange * _clearance ||
                            Math.Abs(view.PixelsPerRadian - _builtFor.PixelsPerRadian) > ViewChange * _builtFor.PixelsPerRadian;
-        if (frame != FrameBodyId || craftShows || viewChanged)
+        if (frame != FrameBodyId || part != _part || craftShows || viewChanged)
         {
             if (frame != FrameBodyId || _known.Count > MostKnown) _known.Clear();
-            var (from, to) = PathLines.Span(_track, frame, jdNow);
-            var (past, future, clearance) = PathLines.BuildDated(_track, frame, jdNow, from, to, _bodyPositionAt, view, _known);
+            var (from, to) = PathLines.Span(_track, frame, part == Part.InOrbit ? jdNow : end);
+            if (part == Part.Landed) to = end; // the file can end a millisecond later
+            var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known,
+                _landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu, placed);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
-            (FrameBodyId, _builtAt, _end, _builtFor, _clearance) = (frame, craft, craft, view, clearance);
+            (FrameBodyId, _part, _builtAt, _end, _builtFor, _clearance) = (frame, part, craft, craft, view, clearance);
             Builds++;
             return true;
         }

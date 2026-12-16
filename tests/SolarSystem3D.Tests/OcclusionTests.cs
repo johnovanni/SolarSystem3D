@@ -40,6 +40,41 @@ public class OcclusionTests
         Assert.True(Occlusion.IsHidden(Eye, At(limb * 0.99), new[] { Earth }));
     }
 
+    /// <summary>
+    /// A landing place on a turning, flattened ball goes out of sight once and comes back once, exactly at the edge, also if it lies a hair under or over the
+    /// ground. What is above the ground can still be seen when the ground below it cannot.
+    /// </summary>
+    [Theory]
+    [InlineData(-1e-5)]
+    [InlineData(0)]
+    [InlineData(1e-5)]
+    public void APlaceOnTheGroundIsHiddenFromTheEdgeOn(double height)
+    {
+        var pole = new Vector3d(0.3, 0.4, Math.Sqrt(0.75));
+        Vector3d a = Vector3d.Cross(pole, new Vector3d(1, 0, 0)).Normalized(), b = Vector3d.Cross(pole, a);
+        var eye = new Vector3d(5, 0, 0);
+        const double ratio = 0.9, latitude = 0.4;
+        int changes = 0;
+        bool? last = null;
+        for (int k = 0; k < 20_000; k++)
+        {
+            double turn = k * Math.Tau / 20_000;
+            var place = ((a * Math.Cos(turn) + b * Math.Sin(turn)) * Math.Cos(latitude) + pole * (ratio * Math.Sin(latitude))) * (1 + height);
+            bool hidden = Occlusion.IsOverTheHorizon(eye, place, new Sphere(Vector3d.Zero, 1), pole, ratio);
+            if (last is { } before && before != hidden) changes++;
+            last = hidden;
+            // The ground's own direction up, from the shape x² + y² + (z / ratio)² = 1.
+            double along = Vector3d.Dot(place, pole);
+            var up = (place - pole * along + pole * (along / (ratio * ratio))).Normalized();
+            double camera = Vector3d.Dot((eye - place).Normalized(), up);
+            if (Math.Abs(camera) > 0.01) Assert.Equal(camera < 0, hidden);
+        }
+        Assert.Equal(2, changes);
+        Vector3d beyond = new(-0.2, Math.Sqrt(1 - 0.04), 0), ball = Vector3d.Zero;
+        Assert.True(Occlusion.IsOverTheHorizon(eye, beyond, new Sphere(ball, 1), pole, 1));
+        Assert.False(Occlusion.IsOverTheHorizon(eye, beyond * 1.2, new Sphere(ball, 1), pole, 1));
+    }
+
     /// <summary>Saturn's poles are a tenth nearer its center than its equator, so a spacecraft just over a pole is in plain view.</summary>
     [Fact]
     public void AFlattenedBallHidesOnlyWhatIsBehindItsOwnShape()

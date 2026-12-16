@@ -45,7 +45,8 @@ public sealed class RideGuide
         Next(now, (RideCamera.DirectionToward(Vector3d.Zero, body), RideCamera.Distance(body.Length, bodyRadiusAu)), realSeconds);
 
     /// <summary>The same toward any view of the craft.</summary>
-    public CameraPose Next(CameraPose now, (Vector3d Direction, double Distance) aim, double realSeconds)
+    /// <param name="north">What to roll upright, as a unit vector: the craft's own up during a landing, for example. Null for the north of the ecliptic.</param>
+    public CameraPose Next(CameraPose now, (Vector3d Direction, double Distance) aim, double realSeconds, Vector3d? north = null)
     {
         double distance = now.Look.Length;
         if (!(realSeconds > 0) || !(distance > 0)) return now;
@@ -57,8 +58,8 @@ public sealed class RideGuide
 
         // Looking almost straight north or south, a small turn swings north far round, so roll more slowly there.
         var up = RideCamera.Carry(now.Up, direction, turned);
-        double level = Math.Sqrt(Math.Max(0, 1 - turned.Z * turned.Z));
-        up = RideCamera.Level(turned, up, level * Step(ref _roll, Math.Abs(RideCamera.RollToNorth(turned, up)), FastestRoll, realSeconds));
+        double along = north is { } n ? Vector3d.Dot(turned, n) : turned.Z, level = Math.Sqrt(Math.Max(0, 1 - along * along));
+        up = RideCamera.Level(turned, up, level * Step(ref _roll, Math.Abs(RideCamera.RollToNorth(turned, up, north)), FastestRoll, realSeconds), north);
 
         distance *= ZoomFactor(distance, aim.Distance, realSeconds);
         return new CameraPose(-turned * distance, turned * distance, up);

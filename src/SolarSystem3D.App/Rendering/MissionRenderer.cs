@@ -29,10 +29,11 @@ public sealed class MissionRenderer
     /// <summary>The Horizons id of the body the path is drawn around, or null while none shows.</summary>
     public string? FrameBodyId => _line?.FrameBodyId;
 
-    public void Show(Spacecraft craft, PathFrame frame)
+    /// <param name="landing">The landing of the craft, or null if it does not land.</param>
+    public void Show(Spacecraft craft, PathFrame frame, LandingView? landing)
     {
         Hide();
-        _line = new MissionLine(craft.Track, craft.BodyPositionAt);
+        _line = new MissionLine(craft, landing);
         Frame = frame;
     }
 

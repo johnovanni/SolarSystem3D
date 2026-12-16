@@ -289,7 +289,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     {
         string sentence = IsTrackingInferred ? PathLabels.InferredTracking
             : Kind == MissionFactsKind.Descending && Label == PathLabel.Tracked ? "Radio tracking as far as Mars, then a descent worked out from the craft's own sensors."
-            : Label == PathLabel.Predicted && Source != MissionCatalog.VoyagerSource ? "Predicted from the last positions that the probe radioed; China has not published its path."
+            : Label == PathLabel.Predicted && Source != MissionCatalog.VoyagerSource ? "Predicted from the last positions that the probe radioed. No official path from China was found."
             : Label.Accuracy();
         return AccuracyNote is null ? sentence : sentence + " " + AccuracyNote;
     }

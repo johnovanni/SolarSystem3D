@@ -258,6 +258,12 @@ public sealed class SceneController
     /// <summary>The Horizons id of the body that the path is drawn around now; null while no path shows.</summary>
     internal string? PathSeenFrom => _renderer.MissionFrameBodyId;
 
+    /// <summary>Where the spacecraft's marker is on screen, or null while it is hidden.</summary>
+    internal Point? CraftMarker => _renderer.CraftMarker;
+
+    /// <summary>Where the mark of the coming landing is on screen, or null without one.</summary>
+    internal Point? LandingPlaceMarker => _renderer.LandingPlaceMarker;
+
     internal CelestialBody? ZoomToward { get => _zoomToward; set => _zoomToward = value; }
 
     /// <summary>Centers the scene on a body. Nothing visibly moves.</summary>
@@ -379,9 +385,19 @@ public sealed class SceneController
     {
         var body = _renderer.Origin;
         if (body is null) return 0;
-        if (body is Spacecraft) return Spacecraft.ClosestViewKm / AuKm; // it has no surface to stop at
+        if (body is Spacecraft craft) return ClosestToCraft(craft); // it has no surface to stop at
         double scale = GlobeRenderer.DrawScale(body, _vm.Display.BodyScale); // as SceneRenderer draws it
         return body.RadiusKm / AuKm * scale * WheelZoom.SurfaceMargin;
+    }
+
+    /// <summary>A craft that is landing, or has landed, may be looked at from nearer by, as there is ground to see. With its planet drawn too large, from as near above that.</summary>
+    private double ClosestToCraft(Spacecraft craft)
+    {
+        if (craft is not { HasPosition: true, Landing: { } site } || _system!.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId) is not { } planet)
+            return Spacecraft.ClosestViewKm / AuKm;
+        double height = (craft.Position - planet.Position).Length * AuKm - planet.RadiusKm;
+        double extra = craft.IsLanded ? planet.RadiusKm * Math.Max(0, GlobeRenderer.DrawScale(planet, _vm.Display.BodyScale) - 1) : 0;
+        return ((height < Spacecraft.NearGroundKm ? Spacecraft.ClosestNearGroundKm : Spacecraft.ClosestViewKm) + extra) / AuKm;
     }
 
     private static void StopCameraAnimation(ProjectionCamera cam)

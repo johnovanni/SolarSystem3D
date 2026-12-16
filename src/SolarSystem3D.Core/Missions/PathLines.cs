@@ -46,7 +46,13 @@ public static class PathLines
     private static readonly (int From, int To)[] DashPlaces = [(2, 6), (3, 5), (2, 4), (4, 6), (1, 3), (5, 7)];
 
     /// <summary>Pieces are not cut shorter than this. The craft's marker covers it, as the camera stays 2,000 km away.</summary>
-    private const double ShortestAu = 10 / AuKm;
+    internal const double ShortestAu = 10 / AuKm;
+
+    /// <summary>
+    /// The same for the path of a craft that lands. The camera comes nearer, and within the last few km the path bends from almost level to straight
+    /// down, so it takes shorter pieces for that to look round.
+    /// </summary>
+    internal const double ShortestToTheGroundAu = 0.05 / AuKm;
 
     /// <summary>The most the path may turn between the two halves of a piece: 0.75 degrees.</summary>
     private static readonly double MaxTurnTangent = Math.Tan(0.75 * Math.PI / 180);
@@ -70,13 +76,25 @@ public static class PathLines
         return (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
     }
 
-    /// <summary>The dates to draw in a frame: the whole track for the Sun, or the planet's flyby window that holds the date (none: an empty span).</summary>
+    /// <summary>
+    /// The dates to draw in a frame: the whole track for the Sun, or the time around the planet that holds the date (none: an empty span). That is every
+    /// stretch centered on the planet that touches the next, whatever their labels. In a gap, with the craft in orbit, it is the time before the gap.
+    /// </summary>
     public static (double From, double To) Span(PathTrack track, string frameBodyId, double jdNow)
     {
         ArgumentNullException.ThrowIfNull(track);
         if (frameBodyId == SunId) return (track.StartJd, track.EndJd);
-        foreach (var s in track.Stretches)
-            if (s.CenterId == frameBodyId && s.Start <= jdNow && jdNow <= s.End) return (s.Start, s.End);
+        var all = track.Stretches;
+        bool inGap = track.IsInGap(jdNow);
+        for (int k = 0; k < all.Count; k++)
+        {
+            if (all[k].CenterId != frameBodyId) continue;
+            if (inGap ? !(all[k].End < jdNow && all[k + 1].Start > jdNow) : !(all[k].Start <= jdNow && jdNow <= all[k].End)) continue;
+            int first = k, last = k;
+            while (first > 0 && all[first - 1].End == all[first].Start && all[first - 1].CenterId == frameBodyId) first--;
+            while (last + 1 < all.Count && all[last].End == all[last + 1].Start && all[last + 1].CenterId == frameBodyId) last++;
+            return (all[first].Start, all[last].End);
+        }
         return (jdNow, jdNow);
     }
 
@@ -92,17 +110,20 @@ public static class PathLines
     /// Points already worked out for this track and frame, by date; new ones are added. The cuts fall on the same dates each time, so building
     /// again with it is several times quicker.
     /// </param>
+    /// <param name="shortestAu">Pieces are not cut shorter than this.</param>
+    /// <param name="placed">Where to draw a place on the path of a date, if not where it was.</param>
     /// <returns>
     /// The line, and how near the camera is to any dashed stretch. The dashes keep nearly the same size on screen until the camera has moved by
     /// a fair part of that distance. Infinite if nothing is dashed.
     /// </returns>
     internal static (List<Point> Past, List<Point> Future, double Clearance) BuildDated(PathTrack track, string frameBodyId, double jdNow, double jdFrom, double jdTo,
-        Func<string, double, Vector3d> bodyPositionAt, PathView view, Dictionary<double, Point>? known = null)
+        Func<string, double, Vector3d> bodyPositionAt, PathView view, Dictionary<double, Point>? known = null, double shortestAu = ShortestAu,
+        Func<double, Vector3d, Vector3d>? placed = null)
     {
         ArgumentNullException.ThrowIfNull(track);
         ArgumentNullException.ThrowIfNull(frameBodyId);
         ArgumentNullException.ThrowIfNull(bodyPositionAt);
-        var builder = new Builder(track, frameBodyId, jdNow, bodyPositionAt, view, known ?? []);
+        var builder = new Builder(track, frameBodyId, jdNow, bodyPositionAt, view, known ?? [], shortestAu, placed);
         foreach (var (start, end, label, center) in track.Stretches)
         {
             double from = Math.Max(start, jdFrom), to = Math.Min(end, jdTo);
@@ -119,11 +140,14 @@ public static class PathLines
         private readonly Func<string, double, Vector3d> _bodies;
         private readonly PathView _view;
         private readonly Dictionary<double, Point> _known;
+        private readonly double _shortest;
+        private readonly Func<double, Vector3d, Vector3d>? _placed;
         private readonly Point? _craft;
 
-        public Builder(PathTrack track, string frame, double now, Func<string, double, Vector3d> bodies, PathView view, Dictionary<double, Point> known)
+        public Builder(PathTrack track, string frame, double now, Func<string, double, Vector3d> bodies, PathView view, Dictionary<double, Point> known, double shortestAu,
+            Func<double, Vector3d, Vector3d>? placed)
         {
-            (_track, _frame, _now, _bodies, _view, _known) = (track, frame, now, bodies, view, known);
+            (_track, _frame, _now, _bodies, _view, _known, _shortest, _placed) = (track, frame, now, bodies, view, known, shortestAu, placed);
             if (track.Covers(now)) _craft = At(now);
         }
 
@@ -143,6 +167,7 @@ public static class PathLines
         {
             if (_known.TryGetValue(jd, out var point)) return point;
             var at = PositionIn(_track, _frame, jd, _bodies);
+            if (_placed is not null) at = _placed(jd, at);
             double fromCenter = at.Length;
             if (_frame == SunId && _track.CenterIdAt(jd) != SunId) fromCenter = Math.Min(fromCenter, _track.RelativeAt(jd).Length);
             return _known[jd] = new Point(jd, at, fromCenter);
@@ -152,8 +177,8 @@ public static class PathLines
 
         private bool HasCraft(Point a, Point b) => _craft is not null && a.Jd <= _now && _now <= b.Jd;
 
-        private static bool CanCut(Point a, Point middle, Point b) =>
-            (middle.At - a.At).Length + (b.At - middle.At).Length > ShortestAu && a.Jd < middle.Jd && middle.Jd < b.Jd;
+        private bool CanCut(Point a, Point middle, Point b) =>
+            (middle.At - a.At).Length + (b.At - middle.At).Length > _shortest && a.Jd < middle.Jd && middle.Jd < b.Jd;
 
         private void Solid(Point a, Point b)
         {

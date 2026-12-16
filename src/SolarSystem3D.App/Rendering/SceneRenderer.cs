@@ -133,12 +133,14 @@ public sealed class SceneRenderer
     /// The selection is not changed: a spacecraft no longer shown gets no ring, so select another body.
     /// </para>
     /// </summary>
-    public void ShowMission(Spacecraft craft, PathFrame frame)
+    /// <param name="landing">The landing of the craft, or null if it does not land.</param>
+    public void ShowMission(Spacecraft craft, PathFrame frame, LandingView? landing = null)
     {
+        _landing = landing;
         if (_system is null) throw new InvalidOperationException("The scene is not loaded.");
         _system.Craft = craft;
         if (Origin is Spacecraft) Origin = craft; // the one before stands still from now on
-        _mission.Show(craft, frame);
+        _mission.Show(craft, frame, landing);
     }
 
     /// <summary>Where the path is seen from. Changing it moves neither the craft nor the camera.</summary>
@@ -157,11 +159,20 @@ public sealed class SceneRenderer
     public void HideMission()
     {
         if (_system is not null) _system.Craft = null;
+        _landing = null;
         _mission.Hide();
     }
 
+    /// <summary>Where the spacecraft's marker is on screen since the last <see cref="UpdateView"/>, or null while it is hidden.</summary>
+    internal Point? CraftMarker { get; private set; }
+
+    /// <summary>Where the mark of the place that the spacecraft will land on is on screen, or null without one.</summary>
+    internal Point? LandingPlaceMarker { get; private set; }
+
     /// <summary>What to say about a globe in view that partly has no picture (<see cref="GlobeRenderer.BlackAreasInView"/>), or nothing.</summary>
     public string MapNote => _globes.BlackAreasInView?.MissingNote ?? "";
+
+    private LandingView? _landing;
 
     private void UpdateMission()
     {
@@ -175,6 +186,7 @@ public sealed class SceneRenderer
     private Point? CraftOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders)
     {
         if (_system?.Craft is not { HasPosition: true } craft) return null;
+        if (craft.IsLanded) return GroundOnScreen(proj, occluders, craft.Landing!);
         var p = ToScene(craft);
         if (!proj.TryProject(p, out var screen) || !proj.IsOnScreen(screen)) return null;
         var eye = new Vector3d(proj.Eye.X, proj.Eye.Y, proj.Eye.Z);
@@ -188,6 +200,43 @@ public sealed class SceneRenderer
             if (hidden) return null;
         }
         return screen;
+    }
+
+    /// <summary>
+    /// Where a landing place is on screen, or null if it is out of view, round the edge of its planet, or behind another ball. It is on the ground of the
+    /// planet as that is drawn, also with "Body size" above 1.
+    /// </summary>
+    private Point? GroundOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders, LandingSite site)
+    {
+        if (_system!.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId) is not { } planet) return null;
+        double scale = GlobeRenderer.DrawScale(planet, _options.BodyScale);
+        var p = ToScene(planet.Position + site.FromCenterAt(_system.JulianDateTT, scale));
+        if (!proj.TryProject(p, out var screen) || !proj.IsOnScreen(screen)) return null;
+        var (eye, point) = (new Vector3d(proj.Eye.X, proj.Eye.Y, proj.Eye.Z), new Vector3d(p.X, p.Y, p.Z));
+        foreach (var (body, ball) in occluders)
+        {
+            bool hidden = body == planet && GlobeCatalog.TryGet(body.Id, out var spec)
+                ? Occlusion.IsOverTheHorizon(eye, point, ball with { Radius = spec.EquatorialKm / AuKm * scale }, site.AxesAt(_system.JulianDateTT) * new Vector3d(0, 0, 1), spec.PolarRatio)
+                : Occlusion.IsHidden(eye, point, [ball]);
+            if (hidden) return null;
+        }
+        return screen;
+    }
+
+    /// <summary>Where to mark the place that the craft will land on, or null: only while it comes in, and not where its planet looks small.</summary>
+    private Point? LandingPlaceOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders)
+    {
+        if (_landing is null || !_landing.IsComingDown(_system!.JulianDateTT) || _system.Craft?.Landing is not { } site) return null;
+        return occluders.Any(o => o.Body.Id == site.BodyId && proj.PixelSize(2 * o.Ball.Radius, new Point3D(o.Ball.Centre.X, o.Ball.Centre.Y, o.Ball.Centre.Z)) >= GlobeThresholds.NamesPx)
+            ? GroundOnScreen(proj, occluders, site) : null;
+    }
+
+    /// <summary>Whether the craft comes in from the left, as seen on the screen. It is asked of the whole way down, so that the answer stays the same when the craft is nearly there.</summary>
+    private bool ComesFromLeft(Projector proj, Spacecraft craft)
+    {
+        var way = _landing!.IncomingAt(_system!.JulianDateTT) * 0.01;
+        var at = ToScene(craft);
+        return proj.TryProject(at, out var now) && proj.TryProject(at + new Vector3D(way.X, way.Y, way.Z), out var later) && later.X > now.X;
     }
 
     // ------------------------------------------------------------------
@@ -578,8 +627,10 @@ public sealed class SceneRenderer
 
         // The spacecraft before everything else, so that nothing takes its place.
         var craft = sys.Craft;
-        var craftScreen = CraftOnScreen(proj, balls);
-        _labels.ShowCraft(craft?.Name ?? "", craftScreen);
+        var craftScreen = CraftMarker = CraftOnScreen(proj, balls);
+        LandingPlaceMarker = LandingPlaceOnScreen(proj, balls);
+        _labels.ShowCraft(craft?.Name ?? "", craftScreen, craft is { IsLanded: true }, LandingPlaceMarker is null ? null : ComesFromLeft(proj, craft!));
+        _labels.ShowLandingPlace(LandingPlaceMarker);
 
         // Then the selected body, so it wins the space among the rest.
         Point? selScreen = null;

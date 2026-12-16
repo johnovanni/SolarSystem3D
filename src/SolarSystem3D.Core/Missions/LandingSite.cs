@@ -19,23 +19,24 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// <summary>The same, for a body drawn <paramref name="drawScale"/> times its size: the place stays on its ground.</summary>
     public Vector3d FromCenterAt(double jdTT, double drawScale)
     {
-        var shape = GlobeCatalog.TryGet(BodyId, out var spec) ? spec : throw new InvalidOperationException($"{BodyId} has no known shape.");
+        var shape = Shape;
         double latitude = LatitudeDeg * Frames.Deg;
         double radiusKm = shape.EquatorialKm * shape.PolarKm /
                           Math.Sqrt(Math.Pow(shape.PolarKm * Math.Cos(latitude), 2) + Math.Pow(shape.EquatorialKm * Math.Sin(latitude), 2));
         var onBody = new GeoPosition(LatitudeDeg, EastLongitudeDeg).ToUnitVector() * radiusKm;
-        return shape.Rotation.BodyFixedToEcliptic(UtcOf(jdTT)) * onBody * (drawScale / GlobeGeometry.AuKm);
+        return AxesAt(jdTT) * onBody * (drawScale / GlobeGeometry.AuKm);
     }
+
+    /// <summary>The axes that turn with the body, as a matrix from them to the J2000 ecliptic, at a TT Julian date. Their third axis is the body's north pole.</summary>
+    public Matrix3d AxesAt(double jdTT) => Shape.Rotation.BodyFixedToEcliptic(UtcOf(jdTT));
+
+    private GlobeSpec Shape => GlobeCatalog.TryGet(BodyId, out var spec) ? spec : throw new InvalidOperationException($"{BodyId} has no known shape.");
 
     /// <summary>
     /// A point in the axes that turn with the body, in km: from the body's center, in AU, J2000 ecliptic, at a TT Julian date. A craft's change of
     /// place in these axes is its movement over the ground.
     /// </summary>
-    public Vector3d ToBodyFixedKm(Vector3d fromCenterAu, double jdTT)
-    {
-        var shape = GlobeCatalog.TryGet(BodyId, out var spec) ? spec : throw new InvalidOperationException($"{BodyId} has no known shape.");
-        return shape.Rotation.BodyFixedToEcliptic(UtcOf(jdTT)).Transpose() * fromCenterAu * GlobeGeometry.AuKm;
-    }
+    public Vector3d ToBodyFixedKm(Vector3d fromCenterAu, double jdTT) => AxesAt(jdTT).Transpose() * fromCenterAu * GlobeGeometry.AuKm;
 
     /// <summary>
     /// The first date, as a TT Julian date, from which the craft counts as landed: the end of its path or the published touchdown, whichever is

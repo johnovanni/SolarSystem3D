@@ -462,6 +462,12 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(MissionFacts.LightTime(earthKm / 299_792.458), Value(At(m, Utc(2021, 3, 20)).Rows, "Light time from Earth"));
     }
 
+    /// <summary>Tianwen-1's path from November 2020 to February 2021 is not one of the Voyagers' predictions, and its sentence claims no more than was found.</summary>
+    [Fact]
+    public void ThePredictedPartOfTianwen1HasItsOwnSentence() => Assert.StartsWith(
+        "Predicted from the last positions that the probe radioed. No official path from China was found. ",
+        At(MissionCatalog.All.Single(m => m.Id == "tianwen-1"), Utc(2020, 12, 15)).Rows.Single(r => r.Label == "Accuracy").Value);
+
     /// <summary>All eight at exactly the published touchdown are on the ground (the shared rule), as at any time up to the end of the mission.</summary>
     [Theory]
     [MemberData(nameof(MarsMissions))]

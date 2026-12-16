@@ -16,6 +16,12 @@ public sealed class Spacecraft : CelestialBody
     /// <summary>The closest the camera may come to a spacecraft, in km, as there is nothing to see closer up.</summary>
     public const double ClosestViewKm = 2_000;
 
+    /// <summary>The same within <see cref="NearGroundKm"/> of the ground that the craft lands on.</summary>
+    public const double ClosestNearGroundKm = 300;
+
+    /// <summary>How near the ground a landing craft must be for that, in km.</summary>
+    public const double NearGroundKm = 1_000;
+
     /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date.</param>
     /// <param name="landing">Where the path ends on the ground, or null if it does not.</param>
     /// <param name="endUtc">Where a landed craft stops being shown. Not used without a landing.</param>
@@ -53,6 +59,9 @@ public sealed class Spacecraft : CelestialBody
     public string? AccuracyNote { get; init; }
 
     private readonly double _endJd;
+
+    /// <summary>The TT Julian date after which a landed craft is no longer shown. Infinite if none was given.</summary>
+    internal double EndJd => _endJd;
 
     /// <summary>
     /// Whether the path covers the date last updated to, or the craft is on the ground. If not, nothing of the craft is shown, and its

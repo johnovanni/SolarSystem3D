@@ -7,7 +7,7 @@ namespace SolarSystem3D.App.Rendering;
 
 /// <summary>
 /// 2D overlay drawn on top of the 3D viewport: object name labels (with simple collision avoidance),
-/// the selection ring, and the spacecraft's marker. TextBlocks are pooled so per-frame updates do not allocate.
+/// the selection ring, the spacecraft's marker, and the pin at its landing place. TextBlocks are pooled so per-frame updates do not allocate.
 /// </summary>
 public sealed class LabelOverlay
 {
@@ -17,11 +17,15 @@ public sealed class LabelOverlay
     private readonly List<Rect> _occupied = new();
     private readonly Dictionary<Color, SolidColorBrush> _brushes = new();
     private readonly Ellipse _selectionRing, _craftDot, _craftRing;
+    /// <summary>The upright line at a landing place, in white on a wider dark one, and the dot at its foot.</summary>
+    private readonly Rectangle _pinEdge, _pin;
+    private readonly Ellipse _pinFoot;
     /// <summary>The spacecraft's marker and name, which even forced labels keep clear of.</summary>
     private Rect _craftArea = Rect.Empty;
     private int _used;
     private const double BackingPadX = 3, BackingPadY = 1;
     private const double CraftRingSize = 16, CraftDotSize = 7, CraftFontSize = 14;
+    private const double PinHeight = 24, PinWidth = 2, PinEdge = 1.5, PinFootSize = 7;
     private static readonly SolidColorBrush BackingBrush = MakeBacking();
 
     private static SolidColorBrush MakeBacking()
@@ -41,6 +45,13 @@ public sealed class LabelOverlay
             Visibility = Visibility.Collapsed,
         };
         _canvas.Children.Add(_selectionRing);
+        // The dark edge keeps the line visible in front of bright ground.
+        _pinEdge = new Rectangle { Width = PinWidth + 2 * PinEdge, Height = PinHeight + PinEdge, Fill = BackingBrush, Visibility = Visibility.Collapsed };
+        _pin = new Rectangle { Width = PinWidth, Height = PinHeight, Fill = Brushes.White, Visibility = Visibility.Collapsed };
+        _pinFoot = new Ellipse { Width = PinFootSize, Height = PinFootSize, Fill = Brushes.White, Stroke = BackingBrush, StrokeThickness = 1, Visibility = Visibility.Collapsed };
+        _canvas.Children.Add(_pinEdge);
+        _canvas.Children.Add(_pin);
+        _canvas.Children.Add(_pinFoot);
         // The dark filling keeps the marker visible in front of a bright planet.
         _craftRing = new Ellipse { Width = CraftRingSize, Height = CraftRingSize, Stroke = Brushes.White, StrokeThickness = 2, Fill = BackingBrush, Visibility = Visibility.Collapsed };
         _craftDot = new Ellipse { Width = CraftDotSize, Height = CraftDotSize, Fill = Brushes.White, Visibility = Visibility.Collapsed };
@@ -80,9 +91,14 @@ public sealed class LabelOverlay
     /// Shows the spacecraft's marker (a white dot in a ring, always the same size) with its name beside it, or hides it for null. Call right
     /// after <see cref="Begin"/>, so that its name comes first. The name goes to the left of the marker where the view ends on the right.
     /// </summary>
-    public void ShowCraft(string name, Point? at)
+    /// <param name="landed">Whether it stands on the ground. The marker then has a short upright line, as a pin in a map.</param>
+    /// <param name="comesFromLeft">
+    /// For a craft coming down to a landing place that is marked: from which side. The name is then on that side, below the path, to leave the way ahead clear.
+    /// </param>
+    public void ShowCraft(string name, Point? at, bool landed = false, bool? comesFromLeft = null)
     {
         _craftDot.Visibility = _craftRing.Visibility = at is null ? Visibility.Collapsed : Visibility.Visible;
+        ShowPin(landed ? at : null, foot: false);
         if (at is not Point p) return;
         foreach (var shape in new[] { _craftDot, _craftRing })
         {
@@ -90,13 +106,44 @@ public sealed class LabelOverlay
             Canvas.SetTop(shape, p.Y - shape.Height / 2);
         }
         const double gap = CraftRingSize / 2 + 5;
-        double w = name.Length * CraftFontSize * 0.55 + 4 + 2 * BackingPadX, h = CraftFontSize + 4 + 2 * BackingPadY;
-        double x = p.X + gap + w <= _canvas.ActualWidth ? p.X + gap : p.X - gap - w;
-        double y = Math.Clamp(p.Y - h / 2, 0, Math.Max(0, _canvas.ActualHeight - h));
+        double w = WidthOf(name, CraftFontSize), h = CraftFontSize + 4 + 2 * BackingPadY;
+        double left = p.X - gap - w, x = p.X + gap + w > _canvas.ActualWidth || (comesFromLeft == true && left >= 0) ? left : p.X + gap;
+        double y = Math.Clamp(comesFromLeft is null ? p.Y - h / 2 : p.Y + 2, 0, Math.Max(0, _canvas.ActualHeight - h));
         var rect = new Rect(x, y, w, h);
         Place(name, rect, Palette.Mission, CraftFontSize, backing: true);
         _craftArea = Rect.Union(rect, new Rect(p.X - CraftRingSize / 2, p.Y - CraftRingSize / 2, CraftRingSize, CraftRingSize));
         _occupied.Add(_craftArea);
+    }
+
+    /// <summary>
+    /// Marks the place where the spacecraft will land with a pin: an upright line on a dot, with its name. The spacecraft's name comes first, so call it
+    /// after <see cref="ShowCraft"/>; null leaves the pin to that.
+    /// </summary>
+    public void ShowLandingPlace(Point? at)
+    {
+        if (at is not Point p) return;
+        ShowPin(p, foot: true);
+        const string text = "Landing place";
+        double w = WidthOf(text, CraftFontSize);
+        if (p.X + 6 + w > _canvas.ActualWidth) p.X -= w + 12; // to the left of the pin where the view ends on the right
+        TryAdd(text, p, Colors.White, force: true, fontSize: CraftFontSize, backing: true);
+    }
+
+    /// <summary>The width of a label with a backing.</summary>
+    private static double WidthOf(string text, double fontSize) => text.Length * fontSize * 0.55 + 4 + 2 * BackingPadX;
+
+    private void ShowPin(Point? at, bool foot)
+    {
+        _pin.Visibility = _pinEdge.Visibility = at is null ? Visibility.Collapsed : Visibility.Visible;
+        _pinFoot.Visibility = at is not null && foot ? Visibility.Visible : Visibility.Collapsed;
+        if (at is not Point p) return;
+        double bottom = p.Y - (foot ? 0 : CraftRingSize / 2); // on top of the ring, if that is there
+        Canvas.SetLeft(_pin, p.X - PinWidth / 2);
+        Canvas.SetTop(_pin, bottom - PinHeight);
+        Canvas.SetLeft(_pinEdge, p.X - _pinEdge.Width / 2);
+        Canvas.SetTop(_pinEdge, bottom - _pinEdge.Height);
+        Canvas.SetLeft(_pinFoot, p.X - PinFootSize / 2);
+        Canvas.SetTop(_pinFoot, p.Y - PinFootSize / 2);
     }
 
     private void Place(string text, Rect rect, Color color, double fontSize, bool backing)

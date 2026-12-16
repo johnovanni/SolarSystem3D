@@ -34,14 +34,26 @@ public static class Occlusion
     /// <param name="ball">The ball, with the radius of its equator.</param>
     /// <param name="pole">Unit vector along its axis.</param>
     /// <param name="polarRatio">Polar radius divided by equatorial radius.</param>
-    public static bool IsHidden(Vector3d eye, Vector3d point, Sphere ball, Vector3d pole, double polarRatio)
+    public static bool IsHidden(Vector3d eye, Vector3d point, Sphere ball, Vector3d pole, double polarRatio) =>
+        IsHidden(Stretched(eye, ball, pole, polarRatio), Stretched(point, ball, pole, polarRatio), [new Sphere(Vector3d.Zero, ball.Radius)]);
+
+    /// <summary>
+    /// The same for a place on the ball's own ground or above it, such as a craft that has landed: hidden as soon as it is round the edge. A point a hair
+    /// below the ground counts as on it. As the ball turns, a place goes out of sight once and comes back once.
+    /// </summary>
+    public static bool IsOverTheHorizon(Vector3d eye, Vector3d point, Sphere ball, Vector3d pole, double polarRatio)
     {
-        // Stretching everything along the axis makes the ball round and keeps straight lines straight.
-        Vector3d Stretched(Vector3d p)
-        {
-            var offset = p - ball.Centre;
-            return offset + pole * (Vector3d.Dot(offset, pole) * (1 / polarRatio - 1));
-        }
-        return IsHidden(Stretched(eye), Stretched(point), [new Sphere(Vector3d.Zero, ball.Radius)]);
+        Vector3d from = Stretched(point, ball, pole, polarRatio), toEye = Stretched(eye, ball, pole, polarRatio) - from;
+        double up = Vector3d.Dot(from, toEye);
+        if (up >= 0) return false; // the way to the camera goes up from the ground
+        double nearest = Math.Min(1, -up / toEye.LengthSquared); // where that way comes nearest to the center
+        return (from + toEye * nearest).LengthSquared < ball.Radius * ball.Radius;
+    }
+
+    /// <summary>A point from the ball's center, with everything stretched along the axis: that makes the ball round and keeps straight lines straight.</summary>
+    private static Vector3d Stretched(Vector3d p, Sphere ball, Vector3d pole, double polarRatio)
+    {
+        var offset = p - ball.Centre;
+        return offset + pole * (Vector3d.Dot(offset, pole) * (1 / polarRatio - 1));
     }
 }
