@@ -1,0 +1,221 @@
+# Paths to Mars: sources and credits
+
+`mars.paths` is made by `tools/missions/build_mars_paths.py`, which also writes this page down to the event sources.
+Dates are TDB, about a minute ahead of UTC, unless marked UTC. Heights are above Mars's smooth shape (the IAU ellipsoid,
+3,396.19 km at the equator and 3,376.20 km at the poles), which is also the app's Mars.
+
+Credit: NASA/JPL-Caltech. Paths from NASA's Navigation and Ancillary Information Facility (NAIF) and JPL Horizons.
+Tianwen-1: volunteers led by Daniel Estévez (https://destevez.net/tag/tianwen/) and AMSAT-DL, with the 20 m dish at Bochum,
+Germany, and Bill Gray (https://www.projectpluto.com/pluto/mpecs/tianwea.htm).
+
+**A solid line was fitted to real tracking. Everything else is dashed.** In the six solid descents the last minutes come from
+measurements on board, joined to the tracked path.
+
+## NASA's path files
+
+From https://naif.jpl.nasa.gov/pub/naif/
+
+| File | Used for | What its own notes say |
+|---|---|---|
+| `mer2_cruise.bsp` | Spirit, Tracked | "the final reconstructed cruise trajectory", merged from 6 "OD solutions" (orbit determination). Planets: DE410. |
+| `mer2_edl_rcb_v1.bsp` | Spirit, Tracked | The descent "determined by Robert C. Blanchard" in a "Trajectory and Atmosphere Reconstruction", changed "to match the altimetry and other data" of the descent. About 1.5 km from the cruise file and 100 m from the landing place. |
+| `mer1_cruise.bsp` | Opportunity, Tracked | As mer2_cruise.bsp, from 7 solutions. |
+| `mer1_edl_rcb_v1.bsp` | Opportunity, Tracked | As mer2_edl_rcb_v1.bsp. |
+| `phx_cruise.bsp` | Phoenix, Tracked | Made "by merging reconstructed SPK files produced during Cruise phase". Planets: DE421. |
+| `phx_edl_rec_traj.bsp` | Phoenix, Tracked | "Reconstructed Solution": a "200-Hz blended trajectory" of one path from the last orbit fit downward and one from the ground upward. The downward one misses the touchdown point by 710 m. |
+| `msl_cruise_v1.bsp` | Curiosity, Tracked | "obtained by fitting DSN tracking data": distance, speed ("Doppler") and direction ("DDOR"). Planets: DE425. |
+| `msl_edl_v01.bsp` | Curiosity, Tracked | "the final reconstructed Entry Descent Landing (EDL) trajectory", from the motion sensor on board, worked back from the touchdown point. About 950 m from the cruise file at its start. |
+| `insight_cru_ops_v1.bsp` | InSight, Tracked | "the reconstructed cruise trajectory", merged from six made "during the cruise orbit determination process". Planets: DE430. |
+| `insight_edl_rec_v1.bsp` | InSight, Tracked | "the reconstructed trajectory" of the descent, worked back from "the observed landing location" with data from the motion sensor on board. |
+| `m2020_cruise_od138_v1.bsp` | Perseverance, Tracked | "the final reconstructed cruise trajectory"; od138 is the number of the orbit determination. Planets: DE438. |
+| `m2020_edl_v01.bsp` | Perseverance, Tracked | As msl_edl_v01.bsp. About 200 m from the cruise file at its start. |
+
+Curiosity's and Perseverance's descents follow the motion sensor on board, about a meter from the middle of the rover.
+
+SHA-256 of each file, with the planets, leap seconds and the rotation of Mars that go with them:
+
+- `generic_kernels/lsk/naif0012.tls` `678e32bdb5a744117a467cd9601cd6b373f0e9bc9bbde1371d5eee39600a039b`
+- `generic_kernels/pck/pck00011.tpc` `3dff7b1dbeceaa01f25467767d3fa25816051c85d162d1edf04acb310ee28bb1`
+- `generic_kernels/spk/planets/de440s.bsp` `c1c7feeab882263fc493a9d5a5b2ddd71b54826cdf65d8d17a76126b260a49f2`
+- `MSL/kernels/spk/de425s.bsp` `afe71e1a93392fd73d2abaab5410892705ffaedab3addc9f0f05ce635fcdb4fd`
+- `INSIGHT/kernels/spk/de430s.bsp` `488970e63ddc0537964431da007336005be0a79ad36b041471b8a043f6457787`
+- `MARS2020/kernels/spk/de438s.bsp` `b8e8ecfccdb180a739af71216e417cc80c54d30a44caf324972f6128478d77ad`
+- `MER/kernels/spk/mer2_cruise.bsp` `2a72f2d159fd4c7f57cc4ea5029f40daac0a70ca055ec0cb41e352de71998e93`
+- `MER/kernels/spk/mer2_edl_rcb_v1.bsp` `a2ab44f81318b644de18c249d7f17097e6ff080cc055cf6b68afa8a2cc0cd822`
+- `MER/kernels/spk/mer1_cruise.bsp` `bd3f16e19939db58d7485f75dee56a5fddc496c1a2459746fefbd3cb7cc15b77`
+- `MER/kernels/spk/mer1_edl_rcb_v1.bsp` `1f2632351fddf716cb8feecee290b28724155e6b883c149943a447b8742a7c13`
+- `PHOENIX/kernels/spk/phx_cruise.bsp` `86f57104b0e19ce3a1fde526beb60d70f9b74817f7617bc486709d37a1afe95d`
+- `PHOENIX/kernels/spk/phx_edl_rec_traj.bsp` `4e67f5bb7e1bed539404785313c0384fbd6fdb05ab70d8c2c2399cd61b1f3584`
+- `MSL/kernels/spk/msl_cruise_v1.bsp` `8c54f48c6cc7d6b5aeb34ab58eaf71c47cef341c48797eb2361b74d9da8ed810`
+- `MSL/kernels/spk/msl_edl_v01.bsp` `9c501eac6dffd1d1527d0061071549115cc9d0069f0668db6e314e3b3331ff27`
+- `INSIGHT/kernels/spk/insight_cru_ops_v1.bsp` `d60e41b516fa56da57f070eb69b9a9abcea83a176017b04983ff6a9cb483a450`
+- `INSIGHT/kernels/spk/insight_edl_rec_v1.bsp` `66ab891a47edb327af90489fe7cd42232e64b8e6707fc651d254c85b36349f32`
+- `MARS2020/kernels/spk/m2020_cruise_od138_v1.bsp` `f425717d997524ad703e94ce7ccc3328a20c3bddf142b1fba989d1653f78ab88`
+- `MARS2020/kernels/spk/m2020_edl_v01.bsp` `4082f5d2fc2c2c9e71db08ce0882e0ece07895b0f99c8429537505f57517f013`
+
+## Labels
+
+| Craft | From | Label | From the center of | Source |
+|---|---|---|---|---|
+| Pathfinder | 1996-12-04 06:59 | Calculated | Earth | calculated from the launch |
+| Pathfinder | 1996-12-07 06:59 | Calculated | Sun | calculated from the launch |
+| Pathfinder | 1997-02-04 02:31 | Tracked | Sun | JPL Horizons |
+| Pathfinder | 1997-06-29 16:51 | Tracked | Mars | JPL Horizons |
+| Pathfinder | 1997-07-04 16:51 | Calculated | Mars | coasting |
+| Pathfinder | 1997-07-04 16:52 | Calculated | Mars | straight line |
+| Spirit | 2003-06-10 18:31 | Tracked | Earth | mer2_cruise.bsp |
+| Spirit | 2003-06-13 18:31 | Tracked | Sun | mer2_cruise.bsp |
+| Spirit | 2003-12-30 04:26 | Tracked | Mars | mer2_cruise.bsp |
+| Spirit | 2004-01-04 04:20 | Tracked | Mars | mer2_edl_rcb_v1.bsp |
+| Opportunity | 2003-07-08 04:37 | Tracked | Earth | mer1_cruise.bsp |
+| Opportunity | 2003-07-11 04:37 | Tracked | Sun | mer1_cruise.bsp |
+| Opportunity | 2004-01-20 04:55 | Tracked | Mars | mer1_cruise.bsp |
+| Opportunity | 2004-01-25 04:49 | Tracked | Mars | mer1_edl_rcb_v1.bsp |
+| Phoenix | 2007-08-04 10:47 | Tracked | Earth | phx_cruise.bsp |
+| Phoenix | 2007-08-04 15:05 | Tracked | Earth | phx_cruise.bsp |
+| Phoenix | 2007-08-07 10:47 | Tracked | Sun | phx_cruise.bsp |
+| Phoenix | 2008-05-20 23:39 | Tracked | Mars | phx_cruise.bsp |
+| Phoenix | 2008-05-25 23:32 | Tracked | Mars | phx_edl_rec_traj.bsp |
+| Curiosity | 2011-11-26 15:52 | Tracked | Earth | msl_cruise_v1.bsp |
+| Curiosity | 2011-11-29 15:52 | Tracked | Sun | msl_cruise_v1.bsp |
+| Curiosity | 2012-08-01 05:19 | Tracked | Mars | msl_cruise_v1.bsp |
+| Curiosity | 2012-08-06 05:02 | Tracked | Mars | msl_edl_v01.bsp |
+| InSight | 2018-05-05 12:39 | Tracked | Earth | insight_cru_ops_v1.bsp |
+| InSight | 2018-05-05 21:00 | Tracked | Earth | insight_cru_ops_v1.bsp |
+| InSight | 2018-05-08 12:39 | Tracked | Sun | insight_cru_ops_v1.bsp |
+| InSight | 2018-11-21 19:46 | Tracked | Mars | insight_cru_ops_v1.bsp |
+| InSight | 2018-11-26 19:40 | Tracked | Mars | insight_edl_rec_v1.bsp |
+| Perseverance | 2020-07-30 12:52 | Tracked | Earth | m2020_cruise_od138_v1.bsp |
+| Perseverance | 2020-08-02 12:52 | Tracked | Sun | m2020_cruise_od138_v1.bsp |
+| Perseverance | 2021-02-13 20:44 | Tracked | Mars | m2020_cruise_od138_v1.bsp |
+| Perseverance | 2021-02-18 20:28 | Tracked | Mars | m2020_edl_v01.bsp |
+| Tianwen-1 | 2020-07-23 06:00 | Tracked by volunteers, unofficial | Earth | JPL Horizons |
+| Tianwen-1 | 2020-07-26 06:00 | Tracked by volunteers, unofficial | Sun | JPL Horizons |
+| Tianwen-1 | 2020-08-01 23:01 | Tracked by volunteers, unofficial | Sun | JPL Horizons |
+| Tianwen-1 | 2020-09-20 15:00 | Tracked by volunteers, unofficial | Sun | JPL Horizons |
+| Tianwen-1 | 2020-10-09 15:03 | Tracked by volunteers, unofficial | Sun | JPL Horizons |
+| Tianwen-1 | 2020-10-28 13:58 | Tracked by volunteers, unofficial | Sun | JPL Horizons |
+| Tianwen-1 | 2020-11-05 00:00 | Predicted | Sun | JPL Horizons |
+| Tianwen-1 | 2021-02-05 00:00 | Calculated | Mars | coasting |
+| Tianwen-1 | 2021-05-14 22:19 | Calculated | Mars | coasting |
+| Tianwen-1 | 2021-05-14 23:10 | Calculated | Mars | straight line |
+
+Each path ends at touchdown. The six from NASA's files start when the files do, from half an hour to an hour and a half after launch.
+Tianwen-1 has no path from 2021-02-10 to 2021-05-14, when it was in orbit around Mars.
+
+## What is calculated
+
+**Pathfinder's first two months.** JPL Horizons has Pathfinder only from 1997-02-04. The path before that goes from the launch pad
+(1996-12-04 06:58 UTC) to JPL's first position, under the Sun's gravity alone. It leaves out Earth's pull and the course
+corrections. The same calculation, made for the six missions whose real start is known, was wrong by at most:
+
+| Spirit | Opportunity | Phoenix | Curiosity | InSight | Perseverance |
+|---|---|---|---|---|---|
+| 118,571 km, 0.071% | 66,564 km, 0.041% | 31,320 km, 0.017% | 105,756 km, 0.063% | 132,488 km, 0.080% | 77,927 km, 0.046% |
+
+The percentage is of the path's length. So Pathfinder's dashed start is probably right to about 0.1%. It is not measured.
+
+**Pathfinder's landing.** JPL's path stops at 16:51:59 on 1997-07-04, 239 km up. From there it coasts to 125 km up,
+then it goes straight to the landing place, seen from the ground of Mars, at an even speed. The real one curved, and slowed down in
+the air. NASA's archive has its descent down to 9 km, worked out from measurements on board
+(https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/). The app does not use it. Compared on 2026-12-16, the two are about 9 km
+apart near 125 km up, and up to 390 km apart later, because the real craft kept its speed longer and then fell almost straight down.
+
+**Tianwen-1's last days before Mars.** JPL's copy of the volunteers' path is a forecast after November 5, 2020: it has no course
+corrections after that. From 2021-02-05 the path is coasted, both ways, from the position the probe radioed home on
+2021-02-07 23:23:03.7441 UTC (https://destevez.net/2021/02/tianwen-1-mars-centric-state-vectors/), to 2021-02-10 12:00 UTC.
+It leaves out the course correction of 2021-02-05 12:00 UTC, about 0.64 m/s (https://destevez.net/?p=9609), and the burn that put the
+probe in orbit, from 11:52 UTC on February 10 (https://www.chinadaily.com.cn/a/202102/10/WS6023d925a31024ad0baa8a92.html).
+
+**Tianwen-1's landing.** The last hour is coasted from the position radioed on 2021-05-14 18:05:05.3488 UTC, after the burn toward
+the ground (https://destevez.net/2021/05/tianwen-1-landing/), to 125 km up. Then it goes straight to the landing place, as
+Pathfinder does. The probe gives these positions on axes of its own, which are not documented. With Mars's equator of the day
+as the axes (IAU 2000 numbers), the one of 2021-02-08 22:14:25.0493 UTC is 21 km from the coasted path. With the equator of 2000,
+which the volunteers used, it is 146 km off. So the app uses the equator of the day.
+
+## Landing places
+
+Latitude from Mars's center, longitude to the east, on today's map grid (IAU 2000 and later).
+
+| Craft | Place | Latitude | Longitude | Touchdown, UTC | Passes 125 km, UTC | Moved at touchdown |
+|---|---|---|---|---|---|---|
+| Pathfinder | Ares Vallis | 19.095° | 326.747° | 1997-07-04 16:56:55 | 1997-07-04 16:51:51 | made to end there |
+| Spirit | Gusev Crater | -14.5692° | 175.4729° | 2004-01-04 04:25:32 | 2004-01-04 04:19:55 | 2.5 km |
+| Opportunity | Eagle Crater, Meridiani Planum | -1.9462° | 354.4734° | 2004-01-25 04:54:21 | 2004-01-25 04:48:43 | 2.1 km |
+| Phoenix | Green Valley, Vastitas Borealis | 68.2184° | 234.2487° | 2008-05-25 23:38:24 | 2008-05-25 23:31:13 | 2.6 km |
+| Curiosity | Gale Crater | -4.5895° | 137.4417° | 2012-08-06 05:17:57 | 2012-08-06 05:10:46 | 4.9 km |
+| InSight | Elysium Planitia | 4.5024° | 135.6234° | 2018-11-26 19:44:52 | 2018-11-26 19:39:04 | 3.0 km |
+| Perseverance | Jezero Crater | 18.4446° | 77.4509° | 2021-02-18 20:43:49 | 2021-02-18 20:36:52 | 2.2 km |
+| Tianwen-1 | Utopia Planitia | 25.066° | 109.925° | 2021-05-14 23:18 | 2021-05-14 23:08:55 | made to end there |
+
+**Moved at touchdown.** The app's Mars is smooth, and the real ground at these places is 2 to 5 km lower. So the end of each descent
+is moved onto the app's ground, nothing at 125 km up and all of it at touchdown. Nearly all of the move is upward: along the ground
+NASA's files end within 0.26 km of the places in the table.
+
+Sources:
+
+- **Pathfinder.** Place: https://ode.rsl.wustl.edu/mars/pagehelp/Content/Missions_Instruments/Landing_Sites.htm . Time: https://pds.nasa.gov/data/mpfl-m-imp-2-edr-v1.0/mpim_0002/document/mission.htm . JPL Horizons has 326.476 degrees, on the older grid. Today's grid is turned by 0.271 degrees (176.630 in place of 176.901 for Mars's prime meridian in NAIF's files pck00008.tpc and pck00007.tpc).
+- **Spirit.** Place: https://ode.rsl.wustl.edu/mars/pagehelp/Content/Missions_Instruments/Landing_Sites.htm . Time: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-254'&OBJ_DATA='YES'&MAKE_EPHEM='NO' . From pictures. The place found by radio is 0.3 km away.
+- **Opportunity.** Place: https://ode.rsl.wustl.edu/mars/pagehelp/Content/Missions_Instruments/Landing_Sites.htm . Time: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-253'&OBJ_DATA='YES'&MAKE_EPHEM='NO' . From pictures. The place found by radio is 0.1 km away.
+- **Phoenix.** Place: https://naif.jpl.nasa.gov/pub/naif/PHOENIX/kernels/spk/phx_ls_ops080526_iau2000_v1.bsp . Time: https://www.planetary.org/articles/1452 . 23:53:44 as received on Earth, 15 minutes 20 seconds later. In NAIF's descent file it also stops at 23:38:24. NASA's mission page has 23:38:38.
+- **Curiosity.** Place: https://naif.jpl.nasa.gov/pub/naif/MSL/kernels/spk/msl_ls_ops120808_iau2000_v1.bsp . Time: https://naif.jpl.nasa.gov/pub/naif/MSL/kernels/spk/msl_edl_v01.bsp . The official touchdown in NAIF's file is 05:17:57.3. JPL Horizons' page has 05:17:56.
+- **InSight.** Place: https://naif.jpl.nasa.gov/pub/naif/INSIGHT/kernels/spk/insight_ls_ops181206_iau2000_v1.bsp . Time: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-189'&OBJ_DATA='YES'&MAKE_EPHEM='NO' . Golombek and others (2020) have the same place: https://pmc.ncbi.nlm.nih.gov/articles/PMC7583488
+- **Perseverance.** Place: https://naif.jpl.nasa.gov/pub/naif/MARS2020/kernels/spk/m2020_ls_ops210303_iau2000_v1.bsp . Time: https://naif.jpl.nasa.gov/pub/naif/MARS2020/kernels/spk/m2020_edl_v01.bsp . The official touchdown in NAIF's file is 20:43:48.8.
+- **Tianwen-1.** Place: https://link.springer.com/article/10.1038/s41550-021-01519-5 . Time: https://www.globalsecurity.org/space/library/news/2021/space-210515-pdo01.htm . The time is published only to the minute: 7:18 a.m. on May 15 in Beijing.
+
+The place and time for Phoenix, Curiosity, InSight and Perseverance come from the notes and numbers inside NAIF's files where a file is named.
+The places are from grids a little older than the one the app turns Mars with (IAU 2015). The two differ by up to 0.15 km on the ground.
+
+## Corrections
+
+The pieces come from different files, made with different planet positions, so they don't quite meet. Each correction
+below moves the end of one piece onto its neighbor, or onto the landing place, and fades to nothing over the time given.
+
+| Craft | Join | Piece that was moved | Moved onto | Size | Fades over |
+|---|---|---|---|---|---|
+| Pathfinder | 1997-06-29 16:51 | Tracked (JPL Horizons) | Tracked (JPL Horizons), from Mars | 1.69 km | 30.0 days before |
+| Spirit | 2003-06-13 18:31 | Tracked (mer2_cruise.bsp) | Tracked (mer2_cruise.bsp), from Earth | 0.05 km | 30.0 days after |
+| Spirit | 2003-12-30 04:26 | Tracked (mer2_cruise.bsp) | Tracked (mer2_cruise.bsp), from Mars | 0.40 km | 30.0 days before |
+| Spirit | 2004-01-04 04:20 | Tracked (mer2_cruise.bsp) | Tracked (mer2_edl_rcb_v1.bsp), from Mars | 1.54 km | 2.5 days before |
+| Spirit | 2004-01-04 04:26 | Tracked (mer2_edl_rcb_v1.bsp) | landing place | 2.53 km | 5.6 minutes before |
+| Opportunity | 2003-07-11 04:37 | Tracked (mer1_cruise.bsp) | Tracked (mer1_cruise.bsp), from Earth | 0.21 km | 30.0 days after |
+| Opportunity | 2004-01-20 04:55 | Tracked (mer1_cruise.bsp) | Tracked (mer1_cruise.bsp), from Mars | 0.27 km | 30.0 days before |
+| Opportunity | 2004-01-25 04:49 | Tracked (mer1_cruise.bsp) | Tracked (mer1_edl_rcb_v1.bsp), from Mars | 2.51 km | 2.5 days before |
+| Opportunity | 2004-01-25 04:55 | Tracked (mer1_edl_rcb_v1.bsp) | landing place | 2.07 km | 5.6 minutes before |
+| Phoenix | 2007-08-04 15:05 | Tracked (phx_cruise.bsp) | Tracked (phx_cruise.bsp), from Earth | 4.74 km | 128.9 minutes before |
+| Phoenix | 2007-08-07 10:47 | Tracked (phx_cruise.bsp) | Tracked (phx_cruise.bsp), from Earth | 0.17 km | 30.0 days after |
+| Phoenix | 2008-05-20 23:39 | Tracked (phx_cruise.bsp) | Tracked (phx_cruise.bsp), from Mars | 0.36 km | 30.0 days before |
+| Phoenix | 2008-05-25 23:32 | Tracked (phx_cruise.bsp) | Tracked (phx_edl_rec_traj.bsp), from Mars | 1.05 km | 2.5 days before |
+| Phoenix | 2008-05-25 23:39 | Tracked (phx_edl_rec_traj.bsp) | landing place | 2.64 km | 7.2 minutes before |
+| Curiosity | 2011-11-29 15:52 | Tracked (msl_cruise_v1.bsp) | Tracked (msl_cruise_v1.bsp), from Earth | 0.14 km | 30.0 days after |
+| Curiosity | 2012-08-01 05:19 | Tracked (msl_cruise_v1.bsp) | Tracked (msl_cruise_v1.bsp), from Mars | 0.21 km | 30.0 days before |
+| Curiosity | 2012-08-06 05:02 | Tracked (msl_cruise_v1.bsp) | Tracked (msl_edl_v01.bsp), from Mars | 0.99 km | 2.5 days before |
+| Curiosity | 2012-08-06 05:19 | Tracked (msl_edl_v01.bsp) | landing place | 4.92 km | 7.2 minutes before |
+| InSight | 2018-05-05 21:00 | Tracked (insight_cru_ops_v1.bsp) | Tracked (insight_cru_ops_v1.bsp), from Earth | 2.52 km | 250.3 minutes before |
+| InSight | 2018-05-08 12:39 | Tracked (insight_cru_ops_v1.bsp) | Tracked (insight_cru_ops_v1.bsp), from Earth | 0.18 km | 30.0 days after |
+| InSight | 2018-11-21 19:46 | Tracked (insight_cru_ops_v1.bsp) | Tracked (insight_cru_ops_v1.bsp), from Mars | 0.11 km | 30.0 days before |
+| InSight | 2018-11-26 19:40 | Tracked (insight_cru_ops_v1.bsp) | Tracked (insight_edl_rec_v1.bsp), from Mars | 1.03 km | 2.5 days before |
+| InSight | 2018-11-26 19:46 | Tracked (insight_edl_rec_v1.bsp) | landing place | 2.99 km | 5.8 minutes before |
+| Perseverance | 2020-08-02 12:52 | Tracked (m2020_cruise_od138_v1.bsp) | Tracked (m2020_cruise_od138_v1.bsp), from Earth | 0.13 km | 30.0 days after |
+| Perseverance | 2021-02-13 20:44 | Tracked (m2020_cruise_od138_v1.bsp) | Tracked (m2020_cruise_od138_v1.bsp), from Mars | 0.10 km | 30.0 days before |
+| Perseverance | 2021-02-18 20:28 | Tracked (m2020_cruise_od138_v1.bsp) | Tracked (m2020_edl_v01.bsp), from Mars | 0.20 km | 2.5 days before |
+| Perseverance | 2021-02-18 20:44 | Tracked (m2020_edl_v01.bsp) | landing place | 2.23 km | 6.9 minutes before |
+| Tianwen-1 | 2020-08-01 23:01 | Tracked by volunteers, unofficial (JPL Horizons) | Tracked by volunteers, unofficial (JPL Horizons), from Sun | 198 km | 3.4 days before |
+| Tianwen-1 | 2020-09-20 15:00 | Tracked by volunteers, unofficial (JPL Horizons) | Tracked by volunteers, unofficial (JPL Horizons), from Sun | 103 km | 24.8 days before |
+| Tianwen-1 | 2020-10-09 15:03 | Tracked by volunteers, unofficial (JPL Horizons) | Tracked by volunteers, unofficial (JPL Horizons), from Sun | 122 km | 9.5 days before |
+| Tianwen-1 | 2020-10-28 13:58 | Tracked by volunteers, unofficial (JPL Horizons) | Tracked by volunteers, unofficial (JPL Horizons), from Sun | 185 km | 9.5 days before |
+| Tianwen-1 | 2021-02-05 00:00 | Predicted (JPL Horizons) | Calculated (coasting), from Mars | 362 km | 30.0 days before |
+
+A solid piece is moved only to meet another solid piece or the ground. Tianwen-1's solid pieces meet at its course corrections, where
+the volunteers started a new solution; the earlier one is moved, because it rests on older positions.
+
+Storing the path as polynomials moves it by up to 10 km in cruise, 1 km near planets, and 0.1 km below 1,000 km from Mars.
+
+## Planets
+
+JPL's DE440, the same planets as JPL Horizons (https://ssd.jpl.nasa.gov/horizons/). Pathfinder's and Tianwen-1's positions were
+asked from Horizons on 2026-12-16.
+
+## Event sources
+
+To be added with the mission events.

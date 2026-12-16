@@ -14,12 +14,13 @@ File format, little-endian:
     per track: int32 NAIF id (-31 Voyager 1, -32 Voyager 2, or a moon); int32 piece count; then per piece:
         float64 start JD; float64 end JD (TDB)
         int32 center id (10 Sun, 399 Earth, 599, 699, 799, 899; a planet's own center, not its system's)
-        int32 label (0 Tracked, 1 Approximate, 2 Predicted, 3 Calculated); int32 degree
+        int32 label (0 Tracked, 1 Approximate, 2 Predicted, 3 Calculated, 4 Tracked by volunteers); int32 degree
         x, y, z: degree+1 float64 Chebyshev coefficients each   (km, J2000 ecliptic)
     32 bytes: SHA-256 of everything before
 Within a piece, time runs from -1 at its start to +1 at its end. The pieces of a track are in time order. A spacecraft's
 track has no gaps. A moon's track covers only the flyby windows (and a day around them), so it may have gaps between
 them. Moons carry label 3: they come from JPL's moon ephemerides, not from tracking a spacecraft.
+build_mars_paths.py writes mars.paths in the same format and uses parts of this file. There, Tianwen-1 has a gap: its months in orbit.
 """
 import array, datetime, hashlib, json, os, random, re, struct, sys, time, urllib.parse, urllib.request
 
@@ -355,8 +356,9 @@ TEST = np.linspace(-1, 1, 41)
 TEST_BASIS = np.polynomial.chebyshev.chebvander(TEST, DEGREE)
 
 
-def fit(position, start, end, limit):
-    """Halves the span until each piece is within the limit. Returns [(start, end, coefficients)] and the worst error."""
+def fit(position, start, end, limit, shortest=600):
+    """Halves the span until each piece is within the limit. Returns [(start, end, coefficients)] and the worst error.
+    Stops if that takes a piece below the shortest span, in seconds."""
     todo, done, worst = [(start, end)], [], 0.0
     while todo:
         a, b = todo.pop()
@@ -366,7 +368,7 @@ def fit(position, start, end, limit):
         coefficients = TO_COEFFICIENTS @ position(nodes)
         error = np.linalg.norm(TEST_BASIS @ coefficients - position(middle + half * TEST), axis=1).max()
         if error > limit:
-            if half < 300:
+            if 2 * half < shortest:
                 raise SystemExit(f"Can't fit {text_of(a)} within {limit} km: the source jumps there")
             todo += [(middle, b), (a, middle)]
         else:
@@ -593,9 +595,9 @@ def reference():
         f.write("\n")
 
 
-def read_paths():
+def read_paths(file=PATHS):
     """The written file, read back by the format alone: {id: [(start JD, end JD, center, label, coefficients)]}."""
-    content = open(PATHS, "rb").read()
+    content = open(file, "rb").read()
     if content[:8] != b"SS3DPTH1" or hashlib.sha256(content[:-32]).digest() != content[-32:]:
         raise SystemExit("The .paths file is damaged.")
     count, at, tracks = struct.unpack_from("<i", content, 8)[0], 12, {}

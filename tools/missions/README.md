@@ -1,4 +1,6 @@
-# Mission path tool
+# Mission path tools
+
+Two tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, and `build_mars_paths.py` the Mars missions (at the end).
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
 planets they passed during the flybys. The app never runs it; only this tool uses the network.
@@ -41,3 +43,42 @@ way of Horizons' Saturn.
 | Step between pieces, with the app's planets | 5.79 km (limit 50) |
 
 The file is 587,132 bytes; about 420,000 of them are the moons. The corrections are listed in `CREDITS.md`.
+
+## The Mars missions: `build_mars_paths.py`
+
+It makes `mars.paths`: Pathfinder, Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance and Tianwen-1, from launch to the ground.
+It has the same four commands and uses the same venv, and shares the fitting and the file format with `build_paths.py`.
+
+```
+tools/missions/.cache/venv/Scripts/python tools/missions/build_mars_paths.py fetch      # then build, reference, check
+```
+
+- **fetch** downloads 18 files from NASA (about 220 MB) and eight series of positions from JPL Horizons, into `.cache/mars-kernels` and
+  `.cache/mars-horizons`. It stops if a file has changed.
+- **build** first tries the calculated start of Pathfinder's path on the six missions whose real start is known, and tests the axes of the
+  positions Tianwen-1 radioed. Then it joins, fits and writes the file, and `MARS-CREDITS.md` down to "Event sources". It stops at a calculated
+  start over 0.3% off, axes over 200 km off, a correction over 1,000 km in a solid piece or 10 km at a landing, or a touchdown more than 60
+  seconds from the source's own.
+- **reference** writes `mars-reference.json` for the tests: the landing places and times, every minute of each descent, the corrections, and 20
+  random dates for each label and craft in cruise and near planets.
+- **check** compares the written file with those, with the landing places, with NAIF's rotation of Mars, and with the planets the app uses.
+
+**Landings.** Each path ends at the published touchdown, on the landing place on Mars's smooth ellipsoid. The last piece is moved there, nothing at
+125 km up and all of it at touchdown. The tool reads Mars's rotation from AstroCore's source, so the landing place turns as it does in the app.
+Tianwen-1 has a gap, its three months in orbit before the landing.
+
+**Joins.** A dashed piece is moved to meet a solid one. Otherwise the Sun-centered one meets the planet-centered one, and the earlier one meets the
+later one. The fit is within 10 km in cruise, 1 km near planets, and 0.1 km below 1,000 km from Mars.
+
+### Result (2026-12-16)
+
+| | |
+|---|---|
+| Solid pieces, on the reference dates where no correction reaches | worst 3.24 km in cruise, 0.68 km near planets |
+| Corrections of NASA's files | 4.74 km at most between pieces, 4.92 km at most at a landing |
+| Corrections between the volunteers' solutions for Tianwen-1 | 103 to 198 km |
+| Landing places | under 1 m from the published ones; before the move, NASA's files were within 0.26 km along the ground |
+| Calculated start, tried on six missions | 0.017% to 0.080% of the path |
+| Step between pieces, with the app's planets | 2.00 km at most |
+
+The file is 68,728 bytes.
