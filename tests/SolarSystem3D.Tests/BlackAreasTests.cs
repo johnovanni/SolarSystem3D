@@ -92,7 +92,7 @@ public class BlackAreasTests
         Assert.Equal("Parts of Jupiter are missing from the map and show as black", jupiter.MissingNote);
         Assert.Equal("There is no good picture of Neptune's far north, so a plain color is shown there", neptune.MissingNote);
         GlobeCatalog.TryGet("801", out var triton);
-        Assert.Equal("There is no good picture of Triton's far north, so a plain color is shown there", triton.MissingNote);
+        Assert.Equal("There is no good picture of much of Triton's north, so a plain color is shown there", triton.MissingNote);
     }
 
     [Fact]

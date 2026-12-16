@@ -63,7 +63,11 @@ public sealed partial class MissionsViewModel : ObservableObject
         _main = main;
         Clock.PropertyChanged += OnClockChanged;
         main.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.SelectedBody)) OnPropertyChanged(nameof(CanGoBack)); };
-        main.Display.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(DisplayOptions.BodyScale)) SizeChanged(); };
+        main.Display.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(DisplayOptions.BodyScale)) SizeChanged();
+            if (e.PropertyName == nameof(DisplayOptions.ShowMoons)) OnPropertyChanged(nameof(HasCloseUp));
+        };
     }
 
     private SimulationClock Clock => _main.Clock;
@@ -181,7 +185,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         _main.SelectedBody = view?.Selected is { } body ? _main.System!.Current(body) : null;
         Scene?.Leave(view?.Scene);
         Craft = null;
-        CloseUpBody = null;
+        (CloseUpBody, CloseUpNote) = (null, "");
         OnMissionChanged();
         _main.RefreshInfo(); // at once, also if the clock runs
     }
@@ -240,21 +244,22 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CloseUpText), nameof(HasCloseUp))]
     private CelestialBody? _closeUpBody;
 
-    public bool HasCloseUp => CloseUpBody is not null;
+    /// <summary>Not with the moons switched off: there would be nothing to see.</summary>
+    public bool HasCloseUp => CloseUpBody is not null && _main.Display.ShowMoons;
     public string CloseUpText => CloseUpBody is { } moon ? $"Close-up of {moon.Name}" : "";
 
     /// <summary>Shows the moon close by, from the side the craft sees. "Back to Voyager 1" or Ride along goes back.</summary>
     [RelayCommand]
     private void CloseUp()
     {
-        if (!IsOn || CloseUpBody is not { } moon) return;
+        if (!IsOn || !HasCloseUp || CloseUpBody is not { } moon) return;
         bool turned = Scene?.CloseUp(moon) ?? false;
         View = MissionView.Elsewhere;
         _main.SelectedBody = moon;
-        CloseUpNote = turned ? $"{moon.Name} is shown from its sunlit side. The side toward {Current!.Name} was mostly dark" : "";
+        CloseUpNote = turned ? $"{moon.Name} is shown from its sunlit side. The side toward {Current!.Name} is mostly dark" : "";
     }
 
-    /// <summary>Says that a close-up does not show what the craft sees. It goes when another view is asked for.</summary>
+    /// <summary>Says that a close-up does not show what the craft sees. It goes when another view is asked for, and the scene takes it away when it is no longer true.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNotes))]
     private string _closeUpNote = "";

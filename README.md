@@ -174,7 +174,7 @@ The globe maps (the planets, the Moon, Pluto, and the moons Io, Europa, Ganymede
 - Pluto: New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology
 - Io, Europa, Ganymede and Callisto: USGS Astrogeology Science Center; NASA/JPL (Voyager, Galileo)
 - Titan (infrared, shown with Feature names on): NASA/JPL-Caltech/SSI (Cassini ISS); USGS Astrogeology Science Center
-- Triton: NASA/JPL (Voyager 2); Paul Schenk (Lunar and Planetary Institute); USGS Astrogeology Science Center. Its far north is a plain color, not a picture
+- Triton: NASA/JPL (Voyager 2); Paul Schenk (Lunar and Planetary Institute); USGS Astrogeology Science Center. Much of its north is a plain color, not a picture
 
 The same credit shows in the info panel when one of these bodies is selected.
 

@@ -26,8 +26,11 @@ internal sealed class MissionController : IMissionScene
     /// <summary>How far from a body's center a close-up is, in its radii: it fills about half the width of the view.</summary>
     private const double CloseUpRadii = 5;
 
-    /// <summary>With the Sun up to this far to the side, three quarters or more of a body's disk is in sunlight.</summary>
+    /// <summary>With the Sun this far to the side, three quarters of a body's disk is in sunlight.</summary>
     private const double WellLitDegrees = 60;
+
+    /// <summary>Whether less than half of a body's disk is in sunlight, looking at it in a direction.</summary>
+    private bool IsMostlyDark(CelestialBody body, Vector3d look) => RideCamera.AngleDegrees(look, body.Position - _scene.System!.Sun.Position) > 90;
 
     private readonly SceneController _scene;
     private readonly SceneRenderer _renderer;
@@ -106,8 +109,8 @@ internal sealed class MissionController : IMissionScene
     {
         _scene.UpdateBodies();
         var seen = (body.Position - Missions.Craft!.Position).Normalized();
-        var direction = RideCamera.Turn((body.Position - _scene.System!.Sun.Position).Normalized(), seen, WellLitDegrees);
-        bool turned = RideCamera.AngleDegrees(direction, seen) > 1;
+        bool turned = IsMostlyDark(body, seen);
+        var direction = turned ? RideCamera.Turn(body.Position - _scene.System!.Sun.Position, seen, WellLitDegrees) : seen;
         _scene.ZoomToward = null;
         _scene.CenterOn(body);
         _shownFor = Missions.State;
@@ -233,7 +236,14 @@ internal sealed class MissionController : IMissionScene
     {
         Missions.PathSeenFrom = _renderer.MissionFrameBodyId is { } id && id != PathLines.SunId ? Body(id).Name : null;
         Missions.MapNote = Missions.IsOn ? _renderer.MapNote : "";
+        if (Missions.CloseUpNote != "" && !IsFlying && !IsCloseUpNoteTrue()) // on the way there the camera may pass the dark side
+            Missions.CloseUpNote = "";
     }
+
+    /// <summary>The note says that a moon is seen from its sunlit side, and that the craft's side is mostly dark. The date and the view may have changed since.</summary>
+    private bool IsCloseUpNoteTrue() =>
+        Missions is { IsOn: true, State: MissionState.Flying } && _vm.Display.ShowMoons && _renderer.Origin is NaturalSatellite moon && Camera is { } cam &&
+        !IsMostlyDark(moon, ToPose(Read(cam)).Look) && IsMostlyDark(moon, moon.Position - Missions.Craft!.Position);
 
     /// <summary>
     /// Riding along, the center changes between the craft and Earth when the clock passes the start of the path, and the view is chosen again

@@ -438,7 +438,7 @@ public class MissionWindowTests
             w.Vm.Missions.CloseUpCommand.Execute(null);
             w.Seconds(2);
             LoadMaps(w);
-            var note = TestWindow.Visible<TextBlock>(w.Root).Single(t => t.Text == "Triton is shown from its sunlit side. The side toward Voyager 2 was mostly dark");
+            var note = TestWindow.Visible<TextBlock>(w.Root).Single(t => t.Text == "Triton is shown from its sunlit side. The side toward Voyager 2 is mostly dark");
             AssertWhole(note, where);
             Assert.True(w.Bounds(w.Viewport).Contains(w.Bounds(note)), where);
             Assert.True(Ball(w, w.Vm.System!.Find("Triton")!).Pixels > 0.2 * w.Viewport.ActualWidth, where);

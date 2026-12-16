@@ -25,9 +25,10 @@ public sealed record GlobeSpec(
 {
     /// <summary>What to say when a clear part of the globe that has no picture is in view. A black area looks like shadow, and can lie on the sunlit
     /// side. There can be shadow as well, so the note does not say that there is none.</summary>
-    public string MissingNote => FilledNorthOf is null && PlainColor is null
-        ? $"Parts of {Name} are missing from the map and show as black"
-        : $"There is no good picture of {Name}'s far north, so a plain color is shown there";
+    public string MissingNote =>
+        FilledNorthOf is not null ? $"There is no good picture of {Name}'s far north, so a plain color is shown there" :
+        PlainColor is not null ? $"There is no good picture of much of {Name}'s north, so a plain color is shown there" :
+        $"Parts of {Name} are missing from the map and show as black";
 
     /// <summary>The map note for the current "Feature names" setting: bodies with <see cref="SurfaceMapOnlyWithNames"/> (Venus) show a
     /// plain ball, with their own note, while names are off.</summary>

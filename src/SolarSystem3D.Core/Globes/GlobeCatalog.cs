@@ -45,7 +45,7 @@ public static class GlobeCatalog
             "New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology", hasBlackAreas: true),
         Make("501", "Io", "io", BodyRotations.Io,
             "Voyager and Galileo pictures. Color made from infrared, green and violet light: stronger than the eye would see. " +
-            "Io's volcanoes keep changing it, so it will not match this date exactly.", Usgs + "; NASA/JPL (Voyager, Galileo)"),
+            "Io's volcanoes keep changing it, so it will not match this date exactly. The last 5° around the poles are filled in.", Usgs + "; NASA/JPL (Voyager, Galileo)"),
         Make("502", "Europa", "europa", BodyRotations.Europa,
             "Black-and-white pictures from Voyager and Galileo, some much sharper than others. A small area around the south pole was not pictured (black).",
             Usgs + "; NASA/JPL (Voyager, Galileo)"),
@@ -58,7 +58,7 @@ public static class GlobeCatalog
         MakeTitan(),
         Make("801", "Triton", "triton", BodyRotations.Triton,
             "Voyager 2 pictures from August 1989, the only ones from close by. Color made from orange, violet and ultraviolet light: stronger than the eye would see. " +
-            "Only the side that Voyager 2 passed is sharp and in color. The far north was in winter darkness and has never been pictured from close by, so a plain color is shown there.",
+            "Only the side that Voyager 2 passed is sharp and in color. Much of the north was in darkness or out of good view, so a plain color is shown there.",
             "NASA/JPL (Voyager 2); Paul Schenk (Lunar and Planetary Institute); " + Usgs, hasBlackAreas: true, plainColor: 0x73706B),
         MakeSun(),
     };
@@ -91,7 +91,7 @@ public static class GlobeCatalog
 
     // Titan, like Venus: with "Feature names" off it is a plain orange ball, as the Voyagers saw it; with names on it shows the surface.
     private static GlobeSpec MakeTitan() => Make("606", "Titan", "titan", BodyRotations.Titan,
-        "Surface in infrared light (Cassini, 2004 to 2014), seen through the haze. The eye would see only haze.",
+        "Surface in infrared light (Cassini, 2004 to 2014), seen through the haze. The eye would see only haze. A smooth gray patch in the north was not pictured.",
         "NASA/JPL-Caltech/SSI (Cassini ISS); " + Usgs) with
     {
         SurfaceMapOnlyWithNames = true,

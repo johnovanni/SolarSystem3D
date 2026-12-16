@@ -294,7 +294,7 @@ is mended. The moons turn by the IAU 2015 models (AstroCore `BodyRotations`), ch
 | Terms | Access constraints "None", use constraints "Please cite authors" |
 | Credit in the app | NASA/JPL-Caltech/SSI (Cassini ISS); USGS Astrogeology Science Center |
 | Pictures and colors | Infrared, 938 nm, where the haze lets light through; pictures up to April 2014 |
-| Gaps | 3 to 5% of the surface, in the northern middle latitudes, was missing in the product, which shows it gray |
+| Gaps | The product page says that 3 to 5% of the surface, in the northern middle latitudes, is missing. In the map about 1% is a flat gray patch there; the caption says so |
 | When it shows | Only with "Feature names" on. Otherwise Titan is a plain orange ball (`0xD9A54E`, chosen by eye): its haze is all that the eye or Voyager 1 could see |
 | Output | 1,048,241 bytes, SHA-256 `a2af0c5d9f3fe53b7f1e10eb1d2f63e8e7901f4f92a6439db26127a593b1b556` |
 
@@ -307,7 +307,7 @@ is mended. The moons turn by the IAU 2015 models (AstroCore `BodyRotations`), ch
 | Terms | Access constraints "public domain", use constraints "Please cite authors" |
 | Credit in the app | NASA/JPL (Voyager 2); Paul Schenk (Lunar and Planetary Institute); USGS Astrogeology Science Center |
 | Pictures and colors | Orange, violet and ultraviolet pictures from Voyager 2, shown as red, green and blue |
-| Gaps | The north, in winter darkness in 1989, is black in the source (33% of the globe). Here it has one plain color, 115, 112, 107, the map's average from 0 to 20°N, with a soft edge; the caption and a note in the view say so |
+| Gaps | Much of the north is black in the source (33% of the globe): the edge is at about 44°N near longitude 0 and between 0° and 12°N over half of all longitudes. In August 1989 the Sun stood over 45°S, so only north of 45°N (15% of the globe) was dark all day; the rest was out of good view. Here it has one plain color, 115, 112, 107, the map's average from 0 to 20°N, with a soft edge; the caption and a note in the view say so |
 | The sharp side | Over it lies the Triton Voyager 2 Global Color Orthomosaic 600m (PIA00317, 1998; `Triton_Voyager2_Orthographic_RGB_Mosaic_600m.tif`, SHA-256 `cd64c7dfe1e9df58ea10a0941aedf5589b51b1b055c273aa00651bff79d3047e`; https://astrogeology.usgs.gov/search/map/triton_voyager_2_global_color_orthomosaic_600m; use constraints "Public domain"), one view from above 18°N, 15°E, unwrapped onto the map: 25% of the globe. It keeps some of the shading of the low Sun |
 | Changed colors | Outside the sharp side the colors of the 2014 map are noisy (green and purple patches). Only its light and dark are kept, in the average color of the sharp side |
 | Output | 652,356 bytes, SHA-256 `69b6e60bbc25e4dab672cd0989807de2278194472f779c996ce31b37b63cd0c0` |
