@@ -39,7 +39,7 @@ public sealed class GlobeRenderer
         public Material PlainMaterial { get; } = model.Material;
         /// <summary>The latest decoded map, kept while the map is not wanted so it is not decoded again.</summary>
         public Material? MapMaterial { get; set; }
-        /// <summary>Where the map is black, worked out when it is first decoded, if it has such areas (<see cref="GlobeSpec.HasBlackAreas"/>).</summary>
+        /// <summary>Where the map has no picture, worked out when it is first decoded, if it has such areas (<see cref="GlobeSpec.HasBlackAreas"/>).</summary>
         public BlackAreas? Black { get; set; }
         /// <summary>Whether they are a clear part of what the camera sees.</summary>
         public bool BlackShows { get; set; }
@@ -109,7 +109,7 @@ public sealed class GlobeRenderer
     }
 
     /// <summary>
-    /// The largest globe in view of which a clear part is black because its map has no picture there (<see cref="BlackAreas"/>), or null. As of the
+    /// The largest globe in view of which a clear part has no picture in its map (<see cref="BlackAreas"/>), or null. As of the
     /// last <see cref="UpdateView"/>.
     /// </summary>
     public GlobeSpec? BlackAreasInView { get; private set; }
@@ -287,7 +287,7 @@ public sealed class GlobeRenderer
             try
             {
                 bitmap = Decode(file ?? throw new System.IO.FileNotFoundException("This globe has no map file."), width);
-                if (findBlack) black = BlackAreasOf(bitmap);
+                if (findBlack) black = BlackAreasOf(bitmap, globe.Spec.FilledNorthOf);
             }
             catch (Exception ex) { error = ex; }
             _dispatcher.InvokeAsync(() =>
@@ -298,12 +298,12 @@ public sealed class GlobeRenderer
         });
     }
 
-    private static BlackAreas BlackAreasOf(BitmapSource bitmap)
+    private static BlackAreas BlackAreasOf(BitmapSource bitmap, double? filledNorthOf)
     {
         var plain = new FormatConvertedBitmap(bitmap, PixelFormats.Bgr32, null, 0);
         var pixels = new byte[4 * plain.PixelWidth * plain.PixelHeight];
         plain.CopyPixels(pixels, 4 * plain.PixelWidth, 0);
-        return new BlackAreas(pixels, plain.PixelWidth, plain.PixelHeight);
+        return new BlackAreas(pixels, plain.PixelWidth, plain.PixelHeight, filledNorthOf);
     }
 
     private static BitmapSource Decode(string file, int width)

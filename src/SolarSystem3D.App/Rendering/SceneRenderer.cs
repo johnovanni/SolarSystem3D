@@ -160,8 +160,8 @@ public sealed class SceneRenderer
         _mission.Hide();
     }
 
-    /// <summary>The name of the globe in view that is partly black for want of a picture (<see cref="GlobeRenderer.BlackAreasInView"/>), or null.</summary>
-    public string? BlackAreasOn => _globes.BlackAreasInView?.Name;
+    /// <summary>What to say about a globe in view that partly has no picture (<see cref="GlobeRenderer.BlackAreasInView"/>), or nothing.</summary>
+    public string MapNote => _globes.BlackAreasInView?.MissingNote ?? "";
 
     private void UpdateMission()
     {

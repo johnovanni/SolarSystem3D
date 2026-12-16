@@ -212,7 +212,7 @@ internal sealed class MissionController : IMissionScene
     public void NotePath()
     {
         Missions.PathSeenFrom = _renderer.MissionFrameBodyId is { } id && id != PathLines.SunId ? Body(id).Name : null;
-        Missions.BlackAreasOn = Missions.IsOn ? _renderer.BlackAreasOn : null;
+        Missions.MapNote = Missions.IsOn ? _renderer.MapNote : "";
     }
 
     /// <summary>

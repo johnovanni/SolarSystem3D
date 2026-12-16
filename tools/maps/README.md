@@ -54,6 +54,9 @@ there is no global composite, and the cloud-top rotation period is "roughly 4 to
    Moon, Mars, Mercury, Venus and Pluto come from the USGS Gazetteer of Planetary Nomenclature (IAU-adopted names: the 30 largest plus the
    key features); Earth's continents and oceans are computed from Natural Earth 1:110m polygons.
 
+5. **`voyager_uranus.py`** measures Uranus's brightness at each latitude in 57 of Voyager 2's photos (downloads 115 MB) and writes `voyager_uranus.csv`, which
+   `prepare_maps.py` uses for the far south. It needs the kernels that `tools/missions/build_paths.py` downloads. Only run it to change that table.
+
 ```
 tools/maps/.cache/venv/Scripts/python -I tools/maps/prepare_maps.py
 tools/maps/.cache/venv/Scripts/python -I tools/maps/check_maps.py

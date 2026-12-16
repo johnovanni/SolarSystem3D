@@ -32,10 +32,13 @@ public static class GlobeCatalog
             OpalCredit, featureFile: null, hasBlackAreas: true),
         Make("799", "Uranus", "uranus", BodyRotations.Uranus,
             FaintCaption("2026", "one brightness scale for all three filters, so the relative colors are kept; not exactly as the eye sees",
-                "South of about 1°N was out of view from Earth or too near the limb and is unmapped (black)."), OpalCredit, featureFile: null, hasBlackAreas: true),
+                "Around the equator it is Hubble's map from 2015, and south of about 25°S the average color at each latitude in Voyager 2's photos " +
+                "from January 1986, both matched in color to the newest map."),
+            OpalCredit + "; NASA/JPL (Voyager 2), PDS Ring-Moon Systems Node", featureFile: null),
         Make("899", "Neptune", "neptune", BodyRotations.Neptune,
             FaintCaption("2026", "one brightness scale for all three filters, so the relative colors are kept; not exactly as the eye sees",
-                "North of about 50°N was out of view from Earth or too near the limb and is unmapped (black)."), OpalCredit, featureFile: null, hasBlackAreas: true),
+                "There is no good picture north of about 45°N, because the north has been tilted away from Earth since about 1964, so a plain color is shown there."),
+            OpalCredit, featureFile: null, hasBlackAreas: true, filledNorthOf: 44),
         Make("999", "Pluto", "pluto", BodyRotations.Pluto,
             "Black-and-white New Horizons mosaic. South of about 30°S was in darkness during the flyby and is unmapped (black).",
             "New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology", hasBlackAreas: true),
@@ -83,10 +86,11 @@ public static class GlobeCatalog
         return false;
     }
 
-    private static GlobeSpec Make(string id, string name, string file, IBodyRotation rotation, string caption, string credit, string? featureFile = "", bool hasBlackAreas = false)
+    private static GlobeSpec Make(string id, string name, string file, IBodyRotation rotation, string caption, string credit, string? featureFile = "", bool hasBlackAreas = false,
+        double? filledNorthOf = null)
     {
         var (eq, polar) = BodyConstants.Radii(name);
         return new GlobeSpec(id, name, file + ".jpg", rotation, eq, polar, caption, credit, featureFile == "" ? file + ".tsv" : featureFile,
-            HasBlackAreas: hasBlackAreas);
+            HasBlackAreas: hasBlackAreas, FilledNorthOf: filledNorthOf);
     }
 }

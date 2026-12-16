@@ -284,8 +284,11 @@ public class MissionWindowTests
         Assert.Matches(@"·   \d{2,} moons in view$", w.Vm.StatusText);
     });
 
-    private static string MapNote(string planet) => $"Parts of {planet} are missing from the map and show as black";
-    private static IEnumerable<string> MapNotes(TestWindow w) => TestWindow.Texts(w.Root).Where(t => t.Contains("missing from the map"));
+    private static string MapNote(string planet) => planet == "Neptune"
+        ? "There is no good picture of Neptune's far north, so a plain color is shown there"
+        : $"Parts of {planet} are missing from the map and show as black";
+    private static IEnumerable<string> MapNotes(TestWindow w) =>
+        TestWindow.Texts(w.Root).Where(t => t.Contains("missing from the map") || t.Contains("no good picture"));
 
     /// <summary>
     /// Where a clear part of a planet is black because its map has no picture there, a note says so during a mission. It shows only with that map on
@@ -303,7 +306,11 @@ public class MissionWindowTests
             w.Seconds(2);
             LoadMaps(w);
             Assert.Empty(MapNotes(w)); // only the poles are missing, and they hardly show
-            foreach (string planet in new[] { "Saturn", "Uranus", "Neptune" })
+            w.Vm.Missions.GoToEventCommand.Execute(Named(Voyager2, "Uranus"));
+            w.Seconds(2);
+            LoadMaps(w);
+            Assert.Empty(MapNotes(w)); // Hubble's older map and Voyager's own photos cover the south
+            foreach (string planet in new[] { "Saturn", "Neptune" })
             {
                 w.Vm.Missions.GoToEventCommand.Execute(Named(Voyager2, planet));
                 w.Seconds(0.1);
@@ -435,7 +442,8 @@ public class MissionWindowTests
                     if (Math.Max(pixels[at], Math.Max(pixels[at + 1], pixels[at + 2])) <= 8) black += area;
                 }
             }
-            Assert.True(spec.HasBlackAreas == black / all > 0.01, $"{spec.Name}: {black / all:P2} is black");
+            Assert.True((spec.HasBlackAreas && spec.FilledNorthOf is null) == black / all > 0.01, $"{spec.Name}: {black / all:P2} is black");
+            if (spec.BodyId is "799" or "899") Assert.Equal(0, black);
         }
     });
 

@@ -61,6 +61,27 @@ public class BlackAreasTests
         Assert.Equal(Math.Pow(Math.Sin(edge) / Math.Sin(disk), 2), near, 0.02);
     }
 
+    /// <summary>A filled-in color is no picture either, so it counts, although it is not black.</summary>
+    [Fact]
+    public void AFilledInNorthCounts()
+    {
+        var pixels = new byte[4 * 360 * 180];
+        Array.Fill(pixels, (byte)90);
+        var filled = new BlackAreas(pixels, 360, 180, filledNorthOf: 60);
+        Assert.Equal(0.25, filled.PartOfDisk(From(90, 0, 10_000), 1), 0.02);
+        Assert.Equal(0, filled.PartOfDisk(From(-90, 0, 10_000), 1));
+    }
+
+    /// <summary>What the note says: black for want of a picture, or filled in.</summary>
+    [Fact]
+    public void TheNoteSaysWhatIsMissing()
+    {
+        GlobeCatalog.TryGet("699", out var saturn);
+        GlobeCatalog.TryGet("899", out var neptune);
+        Assert.Equal("Parts of Saturn are missing from the map and show as black", saturn.MissingNote);
+        Assert.Equal("There is no good picture of Neptune's far north, so a plain color is shown there", neptune.MissingNote);
+    }
+
     [Fact]
     public void ASizeThatDoesNotFitIsRefused() => Assert.Throws<ArgumentException>(() => new BlackAreas(new byte[10], 2, 2));
 }

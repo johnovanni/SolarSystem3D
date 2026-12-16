@@ -26,9 +26,10 @@
 
 Most of what the first check found is fixed. These are left.
 
-1. **Black areas on Saturn, Uranus and Neptune.** The Hubble maps have no picture there. At Uranus and Neptune, Voyager 2 flew over exactly those areas.
-   You chose to keep such areas black. A note in the view says so when they are a clear part of what you see (5% or more).
-   Real shadow is black too, and the note does not say which is which.
+1. **Black areas on Saturn.** The Hubble map has no picture of the far north and of a band behind the rings. A note in the view says so when they are
+   a clear part of what you see (5% or more). Real shadow is black too, and the note does not say which is which.
+   **Uranus and Neptune have no black areas any more** (December 16). Uranus's south now comes from Hubble's 2015 map and, around the pole, from Voyager 2's
+   own photos of January 1986. Neptune's far north is a plain blue, because there is no good picture of it, and a note in the view says so.
 2. **Very close to a planet, a few thin lines look broken or too thick.** While the view moves, you can see it at Jupiter, in an orbit line at the lower right,
    and at Saturn, Uranus and Neptune. Distances get rounded when something very near and something very far are in one view. It happened before too,
    but it is now more common while the view moves. A tenth of a second after the view stops, the lines are drawn again and most are whole.

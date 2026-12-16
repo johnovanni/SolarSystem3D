@@ -246,13 +246,10 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PathNote), nameof(HasNotes))]
     private string? _pathSeenFrom;
 
-    /// <summary>The planet in view of which a clear part is black because its map has no picture there, or null. Set by the scene.</summary>
+    /// <summary>What to say about a planet in view of which a clear part has no picture in its map (<see cref="Core.Globes.GlobeSpec.MissingNote"/>). Set by the scene.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(MapNote), nameof(HasNotes))]
-    private string? _blackAreasOn;
-
-    /// <summary>Such an area looks like shadow, and can lie on the sunlit side. There can be shadow as well, so the note does not say that there is none.</summary>
-    public string MapNote => BlackAreasOn is null ? "" : $"Parts of {BlackAreasOn} are missing from the map and show as black";
+    [NotifyPropertyChangedFor(nameof(HasNotes))]
+    private string _mapNote = "";
 
     /// <summary>
     /// With "Body size" above 1 a planet can be so large that the craft is inside it. The number is as the slider shows it, but with decimals where that would be 1.

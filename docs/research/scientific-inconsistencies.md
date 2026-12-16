@@ -29,3 +29,10 @@ Sources and links for items 1 to 9 are in `src/SolarSystem3D.Core/Data/Embedded/
 | 11 | **Setebos, a moon of Uranus.** JPL's table says that its orbit turns once in 48 years, both ways of turning. Horizons shows about 1,100 and 2,100 years. | The same kind of mismatch; it makes the app's Setebos drift. | Open (SS-010) |
 | 12 | **S/2023 S 28, a small moon of Saturn.** JPL's table has 1,047 days, Horizons 1,164. | Perhaps the same cause as item 10. | Open (SS-010) |
 | 13 | **Outer moons that go round backward.** The app turns the long axis of these orbits the wrong way, so many drift from JPL's places (Carme by about 7 degrees a year). In all 36 that were sampled, Horizons has the axis turning the other way. | This one is the app's fault, not the sources'. | Open (SS-009) |
+
+## The planets' pictures
+
+| # | What disagrees | Why it is interesting | Status |
+|---|---|---|---|
+| 14 | **How bright Uranus is, Voyager 2 in 1986 against Hubble in 2015.** From 22 to 32 degrees south, Voyager's green is 7% and its blue 10% fainter than Hubble's nearest filters. After one factor for each color the two agree within 0.7% at every latitude. | The filters, the angle to the Sun (14 degrees against about 1) and the calibrations all differ, so 7 to 10% is no surprise. That the shape over latitude agrees so well after 29 years is. | Explained in part; disclosed in the map credits |
+| 15 | **Uranus's two poles.** In Voyager's photos the south pole, in summer in 1986, is 10% brighter in green than the middle latitudes. In Hubble's 2026 map the north pole, near its summer, is 12% brighter in green and 75% in red. | The bright hood seems to form in summer at whichever pole faces the Sun. Voyager had no filter for the same red, so the two cannot be compared there. The app's one map shows poles from 40 years apart. | Open; disclosed in the map credits |

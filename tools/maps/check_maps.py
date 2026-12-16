@@ -84,8 +84,9 @@ STAGE2_PAIRS = {
 # with the OPAL README's radii 71492 and 66854 km: -19.45. "redness" = mean red / mean blue.
 # Saturn, Uranus, Neptune: the OPAL maps cover -90..+90 planetographic latitude only where the planet was in view. Earth was
 # south of Saturn's equatorial plane (sub-Earth latitude -8.1 deg), north of Uranus's (+75.1 deg) and south of Neptune's (-18.7
-# deg), computed from the IAU poles (CREDITS.md), so Saturn's and Neptune's far north and Uranus's far south are out of view and
-# stay black as delivered; a north-south flipped map would have them at the wrong pole.
+# deg), computed from the IAU poles (CREDITS.md), so Saturn's and Neptune's far north and Uranus's far south are out of view.
+# Saturn's stays black as delivered. Uranus's south is filled from older pictures and Neptune's north with a plain color (CREDITS.md), so there the
+# pairs test that nothing is black and that Uranus's bright polar region (2026) is in the north; the 50 S of Neptune is redder than the plain color.
 STAGE2_PAIRS.update({
     "jupiter.jpg": [
         ("Great Red Spot (19.45S 38E, redness) redder than 19.45S 38W", (-19.45, 38.0), (-19.45, -38.0), 1.15, "redness"),
@@ -97,12 +98,13 @@ STAGE2_PAIRS.update({
         ("South (50S) mapped, far north (75N) black, other longitude", (-50.0, 135.0), (75.0, 135.0), 2.0),
     ],
     "uranus.jpg": [
-        ("North (60N) mapped, far south (30S, out of view of Earth) black", (60.0, 0.0), (-30.0, 0.0), 2.0),
-        ("North (60N) mapped, far south (30S) black, other longitude", (60.0, 135.0), (-30.0, 135.0), 2.0),
+        ("Bright north (70N, 2026) redder than the south (70S, 1986)", (70.0, 0.0), (-70.0, 0.0), 1.3, "redness"),
+        ("Bright north (70N) redder than the south (70S), other longitude", (70.0, 135.0), (-70.0, 135.0), 1.3, "redness"),
+        ("The south (70S, Voyager) brighter than the middle south (20S)", (-70.0, 0.0), (-20.0, 0.0), 1.02),
     ],
     "neptune.jpg": [
-        ("South (50S) mapped, far north (70N, out of view of Earth) black", (-50.0, 0.0), (70.0, 0.0), 2.0),
-        ("South (50S) mapped, far north (70N) black, other longitude", (-50.0, 135.0), (70.0, 135.0), 2.0),
+        ("South (50S) redder than the plain far north (70N)", (-50.0, 0.0), (70.0, 0.0), 1.02, "redness"),
+        ("South (50S) redder than the plain far north (70N), other longitude", (-50.0, 135.0), (70.0, 135.0), 1.02, "redness"),
     ],
 })
 

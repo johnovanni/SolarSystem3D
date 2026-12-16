@@ -37,7 +37,8 @@ Hubble OPAL (Outer Planet Atmospheres Legacy, MAST HLSP, CC BY 4.0), the 2025 Ju
 global maps, rotation A of each. Jupiter uses OPAL's own color preview (395/502/631 nm). OPAL's previews of the other three stretch
 each filter on its own (teal Neptune, gray-green Saturn), so they are rebuilt from the FITS mosaics: FITS value x the README's I/F
 factor, README filters as R,G,B (Saturn 631/502/395 nm, Uranus and Neptune 657/547/467 nm), one gain for all channels, no gamma.
-Every map gets an edge mask (MASK_DEG, max_emission) that blacks out the colored limb streaks. The grids: Jupiter 3600x1800 (0.1 deg per pixel), Saturn 1800x900 (0.2), Uranus
+Every map gets an edge mask (MASK_DEG, max_emission) that blacks out the colored limb streaks. Uranus and Neptune have no black areas left:
+Uranus's south comes from Hubble's 2015 map and Voyager 2's photos (complete_uranus), Neptune's far north is a plain color (complete_neptune). The grids: Jupiter 3600x1800 (0.1 deg per pixel), Saturn 1800x900 (0.2), Uranus
 and Neptune 721x361 (0.5 deg, nodes at 0 and 360 both included). Latitude is planetographic (README: "between -90 and +90 deg
 planetographic latitude"; Jupiter "between 0 and +90"), with the README's equatorial and polar radii, so the rows are converted
 to planetocentric latitude, tan(phi_c) = (b/a)^2 tan(phi_g), by interpolating the source at the planetographic latitude of each
@@ -124,7 +125,11 @@ OPAL = {
         readme_quotes=["equatorial and polar radii of 25559 and 24973 km",
                        "right edge = 0 deg E. longitude, increasing to the left",
                        "between -90 and +90 deg planetographic latitude",
-                       "Uranus data were acquired with WFC3/UVIS between October 19, 2026 00:50 UT and October 20, 2026 10:21 UT"]),
+                       "Uranus data were acquired with WFC3/UVIS between October 19, 2026 00:50 UT and October 20, 2026 10:21 UT"],
+        # Hubble's own map from 2015, for what Earth could not see in 2026 (see complete_uranus).
+        older=dict(dir="cycle23/uranus/", stem="uranus-2015", readme="v3",
+                   readme_quotes=["equatorial and polar radii of 25559 and 24973 km", "left edge = 0 deg E. longitude, increasing to the right",
+                                  "between -90 and +90 deg planetographic latitude", "Rotation 1 (Sept. 12 05:04 to Sept. 12 20:07 UT)"])),
     "Neptune": dict(
         dir="cycle33/neptune/", stem="neptune-2026", filters="f467m-f547m-f657n", size=(721, 361), pitch=0.5, nodes=True,
         radii=(24764.0, 24341.0), out="neptune.jpg", fits="f657n", rgb=("f657n", "f547m", "f467m"), max_emission=75.0, system_2009=True,
@@ -506,6 +511,82 @@ def neptune_roll(fits_path):
     return roll
 
 
+def smooth_step(x):
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3 - 2 * x)
+
+
+def trust(emission, valid, full=62.0, none=75.0):
+    """How much a mosaic counts in each pixel: fully up to an emission angle of `full` degrees, not at all from `none`."""
+    return np.where(valid, smooth_step((none - emission) / (none - full)), 0.0)
+
+
+def weighted_mean(values, weights):
+    return (values * weights[..., None]).sum(axis=(0, 1)) / weights.sum()
+
+
+def complete_uranus(rgb, weight, gain, spec):
+    """Uranus without black areas. North of 13 N the 2026 mosaic; it fades into Hubble's 2015 mosaic (the same filters) toward the equator; that
+    fades between 20 S and 32 S into Voyager 2's average color at each latitude (voyager_uranus.csv, 1986), down to the south pole.
+
+    The three are up to 40 years apart and Uranus changes, so each older source is scaled, color by color, to the newer one where they overlap:
+    2015 to 2026 over the latitudes 8 to 25 N, Voyager to the scaled 2015 over 38 to 22 S. So only the differences between latitudes
+    are the older source's own. Voyager's filters are other ones (orange, green, blue, about 590, 560 and 480 nm, for 657, 547 and 467 nm)."""
+    from astropy.io import fits as pyfits
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from opal_geometry import emission_angle_deg, visit_geometry
+    old, cdir = spec["older"], CACHE / "opal"
+    base = OPAL_MAST + old["dir"]
+    name = f"hlsp_opal_hst_wfc3-uvis_{old['stem']}_all_{old['readme']}_readme.txt"
+    readme = download(base + name, cdir / name)
+    text = readme.read_text(encoding="utf-8", errors="replace")
+    for quote in old["readme_quotes"]:
+        assert quote in text, f"README no longer says: {quote}"
+    factors, chans = read_if_factors(text, spec["rgb"]), []
+    for f in spec["rgb"]:
+        name = f"hlsp_opal_hst_wfc3-uvis_{old['stem']}{OPAL_ROTATION}_{f}_v1_globalmap.fits"
+        path = download(base + name, cdir / name)
+        print(f"  {name} sha256 {sha256(path)}")
+        chans.append(pyfits.getdata(path).astype(np.float64) * factors[f])
+    has_data = np.all([np.isfinite(c) & (c > 0) for c in chans], axis=0)
+    h, w = has_data.shape
+    assert has_data.shape == weight.shape
+    east, b = visit_geometry("uranus", path)
+    emission = emission_angle_deg(h, w, True, east, b)
+    emission = np.concatenate([emission, emission[:, :1]], axis=1)
+    older = np.stack([np.where(has_data, c, 0.0) for c in chans], axis=2) * gain
+    latitude = (90.0 - np.arange(h) * spec["pitch"])[:, None]
+    older_ok = erode_mask(has_data, MASK_DEG, spec["pitch"])
+    both = weight * trust(emission, older_ok) * ((latitude >= 8) & (latitude <= 25))
+    scale = weighted_mean(rgb, both) / weighted_mean(older, both)
+    older *= scale
+    print(f"  2015: sub-Earth latitude {b:.1f} deg; scaled to 2026 by {np.round(scale, 3)} (R, G, B) over 8 to 25 N")
+
+    table = np.loadtxt(Path(__file__).resolve().parent / "voyager_uranus.csv", delimiter=",", skiprows=2)
+    voyager = np.stack([np.interp(latitude[:, 0], table[:, 0], table[:, c]) for c in (1, 2, 3)], axis=1)[:, None, :]
+    voyager = np.broadcast_to(voyager, older.shape)
+    both = trust(emission, older_ok) * ((latitude >= -38) & (latitude <= -22))
+    ratio = (np.where(older_ok[..., None], older, 0) * both[..., None]).sum(axis=1) / np.maximum((voyager * both[..., None]).sum(axis=1), 1e-9)
+    rows = (latitude[:, 0] >= -32) & (latitude[:, 0] <= -22)
+    scale = weighted_mean(older, both) / weighted_mean(voyager, both)
+    print(f"  Voyager: scaled to that by {np.round(scale / gain, 3)} (I/F to I/F) over 38 to 22 S; row by row it would be within "
+          f"{np.round(np.abs(ratio[rows] / scale - 1).max(axis=0) * 100, 1)}% of that")
+    south = smooth_step((-20.0 - latitude) / 12.0)
+    lower = older * (1 - south)[..., None] + voyager * scale * south[..., None]
+    assert older_ok[(latitude[:, 0] > -32) & (latitude[:, 0] < 15)].all(), "the 2015 mosaic has a gap where it is needed"
+    return rgb * weight[..., None] + lower * (1 - weight)[..., None]
+
+
+def complete_neptune(rgb, weight, spec):
+    """Neptune without black areas: the far north, of which there is no good picture, gets one plain color, the mosaic's average from 20 to 35 N."""
+    latitude = (90.0 - np.arange(rgb.shape[0]) * spec["pitch"])[:, None]
+    plain = weighted_mean(rgb, weight * ((latitude >= 20) & (latitude <= 35)))
+    north = latitude[:, 0] > 0
+    half = 90.0 - (weight[north] < 0.5).sum(axis=0) * spec["pitch"]
+    print(f"  far north: plain color {np.round(plain, 1)}; more than half plain north of {half.min():.1f} to {half.max():.1f} N, on average {half.mean():.1f}")
+    return rgb * weight[..., None] + plain * (1 - weight)[..., None]
+
+
 def prepare_opal(verify):
     for name, spec in OPAL.items():
         print(f"== {name}")
@@ -569,6 +650,10 @@ def prepare_opal(verify):
         print(f"  edge mask: pixels with data in every channel {raw_valid.mean() * 100:.2f}% of the map; kept {valid.mean() * 100:.2f}% "
               f"(at least {MASK_DEG:g} deg from a pixel without data in some channel"
               + (f", and emission angle at most {spec['max_emission']:g} deg" if spec.get("max_emission") else "") + ")")
+        if name == "Uranus":
+            rgb, valid = complete_uranus(rgb, trust(emission, valid), gain, spec), None
+        elif name == "Neptune":
+            rgb, valid = complete_neptune(rgb, trust(emission, valid), spec), None
         roll = 0.0
         if spec.get("system_2009"):
             roll = neptune_roll(cdir / f"hlsp_opal_hst_wfc3-uvis_{spec['stem']}{OPAL_ROTATION}_{spec['fits']}_v1_globalmap.fits")
