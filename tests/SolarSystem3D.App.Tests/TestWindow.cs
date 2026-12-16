@@ -210,6 +210,16 @@ internal sealed class TestWindow : IDisposable
         }
     }
 
+    /// <summary>The elements of a type inside another, also in a tab that is not in front.</summary>
+    public static IEnumerable<T> Logical<T>(DependencyObject inside) where T : DependencyObject
+    {
+        foreach (var child in LogicalTreeHelper.GetChildren(inside).OfType<DependencyObject>())
+        {
+            if (child is T found) yield return found;
+            foreach (var deeper in Logical<T>(child)) yield return deeper;
+        }
+    }
+
     /// <summary>The text that shows inside an element, piece by piece.</summary>
     public static List<string> Texts(DependencyObject inside) => Visible<TextBlock>(inside).Select(t => t.Text).Where(t => t != "").ToList();
 

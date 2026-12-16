@@ -48,7 +48,11 @@ public sealed class MissionRenderer
     /// <param name="view">The camera, in scene coordinates.</param>
     public void Update(double jdTT, Vector3d origin, PathView view)
     {
-        if (_line is null || !_line.Update(jdTT, Frame, origin, view)) return;
+        if (_line is null) return;
+        bool changed = _line.Update(jdTT, Frame, origin, view);
+        // During a flyby the path can go behind the planet and its moons. Twice as far as the planet there is nothing more that would show.
+        _past.ClearFrom = _future.ClearFrom = FrameBodyId is null or PathLines.SunId ? double.PositiveInfinity : 2 * (_line.CenterInScene - view.Eye).Length;
+        if (!changed) return;
         _past.Points = Points(_line.InScene(_line.Past));
         _future.Points = Points(_line.InScene(_line.Future));
     }

@@ -70,7 +70,7 @@ dotnet test
 | The same, other years | Approximate formulas: JPL "Keplerian elements for approximate positions" (Standish), and ELP‑2000/82 principal terms (Meeus, ch. 47) for the Moon | see below |
 | Planetary moons | JPL mean elements in Laplace or equatorial frames with node and apsis precession; phase and rate **calibrated against JPL Horizons** (2000–2026) | Galileans 0.06°–0.8°, Titan 0.5°, Titania 0.04°, Triton 0.007° |
 | 19 moons of Jupiter, Saturn, Uranus and Neptune, during the Voyager flybys | JPL Horizons positions, stored as short polynomial pieces; eased into the row above over a day on either side | within 1 km on the dates checked |
-| Voyager 1 and 2, 1977–2050 | NASA/JPL path files, stored as short polynomial pieces | the copy is within 1 km near planets and 10 km in cruise on the dates checked, and 280 km off on 1989‑10‑01, where two of the files meet. How good the path itself is depends on the part: see below |
+| Voyager 1 and 2, 1977–2050 | NASA/JPL path files, stored as short polynomial pieces | the copy is within 1 km near planets and 10 km in cruise on the dates checked, except in October 1989: two of the files disagree by 280 km where they meet, and the correction for that fades out over 30 days. How good the path itself is depends on the part: see below |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
 | Dwarf planets, asteroids | JPL SBDB osculating elements, two-body propagation | Ceres 0.014°, Eris 0.01° |
 | Comets | JPL SBDB elements (elliptic, parabolic and hyperbolic) | Encke 0.6° (planetary perturbations) |
@@ -93,7 +93,8 @@ further off again outside 1800–2050:
 | Pluto | 837,000 km | 1,394,000 km |
 
 NASA's Voyager paths come in several files, and the app labels every part. **Tracked** parts were fitted to radio tracking: the flybys, and
-after the last of them the years up to 1992. (For the two Jupiter flybys the file does not say so; its author's papers do.) **Approximate** parts are JPL's design path, mostly
+after the last of them the years up to 1992. (The files for the two Jupiter flybys do not say how they were made. Their author describes such fits, but does not name these files, so "Tracked" is
+inferred there.) **Approximate** parts are JPL's design path, mostly
 the cruise between the planets: where they meet tracked parts they were mostly within 15,000 km of them, at worst 65,000 km, and in between their error
 is not known. After 1992 the path is **Predicted** from the last tracking in the file. Details are in the missions'
 [`CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/CREDITS.md).

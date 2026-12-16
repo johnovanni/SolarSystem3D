@@ -492,7 +492,10 @@ def write_credits(corrections):
     lines += ["", f"The last piece of each ends on {END}. The first starts about an hour after launch, where NASA's file starts.", "",
               "## Corrections", "",
               "The pieces come from different files, made with different planet positions, so they don't quite meet. Each correction",
-              "below moves the end of one piece onto its neighbor and fades to nothing over the days given. No other position is changed.",
+              "below moves the end of one piece onto its neighbor and fades to nothing over the days given.", "",
+              "Two other things move positions a little. Storing the path as polynomials moves it by up to 1 km near planets and 10 km",
+              "in cruise. And in the last hours before the Saturn windows, where NASA's files already count from Saturn, the Sun-centered",
+              "path goes by way of Horizons' Saturn.",
               "", "| Craft | Join | Piece that was moved | Moved onto | Size | Fades over |", "|---|---|---|---|---|---|"]
     for c in corrections:
         onto = f"{LABELS[c['onto']]} (`{c['ontoFile']}`)" + (f", from {NAMES[c['ontoCenter']]}" if c["ontoCenter"] != SUN else "")
@@ -510,6 +513,10 @@ def write_credits(corrections):
               "JPL Horizons (https://ssd.jpl.nasa.gov/horizons/), geometric positions, J2000 ecliptic, every 30 minutes in the flyby",
               "windows. Horizons named these sources:", ""]
     lines += [f"- {s}" for s in sources]
+    lines += ["", "**Triton** comes from a newer solution (NEP098) than the one Voyager 2's path past Neptune was made with (NEP097, in",
+              "`vgr2_nep097.bsp`). The two put Triton 39 to 159 km apart from July to October 1989, and 63 km apart at the closest pass. So",
+              "the app's closest distance from Triton's center is 39,734 km, and NASA's file by itself gives 39,783 km, 49 km more. The",
+              "distance to Triton that the app shows is uncertain by about that much."]
     with open(CREDITS, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n\n" + events)
 

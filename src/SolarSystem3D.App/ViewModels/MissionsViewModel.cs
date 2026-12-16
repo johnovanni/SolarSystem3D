@@ -1,6 +1,8 @@
 using System.ComponentModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.Simulation;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Missions;
@@ -57,6 +59,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         _main = main;
         Clock.PropertyChanged += OnClockChanged;
         main.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.SelectedBody)) OnPropertyChanged(nameof(CanGoBack)); };
+        main.Display.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(DisplayOptions.BodyScale)) SizeChanged(); };
     }
 
     private SimulationClock Clock => _main.Clock;
@@ -192,6 +195,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         OnPropertyChanged(nameof(CanGoBack));
         OnPropertyChanged(nameof(BackText));
         OnPropertyChanged(nameof(SpeedChoices));
+        SizeChanged();
         OnPropertyChanged(nameof(SpeedChoice));
         LeaveCommand.NotifyCanExecuteChanged();
         RideAlongCommand.NotifyCanExecuteChanged();
@@ -250,7 +254,26 @@ public sealed partial class MissionsViewModel : ObservableObject
     /// <summary>Such an area looks like shadow, and can lie on the sunlit side. There can be shadow as well, so the note does not say that there is none.</summary>
     public string MapNote => BlackAreasOn is null ? "" : $"Parts of {BlackAreasOn} are missing from the map and show as black";
 
-    public bool HasNotes => PathNote != "" || MapNote != "";
+    /// <summary>
+    /// With "Body size" above 1 a planet can be so large that the craft is inside it. The number is as the slider shows it, but with decimals where that would be 1.
+    /// </summary>
+    public string SizeNote
+    {
+        get
+        {
+            double scale = _main.Display.BodyScale;
+            string times = scale.ToString(scale < 1.5 ? "0.##" : "0", CultureInfo.InvariantCulture);
+            return !IsOn || times == "1" ? "" : $"Planets and moons are drawn {times} times too large, so the spacecraft can look inside them";
+        }
+    }
+
+    private void SizeChanged()
+    {
+        OnPropertyChanged(nameof(SizeNote));
+        OnPropertyChanged(nameof(HasNotes));
+    }
+
+    public bool HasNotes => PathNote != "" || MapNote != "" || SizeNote != "";
 
     public string PathNote => PathSeenFrom is null ? "" : $"Path shown as seen from {PathSeenFrom}";
 

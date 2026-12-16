@@ -26,7 +26,8 @@ internal sealed class ScreenQuads
     private const int Fewest = 256;
 
     /// <summary>How far the camera may move, as a part of its distance from the nearest shape, and turn, before the shapes are made again.</summary>
-    private const double MayMove = 0.05, MayTurnDegrees = 1;
+    public const double MayMove = 0.05;
+    private const double MayTurnDegrees = 1;
 
     /// <summary>The camera stands still when it has not moved for this long. The bodies, and with them the camera, can be 40 ms between two moves.</summary>
     private static readonly TimeSpan Still = TimeSpan.FromMilliseconds(100);

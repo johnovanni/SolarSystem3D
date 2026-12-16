@@ -328,6 +328,38 @@ public class MissionsViewModelTests
         Assert.Equal("Saturn", missions.Message!.Title);
     }
 
+    /// <summary>With planets drawn too large the craft can be inside one. A note gives the number as the slider shows it, or with decimals where that would be 1.</summary>
+    [Theory]
+    [InlineData(1, "")]
+    [InlineData(1.003, "")]
+    [InlineData(1.12, "1.12 times")]
+    [InlineData(1.4, "1.4 times")]
+    [InlineData(1.5, "2 times")]
+    [InlineData(9.6, "10 times")]
+    [InlineData(1000, "1000 times")]
+    public void ANoteSaysHowMuchTooLargeThePlanetsAre(double scale, string times)
+    {
+        var (vm, missions, _, _) = Open();
+        vm.Display.BodyScale = scale;
+        Assert.Equal(("", false), (missions.SizeNote, missions.HasNotes)); // not without a mission
+        missions.StartCommand.Execute(Voyager1);
+        string note = times == "" ? "" : $"Planets and moons are drawn {times} too large, so the spacecraft can look inside them";
+        Assert.Equal((note, note != ""), (missions.SizeNote, missions.HasNotes));
+
+        var changed = new List<string?>();
+        missions.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        vm.Display.BodyScale = 1;
+        Assert.Equal(("", false), (missions.SizeNote, missions.HasNotes));
+        vm.Display.BodyScale = scale;
+        Assert.Equal(note, missions.SizeNote);
+        Assert.True(scale == 1 || (changed.Contains(nameof(missions.SizeNote)) && changed.Contains(nameof(missions.HasNotes))));
+        changed.Clear();
+        missions.LeaveCommand.Execute(null);
+        Assert.Equal(("", false), (missions.SizeNote, missions.HasNotes));
+        Assert.Contains(nameof(missions.SizeNote), changed);
+        Assert.Contains(nameof(missions.HasNotes), changed);
+    }
+
     /// <summary>Back from after the end of the path, the latest event shows again, unless the user closed its message or the one about the end.</summary>
     [Theory]
     [InlineData("nothing", "One light-day from Earth")]

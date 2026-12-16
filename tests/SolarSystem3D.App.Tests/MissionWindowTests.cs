@@ -341,6 +341,49 @@ public class MissionWindowTests
         }
     });
 
+    /// <summary>
+    /// The note about planets that are drawn too large comes and goes with the slider, at once. Together with the other notes it is whole and clear of the
+    /// message, the craft, its name and the view cube at every size.
+    /// </summary>
+    [Fact]
+    public void PlanetsDrawnTooLargeAreExplained() => TestWindow.Run(() =>
+    {
+        foreach (var (width, height, maximized) in Sizes)
+            foreach (var (mission, name) in new[] { (Voyager1, "Launch"), (Voyager1, "Jupiter"), (Voyager2, "Uranus"), (Voyager2, "Neptune") })
+            {
+                using var w = Started(mission, width, height, maximized);
+                w.Vm.Missions.GoToEventCommand.Execute(Named(mission, name));
+                w.Seconds(2);
+                LoadMaps(w);
+                var slider = TestWindow.Logical<Slider>(w.Root).Single(s => s.Maximum == 3 && s.Minimum == 0);
+                TextBlock? Note() => TestWindow.Visible<TextBlock>(w.Root).SingleOrDefault(t => t.Text.Contains("too large"));
+                Assert.Null(Note());
+                foreach (var (at, times) in new[] { (Math.Log10(2), "2"), (1.0, "10"), (3.0, "1000") })
+                {
+                    string where = $"{width}x{height}, {mission.Name}, {name}, {times} times";
+                    slider.Value = at;
+                    w.Layout(); // no frame is drawn in between
+                    var note = Note();
+                    Assert.Equal($"Planets and moons are drawn {times} times too large, so the spacecraft can look inside them", note?.Text);
+                    w.Seconds(0.5);
+                    AssertWhole(note!, where);
+                    Assert.True(note!.FontSize >= 14 && Contrast(note) >= 4.5);
+                    var view = w.Bounds(w.Viewport);
+                    var overlay = w.Named<Canvas>("Overlay");
+                    var craft = Rect.Union(w.Bounds(TestWindow.Visible<Border>(overlay).Single(b => b.Child is TextBlock t && t.Text == mission.Name)),
+                        w.Bounds(TestWindow.Visible<System.Windows.Shapes.Ellipse>(overlay).Single(e => e.ActualWidth is > 15 and < 17)));
+                    var cube = new Rect(view.Right - 75, view.Bottom - 75, 75, 75);
+                    var box = w.Bounds((FrameworkElement)VisualTreeHelper.GetParent(VisualTreeHelper.GetParent(note)));
+                    Assert.True(view.Contains(box), $"{where}: the notes at {box} are not in the view {view}");
+                    foreach (var (what, place) in new[] { ("craft", craft), ("cube", cube), ("message", w.Bounds(w.Find<MissionMessage>())) })
+                        Assert.False(box.IntersectsWith(place), $"{where}: the notes at {box} are on the {what} at {place}");
+                }
+                slider.Value = 0;
+                w.Layout();
+                Assert.Null(Note());
+            }
+    });
+
     /// <summary>On the way to Neptune its north comes into view. The note comes once, when a clear part of the planet is black, and does not flicker.</summary>
     [Fact]
     public void TheNoteComesWhenTheMissingPartShowsAndDoesNotFlicker() => TestWindow.Run(() =>

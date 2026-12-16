@@ -68,7 +68,11 @@ The last piece of each ends on 2050-01-01. The first starts about an hour after 
 ## Corrections
 
 The pieces come from different files, made with different planet positions, so they don't quite meet. Each correction
-below moves the end of one piece onto its neighbor and fades to nothing over the days given. No other position is changed.
+below moves the end of one piece onto its neighbor and fades to nothing over the days given.
+
+Two other things move positions a little. Storing the path as polynomials moves it by up to 1 km near planets and 10 km
+in cruise. And in the last hours before the Saturn windows, where NASA's files already count from Saturn, the Sun-centered
+path goes by way of Horizons' Saturn.
 
 | Craft | Join | Piece that was moved | Moved onto | Size | Fades over |
 |---|---|---|---|---|---|
@@ -131,6 +135,11 @@ windows. Horizons named these sources:
 - Triton (801) {source: nep098_merged}
 - Umbriel (702) {source: ura184_merged}
 - Uranus (799) {source: ura184_merged}
+
+**Triton** comes from a newer solution (NEP098) than the one Voyager 2's path past Neptune was made with (NEP097, in
+`vgr2_nep097.bsp`). The two put Triton 39 to 159 km apart from July to October 1989, and 63 km apart at the closest pass. So
+the app's closest distance from Triton's center is 39,734 km, and NASA's file by itself gives 39,783 km, 49 km more. The
+distance to Triton that the app shows is uncertain by about that much.
 
 ## Event sources
 

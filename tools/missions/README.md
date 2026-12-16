@@ -35,7 +35,7 @@ way of Horizons' Saturn.
 | | Worst error |
 |---|---|
 | Tracked, near planets | 0.79 km on the reference dates (limit 2) |
-| Tracked, in cruise | 7.31 km on the reference dates (limit 1,000); 279.8 km where two tracked files meet on 1989-10-01 |
+| Tracked, in cruise | 7.31 km on the reference dates (limit 1,000); 279.8 km where two tracked files meet on 1989-10-01, fading out over the next 30 days |
 | Moons | 0.89 km on the reference dates (limit 2) |
 | Flybys | all 11 within 0.1% in distance and 40 seconds in time of the table in the script |
 | Step between pieces, with the app's planets | 5.79 km (limit 50) |
