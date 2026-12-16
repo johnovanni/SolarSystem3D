@@ -14,7 +14,7 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
 - **Spacecraft missions.** Pick Voyager 1 or Voyager 2 on the Missions tab. Ride along with the spacecraft or see its whole path,
   step through its launch, flybys and later events, and read what happened at each in a message on the screen. The automatic speed slows
   down for the events. The path is solid where it was fitted to radio tracking and dashed where it was not, and the panel says which.
-  Leaving the mission brings back the date, speed, selection and view from before.
+  Near a moon with a map, a button shows it close by. Leaving the mission brings back the date, speed, selection and view from before.
 - **Orbits for every kind of body**, each switchable on or off: planets, dwarf planets, moons
   (shown when you zoom in), comets near perihelion or all periodic comets, the brightest N asteroids,
   and the selected object (highlighted).
@@ -160,7 +160,7 @@ Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
 
 ## Map credits
 
-The globe maps (Earth, Moon, Mars, Mercury, Venus, Jupiter, Saturn, Uranus, Neptune and Pluto) and the feature names are credited in full
+The globe maps (the planets, the Moon, Pluto, and the moons Io, Europa, Ganymede, Callisto, Titan and Triton) and the feature names are credited in full
 (sources, licenses and conversions) in [`src/SolarSystem3D.App/Assets/Maps/CREDITS.md`](src/SolarSystem3D.App/Assets/Maps/CREDITS.md).
 
 - Earth: NASA Earth Observatory (Blue Marble Next Generation)
@@ -172,6 +172,9 @@ The globe maps (Earth, Moon, Mars, Mercury, Venus, Jupiter, Saturn, Uranus, Nept
 - Saturn's far north and the band behind its rings are from Hubble's map of 2022, around Uranus's equator from 2015
 - Uranus's far south: NASA/JPL (Voyager 2, 1986), PDS Ring-Moon Systems Node. Neptune's far north is a plain color, not a picture
 - Pluto: New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology
+- Io, Europa, Ganymede and Callisto: USGS Astrogeology Science Center; NASA/JPL (Voyager, Galileo)
+- Titan (infrared, shown with Feature names on): NASA/JPL-Caltech/SSI (Cassini ISS); USGS Astrogeology Science Center
+- Triton: NASA/JPL (Voyager 2); Paul Schenk (Lunar and Planetary Institute); USGS Astrogeology Science Center. Its far north is a plain color, not a picture
 
 The same credit shows in the info panel when one of these bodies is selected.
 

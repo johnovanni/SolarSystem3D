@@ -423,6 +423,31 @@ public class MissionWindowTests
         Assert.True(shows);
     });
 
+    /// <summary>The close-up's button and note are whole at every window size, and the moon is large.</summary>
+    [Fact]
+    public void ACloseUpIsExplained() => TestWindow.Run(() =>
+    {
+        foreach (var (width, height, maximized) in Sizes)
+        {
+            using var w = Started(Voyager2, width, height, maximized);
+            w.Vm.Missions.GoToEventCommand.Execute(Named(Voyager2, "Triton"));
+            w.Seconds(2);
+            string where = $"{width}x{height}";
+            var button = TestWindow.Visible<Button>(w.Find<CraftPanel>()).Single(b => b.Command == w.Vm.Missions.CloseUpCommand);
+            AssertWhole(TestWindow.Visible<TextBlock>(button).Single(t => t.Text == "Close-up of Triton"), where);
+            w.Vm.Missions.CloseUpCommand.Execute(null);
+            w.Seconds(2);
+            LoadMaps(w);
+            var note = TestWindow.Visible<TextBlock>(w.Root).Single(t => t.Text == "Triton is shown from its sunlit side. The side toward Voyager 2 was mostly dark");
+            AssertWhole(note, where);
+            Assert.True(w.Bounds(w.Viewport).Contains(w.Bounds(note)), where);
+            Assert.True(Ball(w, w.Vm.System!.Find("Triton")!).Pixels > 0.2 * w.Viewport.ActualWidth, where);
+            w.Vm.GoToCommand.Execute("Neptune");
+            w.Seconds(1);
+            Assert.DoesNotContain(TestWindow.Texts(w.Root), t => t.Contains("sunlit side"));
+        }
+    });
+
     /// <summary>The maps that are said to have black areas are the ones that do: more than one part in a hundred of the globe.</summary>
     [Fact]
     public void TheCatalogKnowsWhichMapsHaveBlackAreas() => TestWindow.Run(() =>

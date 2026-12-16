@@ -198,7 +198,7 @@ public class MissionTextTests
         public object CaptureView() => this;
         public void RideAlong(bool waitForCamera) => asked.Add("ride");
         public void WholePath() => asked.Add("whole");
-        public void CloseUp(CelestialBody body) => asked.Add("close-up");
+        public bool CloseUp(CelestialBody body) => false;
         public void EventReached() { }
         public void DateSet() { }
         public void Leave(object? view) { }

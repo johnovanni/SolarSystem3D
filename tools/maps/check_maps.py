@@ -111,6 +111,35 @@ STAGE2_PAIRS.update({
     ],
 })
 
+# Moons of other planets: places named in the USGS Gazetteer (src/SolarSystem3D.Core/Data/Embedded/Features), bright against dark.
+STAGE2_PAIRS.update({
+    "io.jpg": [
+        ("Pele's red ring (25S 104E, redness) redder than 25S 104W", (-25.0, 104.0), (-25.0, -104.0), 1.1, "redness"),
+        ("Pele's red ring redder than 25N 104E", (-25.0, 104.0), (25.0, 104.0), 1.3, "redness"),
+    ],
+    "europa.jpg": [
+        ("Pwyll's bright rays (28S 88E) brighter than the dark ground at 12N 88E", (-28.0, 88.0), (12.0, 88.0), 1.1),
+        ("Pwyll's bright rays brighter than the equator at 88W", (-28.0, 88.0), (0.0, -88.0), 1.0),
+    ],
+    "ganymede.jpg": [
+        ("Osiris (38S 166W) brighter than Galileo Regio (36N 137W)", (-38.0, -166.3), (36.0, -137.0), 1.3),
+        ("Osiris brighter than 38S 166E", (-38.0, -166.3), (-38.0, 166.3), 1.1),
+    ],
+    "callisto.jpg": [
+        ("Valhalla (14.7N 56W) brighter than 14.7N 56E", (14.7, -56.0), (14.7, 56.0), 1.1),
+        ("Valhalla brighter than 14.7S 56W", (14.7, -56.0), (-14.7, -56.0), 1.1),
+    ],
+    "titan.jpg": [
+        ("Xanadu (15S 100W) brighter than Shangri-La (10S 165W)", (-15.0, -100.0), (-10.0, -165.0), 1.3),
+        ("Xanadu brighter than 15S 100E", (-15.0, -100.0), (-15.0, 100.0), 1.0),
+        ("Ligeia Mare, a northern sea (79N 112E), darker than 79S 112E", (-79.0, 112.0), (79.0, 112.0), 1.3),
+    ],
+    "triton.jpg": [
+        ("Bright southern cap (40S 10E) brighter than the plain far north (70N)", (-40.0, 10.0), (70.0, 10.0), 1.2),
+        ("20S 70W brighter than 20S 70E (as in Voyager 2's photo C1138703)", (-20.0, -70.0), (-20.0, 70.0), 1.3),
+    ],
+})
+
 # Maps whose east-west direction no luminance pair can test (no persistent asymmetric feature): wrong orientation -> reason.
 EAST_WEST_NOT_CHECKABLE = {
     name: "no persistent east-west feature; direction established by the rotation A -> B drift test in verify_opal_longitude.py (CREDITS.md)"

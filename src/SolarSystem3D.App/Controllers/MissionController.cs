@@ -26,6 +26,9 @@ internal sealed class MissionController : IMissionScene
     /// <summary>How far from a body's center a close-up is, in its radii: it fills about half the width of the view.</summary>
     private const double CloseUpRadii = 5;
 
+    /// <summary>With the Sun up to this far to the side, three quarters or more of a body's disk is in sunlight.</summary>
+    private const double WellLitDegrees = 60;
+
     private readonly SceneController _scene;
     private readonly SceneRenderer _renderer;
     private readonly HelixViewport3D _viewport;
@@ -99,14 +102,17 @@ internal sealed class MissionController : IMissionScene
         FlyTo(WholePathView(direction, RideCamera.Level(direction, new Vector3d(0, 0, 1), 180)));
     }
 
-    public void CloseUp(CelestialBody body)
+    public bool CloseUp(CelestialBody body)
     {
         _scene.UpdateBodies();
-        var direction = (body.Position - Missions.Craft!.Position).Normalized();
+        var seen = (body.Position - Missions.Craft!.Position).Normalized();
+        var direction = RideCamera.Turn((body.Position - _scene.System!.Sun.Position).Normalized(), seen, WellLitDegrees);
+        bool turned = RideCamera.AngleDegrees(direction, seen) > 1;
         _scene.ZoomToward = null;
         _scene.CenterOn(body);
         _shownFor = Missions.State;
         FlyTo(CameraPose.Toward(direction, CloseUpRadii * DrawnRadius(body), new Vector3d(0, 0, 1)));
+        return turned;
     }
 
     public void DateSet()
@@ -199,6 +205,7 @@ internal sealed class MissionController : IMissionScene
         HandOver();
         if (!Missions.IsOn) return;
         _shownFor = Missions.State;
+        Missions.CloseUpNote = "";
         Missions.View = body == Missions.Craft ? MissionView.RideAlong : MissionView.Elsewhere;
     }
 

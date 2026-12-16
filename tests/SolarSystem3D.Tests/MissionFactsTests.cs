@@ -1,7 +1,9 @@
+using System.Globalization;
 using AstroCore.Astronomy;
 using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 
 namespace SolarSystem3D.Tests;
@@ -41,6 +43,27 @@ public class MissionFactsTests
     }
 
     private static (string, string?) Near(Mission m, DateTime utc) => At(m, utc) is var f ? (f.Nearest.Body.Name, f.Moon?.Body.Name) : default;
+
+    /// <summary>
+    /// Which side of a moon the craft saw: the point below it, for real photos, as NASA's Planetary Data System worked it out (Ring-Moon Systems Node,
+    /// moon summary tables of VGISS_5xxx and VGISS_8xxx; planetocentric latitude, east longitude, at the middle of the exposure). It tests the path, the moon's place and its rotation together.
+    /// </summary>
+    [Theory]
+    [InlineData(0, "Io", "1979-03-04T22:46:12", -1.119, 168.869)] // C1637246
+    [InlineData(0, "Callisto", "1979-03-05T20:20:36", 0.506, 8.879)] // C1639944
+    [InlineData(1, "Callisto", "1979-07-07T09:31:59", 11.150, 190.028)] // C2058317
+    [InlineData(1, "Ganymede", "1979-07-08T05:27:11", 4.890, 220.533)] // C2060811
+    [InlineData(1, "Triton", "1989-08-25T01:01:33", -14.500, 358.098)] // C1138639
+    public void TheCraftSeesTheSideInItsPhotos(int mission, string name, string date, double latitude, double longitude)
+    {
+        var utc = DateTime.Parse(date, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+        double jd = AstroTime.ToJulianDayTT(utc);
+        var moon = System.Find(name)!;
+        Assert.True(GlobeCatalog.TryGet(moon.Id, out var globe));
+        var below = globe.Rotation.ToBodyFixed(Spacecraft.For(MissionCatalog.All[mission], System).PositionAt(jd) - moon.PositionAt(jd), utc);
+        Assert.Equal(latitude, below.LatitudeDeg, 0.1);
+        Assert.Equal(0, Math.IEEERemainder(below.LongitudeDeg - longitude, 360), 0.1);
+    }
 
     /// <summary>The same heights as the messages give, which are checked against NASA's.</summary>
     [Theory]

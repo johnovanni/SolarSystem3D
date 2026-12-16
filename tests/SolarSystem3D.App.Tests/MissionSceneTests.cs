@@ -341,30 +341,46 @@ public class MissionSceneTests(ITestOutputHelper output)
         Assert.Equal(["Voyager 1", "Earth", "Voyager 1"], kinds);
     });
 
-    /// <summary>A close-up shows the side of the moon that the craft sees, large and in the middle, and stays there while the clock runs.</summary>
+    /// <summary>
+    /// A close-up shows the side of the moon that the craft sees, large and in the middle, and stays there while the clock runs. If most of that side
+    /// is in the dark, as at Triton, the camera goes round toward the Sun, no farther than needed, and a note says so.
+    /// </summary>
     [Theory]
-    [InlineData(0, "Io")]
-    [InlineData(0, "Titan")]
-    [InlineData(1, "Ganymede")]
-    [InlineData(1, "Triton")]
-    public void ACloseUpShowsTheSideThatTheCraftSees(int mission, string name) => TestApp.OnUiThread(() =>
+    [InlineData(0, "Io", 0, true)]
+    [InlineData(0, "Titan", 0, true)]
+    [InlineData(1, "Ganymede", 0, true)]
+    [InlineData(1, "Ganymede", -6, false)]
+    [InlineData(1, "Triton", 0, true)]
+    [InlineData(1, "Triton", -5, false)]
+    public void ACloseUpShowsTheSideThatTheCraftSees(int mission, string name, int hours, bool dark) => TestApp.OnUiThread(() =>
     {
         var s = Riding(MissionCatalog.All[mission], name);
         var moon = s.System.Find(name)!;
-        var seen = (moon.Position - s.Missions.Craft!.Position).Normalized();
+        s.Vm.Clock.Utc = s.Vm.Clock.Utc.AddHours(hours);
+        s.Seconds(2);
+        Assert.Equal(name, s.Missions.CloseUpBody!.Name);
+        var (seen, sun) = ((moon.Position - s.Missions.Craft!.Position).Normalized(), (moon.Position - s.System.Sun.Position).Normalized());
+        double phase = RideCamera.AngleDegrees(seen, sun);
+        output.WriteLine($"{name} {hours} h: the craft sees it with the Sun {phase:F0} degrees to the side");
+        Assert.Equal(dark, phase > 60);
         s.Missions.CloseUpCommand.Execute(null);
         s.Seconds(2);
         Assert.Same(moon, s.Controller.Center);
         Assert.True(FromMiddle(s, moon.Position) < 1e-6);
         var cam = s.Camera;
         Assert.Equal(5, cam.LookDirection.Length * 149_597_870.7 / moon.RadiusKm, 0.01);
-        Assert.True(Vector3d.Dot(new Vector3d(cam.LookDirection.X, cam.LookDirection.Y, cam.LookDirection.Z).Normalized(), seen) > 0.9999);
+        var look = new Vector3d(cam.LookDirection.X, cam.LookDirection.Y, cam.LookDirection.Z);
+        Assert.Equal(Math.Min(phase, 60), RideCamera.AngleDegrees(look, sun), 0.1);
+        Assert.Equal(Math.Max(0, phase - 60), RideCamera.AngleDegrees(look, seen), 0.1);
+        Assert.Equal(dark ? $"{name} is shown from its sunlit side. The side toward {MissionCatalog.All[mission].Name} was mostly dark" : "", s.Missions.CloseUpNote);
+        Assert.Equal(dark, s.Missions.HasNotes && s.Missions.CloseUpNote != "");
 
         s.Vm.Clock.IsRunning = true;
         s.Seconds(3);
         Assert.Same(moon, s.Controller.Center);
         Assert.True(FromMiddle(s, moon.Position) < 1e-6);
         s.Missions.BackToCraftCommand.Execute(null);
+        Assert.Equal("", s.Missions.CloseUpNote);
         s.Seconds(2);
         Assert.Same(s.Missions.Craft, s.Controller.Center);
         Assert.True(s.Missions.IsRideAlong);

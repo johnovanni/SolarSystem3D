@@ -21,7 +21,7 @@ public class MissionsViewModelTests
         public object CaptureView() { Asked.Add("capture"); return View; }
         public void RideAlong(bool waitForCamera) => Asked.Add(waitForCamera ? "arrive" : "ride");
         public void WholePath() => Asked.Add("whole");
-        public void CloseUp(CelestialBody body) => Asked.Add("close-up of " + body.Name);
+        public bool CloseUp(CelestialBody body) { Asked.Add("close-up of " + body.Name); return false; }
         public void EventReached() => Asked.Add("event");
         public void DateSet() => Asked.Add("date");
         public void Leave(object? view) => Asked.Add(ReferenceEquals(view, View) ? "leave to the same view" : "leave to another view");

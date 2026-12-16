@@ -179,7 +179,7 @@ center and not the surface.
 | Craft | Body | Time in the app | App, from center | Published, from center | Difference | App, height |
 |---|---|---|---|---|---|---|
 | Voyager 1 | Jupiter | 1979-03-05 12:04:35 | 348,892 km | 348,890 km | 0.00% | 277,445 km |
-| Voyager 1 | Io | 1979-03-05 15:13:20 | 20,569 km | 20,570 km | 0.00% | 18,748 km |
+| Voyager 1 | Io | 1979-03-05 15:13:20 | 20,569 km | 20,570 km | 0.00% | 18,753 km |
 | Voyager 1 | Titan | 1980-11-12 05:40:22 | 6,499 km | 6,490 km | +0.14% | 3,924 km |
 | Voyager 1 | Saturn | 1980-11-12 23:45:43 | 184,141 km | 184,300 km | -0.09% | 126,295 km |
 | Voyager 2 | Ganymede | 1979-07-09 07:14:31 | 62,127 km | 62,130 km | 0.00% | 59,496 km |

@@ -30,8 +30,9 @@ public interface IMissionScene
 
     void WholePath();
 
-    /// <summary>Centers on a moon or planet and flies close to it, looking at it from the craft's side.</summary>
-    void CloseUp(CelestialBody body);
+    /// <summary>Centers on a moon or planet and flies close to it, looking at it from the craft's side, or if that is mostly dark, from farther round toward the Sun.</summary>
+    /// <returns>Whether it is seen from farther round.</returns>
+    bool CloseUp(CelestialBody body);
 
     /// <summary>The clock has reached or passed an event by running.</summary>
     void EventReached();
@@ -247,10 +248,18 @@ public sealed partial class MissionsViewModel : ObservableObject
     private void CloseUp()
     {
         if (!IsOn || CloseUpBody is not { } moon) return;
+        bool turned = Scene?.CloseUp(moon) ?? false;
         View = MissionView.Elsewhere;
-        Scene?.CloseUp(moon);
         _main.SelectedBody = moon;
+        CloseUpNote = turned ? $"{moon.Name} is shown from its sunlit side. The side toward {Current!.Name} was mostly dark" : "";
     }
+
+    /// <summary>Says that a close-up does not show what the craft sees. It goes when another view is asked for.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNotes))]
+    private string _closeUpNote = "";
+
+    partial void OnViewChanged(MissionView value) => CloseUpNote = "";
 
     /// <summary>Whether something else than the craft is selected, so that the panel needs a way back to it.</summary>
     public bool CanGoBack => IsOn && _main.SelectedBody != Craft;
@@ -295,7 +304,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         OnPropertyChanged(nameof(HasNotes));
     }
 
-    public bool HasNotes => PathNote != "" || MapNote != "" || SizeNote != "";
+    public bool HasNotes => PathNote != "" || MapNote != "" || SizeNote != "" || CloseUpNote != "";
 
     public string PathNote => PathSeenFrom is null ? "" : $"Path shown as seen from {PathSeenFrom}";
 
