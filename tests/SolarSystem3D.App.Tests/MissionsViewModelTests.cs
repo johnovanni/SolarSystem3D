@@ -60,7 +60,7 @@ public class MissionsViewModelTests
     [Fact]
     public void AMissionNeedsTheCatalogs()
     {
-        var vm = new MainViewModel();
+        var vm = TestApp.EmptyViewModel();
         Assert.False(vm.Missions.StartCommand.CanExecute(Voyager1));
         vm.Missions.StartCommand.Execute(Voyager1);
         Assert.False(vm.Missions.IsOn);

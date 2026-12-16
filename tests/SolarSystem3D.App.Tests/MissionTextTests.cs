@@ -30,12 +30,12 @@ public class MissionTextTests
             vm.SelectedBody = body;
             foreach (var utc in new[] { Utc(1980, 11, 12), Utc(2026, 12, 15), Utc(1700) })
             {
-                var before = vm.InfoRows.ToList();
+                var before = TestApp.Rows(vm);
                 vm.Clock.Utc = utc;
-                var atOnce = vm.InfoRows.ToList();
+                var atOnce = TestApp.Rows(vm);
                 system.Update(vm.Clock.JulianDateTT);
                 vm.RefreshInfo();
-                Assert.Equal(vm.InfoRows, atOnce);
+                Assert.Equal(TestApp.Rows(vm), atOnce);
                 Assert.NotEqual(before, atOnce);
             }
         }
@@ -50,12 +50,83 @@ public class MissionTextTests
         foreach (var e in Voyager1.Events)
         {
             vm.Missions.GoToEventCommand.Execute(e);
-            Assert.Equal(MissionFacts.At(vm.Missions.Craft!, system, e.Utc)!.Rows.Select(r => new InfoRow(r.Label, r.Value)), vm.InfoRows);
+            Assert.Equal(MissionFacts.At(vm.Missions.Craft!, system, e.Utc)!.Rows, TestApp.Rows(vm));
         }
         vm.Clock.Utc = Utc(1960);
-        Assert.Equal([new InfoRow("Position", "None on this date")], vm.InfoRows);
+        Assert.Equal([("Position", "None on this date")], TestApp.Rows(vm));
         vm.Clock.Utc = Utc(1985);
-        Assert.Equal("Distance to it", vm.InfoRows[1].Label);
+        Assert.Equal("Distance to Pluto", vm.InfoRows[1].Label);
+    }
+
+    /// <summary>While the clock runs, the facts are filled in a few times a second. When it stops, they must be those of the date it stopped on.</summary>
+    [Fact]
+    public void PausingLeavesTheFactsOfTheDateItPausedOn()
+    {
+        var vm = TestApp.ViewModel(out var system);
+        vm.Missions.StartCommand.Execute(Voyager1);
+        var craft = vm.Missions.Craft!;
+        vm.Clock.Rate = TimeRate.All.Single(r => r.Name == "1 week / s");
+        foreach (var body in new CelestialBody[] { craft, system.Find("Jupiter")!, system.Find("Moon")! })
+            foreach (string way in new[] { "pause button", "date box", "end of the calendar", "end of the path" })
+            {
+                vm.SelectedBody = body;
+                vm.Clock.IsReversed = false;
+                vm.Clock.Utc = way switch { "end of the calendar" => SimulationClock.MaxTime.AddDays(-1), "end of the path" => MissionPace.PathEnd.AddDays(-1), _ => Utc(1979, 6) };
+                vm.Clock.IsRunning = true;
+                for (int k = 0; k < 30 && vm.Clock.IsRunning; k++) vm.Clock.Advance(TimeSpan.FromSeconds(1 / 30.0));
+                if (way == "pause button") vm.TogglePlayCommand.Execute(null);
+                else if (way == "date box") vm.Clock.IsRunning = false; // what the window does when the box gets the focus
+                Assert.False(vm.Clock.IsRunning);
+                var shown = TestApp.Rows(vm);
+                vm.RefreshInfo();
+                Assert.True(TestApp.Rows(vm).SequenceEqual(shown), $"{body.Name}, {way}: {string.Join("; ", shown.Except(TestApp.Rows(vm)))}");
+            }
+    }
+
+    /// <summary>The rows stay the same objects while their labels do, so that a screen reader keeps its place.</summary>
+    [Fact]
+    public void TheRowsChangeInPlace()
+    {
+        var vm = TestApp.ViewModel(out var system);
+        vm.Missions.StartCommand.Execute(Voyager1);
+        vm.Clock.IsRunning = false;
+        foreach (var body in new CelestialBody[] { vm.Missions.Craft!, system.Find("Saturn")! })
+        {
+            vm.SelectedBody = body;
+            vm.Clock.Utc = Utc(1985);
+            var rows = vm.InfoRows.ToList();
+            var before = TestApp.Rows(vm);
+            var told = new List<string?>();
+            rows[1].PropertyChanged += (_, e) => told.Add(e.PropertyName);
+            vm.Clock.Utc = Utc(1985, 2);
+            Assert.Equal(rows.Count, vm.InfoRows.Count);
+            Assert.All(rows.Zip(vm.InfoRows), p => Assert.Same(p.First, p.Second));
+            Assert.NotEqual(before, TestApp.Rows(vm));
+            Assert.Equal(["Value"], told);
+        }
+        vm.SelectedBody = system.Find("Titan"); // other labels: other rows
+        Assert.Contains(vm.InfoRows, r => r.Label == "Distance from Saturn");
+    }
+
+    /// <summary>Choosing the mission that is on already does not throw the user back to the launch.</summary>
+    [Fact]
+    public void ChoosingTheMissionThatIsOnRidesAlong()
+    {
+        var vm = TestApp.ViewModel(out var system);
+        var missions = vm.Missions;
+        missions.StartCommand.Execute(Voyager1);
+        missions.WholePathCommand.Execute(null);
+        missions.CloseMessageCommand.Execute(null);
+        vm.SelectedBody = system.Find("Saturn");
+        (vm.Clock.Utc, vm.Clock.IsRunning) = (Utc(1985), false);
+        missions.CloseMessageCommand.Execute(null);
+        missions.SpeedChoice = TimeRate.All[3];
+        missions.StartCommand.Execute(Voyager1);
+        Assert.Equal((Utc(1985), false, true, true), (vm.Clock.Utc, vm.Clock.IsRunning, missions.IsRideAlong, vm.IsCraftSelected));
+        Assert.Same(TimeRate.All[3], missions.SpeedChoice);
+        Assert.Null(missions.Message);
+        missions.StartCommand.Execute(Voyager2);
+        Assert.Equal(Voyager2.Events[0].Utc, vm.Clock.Utc);
     }
 
     // ------------------------------------------------------------------ the panel on the right
@@ -191,16 +262,16 @@ public class MissionTextTests
             Assert.Equal(rows.Select((_, k) => (k <= current, k == current)), rows.Select(r => (r.IsReached, r.IsCurrent)));
             Assert.Equal((last, next), (missions.LastEventText, missions.NextEventText));
         }
-        Expect(0, "Last event: Launch, 1977", "Next event: Jupiter, 1979");
-        Assert.Equal("Launch, September 5, 1977, the last event", rows[0].SpokenName);
-        Assert.Equal("Jupiter, March 5, 1979, still to come", rows[1].SpokenName);
+        Expect(0, "Latest event: Launch, 1977", "Next event: Jupiter, 1979");
+        Assert.Equal("Launch, September 5, 1977 UTC, the latest event reached", rows[0].SpokenName);
+        Assert.Equal("Jupiter, March 5, 1979 UTC, still to come", rows[1].SpokenName);
         missions.GoToEventCommand.Execute(Voyager1.Events[4]);
-        Expect(4, "Last event: Saturn, 1980", "Next event: Pale Blue Dot photo, 1990");
-        Assert.Equal("Titan, November 12, 1980, passed", rows[3].SpokenName);
+        Expect(4, "Latest event: Saturn, 1980", "Next event: Pale Blue Dot photo, 1990");
+        Assert.Equal("Titan, November 12, 1980 UTC, passed", rows[3].SpokenName);
         missions.GoToEventCommand.Execute(Voyager1.Events[^1]);
-        Expect(7, "Last event: One light-day from Earth, 2026", "Next event: none");
+        Expect(7, "Latest event: One light-day from Earth, 2026", "Next event: none");
         vm.Clock.Utc = Utc(1960);
-        Expect(-1, "Last event: none yet", "Next event: Launch, 1977");
+        Expect(-1, "Latest event: none yet", "Next event: Launch, 1977");
         Assert.Same(rows, missions.Timeline); // so the keyboard focus stays where it is
 
         missions.StartCommand.Execute(Voyager2);

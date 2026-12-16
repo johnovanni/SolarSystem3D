@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Media.Media3D;
 using AstroCore.Astronomy;
 using HelixToolkit.Wpf;
@@ -390,7 +391,7 @@ public class MissionSceneTests(ITestOutputHelper output)
     // ------------------------------------------------------------------ the whole path, and other bodies
 
     [Fact]
-    public void TheWholePathKeepsTheSunInTheMiddleAndTheCraftInView() => TestApp.OnUiThread(() =>
+    public void TheWholePathKeepsTheSunInItsPlaceAndTheCraftInView() => TestApp.OnUiThread(() =>
     {
         var s = Riding(Voyager1, "Saturn");
         s.Missions.WholePathCommand.Execute(null);
@@ -402,10 +403,11 @@ public class MissionSceneTests(ITestOutputHelper output)
         {
             s.Frame(0.2);
             Assert.Equal("10", s.Controller.PathSeenFrom ?? "10");
-            Assert.True(FromMiddle(s, s.System.Sun.Position) < 1e-6);
+            Assert.True(new Projector(s.Camera, 1150, 760).TryProject(new Point3D(), out var sun));
+            Assert.True((sun - new Point(575, (760 + RideCamera.MessageHeight(1150)) / 2)).Length < 1e-3, $"The Sun is at {sun}"); // the middle of what is left under a message
             var at = s.Missions.Craft!.Position;
             Assert.True(new Projector(s.Camera, 1150, 760).TryProject(new Point3D(at.X, at.Y, at.Z), out var screen));
-            Assert.True(screen.X is > 40 and < 1110 && screen.Y is > 30 and < 730, $"({screen}) at {s.Vm.Clock.Utc:u}");
+            Assert.True(screen.X is > 40 and < 1110 && screen.Y > RideCamera.MessageHeight(1150) + 12 && screen.Y < 730, $"({screen}) at {s.Vm.Clock.Utc:u}");
             Assert.True(Vector3D.AngleBetween(direction, s.Camera.LookDirection) < 1e-4);
         }
         Assert.Equal(MissionPace.PathEnd, s.Vm.Clock.Utc);
@@ -415,6 +417,48 @@ public class MissionSceneTests(ITestOutputHelper output)
         s.Vm.Clock.Utc = Utc(1978);
         s.Seconds(1);
         Assert.Equal(left, View(s));
+    });
+
+    /// <summary>The camera looks over the Sun, but the wheel still goes to the Sun and not past it, also after the view was turned.</summary>
+    [Fact]
+    public void TheWheelKeepsTheSunInItsPlaceInTheWholePath() => TestApp.OnUiThread(() =>
+    {
+        var s = Riding(Voyager1, "Saturn");
+        s.Vm.Clock.IsRunning = false;
+        s.Missions.WholePathCommand.Execute(null);
+        s.Seconds(2);
+        Point Sun()
+        {
+            Assert.True(new Projector(s.Camera, 1150, 760).TryProject(new Point3D(), out var sun));
+            return sun;
+        }
+        foreach (bool turned in new[] { false, true })
+        {
+            if (turned)
+            {
+                var about = s.Camera.Position + s.Camera.LookDirection; // as HelixToolkit turns it: about the point it looks at
+                var m = new Matrix3D();
+                m.RotateAt(new Quaternion(new Vector3D(0, 0, 1), 50), about);
+                (s.Camera.Position, s.Camera.LookDirection, s.Camera.UpDirection) =
+                    (m.Transform(s.Camera.Position), m.Transform(s.Camera.LookDirection), m.Transform(s.Camera.UpDirection));
+            }
+            var before = Sun();
+            double far = s.Camera.LookDirection.Length;
+            for (int k = 0; k < 20; k++) s.Controller.Wheel(120);
+            s.Settle();
+            Assert.InRange(s.Camera.LookDirection.Length / far, 0.05, 0.1);
+            Assert.True((Sun() - before).Length < 0.01, $"The Sun went from {before} to {Sun()}");
+            for (int k = 0; k < 20; k++) s.Controller.Wheel(-120);
+            s.Settle();
+            Assert.True((Sun() - before).Length < 0.01);
+        }
+
+        // Moved to look at something else, it zooms toward that, as everywhere.
+        s.Camera.Position += new Vector3D(3, 0, 0);
+        var target = s.Camera.Position + s.Camera.LookDirection;
+        s.Controller.Wheel(120);
+        s.Settle();
+        Assert.True((s.Camera.Position + s.Camera.LookDirection - target).Length < 1e-9);
     });
 
     [Fact]
@@ -709,7 +753,7 @@ public class MissionSceneTests(ITestOutputHelper output)
         s.Vm.Clock.IsRunning = false;
         s.Vm.Clock.Utc = Utc(1960);
         s.Frames(3);
-        Assert.Equal([new InfoRow("Position", "None on this date")], s.Vm.InfoRows);
+        Assert.Equal([("Position", "None on this date")], TestApp.Rows(s.Vm));
         s.Vm.Clock.Utc = Utc(1985);
         s.Frames(3);
         Assert.Contains(s.Vm.InfoRows, r => r.Label == "Distance from the Sun");

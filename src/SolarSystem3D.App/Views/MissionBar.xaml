@@ -69,7 +69,11 @@
                                         <Ellipse x:Name="Center" Width="14" Height="14" Fill="{StaticResource MissionBrush}" Visibility="{Binding IsReached, Converter={StaticResource TrueToVisible}}"/>
                                     </Grid>
                                     <StackPanel Style="{StaticResource HiddenWhenNarrow}">
-                                        <TextBlock x:Name="EventName" Text="{Binding Name}" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"/>
+                                        <Grid>
+                                            <!-- Keeps room for the bold name, so that the bar does not change its height when it is this event's turn. -->
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Visibility="Hidden"/>
+                                            <TextBlock x:Name="EventName" Text="{Binding Name}" FontSize="14" TextAlignment="Center" TextWrapping="Wrap"/>
+                                        </Grid>
                                         <TextBlock Text="{Binding Year}" FontSize="14" TextAlignment="Center"/>
                                     </StackPanel>
                                 </StackPanel>

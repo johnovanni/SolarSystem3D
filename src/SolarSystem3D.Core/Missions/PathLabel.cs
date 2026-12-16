@@ -26,6 +26,12 @@ public static class PathLabels
     };
 
     /// <summary>
+    /// For the flybys of Jupiter, instead of the sentence for <see cref="PathLabel.Tracked"/>: CREDITS.md says why their files are labeled so.
+    /// </summary>
+    public const string InferredTracking =
+        "JPL's file does not say how this part was made, but its author describes fitting such paths to radio tracking from the flight.";
+
+    /// <summary>
     /// How good it is, in one plain sentence. The figures are the corrections listed in Data/Embedded/Missions/CREDITS.md, which show how far the
     /// design paths were from the tracked ones where they meet. The paths after 1992 carry on from the last tracking that JPL's files used; the
     /// Voyagers have been tracked since.

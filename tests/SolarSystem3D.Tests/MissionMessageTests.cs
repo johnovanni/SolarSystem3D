@@ -54,7 +54,7 @@ public class MissionMessageTests
             Assert.DoesNotContain("has not", before.Text);
 
             var after = MissionMessages.Hidden(m, MissionState.AfterEnd);
-            Assert.Contains("January 1, 2050", after.Text);
+            Assert.Contains("January 1, 2050 UTC", after.Text);
             Assert.All(new[] { before, after }, x => Assert.True(x.Text.Length < 160 && x.Title.Length > 0));
         }
         Assert.Equal("Voyager 1 is not shown on this date. Its path starts on September 5, 1977, at 13:59 UTC, 63 minutes after launch.",

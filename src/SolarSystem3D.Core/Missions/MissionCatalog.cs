@@ -75,7 +75,7 @@ public static class MissionCatalog
     private static MissionEvent Event(string name, string utc, string message, TimeSpan slow, string slowedFor, string? bodyId)
     {
         var date = Utc(utc);
-        return new MissionEvent(name, date.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture), date, message, slow, slowedFor, bodyId);
+        return new MissionEvent(name, date.ToString("MMMM d, yyyy 'UTC'", CultureInfo.InvariantCulture), date, message, slow, slowedFor, bodyId);
     }
 
     private static DateTime Utc(string date) => DateTime.ParseExact(date, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture,

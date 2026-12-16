@@ -102,8 +102,8 @@ public sealed partial class MissionsViewModel : ObservableObject
         for (int k = 0; k < Timeline.Count; k++) (Timeline[k].IsReached, Timeline[k].IsCurrent) = (k <= EventIndex, k == EventIndex);
     }
 
-    /// <summary>For a view too narrow to name every event: "Last event: Saturn, 1980".</summary>
-    public string LastEventText => "Last event: " + (EventIndex >= 0 && EventIndex < Timeline.Count ? Named(Timeline[EventIndex]) : "none yet");
+    /// <summary>For a view too narrow to name every event: "Latest event: Saturn, 1980".</summary>
+    public string LastEventText => "Latest event: " + (EventIndex >= 0 && EventIndex < Timeline.Count ? Named(Timeline[EventIndex]) : "none yet");
     public string NextEventText => "Next event: " + (EventIndex + 1 < Timeline.Count ? Named(Timeline[EventIndex + 1]) : "none");
 
     private static string Named(MissionEventItem e) => $"{e.Name}, {e.Year}";
@@ -122,12 +122,17 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     /// <summary>
     /// Goes to the launch, rides along and runs the clock at the automatic speed. Starting another mission while one is on keeps what
-    /// <see cref="Leave"/> goes back to.
+    /// <see cref="Leave"/> goes back to. Choosing the one that is on already only rides along.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanStart))]
     private void Start(Mission? mission)
     {
         if (mission is null || _main.System is not { } system) return;
+        if (mission == Current)
+        {
+            Ride(waitForCamera: false);
+            return;
+        }
         var craft = Spacecraft.For(mission, system);
         Session.Start(mission, () => new BeforeMission(Clock.Utc, Clock.IsRunning, Clock.IsReversed, Clock.Rate.Name, _main.SelectedBody?.Id,
             new BeforeView(_main.SelectedBody, Scene?.CaptureView())));

@@ -30,7 +30,7 @@ public static class MissionMessages
                     $"{m.Name} is not shown on this date. Its path starts on {start:MMMM d, yyyy}, at {start:HH:mm} UTC, {(start - m.LaunchUtc).TotalMinutes:0} minutes after launch."));
             case MissionState.AfterEnd:
                 return new MissionMessage("After the path ends", "", string.Create(Inv,
-                    $"{m.Name} is not shown on this date. Its predicted path ends on {MissionPace.PathEnd:MMMM d, yyyy}."));
+                    $"{m.Name} is not shown on this date. Its predicted path ends on {MissionPace.PathEnd:MMMM d, yyyy} UTC."));
             default:
                 throw new ArgumentOutOfRangeException(nameof(state), state, "The spacecraft is not hidden.");
         }

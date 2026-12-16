@@ -11,7 +11,7 @@ namespace SolarSystem3D.App.Controllers;
 
 /// <summary>
 /// The camera during a mission. It flies to the view asked for, then keeps it: riding along, the planet being passed stays behind the craft, and
-/// in the whole path, the path flown so far stays in view. A drag or a turn of the wheel stops it at once and hands the camera to the user.
+/// in the whole path, the path flown so far stays in view and clear of the messages. A drag or a turn of the wheel stops it at once and hands the camera to the user.
 /// </summary>
 /// <remarks>
 /// It moves the camera once a frame (<see cref="Move"/>), as <see cref="RideCamera"/>, <see cref="CameraFlight"/> and <see cref="RideGuide"/>
@@ -32,6 +32,7 @@ internal sealed class MissionController : IMissionScene
     private Flight? _flight;
     private bool _guided; // the camera is ours, not the user's
     private (Point3D, Vector3D, Vector3D) _left; // how we last left the camera
+    private Vector3D _lookedAt; // where we last pointed it, from the scene's center
     private bool _pressed, _clicked;
     private MissionState _shownFor; // what the ride-along view was chosen for
     private bool _byItself; // the clock ran into that state, so nobody asked for the view to change
@@ -87,7 +88,7 @@ internal sealed class MissionController : IMissionScene
         _scene.ZoomToward = null;
         _scene.CenterOn(_scene.System!.Sun);
         var direction = Extent().ViewDirection;
-        FlyTo(CameraPose.Toward(direction, WholePathDistance(direction, RideCamera.Level(direction, new Vector3d(0, 0, 1), 180)), new Vector3d(0, 0, 1)));
+        FlyTo(WholePathView(direction, RideCamera.Level(direction, new Vector3d(0, 0, 1), 180)));
     }
 
     public void EventReached()
@@ -153,6 +154,17 @@ internal sealed class MissionController : IMissionScene
         _flight = new Flight(new CameraFlight(ToPose(Read(cam)), end, seconds), seconds, flight.ClockWaits, flight.Finish is null ? null : FromPose(end));
         _guided = false;
         return true;
+    }
+
+    /// <summary>
+    /// Where a turn of the wheel takes the camera in the view of the whole path, which looks over the Sun and not at it: the Sun stays where it is
+    /// on the screen. Null if this is another view, or the user has moved it to look at something else. Turning it does not count.
+    /// </summary>
+    public Point3D? ZoomWholePath(Point3D position, Vector3D look, double factor)
+    {
+        if (!Missions.IsWholePath || ((Vector3D)position + look - _lookedAt).Length > 1e-6 * look.Length) return null;
+        _lookedAt *= factor;
+        return (Point3D)((Vector3D)position * factor);
     }
 
     /// <summary>The user has centered the view on a body by another way than the two mission views.</summary>
@@ -248,7 +260,13 @@ internal sealed class MissionController : IMissionScene
         CameraPose next;
         if (Missions.IsWholePath)
         {
-            next = _guide.Zoom(now, WholePathDistance(now.Look.Normalized(), now.Up), seconds);
+            var view = WholePathView(now.Look.Normalized(), now.Up);
+            if ((view.Position * (now.Look.Length / view.Look.Length) - now.Position).Length > 1e-3 * now.Look.Length)
+            {
+                FlyTo(view); // the window has another size, and so another part of the view is left under the messages
+                return;
+            }
+            next = _guide.Zoom(now, view.Look.Length, seconds);
         }
         else if (Missions.IsRideAlong && BodyToWatch() is { } body)
         {
@@ -299,11 +317,12 @@ internal sealed class MissionController : IMissionScene
         return _extent;
     }
 
-    private double WholePathDistance(Vector3d direction, Vector3d up)
+    private CameraPose WholePathView(Vector3d direction, Vector3d up)
     {
         double width = Math.Max(1, _viewport.ActualWidth), height = Math.Max(1, _viewport.ActualHeight);
         double across = Math.Tan(Camera!.FieldOfView * Math.PI / 360); // WPF's FieldOfView is horizontal
-        return RideCamera.FitDistance(Extent().FlownBy(_vm.Clock.JulianDateTT), direction, up, across, across * height / width);
+        return RideCamera.WholePathView(Extent().FlownBy(_vm.Clock.JulianDateTT), direction, up, across, across * height / width,
+            RideCamera.MessageHeight(width) / height);
     }
 
     // ------------------------------------------------------------------ the camera
@@ -347,6 +366,7 @@ internal sealed class MissionController : IMissionScene
     {
         (cam.Position, cam.LookDirection, cam.UpDirection) = view;
         _left = Read(cam);
+        _lookedAt = (Vector3D)view.Position + view.Look;
     }
 
     private static CameraPose ToPose((Point3D Position, Vector3D Look, Vector3D Up) view) =>

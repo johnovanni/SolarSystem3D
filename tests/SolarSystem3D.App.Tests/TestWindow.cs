@@ -27,13 +27,17 @@ namespace SolarSystem3D.App.Tests;
 /// </summary>
 internal sealed class TestWindow : IDisposable
 {
+    private const int Popup = unchecked((int)0x80000000); // WS_POPUP, and not WS_VISIBLE
     private static readonly BlockingCollection<Action> Work = [];
+    private static HwndSource? _mark;
     private static readonly Lazy<Thread> UiThread = new(() =>
     {
         var thread = new Thread(() =>
         {
             Application.ResourceAssembly ??= typeof(App).Assembly;
+            _ = WindowWatch.Instance; // from before the first window
             CreateAppThatNeverStarts();
+            _mark = new HwndSource(new HwndSourceParameters("mark", 1, 1) { WindowStyle = Popup });
             foreach (var work in Work.GetConsumingEnumerable()) work();
         }) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
@@ -59,7 +63,7 @@ internal sealed class TestWindow : IDisposable
 
     /// <summary>
     /// Runs a test on the one thread that has the app's styles. Everything that uses WPF runs there, one after another: WPF allows one app object in
-    /// a process, and HelixToolkit keeps objects that belong to the first thread that used them.
+    /// a process, and HelixToolkit keeps objects that belong to the first thread that used them. A test that shows a window fails.
     /// </summary>
     public static void Run(Action test)
     {
@@ -68,7 +72,12 @@ internal sealed class TestWindow : IDisposable
         using var done = new ManualResetEventSlim();
         Work.Add(() =>
         {
-            try { test(); }
+            try
+            {
+                test();
+                var shown = WindowWatch.Instance.Shown(_mark!.Handle);
+                Assert.True(shown.Count == 0, "A test put a window on the screen: " + string.Join(", ", shown));
+            }
             catch (Exception ex) { failed = ExceptionDispatchInfo.Capture(ex); }
             done.Set();
         });
@@ -84,7 +93,7 @@ internal sealed class TestWindow : IDisposable
     {
         // What Windows takes for the frame and the title bar.
         (Width, Height) = maximized ? (width, height - 31) : (width - 16, height - 39);
-        Window = new MainWindow();
+        Window = new MainWindow(TestApp.BuiltIn);
         Vm = (MainViewModel)Window.DataContext;
         TestApp.MakeFramesByHand(Controller);
         Vm.Clock.Utc = new DateTime(2026, 12, 15, 18, 30, 0, DateTimeKind.Utc);
@@ -100,11 +109,13 @@ internal sealed class TestWindow : IDisposable
             },
         };
         Window.Shortcuts.Listen(Root); // as the window does
-        _source = new HwndSource(new HwndSourceParameters("hidden test window", Width, Height) { WindowStyle = unchecked((int)0x80000000) }) { RootVisual = Root }; // a popup, not visible
+        Root.AddHandler(ToolTipService.ToolTipOpeningEvent, new ToolTipEventHandler((_, e) => e.Handled = true)); // a tooltip is a window on the screen
+        _source = new HwndSource(new HwndSourceParameters("hidden test window", Width, Height) { WindowStyle = Popup }) { RootVisual = Root };
         ((UIElement)Window.FindName("LoadingText")).Visibility = Visibility.Collapsed;
         Layout();
     }
 
+    public IntPtr Handle => _source.Handle;
     public int Width { get; }
     public int Height { get; }
     public MainWindow Window { get; }
@@ -137,9 +148,12 @@ internal sealed class TestWindow : IDisposable
     /// <summary>Does what waits at this priority or above.</summary>
     public static void Pump(DispatcherPriority priority) => Dispatcher.CurrentDispatcher.Invoke(() => { }, priority);
 
+    /// <summary>Moves the time of the frames on.</summary>
+    public TimeSpan Now(double seconds) => _now += TimeSpan.FromSeconds(seconds);
+
     public void Seconds(double seconds)
     {
-        for (int k = (int)Math.Round(seconds * 30); k > 0; k--) Controller.Frame(_now += TimeSpan.FromSeconds(1 / 30.0));
+        for (int k = (int)Math.Round(seconds * 30); k > 0; k--) Controller.Frame(Now(1 / 30.0));
         Layout();
     }
 
@@ -222,7 +236,6 @@ internal sealed class TestWindow : IDisposable
     public void Dispose()
     {
         _source.Dispose();
-        Assert.All(Application.Current.Windows.Cast<Window>(), w => Assert.False(w.IsVisible)); // a test never puts a window on the screen
         Assert.Null(App.SunPictures); // nor downloads anything
     }
 }

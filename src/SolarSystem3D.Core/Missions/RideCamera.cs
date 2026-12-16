@@ -73,17 +73,41 @@ public static class RideCamera
     internal static double SignedAngle(Vector3d from, Vector3d to, Vector3d axis) =>
         Math.Atan2(Vector3d.Dot(Vector3d.Cross(from, to), axis), Vector3d.Dot(from, to)) / Frames.Deg;
 
-    /// <summary>How far back the camera must be, looking along <paramref name="direction"/> at (0,0,0), to see all the points.</summary>
+    /// <summary>
+    /// How much of the top of the view, in pixels, is kept free for the messages in the view of the whole path, where the craft can be anywhere: the
+    /// height of the tallest message at this width, with the space around it. It is kept free without a message too, so that nothing moves when one
+    /// is closed. (A test compares it with the messages.)
+    /// </summary>
+    public static double MessageHeight(double viewWidth) => viewWidth < 440 ? 182 : viewWidth < 640 ? 158 : 118;
+
+    /// <summary>
+    /// The view of the whole path, with (0,0,0), the Sun, in the middle of what is left under the messages. The camera is raised for that, and
+    /// looks over the Sun.
+    /// </summary>
+    /// <param name="tanHalfWidth">Tangent of half the view's width as an angle.</param>
+    /// <param name="covered">The part of the view's height, from the top, that messages can cover.</param>
+    public static CameraPose WholePathView(IEnumerable<Vector3d> points, Vector3d direction, Vector3d up, double tanHalfWidth, double tanHalfHeight, double covered)
+    {
+        covered = Math.Clamp(covered, 0, 0.5);
+        double raised = tanHalfHeight * covered;
+        double distance = FitDistance(points, direction, up, tanHalfWidth, tanHalfHeight - raised, raised);
+        return new CameraPose((up * raised - direction) * distance, direction * distance, up);
+    }
+
+    /// <summary>How far back the camera must be, looking along <paramref name="direction"/>, to see all the points around (0,0,0).</summary>
     /// <param name="up">At a right angle to the direction.</param>
     /// <param name="tanHalfWidth">Tangent of half the view's width as an angle.</param>
-    public static double FitDistance(IEnumerable<Vector3d> points, Vector3d direction, Vector3d up, double tanHalfWidth, double tanHalfHeight)
+    /// <param name="tanHalfHeight">The same for the height that the points may fill, above and below (0,0,0).</param>
+    /// <param name="raised">How much higher than (0,0,0) the camera is, as a part of its distance.</param>
+    public static double FitDistance(IEnumerable<Vector3d> points, Vector3d direction, Vector3d up, double tanHalfWidth, double tanHalfHeight, double raised = 0)
     {
         ArgumentNullException.ThrowIfNull(points);
         var right = Vector3d.Cross(direction, up);
         double distance = 0;
         foreach (var p in points)
         {
-            double across = Math.Abs(Vector3d.Dot(p, right)) / tanHalfWidth, upward = Math.Abs(Vector3d.Dot(p, up)) / tanHalfHeight;
+            double across = Math.Abs(Vector3d.Dot(p, right)) / tanHalfWidth, 
+                upward = Math.Abs(Vector3d.Dot(p, up) + raised * Vector3d.Dot(p, direction)) / tanHalfHeight;
             double inFront = Math.Max(Math.Max(across, upward) / FillOfView, 0.1 * p.Length); // a point on the line of sight is never at the camera
             distance = Math.Max(distance, inFront - Vector3d.Dot(p, direction));
         }
@@ -92,13 +116,12 @@ public static class RideCamera
 
     /// <summary>
     /// The direction that shows a path from the side, looking down on the planets at 35 degrees, where <paramref name="farEnd"/> is the far end
-    /// of the path from the Sun. Of the two sides, the one nearer to the app's opening view.
+    /// of the path from the Sun. Of the two sides, the one that has the far end on the left, as the view cube is at the bottom right.
     /// </summary>
     public static Vector3d WholePathDirection(Vector3d farEnd)
     {
         const double down = 35 * Frames.Deg;
-        var side = SquareTo(farEnd.Normalized());
-        if (side.Y < 0) side = -side; // the opening view looks along +Y
+        var side = SquareTo(farEnd.Normalized()); // this side, not the opposite one, has it on the left
         return side * Math.Cos(down) - North * Math.Sin(down);
     }
 

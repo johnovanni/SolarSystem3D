@@ -59,24 +59,24 @@ public class MissionCatalogTests(ITestOutputHelper output)
         static string[] Rows(string id) => Get(id).Events.Select(e => $"{e.Name} | {e.Utc:yyyy-MM-dd HH:mm} | {e.DateText}").ToArray();
         Assert.Equal(new[]
         {
-            "Launch | 1977-09-05 13:59 | September 5, 1977",
-            "Jupiter | 1979-03-05 12:04 | March 5, 1979",
-            "Io | 1979-03-05 15:13 | March 5, 1979",
-            "Titan | 1980-11-12 05:40 | November 12, 1980",
-            "Saturn | 1980-11-12 23:46 | November 12, 1980",
-            "Pale Blue Dot photo | 1990-02-14 04:48 | February 14, 1990",
-            "Interstellar space | 2012-08-25 12:00 | August 25, 2012",
-            "One light-day from Earth | 2026-11-18 10:16 | November 18, 2026",
+            "Launch | 1977-09-05 13:59 | September 5, 1977 UTC",
+            "Jupiter | 1979-03-05 12:04 | March 5, 1979 UTC",
+            "Io | 1979-03-05 15:13 | March 5, 1979 UTC",
+            "Titan | 1980-11-12 05:40 | November 12, 1980 UTC",
+            "Saturn | 1980-11-12 23:46 | November 12, 1980 UTC",
+            "Pale Blue Dot photo | 1990-02-14 04:48 | February 14, 1990 UTC",
+            "Interstellar space | 2012-08-25 12:00 | August 25, 2012 UTC",
+            "One light-day from Earth | 2026-11-18 10:16 | November 18, 2026 UTC",
         }, Rows("voyager-1"));
         Assert.Equal(new[]
         {
-            "Launch | 1977-08-20 15:32 | August 20, 1977",
-            "Jupiter | 1979-07-09 22:29 | July 9, 1979",
-            "Saturn | 1981-08-26 03:24 | August 26, 1981",
-            "Uranus | 1986-01-24 17:59 | January 24, 1986",
-            "Neptune | 1989-08-25 03:56 | August 25, 1989",
-            "Triton | 1989-08-25 09:10 | August 25, 1989",
-            "Interstellar space | 2018-11-05 12:00 | November 5, 2018",
+            "Launch | 1977-08-20 15:32 | August 20, 1977 UTC",
+            "Jupiter | 1979-07-09 22:29 | July 9, 1979 UTC",
+            "Saturn | 1981-08-26 03:24 | August 26, 1981 UTC",
+            "Uranus | 1986-01-24 17:59 | January 24, 1986 UTC",
+            "Neptune | 1989-08-25 03:56 | August 25, 1989 UTC",
+            "Triton | 1989-08-25 09:10 | August 25, 1989 UTC",
+            "Interstellar space | 2018-11-05 12:00 | November 5, 2018 UTC",
         }, Rows("voyager-2"));
     }
 
@@ -92,7 +92,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 output.WriteLine($"{m.Name}, {e.Name}, {e.Utc:yyyy-MM-dd HH:mm} ({e.Message.Length}): {e.Message}");
                 Assert.Equal(DateTimeKind.Utc, e.Utc.Kind);
                 Assert.True(track.Covers(AstroTime.ToJulianDayTT(e.Utc)), $"{m.Name}: no path at {e.Name}");
-                Assert.Equal(e.DateText, e.Utc.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture));
+                Assert.Equal(e.DateText, e.Utc.ToString("MMMM d, yyyy 'UTC'", CultureInfo.InvariantCulture));
                 Assert.InRange(e.Message.Length, 20, 159);
                 Assert.EndsWith(".", e.Message);
                 Assert.False(string.IsNullOrWhiteSpace(e.SlowedFor));

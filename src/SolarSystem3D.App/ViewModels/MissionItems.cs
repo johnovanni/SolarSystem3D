@@ -39,5 +39,5 @@ public sealed partial class MissionEventItem(MissionEvent e, bool isFirst, bool 
     private bool _isCurrent;
 
     /// <summary>For a screen reader, and for the note that shows under the pointer: what the mark on the line says by its shape.</summary>
-    public string SpokenName => $"{Name}, {Event.DateText}, {(IsCurrent ? "the last event" : IsReached ? "passed" : "still to come")}";
+    public string SpokenName => $"{Name}, {Event.DateText}, {(IsCurrent ? "the latest event reached" : IsReached ? "passed" : "still to come")}";
 }

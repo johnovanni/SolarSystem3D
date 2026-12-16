@@ -7,6 +7,7 @@ using System.Windows.Media;
 using SolarSystem3D.App.Controllers;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.ViewModels;
+using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Diagnostics;
 using SolarSystem3D.Core.Viewing;
 
@@ -15,14 +16,17 @@ namespace SolarSystem3D.App;
 /// <summary>Main window: wires the view model to the 3D scene controller. Contains only view glue.</summary>
 public partial class MainWindow : Window
 {
-    private readonly MainViewModel _vm = new();
+    private readonly MainViewModel _vm;
     private readonly SceneController _controller;
 
     internal SceneController Controller => _controller;
     internal KeyboardShortcuts Shortcuts { get; }
 
-    public MainWindow()
+    public MainWindow() : this(new CatalogStore()) { }
+
+    internal MainWindow(CatalogStore store)
     {
+        _vm = new MainViewModel(store);
         InitializeComponent();
         DataContext = _vm;
         var snapshot = App.Snapshot;

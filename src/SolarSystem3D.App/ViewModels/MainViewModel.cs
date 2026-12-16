@@ -16,7 +16,12 @@ using AstroCore.Orbits;
 
 namespace SolarSystem3D.App.ViewModels;
 
-public sealed record InfoRow(string Label, string Value);
+/// <summary>A fact in the panel. Its value changes in place.</summary>
+public sealed partial class InfoRow(string label, string value) : ObservableObject
+{
+    public string Label { get; } = label;
+    [ObservableProperty] private string _value = value;
+}
 
 public sealed record LegendItem(string Name, System.Windows.Media.Color Color);
 
@@ -30,11 +35,13 @@ public sealed partial class MainViewModel : ObservableObject
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     private const double AuKm = 149_597_870.7;
-    private readonly CatalogStore _store = new();
+    private readonly CatalogStore _store;
     private SolarSystem? _system;
 
-    public MainViewModel()
+    /// <param name="store">The downloaded catalogs. The user's own, except in tests.</param>
+    public MainViewModel(CatalogStore store)
     {
+        _store = store;
         Clock.PropertyChanged += OnClockChanged;
         Missions = new MissionsViewModel(this);
         // Venus's map note depends on "Feature names" (GlobeSpec.CaptionFor).
@@ -148,6 +155,7 @@ public sealed partial class MainViewModel : ObservableObject
         else if (e.PropertyName == nameof(SimulationClock.IsRunning) || e.PropertyName == nameof(SimulationClock.IsReversed))
         {
             OnPropertyChanged(nameof(PlayGlyph));
+            if (!Clock.IsRunning) RefreshInfo(); // while running, the facts are up to a quarter of a second old
         }
     }
 
@@ -260,15 +268,26 @@ public sealed partial class MainViewModel : ObservableObject
     public void RefreshInfo()
     {
         _lastInfoRefresh = DateTime.UtcNow;
+        var rows = Facts();
+        // The same facts about another date change in place, so that a screen reader keeps its place.
+        if (rows.Select(r => r.Label).SequenceEqual(InfoRows.Select(r => r.Label)))
+        {
+            foreach (var (shown, row) in InfoRows.Zip(rows)) shown.Value = row.Value;
+            return;
+        }
         InfoRows.Clear();
+        foreach (var (label, value) in rows) InfoRows.Add(new(label, value));
+    }
+
+    private List<(string Label, string Value)> Facts()
+    {
+        var rows = new List<(string Label, string Value)>();
         var b = SelectedBody;
-        if (b is null || _system is null) return;
+        if (b is null || _system is null) return rows;
         double jd = Clock.JulianDateTT;
         if (b is Spacecraft craft)
         {
-            if (MissionFacts.At(craft, _system, Clock.Utc) is not { } facts) InfoRows.Add(new("Position", "None on this date"));
-            else foreach (var (label, value) in facts.Rows) InfoRows.Add(new(label, value));
-            return;
+            return MissionFacts.At(craft, _system, Clock.Utc) is { } facts ? [.. facts.Rows] : [("Position", "None on this date")];
         }
 
         static string Au(double au) => au < 0.01
@@ -277,58 +296,59 @@ public sealed partial class MainViewModel : ObservableObject
 
         var position = b.PositionAt(jd);
         if (b.Parent is { } parent)
-            InfoRows.Add(new("Distance from " + parent.Name, Au((position - parent.PositionAt(jd)).Length)));
+            rows.Add(("Distance from " + parent.Name, Au((position - parent.PositionAt(jd)).Length)));
         if (b is not Star)
-            InfoRows.Add(new("Distance from Sun", Au(position.Length)));
+            rows.Add(("Distance from Sun", Au(position.Length)));
         var earth = _system.Find("Earth");
         if (earth != null && b != earth)
         {
             double d = (position - earth.PositionAt(jd)).Length;
             double lightMin = d * AuKm / 299_792.458 / 60;
-            InfoRows.Add(new("Distance from Earth", Au(d)));
-            InfoRows.Add(new("Light time from Earth", lightMin < 120 ? $"{lightMin:F1} min" : $"{lightMin / 60:F2} h"));
+            rows.Add(("Distance from Earth", Au(d)));
+            rows.Add(("Light time from Earth", lightMin < 120 ? $"{lightMin:F1} min" : $"{lightMin / 60:F2} h"));
         }
         if (b is not Star)
         {
             double lon = Frames.NormalizeDegrees(Math.Atan2(position.Y, position.X) / Frames.Deg);
             double lat = Math.Asin(position.Z / Math.Max(position.Length, 1e-30)) / Frames.Deg;
-            InfoRows.Add(new("Heliocentric ecl. lon / lat", $"{lon:F3}° / {lat:+0.000;-0.000}°"));
+            rows.Add(("Heliocentric ecl. lon / lat", $"{lon:F3}° / {lat:+0.000;-0.000}°"));
         }
 
         string radius = $"{b.RadiusKm:N1} km";
         if (b is Asteroid { RadiusIsEstimate: true } or NaturalSatellite { RadiusIsEstimate: true }) radius += " (estimate)";
-        InfoRows.Add(new("Mean radius", radius));
+        rows.Add(("Mean radius", radius));
         if (b is Star && GlobeCatalog.TryGet(b.Id, out _))
         {
-            InfoRows.Add(new("Surface map", SunCaption.Note));
-            if (_sunStatus != null) InfoRows.Add(new("Sun picture", _sunStatus)); // left out while a picture downloads
-            if (_sunCredit != "") InfoRows.Add(new("Map credit", _sunCredit));   // only while a picture is shown
+            rows.Add(("Surface map", SunCaption.Note));
+            if (_sunStatus != null) rows.Add(("Sun picture", _sunStatus)); // left out while a picture downloads
+            if (_sunCredit != "") rows.Add(("Map credit", _sunCredit));   // only while a picture is shown
         }
         else if (GlobeCatalog.TryGet(b.Id, out var globe))
         {
-            InfoRows.Add(new("Surface map", globe.CaptionFor(Display.LabelFeatures)));
+            rows.Add(("Surface map", globe.CaptionFor(Display.LabelFeatures)));
             // No credit for a map that is not shown (Venus while feature names are off is a plain ball).
-            if (GlobeLayers.ShowSurfaceMap(globe, Display.LabelFeatures)) InfoRows.Add(new("Map credit", globe.Credit));
+            if (GlobeLayers.ShowSurfaceMap(globe, Display.LabelFeatures)) rows.Add(("Map credit", globe.Credit));
         }
 
-        foreach (var (label, value) in b.GetDetails()) InfoRows.Add(new(label, value));
+        rows.AddRange(b.GetDetails());
 
         if (b.Orbit != null)
         {
             var o = b.Orbit.Describe(jd);
             string unit(double au) => b is NaturalSatellite ? $"{au * AuKm:N0} km" : $"{au:F4} AU";
-            if (o.SemiMajorAxisAu is double a) InfoRows.Add(new("Semi-major axis", unit(a)));
-            InfoRows.Add(new("Eccentricity", o.Eccentricity.ToString("F5", Inv)));
-            InfoRows.Add(new("Inclination", $"{o.InclinationDeg:F3}° to {o.ReferencePlane}"));
-            InfoRows.Add(new(b.Parent is null ? "Perihelion" : "Periapsis", unit(o.PeriapsisAu)));
-            if (o.ApoapsisAu is double q) InfoRows.Add(new(b.Parent is null ? "Aphelion" : "Apoapsis", unit(q)));
+            if (o.SemiMajorAxisAu is double a) rows.Add(("Semi-major axis", unit(a)));
+            rows.Add(("Eccentricity", o.Eccentricity.ToString("F5", Inv)));
+            rows.Add(("Inclination", $"{o.InclinationDeg:F3}° to {o.ReferencePlane}"));
+            rows.Add((b.Parent is null ? "Perihelion" : "Periapsis", unit(o.PeriapsisAu)));
+            if (o.ApoapsisAu is double q) rows.Add((b.Parent is null ? "Aphelion" : "Apoapsis", unit(q)));
             if (o.PeriodDays is double per)
-                InfoRows.Add(new("Orbital period", per < 1000 ? $"{per:F3} days" : $"{per / 365.25:F2} years"));
+                rows.Add(("Orbital period", per < 1000 ? $"{per:F3} days" : $"{per / 365.25:F2} years"));
             else
-                InfoRows.Add(new("Orbit", "Open (parabolic/hyperbolic) — will not return"));
-            InfoRows.Add(new("Data source", o.Source));
+                rows.Add(("Orbit", "Open (parabolic/hyperbolic) — will not return"));
+            rows.Add(("Data source", o.Source));
         }
-        InfoRows.Add(new("ID (JPL)", b.Id));
+        rows.Add(("ID (JPL)", b.Id));
+        return rows;
     }
 
     private string? _sunStatus;

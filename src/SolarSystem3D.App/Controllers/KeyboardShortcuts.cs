@@ -97,9 +97,12 @@ public sealed class KeyboardShortcuts
         else _view.Focus();
     }
 
-    /// <summary>If the button is gone once its work is done, as "Close" is, the view gets the focus.</summary>
+    /// <summary>
+    /// The button keeps the focus, unless it is gone once its work is done, as "Close" is, or it has started a mission: then the view gets it, and
+    /// Space pauses.
+    /// </summary>
     private void KeepFocus(ButtonBase button) => button.Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
     {
-        if (!button.IsVisible) _view.Focus();
+        if (!button.IsVisible || button.DataContext is MissionItem) _view.Focus();
     });
 }

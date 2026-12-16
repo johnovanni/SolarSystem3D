@@ -63,23 +63,54 @@ public class MissionFactsTests
 
     /// <summary>Between the flybys there is no moon, as their positions are only approximate then.</summary>
     [Fact]
-    public void BetweenFlybysItIsAPlanetOrPluto()
+    public void BetweenFlybysThereIsNoMoon()
     {
         Assert.Equal(("Mars", null), Near(Voyager1, Utc(1978, 2, 15)));
         Assert.Equal(("Jupiter", null), Near(Voyager2, Utc(1978, 12, 1)));
         Assert.Equal(("Uranus", null), Near(Voyager2, Utc(1985, 7, 1)));
-        // Without Pluto this would be Venus on this date and Mercury a few weeks before, both 157 AU away.
-        Assert.Equal(("Pluto", null), Near(Voyager1, Utc(2026, 12, 15)));
-
         foreach (var m in MissionCatalog.All)
             for (var utc = m.Events[0].Utc.AddDays(5); utc.Year < 2050; utc = utc.AddDays(20))
             {
                 var facts = At(m, utc);
-                Assert.True(facts.Nearest.Body is Planet or DwarfPlanet { Name: "Pluto" });
                 bool passing = PathData.Default.Track(m.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc)) == facts.Nearest.Body.Id;
                 if (passing) Assert.NotNull(facts.Moon);
                 else Assert.True(facts.Moon is null || facts.Moon.Body.Name == "Moon" || utc.Year is 1979 or 1980 or 1981 or 1986 or 1989);
             }
+    }
+
+    /// <summary>The nearest of every planet and dwarf planet that the app draws, worked out here from where an update puts them.</summary>
+    [Fact]
+    public void TheNearestIsTheNearestOfAllPlanetsAndDwarfPlanets()
+    {
+        var moved = new SolarSystemFactory(new CatalogStore(Path.Combine(Path.GetTempPath(), "SolarSystem3D.no-such-folder"))).Create(out _);
+        var all = moved.Planets.Cast<CelestialBody>().Concat(moved.DwarfPlanets).ToList();
+        Assert.True(all.Count >= 8 + 9);
+        foreach (var m in MissionCatalog.All)
+        {
+            var craft = Spacecraft.For(m, moved);
+            for (var utc = m.Events[0].Utc.AddDays(1); utc.Year < 2050; utc = utc.AddDays(61))
+            {
+                moved.Update(AstroTime.ToJulianDayTT(utc));
+                craft.UpdatePosition(moved.JulianDateTT);
+                var nearest = all.MinBy(b => (b.Position - craft.Position).Length)!;
+                var facts = At(m, utc);
+                Assert.True(nearest.Name == facts.Nearest.Body.Name, $"{m.Name}, {utc:u}: {nearest.Name}, not {facts.Nearest.Body.Name}");
+                var (label, value) = facts.Rows[0];
+                Assert.Equal(nearest is Planet ? "Nearest planet" : "Nearest planet or dwarf planet", label);
+                Assert.StartsWith(nearest.Name, value);
+                Assert.DoesNotContain(facts.Rows, r => r.Label.Contains("body"));
+            }
+        }
+    }
+
+    /// <summary>The review worked these out separately: Haumea at 136.1 AU, Quaoar at 139.9, Makemake at 148.6 and Pluto at 157.4.</summary>
+    [Fact]
+    public void OneLightDayAwayHaumeaIsNearest()
+    {
+        var facts = At(Voyager1, Event(Voyager1, "One light-day from Earth"));
+        Assert.Equal(("Nearest planet or dwarf planet", "Haumea, a dwarf planet"), facts.Rows[0]);
+        Assert.Equal(136.1, facts.Nearest.HeightKm / AuKm, 0.1);
+        Assert.Equal("Distance to Haumea", facts.Rows[1].Label);
     }
 
     [Fact]
@@ -142,7 +173,6 @@ public class MissionFactsTests
     // ------------------------------------------------------------------ the text
 
     [Theory]
-    [InlineData(277_445.4, "277,445 km")]
     [InlineData(9_999_999, "9,999,999 km")]
     [InlineData(778_600_000, "778.6 million km (5.20\u00A0AU)")]
     [InlineData(25_902_068_194, "25.90 billion km (173.14\u00A0AU)")]
@@ -162,11 +192,11 @@ public class MissionFactsTests
     public void TheRowsAtSaturn()
     {
         var rows = At(Voyager1, Event(Voyager1, "Saturn")).Rows;
-        Assert.Equal(["Nearest planet", "Distance to it", "Nearest main moon", "Distance to it", "Distance from the Sun", "Distance from Earth",
+        Assert.Equal(["Nearest planet", "Distance to Saturn", "Nearest main moon", "Distance to Mimas", "Distance from the Sun", "Distance from Earth",
             "Light time from Earth", "Speed relative to the Sun", "Speed relative to Saturn", "Speed relative to Mimas", "Path", "Accuracy", "Source"],
             rows.Select(r => r.Label));
         Assert.Equal(("Saturn", "Mimas"), (rows[0].Value, rows[2].Value));
-        Assert.Matches("^126,\\d{3} km above the cloud tops$", rows[1].Value);
+        Assert.Matches("^About 126,000 km above the cloud tops$", rows[1].Value);
         Assert.Matches("^\\d{3},\\d{3} km above the surface$", rows[3].Value);
         var values = rows.Skip(4).ToDictionary(r => r.Label, r => r.Value);
         Assert.Equal("1 hour 25 minutes", values["Light time from Earth"]);
@@ -175,18 +205,52 @@ public class MissionFactsTests
         Assert.Equal("NASA/JPL, Voyager path files (NAIF archive)", values["Source"]);
     }
 
+    /// <summary>
+    /// A height above cloud tops is never exact, as clouds have no sharp top. On a path that is not tracked, two figures are all that its error
+    /// leaves near a planet.
+    /// </summary>
     [Fact]
-    public void TheDistanceSaysWhatItIsTo()
+    public void DistancesNearbySayWhatTheyAreToAndHowExactTheyAre()
     {
-        Assert.EndsWith(" km above the surface", At(Voyager1, Event(Voyager1, "Titan")).Rows[3].Value);
-        Assert.EndsWith(" km above the cloud tops", At(Voyager2, Event(Voyager2, "Neptune")).Rows[1].Value);
-        var today = At(Voyager1, Utc(2026, 12, 15)).Rows;
-        Assert.Equal(("Nearest body", "Pluto, a dwarf planet"), today[0]);
-        Assert.EndsWith("\u00A0AU)", today[1].Value); // too far for it to matter
-        Assert.DoesNotContain(today, r => r.Label.Contains("moon"));
-        Assert.Equal("The Moon", At(Voyager1, Utc(1977, 9, 8)).Rows[2].Value);
-        // Just after launch the height and the distance from Earth's center are thousands of km apart.
-        Assert.EndsWith(" km from its center", At(Voyager1, Voyager1.Events[0].Utc).Rows.Single(r => r.Label == "Distance from Earth").Value);
+        static string Row(Mission m, DateTime utc, string label) => At(m, utc).Rows.Single(r => r.Label == label).Value;
+        Assert.Equal("About 277,000 km above the cloud tops", Row(Voyager1, Event(Voyager1, "Jupiter"), "Distance to Jupiter"));
+        Assert.Equal("About 4,880 km above the cloud tops", Row(Voyager2, Event(Voyager2, "Neptune"), "Distance to Neptune"));
+        Assert.Matches("^3,9\\d\\d km above the surface$", Row(Voyager1, Event(Voyager1, "Titan"), "Distance to Titan"));
+
+        var launch = Voyager1.Events[0].Utc;
+        Assert.Equal("About 1,300 km above the surface", Row(Voyager1, launch, "Height above Earth")); // not a second "Distance to Earth"
+        Assert.Equal("About 7,600 km from its center", Row(Voyager1, launch, "Distance from Earth"));
+        Assert.Equal("About 400,000 km above the surface", Row(Voyager1, launch, "Distance to the Moon"));
+        Assert.Equal("The Moon", Row(Voyager1, Utc(1977, 9, 8), "Nearest main moon"));
+        // Farther off, the figures shown are already coarser than the path's error.
+        Assert.Equal("25.90 billion km (173.14\u00A0AU)", Row(Voyager1, Event(Voyager1, "One light-day from Earth"), "Distance from Earth"));
+        Assert.DoesNotContain(At(Voyager1, Utc(2026, 12, 15)).Rows, r => r.Label.Contains("moon"));
+    }
+
+    [Fact]
+    public void EveryRowHasItsOwnName()
+    {
+        foreach (var m in MissionCatalog.All)
+            for (var utc = m.Events[0].Utc; utc.Year < 1990; utc = utc.AddDays(9))
+            {
+                var labels = At(m, utc).Rows.Select(r => r.Label).ToList();
+                Assert.Equal(labels.Distinct(), labels);
+            }
+    }
+
+    /// <summary>
+    /// CREDITS.md: the files for the two Jupiter flybys say nothing about how they were made. That they were fitted to tracking is taken from
+    /// their author's description of the work, so the app must not say it as firmly as for the others.
+    /// </summary>
+    [Fact]
+    public void TheJupiterFlybysSayThatTrackingIsInferred()
+    {
+        static string Accuracy(Mission m, DateTime utc) => At(m, utc).Rows.Single(r => r.Label == "Accuracy").Value;
+        const string inferred = "JPL's file does not say how this part was made, but its author describes fitting such paths to radio tracking from the flight.";
+        foreach (var (m, from, to) in new[] { (Voyager1, Utc(1979, 2, 2), Utc(1979, 3, 18)), (Voyager2, Utc(1979, 6, 5), Utc(1979, 7, 20)) })
+            for (var utc = from; utc <= to; utc = utc.AddDays(1)) Assert.Equal(inferred, Accuracy(m, utc));
+        foreach (var (m, name) in new[] { (Voyager1, "Titan"), (Voyager1, "Saturn"), (Voyager2, "Saturn"), (Voyager2, "Uranus"), (Voyager2, "Triton"), (Voyager1, "Pale Blue Dot photo") })
+            Assert.Equal(PathLabel.Tracked.Accuracy(), Accuracy(m, Event(m, name)));
     }
 
     [Fact]

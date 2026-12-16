@@ -34,6 +34,29 @@ public class MissionWindowTests
         return w;
     }
 
+    // ------------------------------------------------------------------ the tests leave the owner alone
+
+    /// <summary>The check at the end of each of these tests also finds a window that has closed again. Nothing is really shown here.</summary>
+    [Fact]
+    public void AWindowThatOpensAndClosesIsNoticed() => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow();
+        Assert.Empty(WindowWatch.Instance.Shown(w.Handle));
+        WindowWatch.Pretend(w.Handle);
+        Assert.Contains("hidden test window", Assert.Single(WindowWatch.Instance.Shown(w.Handle)));
+        Assert.Empty(WindowWatch.Instance.Shown(w.Handle));
+    });
+
+    [Fact]
+    public void TheOwnersCatalogsAreOutOfReach() => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow();
+        string own = new Core.Data.CatalogStore().CacheDirectory;
+        Assert.DoesNotContain(own, w.Vm.Store.CacheDirectory, StringComparison.OrdinalIgnoreCase);
+        Assert.False(System.IO.Directory.Exists(w.Vm.Store.CacheDirectory));
+        Assert.DoesNotContain(own, new TestScene().Vm.Store.CacheDirectory, StringComparison.OrdinalIgnoreCase);
+    });
+
     // ------------------------------------------------------------------ what shows in each state
 
     [Fact]
@@ -65,7 +88,7 @@ public class MissionWindowTests
         missions.GoToEventCommand.Execute(Named(Voyager1, "Saturn"));
         w.Seconds(2);
 
-        Assert.Equal(["Saturn", "November 12, 1980", "Close", Named(Voyager1, "Saturn").Message], TestWindow.Texts(w.Find<MissionMessage>()));
+        Assert.Equal(["Saturn", "November 12, 1980 UTC", "Close", Named(Voyager1, "Saturn").Message], TestWindow.Texts(w.Find<MissionMessage>()));
         Assert.Equal([.. Voyager1.Events.SelectMany(e => new[] { e.Name, $"{e.Utc.Year}" }), "◀ Previous event", "Next event ▶", "Speed: auto, slowed for Saturn"],
             TestWindow.Texts(w.Find<MissionBar>()));
         var panel = TestWindow.Texts(w.Find<CraftPanel>());
@@ -111,7 +134,7 @@ public class MissionWindowTests
     public void ANarrowBarNamesOnlyTheLastAndTheNextEvent() => TestWindow.Run(() =>
     {
         using var w = Started(Voyager1, 1000, 640, false);
-        Assert.Equal(["Last event: Launch, 1977", "Next event: Jupiter, 1979", "◀ Previous event", "Next event ▶", "Speed: auto, slowed for launch"],
+        Assert.Equal(["Latest event: Launch, 1977", "Next event: Jupiter, 1979", "◀ Previous event", "Next event ▶", "Speed: auto, slowed for launch"],
             TestWindow.Texts(w.Find<MissionBar>()));
         Assert.Equal(8, TestWindow.Visible<Button>(w.Find<MissionBar>()).Count(b => b.DataContext is ViewModels.MissionEventItem));
         w.Vm.Missions.StartCommand.Execute(Voyager2);
@@ -191,10 +214,13 @@ public class MissionWindowTests
             .Concat<FrameworkElement>(TestWindow.Visible<Button>(w.Root).Where(b => TestWindow.NameOf(b).StartsWith("Back to")))
             .Concat(TestWindow.Visible<TabItem>(w.Root));
 
+    /// <summary>The owner's laptop, the smallest window, one just wide enough for the names of the events, and a large screen.</summary>
+    private static readonly (int Width, int Height, bool Maximized)[] Sizes = [(1536, 816, true), (1000, 640, false), (1442, 700, false), (1920, 1040, true)];
+
     /// <summary>Every event of both missions, every message, both tabs, and the panel of a planet, at the sizes that matter.</summary>
     private static void InEveryState(Action<TestWindow, string> check)
     {
-        foreach (var (width, height, maximized) in new[] { (1536, 816, true), (1000, 640, false), (1442, 700, false) /* just wide enough for the names */, (1920, 1040, true) })
+        foreach (var (width, height, maximized) in Sizes)
         {
             using var w = new TestWindow(width, height, maximized).Load();
             Tabs(w).SelectedIndex = 1;
@@ -307,6 +333,100 @@ public class MissionWindowTests
         foreach (var bar in TestWindow.Visible<MissionBar>(w.Root)) Assert.True(w.Bounds(bar).Top >= view.Bottom - 0.01 && view.Height > 300, $"{where}: the view is {view}");
     }));
 
+    /// <summary>
+    /// In the whole path the craft is not in the middle. Its marker and its name stay inside the view and clear of the place of every message, also
+    /// the tallest, and of the view cube. The view is the same with and without a message, so nothing moves when one is closed.
+    /// </summary>
+    [Fact]
+    public void InTheWholePathNothingCoversTheCraftOrItsName() => TestWindow.Run(() =>
+    {
+        var wrong = new List<string>();
+        foreach (var (width, height, maximized) in Sizes)
+            foreach (var m in MissionCatalog.All)
+            {
+                using var w = Started(m, width, height, maximized);
+                var missions = w.Vm.Missions;
+                var messages = m.Events.Select(MissionMessages.For).Append(MissionMessages.Hidden(m, MissionState.BeforeLaunch)).ToList();
+                var view = w.Bounds(w.Viewport);
+                var cube = new Rect(view.Right - 75, view.Bottom - 75, 75, 75);
+                Rect? covered = null;
+                foreach (var message in messages)
+                {
+                    missions.Message = message;
+                    w.Layout();
+                    covered = Rect.Union(covered ?? Rect.Empty, w.Bounds(w.Find<MissionMessage>()));
+                }
+                for (var utc = m.Events[0].Utc.AddDays(1); utc.Year < 2050; utc = utc.AddDays(utc.Year < 1991 ? 73 : 731))
+                {
+                    w.Vm.Clock.Utc = utc;
+                    missions.Message = messages[0];
+                    missions.WholePathCommand.Execute(null);
+                    for (int k = 0; k < 8; k++) w.Controller.Frame(w.Now(0.25));
+                    w.Seconds(0.1);
+                    var camera = w.Viewport.Camera!.Position;
+                    missions.CloseMessageCommand.Execute(null);
+                    w.Seconds(0.5);
+                    Assert.True((w.Viewport.Camera!.Position - camera).Length < 1e-3 * ((System.Windows.Media.Media3D.Vector3D)camera).Length, $"{width}x{height}, {m.Name}, {utc:u}: the view moves from {camera} to {w.Viewport.Camera!.Position} when the message closes.");
+
+                    var overlay = w.Named<Canvas>("Overlay");
+                    var name = w.Bounds(TestWindow.Visible<Border>(overlay).Single(b => b.Child is TextBlock t && t.Text == m.Name));
+                    var ring = w.Bounds(TestWindow.Visible<System.Windows.Shapes.Ellipse>(overlay).Single(e => e.ActualWidth is > 15 and < 17));
+                    var craft = Rect.Union(name, ring);
+                    string at = $"{width}x{height}, {m.Name}, {utc:yyyy-MM}: the craft at {craft}";
+                    if (!view.Contains(craft)) wrong.Add($"{at} runs out of the view {view}");
+                    if (craft.IntersectsWith(covered!.Value)) wrong.Add($"{at} is under a message at {covered}");
+                    if (craft.IntersectsWith(cube)) wrong.Add($"{at} is on the cube at {cube}");
+                }
+            }
+        Assert.True(wrong.Count == 0, $"{wrong.Count} times. {string.Join("\n", wrong.Take(6))}");
+    });
+
+    /// <summary>The bar is as high at every event, though the name of the latest one is bold and so wider: otherwise the view would jump.</summary>
+    [Fact]
+    public void TheBarKeepsItsHeight() => TestWindow.Run(() =>
+    {
+        foreach (var (width, height, maximized) in Sizes)
+            foreach (var m in MissionCatalog.All)
+            {
+                using var w = Started(m, width, height, maximized);
+                var heights = new List<double>();
+                foreach (var e in m.Events)
+                {
+                    w.Vm.Missions.GoToEventCommand.Execute(e);
+                    w.Layout();
+                    heights.Add(w.Find<MissionBar>().ActualHeight);
+                }
+                Assert.True(heights.Max() - heights.Min() < 0.01, $"{width}x{height}, {m.Name}: {string.Join(", ", heights)}");
+            }
+    });
+
+    /// <summary>The room that the whole path leaves at the top is at least as high as the tallest message, at every width, and not much higher.</summary>
+    [Fact]
+    public void TheRoomForMessagesIsEnough() => TestWindow.Run(() =>
+    {
+        var vm = TestApp.ViewModel(out _).Missions;
+        var view = new MissionMessage { DataContext = vm, Margin = new Thickness(8) };
+        var messages = MissionCatalog.All.SelectMany(m => m.Events.Select(MissionMessages.For)
+            .Append(MissionMessages.Hidden(m, MissionState.BeforeLaunch)).Append(MissionMessages.Hidden(m, MissionState.AfterEnd))).ToList();
+        for (int width = 370; width <= 1400; width += width < 620 ? 5 : 60)
+        {
+            double tallest = 0;
+            foreach (var message in messages)
+            {
+                vm.Message = message;
+                TestWindow.Pump(DispatcherPriority.DataBind);
+                for (int k = 0; k < 2; k++)
+                {
+                    view.Measure(new Size(width, double.PositiveInfinity));
+                    view.Arrange(new Rect(view.DesiredSize));
+                    view.UpdateLayout();
+                }
+                tallest = Math.Max(tallest, view.DesiredSize.Height);
+            }
+            Assert.True(tallest <= RideCamera.MessageHeight(width) && tallest > RideCamera.MessageHeight(width) - 45, $"{width} wide: {tallest}, {RideCamera.MessageHeight(width)} kept free");
+        }
+    });
+
     /// <summary>The marks are evenly spaced, and differ by shape and not only by color: an open ring, a filled ring, and a larger one for the last event.</summary>
     [Fact]
     public void TheMarksAreEvenlySpacedAndTellThemselvesApartByShape() => TestWindow.Run(() =>
@@ -342,13 +462,19 @@ public class MissionWindowTests
         w.Press(key);
         Assert.Same(Voyager1, missions.Current);
         Assert.True(w.Vm.Clock.IsRunning);
-        Assert.Equal("Voyager 1, NASA, launched 1977, showing now", TestWindow.NameOf((UIElement)Keyboard.FocusedElement)); // it keeps the focus
-        w.Vm.Clock.IsRunning = false;
 
-        w.Button("Saturn, November 12, 1980, still to come").Focus();
+        // Now the view has the focus: Space pauses, and does not start the mission again.
+        Assert.Same(w.Viewport, Keyboard.FocusedElement);
+        w.Press(Key.Space);
+        Assert.False(w.Vm.Clock.IsRunning);
+        w.Button("Voyager 1, NASA, launched 1977, showing now").Focus();
+        w.Press(key);
+        Assert.Same(w.Viewport, Keyboard.FocusedElement);
+
+        w.Button("Saturn, November 12, 1980 UTC, still to come").Focus();
         w.Press(key);
         Assert.Equal(4, missions.EventIndex);
-        Assert.Equal("Saturn, November 12, 1980, the last event", TestWindow.NameOf((UIElement)Keyboard.FocusedElement));
+        Assert.Equal("Saturn, November 12, 1980 UTC, the latest event reached", TestWindow.NameOf((UIElement)Keyboard.FocusedElement));
         w.Button("Next event").Focus();
         w.Press(key);
         Assert.Equal(5, missions.EventIndex);
@@ -475,7 +601,7 @@ public class MissionWindowTests
         Assert.Equal(["Speed", "Missions", "Find a mission", "Voyager 1, NASA, launched 1977, showing now", "Voyager 2, NASA, launched 1977"], names.Skip(first).Take(5));
         int close = names.IndexOf("Close the message");
         Assert.True(close > first + 4);
-        Assert.Equal(["Close the message", .. Voyager1.Events.Select((e, k) => $"{e.Name}, {e.DateText}, {(k == 0 ? "the last event" : "still to come")}"),
+        Assert.Equal(["Close the message", .. Voyager1.Events.Select((e, k) => $"{e.Name}, {e.DateText}, {(k == 0 ? "the latest event reached" : "still to come")}"),
             "Next event", "Ride along, on", "Whole path", "Leave mission"], names.Skip(close));
         Assert.Equal(1, Tabs(w).SelectedIndex); // going past the tabs does not change them
 
@@ -545,10 +671,10 @@ public class MissionWindowTests
         var message = w.Find<MissionMessage>();
         var peer = UIElementAutomationPeer.CreatePeerForElement(message);
         Assert.Equal(AutomationLiveSetting.Polite, peer.GetLiveSetting());
-        Assert.Equal($"Launch. September 5, 1977. {Voyager1.Events[0].Message}", peer.GetName());
+        Assert.Equal($"Launch. September 5, 1977 UTC. {Voyager1.Events[0].Message}", peer.GetName());
         w.Vm.Missions.NextEventCommand.Execute(null);
         TestWindow.Pump(DispatcherPriority.Loaded);
-        Assert.StartsWith("Jupiter. March 5, 1979. Voyager 1 passes Jupiter", peer.GetName());
+        Assert.StartsWith("Jupiter. March 5, 1979 UTC. Voyager 1 passes Jupiter", peer.GetName());
         w.Vm.Clock.Utc = Utc(1960);
         Assert.StartsWith("Before the path starts. Voyager 1 is not shown", peer.GetName());
     });

@@ -24,7 +24,7 @@ public partial class MissionBar : UserControl
         SetBinding(EventsProperty, $"{nameof(MissionsViewModel.Timeline)}.Count");
     }
 
-    /// <summary>There is no room to name every event. Then only their marks show, and the last and the next event are named below them.</summary>
+    /// <summary>There is no room to name every event. Then only their marks show, and the latest and the next event are named below them.</summary>
     public bool IsNarrow => (bool)GetValue(IsNarrowProperty);
 
     protected override Size MeasureOverride(Size constraint)

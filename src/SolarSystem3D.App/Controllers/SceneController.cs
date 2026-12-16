@@ -320,7 +320,7 @@ public sealed class SceneController
         if (next == dist) return;
         var target = pos + look;
         var newLook = look * (next / dist);
-        var newPos = target - newLook;
+        var newPos = _missions.ZoomWholePath(pos, look, next / dist) ?? target - newLook;
         // After a pan the target is not the body's centre: never move into the body either way.
         double newFromCentre = ((Vector3D)newPos).Length;
         if (delta > 0 && newFromCentre < minDistance && newFromCentre < ((Vector3D)pos).Length) return;

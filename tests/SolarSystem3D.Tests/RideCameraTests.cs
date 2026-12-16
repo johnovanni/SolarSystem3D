@@ -289,6 +289,42 @@ public class RideCameraTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>All of the path flown lies below the place of the messages, and the far end on the left, away from the view cube.</summary>
+    [Theory]
+    [InlineData(926, 575, 118)]
+    [InlineData(374, 391, 182)]
+    [InlineData(300, 250, 182)] // more than half: only half is kept free
+    public void TheWholePathLiesBelowTheMessages(double width, double height, double message)
+    {
+        double across = Math.Tan(22.5 * Math.PI / 180), upward = across * height / width, covered = Math.Min(0.5, message / height);
+        foreach (var m in MissionCatalog.All)
+        {
+            var track = PathData.Default.Track(m.NaifId);
+            var extent = new PathExtent(track, Bodies.PositionAt);
+            var direction = extent.ViewDirection;
+            var up = RideCamera.Level(direction, North, 180);
+            var right = Vector3d.Cross(direction, up);
+            Assert.True(Vector3d.Dot(CraftAt(m, track.EndJd - 1), right) < 0);
+            foreach (int year in new[] { 1960, 1978, 1981, 1990, 2026, 2049 })
+            {
+                double now = AstroTime.ToJulianDayTT(new DateTime(year, 12, 1, 0, 0, 0, DateTimeKind.Utc));
+                var view = RideCamera.WholePathView(extent.FlownBy(now), direction, up, across, upward, message / height);
+                (double X, double Y) Pixel(Vector3d p)
+                {
+                    var from = p - view.Position;
+                    double depth = Vector3d.Dot(from, direction);
+                    Assert.True(depth > 0);
+                    return (width / 2 * (1 + Vector3d.Dot(from, right) / depth / across), height / 2 * (1 - Vector3d.Dot(from, up) / depth / upward));
+                }
+                var sun = Pixel(Vector3d.Zero);
+                Assert.Equal(width / 2, sun.X, 1e-6);
+                Assert.Equal(height * (1 + covered) / 2, sun.Y, 1e-6);
+                foreach (var (x, y) in extent.FlownBy(now).Select(Pixel))
+                    Assert.True(x > 0.07 * width && x < 0.93 * width && y > height * covered + 9 && y < height - 9, $"{m.Name} in {year}: ({x:F0}, {y:F0})");
+            }
+        }
+    }
+
     [Fact]
     public void TheWholePathGrowsSmoothly()
     {

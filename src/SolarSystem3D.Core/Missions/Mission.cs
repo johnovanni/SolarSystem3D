@@ -2,7 +2,7 @@ namespace SolarSystem3D.Core.Missions;
 
 /// <summary>One thing that happened on a mission.</summary>
 /// <param name="Name">A short name for the timeline, such as "Saturn".</param>
-/// <param name="DateText">The date as the user reads it.</param>
+/// <param name="DateText">The date as the user reads it. It says UTC, as the clock may be showing local time.</param>
 /// <param name="Utc">Where the clock goes for this event. It is always a moment the path covers.</param>
 /// <param name="Message">One or two plain sentences, under 160 characters.</param>
 /// <param name="SlowHalfWidth">The automatic speed is slow from this long before the event until this long after it.</param>
