@@ -136,16 +136,20 @@ public class MissionsViewModelTests
     }
 
     [Fact]
-    public void AnAsteroidReplacedByAReloadIsNotSelectedAgain()
+    public void AfterAReloadTheAsteroidOrCometWithTheSameIdIsSelected()
     {
         var (vm, missions, system, _) = Open();
-        vm.SelectedBody = system.Asteroids.First();
-        missions.StartCommand.Execute(Voyager1);
-        TestApp.ViewModel(out var fresh);
-        system.ReplaceSmallBodies(fresh.SmallBodies.ToList());
-        missions.LeaveCommand.Execute(null);
-        Assert.Null(vm.SelectedBody);
-        Assert.Equal(Before, vm.Clock.Utc);
+        foreach (var body in new CelestialBody[] { system.Asteroids.First(), system.Comets.First() })
+            foreach (bool stillThere in new[] { true, false })
+            {
+                vm.SelectedBody = system.SmallBodies.First(b => b.Id == body.Id);
+                missions.StartCommand.Execute(Voyager1);
+                TestApp.ViewModel(out var fresh);
+                system.ReplaceSmallBodies(fresh.SmallBodies.Where(b => stillThere || b.Id != body.Id).ToList());
+                missions.LeaveCommand.Execute(null);
+                Assert.Same(stillThere ? system.SmallBodies.Single(b => b.Id == body.Id) : null, vm.SelectedBody);
+                Assert.Equal(Before, vm.Clock.Utc);
+            }
     }
 
     [Fact]
@@ -251,7 +255,8 @@ public class MissionsViewModelTests
         shown.Clear();
         (vm.Clock.IsReversed, vm.Clock.IsRunning) = (true, true);
         while (vm.Clock.Utc > m.LaunchUtc.AddYears(-1)) vm.Clock.Advance(Frame);
-        // The path starts less than a minute before the launch event, so the same step passes both, and what counts is why the craft is gone.
+        // The path starts less than a minute before the launch event, so the launch message shows for a frame or two, or not at all.
+        shown.Remove("Launch");
         Assert.Equal(["none", .. m.Events.Reverse().SkipLast(1).Select(e => e.Name), "Before the path starts"], shown);
         Assert.Equal((MissionState.BeforeLaunch, -1), (missions.State, missions.EventIndex));
     }

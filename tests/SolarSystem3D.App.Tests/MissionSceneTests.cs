@@ -1,5 +1,6 @@
 using System.Windows.Media.Media3D;
 using AstroCore.Astronomy;
+using HelixToolkit.Wpf;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.Bodies;
@@ -150,6 +151,54 @@ public class MissionSceneTests(ITestOutputHelper output)
         var left = View(s);
         s.Seconds(1);
         Assert.Equal(left, View(s));
+    });
+
+    /// <summary>The view cube and a right double-click start an animation while the button is down. It must run to its end.</summary>
+    [Theory]
+    [InlineData("riding")]
+    [InlineData("whole path")]
+    [InlineData("flying")]
+    public void AClickThatTurnsTheViewIsNotCancelled(string when) => TestApp.OnUiThread(() =>
+    {
+        var s = Riding(Voyager1, "Jupiter");
+        s.Vm.Clock.IsRunning = false;
+        if (when == "whole path") s.Missions.WholePathCommand.Execute(null);
+        if (when == "flying") s.Missions.RideAlongCommand.Execute(null);
+        s.Seconds(when == "flying" ? 0.5 : 2);
+
+        double distance = s.Camera.LookDirection.Length;
+        var (position, look, up) = (new Point3D(-distance, 0, 0), new Vector3D(distance, 0, 0), new Vector3D(0, 0, 1));
+        s.Controller.Missions.Press();
+        CameraHelper.AnimateTo(s.Camera, position, look, up, 500);
+        s.Frame();
+        s.Controller.Missions.Release();
+        s.Frame();
+        Assert.True(s.Camera.HasAnimatedProperties, "The animation was stopped.");
+        s.Seconds(2);
+        Assert.True(s.Camera.HasAnimatedProperties, "The animation was stopped.");
+        s.Settle(); // the animation is over
+        Assert.Equal((position, look, up), View(s));
+        s.Seconds(1);
+        Assert.Equal((position, look, up), View(s));
+    });
+
+    /// <summary>A middle double-click and the mouse's "back" button move the camera at once, with no animation.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AClickThatMovesTheCameraAtOnceIsNotUndone(bool flying) => TestApp.OnUiThread(() =>
+    {
+        var s = Riding(Voyager1, "Jupiter");
+        s.Vm.Clock.IsRunning = false;
+        if (flying) s.Missions.RideAlongCommand.Execute(null);
+        s.Seconds(0.5);
+        s.Controller.Missions.Press();
+        s.Camera.Position = new Point3D(-0.001, 0, 0);
+        s.Camera.LookDirection = new Vector3D(0.001, 0, 0);
+        s.Controller.Missions.Release();
+        var moved = View(s);
+        s.Seconds(2);
+        Assert.Equal(moved, View(s));
     });
 
     [Fact]
@@ -305,7 +354,7 @@ public class MissionSceneTests(ITestOutputHelper output)
         s.Vm.Clock.IsRunning = true;
         s.Frames(3);
         Drag(s, 150);
-        s.Seconds(4);
+        s.Seconds(12); // the view turns back slowly
         Assert.Equal((MissionPace.PathEnd, false), (s.Vm.Clock.Utc, s.Vm.Clock.IsRunning));
         Assert.Same(s.Missions.Craft, s.Controller.Center);
         Assert.InRange(FromMiddle(s, s.System.Sun.Position), 1, 10);
@@ -396,6 +445,58 @@ public class MissionSceneTests(ITestOutputHelper output)
         s.Controller.Wheel(120);
         s.Settle();
         Assert.Equal(("Voyager 1", true), (s.Vm.FocusName, s.Missions.IsRideAlong));
+    });
+
+    /// <summary>Away from the planet being passed, the whole path shows all the time, also after Ride along.</summary>
+    [Fact]
+    public void OverviewShowsTheWholePathDuringAFlyby() => TestApp.OnUiThread(() =>
+    {
+        var s = Riding(Voyager1);
+        s.Vm.ResetViewCommand.Execute(null);
+        s.Settle();
+        s.Vm.Clock.Utc = Utc(1979, 1, 20);
+        s.Frames(2);
+        while (s.Vm.Clock.Utc < Utc(1979, 4, 1))
+        {
+            s.Frame(0.1);
+            Assert.True(s.Controller.PathSeenFrom == "10", $"Drawn around {s.Controller.PathSeenFrom} at {s.Vm.Clock.Utc:u}");
+        }
+    });
+
+    /// <summary>What the path is drawn around depends on the body in the middle, not on the view before it.</summary>
+    [Theory]
+    [InlineData("Saturn", "699")]
+    [InlineData("Titan", "699")]
+    [InlineData("Mars", "10")]
+    [InlineData("Jupiter", "10")]
+    [InlineData("Sun", "10")]
+    public void ThePathFollowsTheBodyInTheMiddle(string center, string drawnAround) => TestApp.OnUiThread(() =>
+    {
+        var s = Riding(Voyager1, "Saturn");
+        s.Vm.Clock.IsRunning = false;
+        foreach (var view in new[] { s.Missions.RideAlongCommand, s.Missions.WholePathCommand })
+        {
+            view.Execute(null);
+            s.Seconds(2);
+            s.Vm.GoToCommand.Execute(center);
+            s.Settle();
+            s.Frames(2);
+            Assert.Equal(drawnAround, s.Controller.PathSeenFrom);
+        }
+        // The window begins and ends while the same body stays in the middle.
+        s.Vm.Clock.Utc = Utc(1980, 6, 1);
+        s.Frames(3);
+        Assert.Equal("10", s.Controller.PathSeenFrom);
+        s.Vm.Clock.Utc = Utc(1980, 11, 1);
+        s.Frames(3);
+        Assert.Equal(drawnAround, s.Controller.PathSeenFrom);
+
+        // The wheel, turned toward the craft, rides along again.
+        s.Vm.SelectedBody = s.Missions.Craft;
+        s.Controller.Wheel(120);
+        s.Settle();
+        s.Frames(2);
+        Assert.Equal("699", s.Controller.PathSeenFrom);
     });
 
     // ------------------------------------------------------------------ switching and leaving
@@ -490,20 +591,114 @@ public class MissionSceneTests(ITestOutputHelper output)
         s.Missions.LeaveCommand.Execute(null);
         s.Seconds(2);
 
-        Assert.Null(s.Vm.SelectedBody);
         if (stillInTheCatalog)
         {
+            var replacement = s.System.Asteroids.Single(a => a.Id == asteroid.Id);
+            Assert.NotSame(asteroid, replacement);
+            Assert.Same(replacement, s.Vm.SelectedBody);
             Assert.Equal(before, View(s));
             Assert.Equal(asteroid.Name, s.Vm.FocusName);
-            Assert.NotSame(asteroid, s.Controller.Center);
+            Assert.Same(replacement, s.Controller.Center);
         }
         else
         {
             s.Settle();
+            Assert.Null(s.Vm.SelectedBody);
             Assert.Equal("Sun", s.Vm.FocusName); // the app's opening view
             Assert.Equal(new Point3D(0, -11, 7.5), s.Camera.Position);
         }
         Assert.Null(s.System.Craft);
+    });
+
+    /// <summary>A comet was selected and something else was in the middle, so the wheel would have gone to the comet. It goes to the new one.</summary>
+    [Fact]
+    public void AfterAReloadTheWheelGoesToTheReplacement() => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene();
+        TestApp.ViewModel(out var fresh);
+        s.System.ReplaceSmallBodies(fresh.SmallBodies.ToList());
+        var comet = s.System.Comets.First();
+        s.Vm.SelectedBody = comet;
+        s.Missions.StartCommand.Execute(Voyager1);
+        s.Seconds(0.5);
+        TestApp.ViewModel(out fresh);
+        s.System.ReplaceSmallBodies(fresh.SmallBodies.ToList());
+        s.Missions.LeaveCommand.Execute(null);
+        s.Seconds(2);
+        s.Controller.Wheel(120);
+        var replacement = s.System.Comets.Single(c => c.Id == comet.Id);
+        Assert.Same(replacement, s.Vm.SelectedBody);
+        Assert.Same(replacement, s.Controller.Center);
+    });
+
+    // ------------------------------------------------------------------ moves that nobody asked for
+
+    /// <summary>When the clock runs out of the path by itself, or an event brings the camera back, the view turns no faster than in a flyby.</summary>
+    [Theory]
+    [InlineData("end")]
+    [InlineData("launch")]
+    [InlineData("event")]
+    public void TheViewTurnsSlowlyByItself(string at) => TestApp.OnUiThread(() =>
+    {
+        double fastest = 0;
+        foreach (double degrees in new[] { 60.0, 120, 180, 240 })
+        {
+            var s = Riding(Voyager1);
+            s.Vm.Clock.IsRunning = false;
+            s.Vm.Clock.Utc = at switch { "end" => Utc(2048, 6, 1), "launch" => Voyager1.Events[0].Utc.AddHours(1), _ => Named(Voyager1, "Jupiter").Utc.AddHours(-3) };
+            s.Frames(3);
+            Drag(s, degrees);
+            if (at == "event") s.Camera.Position += s.Camera.LookDirection * 0.3 + new Vector3D(0, 0, s.Camera.LookDirection.Length * 0.3); // and moved aside
+            s.Vm.Clock.IsReversed = at == "launch";
+            s.Vm.Clock.IsRunning = true;
+            var last = View(s);
+            for (int k = 0; k < 30 * 16; k++)
+            {
+                s.Frame();
+                var now = View(s);
+                fastest = Math.Max(fastest, Vector3D.AngleBetween(last.Item2, now.Item2) * 30);
+                last = now;
+            }
+            var (body, farthest) = at switch
+            {
+                "end" => (s.System.Sun, 10),
+                "launch" => (s.System.Find("Earth")!, 0.001),
+                _ => ((CelestialBody)s.Missions.Craft!, 0.001),
+            };
+            Assert.InRange(FromMiddle(s, body.Position), 0, farthest);
+        }
+        output.WriteLine($"{at}: at most {fastest:F1} degrees a second");
+        Assert.InRange(fastest, 10, 41);
+    });
+
+    /// <summary>At the launch Earth falls away behind the craft slowly enough to watch.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void EarthFallsAwaySlowlyAfterLaunch(int mission) => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene();
+        var m = MissionCatalog.All[mission];
+        s.Missions.StartCommand.Execute(m);
+        while (s.Vm.Clock.Utc == m.Events[0].Utc) s.Frame();
+        var earth = s.System.Find("Earth")!;
+        var sizes = new List<double>();
+        for (int second = 0; second <= 21; second++)
+        {
+            if (second % 3 == 0 || second == 20)
+            {
+                var craft = s.Missions.Craft!.Position;
+                var eye = new Vector3d(craft.X + s.Camera.Position.X, craft.Y + s.Camera.Position.Y, craft.Z + s.Camera.Position.Z);
+                double away = (earth.Position - eye).Length * AuKm, size = 2 * Math.Asin(6378.137 / away) * 180 / Math.PI;
+                sizes.Add(size);
+                output.WriteLine($"{m.Name}, {second,2} s: {(s.Vm.Clock.Utc - m.Events[0].Utc).TotalHours,6:F1} h after the start, craft {(earth.Position - craft).Length * AuKm,10:N0} km away, " +
+                                 $"Earth {size,5:F2} degrees wide ({2 * Math.Tan(size * Math.PI / 360) * 575 / Math.Tan(22.5 * Math.PI / 180),4:F0} of 1,150 pixels), {FromMiddle(s, earth.Position),5:F1} from the middle");
+            }
+            s.Seconds(1);
+        }
+        Assert.True(sizes[1] > 5, $"{sizes[1]:F2} degrees after 3 s");  // ten times as wide as the Moon looks from Earth
+        Assert.True(sizes[5] > 1, $"{sizes[5]:F2} degrees after 15 s");
+        Assert.Equal(sizes.OrderDescending(), sizes);
     });
 
     /// <summary>With the clock stopped, the facts on the right follow a date set by hand.</summary>

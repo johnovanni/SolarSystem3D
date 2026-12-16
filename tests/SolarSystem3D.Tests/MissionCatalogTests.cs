@@ -113,6 +113,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
             {
                 "Jupiter" or "Saturn" or "Uranus" or "Neptune" => TimeSpan.FromDays(1.5),
                 "Io" or "Titan" or "Triton" => TimeSpan.FromHours(3),
+                "Launch" => TimeSpan.FromHours(6), // Earth falls away in the first hours
                 _ => TimeSpan.FromDays(10),
             };
             Assert.Equal(expected, e.SlowHalfWidth);

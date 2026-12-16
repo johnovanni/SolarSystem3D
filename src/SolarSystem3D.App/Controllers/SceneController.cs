@@ -145,7 +145,12 @@ public sealed class SceneController
         if (_system is null) return;
 
         if (elapsed > TimeSpan.FromSeconds(0.25)) elapsed = TimeSpan.FromSeconds(0.25); // after a stall, don't jump
-        if (!_missions.ClockWaits) _vm.Clock.Advance(elapsed);
+        if (!_missions.ClockWaits)
+        {
+            var state = _vm.Missions.State;
+            _vm.Clock.Advance(elapsed);
+            if (_vm.Missions.State != state) _missions.StateChangedByItself();
+        }
 
         if (_worldDirty && now - _lastWorldUpdate >= MinWorldInterval)
         {
@@ -153,7 +158,7 @@ public sealed class SceneController
             _lastWorldUpdate = now;
             var t0 = _frameClock.Elapsed;
             UpdateBodies();
-            _missions.FollowState();
+            _missions.FollowClock();
             // With the clock stopped, the facts were filled in before the spacecraft moved to the date, or was hidden.
             if (_vm.Missions.IsOn && !_vm.Clock.IsRunning) _vm.RefreshInfo();
             var t1 = _frameClock.Elapsed;
@@ -362,6 +367,7 @@ public sealed class SceneController
         var shift = _renderer.SetOrigin(body);
         cam.Position += shift;
         _vm.FocusName = body.Name;
+        _missions.ChooseFrame();
         if (!update) return;
         UpdateBodies();
         _renderer.UpdateWorld();

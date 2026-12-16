@@ -34,6 +34,7 @@ internal sealed class MissionController : IMissionScene
     private (Point3D, Vector3D, Vector3D) _left; // how we last left the camera
     private bool _pressed, _clicked;
     private MissionState _shownFor; // what the ride-along view was chosen for
+    private bool _byItself; // the clock ran into that state, so nobody asked for the view to change
     private PathExtent? _extent;
     private Spacecraft? _extentOf;
 
@@ -75,7 +76,6 @@ internal sealed class MissionController : IMissionScene
         var craft = Missions.Craft!;
         _scene.UpdateBodies(); // first, so that the view stays beside its old center while the date changes
         if (_scene.System!.Craft != craft) _renderer.ShowMission(craft, PathFrame.Flyby);
-        else _renderer.MissionFrame = PathFrame.Flyby;
         _scene.ZoomToward = null;
         _scene.CenterOn(Missions.State == MissionState.BeforeLaunch ? Earth : craft);
         _shownFor = Missions.State;
@@ -84,7 +84,6 @@ internal sealed class MissionController : IMissionScene
 
     public void WholePath()
     {
-        _renderer.MissionFrame = PathFrame.Sun;
         _scene.ZoomToward = null;
         _scene.CenterOn(_scene.System!.Sun);
         var direction = Extent().ViewDirection;
@@ -106,7 +105,7 @@ internal sealed class MissionController : IMissionScene
         _scene.CenterOn(_scene.System!.Sun, update: false);
         _renderer.HideMission();
         _scene.UpdateBodies();
-        if (view is SavedView saved && Present(saved.Center) is { } center)
+        if (view is SavedView saved && _scene.System.Current(saved.Center) is { } center)
         {
             _scene.CenterOn(center);
             var end = (saved.Position, saved.Look, saved.Up);
@@ -115,12 +114,8 @@ internal sealed class MissionController : IMissionScene
         }
         else _scene.ResetView();
         // The wheel goes toward what it would have before, if that is still there.
-        _scene.ZoomToward = view is SavedView { ZoomToward: { } body } && _scene.System.Contains(body) ? body : null;
+        _scene.ZoomToward = view is SavedView { ZoomToward: { } body } ? _scene.System.Current(body) : null;
     }
-
-    /// <summary>The body itself, or the one that has taken its place after the catalogs were reloaded, or null.</summary>
-    private CelestialBody? Present(CelestialBody body) =>
-        _scene.System!.Contains(body) ? body : _scene.System.SmallBodies.FirstOrDefault(b => b.Id == body.Id);
 
     // ------------------------------------------------------------------ what the user does
 
@@ -143,7 +138,7 @@ internal sealed class MissionController : IMissionScene
     public void HandOver()
     {
         _flight = null;
-        _guided = false;
+        _guided = _clicked = false;
         _guide.Rest();
     }
 
@@ -165,19 +160,34 @@ internal sealed class MissionController : IMissionScene
     {
         HandOver();
         if (!Missions.IsOn) return;
-        bool craft = body == Missions.Craft;
-        if (craft) _renderer.MissionFrame = PathFrame.Flyby;
         _shownFor = Missions.State;
-        Missions.View = craft ? MissionView.RideAlong : MissionView.Elsewhere;
+        Missions.View = body == Missions.Craft ? MissionView.RideAlong : MissionView.Elsewhere;
     }
 
     // ------------------------------------------------------------------ every frame
 
+    /// <summary>The clock has run past the start or the end of the path. Call before <see cref="FollowClock"/>.</summary>
+    public void StateChangedByItself() => _byItself = true;
+
+    /// <summary>Call after the bodies have moved and before they are drawn.</summary>
+    public void FollowClock()
+    {
+        FollowState();
+        _byItself = false;
+        ChooseFrame(); // a flyby window may have begun or ended
+    }
+
+    /// <summary>Draws the path around the planet being passed or around the Sun, whichever suits the body in the middle.</summary>
+    public void ChooseFrame()
+    {
+        if (Missions.IsOn && _renderer.Origin is { } center) _renderer.MissionFrame = Missions.Session.FrameFor(center, _vm.Clock.Utc);
+    }
+
     /// <summary>
-    /// Call after the bodies have moved and before they are drawn. Riding along, the center changes between the craft and Earth when the clock
-    /// passes the start of the path, and the view is chosen again when the craft disappears or comes back.
+    /// Riding along, the center changes between the craft and Earth when the clock passes the start of the path, and the view is chosen again
+    /// when the craft disappears or comes back.
     /// </summary>
-    public void FollowState()
+    private void FollowState()
     {
         var state = Missions.State;
         if (!Missions.IsRideAlong || state == _shownFor || Camera is not { } cam) return;
@@ -194,7 +204,7 @@ internal sealed class MissionController : IMissionScene
             _renderer.SetOrigin(center);
             _vm.FocusName = center.Name;
         }
-        if (!_pressed) FlyTo(RideView());
+        if (!_pressed) FlyTo(RideView(), gently: _byItself);
     }
 
     /// <summary>Moves the camera on by some real time. Call after the bodies have moved.</summary>
@@ -203,6 +213,11 @@ internal sealed class MissionController : IMissionScene
         if (Camera is not { } cam) return;
         if (_flight is { } flight)
         {
+            if (MovedByAnother(cam))
+            {
+                HandOver();
+                return;
+            }
             flight.Elapsed += seconds;
             var pose = flight.Path.Advance(seconds);
             bool done = flight.Path.IsDone;
@@ -212,17 +227,17 @@ internal sealed class MissionController : IMissionScene
             return;
         }
         if (!_guided || _pressed) return;
-        if (_clicked)
-        {
-            // Only a click, but the mouse may have turned the view by a hair and set it spinning.
-            _clicked = false;
-            Take(cam);
-        }
-        // Anything else that moves the camera is the user's: the view cube, the arrow keys, a touch.
-        if (cam.HasAnimatedProperties || _left != Read(cam))
+        // Anything else that moves the camera is the user's: the view cube, the arrow keys, a touch. But after a click that only selects,
+        // the mouse may have turned the view by a hair and set it spinning. That does not count, and is stopped.
+        if (MovedByAnother(cam) || (!_clicked && _left != Read(cam)))
         {
             HandOver();
             return;
+        }
+        if (_clicked)
+        {
+            _clicked = false;
+            Take(cam);
         }
 
         var now = ToPose(Read(cam));
@@ -235,7 +250,7 @@ internal sealed class MissionController : IMissionScene
         {
             if ((now.Position + now.Look).Length > 1e-6 * now.Look.Length)
             {
-                FlyTo(RideView()); // the user had moved the craft out of the middle
+                FlyTo(new CameraPose(-now.Look, now.Look, now.Up)); // the user had moved the craft out of the middle: slide back, without turning
                 return;
             }
             next = _guide.Next(now, body.Position - Missions.Craft!.Position, DrawnRadius(body), seconds);
@@ -290,12 +305,26 @@ internal sealed class MissionController : IMissionScene
     // ------------------------------------------------------------------ the camera
 
     /// <summary>Flies from what is on screen now. Afterwards the camera is kept on the view.</summary>
-    private void FlyTo(CameraPose end, bool clockWaits = false, (Point3D, Vector3D, Vector3D)? finish = null)
+    /// <param name="gently">Takes longer for a wide turn, for a flight that the user did not ask for.</param>
+    private void FlyTo(CameraPose end, bool clockWaits = false, (Point3D, Vector3D, Vector3D)? finish = null, bool gently = false)
     {
         var cam = Camera!;
         Take(cam);
-        _flight = new Flight(new CameraFlight(ToPose(Read(cam)), end, FlightSeconds), FlightSeconds, clockWaits, finish);
+        var from = ToPose(Read(cam));
+        double seconds = gently ? CameraFlight.GentleSeconds(from, end, FlightSeconds) : FlightSeconds;
+        _flight = new Flight(new CameraFlight(from, end, seconds), seconds, clockWaits, finish);
         _scene.Redraw();
+    }
+
+    /// <summary>
+    /// Whether something else is moving the camera or has moved it far: a click on the view cube, a double-click of the right or middle button,
+    /// or the mouse's "back" button. The few pixels that a hand moves during a click turn it by much less.
+    /// </summary>
+    private bool MovedByAnother(PerspectiveCamera cam)
+    {
+        var (position, look, _) = _left;
+        double far = 0.1 * look.Length;
+        return cam.HasAnimatedProperties || (cam.Position - position).Length > far || (cam.LookDirection - look).Length > far;
     }
 
     /// <summary>Takes the camera as it is on screen, and stops whatever was moving it.</summary>

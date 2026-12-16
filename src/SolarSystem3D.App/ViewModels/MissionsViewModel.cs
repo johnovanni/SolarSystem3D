@@ -108,7 +108,7 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     private bool CanStart(Mission? mission) => _main.IsLoaded;
 
-    /// <summary>What <see cref="BeforeMission.View"/> holds. The body itself tells whether a reload of the catalogs has replaced it.</summary>
+    /// <summary>What <see cref="BeforeMission.View"/> holds.</summary>
     private sealed record BeforeView(CelestialBody? Selected, object? Scene);
 
     /// <summary>Ends the mission and restores the date, play state, direction, speed, selection and view from before the first one.</summary>
@@ -126,8 +126,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         Clock.IsRunning = before.IsRunning;
 
         (View, Message, State, EventIndex) = (MissionView.Elsewhere, null, MissionState.None, -1);
-        // A body that is no longer there is not selected, as when the catalogs are reloaded outside a mission.
-        _main.SelectedBody = view?.Selected is { } body && _main.System!.Contains(body) ? body : null;
+        _main.SelectedBody = view?.Selected is { } body ? _main.System!.Current(body) : null;
         Scene?.Leave(view?.Scene);
         Craft = null;
         OnMissionChanged();

@@ -1,4 +1,5 @@
 using AstroCore.Astronomy;
+using SolarSystem3D.Core.Bodies;
 
 namespace SolarSystem3D.Core.Missions;
 
@@ -73,6 +74,19 @@ public sealed class MissionSession
         var latest = Current!.Events[k];
         if (k == 0) return utc > latest.Utc ? latest : null;
         return utc - latest.Utc <= latest.SlowHalfWidth ? Current.Events[k - 1] : latest;
+    }
+
+    /// <summary>
+    /// How to draw the path with this body in the middle of the view: as seen from the planet being passed if it is the craft, that planet or one
+    /// of its moons, and otherwise the whole path.
+    /// </summary>
+    public PathFrame FrameFor(CelestialBody center, DateTime utc)
+    {
+        ArgumentNullException.ThrowIfNull(center);
+        if (center is Spacecraft) return PathFrame.Flyby;
+        if (StateAt(utc) != MissionState.Flying) return PathFrame.Sun;
+        string passed = PathData.Default.Track(Current!.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc));
+        return passed != PathLines.SunId && (center.Id == passed || center.Parent?.Id == passed) ? PathFrame.Flyby : PathFrame.Sun;
     }
 
     /// <summary>

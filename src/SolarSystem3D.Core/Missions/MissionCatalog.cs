@@ -8,14 +8,17 @@ namespace SolarSystem3D.Core.Missions;
 /// </summary>
 public static class MissionCatalog
 {
+    /// <summary>Around the launch, 6 hours either way: long enough to watch Earth fall away behind the craft.</summary>
+    private static readonly TimeSpan LaunchSlow = TimeSpan.FromHours(6);
+
     private static readonly TimeSpan PlanetSlow = TimeSpan.FromDays(1.5), MoonSlow = TimeSpan.FromHours(3), OtherSlow = TimeSpan.FromDays(10);
 
     public static IReadOnlyList<Mission> All { get; } = Array.AsReadOnly(new[]
     {
         new Mission("voyager-1", "Voyager 1", "Outer planets", "NASA", Utc("1977-09-05 12:56"), -31, Array.AsReadOnly(new[]
         {
-            Other("Launch", "1977-09-05 13:59", "launch",
-                "Voyager 1 lifted off from Cape Canaveral, Florida, at 12:56 UTC. The path shown here starts about an hour later.", "399"),
+            Launch("1977-09-05 13:59",
+                "Voyager 1 lifted off from Cape Canaveral, Florida, at 12:56 UTC. The path shown here starts about an hour later."),
             Planet("Jupiter", "1979-03-05 12:04", "599",
                 "Voyager 1 passes Jupiter, about 277,000 km above the cloud tops."),
             Moon("Io", "1979-03-05 15:13", "501",
@@ -34,8 +37,8 @@ public static class MissionCatalog
         })),
         new Mission("voyager-2", "Voyager 2", "Outer planets", "NASA", Utc("1977-08-20 14:29"), -32, Array.AsReadOnly(new[]
         {
-            Other("Launch", "1977-08-20 15:32", "launch",
-                "Voyager 2 lifted off from Cape Canaveral, Florida, at 14:29 UTC, 16 days before Voyager 1. The path shown here starts about an hour later.", "399"),
+            Launch("1977-08-20 15:32",
+                "Voyager 2 lifted off from Cape Canaveral, Florida, at 14:29 UTC, 16 days before Voyager 1. The path shown here starts about an hour later."),
             Planet("Jupiter", "1979-07-09 22:29", "599",
                 "Voyager 2 passes Jupiter, about 650,000 km above the cloud tops."),
             Planet("Saturn", "1981-08-26 03:24", "699",
@@ -60,12 +63,14 @@ public static class MissionCatalog
         return All.Where(m => Has(m.Name) || m.Events.Any(e => Has(e.Name))).ToArray();
     }
 
+    private static MissionEvent Launch(string utc, string message) => Event("Launch", utc, message, LaunchSlow, "launch", "399");
+
     private static MissionEvent Planet(string name, string utc, string bodyId, string message) => Event(name, utc, message, PlanetSlow, name, bodyId);
 
     private static MissionEvent Moon(string name, string utc, string bodyId, string message) => Event(name, utc, message, MoonSlow, name, bodyId);
 
-    private static MissionEvent Other(string name, string utc, string slowedFor, string message, string? bodyId = null) =>
-        Event(name, utc, message, OtherSlow, slowedFor, bodyId);
+    private static MissionEvent Other(string name, string utc, string slowedFor, string message) =>
+        Event(name, utc, message, OtherSlow, slowedFor, null);
 
     private static MissionEvent Event(string name, string utc, string message, TimeSpan slow, string slowedFor, string? bodyId)
     {

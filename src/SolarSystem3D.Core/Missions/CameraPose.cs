@@ -20,10 +20,27 @@ public sealed class CameraFlight(CameraPose from, CameraPose to, double seconds)
     /// <summary>The turn is over after this part of the time.</summary>
     private const double TurnPart = 0.65;
 
+    /// <summary>How much faster than on average the view turns in the middle of the turn (see <see cref="Ease"/>).</summary>
+    private const double Peak = 1.5;
+
     private double _elapsed;
 
     public CameraPose End { get; } = to;
     public bool IsDone => _elapsed >= seconds;
+
+    /// <summary>How long a flight must take for the view to turn no faster than in a flyby, in seconds. Not under <paramref name="atLeast"/>.</summary>
+    public static double GentleSeconds(CameraPose from, CameraPose to, double atLeast)
+    {
+        double turn = RideCamera.AngleDegrees(from.Look, to.Look), roll = RollBetween(from, to);
+        return Math.Max(atLeast, Math.Sqrt(turn * turn + roll * roll) * Peak / TurnPart / RideGuide.FastestTurn);
+    }
+
+    /// <summary>What is left to roll, in degrees, after the view has turned the short way.</summary>
+    private static double RollBetween(CameraPose from, CameraPose to)
+    {
+        Vector3d first = from.Look.Normalized(), last = to.Look.Normalized();
+        return RideCamera.SignedAngle(RideCamera.Carry(from.Up, first, last), RideCamera.Carry(to.Up, last, last), last);
+    }
 
     /// <summary>The view after some more real time. The last one is exactly <see cref="End"/>.</summary>
     public CameraPose Advance(double realSeconds)
@@ -34,9 +51,8 @@ public sealed class CameraFlight(CameraPose from, CameraPose to, double seconds)
         var position = Between(from.Position, End.Position, turned, zoomed);
         var look = Between(from.Look, End.Look, turned, zoomed);
 
-        Vector3d first = from.Look.Normalized(), last = End.Look.Normalized(), now = look.Normalized();
-        double roll = RideCamera.SignedAngle(RideCamera.Carry(from.Up, first, last), RideCamera.Carry(End.Up, last, last), last);
-        return new CameraPose(position, look, RideCamera.Roll(RideCamera.Carry(from.Up, first, now), now, roll * turned));
+        var now = look.Normalized();
+        return new CameraPose(position, look, RideCamera.Roll(RideCamera.Carry(from.Up, from.Look.Normalized(), now), now, RollBetween(from, End) * turned));
     }
 
     private static Vector3d Between(Vector3d a, Vector3d b, double turned, double zoomed)
