@@ -64,7 +64,7 @@ Most of what the first check found is fixed. These are left.
 | Ride along, Voyager 2, August 1992 | 70.8 | 72.5 | 2.4% | 9.6 and 7.7 ms |
 | Ride along, Voyager 1, Jupiter | 74.3 | 74.7 | 0.6% | 7.2 and 6.2 ms |
 | Ride along, Voyager 1, Saturn | 70.5 | 74.5 | 5.4% | 11.3 and 7.5 ms |
-| Ride along, Voyager 2, Saturn (the slowest) | 69.6 | 73.7 | 5.5% | 11.6 and 8.7 ms |
+| Ride along, Voyager 2, Saturn (the largest drop) | 69.6 | 73.7 | 5.5% | 11.6 and 8.7 ms |
 | Ride along, Voyager 2, Uranus | 71.2 | 72.9 | 2.3% | 10.3 and 8.3 ms |
 | Ride along, Voyager 2, Neptune | 70.7 | 74.1 | 4.5% | 9.5 and 6.7 ms |
 

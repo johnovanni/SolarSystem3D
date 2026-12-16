@@ -1,0 +1,31 @@
+# Scientific inconsistencies: SolarSystem3D
+
+A running list of places where published sources disagree with each other, or the app disagrees with them. They are worth looking into
+later, not only faults to fix. Started on 2026-12-15 with the Voyager missions (stage 2).
+
+Status: **open** (not resolved), **explained** (we know why), **disclosed** (the app or its credits say so), **fixed**.
+
+Sources and links for items 1 to 9 are in `src/SolarSystem3D.Core/Data/Embedded/Missions/CREDITS.md`.
+
+## The Voyagers
+
+| # | What disagrees | Why it is interesting | Status |
+|---|---|---|---|
+| 1 | **How high the Voyagers passed over Saturn.** NASA's fact sheet has 64,200 km (Voyager 1) and 41,000 km (Voyager 2) above the cloud tops. NASA's own mission pages have 126,000 and 101,000 km. The app has 126,295 and 101,155 km. | The fact sheet's numbers look as if Saturn's radius was taken off twice: 184,300 - 2 x 60,330 = 63,640, and 161,000 - 2 x 60,330 = 40,340. That is our guess; nobody at NASA has confirmed it. | Open; disclosed in the credits |
+| 2 | **How high Voyager 2 passed over Neptune.** NASA pages have 4,800, 4,950, 5,000 and 5,485 km. The app has 4,881 km. | 5,485 km does not fit the published distance from the center (29,240 km), which leaves at most 4,900 km above the pole. Some of the spread may come from using the radius at the equator for a pass near the pole. | Open; disclosed in the credits |
+| 3 | **Voyager 2's distance from Jupiter.** A NASA history article has 350,000 miles (563,000 km) from the cloud tops; the fact sheet has 650,180 km. The app has 650,292 km. | The article's number does not fit the published distance from the center. | Open; disclosed in the credits |
+| 4 | **Voyager 2's distance from Miranda.** NASA's planetary archive (PDS) has 29,000 km; NASA's Voyager 2 page has 28,260 km. The app has 28,242 km. | The archive's number looks rounded. | Explained; disclosed in the credits |
+| 5 | **The day Voyager 2 reached interstellar space.** NASA announced November 5, 2018. JPL Horizons has November 15, and the list of dates on NASA's Voyager 2 page has November 25. | One event with three dates from one agency. The app uses the announcement. | Open; disclosed in the credits |
+| 6 | **How big Earth is in the Pale Blue Dot photo, and from how far.** One NASA page has about one pixel; JPL's caption has 0.12 pixel. JPL's caption also has 6.4 billion km from Earth; the app has 6.055 billion. | The distance may be rounded up from miles ("more than 4 billion miles"). The other NASA page has 6 billion km from the Sun, which fits the app. | Open; disclosed in the credits |
+| 7 | **Flyby times that look one minute late.** A NASA table calls its times UTC, but they are Ephemeris Time, which was 50 to 56 seconds ahead. NASA's Voyager 2 page also has 01:21 for Saturn, where the archive and the app have 03:24. | The first is easy to copy without noticing. Read the right way, the times agree with the app within about 5 seconds. The 01:21 is not explained. | First part explained, second part open |
+| 8 | **Where Triton was.** The app uses JPL's newer solution for Neptune's moons (NEP098). Voyager 2's path was made with the older one (NEP097). From July to October 1989 they put Triton 39 to 159 km apart, and 63 km at the closest pass. | The app's closest distance from Triton's center is 39,734 km, NASA's file by itself gives 39,783, and the archive has 39,790. | Explained; disclosed in the credits |
+| 9 | **Two tracked paths of Voyager 2 that don't meet.** On 1989-10-01 JPL's Neptune file and its file for the years after are 280 km apart. Elsewhere JPL's rough design path and the tracked files are 500 to 65,000 km apart. | Both files on that day are fitted to tracking. 280 km out of 4.5 billion is very little, but much more than either claims near a planet. | Open; disclosed in the results and the README |
+
+## Moons
+
+| # | What disagrees | Why it is interesting | Status |
+|---|---|---|---|
+| 10 | **S/2023 S 38, a small moon of Saturn.** JPL's table of mean elements has a period of 546 days and a very stretched orbit (eccentricity 0.909). JPL Horizons has 1,212 days and 0.36. | Two of JPL's own products. The table is probably wrong for this moon. | Open (SS-010) |
+| 11 | **Setebos, a moon of Uranus.** JPL's table says that its orbit turns once in 48 years, both ways of turning. Horizons shows about 1,100 and 2,100 years. | The same kind of mismatch; it makes the app's Setebos drift. | Open (SS-010) |
+| 12 | **S/2023 S 28, a small moon of Saturn.** JPL's table has 1,047 days, Horizons 1,164. | Perhaps the same cause as item 10. | Open (SS-010) |
+| 13 | **Outer moons that go round backward.** The app turns the long axis of these orbits the wrong way, so many drift from JPL's places (Carme by about 7 degrees a year). In all 36 that were sampled, Horizons has the axis turning the other way. | This one is the app's fault, not the sources'. | Open (SS-009) |
