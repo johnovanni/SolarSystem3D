@@ -1025,6 +1025,76 @@ public class MissionSceneTests(ITestOutputHelper output)
         Assert.InRange(FromMiddle(s, s.System.Find("Io")!.Position), 1, 10);
     });
 
+    /// <summary>
+    /// At its closest the craft goes round a planet so fast that the view turns by up to 37 degrees a second to follow. The planet must not shudder: if the
+    /// camera went on turning between two moves of the bodies, the planet would slip away a little and then jump back, 25 times a second.
+    /// </summary>
+    [Theory]
+    [InlineData(1, "Jupiter")]
+    [InlineData(0, "Saturn")]
+    [InlineData(1, "Neptune")]
+    public void APlanetThatIsPassedDoesNotShudder(int mission, string name) => TestApp.OnUiThread(() =>
+    {
+        const double frame = 1 / 75.0;
+        var s = Riding(MissionCatalog.All[mission], name); // half a second past it
+        var body = s.System.Find(name)!;
+        Point Place()
+        {
+            Assert.True(new Projector(s.Camera, 926, 583).TryProject(s.ScenePoint(body), out var at));
+            return at;
+        }
+        var steps = new List<double>();
+        double turned = 0;
+        for (int k = 0; k < 75; k++)
+        {
+            var (before, craft, look) = (Place(), s.Missions.Craft!.Position, s.Camera.LookDirection);
+            s.Frame(frame);
+            turned += Vector3D.AngleBetween(look, s.Camera.LookDirection);
+            double step = (Place() - before).Length;
+            if (craft == s.Missions.Craft!.Position) Assert.Equal(0, step, 1e-6);
+            else steps.Add(step);
+        }
+        output.WriteLine($"{name}: the view turns {turned:F0} degrees in a second, the planet moves at most {steps.Max():F1} pixels at a time");
+        Assert.InRange(turned, 10, 41);
+        Assert.True(steps.Max() < 8);
+    });
+
+    /// <summary>The same where the distance changes fastest for long: the whole path in 1981 (Voyager 1) and 1985 (Voyager 2), and riding along away from the Sun in 1992.</summary>
+    [Theory]
+    [InlineData(0, 1981, 10, true)]
+    [InlineData(1, 1985, 3, true)]
+    [InlineData(1, 1992, 12, true)]
+    [InlineData(0, 1982, 6, false)]
+    [InlineData(1, 1992, 12, false)]
+    public void ASteadyZoomMovesTogetherWithTheBodies(int mission, int year, int month, bool whole) => TestApp.OnUiThread(() =>
+    {
+        const double frame = 1 / 75.0;
+        var s = Riding(MissionCatalog.All[mission]);
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = Utc(year, month);
+        if (whole) s.Missions.WholePathCommand.Execute(null);
+        s.Seconds(2);
+        s.Vm.Clock.IsRunning = true;
+        for (int k = 0; k < 75; k++) s.Frame(frame); // up to its speed
+        int alone = 0, together = 0;
+        double start = s.Camera.LookDirection.Length, biggest = 0;
+        for (int k = 0; k < 60; k++)
+        {
+            var (craft, view) = (s.Missions.Craft!.Position, View(s));
+            s.Frame(frame);
+            if (view == View(s)) continue;
+            if (craft == s.Missions.Craft!.Position) alone++;
+            else together++;
+            biggest = Math.Max(biggest, Math.Abs(View(s).Item2.Length / view.Item2.Length - 1) * 463); // half of the view on the owner's screen
+        }
+        double zoom = Math.Log(s.Camera.LookDirection.Length / start) / 0.8;
+        output.WriteLine($"{zoom:P1} a second: {together} with the bodies, {alone} alone, at most {biggest:F1} pixels at the edge");
+        Assert.InRange(zoom, 0.05, 0.25);
+        Assert.Equal(0, alone);
+        Assert.InRange(together, 15, 30);
+        Assert.True(biggest < 4);
+    });
+
     [Fact]
     public void AnotherSizeOfTheViewFramesTheWholePathAtOnce() => TestApp.OnUiThread(() =>
     {

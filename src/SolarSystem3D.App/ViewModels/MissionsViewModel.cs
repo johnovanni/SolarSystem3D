@@ -50,6 +50,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private DateTime _lastUtc;
     private bool _wasAuto, _goingToEvent;
     private MissionEvent? _messageEvent; // what the message is about, unless it says why the craft is hidden
+    private MissionEvent? _closedEvent; // the event whose message the user closed, until another message of an event shows
 
     internal MissionsViewModel(MainViewModel main)
     {
@@ -241,13 +242,13 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PathNote), nameof(HasNotes))]
     private string? _pathSeenFrom;
 
-    /// <summary>The planet in view whose map is black where there is no picture, or null. Set by the scene.</summary>
+    /// <summary>The planet in view of which a clear part is black because its map has no picture there, or null. Set by the scene.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MapNote), nameof(HasNotes))]
     private string? _blackAreasOn;
 
-    /// <summary>Such an area looks like shadow, and can lie on the sunlit side.</summary>
-    public string MapNote => BlackAreasOn is null ? "" : $"Black areas on {BlackAreasOn}: no picture in this map, not shadow";
+    /// <summary>Such an area looks like shadow, and can lie on the sunlit side. There can be shadow as well, so the note does not say that there is none.</summary>
+    public string MapNote => BlackAreasOn is null ? "" : $"Parts of {BlackAreasOn} are missing from the map and show as black";
 
     public bool HasNotes => PathNote != "" || MapNote != "";
 
@@ -273,7 +274,11 @@ public sealed partial class MissionsViewModel : ObservableObject
     private (bool, bool) _hadEvents;
 
     [RelayCommand(CanExecute = nameof(HasMessage))]
-    private void CloseMessage() => Message = null;
+    private void CloseMessage()
+    {
+        if (_messageEvent is not null) _closedEvent = _messageEvent;
+        Message = null;
+    }
 
     private bool HasMessage() => Message is not null;
 
@@ -326,11 +331,11 @@ public sealed partial class MissionsViewModel : ObservableObject
         }
         else
         {
-            // A date set by hand: the message is about the latest event by then, not about one still to come. If no event lies between the two
-            // dates, a message that was closed stays closed.
+            // A date set by hand: the message is about the latest event by then, not about one still to come, and no longer about why the craft was
+            // hidden. If no event lies between the two dates, a message that was closed stays closed.
             var latest = EventIndex >= 0 ? Events[EventIndex] : null;
-            if (had != EventIndex || (Message is not null && _messageEvent is not null && _messageEvent != latest)) Show(latest);
-            else if (was != MissionState.Flying) Message = null;
+            if (had != EventIndex) Show(latest);
+            else if (Message is not null && _messageEvent != latest) Show(latest == _closedEvent ? null : latest);
         }
         if (reached is not null) Scene?.EventReached();
         if (!Clock.IsMovingOn) Scene?.DateSet();
@@ -340,6 +345,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private void Show(MissionEvent? e)
     {
         _messageEvent = e;
+        if (e is not null) _closedEvent = null;
         Message = e is null ? null : MissionMessages.For(e);
     }
 

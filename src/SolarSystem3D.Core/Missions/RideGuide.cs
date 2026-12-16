@@ -24,12 +24,19 @@ public sealed class RideGuide
     private const double Settle = 2.5;
 
     private double _turn, _roll, _zoom; // speeds now
+    private double _toGo = double.PositiveInfinity; // degrees left to turn
 
-    /// <summary>Slow enough that it looks as smooth when the view moves only as often as the bodies do, a few hundredths of a second apart.</summary>
-    public bool IsSlow => _turn < 5 && _roll < 5 && _zoom < 0.1;
+    /// <summary>
+    /// Whether the view should move only when the bodies do, a few hundredths of a second apart. That is so while a body is followed, however fast, as it
+    /// would shudder otherwise, and when the view moves so slowly that it looks as smooth. Not while it swings round to another body.
+    /// </summary>
+    public bool MovesWithTheBodies => _toGo < Followed || (_turn < 5 && _roll < 5 && _zoom < 0.25);
+
+    /// <summary>Within this many degrees of where it should be, a body counts as followed. Turning at its fastest, the view lags by 16 degrees or more.</summary>
+    private const double Followed = 30;
 
     /// <summary>Says that the view stands still, so that the next move starts gently.</summary>
-    public void Rest() => (_turn, _roll, _zoom) = (0, 0, 0);
+    public void Rest() => (_turn, _roll, _zoom, _toGo) = (0, 0, 0, double.PositiveInfinity);
 
     /// <summary>The view after some more real time, looking at the craft in the scene's center.</summary>
     /// <param name="body">The center of the planet or moon, from the craft, in AU.</param>
@@ -45,6 +52,7 @@ public sealed class RideGuide
 
         var direction = now.Look.Normalized();
         var target = aim.Direction;
+        _toGo = RideCamera.AngleDegrees(direction, target);
         var turned = RideCamera.Turn(direction, target, Step(ref _turn, RideCamera.AngleDegrees(direction, target), FastestTurn, realSeconds));
 
         // Looking almost straight north or south, a small turn swings north far round, so roll more slowly there.

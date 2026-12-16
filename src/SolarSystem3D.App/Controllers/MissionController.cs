@@ -242,7 +242,7 @@ internal sealed class MissionController : IMissionScene
     /// <summary>Moves the camera on by some real time. Call after the bodies have moved.</summary>
     /// <param name="bodiesMoved">
     /// Whether they did in this frame. They move about 33 times a second, and every change of the camera has all the lines in the view made again,
-    /// so while the clock runs and the view turns slowly, the camera moves together with them.
+    /// so while the clock runs the camera moves together with them, unless it swings round to another body.
     /// </param>
     public void Move(double seconds, bool bodiesMoved)
     {
@@ -276,7 +276,7 @@ internal sealed class MissionController : IMissionScene
             Take(cam);
         }
 
-        if (!bodiesMoved && _vm.Clock.IsRunning && _guide.IsSlow)
+        if (!bodiesMoved && _vm.Clock.IsRunning && _guide.MovesWithTheBodies)
         {
             _saved += seconds;
             return;

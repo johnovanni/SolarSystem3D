@@ -162,10 +162,10 @@ public class MissionWindowTests
     }
 
     /// <summary>The ball drawn for a body: its mesh, and its radius on screen in pixels.</summary>
-    private static (MeshGeometry3D Mesh, double Pixels) Ball(TestWindow w, SolarSystem3D.Core.Bodies.CelestialBody body)
+    private static (MeshGeometry3D Mesh, double Pixels) Ball(TestWindow w, SolarSystem3D.Core.Bodies.CelestialBody body, double scale = 1)
     {
         var at = body.Position - w.Controller.Center!.Position;
-        double radius = body.RadiusKm / 149_597_870.7;
+        double radius = body.RadiusKm / 149_597_870.7 * scale;
         IEnumerable<GeometryModel3D> Models(Model3D? m) => m switch { Model3DGroup g => g.Children.SelectMany(Models), GeometryModel3D one => [one], _ => [] };
         var model = w.Viewport.Children.OfType<ModelVisual3D>().SelectMany(v => Models(v.Content)).Single(g => g.Transform.Value is var t &&
             Math.Abs(t.M11 / radius - 1) < 1e-6 && (new Vector3D(t.OffsetX - at.X, t.OffsetY - at.Y, t.OffsetZ - at.Z)).Length < 1e-3 * radius);
@@ -210,14 +210,45 @@ public class MissionWindowTests
         {
             w.Controller.Frame(w.Now(0.1));
             var (mesh, pixels) = Ball(w, moon);
+            var place = moon.Position - w.Controller.Center!.Position;
+            var proj = new Rendering.Projector((PerspectiveCamera)w.Viewport.Camera!, w.Viewport.ActualWidth, w.Viewport.ActualHeight);
+            if (!proj.TryProject(new Point3D(place.X, place.Y, place.Z), out var at) || !proj.IsOnScreen(at, pixels)) continue; // out of view it may be simple
             if (!flat.TryGetValue(mesh, out double gap)) flat[mesh] = gap = Flat(mesh);
             meshes.Add(mesh);
             Assert.True(gap * pixels < 0.5, $"{name} is {2 * pixels:F0} pixels wide, and its sides are {gap * pixels:F2} pixels off");
         }
-        Assert.Equal(2, meshes.Count);
+        Assert.Equal(name == "Io" ? 1 : 2, meshes.Count); // Io comes into view only when it looks large already
         // The other moons stay simple.
         var others = w.Vm.System.Moons.Where(m => m.RadiusKm > 100 && m != moon && m.Id != "301").ToList();
         Assert.True(others.Count(m => flat.GetValueOrDefault(Ball(w, m).Mesh, 1) < 0.005) <= 2);
+    });
+
+    /// <summary>With everything drawn a thousand times too large, a moon can be large but out of view. It stays simple.</summary>
+    [Fact]
+    public void AMoonOutOfViewStaysSimple() => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow().Load();
+        w.Vm.GoToCommand.Execute("Saturn");
+        w.StopAnimations();
+        w.Vm.Display.BodyScale = 1000;
+        w.Controller.Wheel(1200);
+        w.StopAnimations();
+        w.Seconds(0.2);
+        var center = w.Controller.Center!.Position;
+        var proj = new Rendering.Projector((PerspectiveCamera)w.Viewport.Camera!, w.Viewport.ActualWidth, w.Viewport.ActualHeight);
+        int fine = 0, outOfView = 0;
+        foreach (var moon in w.Vm.System!.Moons.Where(m => m.Id != "301"))
+        {
+            var p = moon.Position - center;
+            var at = new Point3D(p.X, p.Y, p.Z);
+            double px = proj.PixelSize(moon.RadiusKm * 1000 / 149_597_870.7, at);
+            bool inView = proj.TryProject(at, out var screen) && proj.IsOnScreen(screen, px);
+            bool isFine = Ball(w, moon, 1000).Mesh.Positions.Count > 1000;
+            if (!inView && px > 12) outOfView++;
+            if (isFine) fine++;
+            Assert.True(isFine == (inView && px >= 12), $"{moon.Name}: {2 * px:F0} pixels wide, in view {inView}, fine {isFine}");
+        }
+        Assert.True(outOfView > 0 && fine > 0, $"{outOfView} out of view, {fine} fine");
     });
 
     [Fact]
@@ -230,30 +261,36 @@ public class MissionWindowTests
         Assert.Matches(@"·   \d{2,} moons in view$", w.Vm.StatusText);
     });
 
+    private static string MapNote(string planet) => $"Parts of {planet} are missing from the map and show as black";
+    private static IEnumerable<string> MapNotes(TestWindow w) => TestWindow.Texts(w.Root).Where(t => t.Contains("missing from the map"));
+
     /// <summary>
-    /// A map with black areas says so during a mission, as they look like shadow. Only with that map on show, and clear of the message, the craft, its
-    /// name and the view cube at every size.
+    /// Where a clear part of a planet is black because its map has no picture there, a note says so during a mission. It shows only with that map on
+    /// show, and is clear of the message, the craft, its name and the view cube at every size.
     /// </summary>
     [Fact]
-    public void BlackAreasOfAMapAreExplained() => TestWindow.Run(() =>
+    public void MissingPartsOfAMapAreExplained() => TestWindow.Run(() =>
     {
-        string Note(string planet) => $"Black areas on {planet}: no picture in this map, not shadow";
-        bool Says(TestWindow w, string text) => TestWindow.Texts(w.Root).Contains(text);
         foreach (var (width, height, maximized) in Sizes)
         {
             using var w = Started(Voyager2, width, height, maximized);
             LoadMaps(w);
-            Assert.DoesNotContain(TestWindow.Texts(w.Root), t => t.StartsWith("Black areas")); // Earth's map is complete
-            foreach (string planet in new[] { "Jupiter", "Saturn", "Uranus", "Neptune" })
+            Assert.Empty(MapNotes(w)); // Earth's map is complete
+            w.Vm.Missions.GoToEventCommand.Execute(Named(Voyager2, "Jupiter"));
+            w.Seconds(2);
+            LoadMaps(w);
+            Assert.Empty(MapNotes(w)); // only the poles are missing, and they hardly show
+            foreach (string planet in new[] { "Saturn", "Uranus", "Neptune" })
             {
                 w.Vm.Missions.GoToEventCommand.Execute(Named(Voyager2, planet));
-                if (width == 1536) Assert.False(Says(w, Note(planet))); // no map yet
+                w.Seconds(0.1);
+                if (width == 1536) Assert.Empty(MapNotes(w)); // no map yet
                 w.Seconds(2);
                 LoadMaps(w);
                 string where = $"{width}x{height}, {planet}";
-                Assert.True(Says(w, Note(planet)), where);
+                Assert.Equal([MapNote(planet)], MapNotes(w));
 
-                var note = TestWindow.Visible<TextBlock>(w.Root).Single(t => t.Text == Note(planet));
+                var note = TestWindow.Visible<TextBlock>(w.Root).Single(t => t.Text == MapNote(planet));
                 AssertWhole(note, where);
                 Assert.True(note.FontSize >= 14 && Contrast(note) >= 4.5);
                 var view = w.Bounds(w.Viewport);
@@ -268,10 +305,7 @@ public class MissionWindowTests
             }
             w.Vm.Missions.WholePathCommand.Execute(null);
             w.Seconds(2);
-            Assert.DoesNotContain(TestWindow.Texts(w.Root), t => t.StartsWith("Black areas")); // every planet is a dot
-            w.Vm.GoToCommand.Execute("Saturn"); // another body in the middle, still during the mission
-            w.StopAnimations();
-            w.Seconds(0.2);
+            Assert.Empty(MapNotes(w)); // every planet is a dot
             w.Vm.Missions.LeaveCommand.Execute(null);
             w.Seconds(2);
             w.Vm.Clock.Utc = Named(Voyager2, "Uranus").Utc;
@@ -280,8 +314,33 @@ public class MissionWindowTests
             w.Controller.Wheel(1200);
             w.StopAnimations();
             LoadMaps(w);
-            Assert.DoesNotContain(TestWindow.Texts(w.Root), t => t.StartsWith("Black areas")); // not without a mission: the panel says it
+            Assert.Empty(MapNotes(w)); // not without a mission: the panel says it
         }
+    });
+
+    /// <summary>On the way to Neptune its north comes into view. The note comes once, when a clear part of the planet is black, and does not flicker.</summary>
+    [Fact]
+    public void TheNoteComesWhenTheMissingPartShowsAndDoesNotFlicker() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager2);
+        w.Vm.Missions.GoToEventCommand.Execute(Named(Voyager2, "Neptune"));
+        w.Seconds(2);
+        LoadMaps(w);
+        w.Vm.Clock.Utc = Named(Voyager2, "Neptune").Utc.AddHours(-8);
+        w.Seconds(2);
+        Assert.Empty(MapNotes(w));
+        w.Vm.Clock.IsRunning = true;
+        var changes = new List<(DateTime, bool)>();
+        bool shows = false;
+        while (w.Vm.Clock.Utc < Named(Voyager2, "Neptune").Utc)
+        {
+            w.Controller.Frame(w.Now(1 / 30.0));
+            if (w.Vm.Missions.MapNote != "" == shows) continue;
+            shows = !shows;
+            changes.Add((w.Vm.Clock.Utc, shows));
+        }
+        Assert.Single(changes);
+        Assert.True(shows);
     });
 
     /// <summary>The maps that are said to have black areas are the ones that do: more than one part in a hundred of the globe.</summary>

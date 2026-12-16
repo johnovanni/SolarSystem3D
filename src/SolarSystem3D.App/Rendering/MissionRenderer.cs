@@ -13,8 +13,8 @@ public sealed class MissionRenderer
 {
     // The points are relative to the scene's origin, worked out in double precision by MissionLine. A Transform is never used: HelixToolkit draws a transformed
     // line as a wide band when the camera is close.
-    private readonly LinesVisual3D _past = new() { Color = Palette.Mission, Thickness = 3 };
-    private readonly LinesVisual3D _future = new() { Color = Palette.Mission, Thickness = 1.2 };
+    private readonly ThinLines _past = new() { Color = Palette.Mission, Thickness = 3 };
+    private readonly ThinLines _future = new() { Color = Palette.Mission, Thickness = 1.2 };
     private MissionLine? _line;
 
     public MissionRenderer(HelixViewport3D viewport)

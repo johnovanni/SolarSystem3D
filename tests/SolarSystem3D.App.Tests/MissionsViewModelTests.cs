@@ -328,6 +328,34 @@ public class MissionsViewModelTests
         Assert.Equal("Saturn", missions.Message!.Title);
     }
 
+    /// <summary>Back from after the end of the path, the latest event shows again, unless the user closed its message or the one about the end.</summary>
+    [Theory]
+    [InlineData("nothing", "One light-day from Earth")]
+    [InlineData("the event", null)]
+    [InlineData("the end", null)]
+    public void BackFromAfterTheEndTheLatestEventShows(string closed, string? title)
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        vm.Clock.IsRunning = false;
+        missions.GoToEventCommand.Execute(Voyager1.Events[^1]);
+        if (closed == "the event") missions.CloseMessageCommand.Execute(null);
+        vm.SelectedDate = Utc(2060);
+        Assert.Equal("After the path ends", missions.Message!.Title);
+        if (closed == "the end") missions.CloseMessageCommand.Execute(null);
+        vm.SelectedDate = Utc(2040);
+        Assert.Equal(title, missions.Message?.Title);
+
+        // Over an event, it shows whatever was closed before.
+        vm.SelectedDate = Utc(2060);
+        vm.SelectedDate = Utc(2015);
+        Assert.Equal("Interstellar space", missions.Message!.Title);
+        missions.GoToEventCommand.Execute(Voyager1.Events[^1]);
+        vm.SelectedDate = Utc(2060);
+        vm.SelectedDate = Utc(2040);
+        Assert.Equal("One light-day from Earth", missions.Message!.Title); // asked for again since it was closed
+    }
+
     /// <summary>The view is aimed again after a date set by hand, and only then: not by running, at any speed, up to the end of the path and the calendar.</summary>
     [Fact]
     public void OnlyADateSetByHandIsADateSetByHand()
@@ -387,7 +415,7 @@ public class MissionsViewModelTests
         Assert.False(missions.NextEventCommand.CanExecute(null));
         Assert.True(missions.PreviousEventCommand.CanExecute(null));
         vm.Clock.Utc = Utc(2045);
-        Assert.Null(missions.Message); // it is shown again, so the message no longer holds
+        Assert.Equal("One light-day from Earth", missions.Message!.Title); // it is shown again, so the message no longer holds
         vm.SelectedDate = Utc(1981, 6, 1);
         Assert.Equal((MissionState.Flying, 4), (missions.State, missions.EventIndex));
     }

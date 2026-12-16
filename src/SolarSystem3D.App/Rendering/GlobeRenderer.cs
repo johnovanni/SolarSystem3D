@@ -39,6 +39,10 @@ public sealed class GlobeRenderer
         public Material PlainMaterial { get; } = model.Material;
         /// <summary>The latest decoded map, kept while the map is not wanted so it is not decoded again.</summary>
         public Material? MapMaterial { get; set; }
+        /// <summary>Where the map is black, worked out when it is first decoded, if it has such areas (<see cref="GlobeSpec.HasBlackAreas"/>).</summary>
+        public BlackAreas? Black { get; set; }
+        /// <summary>Whether they are a clear part of what the camera sees.</summary>
+        public bool BlackShows { get; set; }
         /// <summary>Whether the map layer is wanted now (<see cref="GlobeLayers.ShowSurfaceMap"/>).</summary>
         public bool MapWanted { get; set; } = !spec.SurfaceMapOnlyWithNames;
         public Matrix3d? Orientation { get; set; }
@@ -51,7 +55,7 @@ public sealed class GlobeRenderer
         /// given it as a Transform: HelixToolkit's screen-space lines drew a transformed line as a wide band near the limb
         /// once the camera was close.
         /// </summary>
-        public LinesVisual3D Terminator { get; } = new() { Color = Palette.Terminator, Thickness = 1.2 };
+        public ThinLines Terminator { get; } = new() { Color = Palette.Terminator, Thickness = 1.2 };
         /// <summary>The line in body-fixed unit-ellipsoid coordinates, for <see cref="TerminatorSunDir"/>.</summary>
         public IReadOnlyList<Vector3d>? TerminatorRing { get; set; }
         public Vector3d? TerminatorSunDir { get; set; }
@@ -62,8 +66,8 @@ public sealed class GlobeRenderer
 
     private readonly HelixViewport3D _viewport;
     private readonly Dispatcher _dispatcher;
-    private readonly PointsVisual3D _featureDotOutlines = new() { Color = Color.FromRgb(8, 12, 20), Size = 5.5 };
-    private readonly PointsVisual3D _featureDots = new() { Color = Palette.FeatureLabel, Size = 3 };
+    private readonly QuickPoints _featureDotOutlines = new() { Color = Color.FromRgb(8, 12, 20), Size = 5.5 };
+    private readonly QuickPoints _featureDots = new() { Color = Palette.FeatureLabel, Size = 3 };
     private readonly Dictionary<CelestialBody, Globe> _globes = new();
     private readonly Dictionary<double, MeshGeometry3D> _meshes = new();
     private int _decodesInFlight;
@@ -105,8 +109,8 @@ public sealed class GlobeRenderer
     }
 
     /// <summary>
-    /// The largest globe in view with a map on it that is black where there is no picture (<see cref="GlobeSpec.HasBlackAreas"/>), if it is wide
-    /// enough for that to show, or null. As of the last <see cref="UpdateView"/>.
+    /// The largest globe in view of which a clear part is black because its map has no picture there (<see cref="BlackAreas"/>), or null. As of the
+    /// last <see cref="UpdateView"/>.
     /// </summary>
     public GlobeSpec? BlackAreasInView { get; private set; }
 
@@ -144,7 +148,7 @@ public sealed class GlobeRenderer
     public void UpdateView(Projector proj, bool showMoons, bool showDwarfPlanets, bool labelFeatures)
     {
         BlackAreasInView = null;
-        double widest = GlobeThresholds.TerminatorPx;
+        double widest = 0;
         foreach (var g in _globes.Values)
         {
             if (g.Orientation is null) continue; // not placed yet
@@ -154,8 +158,10 @@ public sealed class GlobeRenderer
             double diameterPx = proj.PixelSize(2 * g.RadiusAu, g.ScenePosition);
             if (shown && g.MapWanted && g.Spec.MapFile != null && InView(proj, g, diameterPx) && g.Policy.NextRequest(diameterPx, MapFullWidth) is int width)
                 StartDecode(g, width);
-            if (g.Spec.HasBlackAreas && shown && diameterPx >= widest && g.MapMaterial is { } map && ReferenceEquals(g.Model.Material, map) && InView(proj, g, diameterPx))
-                (BlackAreasInView, widest) = (g.Spec, diameterPx);
+            g.BlackShows = g.Black is { } black && shown && diameterPx >= GlobeThresholds.TerminatorPx && g.MapMaterial is { } map &&
+                ReferenceEquals(g.Model.Material, map) && InView(proj, g, diameterPx) &&
+                black.PartOfDisk(FromGlobe(g, proj.Eye), g.Spec.PolarRatio) >= (g.BlackShows ? BlackAreas.NoteUntil : BlackAreas.NoteFrom);
+            if (g.BlackShows && diameterPx > widest) (BlackAreasInView, widest) = (g.Spec, diameterPx);
             UpdateTerminator(g, diameterPx >= GlobeThresholds.TerminatorPx && shown && !g.Spec.Emissive); // the Sun has no night side
         }
     }
@@ -179,6 +185,10 @@ public sealed class GlobeRenderer
         var material = g.MapWanted && g.MapMaterial is { } map ? map : g.PlainMaterial;
         if (!ReferenceEquals(g.Model.Material, material)) g.Model.Material = material;
     }
+
+    /// <summary>A point of the scene from the globe's center, in its own turning axes and in its equatorial radii.</summary>
+    private static Vector3d FromGlobe(Globe g, Point3D p) =>
+        g.Orientation!.Value.Transpose() * new Vector3d(p.X - g.ScenePosition.X, p.Y - g.ScenePosition.Y, p.Z - g.ScenePosition.Z) * (1 / g.RadiusAu);
 
     /// <summary>True when the globe's centre is in front of the camera and its disc overlaps the viewport.</summary>
     private static bool InView(Projector proj, Globe g, double diameterPx) =>
@@ -268,14 +278,32 @@ public sealed class GlobeRenderer
     {
         _decodesInFlight++;
         string? file = globe.Spec.MapFile;
+        bool findBlack = globe.Spec.HasBlackAreas && globe.Black is null;
         Task.Run(() =>
         {
             BitmapSource? bitmap = null;
+            BlackAreas? black = null;
             Exception? error = null;
-            try { bitmap = Decode(file ?? throw new System.IO.FileNotFoundException("This globe has no map file."), width); }
+            try
+            {
+                bitmap = Decode(file ?? throw new System.IO.FileNotFoundException("This globe has no map file."), width);
+                if (findBlack) black = BlackAreasOf(bitmap);
+            }
             catch (Exception ex) { error = ex; }
-            _dispatcher.InvokeAsync(() => Finish(globe, width, bitmap, error));
+            _dispatcher.InvokeAsync(() =>
+            {
+                globe.Black ??= black;
+                Finish(globe, width, bitmap, error);
+            });
         });
+    }
+
+    private static BlackAreas BlackAreasOf(BitmapSource bitmap)
+    {
+        var plain = new FormatConvertedBitmap(bitmap, PixelFormats.Bgr32, null, 0);
+        var pixels = new byte[4 * plain.PixelWidth * plain.PixelHeight];
+        plain.CopyPixels(pixels, 4 * plain.PixelWidth, 0);
+        return new BlackAreas(pixels, plain.PixelWidth, plain.PixelHeight);
     }
 
     private static BitmapSource Decode(string file, int width)

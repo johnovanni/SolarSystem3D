@@ -48,21 +48,21 @@ public sealed class SceneRenderer
     private readonly PointLight _sunLight = new(Colors.White, new Point3D());
 
     // Screen-space markers.
-    private readonly PointsVisual3D _sunMarker = new() { Color = Color.FromRgb(255, 220, 90), Size = 9 };
-    private readonly PointsVisual3D _dwarfMarkers = new() { Color = DwarfMarker, Size = 4.5 };
-    private readonly PointsVisual3D _moonMarkers = new() { Color = MoonMarker, Size = 3.5 };
-    private readonly PointsVisual3D _cometMarkers = new() { Color = CometMarker, Size = 2.5 };
-    private readonly Dictionary<Planet, PointsVisual3D> _planetMarkers = new();
-    private readonly Dictionary<AsteroidGroup, PointsVisual3D> _asteroidMarkers = new();
+    private readonly QuickPoints _sunMarker = new() { Color = Color.FromRgb(255, 220, 90), Size = 9 };
+    private readonly QuickPoints _dwarfMarkers = new() { Color = DwarfMarker, Size = 4.5 };
+    private readonly QuickPoints _moonMarkers = new() { Color = MoonMarker, Size = 3.5 };
+    private readonly QuickPoints _cometMarkers = new() { Color = CometMarker, Size = 2.5 };
+    private readonly Dictionary<Planet, QuickPoints> _planetMarkers = new();
+    private readonly Dictionary<AsteroidGroup, QuickPoints> _asteroidMarkers = new();
 
     // Orbit and grid lines.
-    private readonly Dictionary<Planet, LinesVisual3D> _planetOrbits = new();
-    private readonly LinesVisual3D _dwarfOrbits = new() { Color = DwarfOrbit, Thickness = 1 };
-    private readonly LinesVisual3D _moonOrbits = new() { Color = MoonOrbit, Thickness = 1 };
-    private readonly LinesVisual3D _asteroidOrbits = new() { Color = AsteroidOrbit, Thickness = 0.8 };
-    private readonly LinesVisual3D _cometOrbits = new() { Color = CometOrbit, Thickness = 0.8 };
-    private readonly LinesVisual3D _selectedOrbit = new() { Color = Selection, Thickness = 1.6 };
-    private readonly LinesVisual3D _grid = new() { Color = Grid, Thickness = 0.8 };
+    private readonly Dictionary<Planet, ThinLines> _planetOrbits = new();
+    private readonly ThinLines _dwarfOrbits = new() { Color = DwarfOrbit, Thickness = 1 };
+    private readonly ThinLines _moonOrbits = new() { Color = MoonOrbit, Thickness = 1 };
+    private readonly ThinLines _asteroidOrbits = new() { Color = AsteroidOrbit, Thickness = 0.8 };
+    private readonly ThinLines _cometOrbits = new() { Color = CometOrbit, Thickness = 0.8 };
+    private readonly ThinLines _selectedOrbit = new() { Color = Selection, Thickness = 1.6 };
+    private readonly ThinLines _grid = new() { Color = Grid, Thickness = 0.8 };
 
     // Pre-sorted body lists.
     private readonly Dictionary<AsteroidGroup, List<Asteroid>> _asteroidGroups = new();
@@ -103,7 +103,7 @@ public sealed class SceneRenderer
             _viewport.Children.Add(v);
         foreach (AsteroidGroup g in Enum.GetValues<AsteroidGroup>())
         {
-            var pv = new PointsVisual3D { Color = ColorOf(g), Size = 2 };
+            var pv = new QuickPoints { Color = ColorOf(g), Size = 2 };
             _asteroidMarkers[g] = pv;
             _asteroidGroups[g] = new List<Asteroid>();
             _viewport.Children.Add(pv);
@@ -160,7 +160,7 @@ public sealed class SceneRenderer
         _mission.Hide();
     }
 
-    /// <summary>The name of the globe in view whose map has black areas (<see cref="GlobeRenderer.BlackAreasInView"/>), or null.</summary>
+    /// <summary>The name of the globe in view that is partly black for want of a picture (<see cref="GlobeRenderer.BlackAreasInView"/>), or null.</summary>
     public string? BlackAreasOn => _globes.BlackAreasInView?.Name;
 
     private void UpdateMission()
@@ -272,10 +272,10 @@ public sealed class SceneRenderer
 
             if (body is Planet planet)
             {
-                var marker = new PointsVisual3D { Color = color, Size = 6 };
+                var marker = new QuickPoints { Color = color, Size = 6 };
                 _planetMarkers[planet] = marker;
                 _viewport.Children.Add(marker);
-                var orbit = new LinesVisual3D { Color = Dim(color, 0.55), Thickness = 1.1 };
+                var orbit = new ThinLines { Color = Dim(color, 0.55), Thickness = 1.1 };
                 _planetOrbits[planet] = orbit;
                 _viewport.Children.Insert(2, orbit);
             }
@@ -525,7 +525,7 @@ public sealed class SceneRenderer
     }
 
     private bool LooksLarge(Projector proj, CelestialBody body) =>
-        proj.PixelSize(2 * body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale), ToScene(body)) >= GlobeThresholds.FineBallPx;
+        proj.PixelSize(2 * body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale), ToScene(body)) >= GlobeThresholds.FineBallPx && IsInView(proj, body);
 
     /// <summary>A moon that looks large gets a finer ball, while the corners of the simple one are still too small to see. There are hundreds of moons, so the others keep it.</summary>
     private void UseFineBalls(Projector proj)

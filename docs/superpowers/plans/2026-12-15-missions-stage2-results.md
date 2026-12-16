@@ -25,12 +25,14 @@
 
 Most of what the first check found is fixed. These are left.
 
-1. **Black areas on Uranus and Neptune.** The Hubble maps have no picture there, and Voyager 2 flew over exactly those areas. You chose to keep
-   such areas black. A note in the view now says that they are not shadow. It also shows when the black part is on the far side.
-2. **A wide dark band** sometimes crosses the view between the planets. It is a line of the grid that is drawn too thick.
-3. **In the smallest window** the spacecraft's name covers Triton, and the message covers most of Io.
+1. **Black areas on Saturn, Uranus and Neptune.** The Hubble maps have no picture there. At Uranus and Neptune, Voyager 2 flew over exactly those areas.
+   You chose to keep such areas black. A note in the view says so when they are a clear part of what you see (5% or more).
+   Real shadow is black too, and the note does not say which is which.
+2. **Very close to a far planet, such as Neptune, a few thin lines look broken or too thick.** Numbers get rounded that far from the Sun. It was so before.
+3. **In the smallest window** the spacecraft's name covers Triton, and the message covers most of Io and, at launch, the top of Earth.
 4. **Hyperion's orbit line has a hook,** and Titan's does not quite close, near the dates of the Saturn flybys. The moons themselves are in the right place then.
-5. **"Moons in view"** at the bottom also counts moons just outside the view when their planet is in it. It did so before.
+5. **"Moons in view"** at the bottom counts too many. It also counts moons outside the view when their planet is near it. At Io it says 108, and you see one,
+   with Jupiter far off to the side. It counted this way before.
 
 ## Measured
 
@@ -38,16 +40,31 @@ Most of what the first check found is fixed. These are left.
 |---|---|---|
 | Voyager positions against NASA's files | within 1 km near planets, 8 km in cruise, on the dates checked; 280 km on the one day where two tracked files meet | 100 km; 10,000 km |
 | Eleven flyby distances against published ones | within 0.15% | 1% |
-| Pictures a second, clock running: Ride along at Jupiter | 69, and 70 without a mission (1% fewer) | 10% fewer |
-| The same between planets | 69, and 73 without (6% fewer) | 10% fewer |
-| The same, whole path, in 2026 | 71, and 73 without (3% fewer) | 10% fewer |
-| The same, whole path, where it grows fastest | 66, and 73 without (10.3% fewer) | 10% fewer |
 | Mission data | 0.6 MB | 1 MB |
 | Size of the app, compressed | 0.6 MB more | |
 
-- The last one is a hair over the limit. The view really moves all the time there, so every line must be drawn again.
+**Speed, with the clock running.** The limit is 10% fewer pictures a second than without a mission.
+
+| | Pictures a second | Without a mission | Fewer | Processor time per picture, with and without |
+|---|---|---|---|---|
+| Whole path, Voyager 1, October 1981 (grows fastest) | 70.3 | 73.2 | 4.0% | 10.5 and 7.9 ms |
+| Whole path, Voyager 2, March 1985 (grows fastest) | 71.6 | 73.2 | 2.2% | 9.0 and 7.3 ms |
+| Whole path, Voyager 2, August 1992 | 69.3 | 70.7 | 2.0% | 10.0 and 8.8 ms |
+| Whole path, Voyager 1, December 2032 | 72.6 | 72.7 | 0.2% | 7.7 and 8.3 ms |
+| Ride along, Voyager 1, launch | 74.1 | 74.6 | 0.7% | 8.3 and 8.8 ms |
+| Ride along, Voyager 1, June 1982 | 72.6 | 73.6 | 1.3% | 8.2 and 8.1 ms |
+| Ride along, Voyager 2, August 1992 | 70.8 | 72.5 | 2.4% | 9.6 and 7.7 ms |
+| Ride along, Voyager 1, Jupiter | 74.3 | 74.7 | 0.6% | 7.2 and 6.2 ms |
+| Ride along, Voyager 1, Saturn | 70.5 | 74.5 | 5.4% | 11.3 and 7.5 ms |
+| Ride along, Voyager 2, Saturn (the slowest) | 69.0 | 74.3 | 7.2% | 11.5 and 8.2 ms |
+| Ride along, Voyager 2, Uranus | 69.2 | 73.2 | 5.5% | 11.5 and 7.8 ms |
+| Ride along, Voyager 2, Neptune | 70.7 | 74.1 | 4.5% | 9.5 and 6.7 ms |
+
+- **Your screen shows at most 75 pictures a second, and that hides part of the cost.** The processor time shows it better: near Saturn, Uranus and
+  Neptune a mission takes about 40 to 60% more of it. On a slower computer the pictures could drop by more than 10%.
+- The numbers change by a few percent from run to run. Each is the average of four runs on this computer, with no other work of mine running.
 - On the way from Jupiter to Io, neither is in view for 1.5 seconds while the camera turns. From Titan to Saturn it is 2.2 seconds, and from Neptune to Triton 2.6.
-- The positions come from the tests and the tool. The speeds are averages of three runs each, on this computer.
+- The positions come from the tests and the tool.
 
 ## Choices to check
 
@@ -66,13 +83,17 @@ Tell me if you want any of these another way.
 11. **The first view of a launch** is from the side, so that half of Earth is in sunlight. The spacecraft is beside Earth's dark edge.
 12. **Between the planets the Sun is behind the spacecraft.** The camera turns there by itself when a planet falls away, unless you have turned the view.
 13. **After you set a date,** Ride along aims the view again, even if you had turned it. The clock does not wait for the camera then.
-14. **After you set a date,** the message is about the latest event by that date. If no event lies between the two dates, a message you closed stays closed.
+14. **After you set a date,** the message is about the latest event by that date, also when you come back from after the end of the path.
+    If no event lies between the two dates, a message you closed stays closed.
 15. **A moon that looks large** is drawn round and has its name, also in Explore. There are still no maps or colors of these moons.
+16. **All lines and dots are now drawn in a quicker way,** also in Explore. They look the same when the view is still. While it moves slowly, they can be
+    up to a twentieth too thick or too thin, which is less than a pixel.
 
 ## Not checked
 
 - **A real mouse and keyboard.** Clicks, drags, the wheel and keys were tested with made-up input inside the app, not by hand.
 - **How it feels:** whether the camera moves calmly, and whether the automatic speed is right.
+- **Speed** in a larger window, on another computer, and while you turn or zoom the view yourself.
 - Pop-up notes under the mouse pointer, open lists, and the calendar: they would have shown on your screen.
 - Panning with the right button, a touch screen, and screen readers.
 - The whole mission from beginning to end in one go. Voyager 1 was watched for 80 seconds from launch and 50 seconds from Saturn,
