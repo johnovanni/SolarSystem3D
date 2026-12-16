@@ -1,6 +1,6 @@
 # Missions Stage 3A: The Mars Landers Implementation Plan
 
-**Status (2026-12-16):** a proposal. The owner has not approved it yet, and nothing in it is built.
+**Status:** approved by the owner on 2026-12-16 ("Build the Mars group as planned").
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
