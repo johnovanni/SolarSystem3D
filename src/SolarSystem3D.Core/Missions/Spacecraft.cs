@@ -36,7 +36,7 @@ public sealed class Spacecraft : CelestialBody
         ArgumentNullException.ThrowIfNull(mission);
         ArgumentNullException.ThrowIfNull(system);
         return new Spacecraft(mission.NaifId.ToString(CultureInfo.InvariantCulture), mission.Name, PathData.Default.Track(mission.NaifId), system.PositionAt,
-            mission.Landing, mission.EndUtc);
+            mission.Landing, mission.EndUtc) { Source = mission.Source, AccuracyNote = mission.AccuracyNote };
     }
 
     public override BodyKind Kind => BodyKind.Spacecraft;
@@ -45,6 +45,12 @@ public sealed class Spacecraft : CelestialBody
 
     /// <summary>Where the path ends on the ground, or null for a craft that does not land.</summary>
     public LandingSite? Landing { get; }
+
+    /// <summary>Where the path comes from, from <see cref="Mission.Source"/>, for the facts.</summary>
+    public string Source { get; init; } = "";
+
+    /// <summary>What the mission adds about how far the path can be trusted (<see cref="Mission.AccuracyNote"/>), or null.</summary>
+    public string? AccuracyNote { get; init; }
 
     private readonly double _endJd;
 
@@ -65,8 +71,11 @@ public sealed class Spacecraft : CelestialBody
         base.UpdatePosition(jdTT);
     }
 
-    /// <summary>Whether the craft is on the ground at the date: from the end of its path to the end of the mission.</summary>
-    private bool IsLandedAt(double jdTT) => Landing is not null && jdTT >= Landing.LandedFromJd(Track) && jdTT <= _endJd;
+    /// <summary>
+    /// Whether the craft is on the ground at a TT Julian date: from the touchdown (<see cref="LandingSite.LandedFromJd"/>, the one rule for it) to
+    /// the end of the mission.
+    /// </summary>
+    public bool IsLandedAt(double jdTT) => Landing is not null && jdTT >= Landing.LandedFromJd(Track) && jdTT <= _endJd;
 
     /// <summary>
     /// Position from the Sun. Outside the path's dates, where the path starts or ends; in a gap, the center of the body orbited. After a landing

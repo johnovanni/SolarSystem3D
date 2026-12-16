@@ -276,4 +276,76 @@ asked from Horizons on 2026-12-16.
 
 ## Event sources
 
-To be added with the mission events.
+This part is written by hand; the tool keeps it. Each date, time and fact in a mission's messages (MissionCatalog.cs) was read on 2026-12-16 on a page
+named here. "Read" means the page was opened and the wording is quoted; "search result only" means that a search gave the wording but the page itself was
+not opened, or could not be (HTTP 403); such an item is marked. Times are UTC. Where only a day is given, the clock goes to 12:00 and only the day shows.
+NSSDCA is NASA's National Space Science Data Center, https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=<COSPAR id>.
+
+### Launch
+
+The first event of each mission is the first whole minute inside its path (Pathfinder's path starts at the launch, so half a minute in). The message says
+the real launch time.
+
+| Mission | Time used | Page and wording | Other sources |
+|---|---|---|---|
+| Pathfinder | 1996-12-04 06:58 | https://pds.nasa.gov/data/mpfl-m-imp-2-edr-v1.0/mpim_0002/document/mission.htm (read): "launched December 4, 1996, at 6:58 am UTC (1:58 am EST)". NSSDCA 1996-068A (read): "at 6:58:00 UT". | Wikipedia (read): 06:58:07 UTC. |
+| Spirit | 2003-06-10 17:58 | NSSDCA 2003-027A (read): "10 June 2003 at 17:58:46.773 UT". | Wikipedia (read): 17:58:47. |
+| Opportunity | 2003-07-08 03:18 | Wikipedia, Opportunity (read): "July 8, 2003, 03:18 UTC", and in the text "July 7, 2003, at 11:18 p.m. EDT", the same moment. | NSSDCA 2003-032A (read) gives no time. No NASA page with the time was read. |
+| Phoenix | 2007-08-04 09:26 | NSSDCA 2007-034A (read): "04 August 2007 at 09:26:34 UT (5:26 a.m. EDT)". | Wikipedia (read): the same. |
+| Curiosity | 2011-11-26 15:02 | NSSDCA 2011-070A (read): "26 November 2011 at 15:02 UT (10:52 a.m. EST)". | Wikipedia (read): 15:02:00. |
+| InSight | 2018-05-05 11:05 | NSSDCA 2018-042A (read): "5 May 2018 at 11:05 UT". NASA, https://blogs.nasa.gov/kennedy/2018/05/05/insight-headed-for-mars-following-launch-on-atlas-v/ (search result only): 4:05 a.m. PDT. | Wikipedia (read): 11:05:01. |
+| Perseverance | 2020-07-30 11:50 | NSSDCA 2020-052A (read): "30 July 2020 at 11:50 UT". NASA, https://www.nasa.gov/news-release/nasa-ula-launch-mars-2020-perseverance-rover-mission-to-red-planet/ (search result only): 7:50 a.m. EDT. | Wikipedia (read): 11:50:00. |
+| Tianwen-1 | 2020-07-23 04:41 | Wikipedia, Tianwen-1 (read): "23 July 2020, 04:41:15 UTC", citing Space.com and SpaceNews; launch site Wenchang. Space.com (search result only): "12:41 a.m. EDT (0441 GMT; 12:41 p.m. local)". | No CNSA page was read. |
+
+### Entering the atmosphere, and the landing
+
+Entry is where the path is 125 km above Mars's smooth shape, going down, to a tenth of a second (a test checks the height at each event is within 1 km).
+NASA defines entry the same way: NSSDCA 2007-034A (read) says "atmospheric entry (defined as reaching an altitude of 125 km)". The landing events are the
+touchdown times in "Landing places" above. The descriptions in the messages: Pathfinder, NSSDCA 1996-068A (read): heat shield, parachute, "four air bags",
+"three solid rockets"; Spirit, NSSDCA 2003-027A (read): parachute, retrorockets, airbags; Phoenix, NSSDCA 2007-034A (read): parachute, "8 thrusters", three
+legs; Curiosity, NSSDCA 2011-070A (read): "lowered to the surface from the descent stage on a tether"; InSight, NSSDCA 2018-042A (read): three legs;
+Perseverance, NSSDCA 2020-052A (read): "heat shield, parachute, retrorockets, and a sky crane"; Tianwen-1, Wikipedia (read): parachute, then retro-propulsion.
+Opportunity's landing in Eagle Crater, on Meridiani Planum, is the place in "Landing places" above. The rovers' later drives are not drawn, which the
+messages say.
+
+**Tianwen-1's entry and landing are calculated, and its messages do not say they were measured.** China has not published its descent. The landing place
+(Springer, https://link.springer.com/article/10.1038/s41550-021-01519-5) was probably the planned one, and the time is to the minute (23:18 UTC; 7:18 a.m.
+on May 15 in Beijing, CNSA, as Wikipedia, read, and https://www.globalsecurity.org/space/library/news/2021/space-210515-pdo01.htm give it). Its entry
+moment, 23:08:54.9, is from the tool's calculation, not from a report.
+
+### Events after the launch
+
+| Mission | Event, time used | Page and wording | Other sources, and where they disagree |
+|---|---|---|---|
+| Pathfinder | Last message, 1997-09-27 12:00 (only the day) | NASA, https://science.nasa.gov/mission/mars-pathfinder/ (read): "From landing until the final data transmission on Sept. 27, 1997, Mars Pathfinder returned 2.3 billion bits of information." | Wikipedia (read): the final transmission was received at 10:23 UTC on that day. That time was not found on a NASA page, so the day only is used. |
+| Spirit | Last message, 2010-03-22 12:00 (only the day) | JPL, https://www.jpl.nasa.gov/news/nasa-concludes-attempts-to-contact-mars-rover-spirit/ (read): "Spirit's last communication was on March 22, 2010", and the attempts ended on May 25, 2011. NSSDCA 2003-027A (read): "The last transmission from Spirit occurred on 22 March 2010"; stuck in sand since 23 April 2009 and "the solar panels could not be oriented in a direction to produce enough power to make it through the winter". | The same day everywhere. |
+| Opportunity | Last message, 2018-06-10 12:00 (only the day) | NASA, https://science.nasa.gov/mission/mars-exploration-rovers-spirit-and-opportunity/ (read): "last communicated with Earth on June 10, 2018, as a planet-wide dust storm blanketed the solar-powered rover's location on Mars". NSSDCA 2003-032A (read): "The final communication from the rover was received on 10 June 2018." | NASA declared the mission complete on February 13, 2019 (Wikipedia, read), which is not the event. |
+| Phoenix | Last message, 2008-11-02 12:00 (only the day) | JPL, https://www.jpl.nasa.gov/news/mars-phoenix-lander-finishes-successful-work-on-red-planet/ (read, release of Nov. 10, 2008): "last received a signal from the lander on Nov. 2"; the seasonal decline in sunshine at its arctic landing site is not providing enough sunlight to charge the batteries. NSSDCA 2007-034A (read): "last transmission on 02 November 2008". | Wikipedia (read) also says the mission was "declared concluded on November 10, 2008", and its infobox has May 24, 2010 as the end; those are not the last message. |
+| InSight | End of mission, 2022-12-21 12:00 (only the day) | JPL, https://www.jpl.nasa.gov/news/nasa-retires-insight-mars-lander-mission-after-years-of-science/ (read): announced December 21, 2022; "last communicated" on December 15; the mission was to be declared over if the lander missed two communication attempts; batteries out of power ("dead bus"). NSSDCA 2018-042A (read): the same dates. | NASA Science lists the end of mission as Dec. 15, 2022 (search result only). The event is the declaration, and the message gives the last message. |
+| Perseverance | First flight of Ingenuity, 2021-04-19 07:34 | JPL, https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/ (read): "first became airborne at 3:34 a.m. EDT (12:34 a.m. PDT) - 12:33 Local Mean Solar Time (Mars time)". NSSDCA 2020-052A (read): "19 April at 07:34 UT. The flight lasted 39.1 seconds". | Wikipedia, Perseverance (read): 07:15 UTC, which is the planned time. Guinness World Records (search result only): 07:46, not supported by any other page. |
+| Tianwen-1 | Orbit around Mars, 2021-02-10 11:52 | Spaceflight Now, https://spaceflightnow.com/2021/02/10/chinas-first-mars-mission-enters-orbit-around-red-planet/ (read): "ignited its main engine at around 1152 GMT", a "successful 15-minute burn". Wikipedia (read): 11:52 UTC. | EarthSky (search result only) has the burn starting at 12:03:30 UTC. NPR (search result only): "just before 8:00 p.m. Beijing time", which is 11:52. |
+| Tianwen-1 | Zhurong rover's last activity, 2022-05-20 12:00 (only the day) | Universe Today, https://www.universetoday.com/articles/china-finally-tells-us-whats-going-on-with-its-mars-rover (read): it entered hibernation on May 20, 2022, and chief designer Zhang Rongqiao said "We have not had any communication from the rover since it entered hibernation", likely because dust covers its solar panels. Wikipedia (read): hibernation on 20 May 2022. | **May 18, 2022** according to a statement of the Chinese Lunar Exploration Program, as Space.com is said to report (search result only; the page gave HTTP 403). Not settled: the day may be wrong by two days. The message gives no day. |
+
+**Tianwen-1's orbit event is at 11:52 UTC on purpose, and that moment is Flying, not InOrbit.** The path has a gap from 12:00:00.001 UTC on February 10, 2021
+(the calculated line ends there) to 22:18 UTC on May 14, so 11:52 is eight minutes before the gap and the marker is on the calculated path then. A moment
+inside the gap has no marker, and the burn itself is the event. The clock does not slow for it (its slow window is zero): the craft is hidden for the next
+three months, so there is nothing to watch, and a window would put the run from launch to landing over two minutes.
+
+### Local time at the landing places
+
+"Local time there" is local **mean** solar time, in hours: a Mars day divided in 24, counted from the mean Sun at the prime meridian (Allison and McEwen's
+Mars Sol Date, as in the Mars24 clock), and an hour later for every 15 degrees east. It is the time NASA's landing pages give, and true solar time (what
+a sundial shows) differs from it by up to about 50 minutes over a Mars year. The computation is checked against three published local mean solar times
+(a test holds each within 5 minutes):
+
+| Event | Published | This app | Page |
+|---|---|---|---|
+| Curiosity lands | 15:03 | 15:03 | https://an.rsl.wustl.edu/help/Content/About%20the%20mission/MSL/MSL%20mission.htm (read): "15:03 Local Mean Solar Time on Mars" |
+| Perseverance lands | 15:53 (expected) | 15:53 | JPL press kit, http://www.jpl.nasa.gov/news/press_kits/mars_2020/landing/mission/ (read): "touch down at 3:53 p.m. local mean solar time" |
+| Ingenuity's first flight | 12:33 | 12:33 | the JPL page above (read) |
+
+Two published true local times show the difference between true and mean: Pathfinder, "the true local time at the landing site on Mars was 2:58 am"
+(https://pds.nasa.gov/data/mpfl-m-imp-2-edr-v1.0/mpim_0002/document/mission.htm, read), where this app's mean time is 02:28; and Spirit, "Local True Solar Time
+14:25:09" (NSSDCA 2003-027A, read), where it is 15:07. Phoenix is 16:23 here, and Wikipedia's infobox (read) has "16:35 LMST", which is 12 minutes more and
+probably true time under that name; no NASA page for it was read.
+

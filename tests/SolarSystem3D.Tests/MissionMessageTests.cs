@@ -48,7 +48,7 @@ public class MissionMessageTests
         {
             var before = MissionMessages.Hidden(m, MissionState.BeforeLaunch);
             Assert.Contains(m.Name, before.Text);
-            Assert.Contains("1977", before.Text);
+            Assert.Contains($"{m.Events[0].Utc.Year}", before.Text);
             // It also shows in the hour after the real launch.
             Assert.DoesNotContain("not launched", before.Text);
             Assert.DoesNotContain("has not", before.Text);
@@ -59,5 +59,36 @@ public class MissionMessageTests
         }
         Assert.Equal("Voyager 1 is not shown on this date. Its path starts on September 5, 1977, at 13:59 UTC, 63 minutes after launch.",
             MissionMessages.Hidden(Voyager1, MissionState.BeforeLaunch).Text);
+    }
+
+    /// <summary>Pathfinder's path starts at the launch itself, so the text must not say "0 minutes after launch".</summary>
+    [Fact]
+    public void TheMarsMissionsSayWhereTheirPathStarts()
+    {
+        var pathfinder = MissionCatalog.All.Single(m => m.Id == "pathfinder");
+        Assert.Equal("Mars Pathfinder is not shown on this date. Its path starts on December 4, 1996, at 06:58 UTC, at the launch.",
+            MissionMessages.Hidden(pathfinder, MissionState.BeforeLaunch).Text);
+        Assert.Equal("Spirit is not shown on this date. Its path starts on June 10, 2003, at 18:31 UTC, 33 minutes after launch.",
+            MissionMessages.Hidden(MissionCatalog.All.Single(m => m.Id == "spirit"), MissionState.BeforeLaunch).Text);
+        foreach (var m in MissionCatalog.All.Where(m => m.Group == "Mars"))
+            Assert.DoesNotContain(" 0 minutes", MissionMessages.Hidden(m, MissionState.BeforeLaunch).Text);
+        Assert.Equal("Tianwen-1 is in orbit on this date, and its orbit is not drawn.",
+            MissionMessages.Hidden(MissionCatalog.All.Single(m => m.Id == "tianwen-1"), MissionState.InOrbit).Text);
+    }
+
+    [Fact]
+    public void EveryMessageIsOneOrTwoPlainSentences()
+    {
+        foreach (var m in MissionCatalog.All.Where(m => m.Group == "Mars"))
+            foreach (var e in m.Events)
+            {
+                var message = MissionMessages.For(e);
+                // The room kept free for a message (RideCamera.MessageHeight) was made for the longest of the Voyagers', 138 characters.
+                Assert.True(message.Text.Length <= 138, $"{m.Name}, {e.Name}: {message.Text.Length}");
+                Assert.InRange(message.Text.Split(". ").Length, 1, 2);
+                Assert.DoesNotContain("colour", message.Text);
+                Assert.DoesNotContain("metre", message.Text);
+                Assert.DoesNotContain("centre", message.Text);
+            }
     }
 }

@@ -167,4 +167,191 @@ public class MissionPaceTests(ITestOutputHelper output)
                 }
         }
     }
+
+    // ------------------------------------------------------------------ Mars
+
+    private static readonly string[] MarsIds = ["pathfinder", "spirit", "opportunity", "phoenix", "curiosity", "insight", "perseverance", "tianwen-1"];
+    private static IEnumerable<Mission> Mars => MarsIds.Select(id => MissionCatalog.All.Single(m => m.Id == id));
+    public static TheoryData<string> MarsMissions
+    {
+        get
+        {
+            var data = new TheoryData<string>();
+            foreach (var id in MarsIds) data.Add(id);
+            return data;
+        }
+    }
+
+    private static Mission Get(string id) => MissionCatalog.All.Single(m => m.Id == id);
+
+    /// <summary>Flies with the automatic speed from one moment to another, in small steps of real time: the clock and the rate at each step.</summary>
+    private static List<(DateTime Utc, double Rate)> FlyBetween(Mission m, DateTime from, DateTime to)
+    {
+        var flown = new List<(DateTime, double)>();
+        bool back = to < from;
+        for (var utc = from; back ? utc >= to : utc <= to; )
+        {
+            double rate = MissionPace.At(m, utc).Rate;
+            Assert.True(rate > 0 && double.IsFinite(rate), $"{rate} at {utc:u}");
+            flown.Add((utc, rate));
+            Assert.True(flown.Count < 1_000 / Step, "It does not get there.");
+            utc = utc.AddSeconds((back ? -Step : Step) * rate);
+        }
+        return flown;
+    }
+
+    private static DateTime Touchdown(Mission m) => m.Landing!.TouchdownUtc;
+
+    /// <summary>From the launch to the touchdown, on Auto, takes a minute or two of real time.</summary>
+    [Theory]
+    [MemberData(nameof(MarsMissions))]
+    public void LaunchToLandingTakesAboutAMinute(string id)
+    {
+        var m = Get(id);
+        var flown = FlyBetween(m, m.Events[0].Utc, Touchdown(m));
+        double seconds = flown.Count * Step;
+        foreach (var (from, to) in m.Events.Zip(m.Events.Skip(1)).Where(p => p.Second.Utc <= Touchdown(m)))
+            output.WriteLine($"{m.Name}, {from.Name} to {to.Name}: {flown.Count(f => f.Utc >= from.Utc && f.Utc < to.Utc) * Step:F1} s");
+        output.WriteLine($"{m.Name}, launch to landing: {seconds:F1} s");
+        Assert.InRange(seconds, 45, 120);
+    }
+
+    [Theory]
+    [MemberData(nameof(MarsMissions))]
+    public void TheSpeedChangesSmoothlyFromLaunchToTheStopAndBack(string id)
+    {
+        var m = Get(id);
+        var stop = MissionPace.StopAfter(m, Touchdown(m))!.Value;
+        int half = (int)(0.5 / Step);
+        foreach (bool backwards in new[] { false, true })
+        {
+            var flown = backwards ? FlyBetween(m, stop, m.Events[0].Utc) : FlyBetween(m, m.Events[0].Utc, stop);
+            var worst = flown.Skip(half).Zip(flown, (b, a) => (a.Utc, Factor: Math.Max(a.Rate / b.Rate, b.Rate / a.Rate))).MaxBy(p => p.Factor);
+            output.WriteLine($"{m.Name}{(backwards ? ", backwards" : "")}: largest change in half a second {worst.Factor:F2} times, at {worst.Utc:u}");
+            Assert.True(worst.Factor <= 3, $"{worst.Factor:F2} times at {worst.Utc:u}");
+        }
+    }
+
+    /// <summary>On the ground the speed never goes over an hour per real second, from the touchdown to the end, also years after a landing.</summary>
+    [Theory]
+    [MemberData(nameof(MarsMissions))]
+    public void OnTheGroundTheSpeedIsNeverAboveAnHourASecond(string id)
+    {
+        var m = Get(id);
+        var dates = new List<DateTime> { Touchdown(m), Touchdown(m).AddMilliseconds(1), MissionPace.PathEnd.AddMilliseconds(-1) };
+        for (double seconds = 1; seconds < (MissionPace.PathEnd - Touchdown(m)).TotalSeconds; seconds *= 1.05) dates.Add(Touchdown(m).AddSeconds(seconds));
+        foreach (var e in m.Events.Where(e => e.Utc >= Touchdown(m)))
+            dates.AddRange(new[] { -10, -1, 0, 1, 10 }.Select(days => e.Utc.AddDays(days)).Concat(new[] { e.Utc.AddMinutes(-3), e.Utc.AddHours(-3) }));
+        double fastest = 0;
+        foreach (var utc in dates.Where(d => d >= Touchdown(m)))
+        {
+            double rate = MissionPace.At(m, utc).Rate;
+            fastest = Math.Max(fastest, rate);
+            Assert.True(rate <= MissionPace.GroundRate && rate > 0, $"{rate} at {utc:u}");
+        }
+        output.WriteLine($"{m.Name}: fastest on the ground {fastest:F0} times");
+        Assert.Equal(3600, MissionPace.GroundRate);
+        // Just before the touchdown it is slow, so the limit does not make a step.
+        Assert.True(MissionPace.At(m, Touchdown(m).AddSeconds(-1)).Rate < 100);
+        Assert.Equal(1, MissionPace.At(m, Touchdown(m)).Rate / MissionPace.At(m, Touchdown(m).AddMilliseconds(-1)).Rate, 0.001);
+    }
+
+    /// <summary>Flying a whole simulated day after the touchdown, which Auto does in about half a minute, the rate never jumps either.</summary>
+    [Theory]
+    [MemberData(nameof(MarsMissions))]
+    public void TheDayAfterTheTouchdownIsFlownCalmly(string id)
+    {
+        var m = Get(id);
+        var stop = MissionPace.StopAfter(m, Touchdown(m))!.Value;
+        var flown = FlyBetween(m, Touchdown(m), stop);
+        double seconds = flown.Count * Step;
+        output.WriteLine($"{m.Name}: {seconds:F1} s from touchdown to the stop, fastest {flown.Max(f => f.Rate):F0}");
+        Assert.True(flown.Max(f => f.Rate) <= 3600);
+        Assert.InRange(seconds, 24.7, 120); // 88,775 s at 3,600 s/s or less
+    }
+
+    [Theory]
+    [MemberData(nameof(MarsMissions))]
+    public void AutoStopsOneMarsDayAfterLanding(string id)
+    {
+        var m = Get(id);
+        var stop = MissionPace.StopAfter(m, m.Events[0].Utc)!.Value;
+        Assert.Equal(Touchdown(m).AddSeconds(88_775.244), stop, TimeSpan.FromMilliseconds(1));
+        Assert.Equal(DateTimeKind.Utc, stop.Kind);
+        // Before the stop it is the same from anywhere, going either way: the clock has not passed it yet.
+        foreach (var utc in new[] { DateTime.MinValue, m.LaunchUtc, m.Events[1].Utc, Touchdown(m).AddSeconds(-1), Touchdown(m), Touchdown(m).AddHours(5), stop.AddMilliseconds(-1) })
+            Assert.Equal(stop, MissionPace.StopAfter(m, utc));
+        // At the stop and after it, from a later event too, there is nothing to stop at.
+        foreach (var utc in new[] { stop, stop.AddSeconds(1), MissionPace.PathEnd, DateTime.MaxValue }.Concat(m.Events.Where(e => e.Utc > stop).Select(e => e.Utc)))
+            Assert.Null(MissionPace.StopAfter(m, utc));
+
+        // Flown on Auto from the launch, the clock reaches the stop and is held there, at a day and about a minute and a half of real time at most.
+        var utcNow = m.Events[0].Utc;
+        double real = 0;
+        while (utcNow < stop && real < 1_000)
+        {
+            double rate = MissionPace.At(m, utcNow).Rate;
+            utcNow = MissionPace.StopAfter(m, utcNow) is { } until && utcNow.AddSeconds(Step * rate) >= until ? until : utcNow.AddSeconds(Step * rate);
+            real += Step;
+        }
+        Assert.Equal(stop, utcNow);
+        Assert.InRange(real, 45 + 24, 200);
+        output.WriteLine($"{m.Name}: launch to the stop {real:F0} s");
+    }
+
+    [Fact]
+    public void TheVoyagersNeverStop()
+    {
+        foreach (var m in MissionCatalog.All.Where(m => m.Landing is null))
+            foreach (var utc in new[] { DateTime.MinValue, m.Events[0].Utc, m.Events[^1].Utc, End, DateTime.MaxValue })
+                Assert.Null(MissionPace.StopAfter(m, utc));
+    }
+
+    /// <summary>After the stop, Play or "Next event" goes on from there: the next event is found, and the speed from the stop to it is finite and at most an hour per second.</summary>
+    [Theory]
+    [MemberData(nameof(MarsMissions))]
+    public void NextEventAfterTheStopWorks(string id)
+    {
+        var m = Get(id);
+        var session = new MissionSession();
+        session.Start(m, () => new BeforeMission(DateTime.UtcNow, false, false, "", null, null));
+        var stop = MissionPace.StopAfter(m, Touchdown(m))!.Value;
+        var next = session.Next(stop);
+        Assert.Equal(m.Events.FirstOrDefault(e => e.Utc > stop), next);
+        Assert.Equal(next is null, id == "curiosity");
+        Assert.Null(MissionPace.StopAfter(m, stop)); // from here Auto runs on, at most an hour a second
+        foreach (var utc in new[] { stop, stop.AddSeconds(1), stop.AddDays(1), next?.Utc.AddDays(-1) ?? stop.AddYears(1) })
+            Assert.InRange(MissionPace.At(m, utc).Rate, 1, 3600);
+        // Coming from the later event, going on or back, there is nothing to stop at.
+        if (next is not null) Assert.Null(MissionPace.StopAfter(m, next.Utc));
+    }
+
+    [Fact]
+    public void TheSlowWindowsAtEntryAndLandingAreFiveAndTenMinutes()
+    {
+        foreach (var m in Mars)
+        {
+            Assert.Equal(TimeSpan.FromMinutes(5), m.Events.Single(e => e.Name == "Entering the atmosphere").SlowHalfWidth);
+            Assert.Equal(TimeSpan.FromMinutes(10), m.Events.Single(e => e.Name == "Landing").SlowHalfWidth);
+        }
+    }
+
+    /// <summary>Even after a stall the longest frame, a quarter of a second, does not step over the slow windows of entry and landing.</summary>
+    [Theory]
+    [MemberData(nameof(MarsMissions))]
+    public void TheLongestFrameDoesNotPassOverASlowWindowAtMars(string id)
+    {
+        const double longest = 0.25;
+        var m = Get(id);
+        foreach (var e in m.Events.Where(e => e.SlowHalfWidth > TimeSpan.Zero)) // Tianwen-1's orbit has no slow window
+        {
+            double half = e.SlowHalfWidth.TotalSeconds;
+            for (double outside = 1; outside < 5 * 365.25 * 86400; outside *= 1.1)
+                foreach (int side in new[] { -1, 1 })
+                {
+                    double step = longest * MissionPace.At(m, e.Utc.AddSeconds(side * (half + outside))).Rate;
+                    Assert.True(step < outside + 0.1 * half, $"{e.Name}: a step of {step / 86400:F2} days from {outside / 86400:F2} days outside");
+                }
+        }
+    }
 }

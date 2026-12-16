@@ -79,6 +79,7 @@ public class MissionWindowTests
         Tabs(w).SelectedIndex = 1;
         w.Layout();
         Assert.Equal(["Find a mission", "Type a name or a place, such as Saturn.", "Outer planets", "Voyager 1", "NASA, launched 1977", "Voyager 2", "NASA, launched 1977",
+            "Mars", .. MissionCatalog.All.Where(m => m.Group == "Mars").SelectMany(m => new[] { m.Name, m.FlownBy }),
             "The spacecraft's path", "Tracked", "Not tracked"], TestWindow.Texts(w.Find<MissionsPanel>()));
         w.Vm.Missions.FindText = "Moon";
         w.Layout();
@@ -1004,7 +1005,7 @@ public class MissionWindowTests
         w.Seconds(0.1);
         var accent = ((SolidColorBrush)Application.Current.Resources["AccentBrush"]).Color;
         var controls = MissionParts(w).SelectMany(p => p is UserControl ? TestWindow.Visible<Control>(p).Where(c => c is Button or TextBox) : [(Control)p]).ToList();
-        Assert.Equal(2 + 1 + 2 + 1 + 8 + 2 + 4, controls.Count); // tabs, box, missions, close, events, previous and next, four in the panel (Io has a close-up)
+        Assert.Equal(2 + 1 + MissionCatalog.All.Count + 1 + 8 + 2 + 4, controls.Count); // tabs, box, missions, close, events, previous and next, four in the panel (Io has a close-up)
         foreach (var control in controls)
         {
             Border Ring() => (Border)VisualTreeHelper.GetChild(control, 0);
@@ -1038,7 +1039,7 @@ public class MissionWindowTests
     public void EveryNewControlHasANameAndTheMessageIsAPoliteLiveRegion() => TestWindow.Run(() =>
     {
         using var w = Started(Voyager1);
-        Assert.All(MissionParts(w).SelectMany(p => TestWindow.Visible<Control>(p).Where(c => c is Button or TextBox)), c => Assert.Matches("^[A-Z][A-Za-z0-9 ,-]+$", TestWindow.NameOf(c)));
+        Assert.All(MissionParts(w).SelectMany(p => TestWindow.Visible<Control>(p).Where(c => c is Button or TextBox)), c => Assert.Matches("^[A-Z][A-Za-z0-9 ,()-]+$", TestWindow.NameOf(c)));
 
         var message = w.Find<MissionMessage>();
         var peer = UIElementAutomationPeer.CreatePeerForElement(message);

@@ -5,7 +5,10 @@ namespace SolarSystem3D.Core.Missions;
 /// <param name="DateText">The date as the user reads it. It says UTC, as the clock may be showing local time.</param>
 /// <param name="Utc">Where the clock goes for this event. It is always a moment the path covers.</param>
 /// <param name="Message">One or two plain sentences, under 160 characters.</param>
-/// <param name="SlowHalfWidth">The automatic speed is slow from this long before the event until this long after it.</param>
+/// <param name="SlowHalfWidth">
+/// The automatic speed is slow from this long before the event until this long after it. Zero for none: the clock only passes the event, as for
+/// Tianwen-1's orbit, after which the craft is hidden and there is nothing to watch.
+/// </param>
 /// <param name="SlowedFor">What the speed is slowed for, to follow "slowed for": "Saturn", "the photo".</param>
 /// <param name="LookAtBodyId">The body passed, by its Horizons id, or null when nothing is near.</param>
 public sealed record MissionEvent(

@@ -28,6 +28,16 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     }
 
     /// <summary>
+    /// A point in the axes that turn with the body, in km: from the body's center, in AU, J2000 ecliptic, at a TT Julian date. A craft's change of
+    /// place in these axes is its movement over the ground.
+    /// </summary>
+    public Vector3d ToBodyFixedKm(Vector3d fromCenterAu, double jdTT)
+    {
+        var shape = GlobeCatalog.TryGet(BodyId, out var spec) ? spec : throw new InvalidOperationException($"{BodyId} has no known shape.");
+        return shape.Rotation.BodyFixedToEcliptic(UtcOf(jdTT)).Transpose() * fromCenterAu * GlobeGeometry.AuKm;
+    }
+
+    /// <summary>
     /// The first date, as a TT Julian date, from which the craft counts as landed: the end of its path or the published touchdown, whichever is
     /// earlier. The file's end and the published second differ by a millisecond or so, and the clock is often set to exactly the published time.
     /// This is the one rule for <see cref="Spacecraft.IsLanded"/>, <see cref="MissionState.Landed"/> and the position on the ground.

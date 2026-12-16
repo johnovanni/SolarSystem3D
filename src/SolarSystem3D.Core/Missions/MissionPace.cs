@@ -8,9 +8,30 @@ public static class MissionPace
     /// <summary>Where every path so far ends, because the app's precise planets end there.</summary>
     public static readonly DateTime PathEnd = new(2050, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
+    /// <summary>A Mars day (a sol) in seconds: the time from noon to noon at one place.</summary>
+    public const double MarsDaySeconds = 88_775.244;
+
+    /// <summary>The most simulated seconds per real second on Mars's ground, so that day and night do not flicker: one hour per real second.</summary>
+    public const double GroundRate = 3600;
+
+    /// <summary>
+    /// Where the automatic speed stops the clock: a Mars day (a sol) after a landing, or null for a mission that does not land. Choosing an event,
+    /// or Play, goes on from there. It is meant for the clock running forward: the stop is the next one ahead, so it is the same from any date
+    /// before it, and null from the stop itself or any later date, such as a later event the user came from or went to. Running backwards, the
+    /// clock does not stop at it. Whoever moves the clock decides which way it goes; this only says where the one stop is.
+    /// </summary>
+    public static DateTime? StopAfter(Mission m, DateTime utc)
+    {
+        ArgumentNullException.ThrowIfNull(m);
+        if (m.Landing is not { } site) return null;
+        var stop = site.TouchdownUtc.AddSeconds(MarsDaySeconds);
+        return utc < stop ? stop : null;
+    }
+
     /// <summary>
     /// Simulated seconds per real second, and the event it is slowed for: null once the speed is back to at least half the cruise speed, as it no
-    /// longer looks slow. Each stretch between events has a cruise speed, and
+    /// longer looks slow. On the ground of a planet it is also limited to <see cref="GroundRate"/> (the event named is then the nearest one, or
+    /// none far from all of them). Each stretch between events has a cruise speed, and
     /// each event has a slow speed in its window. Away from its stretch or window, each allows more speed the farther off it is, and the
     /// lowest one counts, so the speed never jumps. Before the first event and after the path ends, the speed levels off at the cruise speed
     /// of the stretch next to it. It depends only on the date, so it is the same running backwards.
@@ -18,6 +39,15 @@ public static class MissionPace
     public static (double Rate, MissionEvent? SlowedFor) At(Mission m, DateTime utc)
     {
         ArgumentNullException.ThrowIfNull(m);
+        var (rate, slowedFor) = Uncapped(m, utc);
+        // From the touchdown on, never more than an hour per real second, so that day and night on Mars do not flicker. The speed is much lower
+        // than this at the touchdown, whatever the next event is, so the limit makes no step. It depends only on the date.
+        if (m.Landing is { } site && utc >= site.TouchdownUtc && rate > GroundRate) rate = GroundRate;
+        return (rate, slowedFor);
+    }
+
+    private static (double Rate, MissionEvent? SlowedFor) Uncapped(Mission m, DateTime utc)
+    {
         var events = m.Events;
         double rate = double.PositiveInfinity, cruise = 0;
         for (int k = 0; k < events.Count; k++)
@@ -36,6 +66,7 @@ public static class MissionPace
         double nearestSeconds = double.PositiveInfinity;
         foreach (var e in events)
         {
+            if (e.SlowHalfWidth <= TimeSpan.Zero) continue; // no slow window: the clock only passes it
             double away = Math.Abs((utc - e.Utc).TotalSeconds), half = e.SlowHalfWidth.TotalSeconds;
             double limit = 2 * half / EventSeconds + Math.Max(0, away - half) / EaseSeconds;
             if (limit < rate) (rate, slowedFor) = (limit, e);

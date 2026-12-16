@@ -26,8 +26,10 @@ public static class MissionMessages
             case MissionState.BeforeLaunch:
                 // This also shows between the real launch and the start of the path, so it must not say that the launch is still to come.
                 var start = m.Events[0].Utc;
+                // A path that starts at the launch itself, as Mars Pathfinder's does, is not "0 minutes after launch".
+                string after = (start - m.LaunchUtc).TotalMinutes < 1 ? "at the launch" : string.Create(Inv, $"{(start - m.LaunchUtc).TotalMinutes:0} minutes after launch");
                 return new MissionMessage("Before the path starts", "", string.Create(Inv,
-                    $"{m.Name} is not shown on this date. Its path starts on {start:MMMM d, yyyy}, at {start:HH:mm} UTC, {(start - m.LaunchUtc).TotalMinutes:0} minutes after launch."));
+                    $"{m.Name} is not shown on this date. Its path starts on {start:MMMM d, yyyy}, at {start:HH:mm} UTC, {after}."));
             case MissionState.AfterEnd:
                 return new MissionMessage("After the path ends", "", string.Create(Inv,
                     $"{m.Name} is not shown on this date. Its predicted path ends on {m.EndUtc:MMMM d, yyyy} UTC."));

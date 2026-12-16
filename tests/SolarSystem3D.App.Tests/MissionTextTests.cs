@@ -210,7 +210,7 @@ public class MissionTextTests
     public void TheListIsGroupedAndCanBeSearched()
     {
         var missions = TestApp.ViewModel(out _).Missions;
-        Assert.Equal(["Outer planets"], missions.Groups.Select(g => g.Name));
+        Assert.Equal(["Outer planets", "Mars"], missions.Groups.Select(g => g.Name));
         Assert.Equal(["Voyager 1", "Voyager 2"], missions.Groups[0].Missions.Select(m => m.Mission.Name));
         Assert.Equal("NASA, launched 1977", missions.Groups[0].Missions[0].Mission.FlownBy);
         Assert.Equal("", missions.NothingFound);
@@ -223,7 +223,7 @@ public class MissionTextTests
         Assert.Empty(missions.Groups);
         Assert.Equal("No mission found for \"Apollo\".", missions.NothingFound);
         missions.FindText = "";
-        Assert.Equal(2, missions.Groups.Single().Missions.Count);
+        Assert.Equal([2, 8], missions.Groups.Select(g => g.Missions.Count));
         Assert.Equal("", missions.NothingFound);
     }
 

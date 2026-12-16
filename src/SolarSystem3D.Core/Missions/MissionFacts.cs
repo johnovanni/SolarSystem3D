@@ -4,6 +4,19 @@ using SolarSystem3D.Core.Bodies;
 
 namespace SolarSystem3D.Core.Missions;
 
+/// <summary>Which facts there are to show: they differ, as a craft in flight, coming down, in a gap of the path, or on the ground has different ones.</summary>
+public enum MissionFactsKind
+{
+    /// <summary>The path covers the date and the craft is not coming down to a landing place: the facts of a craft in space.</summary>
+    Flying,
+    /// <summary>The craft is under 1,000 km above the planet it will land on, and has not touched down: height and speed over the ground.</summary>
+    Descending,
+    /// <summary>The path has a gap, where the craft is in orbit and the orbit is not drawn: the facts of the planet it orbits.</summary>
+    InOrbit,
+    /// <summary>The craft has landed, and is at its landing place until the mission ends.</summary>
+    OnTheGround,
+}
+
 /// <summary>A body near the spacecraft.</summary>
 /// <param name="HeightKm">How far the craft is above its surface (<see cref="SurfaceHeight"/>).</param>
 /// <param name="Speed">Of the craft relative to it, km/s.</param>
@@ -29,6 +42,33 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     private const double AuKm = 149_597_870.7, LightKmPerSecond = 299_792.458;
     private const string EarthId = "399", JupiterId = "599";
 
+    /// <summary>Below this height above the planet that it lands on, a craft is coming down and its facts are those of a descent.</summary>
+    public const double DescentKm = 1_000;
+
+    /// <summary>Which rows there are. For <see cref="MissionFactsKind.InOrbit"/> and <see cref="MissionFactsKind.OnTheGround"/> the nearest body is the planet, with no height or speed.</summary>
+    public MissionFactsKind Kind { get; init; } = MissionFactsKind.Flying;
+
+    /// <summary>Where the path comes from, from <see cref="Mission.Source"/>.</summary>
+    public string Source { get; init; } = "";
+
+    /// <summary>What the mission adds to the sentence on accuracy, from <see cref="Mission.AccuracyNote"/>, or null.</summary>
+    public string? AccuracyNote { get; init; }
+
+    /// <summary>Where the craft is coming down or has landed. Null in flight.</summary>
+    public LandingSite? Site { get; init; }
+
+    /// <summary>For a descent: how far the craft is from its landing place in a straight line, km.</summary>
+    public double SiteKm { get; init; }
+
+    /// <summary>For a descent: speed over the ground, with the turning of the planet taken off, km/s.</summary>
+    public double GroundSpeed { get; init; }
+
+    /// <summary>On the ground: the local mean solar time at the landing place, in hours from 0 to 24 (<see cref="LocalMeanSolarHours"/>).</summary>
+    public double LocalHours { get; init; }
+
+    /// <summary>The moment the facts are about.</summary>
+    public DateTime Utc { get; init; }
+
     /// <summary>Our own Moon.</summary>
     public const string MoonId = "301";
 
@@ -38,14 +78,24 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// <summary>Half the time step for speeds: short enough for the tightest flyby, long enough for the precision of a Julian date (0.04 ms).</summary>
     private const double HalfStepDays = 30 / 86400.0;
 
+    /// <summary>Half the time step for speeds over the ground: a second, as a descent changes speed in seconds.</summary>
+    private const double GroundHalfStepDays = 1 / 86400.0;
+
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    /// <summary>The facts at a date, or null if the path does not cover it.</summary>
+    /// <summary>
+    /// The facts at a date: those of a craft in flight, coming down, in orbit where the path has a gap, or on the ground. Null before the path
+    /// starts and after it ends (for a lander, after the end of the mission).
+    /// </summary>
     public static MissionFacts? At(Spacecraft craft, SolarSystem system, DateTime utc)
     {
         ArgumentNullException.ThrowIfNull(craft);
         ArgumentNullException.ThrowIfNull(system);
         double jd = AstroTime.ToJulianDayTT(utc);
+
+        // On the ground from the touchdown (the one rule, shared with the state and the position), in orbit in a gap, and otherwise in flight.
+        if (craft.Landing is { } site && craft.IsLandedAt(jd)) return OnTheGround(craft, system, site, utc, jd);
+        if (craft.Track.IsInGap(jd)) return InOrbit(craft, system, utc, jd);
         if (!craft.Track.Covers(jd)) return null;
 
         var position = craft.PositionAt(jd);
@@ -56,8 +106,76 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         }
 
         var nearest = NearestOf(system.MajorBodies.Where(b => b is Planet or DwarfPlanet { IsIauRecognized: true }))!;
-        return new MissionFacts(nearest, NearestOf(nearest.Body.Satellites.Where(m => IsWhereJplHasIt(m, jd))),
-            position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, SpeedRelativeTo(craft, system.Sun, utc), craft.Track.LabelAt(jd));
+        var facts = new MissionFacts(nearest, NearestOf(nearest.Body.Satellites.Where(m => IsWhereJplHasIt(m, jd))),
+            position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, SpeedRelativeTo(craft, system.Sun, utc), craft.Track.LabelAt(jd))
+        {
+            Source = craft.Source, AccuracyNote = craft.AccuracyNote, Utc = utc,
+        };
+        if (craft.Landing is { } landing && nearest.Body.Id == landing.BodyId && nearest.HeightKm < DescentKm)
+        {
+            double siteKm = (position - (craft.BodyPositionAt(landing.BodyId, jd) + landing.FromCenterAt(jd))).Length * AuKm;
+            return facts with { Kind = MissionFactsKind.Descending, Site = landing, SiteKm = siteKm, GroundSpeed = SpeedOverTheGround(craft, landing, utc) };
+        }
+        return facts;
+    }
+
+    private static MissionFacts OnTheGround(Spacecraft craft, SolarSystem system, LandingSite site, DateTime utc, double jd)
+    {
+        var planet = system.MajorBodies.Single(b => b.Id == site.BodyId);
+        var position = craft.PositionAt(jd);
+        return new MissionFacts(new NearBody(planet, 0, 0), null, position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, 0,
+            craft.Track.LabelAt(Math.Min(jd, craft.Track.EndJd)))
+        {
+            Kind = MissionFactsKind.OnTheGround, Source = craft.Source, AccuracyNote = craft.AccuracyNote, Site = site, Utc = utc,
+            LocalHours = LocalMeanSolarHours(site.EastLongitudeDeg, jd),
+        };
+    }
+
+    /// <summary>In a gap the craft has no place of its own, and its position is the center of the planet it orbits, so the distances are that planet's.</summary>
+    private static MissionFacts InOrbit(Spacecraft craft, SolarSystem system, DateTime utc, double jd)
+    {
+        var planet = system.MajorBodies.Single(b => b.Id == craft.Track.GapCenterIdAt(jd));
+        var position = craft.PositionAt(jd);
+        var before = craft.Track.Stretches.Last(t => t.End <= jd);
+        return new MissionFacts(new NearBody(planet, 0, 0), null, position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, 0, before.Label)
+        {
+            Kind = MissionFactsKind.InOrbit, Source = craft.Source, Utc = utc,
+        };
+    }
+
+    /// <summary>
+    /// The time of day at a place on Mars, in hours from 0 to 24: local MEAN solar time, in which the Sun is overhead at noon on average, and a
+    /// Mars day is divided into 24 equal hours. It is what NASA's landing pages give (Curiosity 15:03, Perseverance 15:53, Ingenuity's first flight
+    /// 12:33; tests check all three), so it is chosen over true solar time, which the Sun itself shows and which differs from it by up to about
+    /// 50 minutes in the course of a Mars year (the equation of time). It counts from the mean Sun at the prime meridian, as in Allison and McEwen's
+    /// (2000) formula for the Mars Sol Date, which is the one the Mars24 clock uses, and is later by an hour for every 15 degrees east.
+    /// </summary>
+    /// <param name="eastLongitudeDeg">East of the prime meridian.</param>
+    /// <param name="jdTT">A TT Julian date.</param>
+    public static double LocalMeanSolarHours(double eastLongitudeDeg, double jdTT)
+    {
+        double marsSolDate = (jdTT - 2451549.5) / 1.0274912517 + 44796.0 - 0.0009626;
+        double coordinated = (marsSolDate - Math.Floor(marsSolDate)) * 24; // at the prime meridian
+        double hours = (coordinated + eastLongitudeDeg / 15) % 24;
+        return hours < 0 ? hours + 24 : hours;
+    }
+
+    /// <summary>
+    /// How fast a descending craft moves relative to the ground, km/s: the change over two seconds around the date of its place in axes that turn
+    /// with the planet, so that the turning of the planet is taken off. The two seconds stop at the ends of the unbroken run of the path that holds
+    /// the date, and at the touchdown.
+    /// </summary>
+    public static double SpeedOverTheGround(Spacecraft craft, LandingSite site, DateTime utc)
+    {
+        ArgumentNullException.ThrowIfNull(craft);
+        ArgumentNullException.ThrowIfNull(site);
+        double jd = AstroTime.ToJulianDayTT(utc);
+        var (runStart, runEnd) = craft.Track.Covers(jd) ? craft.Track.RunAt(jd) : (craft.Track.StartJd, craft.Track.EndJd);
+        runEnd = Math.Min(runEnd, site.LandedFromJd(craft.Track));
+        double from = Math.Max(runStart, jd - GroundHalfStepDays), to = Math.Min(runEnd, jd + GroundHalfStepDays);
+        if (!(to > from)) return 0;
+        Vector3d Fixed(double at) => site.ToBodyFixedKm(craft.PositionAt(at) - craft.BodyPositionAt(site.BodyId, at), at);
+        return (Fixed(to) - Fixed(from)).Length / ((to - from) * 86400);
     }
 
     private static bool IsWhereJplHasIt(CelestialBody moon, double jd) =>
@@ -82,36 +200,98 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     // ------------------------------------------------------------------ the text
 
     /// <summary>The facts as the user reads them, in order.</summary>
-    public IReadOnlyList<(string Label, string Value)> Rows
+    public IReadOnlyList<(string Label, string Value)> Rows => Kind switch
     {
-        get
+        MissionFactsKind.Descending => DescentRows(),
+        MissionFactsKind.InOrbit => OrbitRows(),
+        MissionFactsKind.OnTheGround => GroundRows(),
+        _ => FlyingRows(),
+    };
+
+    private List<(string, string)> FlyingRows()
+    {
+        var rows = new List<(string, string)>();
+        // Never "nearest body": an asteroid, a comet or a small moon may be nearer.
+        if (Nearest.Body is DwarfPlanet) rows.Add(("Nearest planet or dwarf planet", $"{Nearest.Body.Name}, a dwarf planet"));
+        else rows.Add(("Nearest planet", Nearest.Body.Name));
+        // Not "Distance to Earth", beside "Distance from Earth", which is from its center.
+        rows.Add((Nearest.Body.Id == EarthId ? "Height above Earth" : $"Distance to {Nearest.Body.Name}", Height(Nearest)));
+        if (Moon is not null)
         {
-            var rows = new List<(string, string)>();
-            // Never "nearest body": an asteroid, a comet or a small moon may be nearer.
-            if (Nearest.Body is DwarfPlanet) rows.Add(("Nearest planet or dwarf planet", $"{Nearest.Body.Name}, a dwarf planet"));
-            else rows.Add(("Nearest planet", Nearest.Body.Name));
-            // Not "Distance to Earth", beside "Distance from Earth", which is from its center.
-            rows.Add((Nearest.Body.Id == EarthId ? "Height above Earth" : $"Distance to {Nearest.Body.Name}", Height(Nearest)));
-            if (Moon is not null)
-            {
-                rows.Add(("Nearest main moon", Moon.Body.Id == MoonId ? "The Moon" : Moon.Body.Name)); // the planet also has small ones
-                rows.Add(($"Distance to {(Moon.Body.Id == MoonId ? "the Moon" : Moon.Body.Name)}", Height(Moon)));
-            }
-            rows.Add(("Distance from the Sun", Distance(SunKm)));
-            rows.Add(("Distance from Earth", EarthKm < CloseKm ? Near(EarthKm, false) + " from its center" : Distance(EarthKm)));
-            rows.Add(("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)));
-            rows.Add(("Speed relative to the Sun", Speed(SunSpeed)));
-            rows.Add(($"Speed relative to {Nearest.Body.Name}", Speed(Nearest.Speed)));
-            if (Moon is not null) rows.Add(($"Speed relative to {(Moon.Body.Id == MoonId ? "the Moon" : Moon.Body.Name)}", Speed(Moon.Speed)));
-            rows.Add(("Path", Label.Text()));
-            rows.Add(("Accuracy", IsTrackingInferred ? PathLabels.InferredTracking : Label.Accuracy()));
-            rows.Add(("Source", "NASA/JPL, Voyager path files (NAIF archive)"));
-            return rows;
+            rows.Add(("Nearest main moon", Moon.Body.Id == MoonId ? "The Moon" : Moon.Body.Name)); // the planet also has small ones
+            rows.Add(($"Distance to {(Moon.Body.Id == MoonId ? "the Moon" : Moon.Body.Name)}", Height(Moon)));
         }
+        rows.Add(("Distance from the Sun", Distance(SunKm)));
+        rows.Add(("Distance from Earth", EarthKm < CloseKm ? Near(EarthKm, false) + " from its center" : Distance(EarthKm)));
+        rows.Add(("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)));
+        rows.Add(("Speed relative to the Sun", Speed(SunSpeed)));
+        rows.Add(($"Speed relative to {Nearest.Body.Name}", Speed(Nearest.Speed)));
+        if (Moon is not null) rows.Add(($"Speed relative to {(Moon.Body.Id == MoonId ? "the Moon" : Moon.Body.Name)}", Speed(Moon.Speed)));
+        rows.Add(("Path", Label.Text()));
+        rows.Add(("Accuracy", AccuracyText()));
+        rows.Add(("Source", Source));
+        return rows;
     }
 
-    /// <summary>The two flybys of Jupiter are tracked by inference only (CREDITS.md). Every tracked part near Jupiter is one of them.</summary>
-    private bool IsTrackingInferred => Label == PathLabel.Tracked && Nearest.Body.Id == JupiterId;
+    /// <summary>
+    /// Height above the landing place, which is on the planet's smooth shape (the app's Mars), so it is the height above that shape; and the
+    /// speed over the ground, Mars's turning taken off. Not the speed relative to Mars, of which most is its turning near the end.
+    /// </summary>
+    private List<(string, string)> DescentRows() =>
+    [
+        ("Nearest planet", Nearest.Body.Name),
+        ("Height above the landing place", Low(Nearest.HeightKm)),
+        ("Distance to the landing place", Low(SiteKm)),
+        ("Speed over the ground", GroundSpeedText(GroundSpeed)),
+        ("Distance from Earth", Distance(EarthKm)),
+        ("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)),
+        ("Path", Label.Text()),
+        ("Accuracy", AccuracyText()),
+        ("Source", Source),
+    ];
+
+    private List<(string, string)> OrbitRows() =>
+    [
+        ("Where", $"In orbit around {Nearest.Body.Name}. Its orbit is not drawn."),
+        ("Distance from the Sun", "About " + Distance(Rounded(SunKm, 2))),
+        ("Distance from Earth", "About " + Distance(Rounded(EarthKm, 2))),
+        ("Light time from Earth", "About " + LightTime(Rounded(EarthKm / LightKmPerSecond, 2))),
+        ("Accuracy", $"The orbit is not drawn, so these are the distances of {Nearest.Body.Name} itself, which the craft stays near."),
+        ("Source", Source),
+    ];
+
+    /// <summary>No speed, height or nearest planet: the craft is at one place, which turns with its planet.</summary>
+    private List<(string, string)> GroundRows()
+    {
+        var site = Site!;
+        int minutes = (int)Math.Floor(LocalHours * 60);
+        string accuracy = "The marker is within 1 km of the published landing place, and it turns with " + Nearest.Body.Name + ".";
+        return
+        [
+            ("Landing place", string.Create(Inv, $"{site.Place}, {Math.Abs(site.LatitudeDeg):F2}° {(site.LatitudeDeg < 0 ? "S" : "N")}, {site.EastLongitudeDeg:F2}° E")),
+            ("On the surface since", string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, {site.TouchdownUtc:HH:mm} UTC")),
+            ("Local time there", string.Create(Inv, $"{minutes / 60 % 24:00}:{minutes % 60:00}, local mean solar time")),
+            ("Distance from Earth", Distance(EarthKm)),
+            ("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)),
+            ("Accuracy", AccuracyNote is null ? accuracy : accuracy + " " + AccuracyNote),
+            ("Source", Source),
+        ];
+    }
+
+    /// <summary>
+    /// The sentence for the label, with the mission's note after it. A path predicted from a Chinese radioed position is not one predicted from
+    /// the Voyagers' last tracking in 1992, which is what the label's own sentence says.
+    /// </summary>
+    private string AccuracyText()
+    {
+        string sentence = IsTrackingInferred ? PathLabels.InferredTracking
+            : Label == PathLabel.Predicted && Source != MissionCatalog.VoyagerSource ? "Predicted from the last positions that the probe radioed; China has not published its path."
+            : Label.Accuracy();
+        return AccuracyNote is null ? sentence : sentence + " " + AccuracyNote;
+    }
+
+    /// <summary>The two flybys of Jupiter are tracked by inference only (CREDITS.md). Every tracked part near Jupiter is one of them, and only the Voyagers went.</summary>
+    private bool IsTrackingInferred => Label == PathLabel.Tracked && Nearest.Body.Id == JupiterId && Source == MissionCatalog.VoyagerSource;
 
     private string Height(NearBody near)
     {
@@ -134,6 +314,27 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     }
 
     private static string Speed(double kmPerSecond) => string.Create(Inv, $"{kmPerSecond:F1} km/s");
+
+    private static string GroundSpeedText(double kmPerSecond) =>
+        kmPerSecond >= 1 ? Speed(kmPerSecond) : string.Create(Inv, $"{kmPerSecond * 1000:N0} m/s");
+
+    /// <summary>
+    /// A height or distance near the ground, in meters under 1 km and otherwise in km. Where the path is not tracked its error can be kilometers, so
+    /// two figures are all there is, and it says "About".
+    /// </summary>
+    private string Low(double km)
+    {
+        double value = km < 1 ? Math.Max(0, km) * 1000 : km;
+        string unit = km < 1 ? "m" : "km";
+        bool exact = Label == PathLabel.Tracked;
+        if (!exact && value >= 1)
+        {
+            double step = Math.Pow(10, Math.Floor(Math.Log10(value)) - 1);
+            value = Math.Round(value / step, MidpointRounding.AwayFromZero) * step;
+        }
+        string text = value < 100 && unit == "km" ? string.Create(Inv, $"{value:F1} {unit}") : string.Create(Inv, $"{value:N0} {unit}");
+        return exact ? text : "About " + text;
+    }
 
     /// <summary>In km when close, and otherwise in million or billion km, as the messages have it, with AU (kept on one line).</summary>
     public static string Distance(double km) => km switch

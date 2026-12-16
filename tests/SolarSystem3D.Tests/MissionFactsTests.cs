@@ -9,7 +9,7 @@ using SolarSystem3D.Core.Missions;
 namespace SolarSystem3D.Tests;
 
 /// <summary>What the panel says about the spacecraft.</summary>
-public class MissionFactsTests
+public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private const double AuKm = 149_597_870.7;
     private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
@@ -92,7 +92,7 @@ public class MissionFactsTests
         Assert.Equal(("Mars", null), Near(Voyager1, Utc(1978, 2, 15)));
         Assert.Equal(("Jupiter", null), Near(Voyager2, Utc(1978, 12, 1)));
         Assert.Equal(("Uranus", null), Near(Voyager2, Utc(1985, 7, 1)));
-        foreach (var m in MissionCatalog.All)
+        foreach (var m in MissionCatalog.All.Where(m => m.Landing is null)) // the Mars missions have no moons of Mars on the path
             for (var utc = m.Events[0].Utc.AddDays(5); utc.Year < 2050; utc = utc.AddDays(20))
             {
                 var facts = At(m, utc);
@@ -122,6 +122,7 @@ public class MissionFactsTests
                 craft.UpdatePosition(moved.JulianDateTT);
                 var nearest = all.MinBy(b => (b.Position - craft.Position).Length)!;
                 var facts = At(m, utc);
+                if (facts.Kind != MissionFactsKind.Flying) continue; // coming down, in orbit or on the ground, the rows are others (tested below)
                 Assert.True(nearest.Name == facts.Nearest.Body.Name, $"{m.Name}, {utc:u}: {nearest.Name}, not {facts.Nearest.Body.Name}");
                 var (label, value) = facts.Rows[0];
                 Assert.Equal(nearest is Planet ? "Nearest planet" : "Nearest planet or dwarf planet", label);
@@ -190,7 +191,7 @@ public class MissionFactsTests
     [Fact]
     public void TheFirstAndLastMomentOfThePathHaveFactsAndOutsideItThereAreNone()
     {
-        foreach (var m in MissionCatalog.All)
+        foreach (var m in MissionCatalog.All.Where(m => m.Landing is null))
         {
             var first = At(m, m.Events[0].Utc);
             Assert.Equal("Earth", first.Nearest.Body.Name);
@@ -313,5 +314,232 @@ public class MissionFactsTests
         moved.Update(jd);
         foreach (var body in new[] { moved.Sun, moved.Find("Saturn")!, moved.Find("Titan")!, moved.Find("Moon")!, moved.Asteroids.First(), moved.Comets.First(), moved.Find("Charon")! })
             Assert.Equal(body.Position, System.AllBodies.Append(System.Sun).First(b => b.Id == body.Id && b.Kind == body.Kind).PositionAt(jd));
+    }
+
+    // ------------------------------------------------------------------ the Mars missions
+
+    private static readonly string[] MarsIds = ["pathfinder", "spirit", "opportunity", "phoenix", "curiosity", "insight", "perseverance", "tianwen-1"];
+    public static TheoryData<string> MarsMissions
+    {
+        get
+        {
+            var data = new TheoryData<string>();
+            foreach (var id in MarsIds) data.Add(id);
+            return data;
+        }
+    }
+    private static Mission Get(string id) => MissionCatalog.All.Single(m => m.Id == id);
+    private static string Value(IEnumerable<(string Label, string Value)> rows, string label) => rows.Single(r => r.Label == label).Value;
+    private static DateTime Day(string text) => DateTime.Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
+
+    /// <summary>On the way to Mars the rows are the ones of the Voyagers, with the mission's own source.</summary>
+    [Theory]
+    [MemberData(nameof(MarsMissions))]
+    public void InCruiseTheRowsAreTheUsualOnesWithTheMissionsSource(string id)
+    {
+        var m = Get(id);
+        var utc = m.Events[0].Utc.AddDays(40);
+        var rows = At(m, utc).Rows;
+        Assert.Equal(MissionFactsKind.Flying, At(m, utc).Kind);
+        Assert.All(new[] { "Nearest planet", "Distance from the Sun", "Distance from Earth", "Light time from Earth", "Speed relative to the Sun", "Path", "Accuracy", "Source" },
+            label => Assert.Contains(rows, r => r.Label == label));
+        Assert.Equal(["Path", "Accuracy", "Source"], rows.TakeLast(3).Select(r => r.Label));
+        Assert.Equal(m.Source, Value(rows, "Source"));
+        Assert.DoesNotContain("Voyager", Value(rows, "Source"));
+        Assert.DoesNotContain("Jupiter", Value(rows, "Accuracy"));
+        Assert.StartsWith(At(m, utc).Label.Accuracy(), Value(rows, "Accuracy"));
+    }
+
+    [Fact]
+    public void TheFirstAndLastMomentsOfAMarsPathHaveFactsAndOutsideThemThereAreNone()
+    {
+        foreach (var m in MarsIds.Select(Get))
+        {
+            var craft = Spacecraft.For(m, System);
+            var first = At(m, m.Events[0].Utc);
+            Assert.Equal(MissionFactsKind.Flying, first.Kind);
+            Assert.Equal("Earth", first.Nearest.Body.Name);
+            Assert.Equal(MissionFactsKind.OnTheGround, At(m, m.EndUtc.AddMinutes(-2)).Kind);
+            Assert.Null(MissionFacts.At(craft, System, m.Events[0].Utc.AddMinutes(-1)));
+            Assert.Null(MissionFacts.At(craft, System, m.EndUtc.AddDays(1)));
+        }
+    }
+
+    /// <summary>The mission's note is added to the sentence of the label, so the label's sentence stays what it was.</summary>
+    [Fact]
+    public void AMissionsAccuracyNoteIsAddedToTheLabelsSentence()
+    {
+        var curiosity = Get("curiosity");
+        Assert.False(string.IsNullOrWhiteSpace(curiosity.AccuracyNote));
+        var rows = At(curiosity, curiosity.Events[0].Utc.AddDays(40)).Rows;
+        Assert.Equal(PathLabel.Tracked.Accuracy() + " " + curiosity.AccuracyNote, Value(rows, "Accuracy"));
+        // The Voyagers have no note, and their rows are exactly as before.
+        Assert.Null(Voyager1.AccuracyNote);
+        Assert.Equal(PathLabel.Tracked.Accuracy(), Value(At(Voyager1, Event(Voyager1, "Saturn")).Rows, "Accuracy"));
+    }
+
+    /// <summary>The sentence about inferred tracking is for the two Voyager flybys of Jupiter only.</summary>
+    [Fact]
+    public void InferredTrackingIsSaidOnlyForTheVoyagers()
+    {
+        Assert.Equal(PathLabels.InferredTracking, Value(At(Voyager1, Utc(1979, 3, 5)).Rows, "Accuracy"));
+        foreach (var m in MarsIds.Select(Get))
+            for (var utc = m.Events[0].Utc.AddDays(3); utc < m.Landing!.TouchdownUtc; utc = utc.AddDays(9))
+                Assert.DoesNotContain("how this part was made", Value(At(m, utc).Rows, "Accuracy"));
+    }
+
+    /// <summary>Below 1,000 km the craft is coming down: height above the landing place and speed over the ground (Mars's turning taken off).</summary>
+    [Theory]
+    [MemberData(nameof(MarsMissions))]
+    public void InTheDescentTheRowsAreHeightAndSpeedOverTheGround(string id)
+    {
+        var m = Get(id);
+        var entry = m.Events.Single(e => e.Name == "Entering the atmosphere").Utc;
+        foreach (var utc in new[] { entry, entry.AddSeconds(60), m.Landing!.TouchdownUtc.AddSeconds(-30), m.Landing.TouchdownUtc.AddSeconds(-1) })
+        {
+            var facts = At(m, utc);
+            Assert.Equal(MissionFactsKind.Descending, facts.Kind);
+            Assert.Equal(["Nearest planet", "Height above the landing place", "Distance to the landing place", "Speed over the ground", "Distance from Earth",
+                "Light time from Earth", "Path", "Accuracy", "Source"], facts.Rows.Select(r => r.Label));
+            Assert.Equal("Mars", facts.Rows[0].Value);
+            Assert.DoesNotContain(facts.Rows, r => r.Label.Contains("relative to"));
+            output.WriteLine($"{m.Name} at {utc:HH:mm:ss.f}: " + string.Join("; ", facts.Rows.Skip(1).Take(3).Select(r => $"{r.Label} {r.Value}")));
+        }
+        // At 125 km the height says so, and it falls to nothing at the touchdown.
+        Assert.Matches("^(About )?1[23]\\d km$", Value(At(m, entry).Rows, "Height above the landing place"));
+        Assert.Matches("^(About )?[0-9.,]+ (m|km)$", Value(At(m, m.Landing.TouchdownUtc.AddSeconds(-1)).Rows, "Height above the landing place"));
+        // Before it is down to 1,000 km, and after the 125 km, it is the usual rows with the speed relative to Mars.
+        var far = At(m, entry.AddMinutes(-40)); // for Tianwen-1 the hours before are in its gap
+        Assert.Equal(MissionFactsKind.Flying, far.Kind);
+        Assert.Contains(far.Rows, r => r.Label == "Speed relative to Mars");
+    }
+
+    /// <summary>The speed over the ground is worked out here another way: from the speed relative to Mars's center, taking off the turning of Mars.</summary>
+    [Theory]
+    [MemberData(nameof(MarsMissions))]
+    public void TheSpeedOverTheGroundTakesOffTheTurningOfMars(string id)
+    {
+        var m = Get(id);
+        var craft = Spacecraft.For(m, System);
+        var mars = System.MajorBodies.Single(b => b.Id == "499");
+        var utc = m.Events.Single(e => e.Name == "Entering the atmosphere").Utc.AddSeconds(90);
+        double jd = AstroTime.ToJulianDayTT(utc);
+        Assert.True(GlobeCatalog.TryGet("499", out var globe));
+        var pole = globe.Rotation.BodyFixedToEcliptic(utc) * new Vector3d(0, 0, 1);
+        double omega = 2 * Math.PI / 88_642.66; // rad/s, one turn of Mars
+        var r = (craft.PositionAt(jd) - mars.PositionAt(jd)) * AuKm;
+        double dt = 0.5;
+        var v = ((craft.PositionAt(jd + dt / 86400) - mars.PositionAt(jd + dt / 86400)) - (craft.PositionAt(jd - dt / 86400) - mars.PositionAt(jd - dt / 86400))) * AuKm / (2 * dt);
+        double expected = (v - Vector3d.Cross(pole * omega, r)).Length, shown = MissionFacts.SpeedOverTheGround(craft, m.Landing!, utc);
+        double relative = v.Length;
+        output.WriteLine($"{m.Name}: {shown:F3} km/s over the ground, {expected:F3} worked out here, {relative:F3} relative to Mars's center");
+        Assert.InRange(shown / expected, 0.98, 1.02);
+        Assert.Equal(shown.ToString("F1", CultureInfo.InvariantCulture) + " km/s", Value(At(m, utc).Rows, "Speed over the ground"));
+    }
+
+    /// <summary>Tianwen-1's gap: no marker, so the facts are about Mars, rounded as a calculated place is.</summary>
+    [Fact]
+    public void InOrbitTheRowsAreAboutMarsAndSayThatTheOrbitIsNotDrawn()
+    {
+        var m = Get("tianwen-1");
+        foreach (var utc in new[] { Utc(2021, 2, 10, 13), Utc(2021, 3, 20), Utc(2021, 5, 14, 22) })
+        {
+            var facts = At(m, utc);
+            Assert.Equal(MissionFactsKind.InOrbit, facts.Kind);
+            Assert.Equal(["Where", "Distance from the Sun", "Distance from Earth", "Light time from Earth", "Accuracy", "Source"], facts.Rows.Select(r => r.Label));
+            Assert.Equal("In orbit around Mars. Its orbit is not drawn.", facts.Rows[0].Value);
+            Assert.StartsWith("About ", Value(facts.Rows, "Distance from Earth"));
+            Assert.Equal(m.Source, Value(facts.Rows, "Source"));
+        }
+        double jd = AstroTime.ToJulianDayTT(Utc(2021, 3, 20));
+        double earthKm = (System.PositionAt("499", jd) - System.PositionAt("399", jd)).Length * AuKm;
+        double unit = Math.Pow(10, Math.Floor(Math.Log10(earthKm)) - 1); // two figures
+        Assert.Equal("About " + MissionFacts.Distance(Math.Round(earthKm / unit) * unit), Value(At(m, Utc(2021, 3, 20)).Rows, "Distance from Earth"));
+    }
+
+    /// <summary>All eight at exactly the published touchdown are on the ground (the shared rule), as at any time up to the end of the mission.</summary>
+    [Theory]
+    [MemberData(nameof(MarsMissions))]
+    public void OnTheGroundTheRowsAreThePlaceTheTimeThereAndTheEarth(string id)
+    {
+        var m = Get(id);
+        var site = m.Landing!;
+        foreach (var utc in new[] { site.TouchdownUtc, site.TouchdownUtc.AddSeconds(1), site.TouchdownUtc.AddHours(12), site.TouchdownUtc.AddYears(3), m.EndUtc.AddMinutes(-1) })
+        {
+            var facts = At(m, utc);
+            Assert.Equal(MissionFactsKind.OnTheGround, facts.Kind);
+            Assert.Equal(["Landing place", "On the surface since", "Local time there", "Distance from Earth", "Light time from Earth", "Accuracy", "Source"],
+                facts.Rows.Select(r => r.Label));
+            Assert.DoesNotContain(facts.Rows, r => r.Label.Contains("Speed") || r.Label.Contains("Height") || r.Label.Contains("Nearest"));
+            Assert.Contains(site.Place, Value(facts.Rows, "Landing place"));
+            Assert.Matches("°", Value(facts.Rows, "Landing place"));
+            Assert.Contains($"{site.TouchdownUtc:HH:mm} UTC", Value(facts.Rows, "On the surface since"));
+            Assert.Contains(site.TouchdownUtc.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture), Value(facts.Rows, "On the surface since"));
+            Assert.Equal(m.Source, Value(facts.Rows, "Source"));
+        }
+        Assert.Null(MissionFacts.At(Spacecraft.For(m, System), System, m.EndUtc.AddMinutes(1)));
+        Assert.Null(MissionFacts.At(Spacecraft.For(m, System), System, m.Events[0].Utc.AddDays(-1)));
+        // A moment earlier it was still coming down.
+        Assert.Equal(MissionFactsKind.Descending, At(m, site.TouchdownUtc.AddSeconds(-1)).Kind);
+    }
+
+    /// <summary>A real example: Curiosity in Gale Crater, at touchdown.</summary>
+    [Fact]
+    public void CuriosityOnTheGround()
+    {
+        var m = Get("curiosity");
+        var rows = At(m, m.Landing!.TouchdownUtc).Rows;
+        Assert.Equal("Gale Crater, 4.59° S, 137.44° E", Value(rows, "Landing place"));
+        Assert.Equal("August 6, 2012, 05:17 UTC", Value(rows, "On the surface since"));
+        Assert.Equal("15:03, local mean solar time", Value(rows, "Local time there"));
+        Assert.Matches("^[0-9.]+ million km \\([0-9.]+\u00A0AU\\)$", Value(rows, "Distance from Earth"));
+        Assert.Contains("The marker is within 1 km of the published landing place", Value(rows, "Accuracy"));
+        Assert.Contains(m.AccuracyNote!, Value(rows, "Accuracy"));
+        // Half a Mars day later it is the middle of the night.
+        string night = Value(At(m, m.Landing.TouchdownUtc.AddSeconds(44_387.622)).Rows, "Local time there");
+        Assert.Equal("03:03, local mean solar time", night);
+    }
+
+    /// <summary>
+    /// The local mean solar time at a published moment, against the page that gives it. NASA's mission pages and press kit use it: Curiosity landed at
+    /// 15:03 (https://an.rsl.wustl.edu/help/Content/About%20the%20mission/MSL/MSL%20mission.htm), Perseverance was to land at 3:53 p.m.
+    /// (JPL's press kit, https://www.jpl.nasa.gov/news/press_kits/mars_2020/landing/mission/), and Ingenuity first became airborne at 12:33
+    /// (https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/).
+    /// </summary>
+    [Theory]
+    [InlineData("Curiosity landing", "2012-08-06 05:17:57", 137.4417, 15.0, 15.08)]
+    [InlineData("Perseverance landing", "2021-02-18 20:43:49", 77.4509, 15.87, 15.90)]
+    [InlineData("Ingenuity's first flight", "2021-04-19 07:34:00", 77.4509, 12.5, 12.58)]
+    public void LocalMeanSolarTimeAgreesWithNasasPages(string what, string utc, double longitude, double from, double to)
+    {
+        double hours = MissionFacts.LocalMeanSolarHours(longitude, AstroTime.ToJulianDayTT(Day(utc)));
+        output.WriteLine($"{what}: {hours:F3} h = {(int)hours:00}:{(int)(hours % 1 * 60):00}");
+        Assert.InRange(hours, from, to);
+    }
+
+    /// <summary>
+    /// Pathfinder landed "before dawn", at 2:58 true local time (PDS mission description), and Spirit at about 2:25 p.m. true local time (NSSDCA). Mean
+    /// time is within the equation of time of true time, which on Mars is up to about 50 minutes.
+    /// </summary>
+    [Theory]
+    [InlineData("pathfinder", 2.0, 3.0)]
+    [InlineData("spirit", 14.4, 15.5)]
+    [InlineData("phoenix", 16.0, 16.8)]
+    public void LocalMeanSolarTimeIsWithinTheEquationOfTimeOfThePublishedTrueTime(string id, double from, double to)
+    {
+        var site = Get(id).Landing!;
+        double hours = MissionFacts.LocalMeanSolarHours(site.EastLongitudeDeg, AstroTime.ToJulianDayTT(site.TouchdownUtc));
+        output.WriteLine($"{id}: {hours:F2} h");
+        Assert.InRange(hours, from, to);
+    }
+
+    [Fact]
+    public void LocalTimeGoesRoundOnceAMarsDayAndIsEastOfThePrimeMeridianLater()
+    {
+        double jd = AstroTime.ToJulianDayTT(Utc(2021, 4, 1));
+        double h = MissionFacts.LocalMeanSolarHours(10, jd);
+        Assert.Equal(h, MissionFacts.LocalMeanSolarHours(10, jd + 88_775.244 / 86400), 1e-4);
+        Assert.Equal((h + 90 / 15.0) % 24, MissionFacts.LocalMeanSolarHours(100, jd), 1e-9);
+        Assert.InRange(MissionFacts.LocalMeanSolarHours(-30, jd), 0, 24);
     }
 }
