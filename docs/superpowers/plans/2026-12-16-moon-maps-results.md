@@ -1,6 +1,6 @@
 # Moon maps: results
 
-**Date:** 2026-12-16. **Branch (local only, nothing pushed):** `moon-maps`, with `moon-rotations` in AstroCore (additions only).
+**Date:** 2026-12-16. **Branch:** `moon-maps`, with `moon-rotations` in AstroCore (additions only), merged and pushed to GitHub on 2026-12-16.
 
 ## What's new
 

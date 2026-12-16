@@ -1,6 +1,6 @@
 # Missions stage 1 results: precise planets
 
-**Date:** 2026-12-15. **Branches (local only, nothing pushed):** `precise-planets` in SolarSystem3D and in AstroCore.
+**Date:** 2026-12-15. **Branches:** `precise-planets` in SolarSystem3D and in AstroCore, merged and pushed to GitHub on 2026-12-15.
 
 ## What changed
 

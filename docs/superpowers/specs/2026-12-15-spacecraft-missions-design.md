@@ -1,7 +1,7 @@
 # SolarSystem3D spacecraft missions: design
 
 **Date:** 2026-12-15
-**Status:** approved by the owner 2026-12-15. Stage 1 plan next. Nothing is built.
+**Status:** approved by the owner 2026-12-15. Stages 1 and 2 are built and on GitHub (2026-12-16). Stage 3 is split into four groups; the plan for the first, Mars, waits for approval.
 **Repos:** C:\repos\SolarSystem3D (main f5914a9) and C:\repos\AstroCore (main 92b461c)
 
 Choices marked **(my call)** were made by Claude, not by the owner. Change any of them.

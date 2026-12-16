@@ -1,6 +1,6 @@
 # Missions stage 2 results: the Missions tab and the Voyagers
 
-**Date:** 2026-12-15. **Branch (local only, nothing pushed):** `voyager-missions`.
+**Date:** 2026-12-15. **Branch:** `voyager-missions`, merged and pushed to GitHub on 2026-12-16.
 
 ## What's new
 
