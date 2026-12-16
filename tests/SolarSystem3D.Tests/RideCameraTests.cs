@@ -289,6 +289,25 @@ public class RideCameraTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>The wheel can zoom out well beyond the whole path, to the end of it, also in the smallest window.</summary>
+    [Theory]
+    [InlineData(926, 575)]
+    [InlineData(374, 391)]
+    public void TheWheelReachesBeyondTheWholePath(double width, double height)
+    {
+        double across = Math.Tan(22.5 * Math.PI / 180);
+        foreach (var m in MissionCatalog.All)
+        {
+            var extent = new PathExtent(PathData.Default.Track(m.NaifId), Bodies.PositionAt);
+            var direction = extent.ViewDirection;
+            double farthest = new[] { 1990, 2026, 2049, 2051 }.Max(year => RideCamera.WholePathView(
+                extent.FlownBy(AstroTime.ToJulianDayTT(new DateTime(year, 12, 1, 0, 0, 0, DateTimeKind.Utc))), direction, RideCamera.Level(direction, North, 180),
+                across, across * height / width, RideCamera.MessageHeight(width) / height).Look.Length);
+            output.WriteLine($"{m.Name}, {width}x{height}: {farthest:F0} AU");
+            Assert.True(SolarSystem3D.Core.Viewing.WheelZoom.MaxDistanceAu > 1.5 * farthest, $"{m.Name}, {width}x{height}: {farthest:F0} AU");
+        }
+    }
+
     /// <summary>All of the path flown lies below the place of the messages, and the far end on the left, away from the view cube.</summary>
     [Theory]
     [InlineData(926, 575, 118)]

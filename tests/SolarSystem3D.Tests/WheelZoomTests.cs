@@ -36,7 +36,7 @@ public class WheelZoomTests
     public void ZoomOut_StopsAtMaximum_AndNeverPullsInward()
     {
         Assert.Equal(WheelZoom.MaxDistanceAu, WheelZoom.NewDistance(WheelZoom.MaxDistanceAu * 0.95, -120, 0.001), 9);
-        Assert.Equal(900, WheelZoom.NewDistance(900, -120, 0.001), 9);
+        Assert.Equal(2 * WheelZoom.MaxDistanceAu, WheelZoom.NewDistance(2 * WheelZoom.MaxDistanceAu, -120, 0.001), 9);
     }
 
     [Fact]

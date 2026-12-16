@@ -78,17 +78,21 @@ public class MissionFactsTests
             }
     }
 
-    /// <summary>The nearest of every planet and dwarf planet that the app draws, worked out here from where an update puts them.</summary>
+    /// <summary>
+    /// The nearest of the eight planets and the five recognized dwarf planets, worked out here from where an update puts them. Others, such as Quaoar,
+    /// are only candidates, and the app draws more candidates as asteroids, so to count some of them would not be true.
+    /// </summary>
     [Fact]
     public void TheNearestIsTheNearestOfAllPlanetsAndDwarfPlanets()
     {
         var moved = new SolarSystemFactory(new CatalogStore(Path.Combine(Path.GetTempPath(), "SolarSystem3D.no-such-folder"))).Create(out _);
-        var all = moved.Planets.Cast<CelestialBody>().Concat(moved.DwarfPlanets).ToList();
-        Assert.True(all.Count >= 8 + 9);
+        string[] counted = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Ceres", "Eris", "Haumea", "Makemake"];
+        var all = counted.Select(name => moved.Find(name)!).ToList();
+        var named = new HashSet<string>();
         foreach (var m in MissionCatalog.All)
         {
             var craft = Spacecraft.For(m, moved);
-            for (var utc = m.Events[0].Utc.AddDays(1); utc.Year < 2050; utc = utc.AddDays(61))
+            for (var utc = m.Events[0].Utc.AddDays(1); utc.Year < 2050; utc = utc.AddDays(31))
             {
                 moved.Update(AstroTime.ToJulianDayTT(utc));
                 craft.UpdatePosition(moved.JulianDateTT);
@@ -97,10 +101,14 @@ public class MissionFactsTests
                 Assert.True(nearest.Name == facts.Nearest.Body.Name, $"{m.Name}, {utc:u}: {nearest.Name}, not {facts.Nearest.Body.Name}");
                 var (label, value) = facts.Rows[0];
                 Assert.Equal(nearest is Planet ? "Nearest planet" : "Nearest planet or dwarf planet", label);
-                Assert.StartsWith(nearest.Name, value);
+                Assert.Equal(nearest is Planet ? nearest.Name : $"{nearest.Name}, a dwarf planet", value);
                 Assert.DoesNotContain(facts.Rows, r => r.Label.Contains("body"));
+                named.Add($"{m.Name}: {nearest.Name}");
             }
         }
+        Assert.Contains("Voyager 1: Haumea", named);
+        Assert.Contains("Voyager 1: Pluto", named);
+        Assert.Contains("Voyager 2: Pluto", named);
     }
 
     /// <summary>The review worked these out separately: Haumea at 136.1 AU, Quaoar at 139.9, Makemake at 148.6 and Pluto at 157.4.</summary>

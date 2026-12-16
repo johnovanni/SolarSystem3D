@@ -14,8 +14,8 @@ public sealed record NearBody(CelestialBody Body, double HeightKm, double Speed)
 /// matter whether the bodies have been moved to it yet.
 /// </summary>
 /// <param name="Nearest">
-/// The nearest of the planets and dwarf planets that the app has. Beyond the planets that is a dwarf planet for decades: for Voyager 1, Haumea
-/// in 2026.
+/// The nearest of the eight planets and the five recognized dwarf planets: Ceres, Pluto, Haumea, Makemake and Eris. The candidates do not count, as
+/// the app has only some of them. Beyond the planets it is a dwarf planet for decades: for Voyager 1, Haumea in 2026.
 /// </param>
 /// <param name="Moon">
 /// The nearest of its moons that are exactly where JPL has them on this date: our Moon, or the main moons during a flyby. Null if there are none.
@@ -52,7 +52,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
             return near.Body is null ? null : new NearBody(near.Body, near.Km, SpeedRelativeTo(craft, near.Body, utc));
         }
 
-        var nearest = NearestOf(system.MajorBodies.Where(b => b is Planet or DwarfPlanet))!;
+        var nearest = NearestOf(system.MajorBodies.Where(b => b is Planet or DwarfPlanet { IsIauRecognized: true }))!;
         return new MissionFacts(nearest, NearestOf(nearest.Body.Satellites.Where(m => IsWhereJplHasIt(m, jd))),
             position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, SpeedRelativeTo(craft, system.Sun, utc), craft.Track.LabelAt(jd));
     }
@@ -80,7 +80,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         {
             var rows = new List<(string, string)>();
             // Never "nearest body": an asteroid, a comet or a small moon may be nearer.
-            if (Nearest.Body is DwarfPlanet dwarf) rows.Add(("Nearest planet or dwarf planet", $"{dwarf.Name}, a dwarf planet{(dwarf.IsIauRecognized ? "" : " candidate")}"));
+            if (Nearest.Body is DwarfPlanet) rows.Add(("Nearest planet or dwarf planet", $"{Nearest.Body.Name}, a dwarf planet"));
             else rows.Add(("Nearest planet", Nearest.Body.Name));
             // Not "Distance to Earth", beside "Distance from Earth", which is from its center.
             rows.Add((Nearest.Body.Id == EarthId ? "Height above Earth" : $"Distance to {Nearest.Body.Name}", Height(Nearest)));

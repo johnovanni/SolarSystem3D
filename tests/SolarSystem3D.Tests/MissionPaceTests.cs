@@ -69,6 +69,36 @@ public class MissionPaceTests(ITestOutputHelper output)
         Assert.Same(Named("Io"), MissionPace.At(m, Named("Io").Utc.AddMinutes(-30)).SlowedFor);
     }
 
+    /// <summary>
+    /// It names an event inside its slow window, and outside all of them until the speed is back to half the cruise speed of that stretch. After
+    /// that the user sees the years fly by, and nothing seems slow.
+    /// </summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void ItNamesNothingOnceTheSpeedIsBackToHalf(int mission)
+    {
+        var m = MissionCatalog.All[mission];
+        var ends = m.Events.Select(e => e.Utc).Append(End).ToList();
+        int named = 0, quiet = 0;
+        foreach (var (utc, rate) in Fly(m).Where((_, k) => k % 10 == 0))
+        {
+            var slowedFor = MissionPace.At(m, utc).SlowedFor;
+            int k = ends.FindLastIndex(ends.Count - 2, d => d <= utc);
+            double part = rate / ((ends[k + 1] - ends[k]).TotalSeconds / MissionPace.CruiseSeconds);
+            bool inWindow = m.Events.Any(e => (utc - e.Utc).Duration() <= e.SlowHalfWidth);
+            if (inWindow || part < 0.5) named++;
+            else quiet++;
+            Assert.True(inWindow || part < 0.5 ? slowedFor is not null : slowedFor is null, $"{utc:u}, at {part:P0} of the cruise speed: {slowedFor?.SlowedFor ?? "nothing"}");
+        }
+        Assert.True(named > 100 && quiet > 100);
+
+        var photo = MissionCatalog.All[0].Events.Single(e => e.SlowedFor == "the photo");
+        Assert.Same(photo, MissionPace.At(MissionCatalog.All[0], photo.Utc.AddDays(30)).SlowedFor);
+        Assert.Null(MissionPace.At(MissionCatalog.All[0], photo.Utc.AddYears(1)).SlowedFor);
+        Assert.Null(MissionPace.At(MissionCatalog.All[0], photo.Utc.AddYears(-1)).SlowedFor);
+    }
+
     /// <summary>The speed of the stretch before an event and of the one after it meet there, with no step.</summary>
     [Fact]
     public void TheSpeedDoesNotStepAtAnEvent()

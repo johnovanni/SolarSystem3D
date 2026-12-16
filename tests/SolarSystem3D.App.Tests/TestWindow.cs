@@ -131,10 +131,16 @@ internal sealed class TestWindow : IDisposable
         TestApp.ViewModel(out var loaded);
         loaded.ReplaceSmallBodies(loaded.SmallBodies.Take(40).ToList());
         Controller.Attach(loaded, new CatalogLoadReport(0, 0, 0, 0, false, false, false));
-        foreach (var property in new[] { ProjectionCamera.PositionProperty, ProjectionCamera.LookDirectionProperty, ProjectionCamera.UpDirectionProperty })
-            Viewport.Camera!.BeginAnimation(property, null);
+        StopAnimations();
         Seconds(0.1);
         return this;
+    }
+
+    /// <summary>Ends the camera moves that WPF animates, which stand still here, as no window draws them.</summary>
+    public void StopAnimations()
+    {
+        foreach (var property in new[] { ProjectionCamera.PositionProperty, ProjectionCamera.LookDirectionProperty, ProjectionCamera.UpDirectionProperty })
+            Viewport.Camera!.BeginAnimation(property, null);
     }
 
     public void Layout()

@@ -14,8 +14,8 @@ public static class WheelZoom
     /// the 4096-pixel maps are still reasonably sharp.</summary>
     public const double SurfaceMargin = 1.5;
 
-    /// <summary>Farthest camera distance (AU), well beyond the outer planets.</summary>
-    public const double MaxDistanceAu = 500;
+    /// <summary>Farthest camera distance (AU). The whole path of Voyager 1 needs about 750 by 2050, and the wheel can go well beyond that.</summary>
+    public const double MaxDistanceAu = 2000;
 
     /// <summary>
     /// The camera's new distance from its target after a wheel turn of <paramref name="wheelDelta"/> (positive = toward the

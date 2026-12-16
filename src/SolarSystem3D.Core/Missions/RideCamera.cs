@@ -106,7 +106,7 @@ public static class RideCamera
         double distance = 0;
         foreach (var p in points)
         {
-            double across = Math.Abs(Vector3d.Dot(p, right)) / tanHalfWidth, 
+            double across = Math.Abs(Vector3d.Dot(p, right)) / tanHalfWidth,
                 upward = Math.Abs(Vector3d.Dot(p, up) + raised * Vector3d.Dot(p, direction)) / tanHalfHeight;
             double inFront = Math.Max(Math.Max(across, upward) / FillOfView, 0.1 * p.Length); // a point on the line of sight is never at the camera
             distance = Math.Max(distance, inFront - Vector3d.Dot(p, direction));

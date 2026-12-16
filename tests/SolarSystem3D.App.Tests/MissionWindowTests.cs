@@ -381,6 +381,36 @@ public class MissionWindowTests
         Assert.True(wrong.Count == 0, $"{wrong.Count} times. {string.Join("\n", wrong.Take(6))}");
     });
 
+    /// <summary>In the whole path the wheel goes out from there, and in and back again, in the smallest window too and up to the end of the path.</summary>
+    [Fact]
+    public void InTheWholePathTheWheelGoesOutAndComesBack() => TestWindow.Run(() =>
+    {
+        foreach (var (width, height) in new[] { (1536, 816), (1000, 640) })
+            foreach (var m in MissionCatalog.All)
+            {
+                using var w = Started(m, width, height, width > 1000);
+                foreach (var utc in new[] { Utc(2026, 12, 15), Utc(2049, 12, 1) })
+                {
+                    w.Vm.Clock.Utc = utc;
+                    w.Vm.Missions.WholePathCommand.Execute(null);
+                    w.Seconds(2);
+                    double Far() => w.Viewport.Camera!.LookDirection.Length;
+                    double start = Far();
+                    void Turn(int delta, int times)
+                    {
+                        for (int k = 0; k < times; k++) w.Controller.Wheel(delta);
+                        w.StopAnimations();
+                    }
+                    string at = $"{width}x{height}, {m.Name}, {utc:yyyy}, from {start:F0} AU";
+                    Turn(-120, 1);
+                    Assert.True(Math.Abs(Far() / start - 1 / 0.88) < 1e-6, $"{at}: one turn out goes to {Far():F0} AU");
+                    Turn(120, 11);
+                    Turn(-120, 10);
+                    Assert.True(Math.Abs(Far() / start - 1) < 1e-6, $"{at}: in and out again comes back to {Far():F0} AU");
+                }
+            }
+    });
+
     /// <summary>The bar is as high at every event, though the name of the latest one is bold and so wider: otherwise the view would jump.</summary>
     [Fact]
     public void TheBarKeepsItsHeight() => TestWindow.Run(() =>
