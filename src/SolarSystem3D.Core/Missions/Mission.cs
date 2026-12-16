@@ -19,6 +19,21 @@ public sealed record MissionEvent(
 public sealed record Mission(
     string Id, string Name, string Group, string Operator, DateTime LaunchUtc, int NaifId, IReadOnlyList<MissionEvent> Events)
 {
+    /// <summary>Where it came down, or null if it did not: the Voyagers fly on.</summary>
+    public LandingSite? Landing { get; init; }
+
+    /// <summary>Where its path comes from, in a few words, for the facts shown with it.</summary>
+    public string Source { get; init; } = "";
+
+    /// <summary>What to add about how far the path can be trusted, such as that the rovers' drives are not drawn. Null for nothing.</summary>
+    public string? AccuracyNote { get; init; }
+
+    /// <summary>
+    /// Where the clock stops. The craft is shown on its path, and then at its landing place, until this date; after it nothing is shown.
+    /// It is the end of the app's precise planets.
+    /// </summary>
+    public DateTime EndUtc { get; init; } = MissionPace.PathEnd;
+
     /// <summary>Who flew it and when, such as "NASA, launched 1977".</summary>
     public string FlownBy => $"{Operator}, launched {LaunchUtc.Year}";
 }

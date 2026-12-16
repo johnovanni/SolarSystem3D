@@ -11,6 +11,11 @@ public enum PathLabel
     Predicted = 2,
     /// <summary>Worked out, not tracked. The moons carry it too, since no spacecraft is tracked there; it is never shown for them.</summary>
     Calculated = 3,
+    /// <summary>
+    /// Tianwen-1's path before November 2020: China has not published it, so volunteers worked it out from telescope sightings and from positions
+    /// that the probe itself radioed. It is drawn solid, as it rests on real measurements.
+    /// </summary>
+    TrackedByVolunteers = 4,
 }
 
 public static class PathLabels
@@ -22,6 +27,7 @@ public static class PathLabels
         PathLabel.Approximate => "Approximate (JPL design path)",
         PathLabel.Predicted => "Predicted",
         PathLabel.Calculated => "Calculated",
+        PathLabel.TrackedByVolunteers => "Tracked by volunteers, unofficial",
         _ => throw new ArgumentOutOfRangeException(nameof(l), l, null),
     };
 
@@ -42,9 +48,10 @@ public static class PathLabels
         PathLabel.Approximate => "This is JPL's design path: where it meets tracked parts it was mostly within 15,000 km of them, at worst about 65,000 km, and in between its error is not known.",
         PathLabel.Predicted => "Predicted from the last tracking used for this path, in 1992.",
         PathLabel.Calculated => "Worked out from the known dates and gravity, not tracked.",
+        PathLabel.TrackedByVolunteers => "Worked out by volunteers from telescope sightings and from positions that the probe itself radioed, as China has not published its path.",
         _ => throw new ArgumentOutOfRangeException(nameof(l), l, null),
     };
 
-    /// <summary>A solid line means fitted to real tracking. Everything else is dashed.</summary>
-    public static bool IsSolid(this PathLabel l) => l == PathLabel.Tracked;
+    /// <summary>A solid line means fitted to real tracking, by the space agency or by volunteers. Everything else is dashed.</summary>
+    public static bool IsSolid(this PathLabel l) => l is PathLabel.Tracked or PathLabel.TrackedByVolunteers;
 }

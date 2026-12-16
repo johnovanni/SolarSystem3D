@@ -8,6 +8,8 @@ namespace SolarSystem3D.Core.Missions;
 /// </summary>
 public static class MissionCatalog
 {
+    private const string VoyagerSource = "NASA/JPL, Voyager path files (NAIF archive)";
+
     /// <summary>Around the launch, 6 hours either way: long enough to watch Earth fall away behind the craft.</summary>
     private static readonly TimeSpan LaunchSlow = TimeSpan.FromHours(6);
 
@@ -34,7 +36,7 @@ public static class MissionCatalog
                 "Voyager 1 becomes the first spacecraft to reach interstellar space, about 18 billion km from the Sun."),
             Other("One light-day from Earth", "2026-11-18 10:16", "one light-day",
                 "Voyager 1 is 25.9 billion km from Earth, the first spacecraft to get one light-day away. Its radio signal takes 24 hours to reach us."),
-        })),
+        })) { Source = VoyagerSource },
         new Mission("voyager-2", "Voyager 2", "Outer planets", "NASA", Utc("1977-08-20 14:29"), -32, Array.AsReadOnly(new[]
         {
             Launch("1977-08-20 15:32",
@@ -53,7 +55,7 @@ public static class MissionCatalog
                 "Voyager 2 passes Neptune's moon Triton, about 38,400 km above the surface. Its pictures show signs of geysers."),
             Other("Interstellar space", "2018-11-05 12:00", "interstellar space",
                 "Voyager 2 becomes the second spacecraft to reach interstellar space, about 18 billion km from the Sun."),
-        })),
+        })) { Source = VoyagerSource },
     });
 
     /// <summary>The missions with this text in their name or in the name of one of their events, ignoring case. All of them for no text.</summary>

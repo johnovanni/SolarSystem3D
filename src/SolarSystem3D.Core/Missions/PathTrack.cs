@@ -4,7 +4,8 @@ namespace SolarSystem3D.Core.Missions;
 
 /// <summary>
 /// The path of one spacecraft or moon, in pieces. Each piece has its own center (the Sun, Earth, or the planet being passed) and label.
-/// A spacecraft's track has no gaps. A moon's track covers only the flybys, so it can have gaps between them. Dates are TT Julian dates
+/// A moon's track covers only the flybys, so it can have gaps between them. A spacecraft's has none, except one that went into orbit, whose
+/// orbit is not drawn (<see cref="IsInGap"/>). Dates are TT Julian dates
 /// (the file's are TDB, which is within 2 ms). Outside the track, and in a gap, the methods throw <see cref="ArgumentOutOfRangeException"/>.
 /// </summary>
 public sealed class PathTrack
@@ -38,6 +39,16 @@ public sealed class PathTrack
     public IReadOnlyList<(double Start, double End, PathLabel Label, string CenterId)> Stretches { get; }
 
     public bool Covers(double jdTT) => Find(jdTT) is not null;
+
+    /// <summary>Whether the date is between the start and end of the track, in a stretch that it does not cover.</summary>
+    public bool IsInGap(double jdTT) => StartJd < jdTT && jdTT < EndJd && Find(jdTT) is null;
+
+    /// <summary>The body that the track was centered on just before the gap that holds the date, by its Horizons id: the one the craft is orbiting.</summary>
+    public string GapCenterIdAt(double jdTT)
+    {
+        if (!IsInGap(jdTT)) throw new ArgumentOutOfRangeException(nameof(jdTT), jdTT, "The date is not in a gap of the path.");
+        return _pieces.Last(p => p.Start <= jdTT).CenterId;
+    }
 
     /// <summary>The label at a date. Where two pieces meet, the later one counts.</summary>
     public PathLabel LabelAt(double jdTT) => PieceAt(jdTT).Label;

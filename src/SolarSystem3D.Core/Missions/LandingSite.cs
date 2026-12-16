@@ -1,0 +1,61 @@
+using AstroCore.Astronomy;
+using AstroCore.Earth;
+using SolarSystem3D.Core.Globes;
+
+namespace SolarSystem3D.Core.Missions;
+
+/// <summary>A place on a body's surface that turns with the body.</summary>
+/// <param name="BodyId">The Horizons id of the body, such as "499" for Mars.</param>
+/// <param name="LatitudeDeg">Planetocentric, as the rotation of the body gives it: the angle from the equator at the body's center.</param>
+/// <param name="EastLongitudeDeg">East of the body's prime meridian, on the grid of AstroCore's rotation of the body.</param>
+/// <param name="TouchdownUtc">When the craft touched down. The path of a craft that landed ends then.</param>
+/// <param name="Place">Where it is, such as "Gale Crater".</param>
+public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastLongitudeDeg, DateTime TouchdownUtc, string Place)
+{
+    /// <summary>The place from the body's center, in AU, J2000 ecliptic, on the body's IAU ellipsoid.</summary>
+    /// <param name="jdTT">A TT Julian date. The rotation of the body counts it as UTC, so it is turned back to UTC first.</param>
+    public Vector3d FromCenterAt(double jdTT) => FromCenterAt(jdTT, 1);
+
+    /// <summary>The same, for a body drawn <paramref name="drawScale"/> times its size: the place stays on its ground.</summary>
+    public Vector3d FromCenterAt(double jdTT, double drawScale)
+    {
+        var shape = GlobeCatalog.TryGet(BodyId, out var spec) ? spec : throw new InvalidOperationException($"{BodyId} has no known shape.");
+        double latitude = LatitudeDeg * Frames.Deg;
+        double radiusKm = shape.EquatorialKm * shape.PolarKm /
+                          Math.Sqrt(Math.Pow(shape.PolarKm * Math.Cos(latitude), 2) + Math.Pow(shape.EquatorialKm * Math.Sin(latitude), 2));
+        var onBody = new GeoPosition(LatitudeDeg, EastLongitudeDeg).ToUnitVector() * radiusKm;
+        return shape.Rotation.BodyFixedToEcliptic(UtcOf(jdTT)) * onBody * (drawScale / GlobeGeometry.AuKm);
+    }
+
+    /// <summary>
+    /// The UTC of a TT Julian date. TT is ahead of UTC by the leap seconds and 32.184 s, and which leap seconds count depends on the date, so
+    /// the answer is found by trying again. Two rounds are exact, as a leap second can only change the guess once.
+    /// </summary>
+    private static DateTime UtcOf(double jdTT)
+    {
+        var utc = AstroTime.FromJulianDayUtc(jdTT - AstroTime.TtMinusUtcSeconds(AstroTime.FromJulianDayUtc(jdTT)) / 86400.0);
+        return AstroTime.FromJulianDayUtc(jdTT - AstroTime.TtMinusUtcSeconds(utc) / 86400.0);
+    }
+}
+
+/// <summary>The landing places of the craft that came down on Mars. The sources are in Data/Embedded/Missions/MARS-CREDITS.md.</summary>
+public static class LandingSites
+{
+    private const string Mars = "499";
+
+    public static LandingSite Pathfinder { get; } = new(Mars, 19.095, 326.747, Utc(1997, 7, 4, 16, 56, 55), "Ares Vallis");
+    public static LandingSite Spirit { get; } = new(Mars, -14.5692, 175.4729, Utc(2004, 1, 4, 4, 25, 32), "Gusev Crater");
+    public static LandingSite Opportunity { get; } = new(Mars, -1.9462, 354.4734, Utc(2004, 1, 25, 4, 54, 21), "Eagle Crater, Meridiani Planum");
+    public static LandingSite Phoenix { get; } = new(Mars, 68.2184, 234.2487, Utc(2008, 5, 25, 23, 38, 24), "Green Valley, Vastitas Borealis");
+    public static LandingSite Curiosity { get; } = new(Mars, -4.5895, 137.4417, Utc(2012, 8, 6, 5, 17, 57), "Gale Crater");
+    public static LandingSite InSight { get; } = new(Mars, 4.5024, 135.6234, Utc(2018, 11, 26, 19, 44, 52), "Elysium Planitia");
+    public static LandingSite Perseverance { get; } = new(Mars, 18.4446, 77.4509, Utc(2021, 2, 18, 20, 43, 49), "Jezero Crater");
+    /// <summary>China has not published the time to the second, or the place to the meter; these are the best that are known.</summary>
+    public static LandingSite Tianwen1 { get; } = new(Mars, 25.066, 109.925, Utc(2021, 5, 14, 23, 18, 0), "Utopia Planitia");
+
+    public static IReadOnlyList<LandingSite> All { get; } =
+        [Pathfinder, Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance, Tianwen1];
+
+    private static DateTime Utc(int year, int month, int day, int hour, int minute, int second) =>
+        new(year, month, day, hour, minute, second, DateTimeKind.Utc);
+}

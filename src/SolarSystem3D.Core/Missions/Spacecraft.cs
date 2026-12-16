@@ -17,13 +17,17 @@ public sealed class Spacecraft : CelestialBody
     public const double ClosestViewKm = 2_000;
 
     /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date.</param>
-    public Spacecraft(string id, string name, PathTrack track, Func<string, double, Vector3d> bodyPositionAt)
+    /// <param name="landing">Where the path ends on the ground, or null if it does not.</param>
+    /// <param name="endUtc">Where a landed craft stops being shown. Not used without a landing.</param>
+    public Spacecraft(string id, string name, PathTrack track, Func<string, double, Vector3d> bodyPositionAt, LandingSite? landing = null, DateTime? endUtc = null)
         : base(id, name, DishRadiusKm, null, null)
     {
         ArgumentNullException.ThrowIfNull(track);
         ArgumentNullException.ThrowIfNull(bodyPositionAt);
         Track = track;
         BodyPositionAt = bodyPositionAt;
+        Landing = landing;
+        _endJd = endUtc is { } end ? AstroTime.ToJulianDayTT(end) : double.PositiveInfinity;
     }
 
     /// <summary>The spacecraft of a mission. Give it to <see cref="SolarSystem.Craft"/> to have it move.</summary>
@@ -31,29 +35,52 @@ public sealed class Spacecraft : CelestialBody
     {
         ArgumentNullException.ThrowIfNull(mission);
         ArgumentNullException.ThrowIfNull(system);
-        return new Spacecraft(mission.NaifId.ToString(CultureInfo.InvariantCulture), mission.Name, PathData.Default.Track(mission.NaifId), system.PositionAt);
+        return new Spacecraft(mission.NaifId.ToString(CultureInfo.InvariantCulture), mission.Name, PathData.Default.Track(mission.NaifId), system.PositionAt,
+            mission.Landing, mission.EndUtc);
     }
 
     public override BodyKind Kind => BodyKind.Spacecraft;
     public PathTrack Track { get; }
     public Func<string, double, Vector3d> BodyPositionAt { get; }
 
+    /// <summary>Where the path ends on the ground, or null for a craft that does not land.</summary>
+    public LandingSite? Landing { get; }
+
+    private readonly double _endJd;
+
     /// <summary>
-    /// Whether the path covers the date last updated to. If not, nothing of the craft is shown, and its <see cref="CelestialBody.Position"/>
-    /// is where the path starts or ends, whichever is nearer in time, so that a view centered on it keeps still.
+    /// Whether the path covers the date last updated to, or the craft is on the ground. If not, nothing of the craft is shown, and its
+    /// <see cref="CelestialBody.Position"/> is where the path starts or ends, whichever is nearer in time, so that a view centered on it keeps
+    /// still. In a gap of the path, where the craft is in orbit and the orbit is not drawn, it is the center of the body being orbited.
     /// </summary>
     public bool HasPosition { get; private set; }
 
+    /// <summary>Whether the date last updated to is after the touchdown, and the craft is still shown at its landing place.</summary>
+    public bool IsLanded { get; private set; }
+
     public override void UpdatePosition(double jdTT)
     {
-        HasPosition = Track.Covers(jdTT);
+        IsLanded = IsLandedAt(jdTT);
+        HasPosition = IsLanded || Track.Covers(jdTT);
         base.UpdatePosition(jdTT);
     }
 
-    /// <summary>Position from the Sun. Outside the path's dates, where the path starts or ends.</summary>
+    /// <summary>Whether the craft is on the ground at the date: from the end of its path to the end of the mission.</summary>
+    private bool IsLandedAt(double jdTT) => Landing is not null && jdTT > Track.EndJd && jdTT <= _endJd;
+
+    /// <summary>
+    /// Position from the Sun. Outside the path's dates, where the path starts or ends; in a gap, the center of the body orbited. After a landing
+    /// it is the landing place, which turns with its planet, and after the end of the mission it is where the craft was then.
+    /// </summary>
     public override Vector3d RelativePositionAt(double jdTT)
     {
-        double jd = Track.Covers(jdTT) ? jdTT : jdTT < Track.StartJd ? Track.StartJd : Track.EndJd;
-        return Track.HeliocentricAt(jd, id => BodyPositionAt(id, jd));
+        if (Landing is not null && jdTT > Track.EndJd)
+        {
+            double jd = Math.Min(jdTT, _endJd);
+            return BodyPositionAt(Landing.BodyId, jd) + Landing.FromCenterAt(jd);
+        }
+        if (Track.IsInGap(jdTT)) return BodyPositionAt(Track.GapCenterIdAt(jdTT), jdTT);
+        double date = Track.Covers(jdTT) ? jdTT : jdTT < Track.StartJd ? Track.StartJd : Track.EndJd;
+        return Track.HeliocentricAt(date, id => BodyPositionAt(id, date));
     }
 }

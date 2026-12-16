@@ -153,7 +153,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         Session.Start(mission, () => new BeforeMission(Clock.Utc, Clock.IsRunning, Clock.IsReversed, Clock.Rate.Name, _main.SelectedBody?.Id,
             new BeforeView(_main.SelectedBody, Scene?.CaptureView())));
         Craft = craft;
-        Clock.PauseAt = MissionPace.PathEnd;
+        Clock.PauseAt = mission.EndUtc;
         OnMissionChanged();
 
         GoTo(mission.Events[0]);
@@ -379,14 +379,15 @@ public sealed partial class MissionsViewModel : ObservableObject
         FollowClock();
 
         var reached = Clock.IsMovingOn ? MissionMessages.Reached(Current, from, _lastUtc) : null;
-        if (State != MissionState.Flying)
+        // Landed counts with Flying for now: the craft is shown, and no message says why it is hidden. Its own views and texts come later.
+        if (State is not (MissionState.Flying or MissionState.Landed))
         {
             if (State != was) (Message, _messageEvent) = (MissionMessages.Hidden(Current, State), null);
         }
         else if (Clock.IsMovingOn)
         {
             if (reached is not null) Show(reached);
-            else if (was != MissionState.Flying) Message = null; // it said why the craft was hidden
+            else if (was is not (MissionState.Flying or MissionState.Landed)) Message = null; // it said why the craft was hidden
         }
         else
         {

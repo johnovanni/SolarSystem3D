@@ -229,13 +229,14 @@ public class MissionPathTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void OnlyTrackedIsSolid()
+    public void OnlyTrackedAndTrackedByVolunteersAreSolid()
     {
         Assert.True(PathLabel.Tracked.IsSolid());
+        Assert.True(PathLabel.TrackedByVolunteers.IsSolid());
         Assert.False(PathLabel.Approximate.IsSolid());
         Assert.False(PathLabel.Predicted.IsSolid());
         Assert.False(PathLabel.Calculated.IsSolid());
-        Assert.Equal(new[] { "Tracked", "Approximate (JPL design path)", "Predicted", "Calculated" }, Enum.GetValues<PathLabel>().Select(l => l.Text()));
+        Assert.Equal(new[] { "Tracked", "Approximate (JPL design path)", "Predicted", "Calculated", "Tracked by volunteers, unofficial" }, Enum.GetValues<PathLabel>().Select(l => l.Text()));
     }
 
     [Theory]

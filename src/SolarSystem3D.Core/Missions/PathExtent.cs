@@ -23,7 +23,8 @@ public sealed class PathExtent
         ArgumentNullException.ThrowIfNull(bodyPositionAt);
         _track = track;
         _bodyPositionAt = bodyPositionAt;
-        for (double jd = track.StartJd; jd < track.EndJd; jd += StepDays) _path.Add((jd, At(jd)));
+        for (double jd = track.StartJd; jd < track.EndJd; jd += StepDays)
+            if (track.Covers(jd)) _path.Add((jd, At(jd))); // not in a gap, where the craft is in orbit and there is no path
         ViewDirection = RideCamera.WholePathDirection(At(track.EndJd));
     }
 
@@ -39,7 +40,7 @@ public sealed class PathExtent
             if (jd > jdTT) break;
             yield return at;
         }
-        if (jdTT >= _track.StartJd) yield return At(Math.Min(jdTT, _track.EndJd));
+        if (jdTT >= _track.StartJd && _track.Covers(Math.Min(jdTT, _track.EndJd))) yield return At(Math.Min(jdTT, _track.EndJd));
     }
 
     private Vector3d At(double jd) => _track.HeliocentricAt(jd, id => _bodyPositionAt(id, jd));

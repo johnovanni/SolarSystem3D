@@ -4,25 +4,49 @@ using System.Security.Cryptography;
 namespace SolarSystem3D.Core.Missions;
 
 /// <summary>
-/// The paths of the spacecraft, and of the moons they passed, from NASA's files and JPL Horizons. The data file is made by
-/// tools/missions/build_paths.py, which also describes its format. Its sources are in Data/Embedded/Missions/CREDITS.md.
+/// The paths of the spacecraft, and of the moons they passed, from NASA's files and JPL Horizons. The data files are made by
+/// tools/missions/build_paths.py (voyager.paths, which also describes the format) and build_mars_paths.py (mars.paths). Their sources are in
+/// Data/Embedded/Missions/CREDITS.md and MARS-CREDITS.md. Every embedded <c>*.paths</c> file is read, and each track is in one file only.
 /// </summary>
 public sealed class PathData
 {
-    private const string FileName = "voyager.paths";
+    private const string Extension = ".paths";
     private const int ChecksumBytes = 32, MaxDegree = 50;
 
     private static readonly Lazy<PathData> LazyDefault = new(() =>
     {
         var assembly = typeof(PathData).Assembly;
-        string? resource = assembly.GetManifestResourceNames().SingleOrDefault(n => n.EndsWith("." + FileName, StringComparison.Ordinal));
-        using var stream = resource is null ? null : assembly.GetManifestResourceStream(resource);
-        return Load(stream ?? throw new InvalidDataException($"{FileName} is missing from SolarSystem3D.Core."), FileName);
+        var files = new List<(string Name, PathData Data)>();
+        foreach (string resource in assembly.GetManifestResourceNames().Where(n => n.EndsWith(Extension, StringComparison.Ordinal)).Order(StringComparer.Ordinal))
+        {
+            using var stream = assembly.GetManifestResourceStream(resource)!;
+            string name = resource[(resource.LastIndexOf('.', resource.Length - Extension.Length - 1) + 1)..];
+            files.Add((name, Load(stream, name)));
+        }
+        return files.Count > 0 ? Join(files.ToArray()) : throw new InvalidDataException("No .paths file is built into SolarSystem3D.Core.");
     });
 
     private readonly Dictionary<int, PathTrack> _tracks;
+    private readonly Dictionary<int, string> _files;
 
-    private PathData(Dictionary<int, PathTrack> tracks) => _tracks = tracks;
+    private PathData(Dictionary<int, PathTrack> tracks, string file) : this(tracks, tracks.Keys.ToDictionary(id => id, _ => file)) { }
+
+    private PathData(Dictionary<int, PathTrack> tracks, Dictionary<int, string> files) => (_tracks, _files) = (tracks, files);
+
+    /// <summary>All the tracks of several files together. Throws <see cref="InvalidDataException"/> naming both files if two have the same track.</summary>
+    public static PathData Join(params (string Name, PathData Data)[] files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        var tracks = new Dictionary<int, PathTrack>();
+        var origin = new Dictionary<int, string>();
+        foreach (var (name, data) in files)
+            foreach (var (id, track) in data._tracks)
+            {
+                if (!tracks.TryAdd(id, track)) throw new InvalidDataException($"Track {id} is in both {origin[id]} and {name}.");
+                origin[id] = name;
+            }
+        return new PathData(tracks, origin);
+    }
 
     /// <summary>The data built into the app, loaded on first use.</summary>
     public static PathData Default => LazyDefault.Value;
@@ -69,7 +93,7 @@ public sealed class PathData
             throw new InvalidDataException($"{name} has the wrong length.", e);
         }
         if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException($"{name} has the wrong length.");
-        return new PathData(tracks);
+        return new PathData(tracks, name);
     }
 
     private static PathTrack.Piece ReadPiece(BinaryReader reader, string name)

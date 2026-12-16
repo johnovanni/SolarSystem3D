@@ -14,6 +14,10 @@ public enum MissionState
     BeforeLaunch,
     /// <summary>The path covers the date, so the spacecraft can be shown.</summary>
     Flying,
+    /// <summary>The spacecraft is in orbit, where the path has a gap: no spacecraft is shown, and the orbit is not drawn.</summary>
+    InOrbit,
+    /// <summary>The spacecraft has landed, and is at its landing place until the mission ends.</summary>
+    Landed,
     /// <summary>The path has ended.</summary>
     AfterEnd,
 }
@@ -48,7 +52,9 @@ public sealed class MissionSession
         if (Current is null) return MissionState.None;
         var track = PathData.Default.Track(Current.NaifId);
         double jdTT = AstroTime.ToJulianDayTT(utc);
-        return jdTT < track.StartJd ? MissionState.BeforeLaunch : jdTT > track.EndJd ? MissionState.AfterEnd : MissionState.Flying;
+        if (jdTT < track.StartJd) return MissionState.BeforeLaunch;
+        if (jdTT <= track.EndJd) return track.IsInGap(jdTT) ? MissionState.InOrbit : MissionState.Flying;
+        return Current.Landing is not null && utc <= Current.EndUtc ? MissionState.Landed : MissionState.AfterEnd;
     }
 
     /// <summary>The place in <see cref="Mission.Events"/> of the latest event reached, or -1 before the first or with no mission.</summary>

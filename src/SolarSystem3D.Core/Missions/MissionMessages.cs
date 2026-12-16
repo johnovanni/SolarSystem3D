@@ -17,7 +17,7 @@ public static class MissionMessages
         return new MissionMessage(e.Name, e.DateText, e.Message);
     }
 
-    /// <summary>Why the spacecraft is hidden, before its path starts or after it ends.</summary>
+    /// <summary>Why the spacecraft is hidden: before its path starts, in orbit where the path has a gap, or after the mission ends.</summary>
     public static MissionMessage Hidden(Mission m, MissionState state)
     {
         ArgumentNullException.ThrowIfNull(m);
@@ -30,7 +30,10 @@ public static class MissionMessages
                     $"{m.Name} is not shown on this date. Its path starts on {start:MMMM d, yyyy}, at {start:HH:mm} UTC, {(start - m.LaunchUtc).TotalMinutes:0} minutes after launch."));
             case MissionState.AfterEnd:
                 return new MissionMessage("After the path ends", "", string.Create(Inv,
-                    $"{m.Name} is not shown on this date. Its predicted path ends on {MissionPace.PathEnd:MMMM d, yyyy} UTC."));
+                    $"{m.Name} is not shown on this date. Its predicted path ends on {m.EndUtc:MMMM d, yyyy} UTC."));
+            case MissionState.InOrbit:
+                // A first wording: the views and texts for landings are made later.
+                return new MissionMessage("In orbit", "", $"{m.Name} is in orbit on this date, and its orbit is not drawn.");
             default:
                 throw new ArgumentOutOfRangeException(nameof(state), state, "The spacecraft is not hidden.");
         }
