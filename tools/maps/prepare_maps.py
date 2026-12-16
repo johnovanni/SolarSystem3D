@@ -37,8 +37,8 @@ Hubble OPAL (Outer Planet Atmospheres Legacy, MAST HLSP, CC BY 4.0), the 2025 Ju
 global maps, rotation A of each. Jupiter uses OPAL's own color preview (395/502/631 nm). OPAL's previews of the other three stretch
 each filter on its own (teal Neptune, gray-green Saturn), so they are rebuilt from the FITS mosaics: FITS value x the README's I/F
 factor, README filters as R,G,B (Saturn 631/502/395 nm, Uranus and Neptune 657/547/467 nm), one gain for all channels, no gamma.
-Every map gets an edge mask (MASK_DEG, max_emission) that blacks out the colored limb streaks. Uranus and Neptune have no black areas left:
-Uranus's south comes from Hubble's 2015 map and Voyager 2's photos (complete_uranus), Neptune's far north is a plain color (complete_neptune). The grids: Jupiter 3600x1800 (0.1 deg per pixel), Saturn 1800x900 (0.2), Uranus
+Every map gets an edge mask (MASK_DEG, max_emission) that blacks out the colored limb streaks. Saturn, Uranus and Neptune have no black areas left:
+Saturn's far north and the band behind the rings come from Hubble's 2022 map (complete_saturn), Uranus's south comes from Hubble's 2015 map and Voyager 2's photos (complete_uranus), Neptune's far north is a plain color (complete_neptune). The grids: Jupiter 3600x1800 (0.1 deg per pixel), Saturn 1800x900 (0.2), Uranus
 and Neptune 721x361 (0.5 deg, nodes at 0 and 360 both included). Latitude is planetographic (README: "between -90 and +90 deg
 planetographic latitude"; Jupiter "between 0 and +90"), with the README's equatorial and polar radii, so the rows are converted
 to planetocentric latitude, tan(phi_c) = (b/a)^2 tan(phi_g), by interpolating the source at the planetographic latitude of each
@@ -118,7 +118,11 @@ OPAL = {
         readme_quotes=["equatorial and polar radii of 60268 and 54364 km",
                        "left edge = 360 System III W. longitude, decreasing to the right",
                        "between -90 and +90 deg planetographic latitude",
-                       "Cycle 33 Saturn data were acquired with WFC3/UVIS between September 14, 2026 09:19 to September 15, 2026 03:08 UT"]),
+                       "Cycle 33 Saturn data were acquired with WFC3/UVIS between September 14, 2026 09:19 to September 15, 2026 03:08 UT"],
+        # Hubble's own map from 2022, for what was out of view or behind the rings in 2026 (see complete_saturn).
+        older=dict(dir="cycle29/saturn/", stem="saturn-2022", readme="v1",
+                   readme_quotes=["equatorial and polar radii of 60268 and 54364 km", "left edge = 360 System III W. longitude, decreasing to the right",
+                                  "between -90 and +90 deg planetographic latitude"])),
     "Uranus": dict(
         dir="cycle34/uranus/", stem="uranus-2026", filters="f657n-f547m-f467m", size=(721, 361), pitch=0.5, nodes=True,
         radii=(25559.0, 24973.0), out="uranus.jpg", fits="f657n", rgb=("f657n", "f547m", "f467m"), max_emission=75.0,
@@ -525,15 +529,10 @@ def weighted_mean(values, weights):
     return (values * weights[..., None]).sum(axis=(0, 1)) / weights.sum()
 
 
-def complete_uranus(rgb, weight, gain, spec):
-    """Uranus without black areas. North of 13 N the 2026 mosaic; it fades into Hubble's 2015 mosaic (the same filters) toward the equator; that
-    fades between 20 S and 32 S into Voyager 2's average color at each latitude (voyager_uranus.csv, 1986), down to the south pole.
-
-    The three are up to 40 years apart and Uranus changes, so each older source is scaled, color by color, to the newer one where they overlap:
-    2015 to 2026 over the latitudes 8 to 25 N, Voyager to the scaled 2015 over 38 to 22 S. So only the differences between latitudes
-    are the older source's own. Voyager's filters are other ones (orange, green, blue, about 590, 560 and 480 nm, for 657, 547 and 467 nm)."""
+def read_older(body, spec):
+    """The older mosaic of spec["older"]: (I/F as R, G, B, where every filter has data, emission angle, sub-Earth latitude)."""
     from astropy.io import fits as pyfits
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves this folder off the path
     from opal_geometry import emission_angle_deg, visit_geometry
     old, cdir = spec["older"], CACHE / "opal"
     base = OPAL_MAST + old["dir"]
@@ -550,11 +549,70 @@ def complete_uranus(rgb, weight, gain, spec):
         chans.append(pyfits.getdata(path).astype(np.float64) * factors[f])
     has_data = np.all([np.isfinite(c) & (c > 0) for c in chans], axis=0)
     h, w = has_data.shape
+    east, b = visit_geometry(body, path)
+    emission = emission_angle_deg(h, w, spec["nodes"], east, b)
+    if spec["nodes"]:
+        emission = np.concatenate([emission, emission[:, :1]], axis=1)  # the repeated 360-degree column
+    return np.stack([np.where(has_data, c, 0.0) for c in chans], axis=2), has_data, emission, b
+
+
+def complete_saturn(rgb, valid, emission, gain, spec):
+    """Saturn without black areas. The 2026 mosaic counts wherever it has a good picture. Where the rings hid it (about 1 to 15 N), where
+    it was near the limb or out of view (the far north), Hubble's 2022 mosaic shows through (the same filters; Earth was 15 deg north of the rings).
+    At each latitude 2022 is scaled, color by color, to 2026; where 2026 has nothing the scale is interpolated between the latitudes on both sides,
+    and north of 60 N it is the average of 45 to 60 N. The last 3 degrees around the south pole get the average color just beside them."""
+    older, has_data, older_emission, b = read_older("saturn", spec)
+    older = older * gain
+    h, w = has_data.shape
+    latitude = 90.0 - (np.arange(h) + 0.5) * spec["pitch"]
+    older_ok = erode_mask(has_data, 2.0, spec["pitch"]) & (older_emission <= 80)  # 2 degrees: its edge at 5 S is the rings, not the limb
+    # 1 well inside the 2026 picture, 0 outside it, over 2 degrees; in the north also by the emission angle.
+    steps = [valid]
+    for _ in range(5):
+        steps.append(erode_mask(steps[-1], 0.4, spec["pitch"]))
+    weight = smooth_step(np.mean(steps, axis=0))
+    weight = np.where(latitude[:, None] > 30, np.minimum(weight, trust(emission, valid)), weight)
+    south = latitude < -60
+    weight[south] = valid[south]
+
+    both = valid & older_ok
+    rows = np.flatnonzero((both.mean(axis=1) > 0.6) & (latitude < 60))
+    ratio = np.stack([(np.where(both[rows], rgb[rows, :, c], 0)).sum(1) / np.where(both[rows], older[rows, :, c], 0).sum(1) for c in range(3)], axis=1)
+    top = (latitude[rows] > 45)
+    scale = np.stack([np.interp(-latitude, np.concatenate([[-61.0], -latitude[rows]]), np.concatenate([[ratio[top, c].mean()], ratio[:, c]])) for c in range(3)], axis=1)
+    kernel = np.hanning(2 * round(1.5 / spec["pitch"]) + 1)
+    pad = len(kernel) // 2
+    scale = np.stack([np.convolve(np.pad(scale[:, c], pad, mode="edge"), kernel / kernel.sum(), "valid") for c in range(3)], axis=1)
+    show = lambda lat: np.round(scale[np.argmin(np.abs(latitude - lat))], 3)
+    print(f"  2022: sub-Earth latitude {b:.1f} deg; scaled (R, G, B) at 80 N {show(80)}, 50 N {show(50)}, 17 N {show(17)}, 8 N {show(8)}, 0 {show(0)}")
+    older = older * scale[:, None, :]
+    # Where two visits of 2022 hardly meet, both saw the planet near its edge, which leaves a dark patch. There the average of the latitude is used.
+    beside = older_emission - older_emission.min(axis=1, keepdims=True)
+    good = older_ok * smooth_step((38 - beside) / 16)
+    average = (older * good[..., None]).sum(axis=1) / np.maximum(good.sum(axis=1), 1e-9)[:, None]
+    older = older * good[..., None] + average[:, None, :] * (1 - good)[..., None]
+    print(f"  average of the latitude instead of 2022's picture: {((1 - good) * (1 - weight) * older_ok).mean() * 100:.1f}% of the map's pixels")
+    cap = (latitude < -85.5)
+    plain = weighted_mean(rgb[cap], valid[cap].astype(float))
+    need = weight < 1
+    print(f"  from 2022: {((1 - weight) * older_ok).mean() * 100:.1f}% of the map's pixels; plain color: {(need & ~older_ok).mean() * 100:.2f}%, "
+          f"between {latitude[(need & ~older_ok).any(axis=1)].max():.1f} and {latitude[(need & ~older_ok).any(axis=1)].min():.1f} deg")
+    assert older_ok[(latitude > -60)][need[latitude > -60]].all(), "the 2022 mosaic has a gap where it is needed"
+    under = np.where(older_ok[..., None], older, plain)
+    return rgb * weight[..., None] + under * (1 - weight)[..., None]
+
+
+def complete_uranus(rgb, weight, gain, spec):
+    """Uranus without black areas. North of 13 N the 2026 mosaic; it fades into Hubble's 2015 mosaic (the same filters) toward the equator; that
+    fades between 20 S and 32 S into Voyager 2's average color at each latitude (voyager_uranus.csv, 1986), down to the south pole.
+
+    The three are up to 40 years apart and Uranus changes, so each older source is scaled, color by color, to the newer one where they overlap:
+    2015 to 2026 over the latitudes 8 to 25 N, Voyager to the scaled 2015 over 38 to 22 S. So only the differences between latitudes
+    are the older source's own. Voyager's filters are other ones (orange, green, blue, about 590, 560 and 480 nm, for 657, 547 and 467 nm)."""
+    older, has_data, emission, b = read_older("uranus", spec)
+    older = older * gain
+    h, w = has_data.shape
     assert has_data.shape == weight.shape
-    east, b = visit_geometry("uranus", path)
-    emission = emission_angle_deg(h, w, True, east, b)
-    emission = np.concatenate([emission, emission[:, :1]], axis=1)
-    older = np.stack([np.where(has_data, c, 0.0) for c in chans], axis=2) * gain
     latitude = (90.0 - np.arange(h) * spec["pitch"])[:, None]
     older_ok = erode_mask(has_data, MASK_DEG, spec["pitch"])
     both = weight * trust(emission, older_ok) * ((latitude >= 8) & (latitude <= 25))
@@ -650,7 +708,9 @@ def prepare_opal(verify):
         print(f"  edge mask: pixels with data in every channel {raw_valid.mean() * 100:.2f}% of the map; kept {valid.mean() * 100:.2f}% "
               f"(at least {MASK_DEG:g} deg from a pixel without data in some channel"
               + (f", and emission angle at most {spec['max_emission']:g} deg" if spec.get("max_emission") else "") + ")")
-        if name == "Uranus":
+        if name == "Saturn":
+            rgb, valid = complete_saturn(rgb, valid, emission, gain, spec), None
+        elif name == "Uranus":
             rgb, valid = complete_uranus(rgb, trust(emission, valid), gain, spec), None
         elif name == "Neptune":
             rgb, valid = complete_neptune(rgb, trust(emission, valid), spec), None

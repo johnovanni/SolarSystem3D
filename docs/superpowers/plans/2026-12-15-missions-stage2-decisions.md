@@ -22,10 +22,10 @@ without asking, why, and what it costs if the decision was wrong. Any of them ca
 | "Nearest planet" uses only recognized dwarf planets, not Quaoar or Sedna. | They are not officially dwarf planets. | One list to change. |
 | The bar is under the 3D view, not over it. | It would cover the view cube. | The view is about 135 pixels shorter during a mission. |
 | In the smallest window the bar names only the latest and the next event. | Eight names don't fit. | Nothing; the full names show under the mouse pointer. |
-| Saturn's missing parts stay black, with a note in the view. Uranus's and Neptune's are filled, as you asked on December 16. | You chose black for the globes, and then asked for photos or a color for these two. | Saturn can be filled from older Hubble maps in the same way. |
+| The missing parts of Saturn, Uranus and Neptune are filled, as you asked on December 16: Saturn from Hubble's 2022 map, Uranus from Hubble's 2015 map and Voyager 2's photos, Neptune with a plain color and a note. | You chose black for the globes first, and then asked for this. | Jupiter's poles and Pluto's south are still black, with a note. |
 | On Uranus the older pictures are matched in color to the newest one, and Voyager's photos give only the average color at each latitude. | The three are up to 40 years apart. East-west detail in the photos is mostly marks of the camera. | Uranus's south pole is probably a little paler than shown. |
 | With "Body size" above 1 the planets stay enlarged, and a note says so. | The slider keeps working. | The spacecraft can be inside a planet, with a note beside it. |
-| The two Jupiter flybys are solid, "Tracked". | Their author describes such fits, and the distances match published ones within 3 km. JPL's files don't say it themselves. | Two stretches must become dashed. A small change. |
+| The two Jupiter flybys are solid, "Tracked". | Their author describes such fits, and the distances match published ones within 3 km. JPL's files don't say it themselves. You agreed on December 16. | Two stretches must become dashed. A small change. |
 | Three hidden shortcuts of the 3D view are off: Ctrl+Shift+E, Ctrl+Shift+O, and a double click of the middle button. | They could leave the view in a wrong place. The help never listed them. | If you used one, press Home instead. |
 
 ### Accuracy

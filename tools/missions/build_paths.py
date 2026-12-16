@@ -481,7 +481,14 @@ def write_credits(corrections):
     lines += ["", "**The two Jupiter files are labeled Tracked by inference.** Their notes are silent. Their author's abstract on this work",
               "(R. A. Jacobson, *The Orbits of the Regular Jovian Satellites*, EPSC2014-73) says the fit of the moons' orbits also",
               "determines the spacecraft's paths again, from data that include spacecraft tracking. It cites his paper on the Pioneer and",
-              "Voyager Jupiter encounters (AAS 02-157, 2002). The abstract does not name these files. AAS 02-157 itself was not read.", "",
+              "Voyager Jupiter encounters (AAS 02-157, 2002). The abstract does not name these files. AAS 02-157 itself was not read.",
+              "There is also evidence in the files themselves (looked for on 2026-12-16): jumps in the push on the spacecraft, where its thrusters fired.",
+              "Voyager 1's has one of 0.39 m/s on 1979-02-21 03:58 UTC and Voyager 2's one of 1.13 m/s on 1979-06-27 19:08 UTC. NASA's mission bulletins No. 35",
+              "and 44 of 1979 have course corrections planned for February 20 (Pacific time) and made on June 27",
+              "(http://planetary.s3.amazonaws.com/voyager_msb/VoyagerMSB35.PDF, VoyagerMSB44.PDF). JPL's design paths do not have these two, so the Jupiter files",
+              "follow what was flown more closely than the design does. Both Voyager 2 files have the long burn of 76 minutes and 13.0 m/s that began about two hours",
+              "after the closest approach to Jupiter (1979-07-10 00:38 UTC; bulletin No. 47).",
+              "",
               "SHA-256 of each file:", ""]
     lines += [f"- `{file}` `{sha}`" for file, (_, sha, _) in FILES.items()]
     lines += ["", "## Labels", "", "| Craft | From | Label | File |", "|---|---|---|---|"]

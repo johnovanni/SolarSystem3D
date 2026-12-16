@@ -306,11 +306,14 @@ public class MissionWindowTests
             w.Seconds(2);
             LoadMaps(w);
             Assert.Empty(MapNotes(w)); // only the poles are missing, and they hardly show
-            w.Vm.Missions.GoToEventCommand.Execute(Named(Voyager2, "Uranus"));
-            w.Seconds(2);
-            LoadMaps(w);
-            Assert.Empty(MapNotes(w)); // Hubble's older map and Voyager's own photos cover the south
-            foreach (string planet in new[] { "Saturn", "Neptune" })
+            foreach (string complete in new[] { "Saturn", "Uranus" }) // from Hubble's older maps, and Voyager's own photos
+            {
+                w.Vm.Missions.GoToEventCommand.Execute(Named(Voyager2, complete));
+                w.Seconds(2);
+                LoadMaps(w);
+                Assert.Empty(MapNotes(w));
+            }
+            foreach (string planet in new[] { "Neptune" })
             {
                 w.Vm.Missions.GoToEventCommand.Execute(Named(Voyager2, planet));
                 w.Seconds(0.1);
@@ -443,7 +446,7 @@ public class MissionWindowTests
                 }
             }
             Assert.True((spec.HasBlackAreas && spec.FilledNorthOf is null) == black / all > 0.01, $"{spec.Name}: {black / all:P2} is black");
-            if (spec.BodyId is "799" or "899") Assert.Equal(0, black);
+            if (spec.BodyId is "699" or "799" or "899") Assert.Equal(0, black);
         }
     });
 

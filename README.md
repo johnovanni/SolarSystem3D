@@ -94,7 +94,7 @@ further off again outside 1800–2050:
 
 NASA's Voyager paths come in several files, and the app labels every part. **Tracked** parts were fitted to radio tracking: the flybys, and
 after the last of them the years up to 1992. (The files for the two Jupiter flybys do not say how they were made. Their author describes such fits, but does not name these files, so "Tracked" is
-inferred there.) **Approximate** parts are JPL's design path, mostly
+inferred there. They do hold two small course corrections, on the dates in NASA's bulletins, that the design path lacks.) **Approximate** parts are JPL's design path, mostly
 the cruise between the planets: where they meet tracked parts they were mostly within 15,000 km of them, at worst 65,000 km, and in between their error
 is not known. After 1992 the path is **Predicted** from the last tracking in the file. Details are in the missions'
 [`CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/CREDITS.md).
@@ -169,6 +169,7 @@ The globe maps (Earth, Moon, Mars, Mercury, Venus, Jupiter, Saturn, Uranus, Nept
 - Mercury: Applied Coherent Technology Corp.; NASA/JHU APL/ASU/Carnegie Science (MESSENGER MDIS); USGS Astrogeology
 - Venus (radar, shown with Feature names on): PDS Geosciences Node (NASA Magellan); USGS Astrogeology
 - Jupiter, Saturn, Uranus and Neptune: NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL), licensed CC BY 4.0
+- Saturn's far north and the band behind its rings are from Hubble's map of 2022, around Uranus's equator from 2015
 - Uranus's far south: NASA/JPL (Voyager 2, 1986), PDS Ring-Moon Systems Node. Neptune's far north is a plain color, not a picture
 - Pluto: New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology
 

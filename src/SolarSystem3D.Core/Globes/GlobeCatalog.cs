@@ -28,8 +28,9 @@ public static class GlobeCatalog
                 "The poles (beyond about 78°) were out of view or too near the limb and are unmapped (black)."), OpalCredit, featureFile: null, hasBlackAreas: true),
         Make("699", "Saturn", "saturn", BodyRotations.Saturn,
             CloudCaption("2026", "one brightness scale for all three filters, so the relative colors are kept; its blue filter is violet, so it looks more orange than to the eye",
-                "North of about 65°N (out of view or too near the limb) and a band just north of the equator (hidden by the rings) are unmapped (black)."),
-            OpalCredit, featureFile: null, hasBlackAreas: true),
+                "The far north (out of view in 2026) and a band just north of the equator (hidden by the rings) come from Hubble's map from 2022, matched in color. " +
+                "The last 3° around the south pole are filled in with the color beside them."),
+            OpalCredit, featureFile: null),
         Make("799", "Uranus", "uranus", BodyRotations.Uranus,
             FaintCaption("2026", "one brightness scale for all three filters, so the relative colors are kept; not exactly as the eye sees",
                 "Around the equator it is Hubble's map from 2015, and south of about 25°S the average color at each latitude in Voyager 2's photos " +

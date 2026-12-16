@@ -85,7 +85,7 @@ STAGE2_PAIRS = {
 # Saturn, Uranus, Neptune: the OPAL maps cover -90..+90 planetographic latitude only where the planet was in view. Earth was
 # south of Saturn's equatorial plane (sub-Earth latitude -8.1 deg), north of Uranus's (+75.1 deg) and south of Neptune's (-18.7
 # deg), computed from the IAU poles (CREDITS.md), so Saturn's and Neptune's far north and Uranus's far south are out of view.
-# Saturn's stays black as delivered. Uranus's south is filled from older pictures and Neptune's north with a plain color (CREDITS.md), so there the
+# Saturn's north is filled from Hubble's 2022 map, Uranus's south from older pictures and Neptune's north with a plain color (CREDITS.md), so there the
 # pairs test that nothing is black and that Uranus's bright polar region (2026) is in the north; the 50 S of Neptune is redder than the plain color.
 STAGE2_PAIRS.update({
     "jupiter.jpg": [
@@ -94,8 +94,11 @@ STAGE2_PAIRS.update({
         ("Great Red Spot redder than 19.45S 142W", (-19.45, 38.0), (-19.45, -142.0), 1.15, "redness"),
     ],
     "saturn.jpg": [
-        ("South (50S) mapped, far north (75N, out of view of Earth) black", (-50.0, 0.0), (75.0, 0.0), 2.0),
-        ("South (50S) mapped, far north (75N) black, other longitude", (-50.0, 135.0), (75.0, 135.0), 2.0),
+        ("Far north (82N, 2022) redder than 70N", (82.0, 0.0), (70.0, 0.0), 1.2, "redness"),
+        ("Far north (82N, 2022) redder than 70N, other longitude", (82.0, 135.0), (70.0, 135.0), 1.2, "redness"),
+        ("The bright band behind the rings (8N, 2022) brighter than 30N", (8.0, 0.0), (30.0, 0.0), 1.15),
+        ("30N brighter than 30S (2026, both seen directly)", (30.0, 0.0), (-30.0, 0.0), 1.04),
+        ("74N (2022) redder than 74S (2026)", (74.0, 135.0), (-74.0, 135.0), 1.1, "redness"),
     ],
     "uranus.jpg": [
         ("Bright north (70N, 2026) redder than the south (70S, 1986)", (70.0, 0.0), (-70.0, 0.0), 1.3, "redness"),
