@@ -502,7 +502,8 @@ public sealed class SceneController
 
     /// <summary>
     /// Steps the clock <paramref name="steps"/> times by <paramref name="stepDays"/> and times the scene work of each step
-    /// (<see cref="SceneRenderer.UpdateWorld"/> + <see cref="SceneRenderer.UpdateView"/>; the ephemeris is not timed).
+    /// (<see cref="SceneRenderer.UpdateWorld"/> + <see cref="SceneRenderer.UpdateView"/>, and the mission camera if there is a mission; the
+    /// ephemeris is not timed, nor what WPF does with the result).
     /// Returns the milliseconds of each step.
     /// </summary>
     public double[] Benchmark(int steps, double stepDays)
@@ -516,8 +517,11 @@ public sealed class SceneController
             _system.Update(_vm.Clock.JulianDateTT);
             _renderer.SimulationUtc = _vm.Clock.Utc;
             watch.Restart();
+            _missions.FollowClock();
             _renderer.UpdateWorld();
+            _missions.Move(MinWorldInterval.TotalSeconds);
             _renderer.UpdateView();
+            _missions.NotePath();
             ms[i] = watch.Elapsed.TotalMilliseconds;
         }
         _worldDirty = _viewDirty = false;

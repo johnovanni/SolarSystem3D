@@ -11,6 +11,10 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
   forward and reverse play, and speeds from real time to 10 years per second.
 - **A 3D view you can explore.** Left-drag rotates, right-drag pans and the mouse wheel zooms.
   Click an object to select it. Double-click to center on it: the camera then follows that object while time runs.
+- **Spacecraft missions.** Pick Voyager 1 or Voyager 2 on the Missions tab. Ride along with the spacecraft or see its whole path,
+  step through its launch, flybys and later events, and read what happened at each in a message on the screen. The automatic speed slows
+  down for the events. The path is solid where it was fitted to radio tracking and dashed where it was not, and the panel says which.
+  Leaving the mission brings back the date, speed, selection and view from before.
 - **Orbits for every kind of body**, each switchable on or off: planets, dwarf planets, moons
   (shown when you zoom in), comets near perihelion or all periodic comets, the brightest N asteroids,
   and the selected object (highlighted).
@@ -65,6 +69,8 @@ dotnet test
 | Planets, Pluto and the Moon, 1950–2050 | JPL Horizons positions, stored as short polynomial pieces (AstroCore.Ephemeris) | within 10 km, checked on 33 dates per body |
 | The same, other years | Approximate formulas: JPL "Keplerian elements for approximate positions" (Standish), and ELP‑2000/82 principal terms (Meeus, ch. 47) for the Moon | see below |
 | Planetary moons | JPL mean elements in Laplace or equatorial frames with node and apsis precession; phase and rate **calibrated against JPL Horizons** (2000–2026) | Galileans 0.06°–0.8°, Titan 0.5°, Titania 0.04°, Triton 0.007° |
+| 19 moons of Jupiter, Saturn, Uranus and Neptune, during the Voyager flybys | JPL Horizons positions, stored as short polynomial pieces; eased into the row above over a day on either side | within 1 km on the dates checked |
+| Voyager 1 and 2, 1977–2050 | NASA/JPL path files, stored as short polynomial pieces | the copy is within 1 km near planets and 10 km in cruise on the dates checked. How good the path itself is depends on the part: see below |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
 | Dwarf planets, asteroids | JPL SBDB osculating elements, two-body propagation | Ceres 0.014°, Eris 0.01° |
 | Comets | JPL SBDB elements (elliptic, parabolic and hyperbolic) | Encke 0.6° (planetary perturbations) |
@@ -86,6 +92,12 @@ further off again outside 1800–2050:
 | Neptune | 828,000 km | 1,606,000 km |
 | Pluto | 837,000 km | 1,394,000 km |
 
+NASA's Voyager paths come in several files, and the app labels every part. **Tracked** parts were fitted to radio tracking: the flybys, and
+after the last of them the years up to 1992. (For the two Jupiter flybys the file does not say so; its author's papers do.) **Approximate** parts are JPL's design path, mostly
+the cruise between the planets: where they meet tracked parts they were mostly within 15,000 km of them, at worst 65,000 km, and in between their error
+is not known. After 1992 the path is **Predicted** from the last tracking in the file. Details are in the missions'
+[`CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/CREDITS.md).
+
 Orbital elements are two-body approximations. Expect asteroid and comet positions to drift slowly
 as you move away from their element epochs, mostly because of Jupiter's pull. Planet accuracy drops outside 1950–2050
 (see the table) and again outside 1800–2050, where the status bar warns you.
@@ -103,19 +115,33 @@ src/SolarSystem3D.Core     Solar-system model (no UI), built on AstroCore
   Orbits/                  KeplerOrbit (two-body orbits for moons, asteroids and comets)
   Bodies/                  CelestialBody → Star, Planet, DwarfPlanet, NaturalSatellite, Asteroid, Comet
   Data/                    Catalog store/reader/downloader, built-in planet data, SolarSystemFactory
-  Data/Embedded/           Offline catalog snapshot (moons, 5,500 asteroids, 4,088 comets)
+  Data/Embedded/           Offline catalog snapshot (moons, 5,500 asteroids, 4,088 comets), feature names, and the missions' paths
+  Missions/                The missions and their events, the paths and their labels, the automatic speed, facts, messages, and camera rules
   SolarSystem.cs           The body collection and per-instant update
 src/SolarSystem3D.App      WPF application (MVVM)
   Views/                   The Missions tab, the bar with its events, the message over the view, and the spacecraft's panel
   ViewModels/              MainViewModel (clock, selection, search, catalogs), MissionsViewModel (spacecraft missions), converters
   Simulation/              SimulationClock, TimeRate
-  Rendering/               SceneRenderer (HelixToolkit), LabelOverlay, Projector, OrbitCache, Palette
+  Rendering/               SceneRenderer (HelixToolkit), MissionRenderer, LabelOverlay, Projector, OrbitCache, Palette
   Controllers/             SceneController (frame loop, picking, camera focus), MissionController (camera during a mission),
                            KeyboardShortcuts
 tests/SolarSystem3D.Tests  Accuracy tests against JPL Horizons, maths and live-download tests
 tests/SolarSystem3D.App.Tests  The app's clock, view models, camera and window, tested without showing anything
-tools/                     Python scripts that build and calibrate the embedded catalogs
+tools/                     Python scripts that build and calibrate the embedded catalogs, the globe maps (maps/) and the missions' paths (missions/)
 ```
+
+### Making the mission paths
+
+The app includes the paths, so you only need this to change them. `tools/missions/build_paths.py` (Python 3.13) downloads NASA's files and JPL's
+positions and writes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`:
+
+```bash
+python -m venv tools/missions/.cache/venv
+tools/missions/.cache/venv/Scripts/python -m pip install -r tools/missions/requirements.txt
+tools/missions/.cache/venv/Scripts/python tools/missions/build_paths.py fetch
+```
+
+Then run it again with `build`, `reference` and `check`. [`tools/missions/README.md`](tools/missions/README.md) explains each step.
 
 ## Data sources
 
@@ -126,6 +152,9 @@ Data comes from the NASA/JPL Solar System Dynamics group:
 [approximate planetary positions](https://ssd.jpl.nasa.gov/planets/approx_pos.html) and
 [Horizons](https://ssd.jpl.nasa.gov/horizons/), which gives the planet, Pluto and Moon positions for 1950–2050 and was used for
 calibration and testing.
+The Voyager paths are from NASA's Navigation and Ancillary Information Facility
+([NAIF](https://naif.jpl.nasa.gov/pub/naif/VOYAGER/kernels/spk/)). Credit: NASA/JPL-Caltech. Every file, correction and event source is listed in the
+missions' [`CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/CREDITS.md).
 Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
 
 ## Map credits
@@ -165,5 +194,10 @@ Details, terms and how each picture is processed are in the same `CREDITS.md`.
   Sun picture requests (normally `https://api.helioviewer.org/v2/`) there instead, for example `http://127.0.0.1:9/` to check the
   offline fallback. Pictures already in the cache are shown without any request, so use a date that is not cached, or empty
   `%LOCALAPPDATA%\SolarSystem3D\SunPictures` first.
-- **Snapshots.** `SolarSystem3D.App.exe --snapshot <body> <utcIso> <out.png> [--from-earth | --from-sun] [--names] [--no-globes] [--bench] [--select]`
-  renders one view to a PNG and exits. It waits for the globe maps and for the Sun picture (or its failure).
+- **Snapshots.** `SolarSystem3D.App.exe --snapshot <body> <utcIso> <out.png>` renders one view to a PNG and exits. It waits for the globe maps and
+  for the Sun picture (or its failure). The window is placed off the screen, never takes the keyboard, and is not in the taskbar.
+  - `--from-earth` or `--from-sun`: look from there. `--names`: feature names. `--no-globes`: plain balls. `--select`: show the body in the right panel.
+  - `--mission voyager-1` (or `voyager-2`): the mission's own view, Ride along, or its whole path with `--whole-path`. The body is then only used
+    by `--select`.
+  - `--size 1536x816`: the size of the window with its frame, at least 1000x640. Without it, the window is as large as a maximized one.
+  - `--bench`: write the time of 200 steps of the clock to `<out.png>.txt`. Error messages go there too.

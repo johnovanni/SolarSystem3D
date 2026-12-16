@@ -9,6 +9,7 @@ using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Diagnostics;
+using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Viewing;
 
 namespace SolarSystem3D.App;
@@ -22,20 +23,20 @@ public partial class MainWindow : Window
     internal SceneController Controller => _controller;
     internal KeyboardShortcuts Shortcuts { get; }
 
-    public MainWindow() : this(new CatalogStore()) { }
+    public MainWindow() : this(new CatalogStore(), App.Snapshot) { }
 
-    internal MainWindow(CatalogStore store)
+    /// <param name="snapshot">Set to draw one picture, out of sight, and exit.</param>
+    internal MainWindow(CatalogStore store, SnapshotOptions? snapshot = null)
     {
         _vm = new MainViewModel(store);
         InitializeComponent();
         DataContext = _vm;
-        var snapshot = App.Snapshot;
         _controller = new SceneController(Viewport, new LabelOverlay(Overlay), _vm, drawGlobes: snapshot is not { NoGlobes: true },
             sunPictures: App.SunPictures);
         Shortcuts = new KeyboardShortcuts(this, Viewport, _vm);
         if (snapshot != null)
         {
-            WindowState = WindowState.Maximized; // "full screen" for the visual checks and the benchmark
+            StayOutOfSight(snapshot);
             Loaded += async (_, _) => await RunSnapshotAsync(snapshot);
             return;
         }
@@ -102,6 +103,35 @@ public partial class MainWindow : Window
 
     // ------------------------------------------------------------------ --snapshot diagnostic
 
+    /// <summary>
+    /// Puts the window where no screen is. It never takes the keyboard, and is not in the taskbar or in the list of Alt+Tab, so a snapshot does not
+    /// disturb whoever is working on this computer. WPF draws it as ever.
+    /// </summary>
+    private void StayOutOfSight(SnapshotOptions o)
+    {
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        ShowActivated = false;
+        ShowInTaskbar = false;
+        WindowStyle = WindowStyle.ToolWindow;
+        (Width, Height) = o.Size ?? (SystemParameters.MaximizedPrimaryScreenWidth, SystemParameters.MaximizedPrimaryScreenHeight);
+        (Left, Top) = WindowFit.OffScreen(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop,
+            SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+        SourceInitialized += (_, _) =>
+        {
+            // WPF otherwise brings the window to the foreground as soon as a control in it gets the focus.
+            var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            SetWindowLong(handle, ExtendedStyle, GetWindowLong(handle, ExtendedStyle) | NoActivate);
+        };
+    }
+
+    private const int ExtendedStyle = -20, NoActivate = 0x08000000; // GWL_EXSTYLE, WS_EX_NOACTIVATE
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    private static extern int GetWindowLong(IntPtr window, int index);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
+    private static extern int SetWindowLong(IntPtr window, int index, int value);
+
     private const double SnapshotHeightFraction = 0.7;
     private const double SnapshotFieldOfViewDeg = 5;
     private static readonly TimeSpan SnapshotMapTimeout = TimeSpan.FromSeconds(60);
@@ -118,12 +148,16 @@ public partial class MainWindow : Window
             await _controller.LoadAsync();
             LoadingText.Visibility = Visibility.Collapsed;
 
+            if (o.Size is { } size && (Math.Abs(ActualWidth - size.Width) > 1 || Math.Abs(ActualHeight - size.Height) > 1))
+                throw new InvalidOperationException($"Windows made the window {ActualWidth:0}x{ActualHeight:0} instead of {size.Width}x{size.Height}.");
+
             _vm.Clock.IsRunning = false;
-            _vm.Clock.Utc = o.Utc;
             _vm.Display.LabelFeatures = o.Names;
             var body = _controller.FindBody(o.Body) ?? throw new ArgumentException($"No body named \"{o.Body}\".");
+            if (o.MissionId is { } id) await ShowMissionAsync(MissionCatalog.All.Single(m => m.Id == id), o.Utc, o.WholePath);
+            else _vm.Clock.Utc = o.Utc;
             if (o.Select) _vm.SelectedBody = body;
-            _controller.PlaceSnapshotCamera(body, o.View, SnapshotHeightFraction, SnapshotFieldOfViewDeg);
+            if (o.MissionId is null) _controller.PlaceSnapshotCamera(body, o.View, SnapshotHeightFraction, SnapshotFieldOfViewDeg);
 
             // A finished map can make a larger one due (preview first, then full width), so repeat until nothing starts.
             // The Sun's picture is asked for once the clock has been still for a second, then downloaded and built.
@@ -151,7 +185,7 @@ public partial class MainWindow : Window
                 double[] sorted = ms.Order().ToArray();
                 int slowest = Array.IndexOf(ms, sorted[^1]);
                 File.WriteAllText(o.ReportPath, string.Create(CultureInfo.InvariantCulture,
-                    $"Benchmark: {o.Body}, {(o.NoGlobes ? "no globes" : "globes")}{(o.Names ? ", feature names" : "")}, " +
+                    $"Benchmark: {o.MissionId ?? o.Body}{(o.MissionId is null ? "" : o.WholePath ? ", whole path" : ", ride along")}, {(o.NoGlobes ? "no globes" : "globes")}{(o.Names ? ", feature names" : "")}, " +
                     $"view {Viewport.ActualWidth:0}x{Viewport.ActualHeight:0} px, {steps} steps of {stepDays} day from {o.Utc:yyyy-MM-ddTHH:mm:ssZ}\n" +
                     $"UpdateWorld + UpdateView: mean {ms.Average():F3} ms, max {sorted[^1]:F3} ms (step {slowest + 1}), " +
                     $"median {sorted[steps / 2]:F3} ms, 95th percentile {sorted[(int)(steps * 0.95)]:F3} ms\n" +
@@ -162,6 +196,26 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             App.FailSnapshot(o.ReportPath, ex.ToString());
+        }
+    }
+
+    /// <summary>Turns a mission on as its button does, stops the clock at a date, and waits until the mission's camera stands still.</summary>
+    private async Task ShowMissionAsync(Mission mission, DateTime utc, bool wholePath)
+    {
+        Tabs.SelectedIndex = 1;
+        _vm.Missions.StartCommand.Execute(mission);
+        _vm.Clock.IsRunning = false;
+        _vm.Clock.Utc = utc;
+        (wholePath ? _vm.Missions.WholePathCommand : _vm.Missions.RideAlongCommand).Execute(null);
+
+        if (Viewport.Camera is not { } camera) return;
+        var deadline = DateTime.UtcNow + SnapshotMapTimeout;
+        for (int still = 0; still < 10;)
+        {
+            var before = (camera.Position, camera.LookDirection, camera.UpDirection);
+            await NextFrameAsync();
+            still = _controller.Missions.IsFlying || before != (camera.Position, camera.LookDirection, camera.UpDirection) ? 0 : still + 1;
+            if (DateTime.UtcNow > deadline) throw new TimeoutException("The camera did not come to rest.");
         }
     }
 

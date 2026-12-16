@@ -1,4 +1,5 @@
 using System.Globalization;
+using SolarSystem3D.Core.Missions;
 
 namespace SolarSystem3D.Core.Diagnostics;
 
@@ -14,8 +15,7 @@ public enum SnapshotView
 }
 
 /// <summary>
-/// The app's <c>--snapshot</c> diagnostic: render one body at one instant to a PNG and exit.
-/// <c>SolarSystem3D.exe --snapshot &lt;body&gt; &lt;utcIso&gt; &lt;out.png&gt; [--from-earth | --from-sun] [--names] [--no-globes] [--bench] [--select]</c>
+/// The app's <c>--snapshot</c> diagnostic: render one body, or the view of a mission, at one instant to a PNG and exit. See <see cref="Usage"/>.
 /// </summary>
 /// <param name="Body">Body name or JPL id, e.g. "Moon" or "301".</param>
 /// <param name="Utc">The instant to show (UTC).</param>
@@ -25,6 +25,9 @@ public enum SnapshotView
 /// <param name="NoGlobes">Draw no globes (plain balls), as a performance baseline.</param>
 /// <param name="Bench">Time 200 clock steps of 0.01 day and write the mean and maximum to <see cref="ReportPath"/>.</param>
 /// <param name="Select">Also select the body, so its info rows show in the side panel.</param>
+/// <param name="MissionId">A mission to turn on, or null. The view is then the mission's own, Ride along, and the body is only used by <paramref name="Select"/>.</param>
+/// <param name="WholePath">Show the mission's whole path instead of riding along.</param>
+/// <param name="Size">The size of the window with its frame, or null for that of a maximized window.</param>
 public sealed record SnapshotOptions(
     string Body,
     DateTime Utc,
@@ -33,12 +36,20 @@ public sealed record SnapshotOptions(
     bool Names,
     bool NoGlobes,
     bool Bench,
-    bool Select)
+    bool Select,
+    string? MissionId = null,
+    bool WholePath = false,
+    (int Width, int Height)? Size = null)
 {
     public const string Switch = "--snapshot";
 
     public const string Usage =
-        "Usage: SolarSystem3D.exe --snapshot <body> <utcIso> <out.png> [--from-earth | --from-sun] [--names] [--no-globes] [--bench] [--select]";
+        "Usage: SolarSystem3D.exe --snapshot <body> <utcIso> <out.png> [--from-earth | --from-sun] [--names] [--no-globes] [--bench] [--select] " +
+        "[--mission <id> [--whole-path]] [--size <width>x<height>]";
+
+    /// <summary>The window does not get smaller than this.</summary>
+    private const int MinWidth = 1000, MinHeight = 640;
+    private const int MaxSide = 10_000;
 
     /// <summary>The text file beside the PNG that receives error messages and benchmark results.</summary>
     public string ReportPath => OutputPath + ".txt";
@@ -73,9 +84,15 @@ public sealed record SnapshotOptions(
             throw new FormatException($"The output file must end in .png: \"{output}\". {Usage}");
 
         var view = SnapshotView.Default;
-        bool names = false, noGlobes = false, bench = false, select = false;
-        foreach (string flag in args.Skip(4))
+        bool names = false, noGlobes = false, bench = false, select = false, wholePath = false;
+        string? mission = null;
+        (int, int)? size = null;
+        for (int k = 4; k < args.Count; k++)
         {
+            string flag = args[k];
+            string Value() => k + 1 < args.Count && !args[k + 1].StartsWith("--", StringComparison.Ordinal)
+                ? args[++k]
+                : throw new FormatException($"{flag} needs a value after it. {Usage}");
             switch (flag.ToLowerInvariant())
             {
                 case "--from-earth":
@@ -89,9 +106,28 @@ public sealed record SnapshotOptions(
                 case "--no-globes": noGlobes = true; break;
                 case "--bench": bench = true; break;
                 case "--select": select = true; break;
+                case "--mission": mission = ReadMission(Value()); break;
+                case "--whole-path": wholePath = true; break;
+                case "--size": size = ReadSize(Value()); break;
                 default: throw new FormatException($"Unknown option \"{flag}\". {Usage}");
             }
         }
-        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select);
+        if (wholePath && mission is null) throw new FormatException($"--whole-path needs --mission. {Usage}");
+        if (mission is not null && view != SnapshotView.Default)
+            throw new FormatException($"--mission has its own view: --from-earth and --from-sun don't go with it. {Usage}");
+        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select, mission, wholePath, size);
+    }
+
+    private static string ReadMission(string id) =>
+        MissionCatalog.All.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase))?.Id
+        ?? throw new FormatException($"No mission \"{id}\". The missions are {string.Join(", ", MissionCatalog.All.Select(m => m.Id))}. {Usage}");
+
+    private static (int, int) ReadSize(string text)
+    {
+        string[] sides = text.Split('x', 'X');
+        if (sides.Length == 2 && int.TryParse(sides[0], NumberStyles.None, CultureInfo.InvariantCulture, out int width) &&
+            int.TryParse(sides[1], NumberStyles.None, CultureInfo.InvariantCulture, out int height) &&
+            width is >= MinWidth and <= MaxSide && height is >= MinHeight and <= MaxSide) return (width, height);
+        throw new FormatException($"Could not use the size \"{text}\"; give it as 1536x816, and at least {MinWidth}x{MinHeight}. {Usage}");
     }
 }

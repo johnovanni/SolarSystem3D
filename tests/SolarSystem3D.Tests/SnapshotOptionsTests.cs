@@ -1,4 +1,5 @@
 using SolarSystem3D.Core.Diagnostics;
+using SolarSystem3D.Core.Viewing;
 
 namespace SolarSystem3D.Tests;
 
@@ -108,5 +109,73 @@ public class SnapshotOptionsTests
         Assert.Equal("x.png.txt", SnapshotOptions.ReportPathOf(new[] { "--snapshot", "Earth", "bad date", "x.png" }));
         Assert.Null(SnapshotOptions.ReportPathOf(new[] { "--snapshot", "Earth" }));
         Assert.Null(SnapshotOptions.ReportPathOf(new[] { "--snapshot", "Earth", "2026-06-21T12:00:00Z", "--names" }));
+    }
+
+    // ------------------------------------------------------------------ missions and the window's size
+
+    private static SnapshotOptions ParseFlags(params string[] flags) =>
+        SnapshotOptions.Parse(["--snapshot", "Jupiter", "1979-03-05T12:04:00Z", "v1.png", .. flags]);
+
+    [Fact]
+    public void WithoutMissionOrSize_ThereIsNone()
+    {
+        var o = ParseFlags();
+        Assert.Null(o.MissionId);
+        Assert.False(o.WholePath);
+        Assert.Null(o.Size);
+    }
+
+    [Fact]
+    public void AMission_IsReadByItsId()
+    {
+        var o = ParseFlags("--mission", "Voyager-1", "--bench");
+        Assert.Equal("voyager-1", o.MissionId);
+        Assert.False(o.WholePath);
+        Assert.True(o.Bench);
+        Assert.True(ParseFlags("--whole-path", "--mission", "voyager-2").WholePath);
+    }
+
+    [Theory]
+    [InlineData("voyager-9", "--mission", "voyager-9")]
+    [InlineData("voyager-1", "--mission", "voyager-9")] // the message lists the ones there are
+    [InlineData("--mission", "--mission")]
+    [InlineData("--mission", "--mission", "--bench")]
+    [InlineData("--mission", "--whole-path")]
+    [InlineData("--mission", "--mission", "voyager-1", "--from-sun")] // the mission has its own views
+    public void AMissionThatIsNotRight_IsAnError(string inMessage, params string[] flags)
+    {
+        var ex = Assert.Throws<FormatException>(() => ParseFlags(flags));
+        Assert.Contains(inMessage, ex.Message);
+        Assert.Contains("Usage", ex.Message);
+    }
+
+    [Theory]
+    [InlineData("1536x816", 1536, 816)]
+    [InlineData("1000X640", 1000, 640)]
+    public void TheSize_IsRead(string text, int width, int height) => Assert.Equal((width, height), ParseFlags("--size", text).Size);
+
+    [Theory]
+    [InlineData("1536")]
+    [InlineData("1536x")]
+    [InlineData("1536x816x2")]
+    [InlineData("-1536x816")]
+    [InlineData("1536.5x816")]
+    [InlineData("999x640")] // the window does not get smaller than 1000 x 640
+    [InlineData("1000x639")]
+    [InlineData("1000x99999")]
+    public void ASizeThatIsNotRight_IsAnError(string text) =>
+        Assert.Contains(text, Assert.Throws<FormatException>(() => ParseFlags("--size", text)).Message);
+
+    [Fact]
+    public void ASizeWithoutAValue_IsAnError() => Assert.Contains("--size", Assert.Throws<FormatException>(() => ParseFlags("--size")).Message);
+
+    /// <summary>The snapshot's window is drawn where no screen is, also with several screens, and with one to the left of or above the main one.</summary>
+    [Theory]
+    [InlineData(0, 0, 1536, 864)]
+    [InlineData(-1920, -300, 3456, 1380)]
+    public void TheSnapshotWindowIsOffEveryScreen(double left, double top, double width, double height)
+    {
+        var (x, y) = WindowFit.OffScreen(left, top, width, height);
+        Assert.True(x > left + width && y > top + height);
     }
 }

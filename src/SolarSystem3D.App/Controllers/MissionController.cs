@@ -56,6 +56,9 @@ internal sealed class MissionController : IMissionScene
     /// <summary>The clock stands still until the camera has arrived at an event, so that the event is seen as it was.</summary>
     public bool ClockWaits => _flight is { ClockWaits: true };
 
+    /// <summary>The camera is on its way to a view.</summary>
+    public bool IsFlying => _flight is not null;
+
     private PerspectiveCamera? Camera => _viewport.Camera as PerspectiveCamera;
     private MissionsViewModel Missions => _vm.Missions;
 

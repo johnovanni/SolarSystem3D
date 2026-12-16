@@ -7,11 +7,11 @@ namespace SolarSystem3D.App.Tests;
 
 /// <summary>
 /// Notes every window of this process that Windows shows, however short: main windows, message boxes, tooltips and open lists. The owner works on
-/// this computer, so a test must never show any. Windows itself reports them (SetWinEventHook), so a window that has closed again counts too.
+/// this computer, so a test must never show any. Nor may one take the keyboard, which even a hidden window can, so that is noted too. Windows itself reports them (SetWinEventHook), so a window that has closed again counts too.
 /// </summary>
 internal sealed class WindowWatch
 {
-    private const uint ObjectShow = 0x8002; // EVENT_OBJECT_SHOW
+    private const uint ObjectShow = 0x8002, Foreground = 0x0003; // EVENT_OBJECT_SHOW, EVENT_SYSTEM_FOREGROUND
     private const int TheWindow = 0, Client = -4; // OBJID_WINDOW, OBJID_CLIENT
     private const int MarkId = 777_001;
 
@@ -25,9 +25,10 @@ internal sealed class WindowWatch
 
     private WindowWatch()
     {
-        _noted = (_, _, window, objectId, childId, _, _) =>
+        _noted = (_, what, window, objectId, childId, _, _) =>
         {
             if (objectId == Client && childId == MarkId) _marked.Set();
+            else if (what == Foreground) _shown.Enqueue("a window that took the keyboard");
             else if (objectId == TheWindow && childId == 0 && GetParentWindow(window, 1) is var parent && (parent == IntPtr.Zero || parent == GetDesktopWindow()))
             {
                 var (name, kind) = (new StringBuilder(200), new StringBuilder(200));
@@ -41,6 +42,7 @@ internal sealed class WindowWatch
         var thread = new Thread(() =>
         {
             hook = SetWinEventHook(ObjectShow, ObjectShow, IntPtr.Zero, _noted, (uint)Environment.ProcessId, 0, 0);
+            if (SetWinEventHook(Foreground, Foreground, IntPtr.Zero, _noted, (uint)Environment.ProcessId, 0, 0) == IntPtr.Zero) hook = IntPtr.Zero;
             ready.Set();
             Dispatcher.Run(); // the reports come as messages to this thread
         }) { IsBackground = true, Name = "window watch" };
@@ -63,6 +65,9 @@ internal sealed class WindowWatch
 
     /// <summary>Reports a window as shown, without showing it: to test the watch itself.</summary>
     public static void Pretend(IntPtr window) => NotifyWinEvent(ObjectShow, window, TheWindow, 0);
+
+    /// <summary>Reports a window as having taken the keyboard, which it has not: to test the watch itself.</summary>
+    public static void PretendKeyboard(IntPtr window) => NotifyWinEvent(Foreground, window, TheWindow, 0);
 
     [DllImport("user32.dll")]
     private static extern IntPtr SetWinEventHook(uint first, uint last, IntPtr module, WinEventProc proc, uint process, uint thread, uint flags);

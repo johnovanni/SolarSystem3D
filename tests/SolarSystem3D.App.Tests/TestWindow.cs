@@ -23,11 +23,12 @@ namespace SolarSystem3D.App.Tests;
 
 /// <summary>
 /// The app's main window with everything in it, laid out at a size of your choice but never shown: its content sits in a hidden window of its own,
-/// which can have the keyboard focus. Frames are made by hand.
+/// where a control can have WPF's keyboard focus while the program in use keeps the keyboard. Frames are made by hand.
 /// </summary>
 internal sealed class TestWindow : IDisposable
 {
     private const int Popup = unchecked((int)0x80000000); // WS_POPUP, and not WS_VISIBLE
+    private const int NoActivate = 0x08000000; // WS_EX_NOACTIVATE: WPF never asks Windows for the keyboard for it
     private static readonly BlockingCollection<Action> Work = [];
     private static HwndSource? _mark;
     private static readonly Lazy<Thread> UiThread = new(() =>
@@ -37,6 +38,7 @@ internal sealed class TestWindow : IDisposable
             Application.ResourceAssembly ??= typeof(App).Assembly;
             _ = WindowWatch.Instance; // from before the first window
             CreateAppThatNeverStarts();
+            GiveFocusWithoutTheKeyboard();
             _mark = new HwndSource(new HwndSourceParameters("mark", 1, 1) { WindowStyle = Popup });
             foreach (var work in Work.GetConsumingEnumerable()) work();
         }) { IsBackground = true };
@@ -62,8 +64,38 @@ internal sealed class TestWindow : IDisposable
     }
 
     /// <summary>
+    /// Before WPF gives a control the focus, it asks Windows for the keyboard, and gets it even for a hidden window: the keys pressed at this computer
+    /// then go to the test. So the test window is one that WPF does not ask for. Once the control and the one before it have agreed to the change,
+    /// the change is made here instead, with WPF's own method. The usual events follow.
+    /// </summary>
+    private static void GiveFocusWithoutTheKeyboard()
+    {
+        var change = typeof(KeyboardDevice).GetMethod("ChangeFocus", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("This version of WPF changes the focus in another way.");
+        void Give(KeyboardDevice keyboard, IInputElement element) => change.Invoke(keyboard, [element, Environment.TickCount]);
+        InputManager.Current.PostProcessInput += (_, e) =>
+        {
+            if (e.StagingItem.Input is not KeyboardFocusChangedEventArgs { Handled: false } focus) return;
+            var keyboard = focus.KeyboardDevice;
+            if (focus.RoutedEvent == Keyboard.PreviewGotKeyboardFocusEvent)
+            {
+                if (keyboard.FocusedElement != focus.NewFocus) Give(keyboard, focus.NewFocus);
+            }
+            else if (focus.RoutedEvent == Keyboard.LostKeyboardFocusEvent && focus.NewFocus is null && focus.OldFocus is UIElement old)
+            {
+                // After a change in the window WPF asks Windows once more whether it still has the keyboard, and clears the focus. The control that had
+                // it gets it back, unless it is gone or disabled.
+                Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Send, () =>
+                {
+                    if (keyboard.FocusedElement is null && old is { IsVisible: true, IsEnabled: true, Focusable: true }) Give(keyboard, old);
+                });
+            }
+        };
+    }
+
+    /// <summary>
     /// Runs a test on the one thread that has the app's styles. Everything that uses WPF runs there, one after another: WPF allows one app object in
-    /// a process, and HelixToolkit keeps objects that belong to the first thread that used them. A test that shows a window fails.
+    /// a process, and HelixToolkit keeps objects that belong to the first thread that used them. A test that shows a window, or takes the keyboard, fails.
     /// </summary>
     public static void Run(Action test)
     {
@@ -76,7 +108,7 @@ internal sealed class TestWindow : IDisposable
             {
                 test();
                 var shown = WindowWatch.Instance.Shown(_mark!.Handle);
-                Assert.True(shown.Count == 0, "A test put a window on the screen: " + string.Join(", ", shown));
+                Assert.True(shown.Count == 0, "A test put a window on the screen or took the keyboard: " + string.Join(", ", shown));
             }
             catch (Exception ex) { failed = ExceptionDispatchInfo.Capture(ex); }
             done.Set();
@@ -110,12 +142,11 @@ internal sealed class TestWindow : IDisposable
         };
         Window.Shortcuts.Listen(Root); // as the window does
         Root.AddHandler(ToolTipService.ToolTipOpeningEvent, new ToolTipEventHandler((_, e) => e.Handled = true)); // a tooltip is a window on the screen
-        _source = new HwndSource(new HwndSourceParameters("hidden test window", Width, Height) { WindowStyle = Popup }) { RootVisual = Root };
+        _source = new HwndSource(new HwndSourceParameters("hidden test window", Width, Height) { WindowStyle = Popup, ExtendedWindowStyle = NoActivate }) { RootVisual = Root };
         ((UIElement)Window.FindName("LoadingText")).Visibility = Visibility.Collapsed;
         Layout();
     }
 
-    public IntPtr Handle => _source.Handle;
     public int Width { get; }
     public int Height { get; }
     public MainWindow Window { get; }

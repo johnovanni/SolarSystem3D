@@ -4,6 +4,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using SolarSystem3D.App.Controllers;
@@ -40,10 +41,12 @@ public class MissionWindowTests
     [Fact]
     public void AWindowThatOpensAndClosesIsNoticed() => TestWindow.Run(() =>
     {
-        using var w = new TestWindow();
+        using var w = new HwndSource(new HwndSourceParameters("hidden test window", 1, 1) { WindowStyle = unchecked((int)0x80000000) }); // WS_POPUP, not shown
         Assert.Empty(WindowWatch.Instance.Shown(w.Handle));
         WindowWatch.Pretend(w.Handle);
         Assert.Contains("hidden test window", Assert.Single(WindowWatch.Instance.Shown(w.Handle)));
+        WindowWatch.PretendKeyboard(w.Handle);
+        Assert.Contains("took the keyboard", Assert.Single(WindowWatch.Instance.Shown(w.Handle)));
         Assert.Empty(WindowWatch.Instance.Shown(w.Handle));
     });
 

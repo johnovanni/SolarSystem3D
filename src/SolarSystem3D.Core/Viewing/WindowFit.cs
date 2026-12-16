@@ -17,4 +17,8 @@ public static class WindowFit
         double h = Math.Min(preferredHeight, workHeight * MaxFraction);
         return (workLeft + (workWidth - w) / 2, workTop + (workHeight - h) / 2, w, h);
     }
+
+    /// <summary>A place for a window that nobody should see: to the right of and below all the screens, given as the rectangle around them.</summary>
+    public static (double Left, double Top) OffScreen(double screensLeft, double screensTop, double screensWidth, double screensHeight) =>
+        (screensLeft + screensWidth + 200, screensTop + screensHeight + 200);
 }
