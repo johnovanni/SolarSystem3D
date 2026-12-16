@@ -8,6 +8,9 @@ public static class GlobeThresholds
     public const double TerminatorPx = 60;
     public const double NamesPx = 150;
 
+    /// <summary>A plain ball this wide gets a mesh without visible corners.</summary>
+    public const double FineBallPx = 24;
+
     /// <summary>Decode width for the preview map.</summary>
     public const int PreviewWidth = 1024;
 }

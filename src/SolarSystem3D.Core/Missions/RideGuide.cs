@@ -25,19 +25,26 @@ public sealed class RideGuide
 
     private double _turn, _roll, _zoom; // speeds now
 
+    /// <summary>Slow enough that it looks as smooth when the view moves only as often as the bodies do, a few hundredths of a second apart.</summary>
+    public bool IsSlow => _turn < 5 && _roll < 5 && _zoom < 0.1;
+
     /// <summary>Says that the view stands still, so that the next move starts gently.</summary>
     public void Rest() => (_turn, _roll, _zoom) = (0, 0, 0);
 
     /// <summary>The view after some more real time, looking at the craft in the scene's center.</summary>
     /// <param name="body">The center of the planet or moon, from the craft, in AU.</param>
     /// <param name="bodyRadiusAu">Its radius as it is drawn.</param>
-    public CameraPose Next(CameraPose now, Vector3d body, double bodyRadiusAu, double realSeconds)
+    public CameraPose Next(CameraPose now, Vector3d body, double bodyRadiusAu, double realSeconds) =>
+        Next(now, (RideCamera.DirectionToward(Vector3d.Zero, body), RideCamera.Distance(body.Length, bodyRadiusAu)), realSeconds);
+
+    /// <summary>The same toward any view of the craft.</summary>
+    public CameraPose Next(CameraPose now, (Vector3d Direction, double Distance) aim, double realSeconds)
     {
         double distance = now.Look.Length;
         if (!(realSeconds > 0) || !(distance > 0)) return now;
 
         var direction = now.Look.Normalized();
-        var target = RideCamera.DirectionToward(Vector3d.Zero, body);
+        var target = aim.Direction;
         var turned = RideCamera.Turn(direction, target, Step(ref _turn, RideCamera.AngleDegrees(direction, target), FastestTurn, realSeconds));
 
         // Looking almost straight north or south, a small turn swings north far round, so roll more slowly there.
@@ -45,7 +52,7 @@ public sealed class RideGuide
         double level = Math.Sqrt(Math.Max(0, 1 - turned.Z * turned.Z));
         up = RideCamera.Level(turned, up, level * Step(ref _roll, Math.Abs(RideCamera.RollToNorth(turned, up)), FastestRoll, realSeconds));
 
-        distance *= ZoomFactor(distance, RideCamera.Distance(body.Length, bodyRadiusAu), realSeconds);
+        distance *= ZoomFactor(distance, aim.Distance, realSeconds);
         return new CameraPose(-turned * distance, turned * distance, up);
     }
 

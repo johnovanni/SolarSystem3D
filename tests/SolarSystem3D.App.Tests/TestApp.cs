@@ -75,6 +75,13 @@ internal sealed class TestScene
     public SceneController Controller { get; }
     public PerspectiveCamera Camera => (PerspectiveCamera)Viewport.Camera!;
 
+    /// <summary>Where a body is in the scene, whose center is at (0,0,0).</summary>
+    public Point3D ScenePoint(SolarSystem3D.Core.Bodies.CelestialBody body)
+    {
+        var p = body.Position - Controller.Center!.Position;
+        return new Point3D(p.X, p.Y, p.Z);
+    }
+
     public void Frame(double seconds = FrameSeconds)
     {
         _now += TimeSpan.FromSeconds(seconds);

@@ -10,8 +10,8 @@ using SolarSystem3D.Core.Viewing;
 namespace SolarSystem3D.App.Controllers;
 
 /// <summary>
-/// The camera during a mission. It flies to the view asked for, then keeps it: riding along, the planet being passed stays behind the craft, and
-/// in the whole path, the path flown so far stays in view and clear of the messages. A drag or a turn of the wheel stops it at once and hands the camera to the user.
+/// The camera during a mission. It flies to the view asked for, then keeps it: riding along, the planet being passed stays behind the craft, or the
+/// Sun between the planets, and in the whole path, the path flown so far stays in view and clear of the messages. A drag or a turn of the wheel stops it at once and hands the camera to the user.
 /// </summary>
 /// <remarks>
 /// It moves the camera once a frame (<see cref="Move"/>), as <see cref="RideCamera"/>, <see cref="CameraFlight"/> and <see cref="RideGuide"/>
@@ -34,6 +34,8 @@ internal sealed class MissionController : IMissionScene
     private (Point3D, Vector3D, Vector3D) _left; // how we last left the camera
     private Vector3D _lookedAt; // where we last pointed it, from the scene's center
     private bool _pressed, _clicked;
+    private double _saved; // real time that the camera has yet to move for
+    private bool _zooming; // the whole path is being framed again
     private MissionState _shownFor; // what the ride-along view was chosen for
     private bool _byItself; // the clock ran into that state, so nobody asked for the view to change
     private PathExtent? _extent;
@@ -92,6 +94,14 @@ internal sealed class MissionController : IMissionScene
         _scene.CenterOn(_scene.System!.Sun);
         var direction = Extent().ViewDirection;
         FlyTo(WholePathView(direction, RideCamera.Level(direction, new Vector3d(0, 0, 1), 180)));
+    }
+
+    public void DateSet()
+    {
+        if (!Missions.IsRideAlong || Camera is null) return;
+        var toward = _scene.ZoomToward; // nobody asked for anything else than the date to change
+        RideAlong(waitForCamera: false);
+        _scene.ZoomToward = toward;
     }
 
     public void EventReached()
@@ -198,9 +208,12 @@ internal sealed class MissionController : IMissionScene
         if (Missions.IsOn && _renderer.Origin is { } center) _renderer.MissionFrame = Missions.Session.FrameFor(center, _vm.Clock.Utc);
     }
 
-    /// <summary>Tells the user when the path is drawn around a planet. Call after the path was drawn.</summary>
-    public void NotePath() =>
+    /// <summary>Tells the user when the path is drawn around a planet, and when a planet in view has a map with black areas. Call after the view was drawn.</summary>
+    public void NotePath()
+    {
         Missions.PathSeenFrom = _renderer.MissionFrameBodyId is { } id && id != PathLines.SunId ? Body(id).Name : null;
+        Missions.BlackAreasOn = Missions.IsOn ? _renderer.BlackAreasOn : null;
+    }
 
     /// <summary>
     /// Riding along, the center changes between the craft and Earth when the clock passes the start of the path, and the view is chosen again
@@ -227,7 +240,11 @@ internal sealed class MissionController : IMissionScene
     }
 
     /// <summary>Moves the camera on by some real time. Call after the bodies have moved.</summary>
-    public void Move(double seconds)
+    /// <param name="bodiesMoved">
+    /// Whether they did in this frame. They move about 33 times a second, and every change of the camera has all the lines in the view made again,
+    /// so while the clock runs and the view turns slowly, the camera moves together with them.
+    /// </param>
+    public void Move(double seconds, bool bodiesMoved)
     {
         if (Camera is not { } cam) return;
         if (_flight is { } flight)
@@ -259,6 +276,13 @@ internal sealed class MissionController : IMissionScene
             Take(cam);
         }
 
+        if (!bodiesMoved && _vm.Clock.IsRunning && _guide.IsSlow)
+        {
+            _saved += seconds;
+            return;
+        }
+        (seconds, _saved) = (seconds + _saved, 0);
+
         var now = ToPose(Read(cam));
         CameraPose next;
         if (Missions.IsWholePath)
@@ -269,16 +293,24 @@ internal sealed class MissionController : IMissionScene
                 FlyTo(view); // the window has another size, and so another part of the view is left under the messages
                 return;
             }
+            double off = Math.Abs(view.Look.Length / now.Look.Length - 1);
+            if (off > NoticeableZoom) _zooming = true;
+            else if (off < FramedWell) _zooming = false;
+            if (!_zooming)
+            {
+                _guide.Rest();
+                return;
+            }
             next = _guide.Zoom(now, view.Look.Length, seconds);
         }
-        else if (Missions.IsRideAlong && BodyToWatch() is { } body)
+        else if (Missions.IsRideAlong && Missions.State != MissionState.BeforeLaunch)
         {
             if ((now.Position + now.Look).Length > 1e-6 * now.Look.Length)
             {
                 FlyTo(new CameraPose(-now.Look, now.Look, now.Up)); // the user had moved the craft out of the middle: slide back, without turning
                 return;
             }
-            next = _guide.Next(now, body.Position - Missions.Craft!.Position, DrawnRadius(body), seconds);
+            next = _guide.Next(now, RideAim(), seconds);
         }
         else
         {
@@ -296,6 +328,12 @@ internal sealed class MissionController : IMissionScene
 
     private CelestialBody? BodyToWatch() => Missions.Session.BodyToWatch(_vm.Clock.Utc) is { } id ? Body(id) : null;
 
+    /// <summary>
+    /// The path grows all the time, and any change of the camera has every line in the view made again. So the camera waits until the whole path is
+    /// off by this part, half a pixel to a pixel at the edge of the view, and then goes on until it is off by only the second number.
+    /// </summary>
+    private const double NoticeableZoom = 0.002, FramedWell = 0.0005;
+
     private double DrawnRadius(CelestialBody body) => body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _vm.Display.BodyScale);
 
     /// <summary>
@@ -308,9 +346,18 @@ internal sealed class MissionController : IMissionScene
         var up = new Vector3d(0, 0, 1);
         if (Missions.State == MissionState.BeforeLaunch)
             return CameraPose.Toward(RideCamera.DirectionToward(sun.Position, Earth.Position), RideCamera.Distance(0, DrawnRadius(Earth)), up);
+        var (direction, distance) = RideAim();
+        return CameraPose.Toward(direction, distance, up);
+    }
+
+    /// <summary>Where to look at the craft from while riding along, and how far off.</summary>
+    private (Vector3d Direction, double Distance) RideAim()
+    {
         var craft = Missions.Craft!.Position;
-        var body = BodyToWatch() ?? sun;
-        return CameraPose.Toward(RideCamera.DirectionToward(craft, body.Position), RideCamera.Distance((body.Position - craft).Length, DrawnRadius(body)), up);
+        var body = BodyToWatch() ?? _scene.System!.Sun;
+        return Missions.Session.LeavingDirection(body.Id, _vm.Clock.Utc) is { } leaving
+            ? RideCamera.LaunchAim(craft - body.Position, _scene.System!.Sun.Position - body.Position, leaving, DrawnRadius(body))
+            : (RideCamera.DirectionToward(craft, body.Position), RideCamera.Distance((body.Position - craft).Length, DrawnRadius(body)));
     }
 
     private PathExtent Extent()
@@ -356,6 +403,7 @@ internal sealed class MissionController : IMissionScene
     /// <summary>Takes the camera as it is on screen, and stops whatever was moving it.</summary>
     private void Take(PerspectiveCamera cam)
     {
+        (_zooming, _saved) = (false, 0);
         SceneController.FreezeCamera(cam);
         _viewport.CameraController?.StopSpin();
         _guide.Rest();

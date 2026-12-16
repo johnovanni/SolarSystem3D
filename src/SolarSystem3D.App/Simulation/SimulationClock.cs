@@ -68,19 +68,30 @@ public sealed partial class SimulationClock : ObservableObject
         if (!IsReversed && Utc < PauseAt && seconds >= (PauseAt.Value - Utc).TotalSeconds)
         {
             IsRunning = false;
-            Utc = PauseAt.Value;
+            MoveOnTo(PauseAt.Value);
             return;
         }
         AddSeconds(seconds);
     }
 
+    /// <summary>Moves on as running does, so it is not a date set by hand (<see cref="IsMovingOn"/>).</summary>
     public void AddSeconds(double seconds)
     {
         double ticks = seconds * TimeSpan.TicksPerSecond;
         long min = MinTime.Ticks - Utc.Ticks, max = MaxTime.Ticks - Utc.Ticks;
-        Utc = Utc.AddTicks((long)Math.Clamp(ticks, min, max));
+        MoveOnTo(Utc.AddTicks((long)Math.Clamp(ticks, min, max)));
         if (Utc == MinTime || Utc == MaxTime) IsRunning = false;
     }
+
+    private void MoveOnTo(DateTime utc)
+    {
+        IsMovingOn = true;
+        try { Utc = utc; }
+        finally { IsMovingOn = false; }
+    }
+
+    /// <summary>True while <see cref="Utc"/> changes because the clock runs, at any speed. False when it is set: Now, a step button, a typed date, an event.</summary>
+    public bool IsMovingOn { get; private set; }
 
     public void SetNow() => Utc = DateTime.UtcNow;
 }

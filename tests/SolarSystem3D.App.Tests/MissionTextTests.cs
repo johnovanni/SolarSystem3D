@@ -199,6 +199,7 @@ public class MissionTextTests
         public void RideAlong(bool waitForCamera) => asked.Add("ride");
         public void WholePath() => asked.Add("whole");
         public void EventReached() { }
+        public void DateSet() { }
         public void Leave(object? view) { }
     }
 

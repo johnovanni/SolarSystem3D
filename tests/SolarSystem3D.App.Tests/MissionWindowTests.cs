@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using SolarSystem3D.App.Controllers;
 using SolarSystem3D.App.Simulation;
@@ -143,6 +144,174 @@ public class MissionWindowTests
         w.Vm.Missions.StartCommand.Execute(Voyager2);
         w.Seconds(2);
         Assert.Equal(7, TestWindow.Visible<Button>(w.Find<MissionBar>()).Count(b => b.DataContext is ViewModels.MissionEventItem));
+    });
+
+    // ------------------------------------------------------------------ moons and maps behind the craft
+
+    private static void LoadMaps(TestWindow w)
+    {
+        for (int k = 0; k < 400; k++)
+        {
+            w.Controller.RefreshNow();
+            if (w.Controller.WhenGlobesIdle().IsCompleted) break;
+            Thread.Sleep(25);
+            TestWindow.Pump(DispatcherPriority.Background);
+        }
+        Assert.True(w.Controller.WhenGlobesIdle().IsCompleted, "The maps did not load.");
+        w.Seconds(0.1);
+    }
+
+    /// <summary>The ball drawn for a body: its mesh, and its radius on screen in pixels.</summary>
+    private static (MeshGeometry3D Mesh, double Pixels) Ball(TestWindow w, SolarSystem3D.Core.Bodies.CelestialBody body)
+    {
+        var at = body.Position - w.Controller.Center!.Position;
+        double radius = body.RadiusKm / 149_597_870.7;
+        IEnumerable<GeometryModel3D> Models(Model3D? m) => m switch { Model3DGroup g => g.Children.SelectMany(Models), GeometryModel3D one => [one], _ => [] };
+        var model = w.Viewport.Children.OfType<ModelVisual3D>().SelectMany(v => Models(v.Content)).Single(g => g.Transform.Value is var t &&
+            Math.Abs(t.M11 / radius - 1) < 1e-6 && (new Vector3D(t.OffsetX - at.X, t.OffsetY - at.Y, t.OffsetZ - at.Z)).Length < 1e-3 * radius);
+        var proj = new Rendering.Projector((PerspectiveCamera)w.Viewport.Camera!, w.Viewport.ActualWidth, w.Viewport.ActualHeight);
+        return ((MeshGeometry3D)model.Geometry, proj.PixelSize(radius, new Point3D(at.X, at.Y, at.Z)));
+    }
+
+    /// <summary>How far the flat sides of a ball fall short of a round one, as a part of its radius.</summary>
+    private static double Flat(MeshGeometry3D mesh)
+    {
+        double shortest = 1;
+        for (int k = 0; k + 2 < mesh.TriangleIndices.Count; k += 3)
+            for (int side = 0; side < 3; side++)
+            {
+                var (a, b) = (mesh.Positions[mesh.TriangleIndices[k + side]], mesh.Positions[mesh.TriangleIndices[k + (side + 1) % 3]]);
+                shortest = Math.Min(shortest, ((Vector3D)a + (Vector3D)b).Length / 2);
+            }
+        return 1 - shortest;
+    }
+
+    /// <summary>A moon that the craft passes has its name and counts as in view, though its planet is far off to the side, and it looks round.</summary>
+    [Theory]
+    [InlineData(0, "Io")]
+    [InlineData(0, "Titan")]
+    [InlineData(1, "Triton")]
+    public void AMoonThatIsPassedIsNamedAndRound(int mission, string name) => TestWindow.Run(() =>
+    {
+        using var w = Started(MissionCatalog.All[mission]);
+        var moon = (SolarSystem3D.Core.Bodies.NaturalSatellite)w.Vm.System!.Find(name)!;
+        var flat = new Dictionary<MeshGeometry3D, double>();
+        w.Vm.Missions.GoToEventCommand.Execute(Named(MissionCatalog.All[mission], name));
+        w.Seconds(2);
+        Assert.Contains(name, TestWindow.Texts(w.Named<Canvas>("Overlay")));
+        Assert.DoesNotContain("·   0 moons in view", w.Vm.StatusText);
+
+        // All the way to it, too: the ball changes only while the change is smaller than half a pixel.
+        w.Vm.Clock.Utc = Named(MissionCatalog.All[mission], name).Utc.AddHours(-8);
+        w.Seconds(2);
+        w.Vm.Clock.IsRunning = true;
+        var meshes = new HashSet<MeshGeometry3D>();
+        while (w.Vm.Clock.Utc < Named(MissionCatalog.All[mission], name).Utc.AddMinutes(10))
+        {
+            w.Controller.Frame(w.Now(0.1));
+            var (mesh, pixels) = Ball(w, moon);
+            if (!flat.TryGetValue(mesh, out double gap)) flat[mesh] = gap = Flat(mesh);
+            meshes.Add(mesh);
+            Assert.True(gap * pixels < 0.5, $"{name} is {2 * pixels:F0} pixels wide, and its sides are {gap * pixels:F2} pixels off");
+        }
+        Assert.Equal(2, meshes.Count);
+        // The other moons stay simple.
+        var others = w.Vm.System.Moons.Where(m => m.RadiusKm > 100 && m != moon && m.Id != "301").ToList();
+        Assert.True(others.Count(m => flat.GetValueOrDefault(Ball(w, m).Mesh, 1) < 0.005) <= 2);
+    });
+
+    [Fact]
+    public void OneMoonIsNotCalledMoons() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager1);
+        Assert.EndsWith("·   1 moon in view", w.Vm.StatusText);
+        w.Vm.Missions.GoToEventCommand.Execute(Named(Voyager1, "Saturn"));
+        w.Seconds(2);
+        Assert.Matches(@"·   \d{2,} moons in view$", w.Vm.StatusText);
+    });
+
+    /// <summary>
+    /// A map with black areas says so during a mission, as they look like shadow. Only with that map on show, and clear of the message, the craft, its
+    /// name and the view cube at every size.
+    /// </summary>
+    [Fact]
+    public void BlackAreasOfAMapAreExplained() => TestWindow.Run(() =>
+    {
+        string Note(string planet) => $"Black areas on {planet}: no picture in this map, not shadow";
+        bool Says(TestWindow w, string text) => TestWindow.Texts(w.Root).Contains(text);
+        foreach (var (width, height, maximized) in Sizes)
+        {
+            using var w = Started(Voyager2, width, height, maximized);
+            LoadMaps(w);
+            Assert.DoesNotContain(TestWindow.Texts(w.Root), t => t.StartsWith("Black areas")); // Earth's map is complete
+            foreach (string planet in new[] { "Jupiter", "Saturn", "Uranus", "Neptune" })
+            {
+                w.Vm.Missions.GoToEventCommand.Execute(Named(Voyager2, planet));
+                if (width == 1536) Assert.False(Says(w, Note(planet))); // no map yet
+                w.Seconds(2);
+                LoadMaps(w);
+                string where = $"{width}x{height}, {planet}";
+                Assert.True(Says(w, Note(planet)), where);
+
+                var note = TestWindow.Visible<TextBlock>(w.Root).Single(t => t.Text == Note(planet));
+                AssertWhole(note, where);
+                Assert.True(note.FontSize >= 14 && Contrast(note) >= 4.5);
+                var view = w.Bounds(w.Viewport);
+                var overlay = w.Named<Canvas>("Overlay");
+                var craft = Rect.Union(w.Bounds(TestWindow.Visible<Border>(overlay).Single(b => b.Child is TextBlock t && t.Text == "Voyager 2")),
+                    w.Bounds(TestWindow.Visible<System.Windows.Shapes.Ellipse>(overlay).Single(e => e.ActualWidth is > 15 and < 17)));
+                var cube = new Rect(view.Right - 75, view.Bottom - 75, 75, 75);
+                var box = w.Bounds((FrameworkElement)VisualTreeHelper.GetParent(VisualTreeHelper.GetParent(note))); // with the note about the path
+                Assert.True(view.Contains(box), $"{where}: the note at {box} is not in the view {view}");
+                foreach (var (what, at) in new[] { ("craft", craft), ("cube", cube), ("message", w.Bounds(w.Find<MissionMessage>())) })
+                    Assert.False(box.IntersectsWith(at), $"{where}: the note at {box} is on the {what} at {at}");
+            }
+            w.Vm.Missions.WholePathCommand.Execute(null);
+            w.Seconds(2);
+            Assert.DoesNotContain(TestWindow.Texts(w.Root), t => t.StartsWith("Black areas")); // every planet is a dot
+            w.Vm.GoToCommand.Execute("Saturn"); // another body in the middle, still during the mission
+            w.StopAnimations();
+            w.Seconds(0.2);
+            w.Vm.Missions.LeaveCommand.Execute(null);
+            w.Seconds(2);
+            w.Vm.Clock.Utc = Named(Voyager2, "Uranus").Utc;
+            w.Vm.GoToCommand.Execute("Uranus");
+            w.StopAnimations();
+            w.Controller.Wheel(1200);
+            w.StopAnimations();
+            LoadMaps(w);
+            Assert.DoesNotContain(TestWindow.Texts(w.Root), t => t.StartsWith("Black areas")); // not without a mission: the panel says it
+        }
+    });
+
+    /// <summary>The maps that are said to have black areas are the ones that do: more than one part in a hundred of the globe.</summary>
+    [Fact]
+    public void TheCatalogKnowsWhichMapsHaveBlackAreas() => TestWindow.Run(() =>
+    {
+        foreach (var spec in Core.Globes.GlobeCatalog.All.Where(g => g.MapFile is not null))
+        {
+            var map = new System.Windows.Media.Imaging.BitmapImage();
+            map.BeginInit();
+            (map.UriSource, map.CacheOption, map.DecodePixelWidth) =
+                (new Uri($"pack://application:,,,/SolarSystem3D.App;component/Assets/Maps/{spec.MapFile}"), System.Windows.Media.Imaging.BitmapCacheOption.OnLoad, 1024);
+            map.EndInit();
+            var gray = new System.Windows.Media.Imaging.FormatConvertedBitmap(map, PixelFormats.Bgr32, null, 0);
+            var (wide, high) = (gray.PixelWidth, gray.PixelHeight);
+            var pixels = new byte[wide * high * 4];
+            gray.CopyPixels(pixels, wide * 4, 0);
+            double black = 0, all = 0;
+            for (int y = 0; y < high; y++)
+            {
+                double area = Math.Sin(Math.PI * (y + 0.5) / high);
+                for (int x = 0; x < wide; x++)
+                {
+                    int at = 4 * (y * wide + x);
+                    all += area;
+                    if (Math.Max(pixels[at], Math.Max(pixels[at + 1], pixels[at + 2])) <= 8) black += area;
+                }
+            }
+            Assert.True(spec.HasBlackAreas == black / all > 0.01, $"{spec.Name}: {black / all:P2} is black");
+        }
     });
 
     // ------------------------------------------------------------------ the Explore tab and the speed box

@@ -22,6 +22,7 @@ public class MissionsViewModelTests
         public void RideAlong(bool waitForCamera) => Asked.Add(waitForCamera ? "arrive" : "ride");
         public void WholePath() => Asked.Add("whole");
         public void EventReached() => Asked.Add("event");
+        public void DateSet() => Asked.Add("date");
         public void Leave(object? view) => Asked.Add(ReferenceEquals(view, View) ? "leave to the same view" : "leave to another view");
     }
 
@@ -280,6 +281,84 @@ public class MissionsViewModelTests
         missions.CloseMessageCommand.Execute(null);
         missions.GoToEventCommand.Execute(Voyager1.Events[2]);
         Assert.Equal("Io", missions.Message!.Title);
+    }
+
+    /// <summary>After a date set by hand the message is about the latest event by then, whichever way the clock went, and never about a later one.</summary>
+    [Fact]
+    public void AfterADateSetByHandTheMessageIsForTheLatestEventByThen()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        vm.Clock.IsRunning = false;
+        void At(DateTime utc, string title)
+        {
+            vm.Clock.Utc = utc;
+            Assert.Equal(title, missions.Message?.Title);
+        }
+        At(Utc(1980, 9, 5), "Io");
+        vm.StepCommand.Execute("-1y"); // 1979-09-05
+        Assert.Equal("Io", missions.Message!.Title);
+        vm.StepCommand.Execute("-1y"); // 1978-09-05, over Io and Jupiter
+        Assert.Equal("Launch", missions.Message!.Title);
+        At(Utc(2026, 12, 1), "One light-day from Earth");
+        At(Utc(1981, 2, 1), "Saturn");
+        missions.GoToEventCommand.Execute(Named(Voyager1, "Saturn"));
+        vm.StepCommand.Execute("-1h"); // Saturn itself is now to come
+        Assert.Equal("Titan", missions.Message!.Title);
+
+        // Nothing between the two dates: a closed message stays closed, and an open one stays.
+        missions.CloseMessageCommand.Execute(null);
+        vm.StepCommand.Execute("-1h");
+        Assert.Null(missions.Message);
+        vm.StepCommand.Execute("+1h");
+        Assert.Null(missions.Message);
+        vm.StepCommand.Execute("+1d"); // over Saturn
+        Assert.Equal("Saturn", missions.Message!.Title);
+        vm.StepCommand.Execute("+1y");
+        Assert.Equal("Saturn", missions.Message!.Title);
+
+        // Running back over an event shows that event, as before. A date set after that does not leave it there.
+        missions.GoToEventCommand.Execute(Named(Voyager1, "Pale Blue Dot photo"));
+        vm.Clock.Utc = vm.Clock.Utc.AddDays(1);
+        (vm.Clock.Rate, vm.Clock.IsReversed, vm.Clock.IsRunning) = (TimeRate.All.Single(r => r.Name == "1 week / s"), true, true);
+        missions.CloseMessageCommand.Execute(null);
+        vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
+        Assert.Equal(("Pale Blue Dot photo", 4), (missions.Message?.Title, missions.EventIndex));
+        vm.StepCommand.Execute("-1d");
+        Assert.Equal("Saturn", missions.Message!.Title);
+    }
+
+    /// <summary>The view is aimed again after a date set by hand, and only then: not by running, at any speed, up to the end of the path and the calendar.</summary>
+    [Fact]
+    public void OnlyADateSetByHandIsADateSetByHand()
+    {
+        var (vm, missions, _, scene) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        int Dates() => scene.Asked.Count(a => a == "date");
+        foreach (var rate in TimeRate.All)
+        {
+            vm.Clock.Rate = rate;
+            foreach (bool reversed in new[] { false, true })
+            {
+                (vm.Clock.IsReversed, vm.Clock.IsRunning) = (reversed, true);
+                for (int k = 0; k < 40; k++) vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
+            }
+        }
+        foreach (var e in Voyager1.Events) missions.GoToEventCommand.Execute(e);
+        Assert.Equal(0, Dates());
+
+        var set = new Action[]
+        {
+            () => vm.NowCommand.Execute(null), () => vm.StepCommand.Execute("-1h"), () => vm.StepCommand.Execute("+1y"),
+            () => vm.SelectedDate = Utc(1985, 6, 1), () => vm.TimeText = "03:00",
+        };
+        foreach (var (by, k) in set.Select((a, k) => (a, k)))
+        {
+            by();
+            Assert.Equal(k + 1, Dates());
+        }
+        missions.LeaveCommand.Execute(null);
+        Assert.Equal(set.Length, Dates());
     }
 
     [Fact]

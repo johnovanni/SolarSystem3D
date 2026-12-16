@@ -90,6 +90,20 @@ public sealed class MissionSession
     }
 
     /// <summary>
+    /// The direction in which the craft leaves the body it was launched from, from that body, or null if the body in view is another one. It is
+    /// where the craft is at the end of the launch's slow window.
+    /// </summary>
+    public Vector3d? LeavingDirection(string bodyId, DateTime utc)
+    {
+        if (StateAt(utc) != MissionState.Flying) return null;
+        var launch = Current!.Events[0];
+        var track = PathData.Default.Track(Current.NaifId);
+        double jdTT = AstroTime.ToJulianDayTT(launch.Utc + launch.SlowHalfWidth);
+        return launch.LookAtBodyId == bodyId && track.CenterIdAt(AstroTime.ToJulianDayTT(utc)) == bodyId && track.CenterIdAt(jdTT) == bodyId
+            ? track.RelativeAt(jdTT).Normalized() : null;
+    }
+
+    /// <summary>
     /// The Horizons id of the planet or moon to keep in view while riding along: the one of the nearest event in whose slow window the clock is,
     /// or else the planet whose flyby window it is in. Null between flybys, outside the path, and with no mission.
     /// </summary>

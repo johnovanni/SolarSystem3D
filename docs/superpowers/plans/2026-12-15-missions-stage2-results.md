@@ -23,17 +23,14 @@
 
 ## Faults you will notice
 
-These were found in the last check and are not fixed yet.
+Most of what the first check found is fixed. These are left.
 
-1. **Black areas on Uranus and Neptune.** The Hubble maps have no picture of Neptune's far north or of Uranus's south, so those areas are
-   black. Voyager 2 flew over exactly those areas. The sunlit part of Uranus is all black, and Neptune has a black patch right behind the spacecraft.
-   Nothing on the screen explains this unless you click the planet.
-2. **Io, Titan and Triton look rough.** They are plain gray balls with straight edges, and their names don't show.
-3. **After you change the date by hand, Ride along can show almost nothing.** For example, Jupiter and then **Now**. Press Ride along again.
-   Between planets, the Sun is often out of view too.
-4. **After you step the date back, the message can be about a later event.** In 1978 it can say that Voyager 1 passes Jupiter, which was in 1979.
-5. **The first picture is dark.** At launch the spacecraft is over the night side of Earth. After about 3 seconds half of Earth is in sunlight.
-6. **The view is slower than planned** while the clock runs, most of all in Whole path (see below). It may be too little to notice.
+1. **Black areas on Uranus and Neptune.** The Hubble maps have no picture there, and Voyager 2 flew over exactly those areas. You chose to keep
+   such areas black. A note in the view now says that they are not shadow. It also shows when the black part is on the far side.
+2. **A wide dark band** sometimes crosses the view between the planets. It is a line of the grid that is drawn too thick.
+3. **In the smallest window** the spacecraft's name covers Triton, and the message covers most of Io.
+4. **Hyperion's orbit line has a hook,** and Titan's does not quite close, near the dates of the Saturn flybys. The moons themselves are in the right place then.
+5. **"Moons in view"** at the bottom also counts moons just outside the view when their planet is in it. It did so before.
 
 ## Measured
 
@@ -41,15 +38,15 @@ These were found in the last check and are not fixed yet.
 |---|---|---|
 | Voyager positions against NASA's files | within 1 km near planets, 8 km in cruise, on the dates checked; 280 km on the one day where two tracked files meet | 100 km; 10,000 km |
 | Eleven flyby distances against published ones | within 0.15% | 1% |
-| **Pictures a second, clock running: Ride along at Jupiter** | **60, and 68 to 71 without a mission (10 to 15% fewer)** | **10% fewer** |
-| The same between planets | 67, and 72 without (7% fewer) | 10% fewer |
-| **The same, whole path** | **58, and 74 without (22% fewer)** | **10% fewer** |
+| Pictures a second, clock running: Ride along at Jupiter | 69, and 70 without a mission (1% fewer) | 10% fewer |
+| The same between planets | 69, and 73 without (6% fewer) | 10% fewer |
+| The same, whole path, in 2026 | 71, and 73 without (3% fewer) | 10% fewer |
+| The same, whole path, where it grows fastest | 66, and 73 without (10.3% fewer) | 10% fewer |
 | Mission data | 0.6 MB | 1 MB |
 | Size of the app, compressed | 0.6 MB more | |
 
-- The slowdown of the whole path is there because the camera moves back a tiny bit in every picture, and every line is then drawn again. Moving
-  it only when the change can be seen should fix that.
-- At Jupiter I did not find the exact cause. It is not the panel, the path line or the camera following the planet.
+- The last one is a hair over the limit. The view really moves all the time there, so every line must be drawn again.
+- On the way from Jupiter to Io, neither is in view for 1.5 seconds while the camera turns. From Titan to Saturn it is 2.2 seconds, and from Neptune to Triton 2.6.
 - The positions come from the tests and the tool. The speeds are averages of three runs each, on this computer.
 
 ## Choices to check
@@ -66,6 +63,11 @@ Tell me if you want any of these another way.
 8. The bar is under the view, not over it, so the view is a little shorter during a mission.
 9. The panel shows the nearest planet and the nearest main moon side by side.
 10. The mouse wheel can now zoom out to 2,000 AU everywhere, not only during a mission. It was 500.
+11. **The first view of a launch** is from the side, so that half of Earth is in sunlight. The spacecraft is beside Earth's dark edge.
+12. **Between the planets the Sun is behind the spacecraft.** The camera turns there by itself when a planet falls away, unless you have turned the view.
+13. **After you set a date,** Ride along aims the view again, even if you had turned it. The clock does not wait for the camera then.
+14. **After you set a date,** the message is about the latest event by that date. If no event lies between the two dates, a message you closed stays closed.
+15. **A moon that looks large** is drawn round and has its name, also in Explore. There are still no maps or colors of these moons.
 
 ## Not checked
 
@@ -73,14 +75,13 @@ Tell me if you want any of these another way.
 - **How it feels:** whether the camera moves calmly, and whether the automatic speed is right.
 - Pop-up notes under the mouse pointer, open lists, and the calendar: they would have shown on your screen.
 - Panning with the right button, a touch screen, and screen readers.
-- The whole mission from beginning to end in one go. Voyager 1 was watched for 80 seconds from launch and 50 seconds from Saturn.
+- The whole mission from beginning to end in one go. Voyager 1 was watched for 80 seconds from launch and 50 seconds from Saturn,
+  in pictures 10 seconds apart.
 - The installer.
 
 ## Found along the way
 
 - **SS-008 is fixed:** Tethys and a few other moons circled at the wrong speed.
 - **SS-009 and SS-010 are open:** some small outer moons are in the wrong place. None of them is one that the Voyagers visited.
-- Hyperion's orbit line has a hook in it, and Titan's does not quite close, near the dates of the Saturn flybys. Hyperion's and Titan's own positions are right
-  then.
 - **Tests could take over your keyboard for a few seconds.** The app's tests, and one of my check runs, did that a few times on
   December 15. They can't any more, and a test now watches for it.

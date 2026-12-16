@@ -3,6 +3,7 @@ using AstroCore.Bodies;
 namespace SolarSystem3D.Core.Globes;
 
 /// <summary>Everything needed to draw one textured globe: its map, orientation model, shape and map notes.</summary>
+/// <param name="HasBlackAreas">The map is black where its source has no picture, on more than a hundredth of the globe.</param>
 public sealed record GlobeSpec(
     string BodyId,
     string Name,
@@ -15,7 +16,8 @@ public sealed record GlobeSpec(
     string? FeatureFile,
     bool Emissive = false,
     bool SurfaceMapOnlyWithNames = false,
-    string? CaptionWithoutNames = null)
+    string? CaptionWithoutNames = null,
+    bool HasBlackAreas = false)
 {
     /// <summary>The map note for the current "Feature names" setting: bodies with <see cref="SurfaceMapOnlyWithNames"/> (Venus) show a
     /// plain ball, with their own note, while names are off.</summary>

@@ -32,6 +32,7 @@ public sealed class SceneRenderer
     // Bodies drawn as true-scale (optionally exaggerated) spheres.
     private readonly MeshGeometry3D _sphereHi = MeshFactory.UnitSphere(48, 24);
     private readonly MeshGeometry3D _sphereLo = MeshFactory.UnitSphere(16, 10);
+    private readonly MeshGeometry3D _sphereFine = MeshFactory.UnitSphere(180, 90); // for the few moons that look large
     private readonly Model3DGroup _sceneGroup = new();
     private readonly Model3DGroup _majorSpheres = new();
     private readonly Model3DGroup _moonSpheres = new();
@@ -158,6 +159,9 @@ public sealed class SceneRenderer
         if (_system is not null) _system.Craft = null;
         _mission.Hide();
     }
+
+    /// <summary>The name of the globe in view whose map has black areas (<see cref="GlobeRenderer.BlackAreasInView"/>), or null.</summary>
+    public string? BlackAreasOn => _globes.BlackAreasInView?.Name;
 
     private void UpdateMission()
     {
@@ -487,13 +491,19 @@ public sealed class SceneRenderer
             {
                 var parentP = ToScene(moon.Parent!);
                 double px = proj.PixelSize((moon.Position - moon.Parent!.Position).Length, parentP);
-                if (px < (moon.IsIrregular ? 24 : 4) || !proj.TryProject(parentP, out var ps) || !proj.IsOnScreen(ps, px)) continue;
+                if (px < (moon.IsIrregular ? 24 : 4)) continue;
+                bool withPlanet = proj.TryProject(parentP, out var ps) && proj.IsOnScreen(ps, px);
+                if (!withPlanet && !IsInView(proj, moon)) continue; // a moon can be in view with its planet far off to the side
                 _visibleMoons.Add(moon);
+                if (!withPlanet) continue;
                 bool orbit = moon.IsIrregular ? _options.ShowIrregularMoonOrbits && px > 25 : px > 10;
                 if (_options.ShowMoonOrbits && orbit) orbitMoons.Add(moon);
             }
         }
-        string signature = $"{_worldVersion}:{_visibleMoons.Count}:{orbitMoons.Count}:{orbitMoons.FirstOrDefault()?.Id}:{orbitMoons.LastOrDefault()?.Id}";
+        UseFineBalls(proj);
+        var shown = new HashCode();
+        foreach (var moon in _visibleMoons) shown.Add(moon);
+        string signature = $"{_worldVersion}:{shown.ToHashCode()}:{orbitMoons.Count}:{orbitMoons.FirstOrDefault()?.Id}:{orbitMoons.LastOrDefault()?.Id}";
         if (signature != _moonOrbitSignature)
         {
             _moonOrbitSignature = signature;
@@ -506,6 +516,27 @@ public sealed class SceneRenderer
         }
 
         PlaceLabels(proj);
+    }
+
+    private bool IsInView(Projector proj, CelestialBody body)
+    {
+        var p = ToScene(body);
+        return proj.TryProject(p, out var at) && proj.IsOnScreen(at, proj.PixelSize(body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale), p));
+    }
+
+    private bool LooksLarge(Projector proj, CelestialBody body) =>
+        proj.PixelSize(2 * body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale), ToScene(body)) >= GlobeThresholds.FineBallPx;
+
+    /// <summary>A moon that looks large gets a finer ball, while the corners of the simple one are still too small to see. There are hundreds of moons, so the others keep it.</summary>
+    private void UseFineBalls(Projector proj)
+    {
+        if (!_options.ShowMoons) return;
+        foreach (var (body, model) in _spheres)
+        {
+            if (body is not NaturalSatellite || _globes.Contains(body)) continue;
+            var mesh = LooksLarge(proj, body) ? _sphereFine : _sphereLo;
+            if (!ReferenceEquals(model.Geometry, mesh)) model.Geometry = mesh;
+        }
     }
 
     /// <summary>
@@ -583,7 +614,7 @@ public sealed class SceneRenderer
                          .Where(m => (!m.IsIrregular || _options.LabelIrregularMoons) &&
                                      proj2.PixelSize((m.Position - m.Parent!.Position).Length, ToScene(m.Parent!)) > (m.IsIrregular ? 60 : 30))
                          .OrderBy(m => m.IsIrregular).ThenByDescending(m => m.RadiusKm))
-                Label(m, MoonLabel, false, 11);
+                Label(m, MoonLabel, LooksLarge(proj2, m), 11); // a moon that is passed keeps its name, below that of the spacecraft if need be
         }
         _globes.PlaceFeatureLabels(proj, _labels, _options.LabelFeatures, _options.ShowMoons, _options.ShowDwarfPlanets, Hidden);
         if (_options.LabelAsteroids && _options.ShowAsteroids)

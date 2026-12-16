@@ -104,6 +104,12 @@ public sealed class GlobeRenderer
         _viewport.Children.Add(globe.Terminator);
     }
 
+    /// <summary>
+    /// The largest globe in view with a map on it that is black where there is no picture (<see cref="GlobeSpec.HasBlackAreas"/>), if it is wide
+    /// enough for that to show, or null. As of the last <see cref="UpdateView"/>.
+    /// </summary>
+    public GlobeSpec? BlackAreasInView { get; private set; }
+
     public bool Contains(CelestialBody body) => _globes.ContainsKey(body);
 
     /// <summary>
@@ -137,6 +143,8 @@ public sealed class GlobeRenderer
     /// </summary>
     public void UpdateView(Projector proj, bool showMoons, bool showDwarfPlanets, bool labelFeatures)
     {
+        BlackAreasInView = null;
+        double widest = GlobeThresholds.TerminatorPx;
         foreach (var g in _globes.Values)
         {
             if (g.Orientation is null) continue; // not placed yet
@@ -146,6 +154,8 @@ public sealed class GlobeRenderer
             double diameterPx = proj.PixelSize(2 * g.RadiusAu, g.ScenePosition);
             if (shown && g.MapWanted && g.Spec.MapFile != null && InView(proj, g, diameterPx) && g.Policy.NextRequest(diameterPx, MapFullWidth) is int width)
                 StartDecode(g, width);
+            if (g.Spec.HasBlackAreas && shown && diameterPx >= widest && g.MapMaterial is { } map && ReferenceEquals(g.Model.Material, map) && InView(proj, g, diameterPx))
+                (BlackAreasInView, widest) = (g.Spec, diameterPx);
             UpdateTerminator(g, diameterPx >= GlobeThresholds.TerminatorPx && shown && !g.Spec.Emissive); // the Sun has no night side
         }
     }
@@ -272,7 +282,7 @@ public sealed class GlobeRenderer
     {
         var bitmap = new BitmapImage();
         bitmap.BeginInit();
-        bitmap.UriSource = new Uri($"pack://application:,,,/Assets/Maps/{file}", UriKind.Absolute);
+        bitmap.UriSource = new Uri($"pack://application:,,,/SolarSystem3D.App;component/Assets/Maps/{file}", UriKind.Absolute);
         bitmap.CacheOption = BitmapCacheOption.OnLoad;
         if (width < MapFullWidth) bitmap.DecodePixelWidth = width;
         bitmap.EndInit();

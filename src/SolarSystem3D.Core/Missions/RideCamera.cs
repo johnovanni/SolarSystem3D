@@ -32,6 +32,43 @@ public static class RideCamera
         return Rotate(way, Vector3d.Cross(SquareTo(way), way), AsideDegrees * Frames.Deg); // to the side, where the view has more room
     }
 
+    /// <summary>Within this many radii of the middle of the body it leaves, the view of a launch is all the way to the side; from the second number on, it is the usual one.</summary>
+    private const double NearInRadii = 2, AwayInRadii = 9;
+
+    /// <summary>How far the view of a launch is turned away from the way the craft goes, so that the path does not come straight at the camera.</summary>
+    private const double LaunchAsideDegrees = 10;
+
+    /// <summary>The body left behind must fit within these angles from the middle of the view, to the side and up or down (as tangents): the view is 45 degrees wide.</summary>
+    private static readonly double TanBeside = Math.Tan(18.5 * Frames.Deg), TanAbove = Math.Tan(13 * Frames.Deg);
+
+    /// <summary>
+    /// The view just after a launch. The craft may start over the night side, and then nothing could be seen of the body from behind the craft. So
+    /// the camera looks across the sunlight, which shows the body half lit, from the side that the craft leaves toward. As the craft gets away, the
+    /// view becomes the usual one, with the body behind it.
+    /// </summary>
+    /// <param name="craft">From the center of the body, in AU.</param>
+    /// <param name="sun">From the center of the body.</param>
+    /// <param name="leaving">The direction in which the craft leaves (unit vector).</param>
+    /// <param name="bodyRadiusAu">The body's radius as it is drawn.</param>
+    public static (Vector3d Direction, double Distance) LaunchAim(Vector3d craft, Vector3d sun, Vector3d leaving, double bodyRadiusAu)
+    {
+        var toSun = sun.Normalized();
+        var toward = Square(leaving, toSun);
+        var side = Vector3d.Cross(toSun, toward);
+        double over = Vector3d.Dot(side, craft.Normalized());
+        if (Math.Abs(over) > 0.05 ? over < 0 : side.Z < 0) side = -side; // the side that the craft is on, so that it is not behind the body
+        var across = toward * Math.Cos(LaunchAsideDegrees * Frames.Deg) + side * Math.Sin(LaunchAsideDegrees * Frames.Deg);
+
+        double away = Math.Clamp((craft.Length / bodyRadiusAu - NearInRadii) / (AwayInRadii - NearInRadii), 0, 1);
+        var from = Turn(across, craft, AngleDegrees(across, craft) * away * away * (3 - 2 * away));
+        var direction = DirectionToward(from, Vector3d.Zero);
+
+        var up = Level(direction, North, 180);
+        double inFront = -Vector3d.Dot(craft, direction), above = Math.Abs(Vector3d.Dot(craft, up)), beside = Math.Abs(Vector3d.Dot(craft, Vector3d.Cross(direction, up)));
+        double fits = Math.Max((beside + bodyRadiusAu) / TanBeside, (above + bodyRadiusAu) / TanAbove) - inFront;
+        return (direction, Math.Max(Distance(craft.Length, bodyRadiusAu), fits));
+    }
+
     /// <summary>Turns from one direction toward another by at most maxDegrees, the short way round.</summary>
     public static Vector3d Turn(Vector3d from, Vector3d to, double maxDegrees)
     {

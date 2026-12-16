@@ -28,8 +28,11 @@ public interface IMissionScene
 
     void WholePath();
 
-    /// <summary>The clock has reached or passed an event by itself or by hand.</summary>
+    /// <summary>The clock has reached or passed an event by running.</summary>
     void EventReached();
+
+    /// <summary>The clock was set to another date: Now, a step button, or a typed date or time. Riding along, the view is aimed again.</summary>
+    void DateSet();
 
     /// <summary>Takes the craft away and goes back to a view from <see cref="CaptureView"/>.</summary>
     void Leave(object? view);
@@ -45,7 +48,8 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     private readonly MainViewModel _main;
     private DateTime _lastUtc;
-    private bool _wasAuto;
+    private bool _wasAuto, _goingToEvent;
+    private MissionEvent? _messageEvent; // what the message is about, unless it says why the craft is hidden
 
     internal MissionsViewModel(MainViewModel main)
     {
@@ -234,8 +238,18 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     /// <summary>The planet that the path is drawn around now, or null if it is drawn as seen from the Sun or not at all. Set by the scene.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PathNote))]
+    [NotifyPropertyChangedFor(nameof(PathNote), nameof(HasNotes))]
     private string? _pathSeenFrom;
+
+    /// <summary>The planet in view whose map is black where there is no picture, or null. Set by the scene.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MapNote), nameof(HasNotes))]
+    private string? _blackAreasOn;
+
+    /// <summary>Such an area looks like shadow, and can lie on the sunlit side.</summary>
+    public string MapNote => BlackAreasOn is null ? "" : $"Black areas on {BlackAreasOn}: no picture in this map, not shadow";
+
+    public bool HasNotes => PathNote != "" || MapNote != "";
 
     public string PathNote => PathSeenFrom is null ? "" : $"Path shown as seen from {PathSeenFrom}";
 
@@ -265,10 +279,12 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     private void GoTo(MissionEvent e)
     {
-        _lastUtc = e.Utc; // a jump passes nothing on the way
-        Clock.Utc = e.Utc;
+        _lastUtc = e.Utc;
+        _goingToEvent = true;
+        try { Clock.Utc = e.Utc; }
+        finally { _goingToEvent = false; }
         FollowClock();
-        Message = MissionMessages.For(e);
+        Show(e);
         Ride(waitForCamera: true);
     }
 
@@ -293,19 +309,38 @@ public sealed partial class MissionsViewModel : ObservableObject
     /// <summary>The clock has moved, by running or by hand.</summary>
     private void OnTimeChanged()
     {
-        if (Current is null) return;
-        var (from, was) = (_lastUtc, State);
+        if (Current is null || _goingToEvent) return;
+        var (from, was, had) = (_lastUtc, State, EventIndex);
         _lastUtc = Clock.Utc;
         FollowClock();
 
-        var reached = MissionMessages.Reached(Current, from, _lastUtc);
+        var reached = Clock.IsMovingOn ? MissionMessages.Reached(Current, from, _lastUtc) : null;
         if (State != MissionState.Flying)
         {
-            if (State != was) Message = MissionMessages.Hidden(Current, State);
+            if (State != was) (Message, _messageEvent) = (MissionMessages.Hidden(Current, State), null);
         }
-        else if (reached is not null) Message = MissionMessages.For(reached);
-        else if (was != MissionState.Flying) Message = null; // it said why the craft was hidden
+        else if (Clock.IsMovingOn)
+        {
+            if (reached is not null) Show(reached);
+            else if (was != MissionState.Flying) Message = null; // it said why the craft was hidden
+        }
+        else
+        {
+            // A date set by hand: the message is about the latest event by then, not about one still to come. If no event lies between the two
+            // dates, a message that was closed stays closed.
+            var latest = EventIndex >= 0 ? Events[EventIndex] : null;
+            if (had != EventIndex || (Message is not null && _messageEvent is not null && _messageEvent != latest)) Show(latest);
+            else if (was != MissionState.Flying) Message = null;
+        }
         if (reached is not null) Scene?.EventReached();
+        if (!Clock.IsMovingOn) Scene?.DateSet();
+    }
+
+    /// <summary>Shows the message of an event, or none for null.</summary>
+    private void Show(MissionEvent? e)
+    {
+        _messageEvent = e;
+        Message = e is null ? null : MissionMessages.For(e);
     }
 
     private void FollowClock()

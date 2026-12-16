@@ -25,20 +25,20 @@ public static class GlobeCatalog
         MakeVenus(),
         Make("599", "Jupiter", "jupiter", BodyRotations.Jupiter,
             CloudCaption("2025", "color stretched for display; not as the eye sees",
-                "The poles (beyond about 78°) were out of view or too near the limb and are unmapped (black)."), OpalCredit, featureFile: null),
+                "The poles (beyond about 78°) were out of view or too near the limb and are unmapped (black)."), OpalCredit, featureFile: null, hasBlackAreas: true),
         Make("699", "Saturn", "saturn", BodyRotations.Saturn,
             CloudCaption("2026", "one brightness scale for all three filters, so the relative colors are kept; its blue filter is violet, so it looks more orange than to the eye",
                 "North of about 65°N (out of view or too near the limb) and a band just north of the equator (hidden by the rings) are unmapped (black)."),
-            OpalCredit, featureFile: null),
+            OpalCredit, featureFile: null, hasBlackAreas: true),
         Make("799", "Uranus", "uranus", BodyRotations.Uranus,
             FaintCaption("2026", "one brightness scale for all three filters, so the relative colors are kept; not exactly as the eye sees",
-                "South of about 1°N was out of view from Earth or too near the limb and is unmapped (black)."), OpalCredit, featureFile: null),
+                "South of about 1°N was out of view from Earth or too near the limb and is unmapped (black)."), OpalCredit, featureFile: null, hasBlackAreas: true),
         Make("899", "Neptune", "neptune", BodyRotations.Neptune,
             FaintCaption("2026", "one brightness scale for all three filters, so the relative colors are kept; not exactly as the eye sees",
-                "North of about 50°N was out of view from Earth or too near the limb and is unmapped (black)."), OpalCredit, featureFile: null),
+                "North of about 50°N was out of view from Earth or too near the limb and is unmapped (black)."), OpalCredit, featureFile: null, hasBlackAreas: true),
         Make("999", "Pluto", "pluto", BodyRotations.Pluto,
             "Black-and-white New Horizons mosaic. South of about 30°S was in darkness during the flyby and is unmapped (black).",
-            "New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology"),
+            "New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology", hasBlackAreas: true),
         MakeSun(),
     };
 
@@ -62,7 +62,8 @@ public static class GlobeCatalog
             "PDS Geosciences Node (NASA Magellan); USGS Astrogeology", "venus.tsv",
             SurfaceMapOnlyWithNames: true,
             CaptionWithoutNames: "Venus is covered in cloud and looks nearly plain pale yellow to the eye. No full map of its ultraviolet " +
-                                 "cloud patterns exists. Turn on Feature names to see the surface by radar (Magellan).");
+                                 "cloud patterns exists. Turn on Feature names to see the surface by radar (Magellan).",
+            HasBlackAreas: true);
     }
 
     private static GlobeSpec MakeSun()
@@ -82,9 +83,10 @@ public static class GlobeCatalog
         return false;
     }
 
-    private static GlobeSpec Make(string id, string name, string file, IBodyRotation rotation, string caption, string credit, string? featureFile = "")
+    private static GlobeSpec Make(string id, string name, string file, IBodyRotation rotation, string caption, string credit, string? featureFile = "", bool hasBlackAreas = false)
     {
         var (eq, polar) = BodyConstants.Radii(name);
-        return new GlobeSpec(id, name, file + ".jpg", rotation, eq, polar, caption, credit, featureFile == "" ? file + ".tsv" : featureFile);
+        return new GlobeSpec(id, name, file + ".jpg", rotation, eq, polar, caption, credit, featureFile == "" ? file + ".tsv" : featureFile,
+            HasBlackAreas: hasBlackAreas);
     }
 }

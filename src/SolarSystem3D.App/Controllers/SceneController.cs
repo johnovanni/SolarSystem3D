@@ -152,7 +152,8 @@ public sealed class SceneController
             if (_vm.Missions.State != state) _missions.StateChangedByItself();
         }
 
-        if (_worldDirty && now - _lastWorldUpdate >= MinWorldInterval)
+        bool bodiesMoved = _worldDirty && now - _lastWorldUpdate >= MinWorldInterval;
+        if (bodiesMoved)
         {
             _worldDirty = false;
             _lastWorldUpdate = now;
@@ -165,7 +166,7 @@ public sealed class SceneController
             _sceneMs = (_frameClock.Elapsed - t1).TotalMilliseconds;
             _viewDirty = true;
         }
-        _missions.Move(elapsed.TotalSeconds);
+        _missions.Move(elapsed.TotalSeconds, bodiesMoved);
         if (_viewDirty)
         {
             _viewDirty = false;
@@ -190,7 +191,8 @@ public sealed class SceneController
         if (_viewport.Camera is not ProjectionCamera cam || _system is null) return;
         double dist = cam.LookDirection.Length;
         string d = dist < 0.01 ? $"{dist * AuKm:N0} km" : $"{dist:F3} AU";
-        _vm.StatusText = $"Centered on {_renderer.Origin?.Name}   ·   camera distance {d}   ·   {_renderer.VisibleMoons.Count} moons in view";
+        int moons = _renderer.VisibleMoons.Count;
+        _vm.StatusText = $"Centered on {_renderer.Origin?.Name}   ·   camera distance {d}   ·   {moons} {(moons == 1 ? "moon" : "moons")} in view";
     }
 
     // ------------------------------------------------------------------ picking
@@ -519,7 +521,7 @@ public sealed class SceneController
             watch.Restart();
             _missions.FollowClock();
             _renderer.UpdateWorld();
-            _missions.Move(MinWorldInterval.TotalSeconds);
+            _missions.Move(MinWorldInterval.TotalSeconds, bodiesMoved: true);
             _renderer.UpdateView();
             _missions.NotePath();
             ms[i] = watch.Elapsed.TotalMilliseconds;

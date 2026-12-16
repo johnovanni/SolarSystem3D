@@ -280,9 +280,15 @@ Space: play/pause   Home: overview   F: center on selected</TextBlock>
                 <Canvas x:Name="Overlay" IsHitTestVisible="False" ClipToBounds="True"/>
                 <TextBlock Text="Loading catalogs…" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
                            Foreground="{StaticResource MutedBrush}" x:Name="LoadingText"/>
-                <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8" Padding="6,2" Background="{StaticResource PanelBrush}" CornerRadius="3"
-                        IsHitTestVisible="False" Visibility="{Binding Missions.PathNote, Converter={StaticResource EmptyToCollapsed}}">
-                    <TextBlock Text="{Binding Missions.PathNote}" Style="{StaticResource MissionText}"/>
+                <!-- Notes about the view, to the left of the view cube. -->
+                <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,8,84,8" Padding="6,2" Background="{StaticResource PanelBrush}" CornerRadius="3"
+                        IsHitTestVisible="False" Visibility="{Binding Missions.HasNotes, Converter={StaticResource TrueToVisible}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Missions.PathNote}" Style="{StaticResource MissionText}"
+                                   Visibility="{Binding Missions.PathNote, Converter={StaticResource EmptyToCollapsed}}"/>
+                        <TextBlock Text="{Binding Missions.MapNote}" Style="{StaticResource MissionText}"
+                                   Visibility="{Binding Missions.MapNote, Converter={StaticResource EmptyToCollapsed}}"/>
+                    </StackPanel>
                 </Border>
                 <views:MissionMessage x:Name="Message" DataContext="{Binding Missions}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="8"
                                       Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}"/>
