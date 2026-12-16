@@ -569,6 +569,30 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         }
     }
 
+    /// <summary>The label's own sentence, "worked out from the known dates and gravity", is not true of a descent. Each calculated part says how it was made.</summary>
+    [Fact]
+    public void ACalculatedDescentSaysHowItWasWorkedOut()
+    {
+        const string coasting = "Worked out from an earlier position and gravity, not tracked.";
+        const string flightData = "Height and speed are read from China's published flight data; the positions are worked out from them, not tracked.";
+        const string straight = "A straight line to the landing place from where its sensors' record ends, slowing down as under a parachute; not measured.";
+        string Accuracy(string id, DateTime utc)
+        {
+            var facts = At(Get(id), utc);
+            Assert.Equal((MissionFactsKind.Descending, PathLabel.Calculated), (facts.Kind, facts.Label));
+            return Value(facts.Rows, "Accuracy");
+        }
+
+        var tianwen = Get("tianwen-1");
+        var entry = tianwen.Events.Single(e => e.Name == "Entering the atmosphere").Utc;
+        Assert.Equal(coasting, Accuracy("tianwen-1", entry.AddSeconds(-60)));
+        foreach (var utc in new[] { entry, entry.AddSeconds(60), tianwen.Landing!.TouchdownUtc.AddSeconds(-1) }) Assert.Equal(flightData, Accuracy("tianwen-1", utc));
+
+        Assert.Equal(coasting, Accuracy("pathfinder", Utc(1997, 7, 4, 16).AddMinutes(51).AddSeconds(20)));
+        foreach (int before in new[] { 120, 1 }) Assert.Equal(straight, Accuracy("pathfinder", Get("pathfinder").Landing!.TouchdownUtc.AddSeconds(-before)));
+        Assert.Contains("descent from China's published flight data", tianwen.Source);
+    }
+
     [Fact]
     public void ACalculatedHeightHasNoFalseDecimals()
     {

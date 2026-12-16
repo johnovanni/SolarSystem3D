@@ -156,15 +156,16 @@ MAX_FRAME_KM = 200
 
 # Zhurong's descent, read from figures that China's engineers published. Seconds after its entry, and km above the landing place, along the line for
 # the height in figure 9a of Huang and others (2021, https://www.sciopen.com/article/10.34133/2021/9846185). Two changes: the line jumps up by 1.3 km
-# at 298 s, where the radar corrected the height, and one point in between takes the place of the jump; and the last three points are from the
+# at 298 s, where the radar corrected the height, and one point in between takes the place of the jump; and the last four points are from the
 # text of Huang and others (2022, https://link.springer.com/article/10.1007/s42064-021-0118-9): waiting 100 m up, then 1.5 m/s from 20 m up.
 ZHURONG_ENTRY, ZHURONG_FIGURES = "2021-05-14T23:08:54", "figures of Zhurong's descent"
 ZHURONG_HEIGHTS = [(20, 103.49), (40, 85.39), (60, 68.87), (75, 57.37), (90, 46.72), (100, 40.56), (110, 35.60), (120, 31.88), (134, 28.46), (150, 26.20),
                    (165, 24.82), (180, 23.87), (200, 22.64), (220, 21.05), (239, 19.17), (260, 16.36), (279, 13.21), (298, 11.80), (340, 8.76), (360, 7.20),
-                   (380, 5.71), (400, 4.30), (420, 3.03), (447, 1.44), (460, 0.91), (480, 0.44), (505, 0.11), (511, 0.10), (524, 0.02), (537, 0.0)]
+                   (380, 5.71), (400, 4.30), (420, 3.03), (447, 1.44), (460, 0.91), (480, 0.44), (505, 0.11), (511, 0.10), (524, 0.02), (530.5, 0.01), (537, 0.0)]
 # Speed in m/s at a height in km, along the red line in figure 5a of Wei and others (2022, https://link.springer.com/article/10.1007/s42064-021-0116-y)
 ZHURONG_SPEEDS = [(12.5, 395), (14, 440), (16, 505), (18, 595), (20, 725), (21, 829), (22, 994), (23, 1245), (24, 1583), (26, 2158), (28, 2731), (30, 3153),
                   (32, 3519), (34, 3813), (36, 4036), (40, 4345), (43, 4508), (46, 4627), (50, 4698), (60, 4810), (122, 4775)]
+ZHURONG_NEAR_GROUND, ZHURONG_FIT_KM = 505, (0.005, 0.0002)      # from this second on it is stored within 20 cm, because it moves only 1.5 m a second
 ZHURONG_PARACHUTE, PARACHUTE_SECONDS = 279, 12    # it opens; then the speed along the ground falls by 1/e in this time: Mach 1.8 to 0.5 in 20 s
 MAX_SPEED_SHIFT_KM, MAX_HEIGHT_OFF_KM = 1.0, 1.5
 # For the check: the same line at these moments, as drawn, with its jump
@@ -667,8 +668,9 @@ def limit_parts(stretch):
     if stretch.center != MARS:
         return [(stretch.start, stretch.end, FIT_CRUISE_KM if stretch.center == SUN else FIT_NEAR_KM)]
     position = lambda t: stretch.at(t)[0]
-    if stretch.file == ZHURONG_FIGURES:                  # closer, because it comes down the last meters slowly
-        return [(stretch.start, stretch.end, FIT_LOW_KM / 20)]
+    if stretch.file == ZHURONG_FIGURES:
+        near = utc(ZHURONG_ENTRY) + ZHURONG_NEAR_GROUND
+        return [(stretch.start, near, ZHURONG_FIT_KM[0]), (near, stretch.end, ZHURONG_FIT_KM[1])]
     if height(stretch.start, position(stretch.start)) <= LOW_KM:
         return [(stretch.start, stretch.end, FIT_LOW_KM)]
     if height(stretch.end, position(stretch.end)) >= LOW_KM:
@@ -882,8 +884,12 @@ def write_credits(stretches, corrections, entries, errors, frames):
               "  32 seconds follow the text of Huang and others (2022): waiting 100 m up, and 1.5 m/s at the end.",
               f"- **Distance along the ground.** From the speeds in figure 5a of Wei and others (2022), which were read from a picture. They lead to {zhurong_km:.0f} km; the",
               f"  landing place is {zhurong_way:.0f} km from where the descent starts. Moving the heights in that figure by {abs(zhurong_shift):.1f} km makes the two agree. It is probably good to about 10 km.",
+              f"  After the parachute opens, the speed along the ground is not read from a figure. It is assumed to fade, by a factor of 2.7 every {PARACHUTE_SECONDS} seconds,",
+              "  which takes it from Mach 1.8 to about 0.5 in the 20 seconds that the papers give. The 2.7 km that the craft drifted sideways under it are left out.",
               "- **Direction.** The shortest way to the landing place. The real craft turned a little to both sides.",
-              "- **Time.** Touchdown is 537 seconds after the entry: 279 to the parachute, 168 under it and 90 on the engine.", "",
+              "- **Time.** Touchdown is 537 seconds after the entry: 279 to the parachute, 168 under it and 90 on the engine. Wei and others (2022) say 510 seconds. The app",
+              "  uses 537, because Huang and others (2021) have it in their text and in both figures of the height, and Rao and others (2022) have it too. And 510 seconds",
+              "  would be 7:17 a.m. in Beijing, where 7:18 was announced.", "",
               "The papers:", "",
               "- Huang and others (2021), \"The Tianwen-1 Guidance, Navigation, and Control for Mars Entry, Descent, and Landing\",",
               "  https://www.sciopen.com/article/10.34133/2021/9846185 . CC BY 4.0.",
@@ -1081,8 +1087,24 @@ def check():
     speed = np.linalg.norm(np.diff(places, axis=0), axis=1)
     braking = float(np.abs(np.diff(speed)).max()) * 1000 / 9.81
     judge(braking < 9, f"Zhurong: its speed never changes by more than {braking:.1f} g from one second to the next (the parachute was measured at 8.6 g)")
-    judge(0.001 <= arrival_speed(TIANWEN) <= 0.005, f"Zhurong: comes to the ground at {1000 * arrival_speed(TIANWEN):.1f} m/s; "
+    judge(0.0012 <= arrival_speed(TIANWEN) <= 0.0018, f"Zhurong: comes to the ground at {1000 * arrival_speed(TIANWEN):.1f} m/s; "
           + ", ".join(f"{1000 * above(end - zero - s):.0f} m up {s} s before" for s in (60, 30, 10)))
+
+    def climb(heights):
+        """The most a craft goes up again after it has been lower, in meters."""
+        return 1000 * float((np.array(heights) - np.minimum.accumulate(heights)).max())
+
+    stretches, _, entries = paths()
+    for craft, path in stretches.items():
+        moments = np.r_[np.arange(entries[craft], path[-1].end - 1e-3, 1.0), path[-1].end]
+        piece = lambda t: [s for s in path if s.start <= t][-1]
+        meant = climb([height(t, piece(t).at(t)[0]) for t in moments])
+        stored = climb([height(t, evaluate(tracks[craft], jd_of(t))[0]) for t in moments])
+        loose = 1 if craft == TIANWEN else 1000 * FIT_LOW_KM / 2         # the storing can add a little
+        text = f"{LANDINGS[craft][0]}: climbs by {stored:.0f} m at most on the way down, {meant:.0f} m before storing"
+        if path[-1].solid:
+            text += f", {climb([height(t, piece(t).source(np.array([t]))[0]) for t in moments]):.0f} m in NASA's file"
+        judge(stored <= meant + loose, text)
     if failed:
         raise SystemExit(f"{len(failed)} checks failed.")
 

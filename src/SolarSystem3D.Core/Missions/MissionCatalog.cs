@@ -148,7 +148,7 @@ public static class MissionCatalog
                 "The lander carrying the Zhurong rover touches down in Utopia Planitia. The marker stays there; the rover's drives are not drawn."),
             Later("Zhurong rover's last activity", "2022-05-18 12:00", "the rover's last activity",
                 "Zhurong goes into hibernation for the Martian winter. China has not heard from the rover since, and dust may be covering its solar panels."),
-        })) { SearchWords = "rover lander orbiter", Landing = LandingSites.Tianwen1, Source = "Volunteers' path in JPL Horizons; later parts calculated here",
+        })) { SearchWords = "rover lander orbiter", Landing = LandingSites.Tianwen1, Source = "Volunteers' path in JPL Horizons; later parts calculated here; descent from China's published flight data",
               AccuracyNote = "The shape of its descent comes from China's published flight data, but it is not a measured path. The rover's drives are not drawn." },
         new Mission("perseverance", "Perseverance", "Mars", "NASA", Utc("2020-07-30 11:50"), -168, Array.AsReadOnly(new[]
         {

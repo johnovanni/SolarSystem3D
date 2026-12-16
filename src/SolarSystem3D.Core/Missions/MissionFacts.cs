@@ -75,6 +75,9 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// <summary>From here in, a distance says what it is measured to: the surface or the center.</summary>
     private const double CloseKm = 10_000_000;
 
+    /// <summary>Descents begin 125 km up. Half a kilometer more, so that the entry event itself, given to a tenth of a second, is inside.</summary>
+    private const double AtmosphereKm = 125.5;
+
     /// <summary>Half the time step for speeds: short enough for the tightest flyby, long enough for the precision of a Julian date (0.04 ms).</summary>
     private const double HalfStepDays = 30 / 86400.0;
 
@@ -287,12 +290,22 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// </summary>
     private string AccuracyText()
     {
+        if (Kind == MissionFactsKind.Descending && Label == PathLabel.Calculated) return CalculatedDescentText();
         string sentence = IsTrackingInferred ? PathLabels.InferredTracking
             : Kind == MissionFactsKind.Descending && Label == PathLabel.Tracked ? "Radio tracking as far as Mars, then a descent worked out from the craft's own sensors."
             : Label == PathLabel.Predicted && Source != MissionCatalog.VoyagerSource ? "Predicted from the last positions that the probe radioed. No official path from China was found."
             : Label.Accuracy();
         return AccuracyNote is null ? sentence : sentence + " " + AccuracyNote;
     }
+
+    /// <summary>
+    /// For the calculated parts of a descent, which two craft have: above the atmosphere both coast, and below it each path is made in its own way
+    /// (MARS-CREDITS.md). It stands without the mission's note, which would say the same again.
+    /// </summary>
+    private string CalculatedDescentText() =>
+        Nearest.HeightKm > AtmosphereKm ? "Worked out from an earlier position and gravity, not tracked."
+        : Site == LandingSites.Tianwen1 ? "Height and speed are read from China's published flight data; the positions are worked out from them, not tracked."
+        : "A straight line to the landing place from where its sensors' record ends, slowing down as under a parachute; not measured.";
 
     /// <summary>The two flybys of Jupiter are tracked by inference only (CREDITS.md). Every tracked part near Jupiter is one of them, and only the Voyagers went.</summary>
     private bool IsTrackingInferred => Label == PathLabel.Tracked && Nearest.Body.Id == JupiterId && Source == MissionCatalog.VoyagerSource;

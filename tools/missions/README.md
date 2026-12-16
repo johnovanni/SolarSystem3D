@@ -92,8 +92,8 @@ later one. The fit is within 10 km in cruise, 1 km near planets, and 0.1 km belo
 | Landing places | under 1 m from the published ones; before the move, NASA's files were within 0.26 km along the ground |
 | Pathfinder's measured descent | starts 4.84 km from JPL's path |
 | n of Pathfinder's straight line | 45.69 |
-| Tianwen-1's descent | within 1.1 km of the published height; 755 km along the ground by the speeds as read, 745 km needed |
+| Tianwen-1's descent | within 1.00 km of the published height; 755 km along the ground by the speeds as read, 745 km needed |
 | Calculated start, tried on six missions | 0.017% to 0.080% of the path |
 | Step between pieces, with the app's planets | 2.00 km at most |
 
-The file is 72,816 bytes.
+The file is 73,692 bytes.
