@@ -65,15 +65,16 @@ tools/missions/.cache/venv/Scripts/python tools/missions/build_mars_paths.py fet
 
 **Landings.** Each path ends at the published touchdown, on the landing place on Mars's smooth ellipsoid. The last piece is moved there, nothing at
 125 km up and all of it at touchdown. The tool reads Mars's rotation from AstroCore's source, so the landing place turns as it does in the app.
-Tianwen-1 has a gap, its three months in orbit before the landing.
+Tianwen-1 has a gap, its three months in orbit before the landing. Its solid path is not fitted to tracking in the way the others are: after
+August 1, 2020 it rests on positions the probe radioed, from China's own tracking or plans. `MARS-CREDITS.md` says more.
 
 Pathfinder's descent is a table in NASA's Planetary Data System, with an older map grid and a clock that its own description corrects by 1.5 seconds.
-It covers 141 to 9 km. The 48 seconds before it and the 135 seconds after it are calculated.
+It covers 141 to 9 km. The 49 seconds before it and the 135 seconds after it are calculated.
 
 **Straight lines.** Pathfinder's last kilometers and Tianwen-1 below 125 km follow a straight line to the landing place. They start at the craft's own
 speed and slow down to 65 m/s (Tianwen-1) or 55 m/s (Pathfinder), about what a parachute gives there. After the part `u` of the time the craft has
 done `e u + (1 - e) (1 - (1 - u)^n)` of the way, where `e` is what the end speed alone would cover. Pathfinder can't end at 65 m/s: in its 135 seconds
-that is 8.8 km, and its line is 8.4 km. The tool stops if no curve fits, or if it brakes harder than the 16 g Pathfinder measured.
+that is 8.8 km, and its line is 8.4 km. The tool stops if no curve fits, or if it brakes harder than the 16 g that was the most on Pathfinder's way in.
 
 **Joins.** A dashed piece is moved to meet a solid one. Otherwise the Sun-centered one meets the planet-centered one, and the earlier one meets the
 later one. The fit is within 10 km in cruise, 1 km near planets, and 0.1 km below 1,000 km from Mars.

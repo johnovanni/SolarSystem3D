@@ -1,7 +1,7 @@
 {
  "source": "NASA/NAIF SPK files, the JPL Horizons API, and calculated pieces, geometric, J2000 ecliptic, km, TDB; written by tools/missions/build_mars_paths.py",
- "fetchedUtc": "2026-12-16T19:43:16Z",
- "notes": "rows and descents: the original sources, before any correction; movedKm: how far the corrections move the path at that time. descents: 125 km up, every whole minute before touchdown, and touchdown. landings: planetocentric latitude, on Mars's IAU ellipsoid (3396.19 km, 3376.20 km); entry is 125 km above it, going down. corrections: where mars.paths was moved, and how far; onto null is the landing place. The Calculated rows come from the tool's own calculation.",
+ "fetchedUtc": "2026-12-16T19:52:41Z",
+ "notes": "rows and descents: the original sources, before any correction; movedKm: how far the corrections move the path at that time. descents: 125 km up, every whole minute before touchdown, and touchdown. landings: planetocentric latitude, on Mars's IAU ellipsoid (3396.19 km, 3376.20 km); entry is 125 km above it, going down. corrections: where mars.paths was moved, and how far; onto null is the landing place. The Calculated rows come from the tool's own calculation. Tianwen-1's solid path rests on volunteers' telescope positions to 2020-08-01, and after that on positions the probe radioed, from China's own tracking or plans.",
  "landings": [
   {
    "id": -530,
@@ -31,7 +31,7 @@
    "place": "Gusev Crater",
    "placeSource": "https://ode.rsl.wustl.edu/mars/pagehelp/Content/Missions_Instruments/Landing_Sites.htm",
    "timeSource": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-254'&OBJ_DATA='YES'&MAKE_EPHEM='NO'",
-   "remark": "From pictures. The place found by radio is 0.3 km away."
+   "remark": "From pictures. The place found by radio is 0.4 km away."
   },
   {
    "id": -253,

@@ -5,11 +5,17 @@ Dates are TDB, about a minute ahead of UTC, unless marked UTC. Heights are above
 3,396.19 km at the equator and 3,376.20 km at the poles), which is also the app's Mars.
 
 Credit: NASA/JPL-Caltech. Paths from NASA's Navigation and Ancillary Information Facility (NAIF) and JPL Horizons.
-Tianwen-1: volunteers led by Daniel Estévez (https://destevez.net/tag/tianwen/) and AMSAT-DL, with the 20 m dish at Bochum,
-Germany, and Bill Gray (https://www.projectpluto.com/pluto/mpecs/tianwea.htm).
+Tianwen-1: volunteers received the positions that the probe radioed, and calculated its path from them: Daniel Estévez
+(https://destevez.net/tag/tianwen/), AMSAT-DL with the 20 m dish at Bochum, Germany, Paul Marsh, r00t.cz and others.
+The path of the first nine days is by Bill Gray (https://www.projectpluto.com/pluto/mpecs/tianwea.htm).
 
-**A solid line was fitted to real tracking. Everything else is dashed.** In the seven solid descents the last minutes come from
+**A solid line was fitted to real tracking. Everything else is dashed.** In seven descents the solid line goes on near Mars with
 measurements on board, joined to the tracked path.
+
+**Tianwen-1 is an exception.** China has not published its path. Only the first nine days, to August 1, 2020, are a fit to what volunteers
+measured: where they saw the probe in their telescopes. After that, the solid line rests on positions and speeds that the probe itself radioed to
+Earth. Volunteers received them and calculated the path from there. Those numbers come from China's own tracking, or from its plan for a burn.
+See "Where Tianwen-1's path comes from" below.
 
 ## NASA's path files
 
@@ -102,8 +108,28 @@ SHA-256 of each file, with the planets, leap seconds and the rotation of Mars th
 | Tianwen-1 | 2021-05-14 22:19 | Calculated | Mars | coasting |
 | Tianwen-1 | 2021-05-14 23:10 | Calculated | Mars | straight line |
 
-Each path ends at touchdown. The six from NASA's files start when the files do, from half an hour to an hour and a half after launch.
+Each path ends at touchdown. The six from NASA's files start when the files do, 32 to 93 minutes after launch.
 Tianwen-1 has no path from 2021-02-10 to 2021-05-14, when it was in orbit around Mars.
+
+JPL Horizons says of its Pathfinder path: "Final trajectory reconstruction from nav team up to landing". (It stops before the descent.)
+
+## Where Tianwen-1's path comes from
+
+JPL Horizons has it from the volunteers, and calls it "UNOFFICIAL".
+
+- **July 23 to August 1, 2020.** Bill Gray's fit to positions that volunteers measured with telescopes.
+- **August 1 to November 5, 2020.** The probe radioed its own position and speed every 32 seconds. The volunteers took those numbers and calculated onward.
+  Daniel Estévez says they are "estimated on ground by the Chinese DSN using ranging measurements" (DSN: its network of ground stations;
+  https://destevez.net/2020/07/tracking-tianwen-1s-orbit-to-mars/). Just after a burn they may come from the plan and not from the result, as
+  he says of the one of August 1 (https://destevez.net/2020/08/tianwen-1-tcm-1/). After those of October 9 and 28 the numbers changed some days
+  later, once China had measured the new path, and his final paths use the changed ones (https://destevez.net/2020/10/tianwen-1-dsm-final-trajectory/,
+  https://destevez.net/2020/11/tianwen-1-tcm3-final-trajectory/).
+- **From November 5, 2020 on** the line is dashed. The next section says what it is.
+
+**License.** The data in Daniel Estévez's repository https://github.com/daniestevez/jupyter_notebooks, where his calculations for Tianwen-1 are,
+are under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), "to the extent where this is possible". The positions used here were copied from
+his blog posts. The pages of his blog that were read state no license. What was changed: the positions were turned to other axes; the path was
+calculated onward from them, joined, moved by the corrections below, and stored as polynomials.
 
 ## What is calculated
 
@@ -115,7 +141,7 @@ corrections. The same calculation, made for the six missions whose real start is
 |---|---|---|---|---|---|
 | 118,571 km, 0.071% | 66,564 km, 0.041% | 31,320 km, 0.017% | 105,756 km, 0.063% | 132,488 km, 0.080% | 77,927 km, 0.046% |
 
-The percentage is of the path's length. So Pathfinder's dashed start is probably right to about 0.1%. It is not measured.
+The percentage is of the path's length. So Pathfinder's dashed start is probably about as close, within about 0.1%. It is not measured.
 
 **Pathfinder's last kilometers.** The measured descent (next section) ends 9.0 km up, 135 seconds before touchdown. From there the
 path is a straight line to the landing place, seen from the ground of Mars. It starts at the craft's own speed and slows down to
@@ -124,7 +150,7 @@ ground 1.6 km down, and at 61 m/s when its rockets fired 98 m up
 (https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/document/edler_ds.htm). The curve is a little slower because the app's smooth
 ground is higher than the real one, which leaves less way to fall. 28.7 seconds before landing the craft was 1.6 km up; here it is 1.3 km.
 
-Also calculated: the 48 seconds between JPL's last position, 239 km up, and the start of the measured descent.
+Also calculated: the 49 seconds between JPL's last position, 239 km up, and the start of the measured descent.
 
 **Tianwen-1's last days before Mars.** JPL's copy of the volunteers' path is a forecast after November 5, 2020: it has no course
 corrections after that. From 2021-02-05 the path is coasted, both ways, from the position the probe radioed home on
@@ -133,7 +159,9 @@ It leaves out the course correction of 2021-02-05 12:00 UTC, about 0.64 m/s (htt
 probe in orbit, from 11:52 UTC on February 10 (https://www.chinadaily.com.cn/a/202102/10/WS6023d925a31024ad0baa8a92.html).
 
 **Tianwen-1's landing.** The last hour is coasted from the position radioed on 2021-05-14 18:05:05.3488 UTC, after the burn toward
-the ground (https://destevez.net/2021/05/tianwen-1-landing/), to 125 km up. Then it goes straight to the landing place and
+the ground (https://destevez.net/2021/05/tianwen-1-landing/). **That position is probably planned, not measured:** the page says it "most likely
+corresponds to a pre-programmed expected trajectory rather than the actual results of the burn". So this shows how the landing was
+meant to begin. The pages read for this do not say how far the real one was from it. The path coasts to 125 km up. Then it goes straight to the landing place and
 slows down to 65 m/s, on the same kind of simple curve as Pathfinder's end. The line and the curve are not measured. The line
 is shallow, so the craft comes to the ground at a slant. Under a parachute it would come down more steeply.
 
@@ -153,10 +181,12 @@ What its description (https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpa
 - **Place.** Latitude from Mars's center. Longitude to the east on the map grid of 1997, as its landing place (326.48°) shows. On today's grid the
   craft would have been past the landing place already, and still moving away.
 - **Height** above the landing place, which it puts 3389.72 km from Mars's center.
-- **Accuracy.** It gives none for the path. For the starting position it gives (1 sigma) 1.7 km in height and 0.04° and 0.01° in place, about 2.4
-  and 0.5 km. The place printed there (23° N, 343.67° E) is 83 km from JPL's path at that moment. The table itself fits JPL's path.
-- **Check.** It starts 4.8 km from JPL's path, coasted to the same moment; with the label's times it would be 15.5 km, and with today's grid 11 km.
-  Neither solid path is moved for this. The dashed 48 seconds between them bend to meet the measured descent.
+- **Accuracy.** It gives none for the path. For the starting position it gives (1 sigma) 1.7 km in height and 0.04° and 0.01° in place, about 2.5
+  and 0.6 km. The place printed there (23° N, 343.67° E) is 83 km from JPL's path at that moment. The table itself fits JPL's path.
+- **Check.** Read this way, it starts 4.8 km from JPL's path, coasted to the same moment. The other ways to read it:
+  15.5 km with the label's times, 11.1 km with today's grid, and 4.2 km with both. The last is slightly closer, but the distance alone
+  does not decide it. The grid follows from the landing place, and the time from the note about the clock.
+  Neither solid path is moved for this. The dashed 49 seconds between them bend to meet the measured descent.
 
 ## Landing places
 
@@ -173,7 +203,7 @@ Latitude from Mars's center, longitude to the east, on today's map grid (IAU 200
 | Perseverance | Jezero Crater | 18.4446° | 77.4509° | 2021-02-18 20:43:49 | 2021-02-18 20:36:52 | 2.2 km |
 | Tianwen-1 | Utopia Planitia | 25.066° | 109.925° | 2021-05-14 23:18 | 2021-05-14 23:08:55 | made to end there |
 
-**Moved at touchdown.** The app's Mars is smooth, and the real ground at these places is 2 to 5 km lower. So the end of each solid descent
+**Moved at touchdown.** The app's Mars is smooth, and the real ground where the solid descents end is 2.1 to 4.9 km lower. So the end of each solid descent
 is moved onto the app's ground, nothing at 125 km up and all of it at touchdown. Nearly all of the move is upward: along the ground
 NASA's files end within 0.26 km of the places in the table. Pathfinder's is moved by the height of the app's ground above the real one, and
 its last kilometers then go from there to the place.
@@ -181,7 +211,7 @@ its last kilometers then go from there to the place.
 Sources:
 
 - **Pathfinder.** Place: https://ode.rsl.wustl.edu/mars/pagehelp/Content/Missions_Instruments/Landing_Sites.htm . Time: https://pds.nasa.gov/data/mpfl-m-imp-2-edr-v1.0/mpim_0002/document/mission.htm . JPL Horizons has 326.476 degrees, on the older grid. Today's grid is turned by 0.271 degrees (176.630 in place of 176.901 for Mars's prime meridian in NAIF's files pck00008.tpc and pck00007.tpc).
-- **Spirit.** Place: https://ode.rsl.wustl.edu/mars/pagehelp/Content/Missions_Instruments/Landing_Sites.htm . Time: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-254'&OBJ_DATA='YES'&MAKE_EPHEM='NO' . From pictures. The place found by radio is 0.3 km away.
+- **Spirit.** Place: https://ode.rsl.wustl.edu/mars/pagehelp/Content/Missions_Instruments/Landing_Sites.htm . Time: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-254'&OBJ_DATA='YES'&MAKE_EPHEM='NO' . From pictures. The place found by radio is 0.4 km away.
 - **Opportunity.** Place: https://ode.rsl.wustl.edu/mars/pagehelp/Content/Missions_Instruments/Landing_Sites.htm . Time: https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-253'&OBJ_DATA='YES'&MAKE_EPHEM='NO' . From pictures. The place found by radio is 0.1 km away.
 - **Phoenix.** Place: https://naif.jpl.nasa.gov/pub/naif/PHOENIX/kernels/spk/phx_ls_ops080526_iau2000_v1.bsp . Time: https://www.planetary.org/articles/1452 . 23:53:44 as received on Earth, 15 minutes 20 seconds later. In NAIF's descent file it also stops at 23:38:24. NASA's mission page has 23:38:38.
 - **Curiosity.** Place: https://naif.jpl.nasa.gov/pub/naif/MSL/kernels/spk/msl_ls_ops120808_iau2000_v1.bsp . Time: https://naif.jpl.nasa.gov/pub/naif/MSL/kernels/spk/msl_edl_v01.bsp . The official touchdown in NAIF's file is 05:17:57.3. JPL Horizons' page has 05:17:56.
