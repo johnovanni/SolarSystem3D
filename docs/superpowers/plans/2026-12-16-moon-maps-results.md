@@ -30,7 +30,7 @@ The picture with the photos and maps side by side: `private\snapshots\moons\voya
 ## Choices to check
 
 1. **At the closest point the Voyagers mostly saw the moons' night sides.** So a close-up goes round to the sunlit side when it must, and a note in the view says so.
-2. **Triton's far north is a plain color,** with a note, as for Neptune. It was in winter darkness, and nobody has ever pictured it.
+2. **Triton's far north is a plain color,** with a note, as for Neptune. It was in winter darkness, and nobody has pictured it from close by.
 3. **Small black areas are left** near the poles of Europa, Ganymede and Callisto, each under 1% of the moon. The text on the right says so.
 4. **The colors of Io, Ganymede and Triton are not what the eye would see.** They were made from infrared or ultraviolet light. The text says so.
    Europa and Callisto are black and white.

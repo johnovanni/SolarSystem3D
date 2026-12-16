@@ -58,7 +58,7 @@ public static class GlobeCatalog
         MakeTitan(),
         Make("801", "Triton", "triton", BodyRotations.Triton,
             "Voyager 2 pictures from August 1989, the only ones from close by. Color made from orange, violet and ultraviolet light: stronger than the eye would see. " +
-            "Only the side that Voyager 2 passed is sharp and in color. The far north was in winter darkness and has never been pictured, so a plain color is shown there.",
+            "Only the side that Voyager 2 passed is sharp and in color. The far north was in winter darkness and has never been pictured from close by, so a plain color is shown there.",
             "NASA/JPL (Voyager 2); Paul Schenk (Lunar and Planetary Institute); " + Usgs, hasBlackAreas: true, plainColor: 0x73706B),
         MakeSun(),
     };

@@ -512,7 +512,7 @@ def sharpen_triton(full, spec):
           f"{100 * (weight * np.cos(lat)).sum() / (np.cos(lat) * WIDTH).sum():.0f}% of the globe")
     out = np.where((weight > 0)[..., None], over * weight[..., None] + np.where(has_full[..., None], base, over) * (1 - weight)[..., None], base)
 
-    # The far north, which nobody has pictured, gets one plain color: the map's average from the equator to 20 N. Its edge is soft over 3 degrees.
+    # The far north, which nobody has pictured from close by, gets one plain color: the map's average from the equator to 20 N. Its edge is soft over 3 degrees.
     some = has_full | (weight > 0)
     tropic = some & (lat > 0) & (lat < math.radians(20))
     plain = np.round(weighted_mean(out, tropic * np.cos(lat)))
