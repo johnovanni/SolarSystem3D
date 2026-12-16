@@ -17,7 +17,8 @@ public sealed class BlackAreas
 
     /// <param name="pixels">The map, four bytes for each pixel, blue, green and red first, from the top left: 180 degrees west, the north pole.</param>
     /// <param name="filledNorthOf">North of this latitude, in degrees, the map is filled in (<see cref="GlobeSpec.FilledNorthOf"/>), or null.</param>
-    public BlackAreas(byte[] pixels, int width, int height, double? filledNorthOf = null)
+    /// <param name="plainColor">The map is filled in wherever it has this color, 0xRRGGBB (<see cref="GlobeSpec.PlainColor"/>), or null.</param>
+    public BlackAreas(byte[] pixels, int width, int height, double? filledNorthOf = null, int? plainColor = null)
     {
         ArgumentNullException.ThrowIfNull(pixels);
         if (width < 1 || height < 1 || pixels.Length != 4 * width * height) throw new ArgumentException("The size does not fit the pixels.", nameof(pixels));
@@ -26,9 +27,13 @@ public sealed class BlackAreas
             {
                 int at = 4 * ((int)((row + 0.5) / High * height) * width + (int)((column + 0.5) / Wide * width));
                 _black[row * Wide + column] = Math.Max(pixels[at], Math.Max(pixels[at + 1], pixels[at + 2])) <= Darkest ||
-                    90 - (row + 0.5) * 180 / High > filledNorthOf;
+                    90 - (row + 0.5) * 180 / High > filledNorthOf || plainColor is { } plain && IsNear(pixels, at, plain);
             }
     }
+
+    /// <summary>The pictures are compressed, so a plain color comes out a little different here and there.</summary>
+    private static bool IsNear(byte[] pixels, int at, int color) =>
+        Math.Abs(pixels[at] - (color & 255)) <= 2 && Math.Abs(pixels[at + 1] - (color >> 8 & 255)) <= 2 && Math.Abs(pixels[at + 2] - (color >> 16 & 255)) <= 2;
 
     /// <summary>The part of the visible disk that has no picture, from 0 to 1. Day and night do not count.</summary>
     /// <param name="camera">From the globe's center, in its own turning axes, in equatorial radii. Outside the globe.</param>

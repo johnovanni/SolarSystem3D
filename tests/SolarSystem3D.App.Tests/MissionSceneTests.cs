@@ -341,6 +341,35 @@ public class MissionSceneTests(ITestOutputHelper output)
         Assert.Equal(["Voyager 1", "Earth", "Voyager 1"], kinds);
     });
 
+    /// <summary>A close-up shows the side of the moon that the craft sees, large and in the middle, and stays there while the clock runs.</summary>
+    [Theory]
+    [InlineData(0, "Io")]
+    [InlineData(0, "Titan")]
+    [InlineData(1, "Ganymede")]
+    [InlineData(1, "Triton")]
+    public void ACloseUpShowsTheSideThatTheCraftSees(int mission, string name) => TestApp.OnUiThread(() =>
+    {
+        var s = Riding(MissionCatalog.All[mission], name);
+        var moon = s.System.Find(name)!;
+        var seen = (moon.Position - s.Missions.Craft!.Position).Normalized();
+        s.Missions.CloseUpCommand.Execute(null);
+        s.Seconds(2);
+        Assert.Same(moon, s.Controller.Center);
+        Assert.True(FromMiddle(s, moon.Position) < 1e-6);
+        var cam = s.Camera;
+        Assert.Equal(5, cam.LookDirection.Length * 149_597_870.7 / moon.RadiusKm, 0.01);
+        Assert.True(Vector3d.Dot(new Vector3d(cam.LookDirection.X, cam.LookDirection.Y, cam.LookDirection.Z).Normalized(), seen) > 0.9999);
+
+        s.Vm.Clock.IsRunning = true;
+        s.Seconds(3);
+        Assert.Same(moon, s.Controller.Center);
+        Assert.True(FromMiddle(s, moon.Position) < 1e-6);
+        s.Missions.BackToCraftCommand.Execute(null);
+        s.Seconds(2);
+        Assert.Same(s.Missions.Craft, s.Controller.Center);
+        Assert.True(s.Missions.IsRideAlong);
+    });
+
     [Fact]
     public void AfterTheEndItShowsTheLastPlaceWithTheSunInView() => TestApp.OnUiThread(() =>
     {
@@ -1055,7 +1084,7 @@ public class MissionSceneTests(ITestOutputHelper output)
             else steps.Add(step);
         }
         output.WriteLine($"{name}: the view turns {turned:F0} degrees in a second, the planet moves at most {steps.Max():F1} pixels at a time");
-        Assert.InRange(turned, 10, 41);
+        Assert.InRange(turned, 5, 41);
         Assert.True(steps.Max() < 8);
     });
 

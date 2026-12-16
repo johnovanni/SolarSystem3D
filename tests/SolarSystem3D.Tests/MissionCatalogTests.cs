@@ -42,7 +42,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     public static TheoryData<string, string> Flybys => new()
     {
         { "voyager-1", "Jupiter" }, { "voyager-1", "Io" }, { "voyager-1", "Titan" }, { "voyager-1", "Saturn" },
-        { "voyager-2", "Jupiter" }, { "voyager-2", "Saturn" }, { "voyager-2", "Uranus" }, { "voyager-2", "Neptune" }, { "voyager-2", "Triton" },
+        { "voyager-2", "Ganymede" }, { "voyager-2", "Jupiter" }, { "voyager-2", "Saturn" }, { "voyager-2", "Uranus" }, { "voyager-2", "Neptune" }, { "voyager-2", "Triton" },
     };
 
     [Fact]
@@ -71,6 +71,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
         Assert.Equal(new[]
         {
             "Launch | 1977-08-20 15:32 | August 20, 1977 UTC",
+            "Ganymede | 1979-07-09 07:15 | July 9, 1979 UTC",
             "Jupiter | 1979-07-09 22:29 | July 9, 1979 UTC",
             "Saturn | 1981-08-26 03:24 | August 26, 1981 UTC",
             "Uranus | 1986-01-24 17:59 | January 24, 1986 UTC",
@@ -112,7 +113,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
             var expected = e.Name switch
             {
                 "Jupiter" or "Saturn" or "Uranus" or "Neptune" => TimeSpan.FromDays(1.5),
-                "Io" or "Titan" or "Triton" => TimeSpan.FromHours(3),
+                "Io" or "Ganymede" or "Titan" or "Triton" => TimeSpan.FromHours(3),
                 "Launch" => TimeSpan.FromHours(6), // Earth falls away in the first hours
                 _ => TimeSpan.FromDays(10),
             };

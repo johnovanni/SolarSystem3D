@@ -9,12 +9,14 @@ public class GlobeLayersTests
     private static GlobeSpec Spec(string id) { Assert.True(GlobeCatalog.TryGet(id, out var g)); return g; }
 
     [Fact]
-    public void GlobeLayers_VenusPlainBallUnlessNamesOn()
+    public void GlobeLayers_VenusAndTitanPlainBallsUnlessNamesOn()
     {
-        var venus = Spec("299");
-        Assert.False(GlobeLayers.ShowSurfaceMap(venus, false));
-        Assert.True(GlobeLayers.ShowSurfaceMap(venus, true));
-        foreach (var g in GlobeCatalog.All.Where(g => g.BodyId != "299"))
+        foreach (var hidden in new[] { Spec("299"), Spec("606") }) // Venus and Titan
+        {
+            Assert.False(GlobeLayers.ShowSurfaceMap(hidden, false));
+            Assert.True(GlobeLayers.ShowSurfaceMap(hidden, true));
+        }
+        foreach (var g in GlobeCatalog.All.Where(g => g.BodyId is not ("299" or "606")))
             foreach (bool names in new[] { false, true })
                 Assert.True(GlobeLayers.ShowSurfaceMap(g, names), g.Name);
     }

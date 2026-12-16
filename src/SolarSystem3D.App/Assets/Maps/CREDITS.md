@@ -229,6 +229,89 @@ and relies on the drift test.
 | The far north (added 2026-12-16, owner's request) | **A plain color, not a picture:** the mosaic's own average from 20°N to 35°N (R, G, B = 59, 147, 205). More than half of the color is plain north of 27°N to 49.5°N, depending on longitude, on average 44°N (`complete_neptune` in `prepare_maps.py`). No usable picture was found: the sub-Earth latitude has been negative since about 1964 and stays so until about 2045 (computed from the IAU pole), so Hubble has only seen the north at a grazing angle or not at all. Voyager 2 flew over the north in 1989, but the Sun stood over 23°S, so it was night north of about 67°N, and the rest was near the edge of the sunlit disk |
 | Output | 88,868 bytes, SHA-256 `81c171b6860e54564f5097397de793f19323a92f701322514f8241e6c489e31d` |
 
+## Moons of other planets: io.jpg, europa.jpg, ganymede.jpg, callisto.jpg, titan.jpg, triton.jpg
+
+Added 2026-12-16 (`prepare_maps.py moons`). All come from USGS Astrogeology GeoTIFFs in simple cylindrical projection on a sphere, with planetocentric
+latitude and columns increasing to the east. Europa, Ganymede, Callisto and Titan start at longitude 0 and are rolled by half a turn. Product pages
+that say "Positive West" mean the printed longitudes, not the order of the columns: named features are where the Gazetteer has them
+(`check_maps.py`). Each is averaged down to 4096x2048 (2.2 to 4 km per pixel). A dark line one pixel wide where Europa's and Ganymede's files begin and end
+is mended. The moons turn by the IAU 2015 models (AstroCore `BodyRotations`), checked against JPL Horizons within 0.02 degrees.
+
+## io.jpg
+
+| | |
+|---|---|
+| Product | Io Galileo SSI / Voyager Color Merged Global Mosaic 1km: `Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif` (SHA-256 `135f88cb645bfdb4e045b380971ab2ba14e230590c96c9c86cfe7310fda881ac`), https://planetarymaps.usgs.gov/mosaic/Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif |
+| Product page | https://astrogeology.usgs.gov/search/map/io_galileo_ssi_voyager_color_merged_global_mosaic_1km |
+| Terms | Access constraints "public domain", use constraints "None" |
+| Credit in the app | USGS Astrogeology Science Center; NASA/JPL (Voyager, Galileo) |
+| Pictures and colors | Galileo color (756 nm, green, violet) laid over sharper black-and-white Galileo and Voyager pictures. More than 20 years lie between the two missions, and the page warns that some places changed in between |
+| Gaps | None; the product fills the last 5 degrees around the poles by interpolation |
+| Output | 895,271 bytes, SHA-256 `dec1d01ba170b471354c30f66a5e7841edd0e5131e1999c9046495d078e19632` |
+
+## europa.jpg
+
+| | |
+|---|---|
+| Product | Europa Voyager - Galileo SSI Global Mosaic 500m: `Europa_Voyager_GalileoSSI_global_mosaic_500m.tif` (SHA-256 `a323f0c9ccb47d5af9902ea8297fe81f9a9708795645b80801f103c3f7c9a624`), https://planetarymaps.usgs.gov/mosaic/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif |
+| Product page | https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m |
+| Terms | Access and use constraints "None" |
+| Credit in the app | USGS Astrogeology Science Center; NASA/JPL (Voyager, Galileo) |
+| Pictures and colors | Black and white; source pictures from 200 m to 20 km per pixel |
+| Gaps | 0.5% of the globe, around the south pole, is black |
+| Output | 1,567,314 bytes, SHA-256 `e09b3626bf8ad98b09e8b8f7a80b9d14116f96ab6272cf292abb133fee4f2aec` |
+
+## ganymede.jpg
+
+| | |
+|---|---|
+| Product | Ganymede Voyager - Galileo SSI color mosaic, 1435 m: `Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif` (SHA-256 `da47087e75bc530456d8206d5100ad3c687706353700b0cb44a8400957005a33`), https://planetarymaps.usgs.gov/mosaic/Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif |
+| Product page | https://astrogeology.usgs.gov/search/map/ganymede_voyager_galileo_ssi_global_mosaic_1km |
+| Terms | Access constraints "public domain", use constraints "None" (the page of the black-and-white 1 km version, which also describes the color; no page for the color file was found) |
+| Credit in the app | USGS Astrogeology Science Center; NASA/JPL (Voyager, Galileo) |
+| Pictures and colors | Red is 991 nm (infrared), green 559 nm, blue 413 nm from Galileo. From 210 to 250 degrees west the color is Voyager 2's, with red worked out from the other two |
+| Gaps | 0.4% of the globe, near the poles, is black |
+| Output | 1,418,515 bytes, SHA-256 `0c59c07fc103440b9ccfa6e6e69727d736abe72f001c4e95d37bf8febb6856b4` |
+
+## callisto.jpg
+
+| | |
+|---|---|
+| Product | Callisto Galileo/Voyager Global Mosaic 1km: `Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif` (SHA-256 `e1f0bd2e0e05de605d067d6b5f5ededddaf31ca6c064562a1ca770f15a7dbaa3`), https://planetarymaps.usgs.gov/mosaic/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif |
+| Product page | https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km |
+| Terms | Access constraints "public domain", use constraints "None" |
+| Credit in the app | USGS Astrogeology Science Center; NASA/JPL (Voyager, Galileo) |
+| Pictures and colors | Black and white; source pictures from 400 m to 60 km per pixel |
+| Gaps | 0.9% of the globe, near the south pole, is black |
+| Output | 1,352,585 bytes, SHA-256 `cd7c5c24db195e84a973eb230ba4ba8bb99b8e2b2cf20fbb7776b50ec98a3300` |
+
+## titan.jpg
+
+| | |
+|---|---|
+| Product | Titan Cassini ISS Global Mosaic 4005m (PIA19658, June 2015): `Titan_ISS_P19658_Mosaic_Global_4km.tif` (SHA-256 `ca0fe5f6f9bdba1b6d03245969a42336a010ddc17d636e5e06fffa939d10ca83`), https://planetarymaps.usgs.gov/mosaic/Titan_ISS_P19658_Mosaic_Global_4km.tif |
+| Product page | https://astrogeology.usgs.gov/search/map/titan_cassini_iss_global_mosaic_4005m |
+| Terms | Access constraints "None", use constraints "Please cite authors" |
+| Credit in the app | NASA/JPL-Caltech/SSI (Cassini ISS); USGS Astrogeology Science Center |
+| Pictures and colors | Infrared, 938 nm, where the haze lets light through; pictures up to April 2014 |
+| Gaps | 3 to 5% of the surface, in the northern middle latitudes, was missing in the product, which shows it gray |
+| When it shows | Only with "Feature names" on. Otherwise Titan is a plain orange ball (`0xD9A54E`, chosen by eye): its haze is all that the eye or Voyager 1 could see |
+| Output | 1,048,241 bytes, SHA-256 `a2af0c5d9f3fe53b7f1e10eb1d2f63e8e7901f4f92a6439db26127a593b1b556` |
+
+## triton.jpg
+
+| | |
+|---|---|
+| Product | Triton Voyager 2 Global Color Mosaic 600m (PIA18668, Paul Schenk, Lunar and Planetary Institute, 2014): `Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif` (SHA-256 `f20ed332e85df469725629b81d3a73ad026897fe561ec59d6245d249a09507db`), https://planetarymaps.usgs.gov/mosaic/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif |
+| Product page | https://astrogeology.usgs.gov/search/map/triton_voyager_2_global_color_mosaic_600m |
+| Terms | Access constraints "public domain", use constraints "Please cite authors" |
+| Credit in the app | NASA/JPL (Voyager 2); Paul Schenk (Lunar and Planetary Institute); USGS Astrogeology Science Center |
+| Pictures and colors | Orange, violet and ultraviolet pictures from Voyager 2, shown as red, green and blue |
+| Gaps | The north, in winter darkness in 1989, is black in the source (33% of the globe). Here it has one plain color, 115, 112, 107, the map's average from 0 to 20°N, with a soft edge; the caption and a note in the view say so |
+| The sharp side | Over it lies the Triton Voyager 2 Global Color Orthomosaic 600m (PIA00317, 1998; `Triton_Voyager2_Orthographic_RGB_Mosaic_600m.tif`, SHA-256 `cd64c7dfe1e9df58ea10a0941aedf5589b51b1b055c273aa00651bff79d3047e`; https://astrogeology.usgs.gov/search/map/triton_voyager_2_global_color_orthomosaic_600m; use constraints "Public domain"), one view from above 18°N, 15°E, unwrapped onto the map: 25% of the globe. It keeps some of the shading of the low Sun |
+| Changed colors | Outside the sharp side the colors of the 2014 map are noisy (green and purple patches). Only its light and dark are kept, in the average color of the sharp side |
+| Output | 652,356 bytes, SHA-256 `69b6e60bbc25e4dab672cd0989807de2278194472f779c996ce31b37b63cd0c0` |
+
 ## Venus clouds: no cloud map is shipped
 
 With "Feature names" off Venus is a plain pale-yellow ball (the owner's decision, 2026-12-08); with names on it shows the Magellan radar
@@ -275,6 +358,7 @@ east longitude in (−180, 180].
 | Source | Gazetteer of Planetary Nomenclature (IAU WGPSN and USGS Astrogeology), https://planetarynames.wr.usgs.gov/GIS_Downloads: `MOON_nomenclature_center_pts.zip` (LOLA 2011 control network) and `MARS_nomenclature_center_pts.zip` (MDIM 2.1 control network), from `https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/`. Regenerated nightly; downloaded 2026-12-08 |
 | License | The metadata in each zip (`metadata_nomenclature_points_<BODY>.xml`): use constraints "Public domain."; data credit "International Astronomical Union (IAU) and United States Geologic Survey (USGS)" |
 | Conventions | GIS Downloads page: KML files "are in east longitude, planetocentric latitude"; all bodies are treated as spheres except Mars. Target Coordinate Systems page: Moon "Planetographic, +East, -180 - 180" (a sphere, so the same as planetocentric); Mars "Planetocentric, +East, 0 - 360" (MDIM 2.1). The shapefiles hold `center_lon` 0..360 east for both bodies (e.g. Copernicus 339.92, Olympus Mons 226.20; the Mars KML, stated planetocentric east, gives Olympus Mons −133.8025, 18.6528, the same point). Longitudes are wrapped to (−180, 180] |
+| Moons of other planets | io.tsv, europa.tsv, ganymede.tsv, callisto.tsv, titan.tsv and triton.tsv: same source, license and selection (`IO_`, `EUROPA_`, `GANYMEDE_`, `CALLISTO_`, `TITAN_` and `TRITON_nomenclature_center_pts.zip`, downloaded 2026-12-16), with a few key features each (`MOON_OF_PLANET_KEYS` in `prepare_features.py`). `center_lon` is east, 0..360 (Pele 104.7, where the map has its red ring) |
 | Stage 2 bodies | Same source (`MERCURY_`, `VENUS_` and `PLUTO_nomenclature_center_pts.zip`, downloaded 2026-12-08; every feature in each is "Adopted by IAU") and the same metadata license ("Public domain."). The GIS Downloads page: "The images and KML files are in east longitude, planetocentric latitude. All bodies are cartographically treated as spheres, except Mars, which means there is no difference between a planetocentric and planetographic latitude system." The Target Coordinate Systems page lists Venus and Pluto as "Planetocentric, +East, 0 - 360" and Mercury as "Planetographic, +West, 0 - 360" for the database itself; the shapefiles' `center_lon` is east, 0..360, for all three (Mercury: Caloris Planitia 161.98, Rachmaninoff 57.37; Venus: Maxwell Montes 3.3; Pluto: Sputnik Planitia 178.69; the maps' bright features agree, see `check_maps.py`), so no flip is applied |
 | Selection | Features with approval "Adopted by IAU" (every feature in both files). The 30 largest by `diameter`, plus key features (key = 1). Moon: Mare Tranquillitatis, Mare Imbrium, Tycho, Copernicus, Mare Crisium, Oceanus Procellarum, and the Apollo landing sites. Mars: Olympus Mons, Valles Marineris, Hellas Planitia, Tharsis Montes, Syrtis Major Planum, Utopia Planitia, Gale, Jezero. Names keep the Gazetteer's diacritics; types are the Gazetteer's descriptor text. Mercury: Caloris Planitia, Rachmaninoff, Rembrandt, Beethoven. Venus: Maxwell Montes, Ishtar Terra, Aphrodite Terra, Beta Regio, Lakshmi Planum. Pluto: Sputnik Planitia, Tombaugh Regio, Wright Mons and Belton Regio. **Cthulhu Macula is not in the Gazetteer** (an informal New Horizons name, not adopted), so it is dropped; Belton Regio (9.21°S, 91.42°E), the adopted name for that dark region, is a key feature instead |
 

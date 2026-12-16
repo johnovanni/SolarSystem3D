@@ -22,7 +22,7 @@ public static class MissionCatalog
             Planet("Jupiter", "1979-03-05 12:04", "599",
                 "Voyager 1 passes Jupiter, about 277,000 km above the cloud tops."),
             Moon("Io", "1979-03-05 15:13", "501",
-                "Voyager 1 passes Jupiter's moon Io, about 18,700 km above the surface. Its pictures show the first active volcanoes seen beyond Earth."),
+                "Voyager 1 passes Jupiter's moon Io, about 18,800 km above the surface. Its pictures show the first active volcanoes seen beyond Earth."),
             Moon("Titan", "1980-11-12 05:40", "606",
                 "Voyager 1 passes Saturn's moon Titan, about 3,900 km above the surface. Orange haze hides the ground."),
             Planet("Saturn", "1980-11-12 23:46", "699",
@@ -39,6 +39,8 @@ public static class MissionCatalog
         {
             Launch("1977-08-20 15:32",
                 "Voyager 2 lifted off from Cape Canaveral, Florida, at 14:29 UTC, 16 days before Voyager 1. The path shown here starts about an hour later."),
+            Moon("Ganymede", "1979-07-09 07:15", "503",
+                "Voyager 2 passes Jupiter's moon Ganymede, about 59,500 km above the surface. Ganymede is the largest moon in the solar system."),
             Planet("Jupiter", "1979-07-09 22:29", "599",
                 "Voyager 2 passes Jupiter, about 650,000 km above the cloud tops."),
             Planet("Saturn", "1981-08-26 03:24", "699",

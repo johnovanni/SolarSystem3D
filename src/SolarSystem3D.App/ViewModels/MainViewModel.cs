@@ -287,7 +287,10 @@ public sealed partial class MainViewModel : ObservableObject
         double jd = Clock.JulianDateTT;
         if (b is Spacecraft craft)
         {
-            return MissionFacts.At(craft, _system, Clock.Utc) is { } facts ? [.. facts.Rows] : [("Position", "None on this date")];
+            var known = MissionFacts.At(craft, _system, Clock.Utc);
+            // Not our own Moon, which is only near because the craft has just left Earth.
+            Missions.CloseUpBody = known?.Moon is { HeightKm: < MissionsViewModel.CloseUpKm, Body.Id: not MissionFacts.MoonId } moon && GlobeCatalog.TryGet(moon.Body.Id, out _) ? moon.Body : null;
+            return known is { } facts ? [.. facts.Rows] : [("Position", "None on this date")];
         }
 
         static string Au(double au) => au < 0.01

@@ -23,6 +23,9 @@ internal sealed class MissionController : IMissionScene
     private const double FlightSeconds = 1.5;
     private const string EarthId = "399";
 
+    /// <summary>How far from a body's center a close-up is, in its radii: it fills about half the width of the view.</summary>
+    private const double CloseUpRadii = 5;
+
     private readonly SceneController _scene;
     private readonly SceneRenderer _renderer;
     private readonly HelixViewport3D _viewport;
@@ -94,6 +97,16 @@ internal sealed class MissionController : IMissionScene
         _scene.CenterOn(_scene.System!.Sun);
         var direction = Extent().ViewDirection;
         FlyTo(WholePathView(direction, RideCamera.Level(direction, new Vector3d(0, 0, 1), 180)));
+    }
+
+    public void CloseUp(CelestialBody body)
+    {
+        _scene.UpdateBodies();
+        var direction = (body.Position - Missions.Craft!.Position).Normalized();
+        _scene.ZoomToward = null;
+        _scene.CenterOn(body);
+        _shownFor = Missions.State;
+        FlyTo(CameraPose.Toward(direction, CloseUpRadii * DrawnRadius(body), new Vector3d(0, 0, 1)));
     }
 
     public void DateSet()

@@ -32,7 +32,7 @@ public class GlobeGeometryTests
     [Fact]
     public void Catalog_Stage2Bodies()
     {
-        var ids = new[] { "199", "299", "599", "699", "799", "899", "999", "10" };
+        var ids = new[] { "199", "299", "599", "699", "799", "899", "999", "10", "501", "502", "503", "504", "606", "801" };
         foreach (var id in ids) Assert.Contains(GlobeCatalog.All, g => g.BodyId == id);
         foreach (var g in GlobeCatalog.All.Where(g => ids.Contains(g.BodyId)))
         {
@@ -86,6 +86,8 @@ public class GlobeGeometryTests
             ["199"] = BodyRotations.Mercury, ["299"] = BodyRotations.Venus, ["999"] = BodyRotations.Pluto,
             ["599"] = BodyRotations.Jupiter, ["699"] = BodyRotations.Saturn, ["799"] = BodyRotations.Uranus,
             ["899"] = BodyRotations.Neptune,
+            ["501"] = BodyRotations.Io, ["502"] = BodyRotations.Europa, ["503"] = BodyRotations.Ganymede, ["504"] = BodyRotations.Callisto,
+            ["606"] = BodyRotations.Titan, ["801"] = BodyRotations.Triton,
         };
         foreach (var g in GlobeCatalog.All)
         {
@@ -126,7 +128,13 @@ public class GlobeGeometryTests
         Assert.Equal(venus.CaptionWithoutNames, venus.CaptionFor(false));
         Assert.Contains("Feature names", venus.CaptionFor(false));
         Assert.Contains("radar", venus.CaptionFor(true));
-        Assert.Equal(1, GlobeCatalog.All.Count(g => g.CaptionWithoutNames != null));
+
+        // Titan: an orange ball of haze with names off, its surface with names on.
+        Assert.True(GlobeCatalog.TryGet("606", out var titan));
+        Assert.Contains("haze", titan.CaptionFor(false));
+        Assert.Contains("Feature names", titan.CaptionFor(false));
+        Assert.Contains("infrared", titan.CaptionFor(true));
+        Assert.Equal(2, GlobeCatalog.All.Count(g => g.CaptionWithoutNames != null));
     }
 
     [Fact]

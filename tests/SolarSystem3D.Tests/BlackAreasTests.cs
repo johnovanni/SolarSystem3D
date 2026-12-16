@@ -72,6 +72,17 @@ public class BlackAreasTests
         Assert.Equal(0, filled.PartOfDisk(From(-90, 0, 10_000), 1));
     }
 
+    /// <summary>A plain color filled in with an outline of its own counts too, also when the picture's compression has changed it a little.</summary>
+    [Fact]
+    public void APlainColorCounts()
+    {
+        var pixels = new byte[4 * 360 * 180];
+        for (int at = 0; at < pixels.Length; at += 4)
+            (pixels[at], pixels[at + 1], pixels[at + 2]) = at / 4 % 360 < 180 ? ((byte)107, (byte)113, (byte)114) : ((byte)107, (byte)118, (byte)115); // blue, green, red
+        Assert.Equal(1, new BlackAreas(pixels, 360, 180, plainColor: 0x73706B).PartOfDisk(From(0, -90, 10_000), 1));
+        Assert.Equal(0, new BlackAreas(pixels, 360, 180, plainColor: 0x73706B).PartOfDisk(From(0, 90, 10_000), 1));
+    }
+
     /// <summary>What the note says: black for want of a picture, or filled in.</summary>
     [Fact]
     public void TheNoteSaysWhatIsMissing()
@@ -80,6 +91,8 @@ public class BlackAreasTests
         GlobeCatalog.TryGet("899", out var neptune);
         Assert.Equal("Parts of Jupiter are missing from the map and show as black", jupiter.MissingNote);
         Assert.Equal("There is no good picture of Neptune's far north, so a plain color is shown there", neptune.MissingNote);
+        GlobeCatalog.TryGet("801", out var triton);
+        Assert.Equal("There is no good picture of Triton's far north, so a plain color is shown there", triton.MissingNote);
     }
 
     [Fact]

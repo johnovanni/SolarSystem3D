@@ -45,9 +45,10 @@ public class MissionFactsTests
     /// <summary>The same heights as the messages give, which are checked against NASA's.</summary>
     [Theory]
     [InlineData(0, "Jupiter", 277_445)]
-    [InlineData(0, "Io", 18_748)]
+    [InlineData(0, "Io", 18_753)]
     [InlineData(0, "Titan", 3_924)]
     [InlineData(0, "Saturn", 126_295)]
+    [InlineData(1, "Ganymede", 59_496)]
     [InlineData(1, "Jupiter", 650_292)]
     [InlineData(1, "Saturn", 101_155)]
     [InlineData(1, "Uranus", 81_686)]

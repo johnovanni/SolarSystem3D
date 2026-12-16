@@ -85,7 +85,7 @@ public static class CatalogReader
             if (estimate) radius = 5;
             list.Add(new NaturalSatellite(id, FormatSatelliteName(row["name"]), radius, parent, orbit, estimate)
             {
-                ColorArgb = 0xFFC8C8C8,
+                ColorArgb = id == "606" ? 0xFFD9A54E : 0xFFC8C8C8, // Titan is orange with haze; the others are gray until their maps show
                 IsIrregular = frameName.Equals("ecliptic", StringComparison.OrdinalIgnoreCase),
             });
         }

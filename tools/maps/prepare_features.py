@@ -1,4 +1,4 @@
-"""Prepare the feature-name tables for the Earth, Moon, Mars, Mercury, Venus and Pluto globes.
+"""Prepare the feature-name tables for the Earth, Moon, Mars, Mercury, Venus, Pluto, Io, Europa, Ganymede, Callisto, Titan and Triton globes.
 
 Output: src/SolarSystem3D.Core/Data/Embedded/Features/<body>.tsv, UTF-8, tab-separated, header
     name  lat  lon_east  diameter_km  type  key
@@ -50,6 +50,14 @@ MARS_KEYS = ["Olympus Mons", "Valles Marineris", "Hellas Planitia", "Tharsis Mon
 MERCURY_KEYS = ["Caloris Planitia", "Rachmaninoff", "Rembrandt", "Beethoven"]
 VENUS_KEYS = ["Maxwell Montes", "Ishtar Terra", "Aphrodite Terra", "Beta Regio", "Lakshmi Planum"]
 PLUTO_KEYS = ["Sputnik Planitia", "Tombaugh Regio", "Wright Mons", "Belton Regio"]  # Cthulhu Macula: see the docstring
+MOON_OF_PLANET_KEYS = {
+    "io": ["Loki Patera", "Pele", "Prometheus", "Tvashtar Paterae", "Ra Patera", "Marduk Fluctus"],
+    "europa": ["Pwyll", "Conamara Chaos", "Argadnel Regio", "Minos Linea", "Tyre"],
+    "ganymede": ["Galileo Regio", "Osiris", "Marius Regio", "Uruk Sulcus", "Tros"],
+    "callisto": ["Valhalla", "Asgard", "Adlinda", "Burr"],
+    "titan": ["Xanadu", "Shangri-La", "Kraken Mare", "Ligeia Mare", "Adiri"],
+    "triton": ["Bubembe Regio", "Cipango Planum", "Slidr Sulci", "Leviathan Patera", "Mazomba"],
+}
 APOLLO_11_GAZETTEER = "Statio Tranquillitatis"
 # NASA NSSDCA, "Apollo Landing Site Coordinates" (last updated 06 March 2017), lunar module positions from LRO
 # images (Wagner et al., Icarus 283, 92-103, 2017): degrees N latitude, degrees E longitude.
@@ -176,6 +184,12 @@ def prepare_pluto():
     write_tsv("pluto", gazetteer_rows(adopted, PLUTO_KEYS), PLUTO_KEYS)
 
 
+def prepare_moons_of_planets():
+    for body, keys in MOON_OF_PLANET_KEYS.items():
+        print(f"== {body.capitalize()}")
+        write_tsv(body, gazetteer_rows(gazetteer(body.upper()), keys), keys)
+
+
 def unit_vectors(lat_deg, lon_deg):
     lat, lon = np.radians(lat_deg), np.radians(lon_deg)
     return np.stack([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], axis=-1)
@@ -249,6 +263,7 @@ def main():
     prepare_mercury()
     prepare_venus()
     prepare_pluto()
+    prepare_moons_of_planets()
     return 0
 
 

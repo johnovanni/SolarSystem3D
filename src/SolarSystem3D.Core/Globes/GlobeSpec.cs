@@ -5,6 +5,7 @@ namespace SolarSystem3D.Core.Globes;
 /// <summary>Everything needed to draw one textured globe: its map, orientation model, shape and map notes.</summary>
 /// <param name="HasBlackAreas">The map is black where its source has no picture, on more than a hundredth of the globe, or filled in (<paramref name="FilledNorthOf"/>).</param>
 /// <param name="FilledNorthOf">North of about this latitude, in degrees, the map has a plain color, because there is no good picture. Null: nowhere.</param>
+/// <param name="PlainColor">The color, as 0xRRGGBB, of the part of the map that is filled in for want of a picture, if that part has no simple outline.</param>
 public sealed record GlobeSpec(
     string BodyId,
     string Name,
@@ -19,11 +20,12 @@ public sealed record GlobeSpec(
     bool SurfaceMapOnlyWithNames = false,
     string? CaptionWithoutNames = null,
     bool HasBlackAreas = false,
-    double? FilledNorthOf = null)
+    double? FilledNorthOf = null,
+    int? PlainColor = null)
 {
     /// <summary>What to say when a clear part of the globe that has no picture is in view. A black area looks like shadow, and can lie on the sunlit
     /// side. There can be shadow as well, so the note does not say that there is none.</summary>
-    public string MissingNote => FilledNorthOf is null
+    public string MissingNote => FilledNorthOf is null && PlainColor is null
         ? $"Parts of {Name} are missing from the map and show as black"
         : $"There is no good picture of {Name}'s far north, so a plain color is shown there";
 

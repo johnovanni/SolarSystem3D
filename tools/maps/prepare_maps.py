@@ -50,7 +50,7 @@ tools/maps/verify_opal_longitude.py and CREDITS.md). The output's -180 edge is a
 bilinearly (the sources are coarser than the output except Jupiter's, which is 1.14 times coarser).
 
 Downloads go to tools/maps/.cache/downloads/ (git-ignored). Run with the venv in tools/maps/.cache/venv:
-    python -I tools/maps/prepare_maps.py [stage1|stage2|opal|all] [--no-verify]
+    python -I tools/maps/prepare_maps.py [stage1|stage2|moons|opal|all] [--no-verify]
 """
 import hashlib
 import math
@@ -100,6 +100,20 @@ STAGE2 = {
                            "pluto_newhorizons_global_mosaic_300m_jul2017_1024.jpg",
         size=(24888, 12444, 1), radius=1188300.0, lon0=180.0, out="pluto.jpg", sample_lon0=180.0),
 }
+
+# Moons of other planets: name: (GeoTIFF, size, radius m, central meridian of the GeoTIFF, output file). All are USGS Astrogeology products, simple
+# cylindrical, planetocentric latitude on a sphere, columns increasing to the east (checked with named features, see check_maps.py).
+MOONS = {
+    "Io": dict(tif=USGS_MOSAIC + "Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif", size=(11445, 5723, 3), radius=1821460.0, lon0=0.0, out="io.jpg"),
+    "Europa": dict(tif=USGS_MOSAIC + "Europa_Voyager_GalileoSSI_global_mosaic_500m.tif", size=(19631, 9816, 1), radius=1562089.9658, lon0=180.0, out="europa.jpg"),
+    "Ganymede": dict(tif=USGS_MOSAIC + "Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif", size=(11520, 5760, 3), radius=2632345.0, lon0=180.0, out="ganymede.jpg"),
+    "Callisto": dict(tif=USGS_MOSAIC + "Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif", size=(15138, 7569, 1), radius=2409300.0488, lon0=180.0, out="callisto.jpg"),
+    "Titan": dict(tif=USGS_MOSAIC + "Titan_ISS_P19658_Mosaic_Global_4km.tif", size=(4040, 2020, 1), radius=2575000.0, lon0=180.0, out="titan.jpg"),
+    "Triton": dict(tif=USGS_MOSAIC + "Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif", size=(14138, 7069, 3), radius=1350000.0, lon0=0.0, out="triton.jpg",
+                   sharp=USGS_MOSAIC + "Triton_Voyager2_Orthographic_RGB_Mosaic_600m.tif"),
+}
+
+TRITON_PLAIN = (115, 112, 107)  # also GlobeCatalog.cs, PlainColor
 
 OPAL_MAST = "https://archive.stsci.edu/missions/hlsp/opal/"
 # name: cycle dir, product stem, color filters, grid size (w, h), degrees per pixel, node grid?, README quotes that must be present,
@@ -420,6 +434,93 @@ def prepare_stage2(verify):
         save_jpeg(rgb, spec["out"])
 
 
+def prepare_moons():
+    for name, spec in MOONS.items():
+        print(f"== {name}")
+        path = download(spec["tif"], CACHE / "moons" / spec["tif"].rsplit("/", 1)[1])
+        print(f"  source sha256 {sha256(path)}")
+        out = resample_global_geotiff(path, spec["radius"], spec["lon0"], spec["size"])
+        rgb = np.repeat(out, 3, axis=2) if out.shape[2] == 1 else out
+        mend_seam(rgb, spec["lon0"])
+        if "sharp" in spec:
+            rgb = sharpen_triton(rgb, spec)
+        area = np.cos(np.radians(90 - (np.arange(HEIGHT) + 0.5) * 180 / HEIGHT))
+        black = (rgb.max(axis=2) <= 8).mean(axis=1)
+        print(f"  black: {100 * (black * area).sum() / area.sum():.2f}% of the globe")
+        save_jpeg(rgb, spec["out"])
+
+
+def close_holes(valid, deg, pitch):
+    """The mask with holes up to twice `deg` degrees wide filled in: grown by `deg`, then shrunk again."""
+    grown = ~erode_mask(~valid, deg, pitch)
+    return erode_mask(grown, deg, pitch)
+
+
+def mend_seam(rgb, lon0):
+    """The source's first and last columns meet at lon0 + 180, and some files have a dark line there. If the output columns beside that meridian are
+    clearly darker than the ones next to them, they are drawn anew between those."""
+    at = int(((lon0 + 180) % 360 + 180) % 360 / 360 * WIDTH)
+    column = lambda k: luminance(rgb[:, (at + k) % WIDTH]).mean()
+    level = (column(-4) + column(3)) / 2
+    bad = [k for k in range(-3, 3) if column(k) < 0.93 * level]
+    if bad:
+        a, b = bad[0] - 1, bad[-1] + 1
+        for k in bad:
+            t = (k - a) / (b - a)
+            rgb[:, (at + k) % WIDTH] = rgb[:, (at + a) % WIDTH] * (1 - t) + rgb[:, (at + b) % WIDTH] * t
+        print(f"  mended {len(bad)} dark columns at the file's edge, east longitude {(lon0 + 180) % 360:g}")
+
+
+def sharpen_triton(full, spec):
+    """Triton: the sharp picture of the side that Voyager 2 passed (USGS's orthographic mosaic, as seen from above 18 N, 15 E), over the full map,
+    which is blurred elsewhere and has noisy colors. The full map keeps its light and dark, scaled to the sharp picture where both exist, and gets
+    that picture's average color. Where neither has a picture (the north, in the dark in 1989) there is one plain color."""
+    import rasterio
+    path = download(spec["sharp"], CACHE / "moons" / spec["sharp"].rsplit("/", 1)[1])
+    print(f"  sharp side: sha256 {sha256(path)}")
+    with rasterio.open(path) as ds:
+        t, params = ds.transform, ds.crs.to_dict()
+        assert params["proj"] == "ortho" and (params["lat_0"], params["lon_0"], params["R"]) == (18, 15, spec["radius"]), params
+        assert t.a == 600 and t.e == -600 and t.b == 0 and t.d == 0
+        sharp = np.moveaxis(ds.read(), 0, -1).astype(np.float32)
+    lat = np.radians(90 - (np.arange(HEIGHT) + 0.5) * 180 / HEIGHT)[:, None]
+    dlon = np.radians(-180 + (np.arange(WIDTH) + 0.5) * 360 / WIDTH - 15)[None, :]
+    lat0 = math.radians(18)
+    up = np.sin(lat0) * np.sin(lat) + np.cos(lat0) * np.cos(lat) * np.cos(dlon)  # 1 at the middle of the picture, 0 at the moon's edge
+    column = (spec["radius"] * np.cos(lat) * np.sin(dlon) - t.c) / 600 - 0.5
+    row = (t.f - spec["radius"] * (np.cos(lat0) * np.sin(lat) - np.sin(lat0) * np.cos(lat) * np.cos(dlon))) / 600 - 0.5
+    h, w = sharp.shape[:2]
+    inside = (up > 0.02) & (column > 1) & (column < w - 3) & (row > 1) & (row < h - 3)
+    # 3 x 3 average: the output has 2 km per pixel, the source 0.6.
+    padded = np.pad(sharp, ((1, 1), (1, 1), (0, 0)), mode="edge")
+    soft = sum(padded[1 + dy:1 + dy + h, 1 + dx:1 + dx + w] for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9
+    c0, r0 = np.clip(column.astype(int), 0, w - 2), np.clip(row.astype(int), 0, h - 2)
+    fc, fr = (column - c0)[..., None], (row - r0)[..., None]
+    over = (soft[r0, c0] * (1 - fc) + soft[r0, c0 + 1] * fc) * (1 - fr) + (soft[r0 + 1, c0] * (1 - fc) + soft[r0 + 1, c0 + 1] * fc) * fr
+    pitch = 360 / WIDTH
+    # Deep shadows inside the picture are as black as the space around it: holes up to 4 degrees wide are closed.
+    good = inside & close_holes(over.max(axis=2) > 6, 2, pitch)
+    weight = np.mean([erode_mask(good, d, pitch) for d in np.arange(0.5, 5.01, 0.5)], axis=0) * smooth_step((up - 0.05) / 0.25)
+
+    has_full = full.max(axis=2) > 8
+    both = (weight > 0.9) & has_full
+    light = luminance(full)
+    gain = luminance(over)[both].mean() / light[both].mean()
+    color = over[both].mean(axis=0) / luminance(over)[both].mean()
+    base = np.where(has_full, light * gain, 0)[..., None] * color
+    print(f"  the full map's light is scaled by {gain:.2f}; its color becomes {np.round(color, 3)} of its light; sharp picture on "
+          f"{100 * (weight * np.cos(lat)).sum() / (np.cos(lat) * WIDTH).sum():.0f}% of the globe")
+    out = np.where((weight > 0)[..., None], over * weight[..., None] + np.where(has_full[..., None], base, over) * (1 - weight)[..., None], base)
+
+    # The far north, which nobody has pictured, gets one plain color: the map's average from the equator to 20 N. Its edge is soft over 3 degrees.
+    some = has_full | (weight > 0)
+    tropic = some & (lat > 0) & (lat < math.radians(20))
+    plain = np.round(weighted_mean(out, tropic * np.cos(lat)))
+    soft = np.mean([erode_mask(some, d, pitch) for d in np.arange(0.5, 3.01, 0.5)], axis=0)[..., None]
+    print(f"  the far north: plain color {plain} on {100 * ((1 - some) * np.cos(lat)).sum() / (np.cos(lat) * WIDTH).sum():.0f}% of the globe")
+    assert tuple(plain) == TRITON_PLAIN, "GlobeCatalog.cs has this color too (PlainColor): change both"
+    return out * soft + plain * (1 - soft)
+
 
 def interp_axis(a, pos, axis, wrap):
     """Linear interpolation of array a along `axis` at fractional index positions `pos` (sample k is at index k). With wrap the
@@ -726,13 +827,15 @@ def prepare_opal(verify):
 def main():
     args = sys.argv[1:]
     verify = "--no-verify" not in args
-    which = next((a for a in args if a in ("stage1", "stage2", "opal", "all")), "all")
+    which = next((a for a in args if a in ("stage1", "stage2", "moons", "opal", "all")), "all")
     if which in ("stage1", "all"):
         prepare_earth(verify)
         prepare_moon()
         prepare_mars(verify)
     if which in ("stage2", "all"):
         prepare_stage2(verify)
+    if which in ("moons", "all"):
+        prepare_moons()
     if which in ("stage2", "opal", "all"):
         prepare_opal(verify)
     return 0

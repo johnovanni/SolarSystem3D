@@ -30,6 +30,9 @@ public interface IMissionScene
 
     void WholePath();
 
+    /// <summary>Centers on a moon or planet and flies close to it, looking at it from the craft's side.</summary>
+    void CloseUp(CelestialBody body);
+
     /// <summary>The clock has reached or passed an event by running.</summary>
     void EventReached();
 
@@ -177,6 +180,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         _main.SelectedBody = view?.Selected is { } body ? _main.System!.Current(body) : null;
         Scene?.Leave(view?.Scene);
         Craft = null;
+        CloseUpBody = null;
         OnMissionChanged();
         _main.RefreshInfo(); // at once, also if the clock runs
     }
@@ -225,6 +229,27 @@ public sealed partial class MissionsViewModel : ObservableObject
         if (!IsOn) return;
         View = MissionView.WholePath;
         Scene?.WholePath();
+    }
+
+    /// <summary>A moon nearer than this is worth a close-up, km. Farther off, even Ganymede is narrower than our Moon is from Earth.</summary>
+    internal const double CloseUpKm = 600_000;
+
+    /// <summary>The moon being passed, if it is near and the app has a map of it: worth a close-up, for from the craft it can look small. Set with the facts.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CloseUpText), nameof(HasCloseUp))]
+    private CelestialBody? _closeUpBody;
+
+    public bool HasCloseUp => CloseUpBody is not null;
+    public string CloseUpText => CloseUpBody is { } moon ? $"Close-up of {moon.Name}" : "";
+
+    /// <summary>Shows the moon close by, from the side the craft sees. "Back to Voyager 1" or Ride along goes back.</summary>
+    [RelayCommand]
+    private void CloseUp()
+    {
+        if (!IsOn || CloseUpBody is not { } moon) return;
+        View = MissionView.Elsewhere;
+        Scene?.CloseUp(moon);
+        _main.SelectedBody = moon;
     }
 
     /// <summary>Whether something else than the craft is selected, so that the panel needs a way back to it.</summary>

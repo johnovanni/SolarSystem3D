@@ -21,6 +21,7 @@ public class MissionsViewModelTests
         public object CaptureView() { Asked.Add("capture"); return View; }
         public void RideAlong(bool waitForCamera) => Asked.Add(waitForCamera ? "arrive" : "ride");
         public void WholePath() => Asked.Add("whole");
+        public void CloseUp(CelestialBody body) => Asked.Add("close-up of " + body.Name);
         public void EventReached() => Asked.Add("event");
         public void DateSet() => Asked.Add("date");
         public void Leave(object? view) => Asked.Add(ReferenceEquals(view, View) ? "leave to the same view" : "leave to another view");
@@ -33,6 +34,35 @@ public class MissionsViewModelTests
         vm.Missions.Scene = scene;
         vm.Clock.Utc = Before;
         return (vm, vm.Missions, system, scene);
+    }
+
+    /// <summary>A moon with a map that is near can be looked at from close by, and there is a way back.</summary>
+    [Fact]
+    public void AMoonBeingPassedHasACloseUp()
+    {
+        var (vm, missions, _, scene) = Open();
+        missions.StartCommand.Execute(Voyager2);
+        Assert.False(missions.HasCloseUp); // the launch: our own Moon is near, but it is not being passed
+        foreach (string moon in new[] { "Ganymede", "Triton" })
+        {
+            missions.GoToEventCommand.Execute(Named(Voyager2, moon));
+            Assert.Equal("Close-up of " + moon, missions.CloseUpText);
+            scene.Asked.Clear();
+            missions.CloseUpCommand.Execute(null);
+            Assert.Equal(["close-up of " + moon], scene.Asked);
+            Assert.Equal(moon, vm.SelectedBody!.Name);
+            Assert.Equal(MissionView.Elsewhere, missions.View);
+            Assert.True(missions.CanGoBack);
+            missions.BackToCraftCommand.Execute(null);
+            Assert.Equal("ride", scene.Asked[^1]);
+            Assert.Same(missions.Craft, vm.SelectedBody);
+        }
+        missions.GoToEventCommand.Execute(Named(Voyager2, "Uranus"));
+        Assert.False(missions.HasCloseUp); // Miranda has no map
+        Assert.Equal("", missions.CloseUpText);
+        missions.GoToEventCommand.Execute(Named(Voyager2, "Triton"));
+        missions.LeaveCommand.Execute(null);
+        Assert.False(missions.HasCloseUp);
     }
 
     private static MissionEvent Named(Mission m, string name) => m.Events.Single(e => e.Name == name);

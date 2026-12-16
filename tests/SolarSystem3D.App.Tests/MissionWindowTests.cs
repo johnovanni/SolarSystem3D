@@ -144,7 +144,7 @@ public class MissionWindowTests
         Assert.Equal(8, TestWindow.Visible<Button>(w.Find<MissionBar>()).Count(b => b.DataContext is ViewModels.MissionEventItem));
         w.Vm.Missions.StartCommand.Execute(Voyager2);
         w.Seconds(2);
-        Assert.Equal(7, TestWindow.Visible<Button>(w.Find<MissionBar>()).Count(b => b.DataContext is ViewModels.MissionEventItem));
+        Assert.Equal(8, TestWindow.Visible<Button>(w.Find<MissionBar>()).Count(b => b.DataContext is ViewModels.MissionEventItem));
     });
 
     // ------------------------------------------------------------------ moons and maps behind the craft
@@ -162,14 +162,16 @@ public class MissionWindowTests
         w.Seconds(0.1);
     }
 
+    private static Core.Globes.GlobeSpec? Globe(SolarSystem3D.Core.Bodies.CelestialBody body) => Core.Globes.GlobeCatalog.TryGet(body.Id, out var spec) ? spec : null;
+
     /// <summary>The ball drawn for a body: its mesh, and its radius on screen in pixels.</summary>
     private static (MeshGeometry3D Mesh, double Pixels) Ball(TestWindow w, SolarSystem3D.Core.Bodies.CelestialBody body, double scale = 1)
     {
         var at = body.Position - w.Controller.Center!.Position;
-        double radius = body.RadiusKm / 149_597_870.7 * scale;
+        double radius = (Globe(body)?.EquatorialKm ?? body.RadiusKm) / 149_597_870.7 * scale;
         IEnumerable<GeometryModel3D> Models(Model3D? m) => m switch { Model3DGroup g => g.Children.SelectMany(Models), GeometryModel3D one => [one], _ => [] };
         var model = w.Viewport.Children.OfType<ModelVisual3D>().SelectMany(v => Models(v.Content)).Single(g => g.Transform.Value is var t &&
-            Math.Abs(t.M11 / radius - 1) < 1e-6 && (new Vector3D(t.OffsetX - at.X, t.OffsetY - at.Y, t.OffsetZ - at.Z)).Length < 1e-3 * radius);
+            Math.Abs(new Vector3D(t.M11, t.M12, t.M13).Length / radius - 1) < 1e-6 && (new Vector3D(t.OffsetX - at.X, t.OffsetY - at.Y, t.OffsetZ - at.Z)).Length < 1e-3 * radius);
         var proj = new Rendering.Projector((PerspectiveCamera)w.Viewport.Camera!, w.Viewport.ActualWidth, w.Viewport.ActualHeight);
         return ((MeshGeometry3D)model.Geometry, proj.PixelSize(radius, new Point3D(at.X, at.Y, at.Z)));
     }
@@ -191,6 +193,7 @@ public class MissionWindowTests
     [Theory]
     [InlineData(0, "Io")]
     [InlineData(0, "Titan")]
+    [InlineData(1, "Ganymede")]
     [InlineData(1, "Triton")]
     public void AMoonThatIsPassedIsNamedAndRound(int mission, string name) => TestWindow.Run(() =>
     {
@@ -214,13 +217,14 @@ public class MissionWindowTests
             var place = moon.Position - w.Controller.Center!.Position;
             var proj = new Rendering.Projector((PerspectiveCamera)w.Viewport.Camera!, w.Viewport.ActualWidth, w.Viewport.ActualHeight);
             if (!proj.TryProject(new Point3D(place.X, place.Y, place.Z), out var at) || !proj.IsOnScreen(at, pixels)) continue; // out of view it may be simple
-            if (!flat.TryGetValue(mesh, out double gap)) flat[mesh] = gap = Flat(mesh);
             meshes.Add(mesh);
-            Assert.True(gap * pixels < 0.5, $"{name} is {2 * pixels:F0} pixels wide, and its sides are {gap * pixels:F2} pixels off");
         }
-        Assert.Equal(name == "Io" ? 1 : 2, meshes.Count); // Io comes into view only when it looks large already
+        var globe = Assert.Single(meshes); // these moons are globes, which have one fine mesh at any size (180 by 90 sides)
+        Assert.True(globe.Positions.Count > 16_000);
+        Assert.Equal(Globe(moon)!.PolarRatio, globe.Positions.Max(p => p.Z), 0.001);
         // The other moons stay simple.
-        var others = w.Vm.System.Moons.Where(m => m.RadiusKm > 100 && m != moon && m.Id != "301").ToList();
+        var others = w.Vm.System.Moons.Where(m => m.RadiusKm > 100 && Globe(m) is null).ToList();
+        foreach (var m in others) flat.TryAdd(Ball(w, m).Mesh, Flat(Ball(w, m).Mesh));
         Assert.True(others.Count(m => flat.GetValueOrDefault(Ball(w, m).Mesh, 1) < 0.005) <= 2);
     });
 
@@ -238,7 +242,7 @@ public class MissionWindowTests
         var center = w.Controller.Center!.Position;
         var proj = new Rendering.Projector((PerspectiveCamera)w.Viewport.Camera!, w.Viewport.ActualWidth, w.Viewport.ActualHeight);
         int fine = 0, outOfView = 0;
-        foreach (var moon in w.Vm.System!.Moons.Where(m => m.Id != "301"))
+        foreach (var moon in w.Vm.System!.Moons.Where(m => Globe(m) is null))
         {
             var p = moon.Position - center;
             var at = new Point3D(p.X, p.Y, p.Z);
@@ -445,8 +449,13 @@ public class MissionWindowTests
                     if (Math.Max(pixels[at], Math.Max(pixels[at + 1], pixels[at + 2])) <= 8) black += area;
                 }
             }
-            Assert.True((spec.HasBlackAreas && spec.FilledNorthOf is null) == black / all > 0.01, $"{spec.Name}: {black / all:P2} is black");
-            if (spec.BodyId is "699" or "799" or "899") Assert.Equal(0, black);
+            Assert.True((spec.HasBlackAreas && spec.FilledNorthOf is null && spec.PlainColor is null) == black / all > 0.01, $"{spec.Name}: {black / all:P2} is black");
+            if (spec.BodyId is "699" or "799" or "899" or "801") Assert.Equal(0, black);
+            if (spec.PlainColor is null) continue;
+            // The plain color in the catalog is the one in the picture: a third of Triton, all of it in the north.
+            var filled = new Core.Globes.BlackAreas(pixels, wide, high, plainColor: spec.PlainColor);
+            Assert.Equal(1, filled.PartOfDisk(new AstroCore.Astronomy.Vector3d(0, 0, 1.2), 1), 0.02);
+            Assert.Equal(0, filled.PartOfDisk(new AstroCore.Astronomy.Vector3d(0, 0, -100), 1), 0.01);
         }
     });
 
@@ -970,7 +979,7 @@ public class MissionWindowTests
         w.Seconds(0.1);
         var accent = ((SolidColorBrush)Application.Current.Resources["AccentBrush"]).Color;
         var controls = MissionParts(w).SelectMany(p => p is UserControl ? TestWindow.Visible<Control>(p).Where(c => c is Button or TextBox) : [(Control)p]).ToList();
-        Assert.Equal(2 + 1 + 2 + 1 + 8 + 2 + 3, controls.Count); // tabs, box, missions, close, events, previous and next, three in the panel
+        Assert.Equal(2 + 1 + 2 + 1 + 8 + 2 + 4, controls.Count); // tabs, box, missions, close, events, previous and next, four in the panel (Io has a close-up)
         foreach (var control in controls)
         {
             Border Ring() => (Border)VisualTreeHelper.GetChild(control, 0);

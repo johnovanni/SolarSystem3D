@@ -43,8 +43,27 @@ public static class GlobeCatalog
         Make("999", "Pluto", "pluto", BodyRotations.Pluto,
             "Black-and-white New Horizons mosaic. South of about 30°S was in darkness during the flyby and is unmapped (black).",
             "New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology", hasBlackAreas: true),
+        Make("501", "Io", "io", BodyRotations.Io,
+            "Voyager and Galileo pictures. Color made from infrared, green and violet light: stronger than the eye would see. " +
+            "Io's volcanoes keep changing it, so it will not match this date exactly.", Usgs + "; NASA/JPL (Voyager, Galileo)"),
+        Make("502", "Europa", "europa", BodyRotations.Europa,
+            "Black-and-white pictures from Voyager and Galileo, some much sharper than others. A small area around the south pole was not pictured (black).",
+            Usgs + "; NASA/JPL (Voyager, Galileo)"),
+        Make("503", "Ganymede", "ganymede", BodyRotations.Ganymede,
+            "Voyager and Galileo pictures. Color made from infrared, green and violet light: not as the eye sees. Small areas near the poles were not pictured (black).",
+            Usgs + "; NASA/JPL (Voyager, Galileo)"),
+        Make("504", "Callisto", "callisto", BodyRotations.Callisto,
+            "Black-and-white pictures from Voyager and Galileo, some much sharper than others. A small area near the south pole was not pictured (black).",
+            Usgs + "; NASA/JPL (Voyager, Galileo)"),
+        MakeTitan(),
+        Make("801", "Triton", "triton", BodyRotations.Triton,
+            "Voyager 2 pictures from August 1989, the only ones from close by. Color made from orange, violet and ultraviolet light: stronger than the eye would see. " +
+            "Only the side that Voyager 2 passed is sharp and in color. The far north was in winter darkness and has never been pictured, so a plain color is shown there.",
+            "NASA/JPL (Voyager 2); Paul Schenk (Lunar and Planetary Institute); " + Usgs, hasBlackAreas: true, plainColor: 0x73706B),
         MakeSun(),
     };
+
+    private const string Usgs = "USGS Astrogeology Science Center";
 
     // Hubble OPAL (Outer Planet Atmospheres Legacy), CC BY 4.0; the credit names are the product's own license attribution.
     private const string OpalCredit = "NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL)";
@@ -70,6 +89,16 @@ public static class GlobeCatalog
             HasBlackAreas: true);
     }
 
+    // Titan, like Venus: with "Feature names" off it is a plain orange ball, as the Voyagers saw it; with names on it shows the surface.
+    private static GlobeSpec MakeTitan() => Make("606", "Titan", "titan", BodyRotations.Titan,
+        "Surface in infrared light (Cassini, 2004 to 2014), seen through the haze. The eye would see only haze.",
+        "NASA/JPL-Caltech/SSI (Cassini ISS); " + Usgs) with
+    {
+        SurfaceMapOnlyWithNames = true,
+        CaptionWithoutNames = "Titan is wrapped in orange haze, which is all that the eye, and Voyager 1, could see. " +
+                              "Turn on Feature names to see the surface in infrared light (Cassini).",
+    };
+
     private static GlobeSpec MakeSun()
     {
         var (eq, polar) = BodyConstants.Radii("sun");
@@ -88,10 +117,10 @@ public static class GlobeCatalog
     }
 
     private static GlobeSpec Make(string id, string name, string file, IBodyRotation rotation, string caption, string credit, string? featureFile = "", bool hasBlackAreas = false,
-        double? filledNorthOf = null)
+        double? filledNorthOf = null, int? plainColor = null)
     {
         var (eq, polar) = BodyConstants.Radii(name);
         return new GlobeSpec(id, name, file + ".jpg", rotation, eq, polar, caption, credit, featureFile == "" ? file + ".tsv" : featureFile,
-            HasBlackAreas: hasBlackAreas, FilledNorthOf: filledNorthOf);
+            HasBlackAreas: hasBlackAreas, FilledNorthOf: filledNorthOf, PlainColor: plainColor);
     }
 }

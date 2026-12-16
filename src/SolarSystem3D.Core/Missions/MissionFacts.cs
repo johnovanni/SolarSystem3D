@@ -27,7 +27,10 @@ public sealed record NearBody(CelestialBody Body, double HeightKm, double Speed)
 public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm, double EarthKm, double SunSpeed, PathLabel Label)
 {
     private const double AuKm = 149_597_870.7, LightKmPerSecond = 299_792.458;
-    private const string EarthId = "399", MoonId = "301", JupiterId = "599";
+    private const string EarthId = "399", JupiterId = "599";
+
+    /// <summary>Our own Moon.</summary>
+    public const string MoonId = "301";
 
     /// <summary>From here in, a distance says what it is measured to: the surface or the center.</summary>
     private const double CloseKm = 10_000_000;

@@ -54,6 +54,12 @@ public class FeatureNamesTests
     [InlineData("mercury.tsv", "Caloris Planitia", 31.6525, 161.9848)]
     [InlineData("venus.tsv", "Maxwell Montes", 65.2, 3.3)]
     [InlineData("pluto.tsv", "Sputnik Planitia", 19.51, 178.69)]
+    [InlineData("io.tsv", "Pele", -18.7, 104.7)]
+    [InlineData("europa.tsv", "Pwyll", -25.2, 88.6)]
+    [InlineData("ganymede.tsv", "Osiris", -38.1, -166.4)]
+    [InlineData("callisto.tsv", "Valhalla", 14.7, -56.0)]
+    [InlineData("titan.tsv", "Xanadu", -15.0, -100.0)]
+    [InlineData("triton.tsv", "Cipango Planum", 11.5, 34.0)]
     public void Load_ReadsEmbeddedStage2(string file, string name, double latDeg, double lonEastDeg)
     {
         var f = Assert.Single(FeatureNames.Load(file), x => x.Name == name);
@@ -69,6 +75,12 @@ public class FeatureNamesTests
     [InlineData("mercury.tsv")]
     [InlineData("venus.tsv")]
     [InlineData("pluto.tsv")]
+    [InlineData("io.tsv")]
+    [InlineData("europa.tsv")]
+    [InlineData("ganymede.tsv")]
+    [InlineData("callisto.tsv")]
+    [InlineData("titan.tsv")]
+    [InlineData("triton.tsv")]
     public void Load_AllEmbeddedFilesParse(string file)
     {
         var list = FeatureNames.Load(file);
