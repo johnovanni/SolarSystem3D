@@ -291,6 +291,32 @@ public class ThinLinesTests(ITestOutputHelper output)
         }
     });
 
+    /// <summary>
+    /// How many shapes are in view changes with every turn and zoom, over 100,000 with the largest catalog of asteroids. The lists of corners, which are
+    /// kept to be used again, must stay few, and the shapes of no size that fill a mesh up must not be many.
+    /// </summary>
+    [Fact]
+    public void ManyCountsLeaveFewListsOfCorners() => TestApp.OnUiThread(() =>
+    {
+        const int most = 60_000;
+        var quads = new ScreenQuads();
+        var mesh = new MeshGeometry3D();
+        var p = new Point3D();
+        for (int count = 1; count <= most; count += 199)
+        {
+            quads.Begin();
+            for (int k = 0; k < count; k++) quads.Add(p, p, p, p);
+            quads.Put(mesh);
+            int made = mesh.Positions.Count / 4;
+            Assert.Equal(6 * made, mesh.TriangleIndices.Count);
+            Assert.InRange(made, count, Math.Max(count + 256, 1.25 * count + 1));
+        }
+        var (lists, shapes) = ScreenQuads.Kept;
+        output.WriteLine($"{lists} lists kept, for {shapes} shapes, {shapes * 24 / 1e6:F1} MB");
+        Assert.InRange(lists, 1, 45);
+        Assert.InRange(shapes, 1, 8 * most);
+    });
+
     /// <summary>The lines follow a change of the points and go away without any.</summary>
     [Fact]
     public void ThePointsCanChange() => TestApp.OnUiThread(() =>

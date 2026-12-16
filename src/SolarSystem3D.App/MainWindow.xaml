@@ -263,6 +263,8 @@ Space: play/pause   Home: overview   F: center on selected</TextBlock>
             <views:MissionBar DockPanel.Dock="Bottom" DataContext="{Binding Missions}" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="2"
                               Visibility="{Binding IsOn, Converter={StaticResource TrueToVisible}}"/>
             <Grid KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
+                <!-- Off: Ctrl+Shift+E and a double click of the middle button fit everything drawn into the view, but what is out of view is not drawn.
+                     Ctrl+Shift+O makes the camera a flat one, which the app's own views and lines are not made for. -->
                 <h:HelixViewport3D x:Name="Viewport" Background="#04060E" ClipToBounds="True"
                                    CameraRotationMode="Turntable" ModelUpDirection="0,0,1"
                                    RotateGesture="LeftClick" PanGesture="RightClick"
@@ -270,6 +272,7 @@ Space: play/pause   Home: overview   F: center on selected</TextBlock>
                                    ViewCubeOpacity="0.6" ViewCubeWidth="70" ViewCubeHeight="70"
                                    ZoomAroundMouseDownPoint="False" RotateAroundMouseDownPoint="False"
                                    IsInertiaEnabled="True" InfiniteSpin="False"
+                                   ZoomExtentsGesture="{x:Null}" ResetCameraGesture="{x:Null}" OrthographicToggleGesture="{x:Null}"
                                    ViewCubeFrontText="+Y" ViewCubeBackText="−Y" ViewCubeLeftText="−X" ViewCubeRightText="+X"
                                    ViewCubeTopText="N" ViewCubeBottomText="S">
                     <h:HelixViewport3D.Camera>

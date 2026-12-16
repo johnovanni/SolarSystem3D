@@ -28,11 +28,13 @@ Most of what the first check found is fixed. These are left.
 1. **Black areas on Saturn, Uranus and Neptune.** The Hubble maps have no picture there. At Uranus and Neptune, Voyager 2 flew over exactly those areas.
    You chose to keep such areas black. A note in the view says so when they are a clear part of what you see (5% or more).
    Real shadow is black too, and the note does not say which is which.
-2. **Very close to a far planet, such as Neptune, a few thin lines look broken or too thick.** Numbers get rounded that far from the Sun. It was so before.
+2. **Very close to a planet, a few thin lines look broken or too thick.** You can see it at Jupiter, in an orbit line at the lower right (not the spacecraft's
+   path), and at Saturn, Uranus and Neptune. Distances get rounded when something very near and something very far are in one view. It happened before too,
+   but it is now more common while the view moves. A tenth of a second after the view stops, the lines are drawn again and most are whole.
 3. **In the smallest window** the spacecraft's name covers Triton, and the message covers most of Io and, at launch, the top of Earth.
 4. **Hyperion's orbit line has a hook,** and Titan's does not quite close, near the dates of the Saturn flybys. The moons themselves are in the right place then.
-5. **"Moons in view"** at the bottom counts too many. It also counts moons outside the view when their planet is near it. At Io it says 108, and you see one,
-   with Jupiter far off to the side. It counted this way before.
+5. **"Moons in view"** at the bottom counts too many. It can count all moons of a planet, also those outside the view. When you pass Io it says 108,
+   but you see only Io. It counted this way before.
 
 ## Measured
 
@@ -89,7 +91,9 @@ Tell me if you want any of these another way.
     If no event lies between the two dates, a message you closed stays closed.
 15. **A moon that looks large** is drawn round and has its name, also in Explore. There are still no maps or colors of these moons.
 16. **All lines and dots are now drawn in a quicker way,** also in Explore. They look the same when the view is still. While it moves slowly, they can be
-    up to a twentieth too thick or too thin, which is less than a pixel.
+    up to a twentieth too thick or too thin, which is less than a pixel, and a few more thin lines look broken (fault 2).
+17. **Three hidden shortcuts of the 3D view are off:** Ctrl+Shift+E, Ctrl+Shift+O, and a double click of the middle mouse button. They were never in the app's help,
+    and they could leave the view in a wrong place.
 
 ## Not checked
 

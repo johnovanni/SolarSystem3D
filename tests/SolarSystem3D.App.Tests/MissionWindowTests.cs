@@ -8,6 +8,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
+using HelixToolkit.Wpf;
 using SolarSystem3D.App.Controllers;
 using SolarSystem3D.App.Simulation;
 using SolarSystem3D.App.Views;
@@ -249,6 +250,28 @@ public class MissionWindowTests
             Assert.True(isFine == (inView && px >= 12), $"{moon.Name}: {2 * px:F0} pixels wide, in view {inView}, fine {isFine}");
         }
         Assert.True(outOfView > 0 && fine > 0, $"{outOfView} out of view, {fine} fine");
+    });
+
+    /// <summary>
+    /// HelixToolkit has gestures of its own that fit everything into the view or make the camera a flat one. The first goes by the shapes that are drawn, and
+    /// those out of view are not. After the second, Overview and Go to do nothing. So they are off, and the other gestures are as they were.
+    /// </summary>
+    [Fact]
+    public void NoGestureFitsEverythingOrFlattensTheView() => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow();
+        static string Name(InputGesture? gesture) => gesture switch
+        {
+            KeyGesture key => $"{key.Modifiers}+{key.Key}", MouseGesture mouse => $"{mouse.Modifiers}+{mouse.MouseAction}", _ => "",
+        };
+        var gestures = w.Viewport.CameraController!.InputBindings.Cast<InputBinding>().Select(b => (b.Command, Gesture: Name(b.Gesture))).Where(b => b.Gesture != "").ToList();
+        string[] Of(ICommand command) => [.. gestures.Where(g => g.Command == command).Select(g => g.Gesture)];
+        Assert.Empty(Of(CameraController.ZoomExtentsCommand));
+        Assert.Empty(Of(HelixViewport3D.OrthographicToggleCommand));
+        Assert.Equal(["None+Home"], Of(CameraController.ResetCameraCommand)); // the app takes this key first, for Overview
+        Assert.Equal(["None+LeftClick"], Of(CameraController.RotateCommand));
+        Assert.Equal(["None+RightClick", "None+MiddleClick"], Of(CameraController.PanCommand));
+        Assert.Equal(["Control+U"], Of(CameraController.TopViewCommand));
     });
 
     [Fact]

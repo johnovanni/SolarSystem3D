@@ -6,6 +6,7 @@ namespace SolarSystem3D.App.Rendering;
 /// <summary>
 /// HelixToolkit's squares of the same size everywhere on the screen, made several times quicker: there are about 10,000 for the asteroids and comets, and
 /// each change of the camera has them all made again. Those out of view are left out.
+/// <para>To show other points, set a new list. A list that is changed in place is not drawn again.</para>
 /// </summary>
 public sealed class QuickPoints : PointsVisual3D
 {

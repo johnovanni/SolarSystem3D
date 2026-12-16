@@ -7,6 +7,7 @@ namespace SolarSystem3D.App.Rendering;
 /// HelixToolkit's lines of the same width everywhere on the screen, with two differences. They stay thin where they pass the camera: HelixToolkit makes
 /// two triangles for a straight piece, and if one end of it is behind the camera these cross over, which shows as a wide band. Here such a piece is
 /// cut off just in front of the camera. And pieces that are out of view are left out, so that a change of the camera costs less.
+/// <para>To show other lines, set a new list as the points. A list that is changed in place is not drawn again.</para>
 /// </summary>
 public sealed class ThinLines : LinesVisual3D
 {

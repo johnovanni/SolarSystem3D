@@ -14,11 +14,16 @@ namespace SolarSystem3D.App.Rendering;
 /// a twentieth of its distance from the nearest of them, or has turned by a degree: until then they are at most a twentieth too thick or too thin, a small
 /// part of a pixel. Once it stands still they are made again, exactly for where it is.
 /// </para>
+/// <para>
+/// Known fault: with the camera very close to something, WPF rounds the depth of what is far away, and parts of thin lines there are missing. That is so
+/// with HelixToolkit's lines too, but up to two and a half times as much with shapes that are kept. A nearest distance some 300 times as large cures it, but cuts
+/// off what is near.
+/// </para>
 /// </summary>
 internal sealed class ScreenQuads
 {
-    /// <summary>The mesh is made for a whole number of these many shapes, so that the same list of corners can be used again and again.</summary>
-    private const int Batch = 256;
+    /// <summary>A mesh is made for at least this many shapes.</summary>
+    private const int Fewest = 256;
 
     /// <summary>How far the camera may move, as a part of its distance from the nearest shape, and turn, before the shapes are made again.</summary>
     private const double MayMove = 0.05, MayTurnDegrees = 1;
@@ -26,7 +31,14 @@ internal sealed class ScreenQuads
     /// <summary>The camera stands still when it has not moved for this long. The bodies, and with them the camera, can be 40 ms between two moves.</summary>
     private static readonly TimeSpan Still = TimeSpan.FromMilliseconds(100);
 
+    /// <summary>
+    /// The lists of corners that were needed so far, by the number of shapes, to be used again and again. There are only a few: see <see cref="RoundUp"/>.
+    /// With 200,000 shapes they take about 40 MB at most.
+    /// </summary>
     private static readonly Dictionary<int, Int32Collection> Corners = [];
+
+    /// <summary>How many lists of corners are kept, and for how many shapes in all.</summary>
+    internal static (int Lists, long Shapes) Kept => (Corners.Count, Corners.Keys.Sum(n => (long)n));
 
     private readonly List<Point3D> _positions = [];
 
@@ -146,7 +158,7 @@ internal sealed class ScreenQuads
             mesh.Positions = null;
             return;
         }
-        int shapes = (_positions.Count / 4 + Batch - 1) / Batch * Batch;
+        int shapes = RoundUp(_positions.Count / 4);
         while (_positions.Count < 4 * shapes) _positions.Add(_positions[0]); // triangles of no size
         var corners = CornersFor(shapes);
         if (!ReferenceEquals(mesh.TriangleIndices, corners))
@@ -157,6 +169,18 @@ internal sealed class ScreenQuads
         var made = new Point3DCollection(_positions);
         made.Freeze();
         mesh.Positions = made;
+    }
+
+    /// <summary>
+    /// The next of 256, 320, 384, 448, 512, 640, 768 and so on: four sizes for each doubling. The number in view changes with every turn and zoom, so a
+    /// list for each number would fill the memory. Only powers of two would leave fewer lists, but up to twice as many corners as needed to draw.
+    /// </summary>
+    private static int RoundUp(int shapes)
+    {
+        int size = Fewest;
+        while (2 * size < shapes) size *= 2;
+        int step = size / 4;
+        return Math.Max(size, (shapes + step - 1) / step * step);
     }
 
     /// <summary>Two triangles for each, in HelixToolkit's order.</summary>
