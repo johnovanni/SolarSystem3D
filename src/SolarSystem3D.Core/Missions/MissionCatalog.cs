@@ -13,6 +13,9 @@ public static class MissionCatalog
     /// <summary>The source of both Voyagers' paths, as the facts have always said it. Only these two use the sentence about inferred tracking at Jupiter.</summary>
     internal const string VoyagerSource = "NASA/JPL, Voyager path files (NAIF archive)";
 
+    /// <summary>The source of Tianwen-1's path. Its calculated parts start from positions the probe radioed, so they have a sentence of their own.</summary>
+    internal const string TianwenSource = "Volunteers' path in JPL Horizons; later parts calculated here; descent from China's published flight data";
+
     /// <summary>Around the launch, 6 hours either way: long enough to watch Earth fall away behind the craft.</summary>
     private static readonly TimeSpan LaunchSlow = TimeSpan.FromHours(6);
 
@@ -148,7 +151,7 @@ public static class MissionCatalog
                 "The lander carrying the Zhurong rover touches down in Utopia Planitia. The marker stays there; the rover's drives are not drawn."),
             Later("Zhurong rover's last activity", "2022-05-18 12:00", "the rover's last activity",
                 "Zhurong goes into hibernation for the Martian winter. China has not heard from the rover since, and dust may be covering its solar panels."),
-        })) { SearchWords = "rover lander orbiter", Landing = LandingSites.Tianwen1, Source = "Volunteers' path in JPL Horizons; later parts calculated here; descent from China's published flight data",
+        })) { SearchWords = "rover lander orbiter", Landing = LandingSites.Tianwen1, Source = TianwenSource,
               AccuracyNote = "The shape of its descent comes from China's published flight data, but it is not a measured path. The rover's drives are not drawn." },
         new Mission("perseverance", "Perseverance", "Mars", "NASA", Utc("2020-07-30 11:50"), -168, Array.AsReadOnly(new[]
         {

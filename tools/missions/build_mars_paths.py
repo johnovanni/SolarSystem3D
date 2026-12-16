@@ -663,6 +663,23 @@ def paths():
     return out, corrections, entries
 
 
+def seconds_down(path, entry):
+    """Every second from 125 km up, and the touchdown."""
+    return np.r_[np.arange(entry, path[-1].end - 1e-3, 1.0), path[-1].end]
+
+
+def climb(heights):
+    """The most a craft goes up again after it has been lower, in meters."""
+    return 1000 * float((np.array(heights) - np.minimum.accumulate(heights)).max())
+
+
+def climbs(path, entry):
+    """That climb on the path, and on its source before it is moved onto the app's ground."""
+    piece, moments = lambda t: [s for s in path if s.start <= t][-1], seconds_down(path, entry)
+    return (climb([height(t, piece(t).at(t)[0]) for t in moments]),
+            climb([height(t, piece(t).source(np.array([t]))[0]) for t in moments]))
+
+
 def limit_parts(stretch):
     """The stretch, cut where it comes within 1,000 km of Mars's ground: [(start, end, limit of the fit in km)]."""
     if stretch.center != MARS:
@@ -811,6 +828,7 @@ def write_credits(stretches, corrections, entries, errors, frames):
         date = base.datetime.date.fromisoformat(text)
         return f"{date:%B} {date.day}, {date.year}"
 
+    rises = {craft: climbs(stretches[craft], entries[craft]) for craft in (CURIOSITY, PERSEVERANCE)}
     moment = lambda vector: vector[0].replace("T", " ") + " UTC"
     solid = sum(path[-1].solid or path[-2].solid for path in stretches.values())
     almost = 100 * max(part for _, part in errors.values())
@@ -885,7 +903,7 @@ def write_credits(stretches, corrections, entries, errors, frames):
               f"- **Distance along the ground.** From the speeds in figure 5a of Wei and others (2022), which were read from a picture. They lead to {zhurong_km:.0f} km; the",
               f"  landing place is {zhurong_way:.0f} km from where the descent starts. Moving the heights in that figure by {abs(zhurong_shift):.1f} km makes the two agree. It is probably good to about 10 km.",
               f"  After the parachute opens, the speed along the ground is not read from a figure. It is assumed to fade, by a factor of 2.7 every {PARACHUTE_SECONDS} seconds,",
-              "  which takes it from Mach 1.8 to about 0.5 in the 20 seconds that the papers give. The 2.7 km that the craft drifted sideways under it are left out.",
+              "  which takes it from Mach 1.8 to about 0.5 in the 20 seconds that the papers give. The 2.7 km that the craft drifted sideways in the last 10 km are left out.",
               "- **Direction.** The shortest way to the landing place. The real craft turned a little to both sides.",
               "- **Time.** Touchdown is 537 seconds after the entry: 279 to the parachute, 168 under it and 90 on the engine. Wei and others (2022) say 510 seconds. The app",
               "  uses 537, because Huang and others (2021) have it in their text and in both figures of the height, and Rao and others (2022) have it too. And 510 seconds",
@@ -933,7 +951,9 @@ def write_credits(stretches, corrections, entries, errors, frames):
     lines += ["", f"**Moved at touchdown.** The app's Mars is smooth, and the real ground where the solid descents end is {facts['least']:.1f} to {facts['most']:.1f} km lower. So the end of each solid descent",
               "is moved onto the app's ground, nothing at 125 km up and all of it at touchdown. Nearly all of the move is upward: along the ground",
               f"NASA's files end within {np.ceil(100 * facts['ends']) / 100:.2f} km of the places in the table. Pathfinder's is moved by the height of the app's ground above the real one, and",
-              "its last kilometers then go from there to the place.", "", "Sources:", ""]
+              "its last kilometers then go from there to the place.",
+              f"The move also makes two of them climb more on the way: Curiosity rises by {rises[CURIOSITY][0] / 1000:.1f} km in the app, where it really rose by {rises[CURIOSITY][1] / 1000:.1f} km,",
+              f"and Perseverance by {rises[PERSEVERANCE][0] / 1000:.2f} km, really {rises[PERSEVERANCE][1] / 1000:.2f} km.", "", "Sources:", ""]
     for title, *_, source, clock, remark in LANDINGS.values():
         lines.append(f"- **{title}.** Place: {source} . Time: {clock} . {remark}")
     lines += ["", "The place and time for Phoenix, Curiosity, InSight and Perseverance come from the notes and numbers inside NAIF's files where a file is named.",
@@ -1090,20 +1110,14 @@ def check():
     judge(0.0012 <= arrival_speed(TIANWEN) <= 0.0018, f"Zhurong: comes to the ground at {1000 * arrival_speed(TIANWEN):.1f} m/s; "
           + ", ".join(f"{1000 * above(end - zero - s):.0f} m up {s} s before" for s in (60, 30, 10)))
 
-    def climb(heights):
-        """The most a craft goes up again after it has been lower, in meters."""
-        return 1000 * float((np.array(heights) - np.minimum.accumulate(heights)).max())
-
     stretches, _, entries = paths()
     for craft, path in stretches.items():
-        moments = np.r_[np.arange(entries[craft], path[-1].end - 1e-3, 1.0), path[-1].end]
-        piece = lambda t: [s for s in path if s.start <= t][-1]
-        meant = climb([height(t, piece(t).at(t)[0]) for t in moments])
-        stored = climb([height(t, evaluate(tracks[craft], jd_of(t))[0]) for t in moments])
-        loose = 1 if craft == TIANWEN else 1000 * FIT_LOW_KM / 2         # the storing can add a little
-        text = f"{LANDINGS[craft][0]}: climbs by {stored:.0f} m at most on the way down, {meant:.0f} m before storing"
+        meant, source = climbs(path, entries[craft])
+        stored = climb([height(t, evaluate(tracks[craft], jd_of(t))[0]) for t in seconds_down(path, entries[craft])])
+        loose = 0.3 if craft == TIANWEN else 1000 * FIT_LOW_KM / 2         # the storing can add a little
+        text = f"{LANDINGS[craft][0]}: climbs by {stored:.1f} m at most on the way down, {meant:.1f} m before storing"
         if path[-1].solid:
-            text += f", {climb([height(t, piece(t).source(np.array([t]))[0]) for t in moments]):.0f} m in NASA's file"
+            text += f", {source:.0f} m in NASA's file"
         judge(stored <= meant + loose, text)
     if failed:
         raise SystemExit(f"{len(failed)} checks failed.")

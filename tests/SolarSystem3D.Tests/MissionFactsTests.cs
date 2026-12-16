@@ -573,7 +573,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void ACalculatedDescentSaysHowItWasWorkedOut()
     {
-        const string coasting = "Worked out from an earlier position and gravity, not tracked.";
+        const string coasting = "Worked out from one position and gravity, not tracked.";
         const string flightData = "Height and speed are read from China's published flight data; the positions are worked out from them, not tracked.";
         const string straight = "A straight line to the landing place from where its sensors' record ends, slowing down as under a parachute; not measured.";
         string Accuracy(string id, DateTime utc)
@@ -591,6 +591,17 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(coasting, Accuracy("pathfinder", Utc(1997, 7, 4, 16).AddMinutes(51).AddSeconds(20)));
         foreach (int before in new[] { 120, 1 }) Assert.Equal(straight, Accuracy("pathfinder", Get("pathfinder").Landing!.TouchdownUtc.AddSeconds(-before)));
         Assert.Contains("descent from China's published flight data", tianwen.Source);
+
+        // Far from the ground too, Tianwen-1's calculated parts start from a position it radioed. Pathfinder's first two months start from the launch.
+        foreach (var utc in new[] { Utc(2021, 2, 5, 6), Utc(2021, 2, 8), Utc(2021, 2, 10, 11), Utc(2021, 5, 14, 22).AddMinutes(20) })
+        {
+            var facts = At(tianwen, utc);
+            Assert.Equal((MissionFactsKind.Flying, PathLabel.Calculated), (facts.Kind, facts.Label));
+            Assert.Equal(coasting + " " + tianwen.AccuracyNote, Value(facts.Rows, "Accuracy"));
+        }
+        var pathfinder = Get("pathfinder");
+        Assert.Equal(PathLabel.Calculated.Accuracy() + " " + pathfinder.AccuracyNote, Value(At(pathfinder, Utc(1997, 1, 4)).Rows, "Accuracy"));
+        Assert.StartsWith("Worked out from the known dates and gravity", PathLabel.Calculated.Accuracy());
     }
 
     [Fact]

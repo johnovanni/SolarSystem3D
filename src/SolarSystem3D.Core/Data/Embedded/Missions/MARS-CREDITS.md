@@ -171,7 +171,7 @@ From there the shape of the descent is real, but the line stays dashed, because 
 - **Distance along the ground.** From the speeds in figure 5a of Wei and others (2022), which were read from a picture. They lead to 755 km; the
   landing place is 745 km from where the descent starts. Moving the heights in that figure by 0.3 km makes the two agree. It is probably good to about 10 km.
   After the parachute opens, the speed along the ground is not read from a figure. It is assumed to fade, by a factor of 2.7 every 12 seconds,
-  which takes it from Mach 1.8 to about 0.5 in the 20 seconds that the papers give. The 2.7 km that the craft drifted sideways under it are left out.
+  which takes it from Mach 1.8 to about 0.5 in the 20 seconds that the papers give. The 2.7 km that the craft drifted sideways in the last 10 km are left out.
 - **Direction.** The shortest way to the landing place. The real craft turned a little to both sides.
 - **Time.** Touchdown is 537 seconds after the entry: 279 to the parachute, 168 under it and 90 on the engine. Wei and others (2022) say 510 seconds. The app
   uses 537, because Huang and others (2021) have it in their text and in both figures of the height, and Rao and others (2022) have it too. And 510 seconds
@@ -234,6 +234,8 @@ Latitude from Mars's center, longitude to the east, on today's map grid (IAU 200
 is moved onto the app's ground, nothing at 125 km up and all of it at touchdown. Nearly all of the move is upward: along the ground
 NASA's files end within 0.26 km of the places in the table. Pathfinder's is moved by the height of the app's ground above the real one, and
 its last kilometers then go from there to the place.
+The move also makes two of them climb more on the way: Curiosity rises by 1.3 km in the app, where it really rose by 0.5 km,
+and Perseverance by 0.25 km, really 0.02 km.
 
 Sources:
 
