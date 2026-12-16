@@ -71,7 +71,9 @@ Pathfinder's descent is a table in NASA's Planetary Data System, with an older m
 It covers 141 to 9 km. The 48 seconds before it and the 135 seconds after it are calculated.
 
 **Straight lines.** Pathfinder's last kilometers and Tianwen-1 below 125 km follow a straight line to the landing place. They start at the craft's own
-speed and slow down to rest: `1 - (1 - u)^n` of the way after the part `u` of the time. The tool stops if n is not between 1 and 10.
+speed and slow down to 65 m/s (Tianwen-1) or 55 m/s (Pathfinder), about what a parachute gives there. After the part `u` of the time the craft has
+done `e u + (1 - e) (1 - (1 - u)^n)` of the way, where `e` is what the end speed alone would cover. Pathfinder can't end at 65 m/s: in its 135 seconds
+that is 8.8 km, and its line is 8.4 km. The tool stops if no curve fits, or if it brakes harder than the 16 g Pathfinder measured.
 
 **Joins.** A dashed piece is moved to meet a solid one. Otherwise the Sun-centered one meets the planet-centered one, and the earlier one meets the
 later one. The fit is within 10 km in cruise, 1 km near planets, and 0.1 km below 1,000 km from Mars.
@@ -85,7 +87,7 @@ later one. The fit is within 10 km in cruise, 1 km near planets, and 0.1 km belo
 | Corrections between the volunteers' solutions for Tianwen-1 | 103 to 198 km |
 | Landing places | under 1 m from the published ones; before the move, NASA's files were within 0.26 km along the ground |
 | Pathfinder's measured descent | starts 4.84 km from JPL's path |
-| n of the straight lines | 6.29 Pathfinder, 3.41 Tianwen-1 |
+| n of the straight lines | 45.69 Pathfinder, 3.53 Tianwen-1 |
 | Calculated start, tried on six missions | 0.017% to 0.080% of the path |
 | Step between pieces, with the app's planets | 2.00 km at most |
 

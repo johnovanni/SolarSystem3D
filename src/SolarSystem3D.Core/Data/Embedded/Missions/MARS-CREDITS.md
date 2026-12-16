@@ -118,10 +118,11 @@ corrections. The same calculation, made for the six missions whose real start is
 The percentage is of the path's length. So Pathfinder's dashed start is probably right to about 0.1%. It is not measured.
 
 **Pathfinder's last kilometers.** The measured descent (next section) ends 9.0 km up, 135 seconds before touchdown. From there the
-path is a straight line to the landing place, seen from the ground of Mars. It starts at the craft's own speed and slows down to rest at
-touchdown. **The slowing-down is a simple curve, not measured.** The real craft was slowed to about 68 m/s by its parachute, and still fell
-at 61 m/s when its rockets fired 98 m up (https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/document/edler_ds.htm).
-The curve comes close to the ground sooner: it is under 100 m up for the last minute.
+path is a straight line to the landing place, seen from the ground of Mars. It starts at the craft's own speed and slows down to
+55 m/s. **The slowing-down is a simple curve, not measured.** The real craft came down by parachute, at 68 m/s when its radar found the
+ground 1.6 km down, and at 61 m/s when its rockets fired 98 m up
+(https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/document/edler_ds.htm). The curve is a little slower because the app's smooth
+ground is higher than the real one, which leaves less way to fall. 28.7 seconds before landing the craft was 1.6 km up; here it is 1.3 km.
 
 Also calculated: the 48 seconds between JPL's last position, 239 km up, and the start of the measured descent.
 
@@ -133,7 +134,8 @@ probe in orbit, from 11:52 UTC on February 10 (https://www.chinadaily.com.cn/a/2
 
 **Tianwen-1's landing.** The last hour is coasted from the position radioed on 2021-05-14 18:05:05.3488 UTC, after the burn toward
 the ground (https://destevez.net/2021/05/tianwen-1-landing/), to 125 km up. Then it goes straight to the landing place and
-slows down to rest, on the same kind of simple curve as Pathfinder's end. That part is not measured.
+slows down to 65 m/s, on the same kind of simple curve as Pathfinder's end. The line and the curve are not measured. The line
+is shallow, so the craft comes to the ground at a slant. Under a parachute it would come down more steeply.
 
 The probe gives these positions on axes of its own, which are not documented. With Mars's equator of the day
 as the axes (IAU 2000 numbers), the one of 2021-02-08 22:14:25.0493 UTC is 21 km from the coasted path. With the equator of 2000,

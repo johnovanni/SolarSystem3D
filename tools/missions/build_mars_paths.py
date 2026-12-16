@@ -34,7 +34,11 @@ GM_MARS, J2_MARS, GM_SUN = 42828.37362, 1.95545e-3, 132712440041.94
 ENTRY_KM, LOW_KM = 125.0, 1000.0             # where a descent begins, and below which the path is fitted more closely
 EARTH_DAYS, MARS_DAYS, EASE_DAYS = 3, 5, 30
 MAX_SOLID_KM, MAX_SITE_KM, MAX_DASHED_KM, MAX_TOUCHDOWN_SECONDS = 1_000, 10, 10_000, 60
-MAX_MEASURED_GAP_KM, SLOWING = 30, (1, 10)   # Pathfinder's measured descent against JPL's path; the exponents allowed for a straight line
+MAX_MEASURED_GAP_KM = 30                     # Pathfinder's measured descent against JPL's path
+# The speed at which the two straight lines end, in km/s. Both craft came down by parachute, and Pathfinder was measured at 68 m/s near the ground.
+# It can't end at 65 m/s here: its line is 8.4 km long, and 65 m/s for all of its 135 seconds is already 8.8 km.
+END_SPEEDS, MAX_BRAKING_G = {-530: 0.055, -9901491: 0.065}, 16           # 16 g is what Pathfinder measured when its parachute opened
+PATHFINDER_RADAR = (28.7, 1.6)               # seconds before landing and km up, when its radar found the ground (edler_ds.htm)
 FIT_CRUISE_KM, FIT_NEAR_KM, FIT_LOW_KM = 10.0, 1.0, 0.1
 CHECK_JOINT_KM, CHECK_SITE_KM, CHECK_CALCULATED = 50.0, 1.0, 0.003
 RANDOM_DATES, SEED = 20, 20261216
@@ -376,16 +380,23 @@ def from_launch(craft, end, state):
 
 def straight(craft, start, before):
     """A straight line to the landing place, seen by somebody who turns with Mars. It starts at the speed the path had before it and
-    slows down to rest at touchdown. The slowing-down is a simple curve, not measured: 1 - (1 - u)^n of the way after the part u of the time."""
+    slows down to END_SPEEDS. The slowing-down is a simple curve, not measured: after the part u of the time the craft has done the part
+    e u + (1 - e) (1 - (1 - u)^n) of the way, where e is what the end speed alone would cover in the whole time."""
     end, ground = utc(LANDINGS[craft][3]), on_ground(craft)
     seen = lambda t: mars_axes(t) @ before(t)[0]
     above, speed = seen(start), np.linalg.norm(seen(start) - seen(start - 5)) / 5
     length = np.linalg.norm(ground - above)
-    n = float(speed * (end - start) / length)
-    print(f"{LANDINGS[craft][0]}: straight for {length:.1f} km in {end - start:.1f} s, from {speed:.3f} km/s, n = {n:.2f}")
-    if not SLOWING[0] <= n <= SLOWING[1]:
-        raise SystemExit(f"n must be {SLOWING[0]} to {SLOWING[1]}")
-    way = lambda t: 1 - max(0.0, (end - t) / (end - start)) ** n
+    e = float(END_SPEEDS[craft] * (end - start) / length)
+    n = float((speed * (end - start) / length - e) / (1 - e))
+    braking = 1000 * (1 - e) * n * (n - 1) * length / (end - start) ** 2 / 9.81
+    print(f"{LANDINGS[craft][0]}: straight for {length:.1f} km in {end - start:.1f} s, from {1000 * speed:.0f} to {1000 * END_SPEEDS[craft]:.0f} m/s, "
+          f"e = {e:.3f}, n = {n:.2f}, braking at most {braking:.1f} g")
+    if not (0 < e < 1 < n and braking <= MAX_BRAKING_G):
+        raise SystemExit("No curve fits these speeds, or it brakes too hard.")
+
+    def way(t):
+        left = max(0.0, (end - t) / (end - start))
+        return e * (1 - left) + (1 - e) * (1 - left ** n)
     return lambda t: np.array([mars_axes(s).T @ (above + (ground - above) * way(s)) for s in np.atleast_1d(t)])
 
 
@@ -664,6 +675,8 @@ def write_credits(stretches, corrections, entries, errors, frames):
     coasted, descent, last = stretches[PATHFINDER][-3:]
     pathfinder_gap = next(c["km"] for c in corrections if c["craft"] == PATHFINDER and c["file"] == coasted.file)
     pathfinder_up, pathfinder_left = np.linalg.norm(descent.source(np.array([descent.end]))[0]) - MEASURED_GROUND_KM, last.end - last.start
+    radar = last.end - PATHFINDER_RADAR[0]
+    radar_up = height(radar, last.at(radar)[0])
     lines = ["# Paths to Mars: sources and credits", "",
              "`mars.paths` is made by `tools/missions/build_mars_paths.py`, which also writes this page down to the event sources.",
              "Dates are TDB, about a minute ahead of UTC, unless marked UTC. Heights are above Mars's smooth shape (the IAU ellipsoid,",
@@ -692,10 +705,11 @@ def write_credits(stretches, corrections, entries, errors, frames):
               "| " + " | ".join(f"{km:,.0f} km, {100 * part:.3f}%" for km, part in errors.values()) + " |", "",
               "The percentage is of the path's length. So Pathfinder's dashed start is probably right to about 0.1%. It is not measured.", "",
               f"**Pathfinder's last kilometers.** The measured descent (next section) ends {pathfinder_up:.1f} km up, {pathfinder_left:.0f} seconds before touchdown. From there the",
-              "path is a straight line to the landing place, seen from the ground of Mars. It starts at the craft's own speed and slows down to rest at",
-              "touchdown. **The slowing-down is a simple curve, not measured.** The real craft was slowed to about 68 m/s by its parachute, and still fell",
-              "at 61 m/s when its rockets fired 98 m up (https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/document/edler_ds.htm).",
-              "The curve comes close to the ground sooner: it is under 100 m up for the last minute.", "",
+              "path is a straight line to the landing place, seen from the ground of Mars. It starts at the craft's own speed and slows down to",
+              f"{1000 * END_SPEEDS[PATHFINDER]:.0f} m/s. **The slowing-down is a simple curve, not measured.** The real craft came down by parachute, at 68 m/s when its radar found the",
+              "ground 1.6 km down, and at 61 m/s when its rockets fired 98 m up",
+              "(https://pds.nasa.gov/data/mpfl-m-asimet-4-ddr-edl-v1.0/mpam_0001/document/edler_ds.htm). The curve is a little slower because the app's smooth",
+              f"ground is higher than the real one, which leaves less way to fall. 28.7 seconds before landing the craft was 1.6 km up; here it is {radar_up:.1f} km.", "",
               "Also calculated: the 48 seconds between JPL's last position, 239 km up, and the start of the measured descent.", "",
               "**Tianwen-1's last days before Mars.** JPL's copy of the volunteers' path is a forecast after November 5, 2020: it has no course",
               "corrections after that. From 2021-02-05 the path is coasted, both ways, from the position the probe radioed home on",
@@ -704,7 +718,8 @@ def write_credits(stretches, corrections, entries, errors, frames):
               "probe in orbit, from 11:52 UTC on February 10 (https://www.chinadaily.com.cn/a/202102/10/WS6023d925a31024ad0baa8a92.html).", "",
               "**Tianwen-1's landing.** The last hour is coasted from the position radioed on 2021-05-14 18:05:05.3488 UTC, after the burn toward",
               f"the ground (https://destevez.net/2021/05/tianwen-1-landing/), to {ENTRY_KM:.0f} km up. Then it goes straight to the landing place and",
-              "slows down to rest, on the same kind of simple curve as Pathfinder's end. That part is not measured.", "",
+              f"slows down to {1000 * END_SPEEDS[TIANWEN]:.0f} m/s, on the same kind of simple curve as Pathfinder's end. The line and the curve are not measured. The line",
+              "is shallow, so the craft comes to the ground at a slant. Under a parachute it would come down more steeply.", "",
               "The probe gives these positions on axes of its own, which are not documented. With Mars's equator of the day",
               f"as the axes (IAU 2000 numbers), the one of 2021-02-08 22:14:25.0493 UTC is {frames[0]:.0f} km from the coasted path. With the equator of 2000,",
               f"which the volunteers used, it is {frames[1]:.0f} km off. So the app uses the equator of the day.", "",
@@ -858,6 +873,15 @@ def check():
     arriving = np.array([s for s in np.arange(utc(TIANWEN_ARRIVAL) - 3600, utc(TIANWEN_ARRIVAL), 10.0)])
     closest = min(np.linalg.norm(evaluate(tracks[TIANWEN], jd_of(t))[0]) for t in arriving)
     judge(abs(closest - 3776) < 5, f"Tianwen-1 reaches Mars: {closest:,.0f} km from its center, {closest - EQUATOR_KM:.0f} km up")
+    for craft in END_SPEEDS:
+        down, up = utc(LANDINGS[craft][3]), lambda t: height(t, evaluate(tracks[craft], jd_of(t))[0])
+        seen = [mars_axes(t) @ evaluate(tracks[craft], jd_of(t))[0] for t in (down - 1.5, down - 0.5)]
+        speed = float(np.linalg.norm(seen[1] - seen[0]))
+        judge(abs(speed / END_SPEEDS[craft] - 1) < 0.02, f"{LANDINGS[craft][0]}: comes to the ground at {1000 * speed:.0f} m/s; "
+              + ", ".join(f"{up(down - s):.2f} km up {s} s before" for s in (60, 30, 10)))
+        if craft == PATHFINDER:
+            before, real = PATHFINDER_RADAR
+            judge(abs(up(down - before) - real) < 0.5, f"Pathfinder: {up(down - before):.2f} km up {before} s before touchdown; its radar had {real} km")
     if failed:
         raise SystemExit(f"{len(failed)} checks failed.")
 

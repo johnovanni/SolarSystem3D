@@ -1,6 +1,6 @@
 {
  "source": "NASA/NAIF SPK files, the JPL Horizons API, and calculated pieces, geometric, J2000 ecliptic, km, TDB; written by tools/missions/build_mars_paths.py",
- "fetchedUtc": "2026-12-16T19:40:22Z",
+ "fetchedUtc": "2026-12-16T19:43:16Z",
  "notes": "rows and descents: the original sources, before any correction; movedKm: how far the corrections move the path at that time. descents: 125 km up, every whole minute before touchdown, and touchdown. landings: planetocentric latitude, on Mars's IAU ellipsoid (3396.19 km, 3376.20 km); entry is 125 km above it, going down. corrections: where mars.paths was moved, and how far; onto null is the landing place. The Calculated rows come from the tool's own calculation.",
  "landings": [
   {
@@ -614,9 +614,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2450634.205534537,
-   "xKm": 704.2604747508896,
-   "yKm": -3250.9444545590554,
-   "zKm": 691.187556967993,
+   "xKm": 706.0707967281843,
+   "yKm": -3252.834891778226,
+   "zKm": 691.3853729511634,
    "movedKm": 0.0
   },
   {
@@ -624,9 +624,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2450634.2062289817,
-   "xKm": 713.7254330448692,
-   "yKm": -3246.732389890936,
-   "zKm": 684.8964951603491,
+   "xKm": 715.9749705495447,
+   "yKm": -3249.0642055505673,
+   "zKm": 685.1374388245157,
    "movedKm": 0.0
   },
   {
@@ -1124,9 +1124,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4653840885,
-   "xKm": 3161.6408238681784,
-   "yKm": -1339.8063469393878,
-   "zKm": 714.7190045520595,
+   "xKm": 3161.6419496978683,
+   "yKm": -1339.8050844863974,
+   "zKm": 714.7280858229168,
    "movedKm": 0.0
   },
   {
@@ -1134,9 +1134,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4660785333,
-   "xKm": 3136.782371441625,
-   "yKm": -1362.3722184991407,
-   "zKm": 471.342262974685,
+   "xKm": 3136.934024873113,
+   "yKm": -1362.2028661954207,
+   "zKm": 472.57347777882205,
    "movedKm": 0.0
   },
   {
@@ -1144,9 +1144,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4667729777,
-   "xKm": 3119.947263132749,
-   "yKm": -1375.6656023445696,
-   "zKm": 290.74542313175436,
+   "xKm": 3120.3962082901808,
+   "yKm": -1375.1664094687067,
+   "zKm": 294.4138416223205,
    "movedKm": 0.0
   },
   {
@@ -1154,9 +1154,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.467467422,
-   "xKm": 3109.6756393358473,
-   "yKm": -1381.409464103078,
-   "zKm": 162.1779665603332,
+   "xKm": 3110.441024507105,
+   "yKm": -1380.5621786045388,
+   "zKm": 168.47253216038405,
    "movedKm": 0.0
   },
   {
@@ -1164,9 +1164,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4681618665,
-   "xKm": 3104.617093536091,
-   "yKm": -1381.1831079408562,
-   "zKm": 75.49832358790832,
+   "xKm": 3105.6230818878767,
+   "yKm": -1380.074560585879,
+   "zKm": 83.82505875345092,
    "movedKm": 0.0
   },
   {
@@ -1174,9 +1174,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.468856311,
-   "xKm": 3103.5349655295395,
-   "yKm": -1376.418411738512,
-   "zKm": 21.234802175552588,
+   "xKm": 3104.6431498849506,
+   "yKm": -1375.2030088546464,
+   "zKm": 30.46658613993607,
    "movedKm": 0.0
   },
   {
@@ -1184,9 +1184,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4695507553,
-   "xKm": 3105.3126626888625,
-   "yKm": -1368.394167312835,
-   "zKm": -9.334594319243568,
+   "xKm": 3106.354278992161,
+   "yKm": -1367.2573341036716,
+   "zKm": -0.6014882182528031,
    "movedKm": 0.0
   },
   {
@@ -1194,9 +1194,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.4702451997,
-   "xKm": 3108.9633832128743,
-   "yKm": -1358.2271307308679,
-   "zKm": -24.07108768255444,
+   "xKm": 3109.771263559484,
+   "yKm": -1357.3498291796673,
+   "zKm": -17.254128686949954,
    "movedKm": 0.0
   },
   {
@@ -1204,9 +1204,9 @@
    "center": 499,
    "label": "Calculated",
    "jdTdb": 2459349.470939644,
-   "xKm": 3113.6464011609,
-   "yKm": -1346.8565299178326,
-   "zKm": -29.804631457203197,
+   "xKm": 3114.0863508407547,
+   "yKm": -1346.3812514250865,
+   "zKm": -26.068480434582778,
    "movedKm": 0.0
   },
   {
