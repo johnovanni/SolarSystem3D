@@ -1,0 +1,58 @@
+<UserControl x:Class="SolarSystem3D.App.Views.MissionsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controllers="clr-namespace:SolarSystem3D.App.Controllers"
+             xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels"
+             controllers:KeyboardShortcuts.SpacePressesButtons="True">
+    <UserControl.Resources>
+        <vm:EmptyToCollapsedConverter x:Key="EmptyToCollapsed"/>
+        <BooleanToVisibilityConverter x:Key="TrueToVisible"/>
+    </UserControl.Resources>
+    <!-- The data context is MissionsViewModel. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,4,10,10" Focusable="False">
+        <StackPanel>
+            <TextBlock Text="Find a mission" Style="{StaticResource MissionTitle}"/>
+            <TextBox x:Name="FindBox" Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MissionTextBox}"
+                     Margin="-3,0" AutomationProperties.Name="Find a mission" AutomationProperties.HelpText="Type a name or a place, such as Saturn."/>
+            <TextBlock Text="Type a name or a place, such as Saturn." Style="{StaticResource MissionText}" Margin="0,4,0,0"/>
+
+            <TextBlock Text="{Binding NothingFound}" Style="{StaticResource MissionText}" Margin="0,16,0,0"
+                       Visibility="{Binding NothingFound, Converter={StaticResource EmptyToCollapsed}}"/>
+            <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource MissionTitle}" Margin="0,16,0,4"/>
+                            <ItemsControl ItemsSource="{Binding Missions}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource MissionButton}" HorizontalContentAlignment="Left" Margin="-3,1"
+                                                Command="{Binding DataContext.StartCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding Mission}" AutomationProperties.Name="{Binding SpokenName}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Mission.Name}" FontSize="16" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Mission.FlownBy}"/>
+                                                <TextBlock Text="✓ Showing now" FontWeight="SemiBold" Foreground="{StaticResource MissionBrush}"
+                                                           Visibility="{Binding IsOn, Converter={StaticResource TrueToVisible}}"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="The spacecraft's path" Style="{StaticResource MissionTitle}" Margin="0,20,0,4"/>
+            <StackPanel Orientation="Horizontal" Margin="0,2">
+                <Line X2="52" Stroke="{StaticResource MissionBrush}" StrokeThickness="3" VerticalAlignment="Center" Width="52"/>
+                <TextBlock Text="Tracked" Style="{StaticResource MissionText}" Margin="12,0,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,2">
+                <Line X2="52" Stroke="{StaticResource MissionBrush}" StrokeThickness="3" StrokeDashArray="4,2.2" VerticalAlignment="Center" Width="52"/>
+                <TextBlock Text="Not tracked" Style="{StaticResource MissionText}" Margin="12,0,0,0"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

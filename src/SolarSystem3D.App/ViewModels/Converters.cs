@@ -24,6 +24,14 @@ public sealed class EmptyToCollapsedConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>Collapses an element when the bound object is null.</summary>
+public sealed class NullToCollapsedConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is null ? Visibility.Collapsed : Visibility.Visible;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 /// <summary>Turns a colour into a brush (for the legend).</summary>
 public sealed class ColorToBrushConverter : IValueConverter
 {

@@ -23,6 +23,9 @@ public sealed record TimeRate(string Name, double SecondsPerSecond)
     /// <summary>The automatic speed of a mission, as a choice in the speed box. It is not in <see cref="All"/>, and has no speed of its own.</summary>
     public static TimeRate Auto { get; } = new("Auto", 0);
 
+    /// <summary>The name as part of a sentence: "1 week per second", "real time".</summary>
+    public string InWords => Name.Replace(" / s", " per second").ToLowerInvariant();
+
     public override string ToString() => Name;
 }
 

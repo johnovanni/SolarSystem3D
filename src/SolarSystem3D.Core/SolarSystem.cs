@@ -110,9 +110,7 @@ public sealed class SolarSystem
         foreach (var b in _majorBodies) // planets come first, and they are asked for most
             if (b.Id == bodyId) { body = b; break; }
         if (body is null) throw new ArgumentException($"No body has the id {bodyId}.", nameof(bodyId));
-        var position = body.RelativePositionAt(jdTT);
-        for (var parent = body.Parent; parent is not null; parent = parent.Parent) position = parent.RelativePositionAt(jdTT) + position;
-        return position;
+        return body.PositionAt(jdTT);
     }
 
     /// <summary>Case-insensitive substring search, major bodies first.</summary>

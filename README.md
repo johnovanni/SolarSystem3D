@@ -106,12 +106,14 @@ src/SolarSystem3D.Core     Solar-system model (no UI), built on AstroCore
   Data/Embedded/           Offline catalog snapshot (moons, 5,500 asteroids, 4,088 comets)
   SolarSystem.cs           The body collection and per-instant update
 src/SolarSystem3D.App      WPF application (MVVM)
+  Views/                   The Missions tab, the bar with its events, the message over the view, and the spacecraft's panel
   ViewModels/              MainViewModel (clock, selection, search, catalogs), MissionsViewModel (spacecraft missions), converters
   Simulation/              SimulationClock, TimeRate
   Rendering/               SceneRenderer (HelixToolkit), LabelOverlay, Projector, OrbitCache, Palette
-  Controllers/             SceneController (frame loop, picking, camera focus), MissionController (camera during a mission)
+  Controllers/             SceneController (frame loop, picking, camera focus), MissionController (camera during a mission),
+                           KeyboardShortcuts
 tests/SolarSystem3D.Tests  Accuracy tests against JPL Horizons, maths and live-download tests
-tests/SolarSystem3D.App.Tests  The app's clock, view models and camera, tested without a window
+tests/SolarSystem3D.App.Tests  The app's clock, view models, camera and window, tested without showing anything
 tools/                     Python scripts that build and calibrate the embedded catalogs
 ```
 

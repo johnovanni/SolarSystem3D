@@ -1,0 +1,240 @@
+using SolarSystem3D.App.Simulation;
+using SolarSystem3D.App.ViewModels;
+using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Missions;
+
+namespace SolarSystem3D.App.Tests;
+
+/// <summary>What the Missions tab, the timeline and the panel on the right say in each state, without a window.</summary>
+public class MissionTextTests
+{
+    private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
+
+    private static DateTime Utc(int year, int month = 1, int day = 1) => new(year, month, day, 0, 0, 0, DateTimeKind.Utc);
+
+    // ------------------------------------------------------------------ the facts are right at once
+
+    /// <summary>With the clock stopped and nothing else having moved yet, the panel shows the new date's values, for every kind of body.</summary>
+    [Fact]
+    public void TheFactsAreRightAtOnceWhenTheDateChanges()
+    {
+        var vm = TestApp.ViewModel(out var system);
+        vm.Clock.IsRunning = false;
+        var bodies = new CelestialBody[]
+        {
+            system.Sun, system.Find("Earth")!, system.Find("Saturn")!, system.Find("Moon")!, system.Find("Titan")!, system.Find("Pluto")!, system.Find("Charon")!,
+            system.Asteroids.First(), system.Comets.First(),
+        };
+        foreach (var body in bodies)
+        {
+            vm.SelectedBody = body;
+            foreach (var utc in new[] { Utc(1980, 11, 12), Utc(2026, 12, 15), Utc(1700) })
+            {
+                var before = vm.InfoRows.ToList();
+                vm.Clock.Utc = utc;
+                var atOnce = vm.InfoRows.ToList();
+                system.Update(vm.Clock.JulianDateTT);
+                vm.RefreshInfo();
+                Assert.Equal(vm.InfoRows, atOnce);
+                Assert.NotEqual(before, atOnce);
+            }
+        }
+    }
+
+    [Fact]
+    public void JumpingToAnEventWithTheClockStoppedShowsItsFactsAtOnce()
+    {
+        var vm = TestApp.ViewModel(out var system);
+        vm.Missions.StartCommand.Execute(Voyager1);
+        vm.Clock.IsRunning = false;
+        foreach (var e in Voyager1.Events)
+        {
+            vm.Missions.GoToEventCommand.Execute(e);
+            Assert.Equal(MissionFacts.At(vm.Missions.Craft!, system, e.Utc)!.Rows.Select(r => new InfoRow(r.Label, r.Value)), vm.InfoRows);
+        }
+        vm.Clock.Utc = Utc(1960);
+        Assert.Equal([new InfoRow("Position", "None on this date")], vm.InfoRows);
+        vm.Clock.Utc = Utc(1985);
+        Assert.Equal("Distance to it", vm.InfoRows[1].Label);
+    }
+
+    // ------------------------------------------------------------------ the panel on the right
+
+    [Fact]
+    public void ThePanelShowsTheCraftOrAWayBackToIt()
+    {
+        var vm = TestApp.ViewModel(out var system);
+        var missions = vm.Missions;
+        Assert.False(vm.IsCraftSelected);
+        Assert.False(missions.CanGoBack);
+        Assert.Equal("", missions.BackText);
+
+        missions.StartCommand.Execute(Voyager1);
+        Assert.Equal((true, "Voyager 1", "NASA, launched 1977", false), (vm.IsCraftSelected, vm.SelectedTitle, vm.SelectedType, missions.CanGoBack));
+
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        missions.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        foreach (var other in new[] { system.Find("Saturn"), null })
+        {
+            raised.Clear();
+            vm.SelectedBody = other;
+            Assert.Equal((false, true, "Back to Voyager 1"), (vm.IsCraftSelected, missions.CanGoBack, missions.BackText));
+            Assert.Contains(nameof(vm.IsCraftSelected), raised);
+            Assert.Contains(nameof(missions.CanGoBack), raised);
+            missions.BackToCraftCommand.Execute(null);
+            Assert.True(vm.IsCraftSelected);
+        }
+        vm.SelectedBody = system.Find("Saturn");
+        missions.StartCommand.Execute(Voyager2);
+        Assert.Equal((true, "Voyager 2", false, "Back to Voyager 2"), (vm.IsCraftSelected, vm.SelectedTitle, missions.CanGoBack, missions.BackText));
+
+        missions.LeaveCommand.Execute(null);
+        Assert.False(vm.IsCraftSelected);
+        Assert.False(missions.CanGoBack);
+        Assert.Equal("Click an object in the view, or search above.", vm.SelectedType);
+    }
+
+    /// <summary>Back only selects the craft while a mission view is on, as the user may have turned it. From another body it also goes there.</summary>
+    [Fact]
+    public void BackGoesToTheCraftOnlyIfTheViewHasLeftIt()
+    {
+        var vm = TestApp.ViewModel(out var system);
+        var missions = vm.Missions;
+        var asked = new List<string>();
+        missions.Scene = new Scene(asked);
+        missions.StartCommand.Execute(Voyager1);
+
+        foreach (bool whole in new[] { false, true })
+        {
+            if (whole) missions.WholePathCommand.Execute(null);
+            vm.SelectedBody = system.Find("Saturn");
+            asked.Clear();
+            missions.BackToCraftCommand.Execute(null);
+            Assert.True(vm.IsCraftSelected);
+            Assert.Empty(asked);
+            Assert.Equal(whole, missions.IsWholePath);
+        }
+        vm.SelectedBody = system.Find("Saturn");
+        missions.View = MissionView.Elsewhere;
+        missions.BackToCraftCommand.Execute(null);
+        Assert.Equal(["ride"], asked);
+        Assert.True(missions.IsRideAlong);
+    }
+
+    private sealed class Scene(List<string> asked) : IMissionScene
+    {
+        public object CaptureView() => this;
+        public void RideAlong(bool waitForCamera) => asked.Add("ride");
+        public void WholePath() => asked.Add("whole");
+        public void EventReached() { }
+        public void Leave(object? view) { }
+    }
+
+    // ------------------------------------------------------------------ the list
+
+    [Fact]
+    public void TheListIsGroupedAndCanBeSearched()
+    {
+        var missions = TestApp.ViewModel(out _).Missions;
+        Assert.Equal(["Outer planets"], missions.Groups.Select(g => g.Name));
+        Assert.Equal(["Voyager 1", "Voyager 2"], missions.Groups[0].Missions.Select(m => m.Mission.Name));
+        Assert.Equal("NASA, launched 1977", missions.Groups[0].Missions[0].Mission.FlownBy);
+        Assert.Equal("", missions.NothingFound);
+
+        missions.FindText = "uranus";
+        Assert.Equal(["Voyager 2"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
+        missions.FindText = " voyager ";
+        Assert.Equal(2, missions.Groups.Single().Missions.Count);
+        missions.FindText = "Apollo ";
+        Assert.Empty(missions.Groups);
+        Assert.Equal("No mission found for \"Apollo\".", missions.NothingFound);
+        missions.FindText = "";
+        Assert.Equal(2, missions.Groups.Single().Missions.Count);
+        Assert.Equal("", missions.NothingFound);
+    }
+
+    /// <summary>The rows stay the same objects, so that the keyboard focus stays on the one that was chosen.</summary>
+    [Fact]
+    public void TheListMarksTheMissionThatIsOn()
+    {
+        var missions = TestApp.ViewModel(out _).Missions;
+        var (one, two) = (missions.Groups[0].Missions[0], missions.Groups[0].Missions[1]);
+        Assert.Equal((false, "Voyager 1, NASA, launched 1977"), (one.IsOn, one.SpokenName));
+        missions.StartCommand.Execute(Voyager1);
+        Assert.Equal((true, false, "Voyager 1, NASA, launched 1977, showing now"), (one.IsOn, two.IsOn, one.SpokenName));
+        missions.FindText = "Triton";
+        missions.StartCommand.Execute(Voyager2);
+        missions.FindText = "";
+        Assert.Same(one, missions.Groups[0].Missions[0]);
+        Assert.Equal((false, true), (one.IsOn, two.IsOn));
+        missions.LeaveCommand.Execute(null);
+        Assert.False(one.IsOn || two.IsOn);
+    }
+
+    // ------------------------------------------------------------------ the timeline
+
+    [Fact]
+    public void TheTimelineMarksWhatWasReached()
+    {
+        var vm = TestApp.ViewModel(out _);
+        var missions = vm.Missions;
+        Assert.Empty(missions.Timeline);
+        missions.StartCommand.Execute(Voyager1);
+        var rows = missions.Timeline;
+        Assert.Equal(Voyager1.Events, rows.Select(r => r.Event));
+        Assert.Equal(("Launch", "1977", true, false), (rows[0].Name, rows[0].Year, rows[0].IsFirst, rows[0].IsLast));
+        Assert.True(rows[^1].IsLast);
+
+        void Expect(int current, string last, string next)
+        {
+            Assert.Equal(rows.Select((_, k) => (k <= current, k == current)), rows.Select(r => (r.IsReached, r.IsCurrent)));
+            Assert.Equal((last, next), (missions.LastEventText, missions.NextEventText));
+        }
+        Expect(0, "Last event: Launch, 1977", "Next event: Jupiter, 1979");
+        Assert.Equal("Launch, September 5, 1977, the last event", rows[0].SpokenName);
+        Assert.Equal("Jupiter, March 5, 1979, still to come", rows[1].SpokenName);
+        missions.GoToEventCommand.Execute(Voyager1.Events[4]);
+        Expect(4, "Last event: Saturn, 1980", "Next event: Pale Blue Dot photo, 1990");
+        Assert.Equal("Titan, November 12, 1980, passed", rows[3].SpokenName);
+        missions.GoToEventCommand.Execute(Voyager1.Events[^1]);
+        Expect(7, "Last event: One light-day from Earth, 2026", "Next event: none");
+        vm.Clock.Utc = Utc(1960);
+        Expect(-1, "Last event: none yet", "Next event: Launch, 1977");
+        Assert.Same(rows, missions.Timeline); // so the keyboard focus stays where it is
+
+        missions.StartCommand.Execute(Voyager2);
+        Assert.Equal(Voyager2.Events, missions.Timeline.Select(r => r.Event));
+        missions.LeaveCommand.Execute(null);
+        Assert.Empty(missions.Timeline);
+    }
+
+    [Fact]
+    public void TheSpeedIsGivenInWords()
+    {
+        var vm = TestApp.ViewModel(out _);
+        var missions = vm.Missions;
+        var raised = new List<string>();
+        missions.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(missions.SpeedText)) raised.Add(missions.SpeedText); };
+        missions.StartCommand.Execute(Voyager1);
+        Assert.Equal("Speed: auto, slowed for launch", missions.SpeedText);
+        missions.GoToEventCommand.Execute(Voyager1.Events[4]);
+        Assert.Equal("Speed: auto, slowed for Saturn", raised[^1]);
+        vm.Clock.Utc = Utc(1985);
+        Assert.Equal("Speed: auto", raised[^1]);
+        missions.SpeedChoice = TimeRate.All.Single(r => r.Name == "1 week / s");
+        Assert.Equal("Speed: 1 week per second", raised[^1]);
+        missions.SpeedChoice = TimeRate.All[0];
+        Assert.Equal("Speed: real time", raised[^1]);
+        Assert.All(TimeRate.All, r => Assert.DoesNotContain("/", r.InWords));
+    }
+
+    [Fact]
+    public void TheNoteSaysWhereThePathIsSeenFrom()
+    {
+        var missions = TestApp.ViewModel(out _).Missions;
+        Assert.Equal("", missions.PathNote);
+        missions.PathSeenFrom = "Saturn";
+        Assert.Equal("Path shown as seen from Saturn", missions.PathNote);
+    }
+}

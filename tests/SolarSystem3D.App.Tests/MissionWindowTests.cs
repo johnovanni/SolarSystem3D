@@ -1,0 +1,555 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using SolarSystem3D.App.Controllers;
+using SolarSystem3D.App.Simulation;
+using SolarSystem3D.App.Views;
+using SolarSystem3D.Core.Missions;
+using MissionMessage = SolarSystem3D.App.Views.MissionMessage;
+
+namespace SolarSystem3D.App.Tests;
+
+/// <summary>The main window during a mission: what shows, whether it can be read, and the keyboard. Nothing is opened on the screen.</summary>
+public class MissionWindowTests
+{
+    private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
+
+    private static DateTime Utc(int year, int month = 1, int day = 1) => new(year, month, day, 0, 0, 0, DateTimeKind.Utc);
+    private static MissionEvent Named(Mission m, string name) => m.Events.Single(e => e.Name == name);
+
+    private static TabControl Tabs(TestWindow w) => w.Named<TabControl>("Tabs");
+
+    private static TestWindow Started(Mission m, int width = 1536, int height = 816, bool maximized = true)
+    {
+        var w = new TestWindow(width, height, maximized).Load();
+        Tabs(w).SelectedIndex = 1;
+        w.Vm.Missions.StartCommand.Execute(m);
+        w.Vm.Clock.IsRunning = false;
+        w.Seconds(2);
+        return w;
+    }
+
+    // ------------------------------------------------------------------ what shows in each state
+
+    [Fact]
+    public void WithoutAMissionThereIsOnlyTheTab() => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow().Load();
+        Assert.Equal(["Explore", "Missions"], TestWindow.Visible<TabItem>(w.Root).Select(t => (string)t.Header));
+        Assert.Contains("Find an object", TestWindow.Texts(Tabs(w)));
+        Assert.Empty(TestWindow.Visible<MissionBar>(w.Root));
+        Assert.Empty(TestWindow.Visible<MissionMessage>(w.Root));
+        Assert.Empty(TestWindow.Visible<CraftPanel>(w.Root));
+        Assert.DoesNotContain("", TestWindow.Visible<Button>(w.Root).Select(b => b.Content as string ?? "?"));
+        Assert.Contains("Center on it", TestWindow.Texts(w.Root));
+
+        Tabs(w).SelectedIndex = 1;
+        w.Layout();
+        Assert.Equal(["Find a mission", "Type a name or a place, such as Saturn.", "Outer planets", "Voyager 1", "NASA, launched 1977", "Voyager 2", "NASA, launched 1977",
+            "The spacecraft's path", "Tracked", "Not tracked"], TestWindow.Texts(w.Find<MissionsPanel>()));
+        w.Vm.Missions.FindText = "Moon";
+        w.Layout();
+        Assert.Contains("No mission found for \"Moon\".", TestWindow.Texts(w.Find<MissionsPanel>()));
+    });
+
+    [Fact]
+    public void DuringAMission() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager1);
+        var missions = w.Vm.Missions;
+        missions.GoToEventCommand.Execute(Named(Voyager1, "Saturn"));
+        w.Seconds(2);
+
+        Assert.Equal(["Saturn", "November 12, 1980", "Close", Named(Voyager1, "Saturn").Message], TestWindow.Texts(w.Find<MissionMessage>()));
+        Assert.Equal([.. Voyager1.Events.SelectMany(e => new[] { e.Name, $"{e.Utc.Year}" }), "◀ Previous event", "Next event ▶", "Speed: auto, slowed for Saturn"],
+            TestWindow.Texts(w.Find<MissionBar>()));
+        var panel = TestWindow.Texts(w.Find<CraftPanel>());
+        Assert.Equal(["NASA, launched 1977", "✓ Ride along", "Whole path", "Leave mission", "Nearest planet", "Saturn"], panel.Take(6));
+        Assert.Contains("Tracked", panel);
+        Assert.Equal(["Keys during a mission", "Ctrl+Left: previous event", "Ctrl+Right: next event", "Esc: close the message"], panel.TakeLast(4));
+        Assert.Contains("✓ Showing now", TestWindow.Texts(w.Find<MissionsPanel>()));
+        Assert.Contains("Path shown as seen from Saturn", TestWindow.Texts(w.Root));
+        Assert.DoesNotContain("Center on it", TestWindow.Texts(w.Root));
+
+        w.Click(w.Button("Whole path"));
+        w.Seconds(2);
+        Assert.Contains("✓ Whole path", TestWindow.Texts(w.Find<CraftPanel>()));
+        Assert.Contains("Ride along", TestWindow.Texts(w.Find<CraftPanel>()));
+        Assert.DoesNotContain("Path shown as seen from Saturn", TestWindow.Texts(w.Root));
+
+        w.Click(w.Button("Close the message"));
+        Assert.Empty(TestWindow.Visible<MissionMessage>(w.Root));
+
+        // Another body: its usual panel, with a way back.
+        w.Vm.SelectedBody = w.Vm.System!.Find("Saturn");
+        w.Layout();
+        Assert.Empty(TestWindow.Visible<CraftPanel>(w.Root));
+        Assert.Contains("Center on it", TestWindow.Texts(w.Root));
+        Assert.Contains("Semi-major axis", TestWindow.Texts(w.Root));
+        w.Click(w.Button("Back to Voyager 1"));
+        Assert.Single(TestWindow.Visible<CraftPanel>(w.Root));
+        Assert.True(missions.IsWholePath);
+
+        Tabs(w).SelectedIndex = 0; // does not leave the mission
+        w.Layout();
+        Assert.True(missions.IsOn);
+        Assert.Single(TestWindow.Visible<MissionBar>(w.Root));
+
+        w.Click(w.Button("Leave mission"));
+        w.Seconds(2);
+        Assert.Empty(TestWindow.Visible<MissionBar>(w.Root));
+        Assert.Empty(TestWindow.Visible<CraftPanel>(w.Root));
+        Assert.Contains("Nothing selected", TestWindow.Texts(w.Root));
+    });
+
+    [Fact]
+    public void ANarrowBarNamesOnlyTheLastAndTheNextEvent() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager1, 1000, 640, false);
+        Assert.Equal(["Last event: Launch, 1977", "Next event: Jupiter, 1979", "◀ Previous event", "Next event ▶", "Speed: auto, slowed for launch"],
+            TestWindow.Texts(w.Find<MissionBar>()));
+        Assert.Equal(8, TestWindow.Visible<Button>(w.Find<MissionBar>()).Count(b => b.DataContext is ViewModels.MissionEventItem));
+        w.Vm.Missions.StartCommand.Execute(Voyager2);
+        w.Seconds(2);
+        Assert.Equal(7, TestWindow.Visible<Button>(w.Find<MissionBar>()).Count(b => b.DataContext is ViewModels.MissionEventItem));
+    });
+
+    // ------------------------------------------------------------------ the Explore tab and the speed box
+
+    /// <summary>Going to the missions and back leaves the Explore tab as it was: how far it was scrolled, what was open, and what was typed.</summary>
+    [Fact]
+    public void ExploreIsAsItWasAfterSwitchingTabs() => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow().Load();
+        var explore = (ScrollViewer)((TabItem)Tabs(w).Items[0]).Content;
+        var sections = TestWindow.Visible<Expander>(explore).ToList();
+        Assert.Equal(["Objects", "Orbits", "Names", "Scene", "Asteroid colors", "Catalogs"], sections.Select(s => (string)s.Header));
+        sections[1].IsExpanded = false;
+        sections[5].IsExpanded = true;
+        w.Vm.SearchText = "Titan";
+        w.Layout();
+        explore.ScrollToVerticalOffset(150);
+        w.Layout();
+        var before = TestWindow.Texts(explore);
+        Assert.Equal(150, explore.VerticalOffset);
+
+        for (int round = 0; round < 2; round++)
+        {
+            Tabs(w).SelectedIndex = 1;
+            w.Seconds(0.2);
+            Assert.False(explore.IsVisible);
+            w.Vm.Missions.StartCommand.Execute(Voyager1);
+            w.Seconds(0.2);
+            Tabs(w).SelectedIndex = 0;
+            w.Seconds(0.2);
+            Assert.Equal(150, explore.VerticalOffset);
+            Assert.Equal([true, false, true, true, false, true], sections.Select(s => s.IsExpanded));
+            Assert.Equal(before, TestWindow.Texts(explore));
+        }
+        Assert.Equal(12, TestWindow.Visible<CheckBox>(explore).First().FontSize); // not the size of the tab's title
+    });
+
+    [Fact]
+    public void TheSpeedBoxOffersAutoOnlyDuringAMission() => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow().Load();
+        var box = w.Named<ComboBox>("SpeedBox");
+        var week = TimeRate.All.Single(r => r.Name == "1 week / s");
+        box.SelectedItem = week;
+        Assert.Same(week, w.Vm.Clock.Rate);
+        Assert.Equal(TimeRate.All, box.Items.Cast<TimeRate>());
+
+        w.Vm.Missions.StartCommand.Execute(Voyager1);
+        w.Seconds(0.2);
+        Assert.Equal([TimeRate.Auto, .. TimeRate.All], box.Items.Cast<TimeRate>());
+        Assert.Same(TimeRate.Auto, box.SelectedItem);
+        box.SelectedItem = week; // the one from before
+        Assert.False(w.Vm.Missions.IsAuto);
+        box.SelectedItem = TimeRate.Auto;
+        Assert.True(w.Vm.Missions.IsAuto);
+        w.Vm.Missions.StartCommand.Execute(Voyager2);
+        w.Seconds(0.2);
+        Assert.Same(TimeRate.Auto, box.SelectedItem);
+
+        w.Vm.Missions.LeaveCommand.Execute(null);
+        w.Seconds(0.2);
+        Assert.Equal(TimeRate.All, box.Items.Cast<TimeRate>());
+        Assert.Same(week, box.SelectedItem);
+        Assert.Same(week, w.Vm.Clock.Rate);
+    });
+
+    // ------------------------------------------------------------------ whether it can be read
+
+    /// <summary>All of the missions' own parts of the window that are on screen.</summary>
+    private static IEnumerable<FrameworkElement> MissionParts(TestWindow w) =>
+        TestWindow.Visible<UserControl>(w.Root).Where(c => c.GetType().Namespace == typeof(MissionBar).Namespace)
+            .Concat<FrameworkElement>(TestWindow.Visible<Button>(w.Root).Where(b => TestWindow.NameOf(b).StartsWith("Back to")))
+            .Concat(TestWindow.Visible<TabItem>(w.Root));
+
+    /// <summary>Every event of both missions, every message, both tabs, and the panel of a planet, at the sizes that matter.</summary>
+    private static void InEveryState(Action<TestWindow, string> check)
+    {
+        foreach (var (width, height, maximized) in new[] { (1536, 816, true), (1000, 640, false), (1442, 700, false) /* just wide enough for the names */, (1920, 1040, true) })
+        {
+            using var w = new TestWindow(width, height, maximized).Load();
+            Tabs(w).SelectedIndex = 1;
+            w.Layout();
+            check(w, $"{width}x{height}, no mission");
+            foreach (var m in MissionCatalog.All)
+            {
+                w.Vm.Missions.StartCommand.Execute(m);
+                w.Vm.Clock.IsRunning = false;
+                foreach (var e in m.Events)
+                {
+                    w.Vm.Missions.GoToEventCommand.Execute(e);
+                    w.Seconds(0.1);
+                    check(w, $"{width}x{height}, {m.Name}, {e.Name}");
+                }
+                foreach (var utc in new[] { Utc(1960), Utc(2060) })
+                {
+                    w.Vm.Clock.Utc = utc;
+                    w.Seconds(0.1);
+                    check(w, $"{width}x{height}, {m.Name}, {utc:yyyy}");
+                }
+                w.Vm.SelectedBody = w.Vm.System!.Find("Saturn");
+                w.Seconds(0.1);
+                check(w, $"{width}x{height}, {m.Name}, Saturn's panel");
+            }
+        }
+    }
+
+    /// <summary>Text of at least size 14 (18 for messages), never cut off, and at least 4.5 times brighter than what is behind it.</summary>
+    [Fact]
+    public void AllMissionTextCanBeRead() => TestWindow.Run(() => InEveryState((w, where) =>
+    {
+        foreach (var part in MissionParts(w))
+            foreach (var text in TestWindow.Visible<TextBlock>(part).Where(t => t.Text != ""))
+            {
+                string what = $"{where}: \"{text.Text}\"";
+                bool isMessage = part is MissionMessage && text.Text != "Close";
+                Assert.True(text.FontSize >= (isMessage ? 18 : 14), $"{what} has size {text.FontSize}");
+                double contrast = Contrast(text);
+                Assert.True(contrast >= 4.5, $"{what} has a contrast of {contrast:F1}");
+                AssertWhole(text, what);
+                var bounds = w.Bounds(text);
+                Assert.True(bounds.Left >= 0 && bounds.Right <= w.Width, $"{what} runs out of the window");
+                if (part is MissionBar or MissionMessage)
+                {
+                    var around = w.Bounds(part);
+                    around.Inflate(0.5, 0.5);
+                    Assert.True(around.Contains(bounds) && around.Bottom <= w.Height, $"{what} runs out of its part");
+                }
+            }
+    }));
+
+    /// <summary>Whether the text has the room it asks for.</summary>
+    private static void AssertWhole(TextBlock text, string what)
+    {
+        TextBlock Copy(string words, TextWrapping wrapping) => new()
+        {
+            Text = words, FontSize = text.FontSize, FontFamily = text.FontFamily, FontWeight = text.FontWeight, TextWrapping = wrapping, UseLayoutRounding = text.UseLayoutRounding,
+        };
+        double width = text.TextWrapping == TextWrapping.NoWrap ? double.PositiveInfinity : text.ActualWidth + 0.01;
+        var copy = Copy(text.Text, text.TextWrapping);
+        copy.Measure(new Size(width, double.PositiveInfinity));
+        Assert.True(copy.DesiredSize.Height <= text.ActualHeight + 0.5 && copy.DesiredSize.Width <= text.ActualWidth + 0.5, $"{what} is cut off");
+        foreach (string word in text.Text.Split(' '))
+        {
+            var one = Copy(word, TextWrapping.NoWrap);
+            one.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Assert.True(one.DesiredSize.Width <= text.ActualWidth + 0.5, $"{what}: \"{word}\" is broken in two");
+        }
+    }
+
+    private static double Contrast(TextBlock text)
+    {
+        Color? behind = null;
+        for (DependencyObject? at = text; at is not null && behind is null; at = VisualTreeHelper.GetParent(at))
+        {
+            Assert.True(at is not UIElement { Opacity: < 1 });
+            var brush = at switch { Border b => b.Background, Panel p => p.Background, _ => null };
+            if (brush is SolidColorBrush { Color.A: 255 } solid) behind = solid.Color;
+        }
+        double front = Luminance(((SolidColorBrush)text.Foreground).Color), back = Luminance(behind!.Value);
+        return (Math.Max(front, back) + 0.05) / (Math.Min(front, back) + 0.05);
+    }
+
+    private static double Luminance(Color c)
+    {
+        static double Linear(byte v) => v / 255.0 is var s && s <= 0.04045 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
+        return 0.2126 * Linear(c.R) + 0.7152 * Linear(c.G) + 0.0722 * Linear(c.B);
+    }
+
+    /// <summary>The message leaves the middle of the view, the view cube and the bar free, and so does the note about the path.</summary>
+    [Fact]
+    public void NothingCoversTheCraftTheCubeOrTheBar() => TestWindow.Run(() => InEveryState((w, where) =>
+    {
+        var view = w.Bounds(w.Viewport);
+        var cube = new Rect(view.Right - 75, view.Bottom - 75, 75, 75); // the cube and its ring
+        var craft = new Rect(view.Left + view.Width / 2 - 13, view.Top + view.Height / 2 - 13, 26, 26);
+        foreach (var message in TestWindow.Visible<MissionMessage>(w.Root))
+        {
+            var bounds = w.Bounds(message);
+            Assert.True(view.Contains(bounds), $"{where}: the message at {bounds} is not inside the view at {view}");
+            Assert.False(bounds.IntersectsWith(cube), $"{where}: the message at {bounds} covers the cube at {cube}");
+            Assert.False(bounds.IntersectsWith(craft), $"{where}: the message at {bounds} covers the craft at {craft}");
+        }
+        if (w.Vm.Missions.PathNote != "")
+        {
+            var note = w.Bounds(TestWindow.Visible<TextBlock>(w.Root).Single(t => t.Text == w.Vm.Missions.PathNote));
+            Assert.True(view.Contains(note) && !note.IntersectsWith(cube) && !note.IntersectsWith(craft), $"{where}: the note is at {note}");
+        }
+        foreach (var bar in TestWindow.Visible<MissionBar>(w.Root)) Assert.True(w.Bounds(bar).Top >= view.Bottom - 0.01 && view.Height > 300, $"{where}: the view is {view}");
+    }));
+
+    /// <summary>The marks are evenly spaced, and differ by shape and not only by color: an open ring, a filled ring, and a larger one for the last event.</summary>
+    [Fact]
+    public void TheMarksAreEvenlySpacedAndTellThemselvesApartByShape() => TestWindow.Run(() =>
+    {
+        foreach (var (width, height) in new[] { (1536, 816), (1000, 640) })
+        {
+            using var w = Started(Voyager1, width, height, width > 1000);
+            w.Vm.Missions.GoToEventCommand.Execute(Voyager1.Events[3]);
+            w.Seconds(0.1);
+            var marks = TestWindow.Visible<Button>(w.Find<MissionBar>()).Where(b => b.DataContext is ViewModels.MissionEventItem)
+                .Select(b => TestWindow.Visible<System.Windows.Shapes.Ellipse>(b).ToList()).ToList();
+            Assert.Equal([2, 2, 2, 2, 1, 1, 1, 1], marks.Select(m => m.Count)); // the second one fills the ring
+            Assert.Equal([14, 14, 14, 26, 14, 14, 14, 14], marks.Select(m => m[0].ActualWidth));
+            var at = marks.Select(m => w.Bounds(m[0]) is var r ? r.Left + r.Width / 2 : 0).ToList();
+            var steps = at.Zip(at.Skip(1), (a, b) => b - a).ToList();
+            Assert.True(steps.Max() - steps.Min() < 1.5, string.Join(", ", steps));
+            Assert.True(steps.Min() >= 40); // room to click
+        }
+    });
+
+    // ------------------------------------------------------------------ the keyboard
+
+    [Theory]
+    [InlineData(Key.Space)]
+    [InlineData(Key.Enter)]
+    public void SpaceAndEnterPressTheMissionButtonWithTheFocus(Key key) => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow().Load();
+        var missions = w.Vm.Missions;
+        Tabs(w).SelectedIndex = 1;
+        w.Layout();
+        w.Button("Voyager 1, NASA, launched 1977").Focus();
+        w.Press(key);
+        Assert.Same(Voyager1, missions.Current);
+        Assert.True(w.Vm.Clock.IsRunning);
+        Assert.Equal("Voyager 1, NASA, launched 1977, showing now", TestWindow.NameOf((UIElement)Keyboard.FocusedElement)); // it keeps the focus
+        w.Vm.Clock.IsRunning = false;
+
+        w.Button("Saturn, November 12, 1980, still to come").Focus();
+        w.Press(key);
+        Assert.Equal(4, missions.EventIndex);
+        Assert.Equal("Saturn, November 12, 1980, the last event", TestWindow.NameOf((UIElement)Keyboard.FocusedElement));
+        w.Button("Next event").Focus();
+        w.Press(key);
+        Assert.Equal(5, missions.EventIndex);
+        w.Button("Whole path").Focus();
+        w.Press(key);
+        Assert.True(missions.IsWholePath);
+
+        // These go away when pressed. Then the view has the focus, and Space plays.
+        w.Button("Close the message").Focus();
+        w.Press(key);
+        Assert.Null(missions.Message);
+        Assert.Same(w.Viewport, Keyboard.FocusedElement);
+        Assert.False(w.Vm.Clock.IsRunning);
+        w.Press(Key.Space);
+        Assert.True(w.Vm.Clock.IsRunning);
+        w.Vm.SelectedBody = w.Vm.System!.Find("Saturn");
+        w.Layout();
+        w.Button("Back to Voyager 1").Focus();
+        w.Press(key);
+        Assert.True(w.Vm.IsCraftSelected);
+        w.Button("Leave mission").Focus();
+        w.Press(key);
+        Assert.False(missions.IsOn);
+        Assert.Same(w.Viewport, Keyboard.FocusedElement);
+    });
+
+    /// <summary>After a click with the mouse, Space plays and pauses: it does not start the mission again or go on to another event.</summary>
+    [Fact]
+    public void AfterAClickSpacePlaysAndPauses() => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow().Load();
+        Tabs(w).SelectedIndex = 1;
+        w.Layout();
+        w.Click(w.Button("Voyager 1, NASA, launched 1977"));
+        Assert.True(w.Vm.Clock.IsRunning);
+        w.Press(Key.Space);
+        Assert.False(w.Vm.Clock.IsRunning);
+        w.Click(w.Button("Next event"));
+        Assert.Equal(1, w.Vm.Missions.EventIndex);
+        w.Press(Key.Space);
+        Assert.Equal((1, true), (w.Vm.Missions.EventIndex, w.Vm.Clock.IsRunning));
+    });
+
+    [Fact]
+    public void SpaceElsewhereStillPlaysAndPauses() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager1);
+        Tabs(w).SelectedIndex = 0;
+        w.Layout();
+        var explore = (ScrollViewer)((TabItem)Tabs(w).Items[0]).Content;
+        foreach (var element in new UIElement[] { w.Viewport, TestWindow.Visible<CheckBox>(explore).First(), w.Button("Now"), w.Button("Jupiter"), (TabItem)Tabs(w).Items[0] })
+        {
+            bool running = w.Vm.Clock.IsRunning;
+            Assert.True(element.Focus());
+            w.Press(Key.Space);
+            Assert.Equal(!running, w.Vm.Clock.IsRunning);
+        }
+        Assert.True(w.Vm.Display.ShowDwarfPlanets);
+        Tabs(w).SelectedIndex = 1;
+        w.Layout();
+        bool was = w.Vm.Clock.IsRunning;
+        TestWindow.Visible<TextBox>(w.Find<MissionsPanel>()).Single().Focus();
+        w.Press(Key.Space);
+        Assert.Equal(was, w.Vm.Clock.IsRunning); // typed into the box
+    });
+
+    [Fact]
+    public void CtrlArrowsStepThroughTheEventsAndEscapeClosesTheMessage() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager2);
+        w.Viewport.Focus();
+        w.PressCtrl(Key.Right);
+        w.PressCtrl(Key.Right);
+        Assert.Equal(2, w.Vm.Missions.EventIndex);
+        w.PressCtrl(Key.Left);
+        Assert.Equal(1, w.Vm.Missions.EventIndex);
+        Assert.True(w.Window.Shortcuts.Press(Key.Right, ModifierKeys.Control, isRepeat: true)); // held down
+        Assert.Equal(1, w.Vm.Missions.EventIndex);
+        w.Press(Key.Escape);
+        Assert.Null(w.Vm.Missions.Message);
+        Assert.False(w.Window.Shortcuts.Press(Key.Escape, ModifierKeys.None, false)); // nothing to close: for others
+    });
+
+    [Fact]
+    public void WhatTheKeysMean() => TestWindow.Run(() =>
+    {
+        static Shortcut For(Key key, ModifierKeys modifiers, object? focused, bool on = true, bool message = true, bool popup = false) =>
+            KeyboardShortcuts.For(key, modifiers, focused, on, message, popup);
+        var (none, ctrl) = (ModifierKeys.None, ModifierKeys.Control);
+        Assert.Equal(Shortcut.PreviousEvent, For(Key.Left, ctrl, null));
+        Assert.Equal(Shortcut.NextEvent, For(Key.Right, ctrl, new Button()));
+        Assert.Equal(Shortcut.NextEvent, For(Key.Right, ctrl, new ComboBox()));
+        Assert.Equal(Shortcut.None, For(Key.Right, none, null)); // turns the view
+        Assert.Equal(Shortcut.None, For(Key.Right, ctrl, null, on: false));
+        Assert.Equal(Shortcut.None, For(Key.Left, ctrl, new TextBox())); // moves by a word
+        Assert.Equal(Shortcut.CloseMessage, For(Key.Escape, none, new TextBox()));
+        Assert.Equal(Shortcut.None, For(Key.Escape, none, null, message: false));
+        Assert.Equal(Shortcut.None, For(Key.Escape, none, new ComboBoxItem(), popup: true)); // closes the open list first
+        Assert.Equal(Shortcut.None, For(Key.Right, ctrl, new ComboBoxItem(), popup: true));
+        foreach (bool on in new[] { false, true }) // as before the missions
+        {
+            Assert.Equal((Shortcut.PlayPause, Shortcut.Overview, Shortcut.CenterOnSelected),
+                (For(Key.Space, none, new Button(), on), For(Key.Home, none, null, on), For(Key.F, none, null, on)));
+            foreach (var typing in new object[] { new TextBox(), new ComboBox(), new DatePicker() })
+                Assert.All(new[] { Key.Space, Key.Home, Key.F }, k => Assert.Equal(Shortcut.None, For(k, none, typing, on)));
+        }
+    });
+
+    [Fact]
+    public void TheTabKeyGoesFromLeftToRight() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager1);
+        var order = new List<UIElement>();
+        TestWindow.Visible<TextBox>(w.Root).First().Focus(); // the date
+        for (int k = 0; k < 60; k++)
+        {
+            var at = (UIElement)Keyboard.FocusedElement;
+            if (order.Contains(at)) break;
+            order.Add(at);
+            at.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+        }
+        var names = order.Select(TestWindow.NameOf).ToList();
+        int first = names.IndexOf("Speed");
+        Assert.Equal(["Speed", "Missions", "Find a mission", "Voyager 1, NASA, launched 1977, showing now", "Voyager 2, NASA, launched 1977"], names.Skip(first).Take(5));
+        int close = names.IndexOf("Close the message");
+        Assert.True(close > first + 4);
+        Assert.Equal(["Close the message", .. Voyager1.Events.Select((e, k) => $"{e.Name}, {e.DateText}, {(k == 0 ? "the last event" : "still to come")}"),
+            "Next event", "Ride along, on", "Whole path", "Leave mission"], names.Skip(close));
+        Assert.Equal(1, Tabs(w).SelectedIndex); // going past the tabs does not change them
+
+        ((TabItem)Tabs(w).Items[1]).Focus();
+        w.Press(Key.Left);
+        Assert.Equal(0, Tabs(w).SelectedIndex);
+        w.Press(Key.Right);
+        Assert.Equal(1, Tabs(w).SelectedIndex);
+    });
+
+    /// <summary>When a button has nothing more to do, the focus goes to its neighbor and is not lost.</summary>
+    [Fact]
+    public void AtTheLastEventTheFocusGoesToPrevious() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager2);
+        w.Button("Next event").Focus();
+        for (int k = 1; k < Voyager2.Events.Count; k++) w.Press(Key.Space);
+        Assert.Equal(Voyager2.Events.Count - 1, w.Vm.Missions.EventIndex);
+        Assert.Same(w.Button("Previous event"), Keyboard.FocusedElement);
+    });
+
+    /// <summary>A yellow ring, at least 2 wide, shows around every control of the missions that has the focus, and only then.</summary>
+    [Fact]
+    public void TheFocusCanBeSeenOnEveryNewControl() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager1);
+        w.Vm.Missions.GoToEventCommand.Execute(Voyager1.Events[1]);
+        w.Seconds(0.1);
+        var accent = ((SolidColorBrush)Application.Current.Resources["AccentBrush"]).Color;
+        var controls = MissionParts(w).SelectMany(p => p is UserControl ? TestWindow.Visible<Control>(p).Where(c => c is Button or TextBox) : [(Control)p]).ToList();
+        Assert.Equal(2 + 1 + 2 + 1 + 8 + 2 + 3, controls.Count); // tabs, box, missions, close, events, previous and next, three in the panel
+        foreach (var control in controls)
+        {
+            Border Ring() => (Border)VisualTreeHelper.GetChild(control, 0);
+            Color Shown() => ((SolidColorBrush)Ring().BorderBrush).Color;
+            w.Viewport.Focus();
+            Assert.NotEqual(accent, Shown());
+            Assert.True(control.Focus());
+            Assert.Equal(accent, Shown());
+            Assert.True(Ring().BorderThickness.Left >= 2);
+        }
+    });
+
+    /// <summary>Page Down reaches the facts below the edge, with the focus on a button of the panel.</summary>
+    [Fact]
+    public void ThePanelScrollsFromTheKeyboard() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager1, 1000, 640, false);
+        var panel = w.Find<CraftPanel>();
+        DependencyObject at = panel;
+        while (at is not ScrollViewer) at = VisualTreeHelper.GetParent(at);
+        var scroll = (ScrollViewer)at;
+        Assert.True(scroll.ScrollableHeight > 0);
+        w.Button("Leave mission").Focus();
+        w.Press(Key.PageDown);
+        Assert.True(scroll.VerticalOffset > 0);
+    });
+
+    // ------------------------------------------------------------------ screen readers
+
+    [Fact]
+    public void EveryNewControlHasANameAndTheMessageIsAPoliteLiveRegion() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager1);
+        Assert.All(MissionParts(w).SelectMany(p => TestWindow.Visible<Control>(p).Where(c => c is Button or TextBox)), c => Assert.Matches("^[A-Z][A-Za-z0-9 ,-]+$", TestWindow.NameOf(c)));
+
+        var message = w.Find<MissionMessage>();
+        var peer = UIElementAutomationPeer.CreatePeerForElement(message);
+        Assert.Equal(AutomationLiveSetting.Polite, peer.GetLiveSetting());
+        Assert.Equal($"Launch. September 5, 1977. {Voyager1.Events[0].Message}", peer.GetName());
+        w.Vm.Missions.NextEventCommand.Execute(null);
+        TestWindow.Pump(DispatcherPriority.Loaded);
+        Assert.StartsWith("Jupiter. March 5, 1979. Voyager 1 passes Jupiter", peer.GetName());
+        w.Vm.Clock.Utc = Utc(1960);
+        Assert.StartsWith("Before the path starts. Voyager 1 is not shown", peer.GetName());
+    });
+}

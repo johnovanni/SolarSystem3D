@@ -159,8 +159,6 @@ public sealed class SceneController
             var t0 = _frameClock.Elapsed;
             UpdateBodies();
             _missions.FollowClock();
-            // With the clock stopped, the facts were filled in before the spacecraft moved to the date, or was hidden.
-            if (_vm.Missions.IsOn && !_vm.Clock.IsRunning) _vm.RefreshInfo();
             var t1 = _frameClock.Elapsed;
             if (_renderer.UpdateWorld()) _worldDirty = true; // some layers deferred — finish them shortly
             _ephemerisMs = (t1 - t0).TotalMilliseconds;
@@ -173,6 +171,7 @@ public sealed class SceneController
             _viewDirty = false;
             var t0 = _frameClock.Elapsed;
             _renderer.UpdateView();
+            _missions.NotePath();
             _viewMs = (_frameClock.Elapsed - t0).TotalMilliseconds;
             UpdateStatus();
         }
@@ -497,6 +496,7 @@ public sealed class SceneController
         _renderer.SimulationUtc = _vm.Clock.Utc;
         _renderer.UpdateWorld();
         _renderer.UpdateView();
+        _missions.NotePath();
         _worldDirty = _viewDirty = false;
     }
 

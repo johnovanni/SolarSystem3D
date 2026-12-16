@@ -1,7 +1,8 @@
 using System.IO;
-using System.Runtime.ExceptionServices;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using HelixToolkit.Wpf;
 using SolarSystem3D.App.Controllers;
@@ -27,20 +28,12 @@ internal static class TestApp
         return vm;
     }
 
-    /// <summary>Runs a test on a thread that WPF accepts.</summary>
-    public static void OnUiThread(Action test)
-    {
-        ExceptionDispatchInfo? failed = null;
-        var thread = new Thread(() =>
-        {
-            try { test(); }
-            catch (Exception ex) { failed = ExceptionDispatchInfo.Capture(ex); }
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        failed?.Throw();
-    }
+    /// <summary>Runs a test on the thread that WPF is used on.</summary>
+    public static void OnUiThread(Action test) => TestWindow.Run(test);
+
+    /// <summary>Stops WPF from making frames of its own: only <see cref="SceneController.Frame"/> moves this scene.</summary>
+    public static void MakeFramesByHand(SceneController controller) => CompositionTarget.Rendering -=
+        typeof(SceneController).GetMethod("OnRendering", BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<EventHandler>(controller);
 }
 
 /// <summary>The app's own scene, camera and view models, with a 3D view of 1,150 x 760 that is in no window. Its frames are made by hand.</summary>
@@ -60,6 +53,7 @@ internal sealed class TestScene
         Viewport.Measure(new Size(1150, 760));
         Viewport.Arrange(new Rect(0, 0, 1150, 760));
         Controller = new SceneController(Viewport, new LabelOverlay(new Canvas()), Vm, drawGlobes: false);
+        TestApp.MakeFramesByHand(Controller);
         TestApp.ViewModel(out var loaded);
         loaded.ReplaceSmallBodies(loaded.SmallBodies.Take(40).ToList()); // the missions do not need thousands of asteroids, and the tests are quicker
         System = loaded;

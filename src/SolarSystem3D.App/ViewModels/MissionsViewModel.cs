@@ -51,11 +51,28 @@ public sealed partial class MissionsViewModel : ObservableObject
     {
         _main = main;
         Clock.PropertyChanged += OnClockChanged;
+        main.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.SelectedBody)) OnPropertyChanged(nameof(CanGoBack)); };
     }
 
     private SimulationClock Clock => _main.Clock;
     internal MissionSession Session { get; } = new();
     internal IMissionScene? Scene { get; set; }
+
+    // ------------------------------------------------------------------ the list
+
+    private readonly IReadOnlyList<MissionItem> _items = MissionCatalog.All.Select(m => new MissionItem(m)).ToArray();
+
+    /// <summary>What to look for in the names of the missions and their events. Empty shows them all.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Groups), nameof(NothingFound))]
+    private string _findText = "";
+
+    /// <summary>The missions found, under their headings.</summary>
+    public IReadOnlyList<MissionGroup> Groups => MissionCatalog.Search(FindText).GroupBy(m => m.Group)
+        .Select(g => new MissionGroup(g.Key, g.Select(m => _items.Single(i => i.Mission == m)).ToArray())).ToArray();
+
+    /// <summary>Says that nothing was found, or is empty.</summary>
+    public string NothingFound => Groups.Count > 0 ? "" : $"No mission found for \"{FindText.Trim()}\".";
 
     // ------------------------------------------------------------------ the mission
 
@@ -65,13 +82,31 @@ public sealed partial class MissionsViewModel : ObservableObject
     /// <summary>The events of the mission, in order. Empty with no mission.</summary>
     public IReadOnlyList<MissionEvent> Events => Current?.Events ?? [];
 
+    /// <summary>The same events as the timeline shows them.</summary>
+    public IReadOnlyList<MissionEventItem> Timeline { get; private set; } = [];
+
     /// <summary>The spacecraft, or null with no mission. It is hidden unless <see cref="State"/> is Flying.</summary>
     [ObservableProperty] private Spacecraft? _craft;
 
     [ObservableProperty] private MissionState _state;
 
     /// <summary>The place in <see cref="Events"/> of the latest event reached, or -1 before the first and with no mission.</summary>
-    [ObservableProperty] private int _eventIndex = -1;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LastEventText), nameof(NextEventText))]
+    private int _eventIndex = -1;
+
+    partial void OnEventIndexChanged(int value) => MarkTimeline();
+
+    private void MarkTimeline()
+    {
+        for (int k = 0; k < Timeline.Count; k++) (Timeline[k].IsReached, Timeline[k].IsCurrent) = (k <= EventIndex, k == EventIndex);
+    }
+
+    /// <summary>For a view too narrow to name every event: "Last event: Saturn, 1980".</summary>
+    public string LastEventText => "Last event: " + (EventIndex >= 0 && EventIndex < Timeline.Count ? Named(Timeline[EventIndex]) : "none yet");
+    public string NextEventText => "Next event: " + (EventIndex + 1 < Timeline.Count ? Named(Timeline[EventIndex + 1]) : "none");
+
+    private static string Named(MissionEventItem e) => $"{e.Name}, {e.Year}";
 
     /// <summary>The message to show, or null for none. It stays until the next event or until it is closed.</summary>
     [ObservableProperty]
@@ -130,14 +165,22 @@ public sealed partial class MissionsViewModel : ObservableObject
         Scene?.Leave(view?.Scene);
         Craft = null;
         OnMissionChanged();
-        _main.RefreshInfo(); // now that the bodies are where they were
+        _main.RefreshInfo(); // at once, also if the clock runs
     }
 
     private void OnMissionChanged()
     {
+        Timeline = Events.Select((e, k) => new MissionEventItem(e, k == 0, k == Events.Count - 1)).ToArray();
+        MarkTimeline();
+        foreach (var item in _items) item.IsOn = item.Mission == Current;
         OnPropertyChanged(nameof(Current));
         OnPropertyChanged(nameof(IsOn));
         OnPropertyChanged(nameof(Events));
+        OnPropertyChanged(nameof(Timeline));
+        OnPropertyChanged(nameof(LastEventText));
+        OnPropertyChanged(nameof(NextEventText));
+        OnPropertyChanged(nameof(CanGoBack));
+        OnPropertyChanged(nameof(BackText));
         OnPropertyChanged(nameof(SpeedChoices));
         OnPropertyChanged(nameof(SpeedChoice));
         LeaveCommand.NotifyCanExecuteChanged();
@@ -158,7 +201,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         View = MissionView.RideAlong;
         Scene?.RideAlong(waitForCamera);
         _main.SelectedBody = Craft;
-        _main.RefreshInfo(); // also when it was selected already: it has moved
+        _main.RefreshInfo(); // at once, also if it was selected already and the clock runs
     }
 
     /// <summary>Centers on the Sun and shows all of the path flown so far.</summary>
@@ -169,6 +212,27 @@ public sealed partial class MissionsViewModel : ObservableObject
         View = MissionView.WholePath;
         Scene?.WholePath();
     }
+
+    /// <summary>Whether something else than the craft is selected, so that the panel needs a way back to it.</summary>
+    public bool CanGoBack => IsOn && _main.SelectedBody != Craft;
+
+    public string BackText => Current is { } mission ? $"Back to {mission.Name}" : "";
+
+    /// <summary>Selects the craft again. If the view is centered on another body, it rides along too; a mission view stays as the user has it.</summary>
+    [RelayCommand]
+    private void BackToCraft()
+    {
+        if (!IsOn) return;
+        if (View == MissionView.Elsewhere) Ride(waitForCamera: false);
+        else _main.SelectedBody = Craft;
+    }
+
+    /// <summary>The planet that the path is drawn around now, or null if it is drawn as seen from the Sun or not at all. Set by the scene.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PathNote))]
+    private string? _pathSeenFrom;
+
+    public string PathNote => PathSeenFrom is null ? "" : $"Path shown as seen from {PathSeenFrom}";
 
     // ------------------------------------------------------------------ events and messages
 
@@ -212,8 +276,13 @@ public sealed partial class MissionsViewModel : ObservableObject
             if (!IsAuto) SlowedFor = null;
             OnPropertyChanged(nameof(IsAuto));
             OnPropertyChanged(nameof(SpeedChoice));
+            OnPropertyChanged(nameof(SpeedText));
         }
-        else if (e.PropertyName == nameof(SimulationClock.Rate)) OnPropertyChanged(nameof(SpeedChoice));
+        else if (e.PropertyName == nameof(SimulationClock.Rate))
+        {
+            OnPropertyChanged(nameof(SpeedChoice));
+            OnPropertyChanged(nameof(SpeedText));
+        }
     }
 
     /// <summary>The clock has moved, by running or by hand.</summary>
@@ -264,11 +333,14 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     /// <summary>The event that the automatic speed is slowed for, or null.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AutoText))]
+    [NotifyPropertyChangedFor(nameof(AutoText), nameof(SpeedText))]
     private MissionEvent? _slowedFor;
 
     /// <summary>What the automatic speed is doing: "Auto", or "Auto, slowed for Saturn".</summary>
     public string AutoText => SlowedFor is { SlowedFor: { } what } ? $"{TimeRate.Auto.Name}, slowed for {what}" : TimeRate.Auto.Name;
+
+    /// <summary>The speed in words, for the bar under the view: "Speed: auto, slowed for Saturn", "Speed: 1 week per second".</summary>
+    public string SpeedText => "Speed: " + (IsAuto ? "auto" + AutoText[TimeRate.Auto.Name.Length..] : Clock.Rate.InWords);
 
     /// <summary>The choices for the speed box: during a mission, <see cref="TimeRate.Auto"/> comes first.</summary>
     public IReadOnlyList<TimeRate> SpeedChoices => IsOn ? WithAuto : TimeRate.All;

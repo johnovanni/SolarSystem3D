@@ -17,4 +17,8 @@ public sealed record MissionEvent(
 /// <param name="NaifId">Its path in <see cref="PathData"/>.</param>
 /// <param name="Events">In order of date. The first is the launch.</param>
 public sealed record Mission(
-    string Id, string Name, string Group, string Operator, DateTime LaunchUtc, int NaifId, IReadOnlyList<MissionEvent> Events);
+    string Id, string Name, string Group, string Operator, DateTime LaunchUtc, int NaifId, IReadOnlyList<MissionEvent> Events)
+{
+    /// <summary>Who flew it and when, such as "NASA, launched 1977".</summary>
+    public string FlownBy => $"{Operator}, launched {LaunchUtc.Year}";
+}

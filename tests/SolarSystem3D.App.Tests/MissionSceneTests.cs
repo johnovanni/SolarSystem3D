@@ -712,6 +712,6 @@ public class MissionSceneTests(ITestOutputHelper output)
         Assert.Equal([new InfoRow("Position", "None on this date")], s.Vm.InfoRows);
         s.Vm.Clock.Utc = Utc(1985);
         s.Frames(3);
-        Assert.Contains(s.Vm.InfoRows, r => r.Label == "Distance from Sun");
+        Assert.Contains(s.Vm.InfoRows, r => r.Label == "Distance from the Sun");
     });
 }

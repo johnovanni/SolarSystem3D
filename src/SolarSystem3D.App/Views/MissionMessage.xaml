@@ -1,0 +1,26 @@
+<UserControl x:Class="SolarSystem3D.App.Views.MissionMessage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controllers="clr-namespace:SolarSystem3D.App.Controllers"
+             MaxWidth="660" AutomationProperties.LiveSetting="Polite" controllers:KeyboardShortcuts.SpacePressesButtons="True">
+    <!-- The data context is MissionsViewModel. -->
+    <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource MissionBrush}" BorderThickness="2" CornerRadius="6" Padding="12,4,6,8">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <WrapPanel VerticalAlignment="Center" Margin="0,2,8,2">
+                <TextBlock Text="{Binding Message.Title}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,0,14,0" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Message.DateText}" FontSize="18" Foreground="{StaticResource TextBrush}"/>
+            </WrapPanel>
+            <Button Grid.Column="1" Content="Close" Command="{Binding CloseMessageCommand}" Style="{StaticResource MissionButton}" VerticalAlignment="Top"
+                    AutomationProperties.Name="Close the message"/>
+            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Message.Text}" FontSize="18" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,0,6,0"/>
+        </Grid>
+    </Border>
+</UserControl>

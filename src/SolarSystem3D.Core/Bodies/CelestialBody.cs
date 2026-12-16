@@ -44,6 +44,11 @@ public abstract class CelestialBody
     /// <summary>Position relative to the parent computed directly (no caching).</summary>
     public virtual Vector3d RelativePositionAt(double jdTT) => Orbit?.PositionAt(jdTT) ?? Vector3d.Zero;
 
+    /// <summary>
+    /// Heliocentric position (AU, J2000 ecliptic) at any date, worked out on the spot: what <see cref="Position"/> would be after an update to it.
+    /// </summary>
+    public Vector3d PositionAt(double jdTT) => (Parent?.PositionAt(jdTT) ?? Vector3d.Zero) + RelativePositionAt(jdTT);
+
     /// <summary>Text shown in the "type" line of the information panel.</summary>
     public virtual string TypeDescription => Kind.ToString();
 

@@ -49,7 +49,6 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>The bodies, once loaded.</summary>
     internal SolarSystem? System => _system;
-    public IReadOnlyList<TimeRate> Rates => TimeRate.All;
     public CatalogStore Store => _store;
 
     /// <summary>Colour legend for asteroid groups and comets.</summary>
@@ -204,7 +203,10 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<CelestialBody> SearchResults { get; } = new();
     public ObservableCollection<InfoRow> InfoRows { get; } = new();
     public string SelectedTitle => SelectedBody?.Name ?? "Nothing selected";
-    public string SelectedType => SelectedBody?.TypeDescription ?? "Click an object in the view, or search above.";
+    public string SelectedType => (IsCraftSelected ? Missions.Current?.FlownBy : SelectedBody?.TypeDescription) ?? "Click an object in the view, or search above.";
+
+    /// <summary>Whether the panel is about the spacecraft of the mission that is on.</summary>
+    public bool IsCraftSelected => SelectedBody is Spacecraft;
 
     partial void OnSearchTextChanged(string value)
     {
@@ -223,6 +225,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(SelectedTitle));
         OnPropertyChanged(nameof(SelectedType));
+        OnPropertyChanged(nameof(IsCraftSelected));
         RefreshInfo();
     }
 
@@ -250,6 +253,10 @@ public sealed partial class MainViewModel : ObservableObject
         FocusRequested?.Invoke(this, body);
     }
 
+    /// <summary>
+    /// Fills in the facts for the clock's date. They are worked out for that date here, and not read from <see cref="CelestialBody.Position"/>,
+    /// which is still that of the date before until the scene's next frame.
+    /// </summary>
     public void RefreshInfo()
     {
         _lastInfoRefresh = DateTime.UtcNow;
@@ -257,9 +264,10 @@ public sealed partial class MainViewModel : ObservableObject
         var b = SelectedBody;
         if (b is null || _system is null) return;
         double jd = Clock.JulianDateTT;
-        if (b is Spacecraft { HasPosition: false })
+        if (b is Spacecraft craft)
         {
-            InfoRows.Add(new("Position", "None on this date"));
+            if (MissionFacts.At(craft, _system, Clock.Utc) is not { } facts) InfoRows.Add(new("Position", "None on this date"));
+            else foreach (var (label, value) in facts.Rows) InfoRows.Add(new(label, value));
             return;
         }
 
@@ -267,29 +275,29 @@ public sealed partial class MainViewModel : ObservableObject
             ? $"{au * AuKm:N0} km"
             : $"{au.ToString("F4", Inv)} AU ({(au * AuKm / 1e6).ToString("N1", Inv)} million km)";
 
+        var position = b.PositionAt(jd);
         if (b.Parent is { } parent)
-            InfoRows.Add(new("Distance from " + parent.Name, Au((b.Position - parent.Position).Length)));
+            InfoRows.Add(new("Distance from " + parent.Name, Au((position - parent.PositionAt(jd)).Length)));
         if (b is not Star)
-            InfoRows.Add(new("Distance from Sun", Au(b.Position.Length)));
+            InfoRows.Add(new("Distance from Sun", Au(position.Length)));
         var earth = _system.Find("Earth");
         if (earth != null && b != earth)
         {
-            double d = (b.Position - earth.Position).Length;
+            double d = (position - earth.PositionAt(jd)).Length;
             double lightMin = d * AuKm / 299_792.458 / 60;
             InfoRows.Add(new("Distance from Earth", Au(d)));
             InfoRows.Add(new("Light time from Earth", lightMin < 120 ? $"{lightMin:F1} min" : $"{lightMin / 60:F2} h"));
         }
         if (b is not Star)
         {
-            var p = b.Position;
-            double lon = Frames.NormalizeDegrees(Math.Atan2(p.Y, p.X) / Frames.Deg);
-            double lat = Math.Asin(p.Z / Math.Max(p.Length, 1e-30)) / Frames.Deg;
+            double lon = Frames.NormalizeDegrees(Math.Atan2(position.Y, position.X) / Frames.Deg);
+            double lat = Math.Asin(position.Z / Math.Max(position.Length, 1e-30)) / Frames.Deg;
             InfoRows.Add(new("Heliocentric ecl. lon / lat", $"{lon:F3}° / {lat:+0.000;-0.000}°"));
         }
 
         string radius = $"{b.RadiusKm:N1} km";
         if (b is Asteroid { RadiusIsEstimate: true } or NaturalSatellite { RadiusIsEstimate: true }) radius += " (estimate)";
-        if (b is not Spacecraft) InfoRows.Add(new("Mean radius", radius));
+        InfoRows.Add(new("Mean radius", radius));
         if (b is Star && GlobeCatalog.TryGet(b.Id, out _))
         {
             InfoRows.Add(new("Surface map", SunCaption.Note));

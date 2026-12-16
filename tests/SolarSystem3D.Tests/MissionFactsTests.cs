@@ -1,0 +1,221 @@
+using AstroCore.Astronomy;
+using SolarSystem3D.Core;
+using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Missions;
+
+namespace SolarSystem3D.Tests;
+
+/// <summary>What the panel says about the spacecraft.</summary>
+public class MissionFactsTests
+{
+    private const double AuKm = 149_597_870.7;
+    private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
+
+    /// <summary>The bodies are never moved to the dates asked for: the facts must not depend on that.</summary>
+    private static readonly SolarSystem System = new SolarSystemFactory(new CatalogStore(Path.Combine(Path.GetTempPath(), "SolarSystem3D.no-such-folder"))).Create(out _);
+
+    private static DateTime Utc(int year, int month, int day, int hour = 0) => new(year, month, day, hour, 0, 0, DateTimeKind.Utc);
+
+    private static MissionFacts At(Mission m, DateTime utc) => MissionFacts.At(Spacecraft.For(m, System), System, utc)!;
+
+    private static DateTime Event(Mission m, string name) => m.Events.Single(e => e.Name == name).Utc;
+
+    /// <summary>The planet and the nearest of its main moons, side by side: at both Jupiter events a moon is nearer than Jupiter.</summary>
+    [Fact]
+    public void AtEachFlybyTheBodyPassedIsNamed()
+    {
+        foreach (var m in MissionCatalog.All)
+            foreach (var e in m.Events.Where(e => e.LookAtBodyId is not null))
+            {
+                var facts = At(m, e.Utc);
+                Assert.Contains(e.LookAtBodyId, new[] { facts.Nearest.Body.Id, facts.Moon?.Body.Id });
+                Assert.True(facts.Nearest.Body is Planet);
+                Assert.Same(facts.Nearest.Body, facts.Moon!.Body.Parent);
+            }
+        Assert.Equal(("Jupiter", "Io"), Near(Voyager1, Event(Voyager1, "Jupiter")));
+        Assert.Equal(("Jupiter", "Io"), Near(Voyager1, Event(Voyager1, "Io")));
+        Assert.Equal(("Uranus", "Miranda"), Near(Voyager2, new DateTime(1986, 1, 24, 17, 3, 0, DateTimeKind.Utc)));
+        Assert.Equal(("Jupiter", "Ganymede"), Near(Voyager2, new DateTime(1979, 7, 9, 7, 14, 0, DateTimeKind.Utc)));
+        Assert.Equal(("Earth", "Moon"), Near(Voyager1, Utc(1977, 9, 8))); // the Moon is already nearer than Earth
+    }
+
+    private static (string, string?) Near(Mission m, DateTime utc) => At(m, utc) is var f ? (f.Nearest.Body.Name, f.Moon?.Body.Name) : default;
+
+    /// <summary>The same heights as the messages give, which are checked against NASA's.</summary>
+    [Theory]
+    [InlineData(0, "Jupiter", 277_445)]
+    [InlineData(0, "Io", 18_748)]
+    [InlineData(0, "Titan", 3_924)]
+    [InlineData(0, "Saturn", 126_295)]
+    [InlineData(1, "Jupiter", 650_292)]
+    [InlineData(1, "Saturn", 101_155)]
+    [InlineData(1, "Uranus", 81_686)]
+    [InlineData(1, "Neptune", 4_881)]
+    [InlineData(1, "Triton", 38_381)]
+    public void TheDistanceToItIsTheHeightAboveItsSurface(int mission, string name, double km)
+    {
+        var m = MissionCatalog.All[mission];
+        var facts = At(m, Event(m, name));
+        double height = new[] { facts.Nearest, facts.Moon }.Single(b => b?.Body.Name == name)!.HeightKm;
+        Assert.InRange(height, km - 5, km + Math.Max(50, 0.015 * km)); // the events are to the minute
+    }
+
+    /// <summary>Between the flybys there is no moon, as their positions are only approximate then.</summary>
+    [Fact]
+    public void BetweenFlybysItIsAPlanetOrPluto()
+    {
+        Assert.Equal(("Mars", null), Near(Voyager1, Utc(1978, 2, 15)));
+        Assert.Equal(("Jupiter", null), Near(Voyager2, Utc(1978, 12, 1)));
+        Assert.Equal(("Uranus", null), Near(Voyager2, Utc(1985, 7, 1)));
+        // Without Pluto this would be Venus on this date and Mercury a few weeks before, both 157 AU away.
+        Assert.Equal(("Pluto", null), Near(Voyager1, Utc(2026, 12, 15)));
+
+        foreach (var m in MissionCatalog.All)
+            for (var utc = m.Events[0].Utc.AddDays(5); utc.Year < 2050; utc = utc.AddDays(20))
+            {
+                var facts = At(m, utc);
+                Assert.True(facts.Nearest.Body is Planet or DwarfPlanet { Name: "Pluto" });
+                bool passing = PathData.Default.Track(m.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc)) == facts.Nearest.Body.Id;
+                if (passing) Assert.NotNull(facts.Moon);
+                else Assert.True(facts.Moon is null || facts.Moon.Body.Name == "Moon" || utc.Year is 1979 or 1980 or 1981 or 1986 or 1989);
+            }
+    }
+
+    [Fact]
+    public void DistancesFromTheSunAndEarth()
+    {
+        // NASA gives 25,902,068,356 km from Earth at 10:16:07.
+        Assert.InRange(At(Voyager1, Event(Voyager1, "One light-day from Earth")).EarthKm, 25_902_060_000, 25_902_080_000);
+        Assert.InRange(At(Voyager1, Event(Voyager1, "Interstellar space")).SunKm / AuKm, 121, 122);
+        Assert.InRange(At(Voyager1, Event(Voyager1, "Pale Blue Dot photo")).EarthKm, 6.0e9, 6.1e9);
+    }
+
+    /// <summary>
+    /// The speed gained in falling toward a planet depends only on its mass and on how far it fell. The masses (as GM, km³/s²) are JPL's, and
+    /// have no part in working out the speeds.
+    /// </summary>
+    [Theory]
+    [InlineData(0, "Jupiter", 126_712_764, 0.01)]
+    [InlineData(1, "Uranus", 5_794_556, 0.01)]
+    [InlineData(1, "Neptune", 6_836_527, 0.01)]
+    public void SpeedsRelativeToAPlanetAgreeWithItsGravity(int mission, string name, double gm, double tolerance)
+    {
+        var m = MissionCatalog.All[mission];
+        var near = Event(m, name);
+        var track = PathData.Default.Track(m.NaifId);
+        double CenterKm(DateTime t) => track.RelativeAt(AstroTime.ToJulianDayTT(t)).Length * AuKm;
+        var planet = System.MajorBodies.Single(b => b.Id == m.Events.Single(e => e.Name == name).LookAtBodyId);
+        double Speed(DateTime t) => MissionFacts.SpeedRelativeTo(Spacecraft.For(m, System), planet, t);
+
+        var far = near.AddHours(-10);
+        double gained = Speed(near) * Speed(near) - Speed(far) * Speed(far), expected = 2 * gm * (1 / CenterKm(near) - 1 / CenterKm(far));
+        Assert.InRange(gained / expected, 1 - tolerance, 1 + tolerance);
+        Assert.Equal(Speed(near), At(m, near).Nearest.Speed, 1e-9);
+    }
+
+    /// <summary>
+    /// NASA's fact sheet (https://science.nasa.gov/mission/voyager/fact-sheet/, read 2026-12-15) says they leave the solar system at about 520 and
+    /// 470 million km a year.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 520e6)]
+    [InlineData(1, 470e6)]
+    public void SpeedsRelativeToTheSunAreNearThePublishedOnes(int mission, double kmAYear) =>
+        Assert.InRange(At(MissionCatalog.All[mission], Utc(2026, 1, 1)).SunSpeed * 365.25 * 86400 / kmAYear, 0.95, 1.05);
+
+    [Fact]
+    public void TheFirstAndLastMomentOfThePathHaveFactsAndOutsideItThereAreNone()
+    {
+        foreach (var m in MissionCatalog.All)
+        {
+            var first = At(m, m.Events[0].Utc);
+            Assert.Equal("Earth", first.Nearest.Body.Name);
+            Assert.InRange(first.Nearest.Speed, 14, 15);
+            Assert.InRange(At(m, MissionPace.PathEnd.AddMinutes(-2)).SunSpeed, 14, 18);
+            var craft = Spacecraft.For(m, System);
+            Assert.Null(MissionFacts.At(craft, System, m.LaunchUtc));
+            Assert.Null(MissionFacts.At(craft, System, MissionPace.PathEnd.AddDays(1)));
+        }
+    }
+
+    // ------------------------------------------------------------------ the text
+
+    [Theory]
+    [InlineData(277_445.4, "277,445 km")]
+    [InlineData(9_999_999, "9,999,999 km")]
+    [InlineData(778_600_000, "778.6 million km (5.20\u00A0AU)")]
+    [InlineData(25_902_068_194, "25.90 billion km (173.14\u00A0AU)")]
+    public void DistancesArePlain(double km, string text) => Assert.Equal(text, MissionFacts.Distance(km));
+
+    [Theory]
+    [InlineData(0.0265, "Less than 1 second")]
+    [InlineData(45, "45 seconds")]
+    [InlineData(91, "1.5 minutes")]
+    [InlineData(5 * 60, "5.0 minutes")]
+    [InlineData(86 * 60 + 31, "1 hour 27 minutes")]
+    [InlineData(86_399, "24 hours 0 minutes")]
+    [InlineData(2 * 3600 + 60, "2 hours 1 minute")]
+    public void LightTimesArePlain(double seconds, string text) => Assert.Equal(text, MissionFacts.LightTime(seconds));
+
+    [Fact]
+    public void TheRowsAtSaturn()
+    {
+        var rows = At(Voyager1, Event(Voyager1, "Saturn")).Rows;
+        Assert.Equal(["Nearest planet", "Distance to it", "Nearest main moon", "Distance to it", "Distance from the Sun", "Distance from Earth",
+            "Light time from Earth", "Speed relative to the Sun", "Speed relative to Saturn", "Speed relative to Mimas", "Path", "Accuracy", "Source"],
+            rows.Select(r => r.Label));
+        Assert.Equal(("Saturn", "Mimas"), (rows[0].Value, rows[2].Value));
+        Assert.Matches("^126,\\d{3} km above the cloud tops$", rows[1].Value);
+        Assert.Matches("^\\d{3},\\d{3} km above the surface$", rows[3].Value);
+        var values = rows.Skip(4).ToDictionary(r => r.Label, r => r.Value);
+        Assert.Equal("1 hour 25 minutes", values["Light time from Earth"]);
+        Assert.Matches("^\\d\\d\\.\\d km/s$", values["Speed relative to Saturn"]);
+        Assert.Equal("Tracked", values["Path"]);
+        Assert.Equal("NASA/JPL, Voyager path files (NAIF archive)", values["Source"]);
+    }
+
+    [Fact]
+    public void TheDistanceSaysWhatItIsTo()
+    {
+        Assert.EndsWith(" km above the surface", At(Voyager1, Event(Voyager1, "Titan")).Rows[3].Value);
+        Assert.EndsWith(" km above the cloud tops", At(Voyager2, Event(Voyager2, "Neptune")).Rows[1].Value);
+        var today = At(Voyager1, Utc(2026, 12, 15)).Rows;
+        Assert.Equal(("Nearest body", "Pluto, a dwarf planet"), today[0]);
+        Assert.EndsWith("\u00A0AU)", today[1].Value); // too far for it to matter
+        Assert.DoesNotContain(today, r => r.Label.Contains("moon"));
+        Assert.Equal("The Moon", At(Voyager1, Utc(1977, 9, 8)).Rows[2].Value);
+        // Just after launch the height and the distance from Earth's center are thousands of km apart.
+        Assert.EndsWith(" km from its center", At(Voyager1, Voyager1.Events[0].Utc).Rows.Single(r => r.Label == "Distance from Earth").Value);
+    }
+
+    [Fact]
+    public void EachLabelHasOnePlainSentenceOnAccuracy()
+    {
+        foreach (var label in Enum.GetValues<PathLabel>())
+        {
+            string text = label.Accuracy();
+            Assert.EndsWith(".", text);
+            Assert.DoesNotContain(". ", text);
+        }
+        Assert.Contains("JPL's design path", PathLabel.Approximate.Accuracy());
+        Assert.Contains("15,000 km", PathLabel.Approximate.Accuracy());
+        Assert.Contains("65,000 km", PathLabel.Approximate.Accuracy());
+        Assert.Contains("1992", PathLabel.Predicted.Accuracy());
+        Assert.Equal("Approximate (JPL design path)", At(Voyager1, Utc(1978, 6, 1)).Rows.Single(r => r.Label == "Path").Value);
+        Assert.Equal(PathLabel.Predicted.Accuracy(), At(Voyager1, Utc(2026, 12, 15)).Rows.Single(r => r.Label == "Accuracy").Value);
+    }
+
+    [Fact]
+    public void WhoFlewItAndWhen() => Assert.Equal("NASA, launched 1977", Voyager1.FlownBy);
+
+    [Fact]
+    public void ABodysPositionAtADateNeedsNoUpdate()
+    {
+        double jd = AstroTime.ToJulianDayTT(Utc(1990, 3, 1));
+        var moved = new SolarSystemFactory(new CatalogStore(Path.Combine(Path.GetTempPath(), "SolarSystem3D.no-such-folder"))).Create(out _);
+        moved.Update(jd);
+        foreach (var body in new[] { moved.Sun, moved.Find("Saturn")!, moved.Find("Titan")!, moved.Find("Moon")!, moved.Asteroids.First(), moved.Comets.First(), moved.Find("Charon")! })
+            Assert.Equal(body.Position, System.AllBodies.Append(System.Sun).First(b => b.Id == body.Id && b.Kind == body.Kind).PositionAt(jd));
+    }
+}

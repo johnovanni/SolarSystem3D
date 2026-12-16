@@ -183,6 +183,10 @@ internal sealed class MissionController : IMissionScene
         if (Missions.IsOn && _renderer.Origin is { } center) _renderer.MissionFrame = Missions.Session.FrameFor(center, _vm.Clock.Utc);
     }
 
+    /// <summary>Tells the user when the path is drawn around a planet. Call after the path was drawn.</summary>
+    public void NotePath() =>
+        Missions.PathSeenFrom = _renderer.MissionFrameBodyId is { } id && id != PathLines.SunId ? Body(id).Name : null;
+
     /// <summary>
     /// Riding along, the center changes between the craft and Earth when the clock passes the start of the path, and the view is chosen again
     /// when the craft disappears or comes back.

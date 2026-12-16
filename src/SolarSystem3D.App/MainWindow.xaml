@@ -3,13 +3,24 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:h="clr-namespace:HelixToolkit.Wpf;assembly=HelixToolkit.Wpf"
         xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels"
+        xmlns:views="clr-namespace:SolarSystem3D.App.Views"
+        xmlns:controllers="clr-namespace:SolarSystem3D.App.Controllers"
         Title="Solar System 3D" Icon="/SolarSystem3D.App;component/Assets/SolarSystem3D.ico" Width="1500" Height="920" MinWidth="1000" MinHeight="640"
-        Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}" WindowStartupLocation="CenterScreen"
-        PreviewKeyDown="OnPreviewKeyDown">
+        Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}" WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <vm:Log10Converter x:Key="Log10"/>
         <vm:EmptyToCollapsedConverter x:Key="EmptyToCollapsed"/>
         <vm:ColorToBrushConverter x:Key="ColorToBrush"/>
+        <vm:NullToCollapsedConverter x:Key="NullToCollapsed"/>
+        <BooleanToVisibilityConverter x:Key="TrueToVisible"/>
+        <!-- For what the panel on the right shows about any object but the spacecraft. -->
+        <Style x:Key="NotForCraft" TargetType="FrameworkElement">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCraftSelected}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="StepButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="MinWidth" Value="40"/>
             <Setter Property="Command" Value="{Binding StepCommand}"/>
@@ -18,8 +29,9 @@
 
     <DockPanel>
         <!-- ===================== Calendar & clock bar ===================== -->
+        <!-- The Tab key goes through the top bar, the left panel, the view and the right panel, in that order (KeyboardNavigation.TabIndex). -->
         <Border DockPanel.Dock="Top" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}"
-                BorderThickness="0,0,0,1" Padding="10,6">
+                BorderThickness="0,0,0,1" Padding="10,6" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
             <DockPanel LastChildFill="False">
                 <StackPanel Orientation="Vertical" DockPanel.Dock="Left" Margin="0,0,18,0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding ClockText}" FontSize="20" FontFamily="Consolas" Foreground="{StaticResource AccentBrush}"/>
@@ -52,7 +64,8 @@
                     <Button Style="{StaticResource StepButton}" Content="+1mo" CommandParameter="+1mo" ToolTip="Forward one month"/>
                     <Button Style="{StaticResource StepButton}" Content="+1y" CommandParameter="+1y" ToolTip="Forward one year"/>
                     <TextBlock Text="Speed" VerticalAlignment="Center" Margin="12,0,6,0"/>
-                    <ComboBox ItemsSource="{Binding Rates}" SelectedItem="{Binding Clock.Rate}" Width="130" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="SpeedBox" ItemsSource="{Binding Missions.SpeedChoices}" SelectedItem="{Binding Missions.SpeedChoice}" Width="130"
+                              VerticalAlignment="Center" AutomationProperties.Name="Speed"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -68,159 +81,174 @@
             </DockPanel>
         </Border>
 
-        <!-- ===================== Left: search & display options ===================== -->
+        <!-- ===================== Left: search & display options, and the missions ===================== -->
         <Border DockPanel.Dock="Left" Width="290" Background="{StaticResource PanelBrush}"
-                BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="0,0,1,0">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,4,10,10">
-                <StackPanel>
-                    <TextBlock Text="Find an object" Style="{StaticResource SectionTitle}"/>
-                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                             ToolTip="Type part of a name: planet, moon, asteroid, comet (e.g. Titan, Vesta, Halley)"/>
-                    <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedSearchResult}"
-                             MaxHeight="150" Margin="0,4,0,0" MouseDoubleClick="OnSearchDoubleClick">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding Name}"/>
-                                    <TextBlock Text="{Binding Kind, StringFormat='  ({0})'}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="0,0,1,0"
+                KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="2">
+            <TabControl x:Name="Tabs" Style="{StaticResource PanelTabs}">
+                <TabItem Header="Explore" Style="{StaticResource PanelTab}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,4,10,10">
+                        <StackPanel>
+                            <TextBlock Text="Find an object" Style="{StaticResource SectionTitle}"/>
+                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Type part of a name: planet, moon, asteroid, comet (e.g. Titan, Vesta, Halley)"/>
+                            <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedSearchResult}"
+                                     MaxHeight="150" Margin="0,4,0,0" MouseDoubleClick="OnSearchDoubleClick">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}"/>
+                                            <TextBlock Text="{Binding Kind, StringFormat='  ({0})'}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <TextBlock Text="Go to" Style="{StaticResource SectionTitle}"/>
+                            <WrapPanel>
+                                <Button Content="Sun" Command="{Binding GoToCommand}" CommandParameter="Sun"/>
+                                <Button Content="Mercury" Command="{Binding GoToCommand}" CommandParameter="Mercury"/>
+                                <Button Content="Venus" Command="{Binding GoToCommand}" CommandParameter="Venus"/>
+                                <Button Content="Earth" Command="{Binding GoToCommand}" CommandParameter="Earth"/>
+                                <Button Content="Mars" Command="{Binding GoToCommand}" CommandParameter="Mars"/>
+                                <Button Content="Jupiter" Command="{Binding GoToCommand}" CommandParameter="Jupiter"/>
+                                <Button Content="Saturn" Command="{Binding GoToCommand}" CommandParameter="Saturn"/>
+                                <Button Content="Uranus" Command="{Binding GoToCommand}" CommandParameter="Uranus"/>
+                                <Button Content="Neptune" Command="{Binding GoToCommand}" CommandParameter="Neptune"/>
+                                <Button Content="Pluto" Command="{Binding GoToCommand}" CommandParameter="Pluto"/>
+                                <Button Content="Ceres" Command="{Binding GoToCommand}" CommandParameter="Ceres"/>
+                                <Button Content="Eris" Command="{Binding GoToCommand}" CommandParameter="Eris"/>
+                            </WrapPanel>
+                            <WrapPanel Margin="0,4,0,0">
+                                <Button Content="Overview" Command="{Binding ResetViewCommand}" ToolTip="Back to the whole solar system (Home)"/>
+                                <Button Content="Center on selected" Command="{Binding CenterOnSelectedCommand}" ToolTip="F"/>
+                            </WrapPanel>
+
+                            <Expander Header="Objects" IsExpanded="True">
+                                <StackPanel>
+                                    <CheckBox Content="Dwarf planets" IsChecked="{Binding Display.ShowDwarfPlanets}"/>
+                                    <CheckBox Content="Moons" IsChecked="{Binding Display.ShowMoons}"/>
+                                    <CheckBox Content="Asteroids" IsChecked="{Binding Display.ShowAsteroids}"/>
+                                    <CheckBox Content="Comets" IsChecked="{Binding Display.ShowComets}"/>
                                 </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                            </Expander>
 
-                    <TextBlock Text="Go to" Style="{StaticResource SectionTitle}"/>
-                    <WrapPanel>
-                        <Button Content="Sun" Command="{Binding GoToCommand}" CommandParameter="Sun"/>
-                        <Button Content="Mercury" Command="{Binding GoToCommand}" CommandParameter="Mercury"/>
-                        <Button Content="Venus" Command="{Binding GoToCommand}" CommandParameter="Venus"/>
-                        <Button Content="Earth" Command="{Binding GoToCommand}" CommandParameter="Earth"/>
-                        <Button Content="Mars" Command="{Binding GoToCommand}" CommandParameter="Mars"/>
-                        <Button Content="Jupiter" Command="{Binding GoToCommand}" CommandParameter="Jupiter"/>
-                        <Button Content="Saturn" Command="{Binding GoToCommand}" CommandParameter="Saturn"/>
-                        <Button Content="Uranus" Command="{Binding GoToCommand}" CommandParameter="Uranus"/>
-                        <Button Content="Neptune" Command="{Binding GoToCommand}" CommandParameter="Neptune"/>
-                        <Button Content="Pluto" Command="{Binding GoToCommand}" CommandParameter="Pluto"/>
-                        <Button Content="Ceres" Command="{Binding GoToCommand}" CommandParameter="Ceres"/>
-                        <Button Content="Eris" Command="{Binding GoToCommand}" CommandParameter="Eris"/>
-                    </WrapPanel>
-                    <WrapPanel Margin="0,4,0,0">
-                        <Button Content="Overview" Command="{Binding ResetViewCommand}" ToolTip="Back to the whole solar system (Home)"/>
-                        <Button Content="Center on selected" Command="{Binding CenterOnSelectedCommand}" ToolTip="F"/>
-                    </WrapPanel>
+                            <Expander Header="Orbits" IsExpanded="True">
+                                <StackPanel>
+                                    <CheckBox Content="Planets" IsChecked="{Binding Display.ShowPlanetOrbits}"/>
+                                    <CheckBox Content="Dwarf planets" IsChecked="{Binding Display.ShowDwarfPlanetOrbits}"/>
+                                    <CheckBox Content="Moons (when zoomed in)" IsChecked="{Binding Display.ShowMoonOrbits}"/>
+                                    <CheckBox Content="Irregular (outer) moons" IsChecked="{Binding Display.ShowIrregularMoonOrbits}" Margin="20,3,0,3"
+                                              IsEnabled="{Binding Display.ShowMoonOrbits}"
+                                              ToolTip="Distant captured moons — Jupiter, Saturn, Uranus and Neptune have hundreds"/>
+                                    <CheckBox Content="Comets within a year of perihelion" IsChecked="{Binding Display.ShowCometOrbits}"/>
+                                    <CheckBox Content="All numbered periodic comets" IsChecked="{Binding Display.ShowPeriodicCometOrbits}"/>
+                                    <CheckBox Content="Asteroids (brightest)" IsChecked="{Binding Display.ShowAsteroidOrbits}"/>
+                                    <DockPanel Margin="20,0,0,0" IsEnabled="{Binding Display.ShowAsteroidOrbits}">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Display.AsteroidOrbitCount}" Width="34" TextAlignment="Right"/>
+                                        <Slider Minimum="10" Maximum="1000" Value="{Binding Display.AsteroidOrbitCount, Delay=250}"
+                                                IsSnapToTickEnabled="True" TickFrequency="10"/>
+                                    </DockPanel>
+                                    <CheckBox Content="Selected object" IsChecked="{Binding Display.ShowSelectedOrbit}"/>
+                                </StackPanel>
+                            </Expander>
 
-                    <Expander Header="Objects" IsExpanded="True">
-                        <StackPanel>
-                            <CheckBox Content="Dwarf planets" IsChecked="{Binding Display.ShowDwarfPlanets}"/>
-                            <CheckBox Content="Moons" IsChecked="{Binding Display.ShowMoons}"/>
-                            <CheckBox Content="Asteroids" IsChecked="{Binding Display.ShowAsteroids}"/>
-                            <CheckBox Content="Comets" IsChecked="{Binding Display.ShowComets}"/>
+                            <Expander Header="Names" IsExpanded="True">
+                                <StackPanel>
+                                    <CheckBox Content="Sun and planets" IsChecked="{Binding Display.LabelPlanets}"/>
+                                    <CheckBox Content="Dwarf planets" IsChecked="{Binding Display.LabelDwarfPlanets}"/>
+                                    <CheckBox Content="Moons (when zoomed in)" IsChecked="{Binding Display.LabelMoons}"/>
+                                    <CheckBox Content="Irregular (outer) moons" IsChecked="{Binding Display.LabelIrregularMoons}" Margin="20,3,0,3"
+                                              IsEnabled="{Binding Display.LabelMoons}"/>
+                                    <CheckBox Content="Asteroids (brightest in view)" IsChecked="{Binding Display.LabelAsteroids}"/>
+                                    <CheckBox Content="Comets (closest to the Sun)" IsChecked="{Binding Display.LabelComets}"/>
+                                    <CheckBox Content="Feature names (large or key features)" IsChecked="{Binding Display.LabelFeatures}"/>
+                                </StackPanel>
+                            </Expander>
+
+                            <Expander Header="Scene" IsExpanded="True">
+                                <StackPanel>
+                                    <CheckBox Content="Ecliptic grid (AU rings)" IsChecked="{Binding Display.ShowEclipticGrid}"/>
+                                    <TextBlock Margin="0,6,0,0">
+                                        <Run Text="Body size ×"/><Run Text="{Binding Display.BodyScale, StringFormat={}{0:0}, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <Slider Minimum="0" Maximum="3" SmallChange="0.05" LargeChange="0.5"
+                                            Value="{Binding Display.BodyScale, Converter={StaticResource Log10}}"
+                                            ToolTip="Exaggerate planet and moon sizes (1 = true scale). The Sun is capped at ×10."/>
+                                    <TextBlock Margin="0,6,0,0">
+                                        <Run Text="Marker size ×"/><Run Text="{Binding Display.MarkerSize, StringFormat={}{0:0.0}, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <Slider Minimum="0.5" Maximum="3" SmallChange="0.1" Value="{Binding Display.MarkerSize}"/>
+                                </StackPanel>
+                            </Expander>
+
+                            <Expander Header="Asteroid colors" IsExpanded="False">
+                                <ItemsControl ItemsSource="{Binding Legend}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                <Ellipse Width="9" Height="9" Fill="{Binding Color, Converter={StaticResource ColorToBrush}}" Margin="0,0,8,0"/>
+                                                <TextBlock Text="{Binding Name}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
+
+                            <Expander Header="Catalogs" IsExpanded="False">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding CatalogStatus}" Style="{StaticResource Muted}" Margin="0,0,0,6"/>
+                                    <ComboBox ItemsSource="{Binding AsteroidCatalogOptions}" SelectedItem="{Binding SelectedCatalogOption}"
+                                              SelectedIndex="0"/>
+                                    <Button Content="Download latest from NASA/JPL" Command="{Binding DownloadCatalogsCommand}" Margin="0,6,0,2"
+                                            ToolTip="Fetches current asteroid and comet orbital elements from the JPL Small-Body Database"/>
+                                    <Button Content="Use built-in snapshot" Command="{Binding UseBuiltInCatalogsCommand}" Margin="0,2"/>
+                                    <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0"
+                                               Text="Planets, Pluto and the Moon: JPL Horizons positions for 1950–2050, approximate formulas outside that. Moons: JPL mean elements calibrated to JPL Horizons. Asteroids, dwarf planets and comets: JPL Small-Body Database."/>
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
-                    </Expander>
-
-                    <Expander Header="Orbits" IsExpanded="True">
-                        <StackPanel>
-                            <CheckBox Content="Planets" IsChecked="{Binding Display.ShowPlanetOrbits}"/>
-                            <CheckBox Content="Dwarf planets" IsChecked="{Binding Display.ShowDwarfPlanetOrbits}"/>
-                            <CheckBox Content="Moons (when zoomed in)" IsChecked="{Binding Display.ShowMoonOrbits}"/>
-                            <CheckBox Content="Irregular (outer) moons" IsChecked="{Binding Display.ShowIrregularMoonOrbits}" Margin="20,3,0,3"
-                                      IsEnabled="{Binding Display.ShowMoonOrbits}"
-                                      ToolTip="Distant captured moons — Jupiter, Saturn, Uranus and Neptune have hundreds"/>
-                            <CheckBox Content="Comets within a year of perihelion" IsChecked="{Binding Display.ShowCometOrbits}"/>
-                            <CheckBox Content="All numbered periodic comets" IsChecked="{Binding Display.ShowPeriodicCometOrbits}"/>
-                            <CheckBox Content="Asteroids (brightest)" IsChecked="{Binding Display.ShowAsteroidOrbits}"/>
-                            <DockPanel Margin="20,0,0,0" IsEnabled="{Binding Display.ShowAsteroidOrbits}">
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding Display.AsteroidOrbitCount}" Width="34" TextAlignment="Right"/>
-                                <Slider Minimum="10" Maximum="1000" Value="{Binding Display.AsteroidOrbitCount, Delay=250}"
-                                        IsSnapToTickEnabled="True" TickFrequency="10"/>
-                            </DockPanel>
-                            <CheckBox Content="Selected object" IsChecked="{Binding Display.ShowSelectedOrbit}"/>
-                        </StackPanel>
-                    </Expander>
-
-                    <Expander Header="Names" IsExpanded="True">
-                        <StackPanel>
-                            <CheckBox Content="Sun and planets" IsChecked="{Binding Display.LabelPlanets}"/>
-                            <CheckBox Content="Dwarf planets" IsChecked="{Binding Display.LabelDwarfPlanets}"/>
-                            <CheckBox Content="Moons (when zoomed in)" IsChecked="{Binding Display.LabelMoons}"/>
-                            <CheckBox Content="Irregular (outer) moons" IsChecked="{Binding Display.LabelIrregularMoons}" Margin="20,3,0,3"
-                                      IsEnabled="{Binding Display.LabelMoons}"/>
-                            <CheckBox Content="Asteroids (brightest in view)" IsChecked="{Binding Display.LabelAsteroids}"/>
-                            <CheckBox Content="Comets (closest to the Sun)" IsChecked="{Binding Display.LabelComets}"/>
-                            <CheckBox Content="Feature names (large or key features)" IsChecked="{Binding Display.LabelFeatures}"/>
-                        </StackPanel>
-                    </Expander>
-
-                    <Expander Header="Scene" IsExpanded="True">
-                        <StackPanel>
-                            <CheckBox Content="Ecliptic grid (AU rings)" IsChecked="{Binding Display.ShowEclipticGrid}"/>
-                            <TextBlock Margin="0,6,0,0">
-                                <Run Text="Body size ×"/><Run Text="{Binding Display.BodyScale, StringFormat={}{0:0}, Mode=OneWay}"/>
-                            </TextBlock>
-                            <Slider Minimum="0" Maximum="3" SmallChange="0.05" LargeChange="0.5"
-                                    Value="{Binding Display.BodyScale, Converter={StaticResource Log10}}"
-                                    ToolTip="Exaggerate planet and moon sizes (1 = true scale). The Sun is capped at ×10."/>
-                            <TextBlock Margin="0,6,0,0">
-                                <Run Text="Marker size ×"/><Run Text="{Binding Display.MarkerSize, StringFormat={}{0:0.0}, Mode=OneWay}"/>
-                            </TextBlock>
-                            <Slider Minimum="0.5" Maximum="3" SmallChange="0.1" Value="{Binding Display.MarkerSize}"/>
-                        </StackPanel>
-                    </Expander>
-
-                    <Expander Header="Asteroid colors" IsExpanded="False">
-                        <ItemsControl ItemsSource="{Binding Legend}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" Margin="0,2">
-                                        <Ellipse Width="9" Height="9" Fill="{Binding Color, Converter={StaticResource ColorToBrush}}" Margin="0,0,8,0"/>
-                                        <TextBlock Text="{Binding Name}"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Expander>
-
-                    <Expander Header="Catalogs" IsExpanded="False">
-                        <StackPanel>
-                            <TextBlock Text="{Binding CatalogStatus}" Style="{StaticResource Muted}" Margin="0,0,0,6"/>
-                            <ComboBox ItemsSource="{Binding AsteroidCatalogOptions}" SelectedItem="{Binding SelectedCatalogOption}"
-                                      SelectedIndex="0"/>
-                            <Button Content="Download latest from NASA/JPL" Command="{Binding DownloadCatalogsCommand}" Margin="0,6,0,2"
-                                    ToolTip="Fetches current asteroid and comet orbital elements from the JPL Small-Body Database"/>
-                            <Button Content="Use built-in snapshot" Command="{Binding UseBuiltInCatalogsCommand}" Margin="0,2"/>
-                            <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0"
-                                       Text="Planets, Pluto and the Moon: JPL Horizons positions for 1950–2050, approximate formulas outside that. Moons: JPL mean elements calibrated to JPL Horizons. Asteroids, dwarf planets and comets: JPL Small-Body Database."/>
-                        </StackPanel>
-                    </Expander>
-                </StackPanel>
-            </ScrollViewer>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="Missions" Style="{StaticResource PanelTab}">
+                    <views:MissionsPanel DataContext="{Binding Missions}"/>
+                </TabItem>
+            </TabControl>
         </Border>
 
         <!-- ===================== Right: selected object ===================== -->
         <Border DockPanel.Dock="Right" Width="320" Background="{StaticResource PanelBrush}"
-                BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1,0,0,0">
+                BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1,0,0,0"
+                KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="4">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,4,12,12">
                 <StackPanel>
+                    <Button Content="{Binding Missions.BackText}" Command="{Binding Missions.BackToCraftCommand}" Style="{StaticResource MissionButton}"
+                            Margin="-3,8,-3,0" HorizontalAlignment="Left" controllers:KeyboardShortcuts.SpacePressesButtons="True"
+                            Visibility="{Binding Missions.CanGoBack, Converter={StaticResource TrueToVisible}}"/>
                     <TextBlock Text="{Binding SelectedTitle}" FontSize="20" FontWeight="SemiBold" Margin="0,10,0,0"
                                Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding SelectedType}" Style="{StaticResource Muted}" FontSize="12" Margin="0,2,0,8"/>
-                    <WrapPanel>
-                        <Button Content="Center on it" Command="{Binding CenterOnSelectedCommand}"/>
-                        <Button Content="Center on Sun" Command="{Binding CenterOnSunCommand}"/>
-                    </WrapPanel>
-                    <ItemsControl ItemsSource="{Binding InfoRows}" Margin="0,8,0,0">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,3">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="125"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" FontSize="12"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"/>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <views:CraftPanel Visibility="{Binding IsCraftSelected, Converter={StaticResource TrueToVisible}}"/>
+                    <StackPanel Style="{StaticResource NotForCraft}">
+                        <TextBlock Text="{Binding SelectedType}" Style="{StaticResource Muted}" FontSize="12" Margin="0,2,0,8"/>
+                        <WrapPanel>
+                            <Button Content="Center on it" Command="{Binding CenterOnSelectedCommand}"/>
+                            <Button Content="Center on Sun" Command="{Binding CenterOnSunCommand}"/>
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding InfoRows}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="125"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" FontSize="12"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                     <TextBlock Text="Controls" Style="{StaticResource SectionTitle}" Margin="0,18,0,4"/>
                     <TextBlock Style="{StaticResource Muted}" FontSize="12" xml:space="preserve">Left-drag: rotate      Right-drag: pan
 Click: select            Mouse wheel: zoom toward it
@@ -230,25 +258,35 @@ Space: play/pause   Home: overview   F: center on selected</TextBlock>
             </ScrollViewer>
         </Border>
 
-        <!-- ===================== 3D view ===================== -->
-        <Grid>
-            <h:HelixViewport3D x:Name="Viewport" Background="#04060E" ClipToBounds="True"
-                               CameraRotationMode="Turntable" ModelUpDirection="0,0,1"
-                               RotateGesture="LeftClick" PanGesture="RightClick"
-                               IsHeadLightEnabled="False" ShowCoordinateSystem="False" ShowViewCube="True"
-                               ViewCubeOpacity="0.6" ViewCubeWidth="70" ViewCubeHeight="70"
-                               ZoomAroundMouseDownPoint="False" RotateAroundMouseDownPoint="False"
-                               IsInertiaEnabled="True" InfiniteSpin="False"
-                               ViewCubeFrontText="+Y" ViewCubeBackText="−Y" ViewCubeLeftText="−X" ViewCubeRightText="+X"
-                               ViewCubeTopText="N" ViewCubeBottomText="S">
-                <h:HelixViewport3D.Camera>
-                    <PerspectiveCamera Position="0,-11,7.5" LookDirection="0,11,-7.5" UpDirection="0,0,1"
-                                       FieldOfView="45" NearPlaneDistance="0.001"/>
-                </h:HelixViewport3D.Camera>
-            </h:HelixViewport3D>
-            <Canvas x:Name="Overlay" IsHitTestVisible="False" ClipToBounds="True"/>
-            <TextBlock Text="Loading catalogs…" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
-                       Foreground="{StaticResource MutedBrush}" x:Name="LoadingText"/>
-        </Grid>
+        <!-- ===================== 3D view, with the bar under it and the message over it during a mission ===================== -->
+        <DockPanel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="3">
+            <views:MissionBar DockPanel.Dock="Bottom" DataContext="{Binding Missions}" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="2"
+                              Visibility="{Binding IsOn, Converter={StaticResource TrueToVisible}}"/>
+            <Grid KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
+                <h:HelixViewport3D x:Name="Viewport" Background="#04060E" ClipToBounds="True"
+                                   CameraRotationMode="Turntable" ModelUpDirection="0,0,1"
+                                   RotateGesture="LeftClick" PanGesture="RightClick"
+                                   IsHeadLightEnabled="False" ShowCoordinateSystem="False" ShowViewCube="True"
+                                   ViewCubeOpacity="0.6" ViewCubeWidth="70" ViewCubeHeight="70"
+                                   ZoomAroundMouseDownPoint="False" RotateAroundMouseDownPoint="False"
+                                   IsInertiaEnabled="True" InfiniteSpin="False"
+                                   ViewCubeFrontText="+Y" ViewCubeBackText="−Y" ViewCubeLeftText="−X" ViewCubeRightText="+X"
+                                   ViewCubeTopText="N" ViewCubeBottomText="S">
+                    <h:HelixViewport3D.Camera>
+                        <PerspectiveCamera Position="0,-11,7.5" LookDirection="0,11,-7.5" UpDirection="0,0,1"
+                                           FieldOfView="45" NearPlaneDistance="0.001"/>
+                    </h:HelixViewport3D.Camera>
+                </h:HelixViewport3D>
+                <Canvas x:Name="Overlay" IsHitTestVisible="False" ClipToBounds="True"/>
+                <TextBlock Text="Loading catalogs…" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{StaticResource MutedBrush}" x:Name="LoadingText"/>
+                <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8" Padding="6,2" Background="{StaticResource PanelBrush}" CornerRadius="3"
+                        IsHitTestVisible="False" Visibility="{Binding Missions.PathNote, Converter={StaticResource EmptyToCollapsed}}">
+                    <TextBlock Text="{Binding Missions.PathNote}" Style="{StaticResource MissionText}"/>
+                </Border>
+                <views:MissionMessage x:Name="Message" DataContext="{Binding Missions}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="8"
+                                      Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}"/>
+            </Grid>
+        </DockPanel>
     </DockPanel>
 </Window>

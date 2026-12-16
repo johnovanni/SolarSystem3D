@@ -25,6 +25,20 @@ public static class PathLabels
         _ => throw new ArgumentOutOfRangeException(nameof(l), l, null),
     };
 
+    /// <summary>
+    /// How good it is, in one plain sentence. The figures are the corrections listed in Data/Embedded/Missions/CREDITS.md, which show how far the
+    /// design paths were from the tracked ones where they meet. The paths after 1992 carry on from the last tracking that JPL's files used; the
+    /// Voyagers have been tracked since.
+    /// </summary>
+    public static string Accuracy(this PathLabel l) => l switch
+    {
+        PathLabel.Tracked => "Fitted to radio tracking of the spacecraft during the flight.",
+        PathLabel.Approximate => "This is JPL's design path: where it meets tracked parts it was mostly within 15,000 km of them, at worst about 65,000 km, and in between its error is not known.",
+        PathLabel.Predicted => "Predicted from the last tracking used for this path, in 1992.",
+        PathLabel.Calculated => "Worked out from the known dates and gravity, not tracked.",
+        _ => throw new ArgumentOutOfRangeException(nameof(l), l, null),
+    };
+
     /// <summary>A solid line means fitted to real tracking. Everything else is dashed.</summary>
     public static bool IsSolid(this PathLabel l) => l == PathLabel.Tracked;
 }

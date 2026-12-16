@@ -1,0 +1,69 @@
+<UserControl x:Class="SolarSystem3D.App.Views.CraftPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controllers="clr-namespace:SolarSystem3D.App.Controllers"
+             controllers:KeyboardShortcuts.SpacePressesButtons="True">
+    <UserControl.Resources>
+        <!-- A view that is on has a check mark and a thick bright border. Pressing it again brings the camera back to it. -->
+        <Style x:Key="ViewButton" TargetType="Button" BasedOn="{StaticResource MissionButton}">
+            <Setter Property="Padding" Value="4,5"/>
+        </Style>
+    </UserControl.Resources>
+    <!-- What the panel on the right shows about the spacecraft, under its name: the data context is MainViewModel. -->
+    <StackPanel>
+        <TextBlock Text="{Binding SelectedType}" Style="{StaticResource MissionText}" Margin="0,2,0,8"/>
+        <UniformGrid Columns="2" Margin="-3,0">
+            <Button Command="{Binding Missions.RideAlongCommand}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource ViewButton}">
+                        <Setter Property="Content" Value="Ride along"/>
+                        <Setter Property="AutomationProperties.Name" Value="Ride along"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Missions.IsRideAlong}" Value="True">
+                                <Setter Property="Content" Value="✓ Ride along"/>
+                                <Setter Property="AutomationProperties.Name" Value="Ride along, on"/>
+                                <Setter Property="BorderBrush" Value="{StaticResource MissionBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button Command="{Binding Missions.WholePathCommand}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource ViewButton}">
+                        <Setter Property="Content" Value="Whole path"/>
+                        <Setter Property="AutomationProperties.Name" Value="Whole path"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Missions.IsWholePath}" Value="True">
+                                <Setter Property="Content" Value="✓ Whole path"/>
+                                <Setter Property="AutomationProperties.Name" Value="Whole path, on"/>
+                                <Setter Property="BorderBrush" Value="{StaticResource MissionBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button Content="Leave mission" Command="{Binding Missions.LeaveCommand}" Style="{StaticResource ViewButton}"/>
+        </UniformGrid>
+        <ItemsControl ItemsSource="{Binding InfoRows}" Margin="0,10,0,0" Focusable="False">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="125"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Label}" Style="{StaticResource MissionText}" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{StaticResource MissionText}"/>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="Keys during a mission" Style="{StaticResource MissionTitle}" Margin="0,16,0,4"/>
+        <TextBlock Style="{StaticResource MissionText}" Text="Ctrl+Left: previous event"/>
+        <TextBlock Style="{StaticResource MissionText}" Text="Ctrl+Right: next event"/>
+        <TextBlock Style="{StaticResource MissionText}" Text="Esc: close the message"/>
+    </StackPanel>
+</UserControl>

@@ -18,6 +18,9 @@ public partial class MainWindow : Window
     private readonly MainViewModel _vm = new();
     private readonly SceneController _controller;
 
+    internal SceneController Controller => _controller;
+    internal KeyboardShortcuts Shortcuts { get; }
+
     public MainWindow()
     {
         InitializeComponent();
@@ -25,6 +28,7 @@ public partial class MainWindow : Window
         var snapshot = App.Snapshot;
         _controller = new SceneController(Viewport, new LabelOverlay(Overlay), _vm, drawGlobes: snapshot is not { NoGlobes: true },
             sunPictures: App.SunPictures);
+        Shortcuts = new KeyboardShortcuts(this, Viewport, _vm);
         if (snapshot != null)
         {
             WindowState = WindowState.Maximized; // "full screen" for the visual checks and the benchmark
@@ -116,7 +120,6 @@ public partial class MainWindow : Window
             var body = _controller.FindBody(o.Body) ?? throw new ArgumentException($"No body named \"{o.Body}\".");
             if (o.Select) _vm.SelectedBody = body;
             _controller.PlaceSnapshotCamera(body, o.View, SnapshotHeightFraction, SnapshotFieldOfViewDeg);
-            _vm.RefreshInfo(); // the info rows were filled before the bodies moved to the new time
 
             // A finished map can make a larger one due (preview first, then full width), so repeat until nothing starts.
             // The Sun's picture is asked for once the clock has been still for a second, then downloaded and built.
@@ -170,26 +173,6 @@ public partial class MainWindow : Window
         };
         CompositionTarget.Rendering += handler;
         return done.Task;
-    }
-
-    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if (Keyboard.FocusedElement is TextBox or DatePicker or ComboBox) return;
-        switch (e.Key)
-        {
-            case Key.Space:
-                _vm.TogglePlayCommand.Execute(null);
-                e.Handled = true;
-                break;
-            case Key.Home:
-                _vm.ResetViewCommand.Execute(null);
-                e.Handled = true;
-                break;
-            case Key.F:
-                _vm.CenterOnSelectedCommand.Execute(null);
-                e.Handled = true;
-                break;
-        }
     }
 
     private void OnTimeBoxKeyDown(object sender, KeyEventArgs e)
