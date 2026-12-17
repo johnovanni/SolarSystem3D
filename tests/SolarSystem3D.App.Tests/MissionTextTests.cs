@@ -462,7 +462,7 @@ public class MissionTextTests
         Assert.Equal(("Huygens", MissionState.Landed), (vm.SelectedTitle, missions.State));
         var rows = TestApp.Rows(vm);
         Assert.Equal(("Where", "Landed on Titan, a moon of Saturn"), rows[0]);
-        Assert.Equal(("Landing place", "Between Adiri and Shangri-La, Titan, 10.57° S, 167.66° E"), rows[1]); // 167.665 is 167.66499... as a double
+        Assert.Equal(("Landing place", "Between Adiri and Shangri-La, Titan, 10.573° S, 167.665° E"), rows[1]); // the published place, to its published decimals
         Assert.Equal("On the surface since", rows[2].Label);
         Assert.Equal("Local time there (a Titan day is 16 Earth days)", rows[3].Label);
         Assert.EndsWith(", by the Sun, a Titan day in 24 hours", rows[3].Value);

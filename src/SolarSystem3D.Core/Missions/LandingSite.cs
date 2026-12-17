@@ -12,6 +12,13 @@ namespace SolarSystem3D.Core.Missions;
 /// <param name="Place">Where it is, such as "Gale Crater".</param>
 public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastLongitudeDeg, DateTime TouchdownUtc, string Place)
 {
+    /// <summary>
+    /// How many decimals of the latitude and longitude the facts show: as many as were published for Huygens (10.573° S, 167.665° E), so that every digit
+    /// shown is the source's and none is made by rounding a double (167.665 is 167.66499... as a double, which two decimals would show as 167.66). The
+    /// Mars sites show two, as they always have.
+    /// </summary>
+    public int ShownDecimals { get; init; } = 2;
+
     /// <summary>The place from the body's center, in AU, J2000 ecliptic, on the body's IAU ellipsoid.</summary>
     /// <param name="jdTT">A TT Julian date. The rotation of the body counts it as UTC, so it is turned back to UTC first.</param>
     public Vector3d FromCenterAt(double jdTT) => FromCenterAt(jdTT, 1);
@@ -87,7 +94,10 @@ public static class LandingSites
     /// The place is in NASA's words: "on the boundary between the bright region called Adiri and the dark one called Shangri-la", spelled as on the
     /// IAU's map of Titan, where the app's "Feature names" take theirs from.
     /// </summary>
-    public static LandingSite Huygens { get; } = new(GroundFacts.TitanId, -10.573, 167.665, Utc(2005, 1, 14, 11, 38, 10, 769), "Between Adiri and Shangri-La, Titan");
+    public static LandingSite Huygens { get; } = new(GroundFacts.TitanId, -10.573, 167.665, Utc(2005, 1, 14, 11, 38, 10, 769), "Between Adiri and Shangri-La, Titan")
+    {
+        ShownDecimals = 3,
+    };
 
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);

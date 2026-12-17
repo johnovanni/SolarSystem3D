@@ -289,11 +289,12 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         var ground = GroundFacts.For(site.BodyId);
         int minutes = (int)Math.Floor(LocalHours * 60);
         string accuracy = "The marker is within 1 km of the published landing place, and it turns with " + Nearest.Body.Name + ".";
+        string Degrees(double deg) => deg.ToString("F" + site.ShownDecimals.ToString(Inv), Inv) + "°";
         var rows = new List<(string, string)>();
         if (Nearest.Body is NaturalSatellite { Parent: { } planet }) rows.Add(("Where", $"Landed on {Nearest.Body.Name}, a moon of {planet.Name}"));
         rows.AddRange(
         [
-            ("Landing place", string.Create(Inv, $"{site.Place}, {Math.Abs(site.LatitudeDeg):F2}° {(site.LatitudeDeg < 0 ? "S" : "N")}, {site.EastLongitudeDeg:F2}° E")),
+            ("Landing place", $"{site.Place}, {Degrees(Math.Abs(site.LatitudeDeg))} {(site.LatitudeDeg < 0 ? "S" : "N")}, {Degrees(site.EastLongitudeDeg)} E"),
             ("On the surface since", string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, {site.TouchdownUtc:HH:mm} UTC")),
             (ground.LocalTimeLabel, string.Create(Inv, $"{minutes / 60 % 24:00}:{minutes % 60:00}, {ground.LocalTimeWords}")),
             ("Distance from Earth", Distance(EarthKm)),

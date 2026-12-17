@@ -979,17 +979,29 @@ public class MissionsViewModelTests(ITestOutputHelper output)
             Assert.Equal(MissionState.Flying, missions.State);
         }
 
-        // After Cassini's end its own words say where it is, and Huygens is still on Titan with the latest event's message.
-        var end = Named(CassiniHuygens, "The end");
+        // After Cassini's end its own words say where it is, and Huygens is still on Titan with the message of its own latest event, not Cassini's end.
         vm.Clock.Utc = Utc(2018);
         Assert.Equal(MissionState.AfterEnd, missions.State);
         Assert.Equal(new MissionMessage("", "", Cassini.EndNote!), missions.Message);
         missions.FollowCraftCommand.Execute(Huygens);
         Expect(Huygens, true, "2018, Huygens");
-        Assert.Equal((MissionState.Landed, MissionMessages.For(end)), (missions.State, missions.Message));
+        Assert.Equal((MissionState.Landed, MissionMessages.For(Named(CassiniHuygens, "Last data"))), (missions.State, missions.Message));
         missions.FollowCraftCommand.Execute(Cassini);
         Expect(Cassini, true, "2018, Cassini");
         Assert.Equal(new MissionMessage("", "", Cassini.EndNote!), missions.Message);
+
+        // A message about an event of the other craft gives way to the followed craft's latest event: in 2008 Cassini's "Lakes on Titan", Huygens' "Last data".
+        vm.Clock.Utc = Utc(2008);
+        Assert.Equal(MissionMessages.For(Named(CassiniHuygens, "Lakes on Titan")), missions.Message);
+        missions.FollowCraftCommand.Execute(Huygens);
+        Assert.Equal(MissionMessages.For(Named(CassiniHuygens, "Last data")), missions.Message);
+        missions.FollowCraftCommand.Execute(Cassini);
+        Assert.Equal(MissionMessages.For(Named(CassiniHuygens, "Lakes on Titan")), missions.Message);
+        missions.CloseMessageCommand.Execute(null); // a message closed stays closed
+        missions.FollowCraftCommand.Execute(Huygens);
+        Assert.Null(missions.Message);
+        missions.FollowCraftCommand.Execute(Cassini);
+        vm.Clock.Utc = Utc(2018);
 
         // Pressing the followed one again selects it, from wherever the user has looked.
         vm.SelectedBody = system.Find("Saturn");
@@ -1072,6 +1084,83 @@ public class MissionsViewModelTests(ITestOutputHelper output)
                 }
             }
         Assert.True(sevenTimes >= 2, $"{sevenTimes}"); // the case of the ruling: Huygens on the ground, Cassini in orbit
+    }
+
+    /// <summary>
+    /// A craft button, and in the second after it the clock reaches an event of the other craft, which the view then follows: every frame the speed goes
+    /// up by at most 3 times. Down it may go at once, as at any event, but only to the followed craft's own speed (or onto Titan's ground, to at most 3
+    /// times its limit, as after a button).
+    /// </summary>
+    [Fact]
+    public void AnEventOfTheOtherCraftJustAfterAButtonKeepsTheSpeedSmooth()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(CassiniHuygens);
+        double groundRate = GroundFacts.For("606").GroundRate;
+        int reachedInTheSecond = 0;
+        foreach (var e in CassiniHuygens.Events)
+            foreach (double ahead in new[] { 60.0, 600, 3600, 6 * 3600, 86_400, 3 * 86_400, 10 * 86_400 }) // simulated seconds before the event
+            {
+                var owner = CassiniHuygens.CraftFor(e.CraftId);
+                var other = owner == Cassini ? Huygens : Cassini;
+                vm.Clock.IsRunning = false;
+                missions.SpeedChoice = TimeRate.Auto;
+                vm.Clock.Utc = e.Utc.AddSeconds(-ahead);
+                if (!missions.FollowCraftCommand.CanExecute(owner) || !missions.FollowCraftCommand.CanExecute(other)) continue;
+                missions.FollowCraftCommand.Execute(owner);
+                vm.Clock.Utc = e.Utc.AddSeconds(-ahead - 1); // by hand: the owner's own speed at once
+                vm.Clock.IsRunning = true;
+                string where = $"{e.Name}, {ahead:N0} s before, {owner.Name} to {other.Name}";
+
+                var frames = new List<(double Rate, double Own)> { (vm.Clock.AutoSecondsPerSecond!.Value, 0) };
+                missions.FollowCraftCommand.Execute(other);
+                frames.Add((vm.Clock.AutoSecondsPerSecond!.Value, MissionPace.At(CassiniHuygens, other, vm.Clock.Utc).Rate));
+                bool reached = false;
+                for (int k = 0; k < 90 && vm.Clock.IsRunning; k++)
+                {
+                    vm.Clock.Advance(Frame);
+                    var following = missions.Session.Following!;
+                    frames.Add((vm.Clock.AutoSecondsPerSecond!.Value, MissionPace.At(CassiniHuygens, following, vm.Clock.Utc).Rate));
+                    reached |= following == owner && k < 60;
+                }
+                if (reached) reachedInTheSecond++;
+                for (int k = 1; k < frames.Count; k++)
+                {
+                    var (a, (b, own)) = (frames[k - 1].Rate, frames[k]);
+                    if (b > a) Assert.True(b / a <= 1.25, $"{where}, frame {k}: up from {a:N0} to {b:N0}"); // smoothly: the 7.7 times of the ruling take 1.03 a frame
+                    else if (a / b > 3 * (1 + 1e-12))
+                        Assert.True(Math.Abs(b - own) <= 1e-9 * own || b <= 3 * groundRate * (1 + 1e-12), $"{where}, frame {k}: down from {a:N0} to {b:N0}, its own {own:N0}");
+                }
+            }
+        output.WriteLine($"{reachedInTheSecond} cases reach an event of the other craft within a second of the button");
+        Assert.True(reachedInTheSecond >= 3, $"{reachedInTheSecond}");
+
+        // In the catalog both craft have the same speed near every event, so no case above could jump. An event that does not slow the clock, as
+        // Tianwen-1's orbit does not, can: Cassini in orbit (196,000 s/s here), the button to Huygens on Titan (down to 55,951), and half a second later
+        // the clock passes such an event of Cassini, which the view follows again. The speed sets out again from where it is.
+        var pass = new MissionEvent("Test pass", "March 1, 2005 UTC", Utc(2005, 3, 1), "A made-up event of Cassini that does not slow the clock.", TimeSpan.Zero, null, null);
+        var m = CassiniHuygens with { Events = [.. CassiniHuygens.Events.Append(pass).OrderBy(x => x.Utc)] };
+        missions.LeaveCommand.Execute(null);
+        missions.StartCommand.Execute(m);
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = pass.Utc.AddSeconds(-30_000);
+        Assert.True(vm.Clock.AutoSecondsPerSecond > 3 * groundRate);
+        vm.Clock.IsRunning = true;
+        var rates = new List<double> { vm.Clock.AutoSecondsPerSecond!.Value };
+        missions.FollowCraftCommand.Execute(Huygens);
+        rates.Add(vm.Clock.AutoSecondsPerSecond!.Value);
+        int back = -1;
+        for (int k = 0; k < 120; k++) // the speed sets out again when the view is back on Cassini, and is there a second later
+        {
+            vm.Clock.Advance(Frame);
+            rates.Add(vm.Clock.AutoSecondsPerSecond!.Value);
+            if (back < 0 && missions.Session.Following == Cassini) back = k;
+        }
+        output.WriteLine($"back on Cassini at frame {back}: {string.Join(", ", rates.Take(back + 6).Select(r => r.ToString("N0")))}");
+        Assert.InRange(back, 1, 59); // within the second
+        for (int k = 1; k < rates.Count; k++)
+            Assert.True(rates[k] / rates[k - 1] <= 1.25, $"frame {k}: up from {rates[k - 1]:N0} to {rates[k]:N0}");
+        Assert.Equal(MissionPace.At(m, Cassini, vm.Clock.Utc).Rate, rates[^1]);
     }
 
     /// <summary>The mission can be started and left from each of its events, by either craft: everything comes back, and nothing of the two craft stays.</summary>

@@ -449,7 +449,15 @@ public sealed partial class MissionsViewModel : ObservableObject
         if (!Clock.IsMovingOn) _easeFrom = null;
         else if (_easeFrom is not null && Clock.AutoSecondsPerSecond is > 0 and var ran) _easeElapsed += Math.Abs((_lastUtc - from).TotalSeconds) / ran;
         var reached = Clock.IsMovingOn ? MissionMessages.Reached(Current, from, _lastUtc) : null;
-        if (reached is not null) Session.FollowFor(reached); // the clock reached an event of the other craft: the view goes to it
+        if (reached is not null)
+        {
+            var before = Session.Following;
+            Session.FollowFor(reached); // the clock reached an event of the other craft: the view goes to it
+            // In the second after a craft button the speed is still on its way to the old target. To a slower one it goes at once, as at any event; to a
+            // faster one it sets out again from where it is, so that no frame jumps.
+            if (Session.Following != before && _easeFrom is not null && Clock.AutoSecondsPerSecond is { } now)
+                (_easeFrom, _easeElapsed) = (MissionPace.At(Current, Session.Following!, Clock.Utc).Rate < now ? null : now, 0);
+        }
         FollowClock();
 
         // Landed counts with Flying: the craft is shown, and no message says why it is hidden.
@@ -653,10 +661,11 @@ public sealed partial class MissionsViewModel : ObservableObject
         Session.Follow(craft.Id);
         FollowClock();
         if (State is not (MissionState.Flying or MissionState.Landed)) (Message, _messageEvent) = (MissionMessages.Hidden(Current, craft, State), null);
-        else if (Message is not null && _messageEvent is null && !_stopShown)
+        else if (Message is not null && !_stopShown && (_messageEvent is null || Current.CraftFor(_messageEvent.CraftId) != craft))
         {
-            // It said why the other craft was not shown, as after Cassini's end: now the latest event's message, unless it was closed.
-            var latest = EventIndex >= 0 ? Events[EventIndex] : null;
+            // It said why the other craft was not shown, as after Cassini's end, or was about an event of the other craft: now the latest event of this one,
+            // unless that message was closed. A craft with no event reached yet has none.
+            var latest = Events.LastOrDefault(e => e.Utc <= Clock.Utc && Current.CraftFor(e.CraftId) == craft);
             Show(latest == _closedEvent ? null : latest);
         }
         _main.RefreshInfo();
