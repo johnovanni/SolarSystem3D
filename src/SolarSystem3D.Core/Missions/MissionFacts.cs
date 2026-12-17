@@ -279,23 +279,29 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         ("Source", Source),
     ];
 
-    /// <summary>No speed, height or nearest planet: the craft is at one place, which turns with the body it is on.</summary>
+    /// <summary>
+    /// No speed, height or nearest planet: the craft is at one place, which turns with the body it is on. On a moon, first the moon and its planet
+    /// ("Landed on Titan, a moon of Saturn"). Where a day is not near an Earth day, the label of the local time says how long it is.
+    /// </summary>
     private List<(string, string)> GroundRows()
     {
         var site = Site!;
         var ground = GroundFacts.For(site.BodyId);
         int minutes = (int)Math.Floor(LocalHours * 60);
         string accuracy = "The marker is within 1 km of the published landing place, and it turns with " + Nearest.Body.Name + ".";
-        return
+        var rows = new List<(string, string)>();
+        if (Nearest.Body is NaturalSatellite { Parent: { } planet }) rows.Add(("Where", $"Landed on {Nearest.Body.Name}, a moon of {planet.Name}"));
+        rows.AddRange(
         [
             ("Landing place", string.Create(Inv, $"{site.Place}, {Math.Abs(site.LatitudeDeg):F2}° {(site.LatitudeDeg < 0 ? "S" : "N")}, {site.EastLongitudeDeg:F2}° E")),
             ("On the surface since", string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, {site.TouchdownUtc:HH:mm} UTC")),
-            ("Local time there", string.Create(Inv, $"{minutes / 60 % 24:00}:{minutes % 60:00}, {ground.LocalTimeWords}")),
+            (ground.LocalTimeLabel, string.Create(Inv, $"{minutes / 60 % 24:00}:{minutes % 60:00}, {ground.LocalTimeWords}")),
             ("Distance from Earth", Distance(EarthKm)),
             ("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)),
             ("Accuracy", AccuracyNote is null ? accuracy : accuracy + " " + AccuracyNote),
             ("Source", Source),
-        ];
+        ]);
+        return rows;
     }
 
     /// <summary>

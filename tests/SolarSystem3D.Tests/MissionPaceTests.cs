@@ -386,7 +386,7 @@ public class MissionPaceTests(ITestOutputHelper output)
         }
 
         var message = MissionMessages.StoppedAfterLanding(titan, laterEvent: true);
-        Assert.Equal("Stopped one Titan day, 16 Earth days, after landing. Press Next event or Play (space bar) to go on.", message.Text);
+        Assert.Equal("Stopped one Titan day (16 Earth days) after landing. Press Next event or Play (space bar) to go on.", message.Text); // the plan's words (Task 5)
         Assert.True(message.Text.Length <= 138);
     }
 

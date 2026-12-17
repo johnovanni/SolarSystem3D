@@ -20,10 +20,13 @@ public sealed partial class MissionItem(Mission mission) : ObservableObject
 public sealed record MissionGroup(string Name, IReadOnlyList<MissionItem> Missions);
 
 /// <summary>An event on the timeline.</summary>
-public sealed partial class MissionEventItem(MissionEvent e, bool isFirst, bool isLast) : ObservableObject
+/// <param name="craftName">For a mission with two craft, the name of the one the event belongs to, which the timeline shows in words; otherwise null.</param>
+public sealed partial class MissionEventItem(MissionEvent e, bool isFirst, bool isLast, string? craftName = null) : ObservableObject
 {
     public MissionEvent Event { get; } = e;
-    public string Name => Event.Name;
+
+    /// <summary>"Saturn", or with two craft "Huygens: Landing".</summary>
+    public string Name { get; } = craftName is null ? e.Name : $"{craftName}: {e.Name}";
     public string Year => $"{Event.Utc.Year}";
     public bool IsFirst { get; } = isFirst;
     public bool IsLast { get; } = isLast;
@@ -40,4 +43,35 @@ public sealed partial class MissionEventItem(MissionEvent e, bool isFirst, bool 
 
     /// <summary>For a screen reader, and for the note that shows under the pointer: what the mark on the line says by its shape.</summary>
     public string SpokenName => $"{Name}, {Event.DateText}, {(IsCurrent ? "the latest event reached" : IsReached ? "passed" : "still to come")}";
+}
+
+/// <summary>
+/// A button for one craft of a mission that has two: "Cassini" or "Huygens". The followed one is pressed, with a check mark and not only a color. One that
+/// cannot be followed, as Huygens while Cassini carries it, is greyed, and the panel says why beside it.
+/// </summary>
+/// <param name="carried">Why it cannot be followed while it is carried or before the launch, or empty for a craft that is never carried.</param>
+public sealed partial class CraftChoice(MissionCraft craft, string carried) : ObservableObject
+{
+    public MissionCraft Craft { get; } = craft;
+
+    /// <summary>The craft the view follows.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Text), nameof(SpokenName))]
+    private bool _isFollowed;
+
+    /// <summary>Whether it can be followed now: not while it is carried by the other one or before the launch, when there is nothing of it to see.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SpokenName), nameof(Reason))]
+    private bool _canFollow = true;
+
+    /// <summary>Why it cannot be followed, as a sentence ("Huygens rides on Cassini until December 25, 2004."), or empty.</summary>
+    public string Reason => CanFollow ? "" : carried;
+
+    /// <summary>On the button: "✓ Cassini" for the craft followed, "Huygens" for the other.</summary>
+    public string Text => IsFollowed ? $"✓ {Craft.Name}" : Craft.Name;
+
+    /// <summary>For a screen reader: "Cassini, followed", "Huygens", or "Huygens, rides on Cassini until December 25, 2004".</summary>
+    public string SpokenName => IsFollowed ? $"{Craft.Name}, followed"
+        : !CanFollow && Reason.StartsWith(Craft.Name + " ", StringComparison.Ordinal) ? $"{Craft.Name},{Reason[Craft.Name.Length..].TrimEnd('.')}"
+        : Craft.Name;
 }

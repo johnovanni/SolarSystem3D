@@ -9,6 +9,7 @@ namespace SolarSystem3D.App.Tests;
 public class MissionTextTests
 {
     private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
+    private static readonly Mission CassiniHuygens = MissionCatalog.All.Single(m => m.Id == "cassini-huygens");
 
     private static DateTime Utc(int year, int month = 1, int day = 1) => new(year, month, day, 0, 0, 0, DateTimeKind.Utc);
 
@@ -293,6 +294,31 @@ public class MissionTextTests
         Assert.Empty(missions.Timeline);
     }
 
+    /// <summary>With two craft the timeline says in words whose each event is: "Huygens: Landing". The Voyagers and the Mars missions keep their names.</summary>
+    [Fact]
+    public void TheTimelineSaysWhichCraftEachEventBelongsTo()
+    {
+        var vm = TestApp.ViewModel(out _);
+        var missions = vm.Missions;
+        missions.StartCommand.Execute(CassiniHuygens);
+        vm.Clock.IsRunning = false;
+        var rows = missions.Timeline;
+        Assert.Equal(CassiniHuygens.Events.Select(e => (e.CraftId == "huygens" ? "Huygens: " : "Cassini: ") + e.Name), rows.Select(r => r.Name));
+        Assert.Equal(["Huygens: Separation", "Huygens: Entering the atmosphere", "Huygens: Parachute", "Huygens: Landing", "Huygens: Last data"],
+            rows.Where(r => r.Event.CraftId == "huygens").Select(r => r.Name));
+        Assert.Equal(("Cassini: Launch", "1997"), (rows[0].Name, rows[0].Year));
+        missions.GoToEventCommand.Execute(CassiniHuygens.Events.Single(e => e.Name == "Landing"));
+        Assert.Equal(("Latest event: Huygens: Landing, 2005", "Next event: Huygens: Last data, 2005"), (missions.LastEventText, missions.NextEventText));
+        Assert.Equal("Huygens: Landing, January 14, 2005 UTC, the latest event reached", rows.Single(r => r.Event.Name == "Landing").SpokenName);
+        Assert.Equal("Cassini: Enceladus, July 14, 2005 UTC, still to come", rows.Single(r => r.Event.Name == "Enceladus").SpokenName);
+
+        foreach (var m in MissionCatalog.All.Where(m => m.Craft.Count == 1))
+        {
+            missions.StartCommand.Execute(m);
+            Assert.Equal(m.Events.Select(e => e.Name), missions.Timeline.Select(r => r.Name));
+        }
+    }
+
     [Fact]
     public void TheSpeedIsGivenInWords()
     {
@@ -411,5 +437,89 @@ public class MissionTextTests
         vm.Clock.Utc = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         Assert.Equal("Before the path starts", missions.Message!.Title);
         Assert.Contains("Its path starts on July 23, 2020, at 05:59 UTC", missions.Message.Text);
+    }
+
+    // ------------------------------------------------------------------ Cassini and Huygens
+
+    private static readonly DateTime Touchdown = LandingSites.Huygens.TouchdownUtc;
+
+    private static string Value(MainViewModel vm, string label) => vm.InfoRows.Single(r => r.Label == label).Value;
+
+    /// <summary>
+    /// Following Huygens the facts say where it landed, on which moon of which planet, and how long a day is there. Near a moon, in flight or coming down,
+    /// they give the moon and its planet.
+    /// </summary>
+    [Fact]
+    public void TheFactsOfHuygensAndCassiniNearAMoon()
+    {
+        var vm = TestApp.ViewModel(out _);
+        var missions = vm.Missions;
+        missions.StartCommand.Execute(CassiniHuygens);
+        vm.Clock.IsRunning = false;
+
+        missions.GoToEventCommand.Execute(CassiniHuygens.Events.Single(e => e.Name == "Landing"));
+        vm.Clock.Utc = Touchdown.AddHours(5);
+        Assert.Equal(("Huygens", MissionState.Landed), (vm.SelectedTitle, missions.State));
+        var rows = TestApp.Rows(vm);
+        Assert.Equal(("Where", "Landed on Titan, a moon of Saturn"), rows[0]);
+        Assert.Equal(("Landing place", "Between Adiri and Shangri-La, Titan, 10.57° S, 167.66° E"), rows[1]); // 167.665 is 167.66499... as a double
+        Assert.Equal("On the surface since", rows[2].Label);
+        Assert.Equal("Local time there (a Titan day is 16 Earth days)", rows[3].Label);
+        Assert.EndsWith(", by the Sun, a Titan day in 24 hours", rows[3].Value);
+        Assert.DoesNotContain(rows, r => r.Label == "Local time there");
+
+        // Coming down: the moon and its planet.
+        vm.Clock.Utc = Touchdown.AddMinutes(-60);
+        Assert.Equal(("Nearest moon", "Titan, a moon of Saturn"), TestApp.Rows(vm)[0]);
+
+        // Cassini passing Enceladus: the planet and the moon.
+        missions.GoToEventCommand.Execute(CassiniHuygens.Events.Single(e => e.Name == "Enceladus"));
+        Assert.Equal("Cassini", vm.SelectedTitle);
+        Assert.Equal("Saturn", Value(vm, "Nearest planet"));
+        Assert.Equal("Enceladus", Value(vm, "Nearest main moon"));
+
+        // A Mars lander on the ground keeps its rows.
+        var curiosity = MissionCatalog.All.Single(m => m.Id == "curiosity");
+        missions.StartCommand.Execute(curiosity);
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = curiosity.Landing!.TouchdownUtc.AddHours(2);
+        Assert.Equal(["Landing place", "On the surface since", "Local time there", "Distance from Earth", "Light time from Earth", "Accuracy", "Source"],
+            vm.InfoRows.Select(r => r.Label));
+    }
+
+    /// <summary>Auto stops one Titan day after Huygens lands, and says how long that is.</summary>
+    [Fact]
+    public void TheStopOnTitanSaysHowLongADayIs()
+    {
+        var vm = TestApp.ViewModel(out _);
+        var missions = vm.Missions;
+        missions.StartCommand.Execute(CassiniHuygens);
+        missions.GoToEventCommand.Execute(CassiniHuygens.Events.Single(e => e.Name == "Landing"));
+        vm.Clock.IsRunning = true;
+        for (int k = 0; k < 20_000 && vm.Clock.IsRunning; k++) vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
+        Assert.False(vm.Clock.IsRunning);
+        Assert.Equal(("Huygens", MissionState.Landed), (missions.Craft!.Name, missions.State));
+        Assert.Equal(("Clock stopped", "Stopped one Titan day (16 Earth days) after landing. Press Next event or Play (space bar) to go on."),
+            (missions.Message!.Title, missions.Message.Text));
+    }
+
+    /// <summary>After Cassini's end its own end note is the message, in place of "After the path ends". The other missions keep their words.</summary>
+    [Fact]
+    public void AfterCassinisEndItsEndNoteIsTheMessage()
+    {
+        var vm = TestApp.ViewModel(out _);
+        var missions = vm.Missions;
+        missions.StartCommand.Execute(CassiniHuygens);
+        vm.Clock.IsRunning = false;
+        foreach (var utc in new[] { new DateTime(2017, 9, 15, 10, 32, 1, DateTimeKind.Utc), Utc(2020), Utc(2060) })
+        {
+            vm.Clock.Utc = utc;
+            Assert.Equal(MissionState.AfterEnd, missions.State);
+            Assert.Equal(("", "", "Cassini burned up in Saturn's atmosphere on September 15, 2017, so that it could never land on a moon that might have life."),
+                (missions.Message!.Title, missions.Message.DateText, missions.Message.Text));
+        }
+        missions.StartCommand.Execute(Voyager1);
+        vm.Clock.Utc = Utc(2060);
+        Assert.Equal(("After the path ends", "Voyager 1 is not shown on this date. Its predicted path ends on January 1, 2050 UTC."), (missions.Message!.Title, missions.Message.Text));
     }
 }

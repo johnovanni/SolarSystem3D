@@ -63,6 +63,13 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     /// <summary>How the local time is called on this ground, after the time itself.</summary>
     internal string LocalTimeWords => BodyId == MarsId ? "local mean solar time" : $"by the Sun, a {Name} day in 24 hours";
 
-    /// <summary>How long a local day is, for a message: nothing for a day about as long as Earth's, otherwise ", 16 Earth days,".</summary>
-    internal string DayLengthWords => SolarDaySeconds < 2 * 86_400 ? "" : $", {Math.Round(SolarDaySeconds / 86_400):0} Earth days,";
+    /// <summary>How long a local day is, for a message: nothing for a day about as long as Earth's, otherwise " (16 Earth days)".</summary>
+    internal string DayLengthWords => IsLikeEarths ? "" : $" ({EarthDays:0} Earth days)";
+
+    /// <summary>The label of the local time in the facts: "Local time there", and where a day is not near an Earth day, how long it is.</summary>
+    internal string LocalTimeLabel => IsLikeEarths ? "Local time there" : $"Local time there (a {Name} day is {EarthDays:0} Earth days)";
+
+    private bool IsLikeEarths => SolarDaySeconds < 2 * 86_400;
+
+    private double EarthDays => Math.Round(SolarDaySeconds / 86_400);
 }

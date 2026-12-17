@@ -20,7 +20,7 @@ public static class MissionMessages
 
     /// <summary>
     /// What shows when the clock has stopped by itself a local day after a landing (<see cref="MissionPace.StopAfter"/>): "one Mars day", or "one Titan
-    /// day, 16 Earth days,", as a Titan day is not near an Earth day.
+    /// day (16 Earth days)", as a Titan day is not near an Earth day.
     /// </summary>
     /// <param name="ground">The body landed on.</param>
     /// <param name="laterEvent">Whether an event is still ahead, so that Next event is a way on.</param>
@@ -57,11 +57,11 @@ public static class MissionMessages
                 return new MissionMessage($"Carried by {carrier.Name}", "", string.Create(Inv, $"{craft.Name} rides on {carrier.Name} until {own:MMMM d, yyyy}."));
             case MissionState.AfterEnd:
                 // A craft that stands on the ground has no "predicted path": the app only shows it until its mission's end. A craft whose path ends
-                // for a reason of its own says only that, in its own words ("Cassini burned up in Saturn's atmosphere..."), which fit the room kept
-                // for a message where the words before it would not.
+                // for a reason of its own says only that, in its own words ("Cassini burned up in Saturn's atmosphere..."), with no title: its note
+                // takes the place of "After the path ends", and fits the room kept for a message where more words would not.
                 string name = Of(m, craft);
-                return new MissionMessage("After the path ends", "", craft.EndNote is { } note ? note
-                    : craft.Landing is null
+                if (craft.EndNote is { } note) return new MissionMessage("", "", note);
+                return new MissionMessage("After the path ends", "", craft.Landing is null
                     ? string.Create(Inv, $"{name} is not shown on this date. Its predicted path ends on {craft.EndUtc:MMMM d, yyyy} UTC.")
                     : string.Create(Inv, $"{name} is not shown on this date. The app shows it until {craft.EndUtc:MMMM d, yyyy} UTC."));
             case MissionState.InOrbit:

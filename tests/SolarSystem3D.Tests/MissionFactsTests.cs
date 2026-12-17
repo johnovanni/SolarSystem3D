@@ -718,7 +718,8 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
             double expected = ((12 + (LandingSites.Huygens.EastLongitudeDeg - sun.LongitudeDeg) / 15) % 24 + 24) % 24;
             output.WriteLine($"{utc:u}: {ground.LocalHours:F3} h on Titan; Sun over {sun.LatitudeDeg:F1}, {sun.LongitudeDeg:F1}");
             Assert.Equal(expected, ground.LocalHours, 0.01);
-            var time = ground.Rows.Single(r => r.Label == "Local time there").Value;
+            Assert.Equal(("Where", "Landed on Titan, a moon of Saturn"), ground.Rows[0]); // the plan's words (Task 5)
+            var time = ground.Rows.Single(r => r.Label == "Local time there (a Titan day is 16 Earth days)").Value;
             Assert.EndsWith(", by the Sun, a Titan day in 24 hours", time);
             Assert.Contains(ground.Rows, r => r.Label == "Accuracy" && r.Value.Contains("it turns with Titan.", StringComparison.Ordinal));
         }

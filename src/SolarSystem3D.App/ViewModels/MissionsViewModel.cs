@@ -174,6 +174,11 @@ public sealed partial class MissionsViewModel : ObservableObject
             new BeforeView(_main.SelectedBody, Scene?.CaptureView())));
         _allCraft = all;
         Craft = all[0];
+        _easeFrom = null;
+        // A button for each craft of a mission with two, made once, so that the keyboard focus stays on the one pressed. Why a craft is carried is the same
+        // sentence as long as the mission is on.
+        CraftChoices = mission.Craft.Count < 2 ? [] : mission.Craft.Select(c => new CraftChoice(c,
+            c.CarriedById is null ? "" : MissionMessages.Hidden(mission, c, MissionState.Carried).Text)).ToArray();
         Clock.PauseAt = mission.EndUtc;
         OnMissionChanged();
 
@@ -208,7 +213,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         (View, Message, State, EventIndex) = (MissionView.Elsewhere, null, MissionState.None, -1);
         _main.SelectedBody = view?.Selected is { } body ? _main.System!.Current(body) : null;
         Scene?.Leave(view?.Scene);
-        (Craft, _allCraft) = (null, []);
+        (Craft, _allCraft, CraftChoices, CraftNote, _easeFrom) = (null, [], [], "", null);
         (CloseUpBody, CloseUpNote) = (null, "");
         OnMissionChanged();
         _main.RefreshInfo(); // at once, also if the clock runs
@@ -216,13 +221,17 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     private void OnMissionChanged()
     {
-        Timeline = Events.Select((e, k) => new MissionEventItem(e, k == 0, k == Events.Count - 1)).ToArray();
+        // With two craft each event says whose it is: "Huygens: Landing".
+        Timeline = Events.Select((e, k) => new MissionEventItem(e, k == 0, k == Events.Count - 1, CraftChoices.Count > 0 ? Current!.CraftFor(e.CraftId).Name : null)).ToArray();
         MarkTimeline();
+        MarkCraftChoices();
         foreach (var item in _items) item.IsOn = item.Mission == Current;
         OnPropertyChanged(nameof(Current));
         OnPropertyChanged(nameof(IsOn));
         OnPropertyChanged(nameof(Events));
         OnPropertyChanged(nameof(Timeline));
+        OnPropertyChanged(nameof(CraftChoices));
+        OnPropertyChanged(nameof(HasCraftChoices));
         OnPropertyChanged(nameof(LastEventText));
         OnPropertyChanged(nameof(NextEventText));
         OnPropertyChanged(nameof(CanGoBack));
@@ -342,8 +351,8 @@ public sealed partial class MissionsViewModel : ObservableObject
         }
     }
 
-    /// <summary>The name of the planet the mission lands on, for a mission that does.</summary>
-    private string LandedOn => Current?.Landing is { } site ? _main.System?.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId)?.Name ?? "planet" : "planet";
+    /// <summary>The name of the planet or moon the craft followed lands on, for one that does: Mars, or Titan for Huygens.</summary>
+    private string LandedOn => Session.Following?.Landing is { } site ? _main.System?.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId)?.Name ?? "planet" : "planet";
 
     private void SizeChanged()
     {
@@ -390,6 +399,7 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     private void GoTo(MissionEvent e)
     {
+        _easeFrom = null; // the event's own speed at once
         _lastUtc = e.Utc;
         _goingToEvent = true;
         try { Clock.Utc = e.Utc; }
@@ -434,6 +444,10 @@ public sealed partial class MissionsViewModel : ObservableObject
         // The clock stopped by itself where it was told to stop for the landing: not at the end of the mission, and not by the user.
         bool stopped = Clock.IsMovingOn && !Clock.IsRunning && _stopAt is { } stop && Clock.Utc == stop;
         _lastUtc = Clock.Utc;
+        // The real time that this step took, at the speed it ran at, for the speed that is still on its way after a craft button. A date set by hand
+        // has the new speed at once.
+        if (!Clock.IsMovingOn) _easeFrom = null;
+        else if (_easeFrom is not null && Clock.AutoSecondsPerSecond is > 0 and var ran) _easeElapsed += Math.Abs((_lastUtc - from).TotalSeconds) / ran;
         var reached = Clock.IsMovingOn ? MissionMessages.Reached(Current, from, _lastUtc) : null;
         if (reached is not null) Session.FollowFor(reached); // the clock reached an event of the other craft: the view goes to it
         FollowClock();
@@ -483,9 +497,11 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     private void FollowClock()
     {
-        // A craft that goes back into the one that carries it, as Huygens does running backwards over its separation, has nothing to see: follow the carrier.
-        if (Session.StateAt(Clock.Utc) == MissionState.Carried && Session.Following?.CarriedById is { } carrier) Session.Follow(carrier);
+        // A craft that goes back into the one that carries it, as Huygens does running backwards over its separation, has nothing to see: follow the
+        // carrier. So too before the launch, when both are on the ground.
+        if (Session.StateAt(Clock.Utc) is MissionState.Carried or MissionState.BeforeLaunch && Session.Following?.CarriedById is { } carrier) Session.Follow(carrier);
         FollowTheSessionsCraft();
+        MarkCraftChoices();
         State = Session.StateAt(Clock.Utc);
         EventIndex = Session.EventIndexAt(Clock.Utc);
         if (IsAuto) SetPace();
@@ -530,6 +546,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         get => Clock.AutoSecondsPerSecond is not null;
         set
         {
+            _easeFrom = null;
             if (value && Current is not null) SetPace();
             else Clock.AutoSecondsPerSecond = null;
         }
@@ -574,8 +591,91 @@ public sealed partial class MissionsViewModel : ObservableObject
     private void SetPace()
     {
         var (rate, slowedFor) = MissionPace.At(Current!, Session.Following!, Clock.Utc);
+        double? groundRate = State == MissionState.Landed && Session.Following?.Landing is { } site ? GroundFacts.For(site.BodyId).GroundRate : null;
+        if (_easeFrom is { } from) rate = Eased(from, rate, groundRate);
         Clock.AutoSecondsPerSecond = rate;
         SlowedFor = slowedFor;
-        AtGroundLimit = State == MissionState.Landed && Session.Following?.Landing is { } site && rate >= GroundFacts.For(site.BodyId).GroundRate;
+        AtGroundLimit = rate >= groundRate;
+    }
+
+    /// <summary>
+    /// After a craft button, the time in which the automatic speed goes from the old craft's to the new one's, in real seconds. From Huygens on Titan to
+    /// Cassini in orbit it goes up 7.7 times; at once, the view would lurch.
+    /// </summary>
+    internal const double SwitchSeconds = 1;
+
+    private double? _easeFrom; // the speed when a craft button was pressed, while the new one is still on its way
+    private double _easeElapsed; // real seconds since then, while the clock ran
+
+    /// <summary>
+    /// The speed on its way from <paramref name="from"/> to <paramref name="to"/>, evenly by factors in <see cref="SwitchSeconds"/>. Onto the ground it
+    /// comes down to the ground's limit by 3 times in a frame, and in the first frame to at most 3 times that limit, so that day and night pass slowly
+    /// there again after two frames at most (<see cref="GroundFacts.GroundRate"/>: nothing flickers). Only from a speed above 9 times the limit, as after
+    /// Cassini's end (300 times), is the first step larger than 3 times.
+    /// </summary>
+    private double Eased(double from, double to, double? groundRate)
+    {
+        double fraction = _easeElapsed / SwitchSeconds;
+        if (fraction >= 1 || !(from > 0) || !(to > 0))
+        {
+            _easeFrom = null;
+            return to;
+        }
+        double rate = from * Math.Pow(to / from, fraction);
+        if (rate > groundRate) rate = Math.Min(3 * groundRate.Value, Math.Max(groundRate.Value, (Clock.AutoSecondsPerSecond ?? rate) / 3));
+        return rate;
+    }
+
+    // ------------------------------------------------------------------ two craft
+
+    /// <summary>A button for each craft of a mission with two, the main one first. Empty for a mission with one craft, and with no mission.</summary>
+    public IReadOnlyList<CraftChoice> CraftChoices { get; private set; } = [];
+
+    public bool HasCraftChoices => CraftChoices.Count > 0;
+
+    /// <summary>Why a craft cannot be followed, beside the buttons: "Huygens rides on Cassini until December 25, 2004." Empty when both can be.</summary>
+    [ObservableProperty] private string _craftNote = "";
+
+    /// <summary>
+    /// Follows a craft of the mission: the view goes to it (the scene moves the camera), the selection with it, and the message says what is true of it.
+    /// The automatic speed goes to the new craft's in about a second. Pressing the craft followed selects it again.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanFollow))]
+    private void FollowCraft(MissionCraft? craft)
+    {
+        if (craft is null || !CanFollow(craft) || Current is null) return;
+        if (craft == Session.Following)
+        {
+            BackToCraft();
+            return;
+        }
+        (_easeFrom, _easeElapsed) = (IsAuto ? Clock.AutoSecondsPerSecond : null, 0);
+        Session.Follow(craft.Id);
+        FollowClock();
+        if (State is not (MissionState.Flying or MissionState.Landed)) (Message, _messageEvent) = (MissionMessages.Hidden(Current, craft, State), null);
+        else if (Message is not null && _messageEvent is null && !_stopShown)
+        {
+            // It said why the other craft was not shown, as after Cassini's end: now the latest event's message, unless it was closed.
+            var latest = EventIndex >= 0 ? Events[EventIndex] : null;
+            Show(latest == _closedEvent ? null : latest);
+        }
+        _main.RefreshInfo();
+    }
+
+    private bool CanFollow(MissionCraft? craft) => craft is not null && CraftChoices.FirstOrDefault(c => c.Craft == craft) is { CanFollow: true };
+
+    /// <summary>Which craft is followed, and which can be, on the clock's date.</summary>
+    private void MarkCraftChoices()
+    {
+        bool changed = false;
+        foreach (var choice in CraftChoices)
+        {
+            bool followed = choice.Craft == Session.Following;
+            bool can = followed || Session.StateAt(choice.Craft, Clock.Utc) is not (MissionState.Carried or MissionState.BeforeLaunch);
+            changed |= can != choice.CanFollow;
+            (choice.IsFollowed, choice.CanFollow) = (followed, can);
+        }
+        CraftNote = CraftChoices.FirstOrDefault(c => c.Reason != "")?.Reason ?? "";
+        if (changed) FollowCraftCommand.NotifyCanExecuteChanged();
     }
 }

@@ -1280,4 +1280,181 @@ public class MissionWindowTests
         w.Vm.Clock.Utc = Utc(1960);
         Assert.StartsWith("Before the path starts. Voyager 1 is not shown", peer.GetName());
     });
+
+    // ------------------------------------------------------------------ Cassini and Huygens: the two craft buttons
+
+    private static readonly Mission CassiniHuygens = MissionCatalog.All.Single(m => m.Id == "cassini-huygens");
+    private static readonly MissionCraft Cassini = CassiniHuygens.CraftFor("cassini"), Huygens = CassiniHuygens.CraftFor("huygens");
+    private static readonly DateTime Touchdown = LandingSites.Huygens.TouchdownUtc;
+    private const string RidesOnCassini = "Huygens rides on Cassini until December 25, 2004.";
+
+    /// <summary>The names of the controls in the order the Tab key takes, from the date box round to where it started.</summary>
+    private static List<string> TabOrder()
+    {
+        var order = new List<UIElement>();
+        for (int k = 0; k < 80; k++)
+        {
+            var at = (UIElement)Keyboard.FocusedElement;
+            if (order.Contains(at)) break;
+            order.Add(at);
+            at.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+        }
+        return order.Select(TestWindow.NameOf).ToList();
+    }
+
+    /// <summary>
+    /// The buttons "Cassini" and "Huygens" at the top of the panel: in the order of the Tab key, pressed with Space and Enter, the followed one with a check
+    /// mark, the focus ring on each, spoken names, and Huygens greyed and passed by while Cassini carries it, with the reason beside it in words.
+    /// </summary>
+    [Fact]
+    public void TheCraftButtonsWorkFromTheKeyboard() => TestWindow.Run(() =>
+    {
+        using var w = Started(CassiniHuygens);
+        var missions = w.Vm.Missions;
+        var panel = w.Find<CraftPanel>();
+        Assert.Equal(["NASA, ESA and Italy (ASI), launched 1997", "✓ Cassini", "Huygens", RidesOnCassini, "✓ Ride along", "Whole path", "Leave mission"],
+            TestWindow.Texts(panel).Take(7));
+        var greyed = w.Button("Huygens, rides on Cassini until December 25, 2004");
+        Assert.False(greyed.IsEnabled);
+        Assert.Equal(FontWeights.SemiBold, w.Button("Cassini, followed").FontWeight);
+
+        TestWindow.Visible<TextBox>(w.Root).First().Focus(); // the date
+        var names = TabOrder();
+        int next = names.IndexOf("Next event");
+        Assert.Equal(["Next event", "Cassini, followed", "Ride along, on", "Whole path", "Leave mission"], names.Skip(next));
+
+        // Both can be followed from the separation on.
+        w.Vm.Clock.Utc = Utc(2005);
+        w.Seconds(0.1);
+        Assert.DoesNotContain(RidesOnCassini, TestWindow.Texts(panel));
+        TestWindow.Visible<TextBox>(w.Root).First().Focus();
+        names = TabOrder();
+        Assert.Equal(["Next event", "Cassini, followed", "Huygens", "Ride along, on", "Whole path", "Leave mission"], names.Skip(names.IndexOf("Next event")));
+        foreach (var name in new[] { "Cassini, followed", "Huygens" })
+            Assert.Matches("^[A-Z][A-Za-z0-9 ,()–-]+$", name);
+
+        var accent = ((SolidColorBrush)Application.Current.Resources["AccentBrush"]).Color;
+        foreach (var (key, from, to) in new[] { (Key.Space, "Huygens", Huygens), (Key.Enter, "Cassini", Cassini) })
+        {
+            var button = w.Button(from);
+            Assert.True(button.Focus());
+            Assert.Equal(accent, ((SolidColorBrush)((Border)VisualTreeHelper.GetChild(button, 0)).BorderBrush).Color);
+            w.Press(key);
+            Assert.True(missions.Session.Following == to, $"{key} on {from}");
+            Assert.Equal((to.Name, to.Name), (missions.Craft!.Name, w.Vm.SelectedTitle));
+            Assert.Equal($"{to.Name}, followed", TestWindow.NameOf((UIElement)Keyboard.FocusedElement)); // the focus stays on it
+            Assert.Contains($"✓ {to.Name}", TestWindow.Texts(w.Find<CraftPanel>()));
+            Assert.Equal(FontWeights.SemiBold, button.FontWeight);
+            w.Seconds(2);
+            Assert.Same(missions.Craft, w.Controller.Center); // the view has gone to it
+            Assert.Same(missions.Craft, w.Controller.System!.Craft);
+        }
+
+        // Following Huygens with its button in focus, back to before the separation: the view gives way to Cassini, and so does the focus.
+        w.Click(w.Button("Huygens"));
+        w.Button("Huygens, followed").Focus();
+        w.Vm.Clock.Utc = Utc(2004, 6);
+        w.Seconds(0.1);
+        Assert.Equal("Cassini", missions.Craft!.Name);
+        Assert.Equal("Cassini, followed", TestWindow.NameOf((UIElement)Keyboard.FocusedElement));
+        Assert.Contains(RidesOnCassini, TestWindow.Texts(w.Find<CraftPanel>()));
+    });
+
+    /// <summary>
+    /// After Cassini's end, the button goes back to it from Huygens on Titan: its end note shows, and the view stays on Saturn, where its path ended.
+    /// </summary>
+    [Fact]
+    public void AfterTheEndTheViewOfCassiniStaysOnSaturn() => TestWindow.Run(() =>
+    {
+        using var w = Started(CassiniHuygens);
+        var missions = w.Vm.Missions;
+        w.Vm.Clock.Utc = Utc(2018);
+        w.Click(w.Button("Huygens"));
+        w.Seconds(2);
+        Assert.Equal(("Huygens", MissionState.Landed), (missions.Craft!.Name, missions.State));
+        w.Click(w.Button("Cassini"));
+        w.Seconds(3);
+        Assert.Equal((MissionState.AfterEnd, Cassini.EndNote), (missions.State, missions.Message!.Text));
+        Assert.Equal(["Close", Cassini.EndNote!], TestWindow.Texts(w.Find<MissionMessage>()));
+        var cam = (PerspectiveCamera)w.Viewport.Camera!;
+        var proj = new Rendering.Projector(cam, w.Viewport.ActualWidth, w.Viewport.ActualHeight);
+        var saturn = w.Vm.System!.Find("Saturn")!.Position - w.Controller.Center!.Position;
+        Assert.True(proj.TryProject(new Point3D(saturn.X, saturn.Y, saturn.Z), out var at) && proj.IsOnScreen(at), $"Saturn at {at}");
+    });
+
+    /// <summary>
+    /// In each state of both craft, at every size down to 1000×640, the buttons, the reason beside Huygens' button and the first facts are in view without
+    /// scrolling, and no word of the panel or of the message is cut off or too small. The new messages fit the room that the view keeps for them.
+    /// </summary>
+    [Fact]
+    public void TheCraftPanelFitsInEachState() => TestWindow.Run(() =>
+    {
+        foreach (var (width, height, maximized) in Sizes)
+        {
+            using var w = Started(CassiniHuygens, width, height, maximized);
+            var missions = w.Vm.Missions;
+            var states = new (string What, Action Set)[]
+            {
+                ("carried", () => w.Vm.Clock.Utc = Utc(2002)),
+                ("Huygens coasting", () => { w.Vm.Clock.Utc = Utc(2005); missions.FollowCraftCommand.Execute(Huygens); }),
+                ("Huygens coming down", () => w.Vm.Clock.Utc = Touchdown.AddMinutes(-60)),
+                ("Huygens on the ground", () => w.Vm.Clock.Utc = Touchdown.AddHours(5)),
+                ("the stop", () =>
+                {
+                    (w.Vm.Clock.Utc, missions.SpeedChoice, w.Vm.Clock.IsRunning) = (Touchdown.AddDays(15), TimeRate.Auto, true);
+                    for (int k = 0; k < 400 && w.Vm.Clock.IsRunning; k++) w.Vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
+                    Assert.Equal("Clock stopped", missions.Message!.Title);
+                }),
+                ("Cassini after its end", () => { w.Vm.Clock.Utc = Utc(2018); missions.FollowCraftCommand.Execute(Cassini); }),
+            };
+            foreach (var (what, set) in states)
+            {
+                set();
+                w.Seconds(0.1);
+                string at = $"{width}x{height}, {what}";
+                var panel = w.Find<CraftPanel>();
+                var scroll = ScrollOf(panel);
+                var port = w.Bounds(scroll);
+                Assert.Equal(0, scroll.VerticalOffset);
+                bool InPort(Rect r) => r.Top >= port.Top - 0.5 && r.Bottom <= port.Bottom + 0.5;
+                foreach (var button in TestWindow.Visible<Button>(panel))
+                    Assert.True(InPort(w.Bounds(button)), $"{at}: the button {TestWindow.NameOf(button)} is at {w.Bounds(button)}, the panel shows {port}");
+                var texts = TestWindow.Visible<TextBlock>(panel).ToList();
+                if (missions.CraftNote != "") Assert.True(InPort(w.Bounds(texts.Single(t => t.Text == missions.CraftNote))), $"{at}: the reason");
+                foreach (var (label, value) in w.Vm.InfoRows.Take(3).Select(r => (r.Label, r.Value)))
+                    foreach (var shown in new[] { label, value })
+                        Assert.True(InPort(w.Bounds(texts.First(t => t.Text == shown))), $"{at}: \"{shown}\" is out of view");
+                foreach (var part in new UserControl[] { panel }.Concat(TestWindow.Visible<MissionMessage>(w.Root)))
+                    foreach (var text in TestWindow.Visible<TextBlock>(part).Where(t => t.Text != ""))
+                    {
+                        AssertWhole(text, $"{at}: \"{text.Text}\"");
+                        Assert.True(text.FontSize >= (part is MissionMessage && text.Text != "Close" ? 18 : 14), $"{at}: \"{text.Text}\" has size {text.FontSize}");
+                        Assert.True(Contrast(text) >= 4.5, $"{at}: \"{text.Text}\" has a contrast of {Contrast(text):F1}");
+                    }
+                var area = w.Bounds(w.Viewport);
+                var craft = new Rect(area.Left + area.Width / 2 - 13, area.Top + area.Height / 2 - 13, 26, 26);
+                foreach (var message in TestWindow.Visible<MissionMessage>(w.Root))
+                    Assert.True(area.Contains(w.Bounds(message)) && !w.Bounds(message).IntersectsWith(craft), $"{at}: the message is at {w.Bounds(message)}");
+            }
+        }
+
+        // The stop on Titan and Cassini's end note fit the room for messages, as every other message does.
+        var vm = TestApp.ViewModel(out _).Missions;
+        var view = new MissionMessage { DataContext = vm, Margin = new Thickness(8) };
+        var titan = GroundFacts.For("606");
+        var messages = new[] { MissionMessages.StoppedAfterLanding(titan, true), MissionMessages.StoppedAfterLanding(titan, false), MissionMessages.Hidden(CassiniHuygens, Cassini, MissionState.AfterEnd) };
+        for (int width = 370; width <= 1400; width += width < 620 ? 5 : 60)
+            foreach (var message in messages)
+            {
+                vm.Message = message;
+                TestWindow.Pump(DispatcherPriority.DataBind);
+                for (int k = 0; k < 2; k++)
+                {
+                    view.Measure(new Size(width, double.PositiveInfinity));
+                    view.Arrange(new Rect(view.DesiredSize));
+                    view.UpdateLayout();
+                }
+                Assert.True(view.DesiredSize.Height <= RideCamera.MessageHeight(width), $"{width} wide: \"{message.Text}\" is {view.DesiredSize.Height} high");
+            }
+    });
 }
