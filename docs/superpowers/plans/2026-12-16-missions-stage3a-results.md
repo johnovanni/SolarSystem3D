@@ -1,6 +1,6 @@
 # Missions stage 3A results: the Mars landers
 
-**Date:** 2026-12-16. **Branch (on this computer only, nothing pushed):** `missions-mars`.
+**Date:** 2026-12-16. **Branch:** `missions-mars`, merged and pushed to GitHub on 2026-12-16.
 
 ## What's new
 
