@@ -61,12 +61,12 @@
 
 | Perseverance | With the mission | Same date, without it |
 |---|---|---|
-| Entering the atmosphere | 8.4 | 8.2 |
-| On the ground | 8.4 | 7.2 |
-| Whole path | 4.8 | 4.1 |
+| Entering the atmosphere | 8.0 | 6.1 |
+| On the ground | 6.9 | 7.0 |
+| Whole path | 4.5 | 3.7 |
 
-**These are rough.** The computer was busy with other work, and single runs differ by more than these rows do. A mission costs about 1 ms per picture. That is over the
-plan's 10% on the ground and in the whole path, but well inside what your screen can show.
+A mission costs up to about 2 ms per picture. That is more than the plan's 10%, except on the ground, but the pictures are still ready well before your screen
+needs them. Single runs differ by 1 to 2 ms, so read the rows with care. On a slower computer it could show.
 
 ## Choices to check
 
@@ -89,6 +89,11 @@ These came up while building:
 11. **Curiosity climbs 1.3 km for a moment on the way down.** It really did climb, by 0.5 km. Lifting its path (choice 4) adds the rest.
 12. **The list has Mars first,** then the outer planets.
 13. **With "Body size" above 1,** the note no longer says that the spacecraft can look inside a planet when no spacecraft is shown. That is the only Voyager text that changed.
+14. **You can't drag the view below the ground at a landing.** It stops about 50 km up. Before that, a short drag made Mars disappear.
+15. **Pathfinder's calculated start leaves out Earth's pull.** The path is within the limit, but its speed in the first days is much too low. The panel says so.
+16. **The camera looks north at a landing** where it can, so that the view hardly rolls afterward.
+17. **Phoenix's touchdown is 23:38:24 UTC,** from NASA's descent file and the time its signal arrived. NASA's own page has 23:38:38.
+18. **An old fault is fixed here too:** after looking straight down with the cube in the corner, going to a planet and dragging, the whole view went blank.
 
 ## Sources that disagree
 
