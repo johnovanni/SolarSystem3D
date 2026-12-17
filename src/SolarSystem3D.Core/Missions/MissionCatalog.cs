@@ -88,7 +88,7 @@ public static class MissionCatalog
         new Mission("cassini-huygens", "Cassini–Huygens", "Outer planets", "NASA, ESA and Italy (ASI)", Utc("1997-10-15 08:43"), -82, Array.AsReadOnly(new[]
         {
             Launch("1997-10-15 09:27",
-                "Cassini, carrying the Huygens probe, lifted off from Cape Canaveral, Florida, at 08:43 UTC. The path shown here starts 44 minutes later."),
+                "Cassini, carrying the Huygens probe, lifted off from Cape Canaveral, Florida, at 08:43 UTC. The path shown here starts 43 minutes later."),
             Planet("Venus", "1998-04-26 13:45", "299",
                 "Cassini passes Venus, about 284 km above the surface. Venus's gravity speeds it up on its long way to Saturn."),
             Event("Venus again", "1999-06-24 20:30",
@@ -118,7 +118,7 @@ public static class MissionCatalog
             Moon("Enceladus", "2005-07-14 19:55", "602",
                 "Cassini passes Enceladus, about 166 km above the surface, and finds water vapor and ice rising from cracks near its south pole."),
             Event("Lakes on Titan", "2006-07-22 00:25",
-                "Cassini passes Titan, about 950 km above the surface. Its radar finds lakes near the north pole, most likely of liquid methane and ethane.", MoonSlow, "Titan", "606"),
+                "Cassini passes Titan, about 950 km up. Its radar finds lakes near the north pole, most likely of methane or a mix of methane and ethane.", MoonSlow, "Titan", "606"),
             // NASA gives the day only, so the clock goes to the middle of it. By the app's Saturn and its IAU pole the Sun crosses the equator at 00:46 UTC
             // that day (a test works it out), but a hundredth of a degree in the pole moves that by a day.
             Event("Equinox", "2009-08-11 12:00",
@@ -141,8 +141,8 @@ public static class MissionCatalog
                   new MissionCraft("cassini", "Cassini", -82) { Source = CassiniSource, EndUtc = CassiniEnd,
                       EndNote = "Cassini burned up in Saturn's atmosphere on September 15, 2017, so that it could never land on a moon that might have life." },
                   new MissionCraft("huygens", "Huygens", -150) { Landing = LandingSites.Huygens, CarriedById = "cassini", Source = HuygensSource,
-                      AccuracyNote = "The coast is fitted to radio tracking and optical navigation pictures of the probe. The descent is the Huygens team's 2007 " +
-                                     "reconstruction; its own notes say its heights do not match the probe's radar. The landing place, on today's map of Titan (2011), is known to about 10 km." },
+                      AccuracyNote = "The coast is fitted to Cassini's radio tracking and to pictures of the probe. The descent is the Huygens team's 2007 " +
+                                     "reconstruction; its own notes say its heights do not quite match the probe's radar. The landing place, on today's map of Titan (2011), is known to about 10 km." },
               ] },
 
         // The Mars missions. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at

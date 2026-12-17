@@ -580,9 +580,10 @@ public class MissionCatalogTests(ITestOutputHelper output)
         Assert.Equal(cassini.Source, m.Source);
         Assert.NotEqual(cassini.Source, huygens.Source);
         // Huygens' accuracy, in the words of its files' own labels.
-        Assert.Contains("radio tracking", huygens.AccuracyNote);
+        // The coast was fitted to Cassini's radio tracking and its pictures of the probe; the descent's heights do not quite match the radar altimeter (README).
+        Assert.Contains("Cassini's radio tracking and to pictures of the probe", huygens.AccuracyNote);
         Assert.Contains("2007", huygens.AccuracyNote);
-        Assert.Contains("radar", huygens.AccuracyNote);
+        Assert.Contains("do not quite match the probe's radar", huygens.AccuracyNote);
         Assert.Contains("about 10 km", huygens.AccuracyNote);
     }
 
@@ -671,8 +672,11 @@ public class MissionCatalogTests(ITestOutputHelper output)
         }
 
         Says("Launch", $"{m.LaunchUtc:HH:mm} UTC");
-        Says("Launch", $"{(m.Events[0].Utc - m.LaunchUtc).TotalMinutes:0} minutes later");
-        Assert.Equal(44, (m.Events[0].Utc - m.LaunchUtc).TotalMinutes);
+        // From the launch to the start of the path (09:26:08 UTC), not to the first event, which is at the first whole minute in it (09:27).
+        var pathStart = AstroTime.FromJulianDayUtc(PathData.Default.Track(cassini.NaifId).StartJd);
+        pathStart = pathStart.AddSeconds(-AstroTime.TtMinusUtcSeconds(pathStart));
+        Says("Launch", $"{Math.Floor((pathStart - m.LaunchUtc).TotalMinutes):0} minutes later");
+        Assert.Equal(43, Math.Floor((pathStart - m.LaunchUtc).TotalMinutes));
 
         // The closest approaches, with the height of the path in the app above each body's shape.
         foreach (var reference in CassiniReference.Value.GetProperty("events").EnumerateArray())
@@ -778,6 +782,13 @@ public class MissionCatalogTests(ITestOutputHelper output)
         Assert.DoesNotContain("radar", landing.Message);
         Assert.All(Cassini.Events, e => Assert.DoesNotContain("NASA says", e.Message));
         Assert.Contains("08:43 UTC", Cassini.Events[0].Message); // NASA's launch time, not the Planetary Data System's 08:55
+        // The path starts at 09:26:08 UTC, 43 minutes after the launch (the first event is at the first whole minute, 09:27).
+        var start = AstroTime.FromJulianDayUtc(PathData.Default.Track(-82).StartJd);
+        start = start.AddSeconds(-AstroTime.TtMinusUtcSeconds(start));
+        Assert.Equal(43, (int)(start - Cassini.LaunchUtc).TotalMinutes);
+        Assert.EndsWith("The path shown here starts 43 minutes later.", Cassini.Events[0].Message);
+        // JPL: "most likely methane or a combination of methane and ethane" (a mix, to fit the room kept for a message).
+        Assert.EndsWith("most likely of methane or a mix of methane and ethane.", Cassini.Events.Single(e => e.Name == "Lakes on Titan").Message);
         Assert.Contains("Enceladus", Cassini.Events.Single(e => e.Name == "Through the plume").Message);
         Assert.Contains("rings", Cassini.Events.Single(e => e.Name == "First dive inside the rings").Message);
     }
