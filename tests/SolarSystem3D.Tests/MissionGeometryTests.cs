@@ -689,6 +689,113 @@ public class MissionGeometryTests(ITestOutputHelper output)
         }
     }
 
+    // ------------------------------------------------------------------ years in orbit
+
+    private const int Cassini = -82, Huygens = -150;
+
+    /// <summary>Cassini's 13 years centered on Saturn, from the first stretch around it to the last.</summary>
+    private static (double Start, double End) AtSaturn()
+    {
+        var saturn = Track(Cassini).Stretches.Where(s => s.CenterId == "699").ToList();
+        return (saturn.Min(s => s.Start), saturn.Max(s => s.End));
+    }
+
+    private static double FromSaturnKm(double jd) => Track(Cassini).RelativeAt(jd).Length * AuKm;
+
+    /// <summary>
+    /// The farthest point of each of Cassini's orbits around Saturn, in order: each is farther than the hours around it, and between two of them it comes
+    /// in by at least a tenth. 293 of them make NASA's 294 orbits, from the arrival to the end. A flyby window shorter than a long stay in orbit has none, and
+    /// they are found once.
+    /// </summary>
+    [Fact]
+    public void ApoapsesAreTheFarthestPointOfEachOrbit()
+    {
+        var track = Track(Cassini);
+        var watch = Stopwatch.StartNew();
+        var apoapses = track.ApoapsesIn(AtSaturn());
+        output.WriteLine($"{apoapses.Count} apoapses in {watch.Elapsed.TotalMilliseconds:F0} ms; the first {apoapses[0] - 2451545:F2}, the farthest {apoapses.Max(FromSaturnKm):N0} km");
+        Assert.Equal(293, apoapses.Count);
+        foreach (double a in apoapses)
+            foreach (double off in new[] { 1 / 24.0, 0.25, 1 })
+                Assert.True(FromSaturnKm(a) >= FromSaturnKm(a - off) && FromSaturnKm(a) >= FromSaturnKm(a + off), $"{a}: not the farthest within {off} days");
+        foreach (var (a, b) in apoapses.Zip(apoapses.Skip(1)))
+        {
+            Assert.True(b - a > 5, $"{a} and {b} are {b - a:F1} days apart");
+            double nearest = Enumerable.Range(1, 99).Min(k => FromSaturnKm(a + (b - a) * k / 100));
+            Assert.True(nearest < 0.9 * Math.Min(FromSaturnKm(a), FromSaturnKm(b)), $"no periapsis between {a} and {b}");
+        }
+        watch.Restart();
+        Assert.Same(apoapses, track.ApoapsesIn(AtSaturn()));
+        Assert.True(watch.Elapsed.TotalMilliseconds < 5);
+
+        Assert.Empty(Track(-31).ApoapsesIn((Track(-31).Stretches.Single(s => s.CenterId == "699").Start, Track(-31).Stretches.Single(s => s.CenterId == "699").End)));
+        Assert.Empty(Track(Huygens).ApoapsesIn((Track(Huygens).StartJd, Track(Huygens).EndJd)));
+        var (start, end) = AtSaturn();
+        Assert.Empty(track.ApoapsesIn((start + 200, end))); // not a run of the path
+    }
+
+    /// <summary>Riding along in a long stay, the line is the orbit that the craft is on and the one before: from the second apoapsis behind to the next one ahead.</summary>
+    [Theory]
+    [InlineData("2004-07-20")]
+    [InlineData("2004-12-25 02:00")]
+    [InlineData("2012-03-15")]
+    [InlineData("2017-09-14")]
+    public void LongOrbitLineShowsTwoOrbits(string date)
+    {
+        var track = Track(Cassini);
+        double now = Jd(date);
+        var run = AtSaturn();
+        var apoapses = track.ApoapsesIn(run);
+        int k = apoapses.Count(a => a <= now);
+        var (from, to) = PathLines.Span(track, "699", now);
+        Assert.Equal(k >= 2 ? apoapses[k - 2] : run.Start, from);
+        Assert.Equal(k < apoapses.Count ? apoapses[k] : run.End, to);
+        Assert.Equal(PathLines.Span(track, "699", now), PathLines.Span(track, "699", now));
+
+        var watch = Stopwatch.StartNew();
+        var (past, future, _) = PathLines.BuildDated(track, "699", now, from, to, Planets.PositionAt, Near(Cassini, "699", now));
+        double ms = watch.Elapsed.TotalMilliseconds;
+        output.WriteLine($"{date}: {to - from:F1} days, {past.Count + future.Count} points in {ms:F1} ms");
+        Assert.Equal(from, past[0].Jd);
+        Assert.Equal(to, future[^1].Jd);
+        Assert.Equal(track.RelativeAt(now), past[^1].At);
+        Assert.Equal(track.RelativeAt(now), future[0].At);
+        Assert.True(ms < 50, $"{ms:F0} ms");
+
+        // The orbit that it is on, for the whole path.
+        var orbit = PathLines.OrbitAt(track, "699", now)!.Value;
+        Assert.Equal((k >= 1 ? apoapses[k - 1] : run.Start, to), orbit);
+    }
+
+    /// <summary>
+    /// The whole path at Saturn: every orbit, from the arrival to the end, without a break, each point on the path. They are built once, so they are made of
+    /// few pieces that still look round from any distance.
+    /// </summary>
+    [Fact]
+    public void TheLinesOfEveryOrbitAreFewAndRound()
+    {
+        var track = Track(Cassini);
+        var frame = new PathExtent(track, Planets.PositionAt).OrbitsAt(Jd("2012-03-15"))!;
+        var watch = Stopwatch.StartNew();
+        var points = PathLines.OrbitsDated(track, "699", frame.ArrivalJd, frame.EndJd, Planets.PositionAt);
+        double ms = watch.Elapsed.TotalMilliseconds;
+        output.WriteLine($"{points.Count / 2:N0} pieces in {ms:F0} ms");
+        Assert.Equal(frame.ArrivalJd, points[0].Jd);
+        Assert.Equal(frame.EndJd, points[^1].Jd);
+        for (int k = 0; k + 1 < points.Count; k += 2)
+        {
+            Assert.True(k == 0 || points[k].Jd == points[k - 1].Jd, $"a break at {points[k].Jd}");
+            var (a, b) = (points[k], points[k + 1]);
+            Assert.Equal(track.RelativeAt(a.Jd), a.At);
+            var middle = track.RelativeAt((a.Jd + b.Jd) / 2);
+            var chord = b.At - a.At;
+            double off = Vector3d.Cross(middle - a.At, chord).Length / Math.Max(chord.Length, 1e-30);
+            Assert.True(off <= 0.0025 * middle.Length, $"{off / middle.Length:E1} of the distance off at {a.Jd}");
+        }
+        Assert.InRange(points.Count / 2, 10_000, 60_000);
+        Assert.Equal(293, track.ApoapsesIn(AtSaturn()).Count(a => a > frame.ArrivalJd && a < frame.EndJd));
+    }
+
     // ------------------------------------------------------------------ the spacecraft as a body
 
     private static (SolarSystem System, Spacecraft Craft) Ship(string missionId = "voyager-1")

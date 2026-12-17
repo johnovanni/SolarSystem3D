@@ -83,6 +83,9 @@ public sealed class MissionLine
     /// <summary>How many times the line was built.</summary>
     internal int Builds { get; private set; }
 
+    /// <summary>The first and last dates drawn, as TT Julian dates, since the last build. The paths of the other craft are drawn for the same dates.</summary>
+    public (double From, double To) Span { get; private set; }
+
     /// <summary>Where the center of <see cref="FrameBodyId"/> is now, from the scene's origin.</summary>
     public Vector3d CenterInScene { get; private set; }
 
@@ -138,7 +141,7 @@ public sealed class MissionLine
             var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known,
                 _landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu, placed);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
-            (FrameBodyId, _part, _builtAt, _end, _builtFor, _clearance) = (frame, part, craft, craft, view, clearance);
+            (FrameBodyId, _part, _builtAt, _end, _builtFor, _clearance, Span) = (frame, part, craft, craft, view, clearance, (from, to));
             Builds++;
             return true;
         }
@@ -146,6 +149,70 @@ public sealed class MissionLine
         _end = craft;
         if (_past.Count > 0) _past[^1] = craft;
         if (_future.Count > 0) _future[0] = craft;
+        return true;
+    }
+}
+
+/// <summary>
+/// The path of a mission's craft that the view does not follow, such as Huygens while the view rides with Cassini: thin and plain, with no part brighter than
+/// another, as seen from where the followed craft's line is, over the same dates. Built again only when those change, or when the camera has moved enough to
+/// change how long its dashes look. Nothing is drawn before the craft's own path starts, while another craft carries it.
+/// </summary>
+public sealed class PlainLine
+{
+    /// <summary>As for <see cref="MissionLine"/>.</summary>
+    private const double ViewChange = 0.02;
+
+    private readonly PathTrack _track;
+    private readonly Func<string, double, Vector3d> _bodyPositionAt;
+    private readonly Dictionary<double, PathLines.Point> _known = [];
+    private List<Vector3d> _points = [];
+    private (string? Frame, double From, double To) _builtFor;
+    private PathView _view;
+    private double _clearance;
+
+    /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date.</param>
+    public PlainLine(PathTrack track, Func<string, double, Vector3d> bodyPositionAt)
+    {
+        ArgumentNullException.ThrowIfNull(track);
+        ArgumentNullException.ThrowIfNull(bodyPositionAt);
+        (_track, _bodyPositionAt) = (track, bodyPositionAt);
+    }
+
+    /// <summary>Pairs of points in AU from the center of the frame's body.</summary>
+    public IReadOnlyList<Vector3d> Points => _points;
+
+    /// <summary>Where the center of the frame's body is now, from the scene's origin.</summary>
+    public Vector3d CenterInScene { get; private set; }
+
+    /// <summary>How many times the line was built.</summary>
+    internal int Builds { get; private set; }
+
+    /// <summary>Brings the line up to date. Returns whether anything changed: the points or <see cref="CenterInScene"/>.</summary>
+    /// <param name="frameBodyId">The body the followed craft's line is drawn around (<see cref="MissionLine.FrameBodyId"/>), or null for no line.</param>
+    /// <param name="span">The dates that it is drawn for (<see cref="MissionLine.Span"/>).</param>
+    /// <param name="origin">What is at the scene's (0,0,0), in AU from the Sun.</param>
+    /// <param name="view">The camera, relative to the scene's origin.</param>
+    public bool Update(double jdNow, string? frameBodyId, (double From, double To) span, Vector3d origin, PathView view)
+    {
+        double from = Math.Max(span.From, _track.StartJd), to = Math.Min(span.To, _track.EndJd);
+        if (frameBodyId is null || !(from < to) || jdNow < _track.StartJd)
+        {
+            if (_builtFor.Frame is null) return false;
+            (_builtFor, _points) = ((null, 0, 0), []);
+            return true;
+        }
+        var center = (frameBodyId == PathLines.SunId ? Vector3d.Zero : _bodyPositionAt(frameBodyId, jdNow)) - origin;
+        bool changed = center != CenterInScene;
+        CenterInScene = center;
+        view = view with { Eye = view.Eye - center };
+        bool viewChanged = (view.Eye - _view.Eye).Length > ViewChange * _clearance ||
+                           Math.Abs(view.PixelsPerRadian - _view.PixelsPerRadian) > ViewChange * _view.PixelsPerRadian;
+        if (_builtFor == (frameBodyId, from, to) && !viewChanged) return changed;
+        if (_builtFor.Frame != frameBodyId) _known.Clear();
+        var (points, clearance) = PathLines.BuildPlain(_track, frameBodyId, from, to, _bodyPositionAt, view, _known);
+        (_points, _builtFor, _view, _clearance) = (points.ConvertAll(p => p.At), (frameBodyId, from, to), view, clearance);
+        Builds++;
         return true;
     }
 }

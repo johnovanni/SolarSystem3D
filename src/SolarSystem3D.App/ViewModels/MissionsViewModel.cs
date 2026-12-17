@@ -110,8 +110,17 @@ public sealed partial class MissionsViewModel : ObservableObject
     /// <summary>The same events as the timeline shows them.</summary>
     public IReadOnlyList<MissionEventItem> Timeline { get; private set; } = [];
 
-    /// <summary>The spacecraft, or null with no mission. It is hidden unless <see cref="State"/> is Flying or Landed.</summary>
+    /// <summary>The spacecraft followed, or null with no mission. It is hidden unless <see cref="State"/> is Flying or Landed.</summary>
     [ObservableProperty] private Spacecraft? _craft;
+
+    /// <summary>Every craft of the mission, in its order (the main one first), made once when it starts. Empty with no mission.</summary>
+    private IReadOnlyList<Spacecraft> _allCraft = [];
+
+    /// <summary>The mission's craft that are shown but not followed, such as Huygens while the view rides with Cassini. Empty for a mission with one craft.</summary>
+    internal IReadOnlyList<Spacecraft> OtherCraft => _allCraft.Where(c => c != Craft).ToArray();
+
+    /// <summary>The mission's main craft, such as Cassini, whether followed or not; null with no mission.</summary>
+    internal Spacecraft? MainCraft => _allCraft.Count > 0 ? _allCraft[0] : null;
 
     [ObservableProperty] private MissionState _state;
 
@@ -160,10 +169,11 @@ public sealed partial class MissionsViewModel : ObservableObject
             Ride(waitForCamera: false);
             return;
         }
-        var craft = Spacecraft.For(mission.Main, system); // the craft followed at the start
+        var all = mission.Craft.Select(c => Spacecraft.For(c, system)).ToArray(); // the main one first, followed at the start
         Session.Start(mission, () => new BeforeMission(Clock.Utc, Clock.IsRunning, Clock.IsReversed, Clock.Rate.Name, _main.SelectedBody?.Id,
             new BeforeView(_main.SelectedBody, Scene?.CaptureView())));
-        Craft = craft;
+        _allCraft = all;
+        Craft = all[0];
         Clock.PauseAt = mission.EndUtc;
         OnMissionChanged();
 
@@ -198,7 +208,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         (View, Message, State, EventIndex) = (MissionView.Elsewhere, null, MissionState.None, -1);
         _main.SelectedBody = view?.Selected is { } body ? _main.System!.Current(body) : null;
         Scene?.Leave(view?.Scene);
-        Craft = null;
+        (Craft, _allCraft) = (null, []);
         (CloseUpBody, CloseUpNote) = (null, "");
         OnMissionChanged();
         _main.RefreshInfo(); // at once, also if the clock runs
@@ -384,6 +394,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         _goingToEvent = true;
         try { Clock.Utc = e.Utc; }
         finally { _goingToEvent = false; }
+        Session.FollowFor(e); // the event's own craft: Huygens for its separation, Cassini for Enceladus
         FollowClock();
         Show(e);
         Ride(waitForCamera: true);
@@ -423,9 +434,10 @@ public sealed partial class MissionsViewModel : ObservableObject
         // The clock stopped by itself where it was told to stop for the landing: not at the end of the mission, and not by the user.
         bool stopped = Clock.IsMovingOn && !Clock.IsRunning && _stopAt is { } stop && Clock.Utc == stop;
         _lastUtc = Clock.Utc;
+        var reached = Clock.IsMovingOn ? MissionMessages.Reached(Current, from, _lastUtc) : null;
+        if (reached is not null) Session.FollowFor(reached); // the clock reached an event of the other craft: the view goes to it
         FollowClock();
 
-        var reached = Clock.IsMovingOn ? MissionMessages.Reached(Current, from, _lastUtc) : null;
         // Landed counts with Flying: the craft is shown, and no message says why it is hidden.
         if (State is not (MissionState.Flying or MissionState.Landed))
         {
@@ -471,11 +483,25 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     private void FollowClock()
     {
+        // A craft that goes back into the one that carries it, as Huygens does running backwards over its separation, has nothing to see: follow the carrier.
+        if (Session.StateAt(Clock.Utc) == MissionState.Carried && Session.Following?.CarriedById is { } carrier) Session.Follow(carrier);
+        FollowTheSessionsCraft();
         State = Session.StateAt(Clock.Utc);
         EventIndex = Session.EventIndexAt(Clock.Utc);
         if (IsAuto) SetPace();
         SetPause();
         if (_hadEvents != (HasPreviousEvent(), HasNextEvent())) NotifyEventCommands();
+    }
+
+    /// <summary>Makes <see cref="Craft"/> the one the session follows. If the one before was selected, this one is selected instead.</summary>
+    private void FollowTheSessionsCraft()
+    {
+        if (Current is null || Session.Following is not { } following) return;
+        var craft = _allCraft[Current.Craft.ToList().IndexOf(following)];
+        if (craft == Craft) return;
+        bool selected = _main.SelectedBody == Craft;
+        Craft = craft;
+        if (selected) _main.SelectedBody = craft;
     }
 
     /// <summary>

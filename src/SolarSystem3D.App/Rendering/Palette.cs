@@ -21,6 +21,12 @@ public static class Palette
     /// <summary>A spacecraft's path and name: a bright green-blue that no orbit line has.</summary>
     public static readonly Color Mission = Color.FromRgb(30, 240, 195);
 
+    /// <summary>
+    /// Every orbit of a craft in orbit for years, in the view of the whole path: the same green-blue, darker, so that the orbit it is on, bright and thicker,
+    /// stands out among some 300.
+    /// </summary>
+    public static readonly Color MissionOrbits = Color.FromRgb(14, 112, 91);
+
     public static readonly Color PlanetLabel = Color.FromRgb(235, 235, 240);
     public static readonly Color DwarfLabel = Color.FromRgb(205, 175, 235);
     public static readonly Color MoonLabel = Color.FromRgb(175, 180, 190);

@@ -12,7 +12,12 @@ namespace SolarSystem3D.App.Controllers;
 /// <summary>
 /// The camera during a mission. It flies to the view asked for, then keeps it: riding along, the planet being passed stays behind the craft, or the
 /// Sun between the planets, and a landing is seen from the side (<see cref="LandingView"/>); in the whole path, the path flown so far stays in view and
-/// clear of the messages. A drag or a turn of the wheel stops it at once and hands the camera to the user.
+/// clear of the messages, or while the mission's craft is in orbit for years, all of its orbits around the planet. A drag or a turn of the wheel stops it at
+/// once and hands the camera to the user.
+/// <para>
+/// A mission can have two craft. The view follows one (<see cref="MissionsViewModel.Craft"/>), and the other is shown with a thin path. When the craft
+/// followed changes, at an event of the other one, the camera moves to it without a jump.
+/// </para>
 /// </summary>
 /// <remarks>
 /// It moves the camera once a frame (<see cref="Move"/>), as <see cref="RideCamera"/>, <see cref="CameraFlight"/> and <see cref="RideGuide"/>
@@ -90,30 +95,121 @@ internal sealed class MissionController : IMissionScene
         return new SavedView(_renderer.Origin!, position, look, up, _scene.ZoomToward);
     }
 
-    public void RideAlong(bool waitForCamera)
+    public void RideAlong(bool waitForCamera) => Ride(waitForCamera, atOnce: false);
+
+    /// <param name="atOnce">Puts the camera at the view without a flight.</param>
+    private void Ride(bool waitForCamera, bool atOnce)
     {
-        var craft = Missions.Craft!;
         _scene.UpdateBodies(); // first, so that the view stays beside its old center while the date changes
-        if (_scene.System!.Craft != craft)
-        {
-            _landing = Missions.Current!.Landing is null ? null : new LandingView(Missions.Current, craft);
-            _renderer.ShowMission(craft, PathFrame.Flyby, _landing);
-            _turnedTo = Now;
-        }
+        bool fromOther = ShowFollowed();
         _flight = null;
         TurnWithTheGround();
         _scene.ZoomToward = null;
         _scene.CenterOn(RideCenter(Missions.State));
         _shownFor = Missions.State;
-        FlyTo(RideView(), waitForCamera);
+        if (fromOther && _scene.Center == Missions.Craft) FlyToOtherCraft(waitForCamera);
+        else if (atOnce) PutAt(RideView());
+        else FlyTo(RideView(), waitForCamera);
     }
 
     public void WholePath()
     {
         _scene.ZoomToward = null;
-        _scene.CenterOn(_scene.System!.Sun);
+        _scene.CenterOn(WholePathCenter());
         var direction = Extent().ViewDirection;
         FlyTo(WholePathView(direction, RideCamera.Level(direction, new Vector3d(0, 0, 1), 180)));
+    }
+
+    // ------------------------------------------------------------------ two craft
+
+    /// <summary>
+    /// Shows the craft followed, with the mission's other craft, if it is not shown yet. If the view was centered on another craft of the same mission, the
+    /// center becomes this one and the camera stays where it was, so that nothing jumps: returns true, and the camera is still to move to it.
+    /// </summary>
+    private bool ShowFollowed()
+    {
+        var craft = Missions.Craft!;
+        var shown = _scene.System!.Craft;
+        if (shown == craft) return false;
+        bool fromOther = shown is not null && _renderer.Origin == shown && Missions.OtherCraft.Contains(shown) && Camera is not null;
+        if (fromOther)
+        {
+            SceneController.FreezeCamera(Camera!);
+            Camera!.Position += ToVector(shown!.Position - craft.Position);
+        }
+        _landing = craft.Landing is null ? null : new LandingView(Missions.Current!, craft);
+        _renderer.ShowMission(craft, PathFrame.Flyby, _landing, Missions.OtherCraft);
+        if (!fromOther) _ = Task.Run(craft.Track.FindOrbits); // a date typed in Cassini's 13 years at Saturn then draws its line at once
+        _turnedTo = Now;
+        if (fromOther) _vm.FocusName = craft.Name;
+        return fromOther;
+    }
+
+    /// <summary>
+    /// The most the view turns while it moves to another craft: in <see cref="FlightSeconds"/> a flight turns at most this fast in its middle, as fast as the
+    /// guide ever turns (<see cref="RideGuide.FastestTurn"/>, 40 degrees a second). The guide turns the rest of the way once the craft is in the middle.
+    /// </summary>
+    private const double OtherCraftTurnDegrees = 25;
+
+    /// <summary>
+    /// Moves to the craft now followed, which is in the scene's center, from where the camera is: there in <see cref="FlightSeconds"/>, turning by at most
+    /// <see cref="OtherCraftTurnDegrees"/> and not rolling. From there the guide turns toward the usual view of it at its own pace.
+    /// </summary>
+    private void FlyToOtherCraft(bool clockWaits)
+    {
+        var cam = Camera!;
+        Take(cam);
+        var from = ToPose(Read(cam));
+        var aim = RideView();
+        var look = from.Look.Normalized();
+        var direction = RideCamera.Turn(look, aim.Look.Normalized(), OtherCraftTurnDegrees);
+        double distance = aim.Look.Length;
+        var end = new CameraPose(-direction * distance, direction * distance, RideCamera.Carry(from.Up, look, direction));
+        _flight = new Flight(new CameraFlight(from, end, FlightSeconds), FlightSeconds, clockWaits, null, Now);
+        _scene.Redraw();
+    }
+
+    /// <summary>
+    /// The clock has reached an event of the craft not followed, or the one followed has gone back into the craft that carries it: the view goes to the
+    /// other one. Riding along, the camera moves to it; in any other view only the lines and markers change.
+    /// </summary>
+    private void SwitchCraft()
+    {
+        if (!Missions.IsOn || Missions.Craft is not { } craft || _scene.System!.Craft is null || _scene.System.Craft == craft) return;
+        bool fromOther = ShowFollowed();
+        _shownFor = Missions.State;
+        if (!Missions.IsRideAlong || _pressed || Camera is null) return;
+        if (fromOther && _scene.Center == craft) FlyToOtherCraft(clockWaits: false);
+        else
+        {
+            _scene.CenterOn(RideCenter(Missions.State));
+            FlyTo(RideView(), gently: true);
+        }
+    }
+
+    // ------------------------------------------------------------------ the whole path at a planet
+
+    /// <summary>
+    /// The orbits that frame the whole path on the clock's date, while the mission's craft is in orbit for years (<see cref="PathExtent.OrbitsAt"/>), or null.
+    /// </summary>
+    private OrbitFrame? WholeOrbits => Extent().OrbitsAt(_vm.Clock.JulianDateTT);
+
+    /// <summary>What the whole path is centered on: the body orbited, as Saturn for Cassini's 13 years, and otherwise the Sun.</summary>
+    private CelestialBody WholePathCenter() => WholeOrbits is { } orbits ? Body(orbits.BodyId) : _scene.System!.Sun;
+
+    /// <summary>
+    /// In the whole path the clock can run into a long stay in orbit, or back out of it. The view is then centered on the body orbited, or on the Sun again,
+    /// without a jump, and framed again unless the user has the camera.
+    /// </summary>
+    private void FollowWholePath()
+    {
+        if (!Missions.IsWholePath || Camera is null) return;
+        var center = WholePathCenter();
+        if (_scene.Center == center) return;
+        _scene.CenterOn(center);
+        if (!_guided || _pressed) return;
+        var now = ToPose(Read(Camera));
+        FlyTo(WholePathView(now.Look.Normalized(), now.Up));
     }
 
     public bool CloseUp(CelestialBody body)
@@ -133,7 +229,7 @@ internal sealed class MissionController : IMissionScene
     {
         if (!Missions.IsRideAlong || Camera is null) return;
         var toward = _scene.ZoomToward; // nobody asked for anything else than the date to change
-        RideAlong(waitForCamera: false);
+        Ride(waitForCamera: false, atOnce: IsInALongStay());
         _scene.ZoomToward = toward;
     }
 
@@ -236,15 +332,23 @@ internal sealed class MissionController : IMissionScene
     public void FollowClock()
     {
         TurnWithTheGround();
+        SwitchCraft();
         FollowState();
         _byItself = false;
+        FollowWholePath();
         ChooseFrame(); // a flyby window may have begun or ended
     }
 
-    /// <summary>Draws the path around the planet being passed or around the Sun, whichever suits the body in the middle.</summary>
+    /// <summary>
+    /// Draws the path around the planet being passed or around the Sun, whichever suits the body in the middle. In the whole path centered on a body that
+    /// the mission's craft orbits for years, it draws every orbit.
+    /// </summary>
     public void ChooseFrame()
     {
-        if (Missions.IsOn && _renderer.Origin is { } center) _renderer.MissionFrame = Missions.Session.FrameFor(center, _vm.Clock.Utc);
+        if (!Missions.IsOn || _renderer.Origin is not { } center) return;
+        _renderer.MissionFrame = Missions.Session.FrameFor(center, _vm.Clock.Utc);
+        _renderer.MissionOrbits = Missions.IsWholePath && Missions.MainCraft is { } main && WholeOrbits is { } orbits && orbits.BodyId == center.Id
+            ? (main, orbits) : null;
     }
 
     /// <summary>Tells the user when the path is drawn around a planet, and when a planet in view has a map with black areas. Call after the view was drawn.</summary>
@@ -403,7 +507,22 @@ internal sealed class MissionController : IMissionScene
 
     private CelestialBody Body(string id) => _scene.System!.MajorBodies.First(b => b.Id == id);
 
-    private CelestialBody? BodyToWatch() => Missions.Session.BodyToWatch(_vm.Clock.Utc) is { } id ? Body(id) : null;
+    /// <summary>
+    /// The planet or moon to keep behind the craft (<see cref="MissionSession.BodyToWatch"/>). After the end of a path that ends at a planet without a landing,
+    /// as Cassini's does in Saturn, that planet: the marker is gone, and the view stays on it.
+    /// </summary>
+    private CelestialBody? BodyToWatch()
+    {
+        if (Missions.Session.BodyToWatch(_vm.Clock.Utc) is { } id) return Body(id);
+        if (Missions is { State: MissionState.AfterEnd, Craft: { Landing: null } craft } && craft.Track.CenterIdAt(craft.Track.EndJd) is var last && last != PathLines.SunId)
+            return Body(last);
+        return null;
+    }
+
+    /// <summary>Whether the craft followed is in a long stay in orbit, where the line is the orbit it is on (<see cref="PathLines.OrbitAt"/>).</summary>
+    private bool IsInALongStay() =>
+        Missions is { State: MissionState.Flying, Craft: { } craft } && _vm.Clock.JulianDateTT is var jd && craft.Track.Covers(jd) &&
+        PathLines.OrbitAt(craft.Track, craft.Track.CenterIdAt(jd), jd) is not null;
 
     /// <summary>
     /// The path grows all the time, and any change of the camera has every line in the view made again. So the camera waits until the whole path is
@@ -479,19 +598,24 @@ internal sealed class MissionController : IMissionScene
     private CameraPose Turned(CameraPose view, double sinceJd) =>
         _scene.Center == Missions.Craft && _landing?.GroundTurn(sinceJd, Now) is { } turn ? view.Turned(turn) : view;
 
+    /// <summary>How far the mission's main craft's path reaches, which frames the whole path also while the view follows another one.</summary>
     private PathExtent Extent()
     {
-        var craft = Missions.Craft!;
+        var craft = Missions.MainCraft!;
         if (_extent is null || _extentOf != craft) (_extent, _extentOf) = (new PathExtent(craft.Track, craft.BodyPositionAt), craft);
         return _extent;
     }
 
+    /// <summary>
+    /// The view of the whole path, with what is at the scene's center in the middle of what is left under the messages: the path flown so far around the Sun,
+    /// or every orbit around the body that the craft is in orbit about for years, which does not grow orbit by orbit.
+    /// </summary>
     private CameraPose WholePathView(Vector3d direction, Vector3d up)
     {
         double width = Math.Max(1, _viewport.ActualWidth), height = Math.Max(1, _viewport.ActualHeight);
         double across = Math.Tan(Camera!.FieldOfView * Math.PI / 360); // WPF's FieldOfView is horizontal
-        return RideCamera.WholePathView(Extent().FlownBy(_vm.Clock.JulianDateTT), direction, up, across, across * height / width,
-            RideCamera.MessageHeight(width) / height);
+        var points = WholeOrbits is { } orbits && _renderer.Origin?.Id == orbits.BodyId ? orbits.Points : Extent().FlownBy(_vm.Clock.JulianDateTT);
+        return RideCamera.WholePathView(points, direction, up, across, across * height / width, RideCamera.MessageHeight(width) / height);
     }
 
     // ------------------------------------------------------------------ above the ground
@@ -543,6 +667,19 @@ internal sealed class MissionController : IMissionScene
         var from = ToPose(Read(cam));
         double seconds = gently ? CameraFlight.GentleSeconds(from, end, FlightSeconds) : FlightSeconds;
         _flight = new Flight(new CameraFlight(from, end, seconds), seconds, clockWaits, finish, Now);
+        _scene.Redraw();
+    }
+
+    /// <summary>
+    /// Puts the camera at a view at once, and keeps it there. For a date typed in a long stay in orbit: the orbit it is on is another one, and the planet would
+    /// be out of view during a flight.
+    /// </summary>
+    private void PutAt(CameraPose view)
+    {
+        var cam = Camera!;
+        Take(cam);
+        _flight = null;
+        Write(cam, FromPose(view));
         _scene.Redraw();
     }
 

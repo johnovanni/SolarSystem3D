@@ -7,7 +7,9 @@ namespace SolarSystem3D.App.Rendering;
 
 /// <summary>
 /// Draws the path of the mission that is on: bright and thick where the spacecraft has been, thin where it is going. <see cref="MissionLine"/>
-/// works out the pieces. The marker and the name are in <see cref="LabelOverlay"/>.
+/// works out the pieces. The paths of the mission's other craft are thin and plain (<see cref="PlainLine"/>), drawn as seen from the same body over the same
+/// dates. In the view of the whole path while a craft is in orbit for years, every orbit is drawn thin, built once, and the one it is on bright.
+/// The markers and the names are in <see cref="LabelOverlay"/>.
 /// </summary>
 public sealed class MissionRenderer
 {
@@ -15,10 +17,23 @@ public sealed class MissionRenderer
     // line as a wide band when the camera is close.
     private readonly ThinLines _past = new() { Color = Palette.Mission, Thickness = 3 };
     private readonly ThinLines _future = new() { Color = Palette.Mission, Thickness = 1.2 };
+    private readonly ThinLines _others = new() { Color = Palette.Mission, Thickness = 1.2 };
+    private readonly ThinLines _orbits = new() { Color = Palette.MissionOrbits, Thickness = 1.2 };
     private MissionLine? _line;
+    private Spacecraft? _followed;
+    private List<(Spacecraft Craft, PlainLine Line)> _plain = []; // every craft of the mission, the followed one too
+
+    /// <summary>The orbits drawn for the whole path, as they were built: for which craft and stay, around which point of the scene, and the one shown bright.</summary>
+    private (Spacecraft Craft, OrbitFrame Frame)? _orbitsBuiltFor;
+    private IReadOnlyList<Vector3d> _orbitPoints = [];
+    private bool _orbitsShown;
+    private Vector3d _orbitsCenter;
+    private (double From, double To)? _brightOrbit;
 
     public MissionRenderer(HelixViewport3D viewport)
     {
+        viewport.Children.Add(_orbits);
+        viewport.Children.Add(_others);
         viewport.Children.Add(_future);
         viewport.Children.Add(_past);
     }
@@ -26,25 +41,33 @@ public sealed class MissionRenderer
     /// <summary>Where the path is seen from; takes effect at the next <see cref="Update"/>.</summary>
     public PathFrame Frame { get; set; }
 
+    /// <summary>
+    /// The orbits to draw for the view of the whole path, or null for the usual lines: a craft in a long stay in orbit, and that stay
+    /// (<see cref="PathExtent.OrbitsAt"/>). The craft's own line then is the orbit it is on, bright, and every other craft's path is drawn plain, as seen
+    /// from the body orbited. Takes effect at the next <see cref="Update"/>.
+    /// </summary>
+    public (Spacecraft Craft, OrbitFrame Frame)? Orbits { get; set; }
+
     /// <summary>The Horizons id of the body the path is drawn around, or null while none shows.</summary>
-    public string? FrameBodyId => _line?.FrameBodyId;
+    public string? FrameBodyId => Orbits is { } o ? o.Frame.BodyId : _line?.FrameBodyId;
 
     /// <summary>Whether the path is drawn over the turning ground of the planet that the craft lands on.</summary>
-    public bool TurnsWithTheGround => _line is { TurnsWithTheGround: true };
+    public bool TurnsWithTheGround => Orbits is null && _line is { TurnsWithTheGround: true };
 
     /// <param name="landing">The landing of the craft, or null if it does not land.</param>
-    public void Show(Spacecraft craft, PathFrame frame, LandingView? landing)
+    /// <param name="others">The mission's other craft, shown but not followed.</param>
+    public void Show(Spacecraft craft, PathFrame frame, LandingView? landing, IReadOnlyList<Spacecraft>? others = null)
     {
         Hide();
-        _line = new MissionLine(craft, landing);
+        (_line, _followed) = (new MissionLine(craft, landing), craft);
+        _plain = (others ?? []).Prepend(craft).Select(c => (c, new PlainLine(c.Track, c.BodyPositionAt))).ToList();
         Frame = frame;
     }
 
     public void Hide()
     {
-        _line = null;
-        _past.Points = new Point3DCollection();
-        _future.Points = new Point3DCollection();
+        (_line, _followed, _plain, Orbits, _brightOrbit, _orbitsShown) = (null, null, [], null, null, false);
+        foreach (var lines in new[] { _past, _future, _others, _orbits }) lines.Points = new Point3DCollection();
     }
 
     /// <summary>Brings the lines up to date. Does nothing if the clock, the origin and the frame are the same and the camera has hardly moved.</summary>
@@ -53,13 +76,75 @@ public sealed class MissionRenderer
     public void Update(double jdTT, Vector3d origin, PathView view)
     {
         if (_line is null) return;
-        bool changed = _line.Update(jdTT, Frame, origin, view);
+        if (Orbits is { } orbits)
+        {
+            UpdateOrbits(jdTT, origin, view, orbits.Craft, orbits.Frame);
+            return;
+        }
+        bool left = _orbitsShown; // the view of the orbits has just ended: its lines go, but are kept for the next time
+        if (left) (_orbits.Points, _brightOrbit, _orbitsShown) = (new Point3DCollection(), null, false);
+        bool changed = _line.Update(jdTT, Frame, origin, view) || left;
         // During a flyby the path can go behind the planet and its moons. Twice as far as the planet there is nothing more that would show.
-        _past.ClearFrom = _future.ClearFrom = FrameBodyId is null or PathLines.SunId ? double.PositiveInfinity : 2 * (_line.CenterInScene - view.Eye).Length;
+        _past.ClearFrom = _future.ClearFrom = _others.ClearFrom =
+            FrameBodyId is null or PathLines.SunId ? double.PositiveInfinity : 2 * (_line.CenterInScene - view.Eye).Length;
+        UpdateOthers(jdTT, _line.FrameBodyId, _line.Span, origin, view, except: _followed!);
         if (!changed) return;
         _past.Points = Points(_line.InScene(_line.Past));
         _future.Points = Points(_line.InScene(_line.Future));
     }
+
+    /// <summary>
+    /// Every orbit thin, made once for the craft and its stay and kept; the one it is on bright, made again only for the next orbit. The other craft as seen
+    /// from the body orbited, over all of their own paths.
+    /// </summary>
+    private void UpdateOrbits(double jdTT, Vector3d origin, PathView view, Spacecraft craft, OrbitFrame frame)
+    {
+        var center = craft.BodyPositionAt(frame.BodyId, jdTT) - origin;
+        if (_orbitsBuiltFor is not { } built || built.Craft != craft || built.Frame != frame)
+        {
+            _orbitPoints = PathLines.Orbits(craft.Track, frame.BodyId, frame.ArrivalJd, Math.Min(frame.EndJd, craft.Track.EndJd), craft.BodyPositionAt);
+            _orbitsBuiltFor = (craft, frame);
+            _orbitsCenter = new Vector3d(double.NaN, 0, 0);
+            _brightOrbit = null;
+        }
+        if (!_orbitsShown || !((center - _orbitsCenter).Length <= 1e-6 * (view.Eye - center).Length))
+        {
+            _orbitsShown = true;
+            _orbits.Points = Points(_orbitPoints.Select(p => center + p)); // the scene is centered on the body, so this is done once
+            _orbitsCenter = center;
+            _brightOrbit = null;
+        }
+        var orbit = PathLines.OrbitAt(craft.Track, frame.BodyId, Math.Min(Math.Max(jdTT, frame.ArrivalJd), craft.Track.EndJd));
+        if (orbit != _brightOrbit)
+        {
+            _brightOrbit = orbit;
+            _past.Points = orbit is { } o ? Points(PathLines.Orbits(craft.Track, frame.BodyId, o.From, o.To, craft.BodyPositionAt).Select(p => center + p)) : new();
+            _future.Points = new Point3DCollection();
+        }
+        _past.ClearFrom = _future.ClearFrom = _others.ClearFrom = _orbits.ClearFrom = double.PositiveInfinity;
+        UpdateOthers(jdTT, frame.BodyId, (double.NegativeInfinity, double.PositiveInfinity), origin, view, except: craft);
+    }
+
+    /// <param name="except">The craft whose path is drawn otherwise.</param>
+    private void UpdateOthers(double jdTT, string? frameBodyId, (double From, double To) span, Vector3d origin, PathView view, Spacecraft except)
+    {
+        bool changed = false;
+        foreach (var (craft, line) in _plain)
+            changed |= line.Update(jdTT, craft == except ? null : frameBodyId, span, origin, view);
+        if (changed) _others.Points = Points(_plain.SelectMany(p => p.Line.Points.Select(q => p.Line.CenterInScene + q)));
+    }
+
+    /// <summary>The bright line: the path flown, or in the whole path at a planet the orbit the craft is on.</summary>
+    internal Point3DCollection PastPoints => _past.Points;
+
+    /// <summary>The thin line of the path ahead.</summary>
+    internal Point3DCollection FuturePoints => _future.Points;
+
+    /// <summary>Every orbit, in the whole path at a planet.</summary>
+    internal Point3DCollection OrbitPoints => _orbits.Points;
+
+    /// <summary>The paths of the other craft.</summary>
+    internal Point3DCollection OtherPoints => _others.Points;
 
     private static Point3DCollection Points(IEnumerable<Vector3d> points) => new(points.Select(p => new Point3D(p.X, p.Y, p.Z)));
 }

@@ -468,6 +468,45 @@ public class RideCameraTests(ITestOutputHelper output)
         Assert.True(wrong.Count == 0, $"{wrong.Count} of {landings.Count} on the wrong side: {string.Join("; ", wrong.Take(12))}");
     }
 
+    /// <summary>
+    /// Huygens on Titan: the view from the side starts ten minutes before the entry into the atmosphere (1,270 km up, GroundFacts), not before the parachute,
+    /// the last event before the landing. It comes to 500 km from the craft for the last part of the descent, stays well above Titan's ground, and turns gently.
+    /// </summary>
+    [Fact]
+    public void TheViewOfHuygensLandingStartsBeforeTheEntry()
+    {
+        var m = MissionCatalog.All.Single(m => m.Id == "cassini-huygens");
+        var huygens = m.CraftFor("huygens");
+        var craft = Spacecraft.For(huygens, Bodies);
+        var landing = new LandingView(m, craft);
+        DateTime entry = m.Events.Single(e => e.Name == "Entering the atmosphere").Utc, touchdown = huygens.Landing!.TouchdownUtc;
+        bool ComingDown(DateTime utc) => landing.IsComingDown(AstroTime.ToJulianDayTT(utc));
+        Assert.False(ComingDown(entry.AddMinutes(-10.1)));
+        Assert.True(ComingDown(entry.AddMinutes(-9.9)) && ComingDown(touchdown.AddSeconds(-1)));
+
+        var titan = Bodies.MajorBodies.Single(b => b.Id == "606");
+        double radius = RadiusAu("606"), turn = 0, lowest = double.PositiveInfinity;
+        const double step = 0.05; // real seconds
+        CameraPose? last = null;
+        for (var utc = entry.AddMinutes(-9.99); utc < touchdown.AddMinutes(20); utc = utc.AddSeconds(step * MissionPace.At(m, huygens, utc).Rate))
+        {
+            double jd = AstroTime.ToJulianDayTT(utc);
+            var view = landing.At(jd, craft.RelativePositionAt(jd) - Bodies.PositionAt("606", jd), radius, 1)!.Value;
+            var eye = craft.RelativePositionAt(jd) + view.Position;
+            lowest = Math.Min(lowest, SurfaceHeight.Km(titan, eye, utc));
+            if (last is { } before) turn = Math.Max(turn, Angle(before.Look, view.Look) / step);
+            last = view;
+        }
+        double At(DateTime utc) => landing.At(AstroTime.ToJulianDayTT(utc), craft.RelativePositionAt(AstroTime.ToJulianDayTT(utc)) -
+            Bodies.PositionAt("606", AstroTime.ToJulianDayTT(utc)), radius, 1)!.Value.Look.Length * AuKm;
+        output.WriteLine($"Huygens: at most {turn:F1} degrees turned a second, {lowest:N0} km above the ground at the lowest, {At(entry):N0} km away at the entry, " +
+                         $"{At(touchdown.AddMinutes(-60)):N0} an hour before the touchdown");
+        Assert.True(turn < 30);
+        Assert.True(lowest >= 50);
+        Assert.InRange(At(touchdown.AddMinutes(-30)), 499.9, 520);
+        Assert.Equal(500, At(touchdown), 1e-3);
+    }
+
     // ------------------------------------------------------------------ the whole path
 
     /// <summary>All of the path flown, and Jupiter's orbit, are in view, with the Sun in the middle, in a wide, a small and a tall window.</summary>

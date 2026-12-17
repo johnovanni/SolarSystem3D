@@ -43,6 +43,74 @@ public sealed class PathTrack
 
     public bool Covers(double jdTT) => Find(jdTT) is not null;
 
+    /// <summary>
+    /// The farthest points of a craft's orbits around a body, found once per track: the dates where its distance from the center is greatest, in a run
+    /// centered on that body longer than <see cref="MissionPace.OrbitStayDays"/> (Cassini's 13 years at Saturn). Empty for any other run, such as a flyby
+    /// window. TT Julian dates, in order. The ends of the run do not count: the craft is still coming in at the start and goes no farther out at the end.
+    /// </summary>
+    /// <param name="run">The first and last dates of the stretches centered on one body that touch one another, as <see cref="PathLines.Span"/> finds them.</param>
+    public IReadOnlyList<double> ApoapsesIn((double Start, double End) run) => _apoapses.GetOrAdd(run, FindApoapses);
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(double Start, double End), IReadOnlyList<double>> _apoapses = new();
+
+    /// <summary>
+    /// Finds the farthest points of the orbits of every long stay now (<see cref="ApoapsesIn"/>), so that the first line drawn in one does not wait for
+    /// them: about a tenth of a second for Cassini's 13 years. It may run on any thread.
+    /// </summary>
+    public void FindOrbits()
+    {
+        foreach (var (start, end, _) in MissionPace.LongStays(this)) ApoapsesIn((start, end));
+    }
+
+    /// <summary>A sample every 6 hours: the shortest of Cassini's orbits, 6.5 days, has 26.</summary>
+    private const double ApoapsisStepDays = 0.25;
+
+    /// <summary>
+    /// Between two farthest points of different orbits the craft comes in to under this part of the distance of the nearer one. A moon passed near the
+    /// farthest point can bend the distance into two small humps, as Titan did on April 20, 2009 (a dip of 0.3%): those are one orbit.
+    /// </summary>
+    private const double ComesIn = 0.9;
+
+    private IReadOnlyList<double> FindApoapses((double Start, double End) run)
+    {
+        if (!MissionPace.LongStays(this).Any(s => s.Start == run.Start && s.End == run.End)) return [];
+        double Distance(double jd) => RelativeAt(jd).LengthSquared;
+        var dates = new List<double>();
+        for (double jd = run.Start; jd < run.End; jd += ApoapsisStepDays) dates.Add(jd);
+        dates.Add(run.End);
+        var far = dates.ConvertAll(Distance);
+
+        // Every sample farther than both of its neighbors; the ends of the run do not count.
+        var humps = Enumerable.Range(1, dates.Count - 2).Where(k => far[k] > far[k - 1] && far[k] >= far[k + 1]).ToList();
+        for (bool merged = true; merged;)
+        {
+            merged = false;
+            for (int h = 0; h + 1 < humps.Count; h++)
+            {
+                int a = humps[h], b = humps[h + 1];
+                double least = Enumerable.Range(a, b - a + 1).Min(k => far[k]);
+                if (least < ComesIn * ComesIn * Math.Min(far[a], far[b])) continue; // squared distances
+                humps.RemoveAt(far[a] >= far[b] ? h + 1 : h);
+                merged = true;
+            }
+        }
+
+        // Each narrowed to about a second by thirds: the distance has one greatest value between the samples on either side.
+        var found = new List<double>();
+        foreach (int k in humps)
+        {
+            double low = dates[k - 1], high = dates[k + 1];
+            while (high - low > 1e-5)
+            {
+                double a = low + (high - low) / 3, b = high - (high - low) / 3;
+                if (Distance(a) > Distance(b)) high = b;
+                else low = a;
+            }
+            found.Add((low + high) / 2);
+        }
+        return found.AsReadOnly();
+    }
+
     /// <summary>Whether the date is between the start and end of the track, in a stretch that it does not cover.</summary>
     public bool IsInGap(double jdTT) => StartJd < jdTT && jdTT < EndJd && Find(jdTT) is null;
 

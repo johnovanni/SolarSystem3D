@@ -273,6 +273,15 @@ public sealed class SceneController
     /// <summary>Where the mark of the coming landing is on screen, or null without one.</summary>
     internal Point? LandingPlaceMarker => _renderer.LandingPlaceMarker;
 
+    /// <summary>Where the markers of the mission's other craft are on screen, for those in view.</summary>
+    internal IReadOnlyList<Point> OtherCraftMarkers => _renderer.OtherCraftMarkers;
+
+    /// <summary>The lines of the mission.</summary>
+    internal MissionRenderer MissionLines => _renderer.Mission;
+
+    /// <summary>The names on the view now.</summary>
+    internal IEnumerable<string> Labels => _renderer.LabelTexts;
+
     /// <summary>What a click at a point of the view would select.</summary>
     internal CelestialBody? BodyAt(Point screen) => _renderer.Pick(screen);
 

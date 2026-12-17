@@ -134,13 +134,25 @@ public sealed class SceneRenderer
     /// </para>
     /// </summary>
     /// <param name="landing">The landing of the craft, or null if it does not land.</param>
-    public void ShowMission(Spacecraft craft, PathFrame frame, LandingView? landing = null)
+    /// <param name="others">The mission's other craft (<see cref="SolarSystem.OtherCraft"/>): each with its marker, name and a thin path, but not followed.</param>
+    public void ShowMission(Spacecraft craft, PathFrame frame, LandingView? landing = null, IReadOnlyList<Spacecraft>? others = null)
     {
         _landing = landing;
         if (_system is null) throw new InvalidOperationException("The scene is not loaded.");
         _system.Craft = craft;
+        _system.OtherCraft = others ?? [];
         if (Origin is Spacecraft) Origin = craft; // the one before stands still from now on
-        _mission.Show(craft, frame, landing);
+        _mission.Show(craft, frame, landing, others);
+    }
+
+    /// <summary>
+    /// The orbits to draw in the view of the whole path while a craft is in orbit for years (<see cref="MissionRenderer.Orbits"/>), or null for the usual
+    /// lines. Changing it moves neither the craft nor the camera.
+    /// </summary>
+    public (Spacecraft Craft, OrbitFrame Frame)? MissionOrbits
+    {
+        get => _mission.Orbits;
+        set => _mission.Orbits = value;
     }
 
     /// <summary>Where the path is seen from. Changing it moves neither the craft nor the camera.</summary>
@@ -161,13 +173,18 @@ public sealed class SceneRenderer
     /// <summary>Takes the spacecraft and its path away. If it is the origin or selected, choose another origin and selection first.</summary>
     public void HideMission()
     {
-        if (_system is not null) _system.Craft = null;
+        if (_system is not null) (_system.Craft, _system.OtherCraft) = (null, []);
         _landing = null;
         _mission.Hide();
     }
 
     /// <summary>Where the spacecraft's marker is on screen since the last <see cref="UpdateView"/>, or null while it is hidden.</summary>
     internal Point? CraftMarker { get; private set; }
+
+    /// <summary>Where the markers of the mission's other craft are on screen since the last <see cref="UpdateView"/>, for those in view.</summary>
+    internal IReadOnlyList<Point> OtherCraftMarkers { get; private set; } = [];
+    internal MissionRenderer Mission => _mission;
+    internal IEnumerable<string> LabelTexts => _labels.Texts;
 
     /// <summary>Where the mark of the place that the spacecraft will land on is on screen, or null without one.</summary>
     internal Point? LandingPlaceMarker { get; private set; }
@@ -186,9 +203,12 @@ public sealed class SceneRenderer
     }
 
     /// <summary>Where the spacecraft's marker is on screen, or null if it has no position, is out of view, or is behind a ball.</summary>
-    private Point? CraftOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders)
+    private Point? CraftOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders) => CraftOnScreen(proj, occluders, _system?.Craft);
+
+    /// <summary>The same for any of the mission's craft. Nothing is shown of one that has no position: before its path, or while another craft carries it.</summary>
+    private Point? CraftOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders, Spacecraft? craft)
     {
-        if (_system?.Craft is not { HasPosition: true } craft) return null;
+        if (craft is not { HasPosition: true }) return null;
         return craft.IsLanded ? GroundOnScreen(proj, occluders, craft.Landing!) : OnScreen(proj, occluders, ToScene(craft), craft.Landing);
     }
 
@@ -203,6 +223,8 @@ public sealed class SceneRenderer
         var (eye, point) = (new Vector3d(proj.Eye.X, proj.Eye.Y, proj.Eye.Z), new Vector3d(p.X, p.Y, p.Z));
         foreach (var (body, ball) in occluders)
         {
+            // A globe shows only from outside. With "Body size" far above 1 the camera can be inside one, as near Titan inside Saturn: that hides nothing.
+            if (IsInside(eye, body, ball)) continue;
             bool hidden;
             if (body.Id == near?.BodyId && GlobeCatalog.TryGet(body.Id, out var ground))
             {
@@ -216,6 +238,18 @@ public sealed class SceneRenderer
             if (hidden) return null;
         }
         return screen;
+    }
+
+    /// <summary>Whether a point is inside a ball as it is drawn: a globe flattened at its poles, or a round ball.</summary>
+    private bool IsInside(Vector3d point, CelestialBody body, Sphere ball)
+    {
+        var offset = point - ball.Centre;
+        if (_globes.OrientationOf(body) is { } orientation && GlobeCatalog.TryGet(body.Id, out var spec))
+        {
+            var pole = orientation * new Vector3d(0, 0, 1);
+            offset += pole * (Vector3d.Dot(offset, pole) * (1 / spec.PolarRatio - 1));
+        }
+        return offset.Length < ball.Radius;
     }
 
     /// <summary>
@@ -642,6 +676,14 @@ public sealed class SceneRenderer
         bool? fromLeft = LandingPlaceMarker is { } pin ? ComesFromLeft(proj, craft!, craftScreen, pin) : null;
         _labels.ShowCraft(craft?.Name ?? "", craftScreen, craft is { IsLanded: true }, fromLeft);
         _labels.ShowLandingPlace(LandingPlaceMarker, fromLeft ?? true);
+        var others = new List<Point>();
+        foreach (var other in sys.OtherCraft)
+            if (CraftOnScreen(proj, balls, other) is { } at)
+            {
+                _labels.ShowOtherCraft(other.Name, at);
+                others.Add(at);
+            }
+        OtherCraftMarkers = others;
 
         // Then the selected body, so it wins the space among the rest.
         Point? selScreen = null;

@@ -79,23 +79,114 @@ public static class PathLines
     /// <summary>
     /// The dates to draw in a frame: the whole track for the Sun, or the time around the planet that holds the date (none: an empty span). That is every
     /// stretch centered on the planet that touches the next, whatever their labels. In a gap, with the craft in orbit, it is the time before the gap.
+    /// <para>
+    /// In a long stay in orbit (<see cref="PathTrack.ApoapsesIn"/>) it is only the orbit that the craft is on and the one before: from the second apoapsis
+    /// behind to the next one ahead, or the start or end of the stay where there is none. Thirteen years of orbits at once would hide the planet.
+    /// </para>
     /// </summary>
     public static (double From, double To) Span(PathTrack track, string frameBodyId, double jdNow)
     {
         ArgumentNullException.ThrowIfNull(track);
         if (frameBodyId == SunId) return (track.StartJd, track.EndJd);
+        if (Around(track, frameBodyId, jdNow) is not { } run) return (jdNow, jdNow);
+        var apoapses = track.ApoapsesIn(run);
+        if (apoapses.Count == 0) return run;
+        int behind = Behind(apoapses, jdNow);
+        return (behind >= 2 ? apoapses[behind - 2] : run.Start, behind < apoapses.Count ? apoapses[behind] : run.End);
+    }
+
+    /// <summary>
+    /// The orbit that the craft is on in a long stay around a body: from the apoapsis behind to the next one ahead, or the start or end of the stay where there
+    /// is none. Null outside a long stay around that body.
+    /// </summary>
+    public static (double From, double To)? OrbitAt(PathTrack track, string bodyId, double jdNow)
+    {
+        ArgumentNullException.ThrowIfNull(track);
+        if (bodyId == SunId || Around(track, bodyId, jdNow) is not { } run) return null;
+        var apoapses = track.ApoapsesIn(run);
+        if (apoapses.Count == 0) return null;
+        int behind = Behind(apoapses, jdNow);
+        return (behind >= 1 ? apoapses[behind - 1] : run.Start, behind < apoapses.Count ? apoapses[behind] : run.End);
+    }
+
+    /// <summary>How many of the dates, in order, are at or before the date.</summary>
+    private static int Behind(IReadOnlyList<double> dates, double jd)
+    {
+        int low = 0, high = dates.Count;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            if (dates[middle] <= jd) low = middle + 1;
+            else high = middle;
+        }
+        return low;
+    }
+
+    /// <summary>
+    /// The first and last dates of the stretches centered on a planet that touch one another and hold the date, or in a gap the ones before it. Null if the
+    /// track is not centered on the planet then.
+    /// </summary>
+    private static (double Start, double End)? Around(PathTrack track, string bodyId, double jdNow)
+    {
         var all = track.Stretches;
         bool inGap = track.IsInGap(jdNow);
         for (int k = 0; k < all.Count; k++)
         {
-            if (all[k].CenterId != frameBodyId) continue;
+            if (all[k].CenterId != bodyId) continue;
             if (inGap ? !(all[k].End < jdNow && all[k + 1].Start > jdNow) : !(all[k].Start <= jdNow && jdNow <= all[k].End)) continue;
             int first = k, last = k;
-            while (first > 0 && all[first - 1].End == all[first].Start && all[first - 1].CenterId == frameBodyId) first--;
-            while (last + 1 < all.Count && all[last].End == all[last + 1].Start && all[last + 1].CenterId == frameBodyId) last++;
+            while (first > 0 && all[first - 1].End == all[first].Start && all[first - 1].CenterId == bodyId) first--;
+            while (last + 1 < all.Count && all[last].End == all[last + 1].Start && all[last + 1].CenterId == bodyId) last++;
             return (all[first].Start, all[last].End);
         }
-        return (jdNow, jdNow);
+        return null;
+    }
+
+    /// <summary>The most the path may turn between the two halves of a piece of the whole path's orbits.</summary>
+    private static readonly double OrbitTurnTangent = Math.Tan(2.0 * Math.PI / 180);
+
+    /// <summary>
+    /// Every orbit of a long stay around a body, for the view of the whole path: pairs of points in AU from the body's center, built once. Each piece is cut
+    /// where the path turns by 2 degrees, so they look round from any distance (a piece is off by under a 400th of its distance from the body, near a
+    /// close pass of Saturn a pixel when Saturn fills the view), and Cassini's 294 orbits take some 40,000 pieces. The track must be centered on the body between the dates.
+    /// <para>
+    /// Only tracked stretches are drawn. Dashes are sized for the camera, and these lines are not built again when it moves. (All of Cassini's are tracked.)
+    /// </para>
+    /// </summary>
+    public static IReadOnlyList<Vector3d> Orbits(PathTrack track, string bodyId, double jdFrom, double jdTo, Func<string, double, Vector3d> bodyPositionAt) =>
+        OrbitsDated(track, bodyId, jdFrom, jdTo, bodyPositionAt).ConvertAll(p => p.At);
+
+    internal static List<Point> OrbitsDated(PathTrack track, string bodyId, double jdFrom, double jdTo, Func<string, double, Vector3d> bodyPositionAt)
+    {
+        ArgumentNullException.ThrowIfNull(track);
+        ArgumentNullException.ThrowIfNull(bodyPositionAt);
+        // No craft: the whole of it is "past", and every piece is cut by how much the path turns and by its distance from the body only.
+        var builder = new Builder(track, bodyId, double.NegativeInfinity, bodyPositionAt, new PathView(), [], ShortestAu, null, OrbitTurnTangent);
+        foreach (var (start, end, label, center) in track.Stretches)
+        {
+            double from = Math.Max(start, jdFrom), to = Math.Min(end, jdTo);
+            if (from < to && center == bodyId && label.IsSolid()) builder.Add(from, to, solid: true);
+        }
+        return builder.Future;
+    }
+
+    /// <summary>
+    /// The path of a craft that the view does not follow, between two dates, as seen from the frame of the one it does follow: pairs of points in AU from the
+    /// frame's center, all of one kind, with no craft on them. Stretches centered elsewhere are drawn as seen from the frame too. Tracked stretches are solid and
+    /// the others dashed, as always.
+    /// </summary>
+    internal static (List<Point> Points, double Clearance) BuildPlain(PathTrack track, string frameBodyId, double jdFrom, double jdTo,
+        Func<string, double, Vector3d> bodyPositionAt, PathView view, Dictionary<double, Point>? known = null)
+    {
+        ArgumentNullException.ThrowIfNull(track);
+        ArgumentNullException.ThrowIfNull(bodyPositionAt);
+        var builder = new Builder(track, frameBodyId, double.NegativeInfinity, bodyPositionAt, view, known ?? [], ShortestAu, null);
+        foreach (var (start, end, label, _) in track.Stretches)
+        {
+            double from = Math.Max(start, jdFrom), to = Math.Min(end, jdTo);
+            if (from < to) builder.Add(from, to, label.IsSolid());
+        }
+        return (builder.Future, builder.Clearance);
     }
 
     /// <summary>Where the track is at a date, from the frame's center. The track must cover the date.</summary>
@@ -144,10 +235,13 @@ public static class PathLines
         private readonly Func<double, Vector3d, Vector3d>? _placed;
         private readonly Point? _craft;
 
+        private readonly double _maxTurn;
+
         public Builder(PathTrack track, string frame, double now, Func<string, double, Vector3d> bodies, PathView view, Dictionary<double, Point> known, double shortestAu,
-            Func<double, Vector3d, Vector3d>? placed)
+            Func<double, Vector3d, Vector3d>? placed, double? maxTurnTangent = null)
         {
             (_track, _frame, _now, _bodies, _view, _known, _shortest, _placed) = (track, frame, now, bodies, view, known, shortestAu, placed);
+            _maxTurn = maxTurnTangent ?? MaxTurnTangent;
             if (track.Covers(now)) _craft = At(now);
         }
 
@@ -279,10 +373,10 @@ public static class PathLines
             return SolidStep * Math.Min(fromCraft, p.FromCenter);
         }
 
-        private static bool Turns(Point a, Point middle, Point b)
+        private bool Turns(Point a, Point middle, Point b)
         {
             Vector3d first = middle.At - a.At, second = b.At - middle.At;
-            return !(Vector3d.Cross(first, second).Length <= MaxTurnTangent * Vector3d.Dot(first, second));
+            return !(Vector3d.Cross(first, second).Length <= _maxTurn * Vector3d.Dot(first, second));
         }
     }
 }

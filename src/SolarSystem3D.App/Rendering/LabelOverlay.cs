@@ -23,8 +23,12 @@ public sealed class LabelOverlay
     /// <summary>The spacecraft's marker and name, which even forced labels keep clear of.</summary>
     private Rect _craftArea = Rect.Empty;
     private int _used;
+
+    /// <summary>The rings of the mission's other craft, which are shown but not followed: as many as have been needed, and how many are in use.</summary>
+    private readonly List<Ellipse> _otherRings = new();
+    private int _othersUsed;
     private const double BackingPadX = 3, BackingPadY = 1;
-    private const double CraftRingSize = 16, CraftDotSize = 7, CraftFontSize = 14;
+    private const double CraftRingSize = 16, CraftDotSize = 7, CraftFontSize = 14, OtherRingSize = 12;
 
     /// <summary>The view cube and its ring, in the bottom right corner of the view: a name is not put there.</summary>
     private const double ViewCubeSize = 75;
@@ -64,7 +68,7 @@ public sealed class LabelOverlay
 
     public void Begin()
     {
-        _used = 0;
+        _used = _othersUsed = 0;
         _occupied.Clear();
         _craftArea = Rect.Empty;
     }
@@ -135,6 +139,29 @@ public sealed class LabelOverlay
         TryAdd(text, p, Colors.White, force: true, fontSize: CraftFontSize, backing: true);
     }
 
+    /// <summary>
+    /// Shows one of the mission's other craft, which the view does not follow: a smaller ring without the dot, so that it is not told from the followed craft by
+    /// its name alone, with its name beside it. Call after <see cref="ShowCraft"/>, which comes first.
+    /// </summary>
+    public void ShowOtherCraft(string name, Point at)
+    {
+        if (_othersUsed == _otherRings.Count)
+        {
+            var made = new Ellipse { Width = OtherRingSize, Height = OtherRingSize, Stroke = Brushes.White, StrokeThickness = 2, Fill = BackingBrush };
+            _otherRings.Add(made);
+            _canvas.Children.Insert(_canvas.Children.IndexOf(_craftRing), made); // under the followed craft's marker
+        }
+        var ring = _otherRings[_othersUsed++];
+        ring.Visibility = Visibility.Visible;
+        Canvas.SetLeft(ring, at.X - OtherRingSize / 2);
+        Canvas.SetTop(ring, at.Y - OtherRingSize / 2);
+        const double gap = OtherRingSize / 2 + 5;
+        double w = WidthOf(name, CraftFontSize), h = CraftFontSize + 4 + 2 * BackingPadY;
+        var rect = new Rect(at.X + gap + w > _canvas.ActualWidth ? at.X - gap - w : at.X + gap, Math.Clamp(at.Y - h / 2, 0, Math.Max(0, _canvas.ActualHeight - h)), w, h);
+        if (rect.IntersectsWith(_craftArea)) rect.Y = _craftArea.Bottom + 1 + h <= _canvas.ActualHeight ? _craftArea.Bottom + 1 : _craftArea.Top - h - 1;
+        Place(name, rect, Palette.Mission, CraftFontSize, backing: true);
+    }
+
     /// <summary>The width of a label with a backing.</summary>
     private static double WidthOf(string text, double fontSize) => text.Length * fontSize * 0.55 + 4 + 2 * BackingPadX;
 
@@ -187,8 +214,12 @@ public sealed class LabelOverlay
         Canvas.SetTop(box, rect.Y);
     }
 
+    /// <summary>The names shown since <see cref="Begin"/>.</summary>
+    internal IEnumerable<string> Texts => _texts.Take(_used).Select(t => t.Text);
+
     public void End()
     {
+        for (int k = _othersUsed; k < _otherRings.Count; k++) _otherRings[k].Visibility = Visibility.Collapsed;
         for (int k = _used; k < _pool.Count; k++)
             if (_pool[k].Visibility != Visibility.Collapsed) _pool[k].Visibility = Visibility.Collapsed;
     }

@@ -1230,4 +1230,464 @@ public class MissionSceneTests(ITestOutputHelper output)
             Assert.Equal(View(s).Item2.Length, now.Item2.Length, View(s).Item2.Length * 0.001);
         }
     });
+
+    // ------------------------------------------------------------------ Cassini and Huygens
+
+    private static readonly Mission CassiniHuygens = MissionCatalog.All.Single(m => m.Id == "cassini-huygens");
+    private const double TitanKm = 2575.5;
+    private static DateTime Touchdown => LandingSites.Huygens.TouchdownUtc;
+
+    private static Vector3d V(Point3D p) => new(p.X, p.Y, p.Z);
+
+    private static bool InView(TestScene s, Point3D p, double width = 1150, double height = 760)
+    {
+        var proj = new Projector(s.Camera, width, height);
+        return proj.TryProject(p, out var at) && proj.IsOnScreen(at);
+    }
+
+    /// <summary>The landing place in the scene, on Titan as it is drawn.</summary>
+    private static Point3D HuygensSite(TestScene s, double scale = 1)
+    {
+        var (titan, site) = (s.ScenePoint(s.System.Find("Titan")!), LandingSites.Huygens.FromCenterAt(s.System.JulianDateTT, scale));
+        return new Point3D(titan.X + site.X, titan.Y + site.Y, titan.Z + site.Z);
+    }
+
+    /// <summary>The camera from Titan's center, in km.</summary>
+    private static Vector3d FromTitan(TestScene s) => (V(s.Camera.Position) - V(s.ScenePoint(s.System.Find("Titan")!))) * AuKm;
+
+    private static double AboveTitan(TestScene s)
+    {
+        var titan = s.System.Find("Titan")!;
+        return SurfaceHeight.Km(titan, titan.Position + FromTitan(s) * (1 / AuKm), s.Vm.Clock.Utc);
+    }
+
+    /// <summary>Riding with the craft of an event, the clock stopped and the camera come to rest.</summary>
+    private static TestScene Following(string eventName, DateTime? then = null)
+    {
+        var s = Riding(CassiniHuygens, eventName);
+        s.Vm.Clock.IsRunning = false;
+        if (then is { } utc)
+        {
+            s.Vm.Clock.Utc = utc;
+            s.Seconds(2);
+        }
+        return s;
+    }
+
+    /// <summary>At the entry, the parachute, an hour later and the touchdown, Huygens and its landing place are in view, and the camera is well above Titan's ground.</summary>
+    [Fact]
+    public void HuygensAndItsLandingPlaceAreInViewOnTheWayDown() => TestApp.OnUiThread(() =>
+    {
+        var s = Following("Separation");
+        Assert.Equal("Huygens", s.Missions.Craft!.Name);
+        DateTime entry = Named(CassiniHuygens, "Entering the atmosphere").Utc, parachute = Named(CassiniHuygens, "Parachute").Utc;
+        foreach (var (name, utc) in new[] { ("entry", entry), ("parachute", parachute), ("60 minutes later", parachute.AddMinutes(60)), ("touchdown", Touchdown) })
+        {
+            s.Vm.Clock.Utc = utc;
+            s.Seconds(2);
+            double away = DistanceKm(s), above = AboveTitan(s);
+            output.WriteLine($"{name}: {away:N0} km from Huygens, {above:N0} km above Titan's ground, the path seen from {s.Controller.PathSeenFrom}");
+            Assert.Same(s.Missions.Craft, s.Controller.Center);
+            Assert.Equal("Huygens", s.Missions.Craft!.Name);
+            Assert.NotNull(s.Controller.CraftMarker);
+            Assert.True(InView(s, HuygensSite(s)), $"the landing place is out of view at {name}");
+            Assert.True(above >= 50, $"{above:F0} km above the ground at {name}");
+            Assert.Equal("606", s.Controller.PathSeenFrom);
+        }
+        Assert.Equal("Path shown over the ground of Titan, turning with it", s.Missions.PathNote);
+        s.Vm.Clock.Utc = Named(CassiniHuygens, "Separation").Utc.AddDays(10); // on the way
+        s.Seconds(2);
+        Assert.Equal("Path shown as seen from Titan", s.Missions.PathNote);
+        Assert.True(InView(s, s.ScenePoint(s.System.Find("Titan")!)));
+    });
+
+    /// <summary>For one Titan day at the automatic speed all of Titan is in view with the landing place on its near side, standing still, while day and night pass.</summary>
+    [Fact]
+    public void TheGroundStaysInFrontForOneTitanDay() => TestApp.OnUiThread(() =>
+    {
+        var s = Riding(CassiniHuygens, "Landing");
+        var huygens = CassiniHuygens.CraftFor("huygens");
+        var stop = MissionPace.StopAfter(CassiniHuygens, huygens, Touchdown)!.Value;
+        s.Vm.Clock.IsRunning = true;
+        double radius = TitanKm / AuKm, seconds = 0, step = 0, fastest = 0;
+        Point? place = null;
+        while (s.Vm.Clock.Utc < stop)
+        {
+            var (utc, look) = (s.Vm.Clock.Utc, s.Camera.LookDirection);
+            s.Frame();
+            seconds += 1 / 30.0;
+            Assert.True(seconds < 300, $"the clock did not stop: {s.Vm.Clock.Utc:O}, running {s.Vm.Clock.IsRunning}, stop {stop:O}, pause {s.Vm.Clock.PauseAt:O}, rate {s.Vm.Clock.AutoSecondsPerSecond}");
+            fastest = Math.Max(fastest, (s.Vm.Clock.Utc - utc).TotalSeconds * 30);
+            Assert.True(Vector3D.AngleBetween(look, s.Camera.LookDirection) * 30 < 40.01);
+            Assert.Equal("Huygens", s.Missions.Craft!.Name);
+            Assert.NotNull(s.Controller.CraftMarker); // never behind Titan, and never gone for a frame
+            Assert.Null(s.Controller.LandingPlaceMarker);
+            if (seconds < 16) continue;
+            var proj = new Projector(s.Camera, 926, 583);
+            var center = s.ScenePoint(s.System.Find("Titan")!);
+            Assert.True(proj.TryProject(center, out var at));
+            double px = proj.PixelSize(radius, center);
+            Assert.True(at.X - px > 0 && at.X + px < 926 && at.Y - px > 0 && at.Y + px < 583, $"Titan is at {at}, {px:F0} in radius");
+            if (place is { } before) step = Math.Max(step, (at - before).Length);
+            place = at;
+        }
+        output.WriteLine($"{seconds:F0} s, Titan moves at most {step:F3} pixels in a frame, {fastest:N0} times real time");
+        Assert.True(step < 0.05, $"{step:F3} pixels");
+        Assert.True(fastest < GroundFacts.For("606").GroundRate + 1);
+        Assert.True(s.Missions.IsRideAlong);
+    });
+
+    /// <summary>Titan turns under a camera that stands still. The marker goes once behind the edge of Titan and comes back once in a Titan day, where the place goes out of sight.</summary>
+    [Fact]
+    public void MarkerIsHiddenBehindTitan() => TestApp.OnUiThread(() =>
+    {
+        var s = Following("Landing");
+        s.Vm.GoToCommand.Execute("Titan");
+        s.Settle();
+        s.Frames(2);
+        double far = 13_000 / AuKm;
+        (s.Camera.Position, s.Camera.LookDirection, s.Camera.UpDirection) = (new Point3D(-far, 0, 0), new Vector3D(far, 0, 0), new Vector3D(0, 0, 1));
+        int changes = 0, shown = 0, steps = 0;
+        bool? last = null;
+        for (double minutes = 1; minutes < 16.1 * 1440; minutes += 30, steps++)
+        {
+            s.Vm.Clock.Utc = Touchdown.AddMinutes(minutes);
+            s.Controller.RefreshNow();
+            var eye = FromTitan(s);
+            var site = (V(HuygensSite(s)) - V(s.ScenePoint(s.System.Find("Titan")!))) * AuKm;
+            double above = Vector3d.Dot(eye - site, site) / (eye - site).Length / site.Length; // how high the camera stands in the sky there
+            bool visible = s.Controller.CraftMarker is not null;
+            if (Math.Abs(above) > 0.005) Assert.True(visible == above > 0, $"{minutes} minutes: {above:F3}, {visible}");
+            if (last is not null && visible != last) changes++;
+            if (visible) shown++;
+            last = visible;
+        }
+        output.WriteLine($"shown {shown} of {steps}, {changes} changes");
+        Assert.Equal(2, changes);
+        Assert.InRange(shown, 0.3 * steps, 0.5 * steps);
+    });
+
+    /// <summary>With "Body size" 50 the marker stays on the ground of the Titan that is drawn (inside Saturn, which is drawn 50 times too large as well), and the camera stays outside.</summary>
+    [Fact]
+    public void MarkerIsOnTheEnlargedTitan() => TestApp.OnUiThread(() =>
+    {
+        const double scale = 50;
+        var s = Following("Landing", Touchdown.AddHours(3));
+        s.Vm.Display.BodyScale = scale;
+        s.Seconds(10); // the view goes back far enough to see all of it
+        Assert.NotNull(s.Controller.CraftMarker);
+        Assert.True(new Projector(s.Camera, 1150, 760).TryProject(HuygensSite(s, scale), out var site));
+        Assert.True((s.Controller.CraftMarker.Value - site).Length < 0.1, $"{s.Controller.CraftMarker} against {site}");
+        Assert.True(FromTitan(s).Length > 1.5 * scale * TitanKm);
+        for (int k = 0; k < 200; k++) s.Controller.Wheel(120);
+        s.Seconds(1);
+        s.Settle();
+        Assert.InRange(FromTitan(s).Length, scale * TitanKm + 200, scale * TitanKm + 400);
+
+        // From the other side of Titan it is hidden.
+        s.Vm.GoToCommand.Execute("Titan");
+        s.Settle();
+        var away = s.ScenePoint(s.System.Find("Titan")!) - HuygensSite(s, scale);
+        away *= 5;
+        (s.Camera.Position, s.Camera.LookDirection) = ((Point3D)away, -away);
+        s.Controller.RefreshNow();
+        Assert.Null(s.Controller.CraftMarker);
+    });
+
+    /// <summary>
+    /// Following Huygens backwards over its separation: it goes back into Cassini, and the view moves to Cassini. In every frame one of them is in view, the
+    /// view turns at most 40 degrees a second, and no marker jumps.
+    /// </summary>
+    [Fact]
+    public void RunningBackwardsOverTheSeparation() => TestApp.OnUiThread(() =>
+    {
+        var s = Riding(CassiniHuygens, "Separation");
+        var separation = Named(CassiniHuygens, "Separation").Utc;
+        s.Vm.Clock.IsRunning = true;
+        s.Seconds(3);
+        Assert.Equal("Huygens", s.Missions.Craft!.Name);
+        Assert.True(s.Vm.Clock.Utc > separation.AddMinutes(5));
+        s.Vm.Clock.IsReversed = true;
+        Point? before = null;
+        var look = s.Camera.LookDirection;
+        double seconds = 0, moved = 0;
+        while (s.Vm.Clock.Utc > separation.AddMinutes(-20) && seconds < 30)
+        {
+            s.Frame();
+            seconds += 1 / 30.0;
+            var markers = s.Controller.OtherCraftMarkers.Select(m => (Point?)m).Append(s.Controller.CraftMarker).OfType<Point>().ToList();
+            Assert.True(markers.Count > 0, $"neither craft is in view at {s.Vm.Clock.Utc:u}");
+            Assert.True(Vector3D.AngleBetween(look, s.Camera.LookDirection) * 30 < 40.01, $"{Vector3D.AngleBetween(look, s.Camera.LookDirection) * 30:F1} degrees a second");
+            if (before is { } b) moved = Math.Max(moved, markers.Min(m => (m - b).Length));
+            before = s.Controller.CraftMarker ?? markers[0];
+            look = s.Camera.LookDirection;
+            if (s.Vm.Clock.Utc < separation) Assert.Empty(s.Controller.OtherCraftMarkers); // nothing is drawn for a carried craft
+        }
+        output.WriteLine($"{seconds:F1} s; a marker moved at most {moved:F1} pixels in a frame");
+        Assert.Equal("Cassini", s.Missions.Craft!.Name);
+        Assert.Equal("cassini", s.Missions.Session.Following!.Id);
+        Assert.Same(s.Missions.Craft, s.Controller.Center);
+        Assert.True(moved < 20);
+        s.Seconds(2);
+        Assert.True(FromMiddle(s, s.Missions.Craft.Position) < 1e-6);
+    });
+
+    /// <summary>
+    /// A date typed in the middle of the 13 years: Cassini and Saturn are in view on the first frame, with the line of the orbit that Cassini is on and the one before,
+    /// built in under 50 ms.
+    /// </summary>
+    [Fact]
+    public void ADateIn2012() => TestApp.OnUiThread(() =>
+    {
+        var s = Following("Equinox");
+        var saturn = s.System.Find("Saturn")!;
+        var date = Utc(2012, 3, 15);
+        s.Vm.SelectedDate = date;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        s.Frame();
+        double ms = watch.Elapsed.TotalMilliseconds;
+        Assert.Equal(date, s.Vm.Clock.Utc.Date); // the time of day is kept
+        Assert.NotNull(s.Controller.CraftMarker);
+        Assert.True(InView(s, s.ScenePoint(saturn)), "Saturn is out of view");
+        Assert.Equal("699", s.Controller.PathSeenFrom);
+        var past = s.Controller.MissionLines.PastPoints;
+        Assert.True(past.Count > 0);
+        Assert.True((past[^1] - new Point3D()).Length < 1e-12, "the line does not end at Cassini");
+
+        // The line alone, from nothing.
+        var craft = s.Missions.Craft!;
+        double jd = s.System.JulianDateTT;
+        watch.Restart();
+        var line = new MissionLine(craft, null);
+        line.Update(jd, PathFrame.Flyby, craft.Position, new PathView(V(s.Camera.Position) + craft.Position, 1150 / 2 / Math.Tan(22.5 * Math.PI / 180)));
+        double build = watch.Elapsed.TotalMilliseconds;
+        output.WriteLine($"the first frame took {ms:F0} ms; building the line {build:F1} ms, {line.Past.Count + line.Future.Count} points");
+        Assert.True(build < 50, $"{build:F0} ms");
+        s.Seconds(2);
+        Assert.True(InView(s, s.ScenePoint(saturn)));
+        Assert.True(FromMiddle(s, craft.Position) < 1e-6);
+    });
+
+    /// <summary>
+    /// The whole path at Saturn: seen from Saturn, every orbit in view, drawn thin once and kept, with the one Cassini is on bright. Only the bright part changes,
+    /// from one orbit to the next. Before Saturn it is the whole trip from the Sun, as for the Voyagers.
+    /// </summary>
+    [Fact]
+    public void WholePathAtSaturnHasEveryOrbit() => TestApp.OnUiThread(() =>
+    {
+        var s = Following("Jupiter");
+        s.Missions.WholePathCommand.Execute(null);
+        s.Seconds(2);
+        Assert.Same(s.System.Sun, s.Controller.Center);
+        Assert.Empty(s.Controller.MissionLines.OrbitPoints);
+
+        s.Missions.GoToEventCommand.Execute(Named(CassiniHuygens, "Equinox"));
+        s.Missions.WholePathCommand.Execute(null);
+        s.Seconds(2);
+        var saturn = s.System.Find("Saturn")!;
+        Assert.Same(saturn, s.Controller.Center);
+        Assert.Equal("Saturn", s.Vm.FocusName);
+        var lines = s.Controller.MissionLines;
+        var orbits = lines.OrbitPoints;
+        var bright = lines.PastPoints;
+        output.WriteLine($"{orbits.Count / 2:N0} thin pieces, {bright.Count / 2:N0} bright");
+        Assert.True(orbits.Count > 20_000);
+        Assert.True(bright.Count > 0);
+        Assert.Empty(lines.FuturePoints);
+
+        // Every orbit is in view, with Saturn in the middle of what is left under a message.
+        var proj = new Projector(s.Camera, 1150, 760);
+        Assert.True(proj.TryProject(new Point3D(), out var middle));
+        Assert.True((middle - new Point(575, (760 + RideCamera.MessageHeight(1150)) / 2)).Length < 1, $"Saturn is at {middle}");
+        double fills = 0; // how far out the farthest orbit reaches, as a part of the room from Saturn to the edge
+        foreach (var p in orbits)
+        {
+            Assert.True(proj.TryProject(p, out var at) && at.X > 0 && at.X < 1150 && at.Y > RideCamera.MessageHeight(1150) && at.Y < 760, $"{p} is at {at}");
+            fills = Math.Max(fills, Math.Max(Math.Abs(at.X - middle.X) / middle.X, Math.Abs(at.Y - middle.Y) / (760 - middle.Y)));
+        }
+        output.WriteLine($"the orbits reach {fills:P0} of the way to the edge, {DistanceKm(s):N0} km away");
+        Assert.InRange(fills, 0.75, 1);
+
+        // The bright part is the orbit Cassini is on: it ends at the apoapses on either side of it.
+        var track = s.Missions.Craft!.Track;
+        var orbit = PathLines.OrbitAt(track, "699", s.System.JulianDateTT)!.Value;
+        Assert.True((V(bright[0]) - track.RelativeAt(orbit.From)).Length * AuKm < 1);
+        Assert.True((V(bright[^1]) - track.RelativeAt(orbit.To)).Length * AuKm < 1);
+
+        // Running on, the thin lines are the same ones and the bright part changes with the orbit.
+        s.Vm.Clock.IsRunning = true;
+        var first = bright;
+        while (AstroTime.ToJulianDayTT(s.Vm.Clock.Utc) < orbit.To + 1) s.Frame(0.1);
+        Assert.Same(orbits, s.Controller.MissionLines.OrbitPoints);
+        Assert.NotSame(first, s.Controller.MissionLines.PastPoints);
+        Assert.Same(saturn, s.Controller.Center);
+    });
+
+    /// <summary>At 10:32 UTC Cassini's marker goes, and Saturn stays in view, also on a later date.</summary>
+    [Fact]
+    public void TheEndLeavesSaturnInView() => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene();
+        s.Missions.StartCommand.Execute(CassiniHuygens);
+        s.Vm.Clock.IsRunning = false;
+        s.Missions.GoToEventCommand.Execute(Named(CassiniHuygens, "The end"));
+        s.Seconds(2);
+        var saturn = s.System.Find("Saturn")!;
+        var end = new DateTime(2017, 9, 15, 10, 32, 0, DateTimeKind.Utc);
+        s.Vm.Clock.IsRunning = true;
+        for (int k = 0; k < 900 && s.Vm.Clock.IsRunning; k++) s.Frame();
+        Assert.Equal(end, s.Vm.Clock.Utc);
+        s.Seconds(3);
+        Assert.Null(s.Controller.CraftMarker);
+        Assert.True(InView(s, s.ScenePoint(saturn)));
+        Assert.InRange(FromMiddle(s, saturn.Position), 0.1, 15);
+        s.Vm.Clock.Utc = Utc(2020);
+        s.Seconds(2);
+        Assert.Null(s.Controller.CraftMarker);
+        Assert.True(InView(s, s.ScenePoint(saturn)));
+    });
+
+    /// <summary>
+    /// The craft not followed has its marker and its name, and its path thin and plain, as seen from where the followed one's is. Nothing is drawn for Huygens
+    /// before it separates.
+    /// </summary>
+    [Fact]
+    public void TheOtherCraftIsShownWithAThinPath() => TestApp.OnUiThread(() =>
+    {
+        var s = Following("Titan", Named(CassiniHuygens, "Separation").Utc.AddHours(-1));
+        Assert.Equal("Cassini", s.Missions.Craft!.Name);
+        Assert.Empty(s.Controller.OtherCraftMarkers);
+        Assert.Empty(s.Controller.MissionLines.OtherPoints);
+
+        s.Vm.Clock.Utc = Named(CassiniHuygens, "Separation").Utc.AddDays(2);
+        s.Seconds(2);
+        Assert.Equal("Cassini", s.Missions.Craft!.Name);
+        Assert.Single(s.Controller.OtherCraftMarkers);
+        Assert.Contains(s.Controller.Labels, l => l == "Huygens");
+        Assert.True(s.Controller.MissionLines.OtherPoints.Count > 0);
+
+        s.Missions.GoToEventCommand.Execute(Named(CassiniHuygens, "Entering the atmosphere"));
+        s.Seconds(2);
+        Assert.Equal("Huygens", s.Missions.Craft!.Name);
+        Assert.True(s.Controller.MissionLines.OtherPoints.Count > 0);
+        Assert.Contains(s.Controller.Labels, l => l == "Huygens");
+    });
+
+    /// <summary>
+    /// When the clock reaches an event of the other craft, the view goes to it: the craft is in the middle within 1.5 real seconds, and the view turns at most 40
+    /// degrees a second, here from Huygens on Titan to Cassini at Enceladus.
+    /// </summary>
+    [Fact]
+    public void SwitchingCraftMovesTheCameraGently() => TestApp.OnUiThread(() =>
+    {
+        var enceladus = Named(CassiniHuygens, "Enceladus");
+        var s = Following("Last data", enceladus.Utc.AddMinutes(-2));
+        Assert.Equal("Huygens", s.Missions.Craft!.Name);
+        s.Vm.Clock.IsRunning = true;
+        var look = s.Camera.LookDirection;
+        double seconds = 0, arrived = double.NaN, fastest = 0;
+        while (seconds < 12)
+        {
+            s.Frame();
+            fastest = Math.Max(fastest, Vector3D.AngleBetween(look, s.Camera.LookDirection) * 30);
+            look = s.Camera.LookDirection;
+            if (s.Missions.Craft!.Name == "Cassini")
+            {
+                seconds += 1 / 30.0;
+                if (double.IsNaN(arrived) && FromMiddle(s, s.Missions.Craft.Position) < 1e-6) arrived = seconds;
+                Assert.Same(s.Missions.Craft, s.Controller.Center);
+            }
+            else Assert.True(s.Vm.Clock.Utc < enceladus.Utc.AddSeconds(1));
+        }
+        output.WriteLine($"at Cassini after {arrived:F2} s, at most {fastest:F1} degrees a second");
+        Assert.InRange(arrived, 0, 1.55);
+        Assert.True(fastest < 40.01);
+        Assert.InRange(FromMiddle(s, s.System.Find("Enceladus")!.Position), 0, 15);
+    });
+
+    /// <summary>
+    /// Any date, event and view with two craft: the camera always has a place, it is centered on something that exists then, and the craft followed is never
+    /// one that is carried.
+    /// </summary>
+    [Fact]
+    public void AnyDateInAnyViewIsSafeWithTwoCraft() => TestApp.OnUiThread(() =>
+    {
+        var s = Riding(CassiniHuygens);
+        var random = new Random(7);
+        var dates = new[] { DateTime.MinValue, Utc(1990), CassiniHuygens.LaunchUtc, Utc(2004, 12, 25), Named(CassiniHuygens, "Separation").Utc.AddMinutes(-1),
+            Touchdown.AddMinutes(-30), Touchdown.AddDays(3), Utc(2012, 3, 15), new DateTime(2017, 9, 15, 10, 32, 0, DateTimeKind.Utc), Utc(2040), DateTime.MaxValue };
+        for (int k = 0; k < 150; k++)
+        {
+            switch (random.Next(8))
+            {
+                case 0: s.Missions.RideAlongCommand.Execute(null); break;
+                case 1: s.Missions.WholePathCommand.Execute(null); break;
+                case 2: s.Vm.GoToCommand.Execute("Titan"); s.Settle(); break;
+                case 3: s.Missions.GoToEventCommand.Execute(CassiniHuygens.Events[random.Next(CassiniHuygens.Events.Count)]); break;
+                case 4: s.Vm.PlayBackwardCommand.Execute(null); break;
+                case 5: s.Controller.Wheel(random.Next(2) * 240 - 120); s.Settle(); break;
+                case 6: s.Vm.Clock.Utc = dates[random.Next(dates.Length)]; break;
+                case 7: s.Missions.NextEventCommand.Execute(null); break;
+            }
+            s.Frames(random.Next(1, 20));
+            var (position, look, up) = View(s);
+            Assert.True(double.IsFinite(position.X + position.Y + position.Z + look.X + look.Y + look.Z + up.X + up.Y + up.Z) && look.Length > 0 && up.Length > 0);
+            if (s.Missions.State == MissionState.BeforeLaunch) Assert.IsNotType<Spacecraft>(s.Controller.Center);
+            Assert.Equal(s.Controller.Center!.Name, s.Vm.FocusName);
+            Assert.NotEqual(MissionState.Carried, s.Missions.State);
+            Assert.Same(s.Missions.Craft, s.System.Craft);
+            Assert.DoesNotContain(s.Missions.Craft, s.System.OtherCraft);
+        }
+    });
+
+    /// <summary>The craft followed changes only at an event, where both craft's automatic speed is the same: it does not step.</summary>
+    [Fact]
+    public void SwitchingAtAnEventKeepsThePace() => TestApp.OnUiThread(() =>
+    {
+        foreach (var e in CassiniHuygens.Events)
+            foreach (var craft in CassiniHuygens.Craft)
+                foreach (double off in new[] { -0.2, 0, 0.2 }) // real seconds at the event's pace
+                {
+                    var utc = e.Utc.AddSeconds(off * MissionPace.At(CassiniHuygens, CassiniHuygens.CraftFor(e.CraftId), e.Utc).Rate);
+                    double from = MissionPace.At(CassiniHuygens, craft, utc).Rate, to = MissionPace.At(CassiniHuygens, CassiniHuygens.CraftFor(e.CraftId), utc).Rate;
+                    Assert.True(Math.Max(from / to, to / from) <= 3, $"{e.Name}, from {craft.Name}: {from:N0} to {to:N0}");
+                }
+    });
+
+    /// <summary>The camera at six Voyager events and at the entry and touchdown of every Mars landing, at rest and after running for three seconds, as on main at cac4e1d.</summary>
+    [Fact]
+    public void VoyagerAndMarsViewsAreUnchanged() => TestApp.OnUiThread(() =>
+    {
+        using var file = System.IO.File.OpenRead(System.IO.Path.Combine(AppContext.BaseDirectory, "Data", "views-cac4e1d.json"));
+        using var json = System.Text.Json.JsonDocument.Parse(file);
+        int count = 0;
+        foreach (var row in json.RootElement.EnumerateArray())
+        {
+            var m = MissionCatalog.All.Single(m => m.Id == row.GetProperty("mission").GetString());
+            string name = row.GetProperty("event").GetString()!;
+            bool ran = row.GetProperty("ran").GetBoolean();
+            var e = name == "Landing" ? m.Events.Single(x => x.Utc == m.Landing!.TouchdownUtc) : m.Events.Single(x => x.Name == name);
+            var s = new TestScene();
+            s.Missions.StartCommand.Execute(m);
+            s.Vm.Clock.IsRunning = false;
+            s.Missions.GoToEventCommand.Execute(e);
+            s.Seconds(2);
+            if (ran)
+            {
+                s.Vm.Clock.IsRunning = true;
+                s.Seconds(3);
+            }
+            double[] Read(string key) => row.GetProperty(key).EnumerateArray().Select(x => x.GetDouble()).ToArray();
+            var (p, l, u) = (Read("position"), Read("look"), Read("up"));
+            double far = new Vector3D(l[0], l[1], l[2]).Length;
+            string what = $"{m.Name}, {name}{(ran ? ", ran" : "")}";
+            Assert.Equal(row.GetProperty("center").GetString(), s.Controller.Center!.Name);
+            Assert.Equal(DateTime.Parse(row.GetProperty("utc").GetString()!, null, System.Globalization.DateTimeStyles.RoundtripKind), s.Vm.Clock.Utc);
+            Assert.True((s.Camera.Position - new Point3D(p[0], p[1], p[2])).Length < 1e-9 * far, $"{what}: position");
+            Assert.True((s.Camera.LookDirection - new Vector3D(l[0], l[1], l[2])).Length < 1e-9 * far, $"{what}: look");
+            Assert.True((s.Camera.UpDirection - new Vector3D(u[0], u[1], u[2])).Length < 1e-9, $"{what}: up");
+            count++;
+        }
+        Assert.Equal(2 * (6 + 2 * 8), count);
+    });
 }

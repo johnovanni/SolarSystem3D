@@ -24,7 +24,7 @@ public sealed class Spacecraft : CelestialBody
 
     /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date.</param>
     /// <param name="landing">Where the path ends on the ground, or null if it does not.</param>
-    /// <param name="endUtc">Where a landed craft stops being shown. Not used without a landing.</param>
+    /// <param name="endUtc">Where a landed craft stops being shown, or one that ends without a landing, such as Cassini in Saturn.</param>
     public Spacecraft(string id, string name, PathTrack track, Func<string, double, Vector3d> bodyPositionAt, LandingSite? landing = null, DateTime? endUtc = null)
         : base(id, name, DishRadiusKm, null, null)
     {
@@ -64,7 +64,7 @@ public sealed class Spacecraft : CelestialBody
     internal double EndJd => _endJd;
 
     /// <summary>
-    /// Whether the path covers the date last updated to, or the craft is on the ground. If not, nothing of the craft is shown, and its
+    /// Whether the path covers the date last updated to, before the craft's end, or the craft is on the ground. If not, nothing of the craft is shown, and its
     /// <see cref="CelestialBody.Position"/> is where the path starts or ends, whichever is nearer in time, so that a view centered on it keeps
     /// still. In a gap of the path, where the craft is in orbit and the orbit is not drawn, it is the center of the body being orbited.
     /// </summary>
@@ -76,7 +76,8 @@ public sealed class Spacecraft : CelestialBody
     public override void UpdatePosition(double jdTT)
     {
         IsLanded = IsLandedAt(jdTT);
-        HasPosition = IsLanded || Track.Covers(jdTT);
+        // A craft that ends without a landing, as Cassini did in Saturn, is gone from its end on, though its path reaches it.
+        HasPosition = IsLanded || (Track.Covers(jdTT) && (Landing is not null || jdTT < _endJd));
         base.UpdatePosition(jdTT);
     }
 
