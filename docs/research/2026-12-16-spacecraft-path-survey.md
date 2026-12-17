@@ -45,6 +45,11 @@ That is the largest error as a part of the path's length: 33,000 to 133,000 km. 
 
 ## Group B: the outer planets
 
+**Settled on 2026-12-17.** The open questions below are answered, each with its source, in `2026-12-17-cassini-huygens-sources.md` and
+`2026-12-17-outer-five-sources.md`. In short: Cassini and Huygens can be solid throughout, from NASA's reconstructed files and the European descent
+reconstruction (Horizons has forecasts for both). Pioneer 10 and 11 stay dashed. Galileo is solid until six days before its end. New Horizons is
+mostly solid from NASA's files. Juno is still flying, tracked to 2026-11-30.
+
 | Mission | Horizons | Dates | What JPL says | Open |
 |---|---|---|---|---|
 | Pioneer 10 | -23 | 1972-03-03 to 2050 | Made from old files whose origin is "not well known". "Suitable for general historical purposes" | Not stated to be tracked, so dashed unless a better source turns up. Needs a label of its own, because "JPL design path" would be a guess |
