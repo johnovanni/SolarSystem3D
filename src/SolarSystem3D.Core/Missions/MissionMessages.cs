@@ -17,6 +17,10 @@ public static class MissionMessages
         return new MissionMessage(e.Name, e.DateText, e.Message);
     }
 
+    /// <summary>What shows when the clock has stopped by itself a Mars day after a landing (<see cref="MissionPace.StopAfter"/>).</summary>
+    public static MissionMessage StoppedAfterLanding { get; } =
+        new("Clock stopped", "", "Stopped one Mars day after landing. Press Next event or Play to go on.");
+
     /// <summary>Why the spacecraft is hidden: before its path starts, in orbit where the path has a gap, or after the mission ends.</summary>
     public static MissionMessage Hidden(Mission m, MissionState state)
     {
@@ -36,8 +40,10 @@ public static class MissionMessages
                     ? string.Create(Inv, $"{m.Name} is not shown on this date. Its predicted path ends on {m.EndUtc:MMMM d, yyyy} UTC.")
                     : string.Create(Inv, $"{m.Name} is not shown on this date. The app shows it until {m.EndUtc:MMMM d, yyyy} UTC."));
             case MissionState.InOrbit:
-                // A first wording: the views and texts for landings are made later.
-                return new MissionMessage("In orbit", "", $"{m.Name} is in orbit on this date, and its orbit is not drawn.");
+                // Why no marker, where the craft is, and when the marker is back: the gap in the path ends on the day of the landing.
+                string planet = m.Landing?.BodyId == "499" ? "Mars" : "the planet";
+                string back = m.Landing is { } site ? string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, the day it lands") : "the path continues";
+                return new MissionMessage($"In orbit around {planet}", "", $"{m.Name} is circling {planet}. The app has no tracked orbit for it, so no marker shows until {back}.");
             default:
                 throw new ArgumentOutOfRangeException(nameof(state), state, "The spacecraft is not hidden.");
         }

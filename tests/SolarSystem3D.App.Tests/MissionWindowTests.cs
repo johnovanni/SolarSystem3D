@@ -78,8 +78,9 @@ public class MissionWindowTests
 
         Tabs(w).SelectedIndex = 1;
         w.Layout();
-        Assert.Equal(["Find a mission", "Type a name or a place, such as Saturn.", "Outer planets", "Voyager 1", "NASA, launched 1977", "Voyager 2", "NASA, launched 1977",
+        Assert.Equal(["Find a mission", "Type a name or a place, such as Saturn.",
             "Mars", .. MissionCatalog.All.Where(m => m.Group == "Mars").SelectMany(m => new[] { m.Name, m.FlownBy }),
+            "Outer planets", "Voyager 1", "NASA, launched 1977", "Voyager 2", "NASA, launched 1977",
             "The spacecraft's path", "Tracked", "Not tracked"], TestWindow.Texts(w.Find<MissionsPanel>()));
         w.Vm.Missions.FindText = "Moon";
         w.Layout();
@@ -579,11 +580,12 @@ public class MissionWindowTests
                     w.Seconds(0.1);
                     check(w, $"{width}x{height}, {m.Name}, {e.Name}");
                 }
-                foreach (var utc in new[] { Utc(1960), Utc(2060) })
+                // Tianwen-1 is also in orbit for three months, with no marker.
+                foreach (var utc in new[] { Utc(1960), Utc(2060) }.Concat(m.Id == "tianwen-1" ? [Utc(2021, 3, 20)] : []))
                 {
                     w.Vm.Clock.Utc = utc;
                     w.Seconds(0.1);
-                    check(w, $"{width}x{height}, {m.Name}, {utc:yyyy}");
+                    check(w, $"{width}x{height}, {m.Name}, {utc:yyyy-MM}");
                 }
                 w.Vm.SelectedBody = w.Vm.System!.Find("Saturn");
                 w.Seconds(0.1);
@@ -971,9 +973,12 @@ public class MissionWindowTests
         }
         var names = order.Select(TestWindow.NameOf).ToList();
         int first = names.IndexOf("Speed");
-        Assert.Equal(["Speed", "Missions", "Find a mission", "Voyager 1, NASA, launched 1977, showing now", "Voyager 2, NASA, launched 1977"], names.Skip(first).Take(5));
+        // Mars is listed first, in order of launch, and then the Voyagers.
+        Assert.Equal(["Speed", "Missions", "Find a mission", "Mars Pathfinder, NASA, launched 1996", "Spirit, NASA, launched 2003", "Opportunity, NASA, launched 2003",
+            "Phoenix, NASA, launched 2007", "Curiosity, NASA, launched 2011", "InSight, NASA, launched 2018", "Tianwen-1, China (CNSA), launched 2020",
+            "Perseverance, NASA, launched 2020", "Voyager 1, NASA, launched 1977, showing now", "Voyager 2, NASA, launched 1977"], names.Skip(first).Take(13));
         int close = names.IndexOf("Close the message");
-        Assert.True(close > first + 4);
+        Assert.True(close > first + 12);
         Assert.Equal(["Close the message", .. Voyager1.Events.Select((e, k) => $"{e.Name}, {e.DateText}, {(k == 0 ? "the latest event reached" : "still to come")}"),
             "Next event", "Ride along, on", "Whole path", "Leave mission"], names.Skip(close));
         Assert.Equal(1, Tabs(w).SelectedIndex); // going past the tabs does not change them
@@ -1031,6 +1036,112 @@ public class MissionWindowTests
         w.Button("Leave mission").Focus();
         w.Press(Key.PageDown);
         Assert.True(scroll.VerticalOffset > 0);
+    });
+
+    // ------------------------------------------------------------------ the list of ten and the panel of a lander
+
+    private static ScrollViewer ScrollOf(DependencyObject inside)
+    {
+        DependencyObject? at = inside;
+        while (at is not ScrollViewer) at = VisualTreeHelper.GetParent(at) ?? throw new InvalidOperationException("No scroll viewer around it.");
+        return (ScrollViewer)at;
+    }
+
+    /// <summary>Ten missions in the smallest window: the list scrolls, the search box is at the top, the key at the bottom, and the keyboard reaches every mission.</summary>
+    [Fact]
+    public void TheListOfTenScrollsAndEverythingInItCanBeReached() => TestWindow.Run(() =>
+    {
+        foreach (var (width, height, maximized) in new[] { (1000, 640, false), (1536, 816, true) })
+        {
+            using var w = new TestWindow(width, height, maximized).Load();
+            Tabs(w).SelectedIndex = 1;
+            w.Layout();
+            var panel = w.Find<MissionsPanel>();
+            var scroll = TestWindow.Visible<ScrollViewer>(panel).First();
+            var port = w.Bounds(scroll);
+            var buttons = TestWindow.Visible<Button>(panel).ToList();
+            Assert.Equal(MissionCatalog.All.Count, buttons.Count);
+            string at = $"{width}x{height}";
+            Assert.True(w.Bounds((TextBox)panel.FindName("FindBox")).Top >= port.Top - 0.5, at);
+            if (width == 1000) Assert.True(scroll.ScrollableHeight > 0, at); // all ten do not fit
+
+            // The names, in the order of the list: Mars first, in order of launch, then the Voyagers.
+            Assert.Equal(["Mars Pathfinder, NASA, launched 1996", "Spirit, NASA, launched 2003", "Opportunity, NASA, launched 2003", "Phoenix, NASA, launched 2007",
+                "Curiosity, NASA, launched 2011", "InSight, NASA, launched 2018", "Tianwen-1, China (CNSA), launched 2020", "Perseverance, NASA, launched 2020",
+                "Voyager 1, NASA, launched 1977", "Voyager 2, NASA, launched 1977"], buttons.Select(TestWindow.NameOf));
+            Assert.Equal(["Mars", "Outer planets"], TestWindow.Texts(panel).Where(t => t is "Mars" or "Outer planets"));
+
+            // Tab goes from the search box through the missions in that order, and each one that has the focus is in view.
+            ((TextBox)panel.FindName("FindBox")).Focus();
+            var visited = new List<string>();
+            for (int k = 0; k < buttons.Count; k++)
+            {
+                ((UIElement)Keyboard.FocusedElement).MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+                w.Layout();
+                var focused = (Button)Keyboard.FocusedElement;
+                visited.Add(TestWindow.NameOf(focused));
+                var bounds = w.Bounds(focused);
+                Assert.True(bounds.Top >= port.Top - 0.5 && bounds.Bottom <= port.Bottom + 0.5, $"{at}: {visited[^1]} is at {bounds}, the list shows {port}");
+            }
+            Assert.Equal(buttons.Select(TestWindow.NameOf), visited);
+
+            // At the very end the key is in view, with its two lines.
+            scroll.ScrollToEnd();
+            w.Layout();
+            foreach (var line in new[] { "The spacecraft's path", "Tracked", "Not tracked" })
+            {
+                var text = TestWindow.Visible<TextBlock>(panel).Single(t => t.Text == line);
+                var bounds = w.Bounds(text);
+                Assert.True(bounds.Top >= port.Top - 0.5 && bounds.Bottom <= port.Bottom + 0.5, $"{at}: \"{line}\" is at {bounds}, the list shows {port}");
+                AssertWhole(text, $"{at}: {line}");
+            }
+        }
+    });
+
+    /// <summary>
+    /// At the two sizes that matter the buttons and the first facts of the panel are in view without scrolling, and none of its words are cut off, for
+    /// each state of a lander (coming down, on the ground, in orbit) and for a Voyager at Io, which has the fourth button.
+    /// </summary>
+    [Fact]
+    public void TheButtonsAndTheFirstFactsAreInViewWithoutScrolling() => TestWindow.Run(() =>
+    {
+        foreach (var (width, height, maximized) in new[] { (1000, 640, false), (1536, 816, true) })
+            foreach (var m in MissionCatalog.All.Where(m => m.Landing is not null).Append(Voyager1))
+            {
+                using var w = Started(m, width, height, maximized);
+                var dates = new List<(string, DateTime)>();
+                if (m.Landing is { } site)
+                {
+                    dates.Add(("coming down", m.Events.Single(e => e.Name == "Entering the atmosphere").Utc.AddSeconds(60)));
+                    dates.Add(("on the ground", site.TouchdownUtc.AddHours(2)));
+                    if (m.Id == "tianwen-1") dates.Add(("in orbit", Utc(2021, 3, 20)));
+                }
+                else dates.Add(("at Io", Named(m, "Io").Utc));
+                foreach (var (what, utc) in dates)
+                {
+                    w.Vm.Clock.Utc = utc;
+                    w.Seconds(0.1);
+                    var panel = w.Find<CraftPanel>();
+                    var scroll = ScrollOf(panel);
+                    var port = w.Bounds(scroll);
+                    string at = $"{width}x{height}, {m.Name} {what}";
+                    Assert.Equal(0, scroll.VerticalOffset);
+                    foreach (var button in TestWindow.Visible<Button>(panel))
+                    {
+                        var bounds = w.Bounds(button);
+                        Assert.True(bounds.Bottom <= port.Bottom + 0.5 && bounds.Top >= port.Top - 0.5, $"{at}: the button {TestWindow.NameOf(button)} is at {bounds}, the panel shows {port}");
+                    }
+                    var texts = TestWindow.Visible<TextBlock>(panel).ToList();
+                    foreach (var (label, value) in w.Vm.InfoRows.Take(3).Select(r => (r.Label, r.Value)))
+                        foreach (var shown in new[] { label, value })
+                        {
+                            var text = texts.First(t => t.Text == shown);
+                            var bounds = w.Bounds(text);
+                            Assert.True(bounds.Bottom <= port.Bottom + 0.5, $"{at}: \"{shown}\" is at {bounds}, the panel shows {port}");
+                            AssertWhole(text, $"{at}: {shown}");
+                        }
+                }
+            }
     });
 
     // ------------------------------------------------------------------ screen readers

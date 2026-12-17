@@ -123,7 +123,7 @@
                         <Style TargetType="TextBlock" BasedOn="{StaticResource MissionText}">
                             <Setter Property="Grid.Column" Value="1"/>
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsNarrow, ElementName=Bar}" Value="True">
+                                <DataTrigger Binding="{Binding SpeedOnOwnRow, ElementName=Bar}" Value="True">
                                     <Setter Property="Grid.Column" Value="0"/>
                                     <Setter Property="Grid.ColumnSpan" Value="3"/>
                                     <Setter Property="Grid.Row" Value="1"/>

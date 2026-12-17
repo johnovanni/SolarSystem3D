@@ -57,6 +57,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private bool _wasAuto, _goingToEvent;
     private MissionEvent? _messageEvent; // what the message is about, unless it says why the craft is hidden
     private MissionEvent? _closedEvent; // the event whose message the user closed, until another message of an event shows
+    private DateTime? _stopAt; // where the clock stops by itself, if it is Clock.PauseAt for that reason and not for the end of the mission
 
     internal MissionsViewModel(MainViewModel main)
     {
@@ -83,8 +84,12 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(Groups), nameof(NothingFound))]
     private string _findText = "";
 
-    /// <summary>The missions found, under their headings.</summary>
+    /// <summary>The headings in the order they are listed: the nearest destination first. A group that is not named here comes last.</summary>
+    private static readonly string[] GroupOrder = ["Mars", "Outer planets"];
+
+    /// <summary>The missions found, under their headings. Inside a heading they are in the catalog's order, which is the order of launch.</summary>
     public IReadOnlyList<MissionGroup> Groups => MissionCatalog.Search(FindText).GroupBy(m => m.Group)
+        .OrderBy(g => Array.IndexOf(GroupOrder, g.Key) is var k && k >= 0 ? k : GroupOrder.Length)
         .Select(g => new MissionGroup(g.Key, g.Select(m => _items.Single(i => i.Mission == m)).ToArray())).ToArray();
 
     /// <summary>Says that nothing was found, or is empty.</summary>
@@ -105,6 +110,8 @@ public sealed partial class MissionsViewModel : ObservableObject
     [ObservableProperty] private Spacecraft? _craft;
 
     [ObservableProperty] private MissionState _state;
+
+    partial void OnStateChanged(MissionState value) => SizeChanged();
 
     /// <summary>The place in <see cref="Events"/> of the latest event reached, or -1 before the first and with no mission.</summary>
     [ObservableProperty]
@@ -159,6 +166,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         GoTo(mission.Events[0]);
         IsAuto = true;
         Clock.IsReversed = false;
+        SetPause();
         Clock.IsRunning = true;
     }
 
@@ -296,7 +304,8 @@ public sealed partial class MissionsViewModel : ObservableObject
     private string _mapNote = "";
 
     /// <summary>
-    /// With "Body size" above 1 a planet can be so large that the craft is inside it. The number is as the slider shows it, but with decimals where that would be 1.
+    /// With "Body size" above 1 a planet can be so large that a craft in flight is inside it. The number is as the slider shows it, but with decimals where that would be 1.
+    /// What is said depends on the state: a craft on the ground is on the larger planet's ground, and one in orbit is not shown.
     /// </summary>
     public string SizeNote
     {
@@ -304,9 +313,21 @@ public sealed partial class MissionsViewModel : ObservableObject
         {
             double scale = _main.Display.BodyScale;
             string times = scale.ToString(scale < 1.5 ? "0.##" : "0", CultureInfo.InvariantCulture);
-            return !IsOn || times == "1" ? "" : $"Planets and moons are drawn {times} times too large, so the spacecraft can look inside them";
+            if (!IsOn || times == "1") return "";
+            string drawn = $"Planets and moons are drawn {times} times too large";
+            // A craft in flight can be inside a planet that is drawn too large. One that has landed is on the ground of the larger planet, and
+            // one in orbit is not shown at all.
+            return State switch
+            {
+                MissionState.Landed => $"{drawn}. {Current!.Name} is shown on the ground of the larger {LandedOn}",
+                MissionState.InOrbit => drawn,
+                _ => $"{drawn}, so the spacecraft can look inside them",
+            };
         }
     }
+
+    /// <summary>The name of the planet the mission lands on, for a mission that does.</summary>
+    private string LandedOn => Current?.Landing is { } site ? _main.System?.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId)?.Name ?? "planet" : "planet";
 
     private void SizeChanged()
     {
@@ -362,10 +383,17 @@ public sealed partial class MissionsViewModel : ObservableObject
     private void OnClockChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(SimulationClock.Utc)) OnTimeChanged();
+        else if (e.PropertyName == nameof(SimulationClock.IsRunning) && Clock.IsRunning && Message == MissionMessages.StoppedAfterLanding)
+        {
+            // Play goes on from the stop, and the message says that the clock has stopped no more. The latest event's message is back, unless it was closed.
+            var latest = EventIndex >= 0 ? Events[EventIndex] : null;
+            Show(latest == _closedEvent ? null : latest);
+        }
         else if (e.PropertyName == nameof(SimulationClock.AutoSecondsPerSecond) && IsAuto != _wasAuto)
         {
             _wasAuto = IsAuto;
-            if (!IsAuto) SlowedFor = null;
+            if (!IsAuto) (SlowedFor, AtGroundLimit) = (null, false);
+            SetPause();
             OnPropertyChanged(nameof(IsAuto));
             OnPropertyChanged(nameof(SpeedChoice));
             OnPropertyChanged(nameof(SpeedText));
@@ -382,14 +410,18 @@ public sealed partial class MissionsViewModel : ObservableObject
     {
         if (Current is null || _goingToEvent) return;
         var (from, was, had) = (_lastUtc, State, EventIndex);
+        // The clock stopped by itself where it was told to stop for the landing: not at the end of the mission, and not by the user.
+        bool stopped = Clock.IsMovingOn && !Clock.IsRunning && _stopAt is { } stop && Clock.Utc == stop;
         _lastUtc = Clock.Utc;
         FollowClock();
 
         var reached = Clock.IsMovingOn ? MissionMessages.Reached(Current, from, _lastUtc) : null;
-        // Landed counts with Flying for now: the craft is shown, and no message says why it is hidden. Its own views and texts come later.
+        // Landed counts with Flying: the craft is shown, and no message says why it is hidden.
         if (State is not (MissionState.Flying or MissionState.Landed))
         {
-            if (State != was) (Message, _messageEvent) = (MissionMessages.Hidden(Current, State), null);
+            // An event reached by running while in orbit shows its own message, and is not hidden under the one about the orbit.
+            if (Clock.IsMovingOn && reached is not null) Show(reached);
+            else if (State != was) (Message, _messageEvent) = (MissionMessages.Hidden(Current, State), null);
         }
         else if (Clock.IsMovingOn)
         {
@@ -404,6 +436,7 @@ public sealed partial class MissionsViewModel : ObservableObject
             if (had != EventIndex) Show(latest);
             else if (Message is not null && _messageEvent != latest) Show(latest == _closedEvent ? null : latest);
         }
+        if (stopped) (Message, _messageEvent) = (MissionMessages.StoppedAfterLanding, null);
         if (reached is not null) Scene?.EventReached();
         if (!Clock.IsMovingOn) Scene?.DateSet();
     }
@@ -421,7 +454,19 @@ public sealed partial class MissionsViewModel : ObservableObject
         State = Session.StateAt(Clock.Utc);
         EventIndex = Session.EventIndexAt(Clock.Utc);
         if (IsAuto) SetPace();
+        SetPause();
         if (_hadEvents != (HasPreviousEvent(), HasNextEvent())) NotifyEventCommands();
+    }
+
+    /// <summary>
+    /// Where the clock stops when it runs forward: a Mars day after a landing if the automatic speed is on and that is still ahead
+    /// (<see cref="MissionPace.StopAfter"/>), and otherwise the end of the mission. Backwards the clock does not look at it.
+    /// </summary>
+    private void SetPause()
+    {
+        if (Current is null) return;
+        _stopAt = IsAuto ? MissionPace.StopAfter(Current, Clock.Utc) : null;
+        Clock.PauseAt = _stopAt ?? Current.EndUtc;
     }
 
     private void NotifyEventCommands()
@@ -449,8 +494,14 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(AutoText), nameof(SpeedText))]
     private MissionEvent? _slowedFor;
 
-    /// <summary>What the automatic speed is doing: "Auto", or "Auto, slowed for Saturn".</summary>
-    public string AutoText => SlowedFor is { SlowedFor: { } what } ? $"{TimeRate.Auto.Name}, slowed for {what}" : TimeRate.Auto.Name;
+    /// <summary>On the ground of a planet the automatic speed is held at <see cref="MissionPace.GroundRate"/>, and that, and not an event, is what limits it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AutoText), nameof(SpeedText))]
+    private bool _atGroundLimit;
+
+    /// <summary>What the automatic speed is doing: "Auto", "Auto, slowed for Saturn", or "Auto, one hour a second on the ground".</summary>
+    public string AutoText => AtGroundLimit ? $"{TimeRate.Auto.Name}, one hour a second on the ground"
+        : SlowedFor is { SlowedFor: { } what } ? $"{TimeRate.Auto.Name}, slowed for {what}" : TimeRate.Auto.Name;
 
     /// <summary>The speed in words, for the bar under the view: "Speed: auto, slowed for Saturn", "Speed: 1 week per second".</summary>
     public string SpeedText => "Speed: " + (IsAuto ? "auto" + AutoText[TimeRate.Auto.Name.Length..] : Clock.Rate.InWords);
@@ -479,5 +530,6 @@ public sealed partial class MissionsViewModel : ObservableObject
         var (rate, slowedFor) = MissionPace.At(Current!, Clock.Utc);
         Clock.AutoSecondsPerSecond = rate;
         SlowedFor = slowedFor;
+        AtGroundLimit = State == MissionState.Landed && rate >= MissionPace.GroundRate;
     }
 }

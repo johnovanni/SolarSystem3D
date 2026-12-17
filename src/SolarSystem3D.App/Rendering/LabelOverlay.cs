@@ -25,6 +25,9 @@ public sealed class LabelOverlay
     private int _used;
     private const double BackingPadX = 3, BackingPadY = 1;
     private const double CraftRingSize = 16, CraftDotSize = 7, CraftFontSize = 14;
+
+    /// <summary>The view cube and its ring, in the bottom right corner of the view: a name is not put there.</summary>
+    private const double ViewCubeSize = 75;
     private const double PinHeight = 24, PinWidth = 2, PinEdge = 1.5, PinFootSize = 7;
     private static readonly SolidColorBrush BackingBrush = MakeBacking();
 
@@ -89,7 +92,7 @@ public sealed class LabelOverlay
 
     /// <summary>
     /// Shows the spacecraft's marker (a white dot in a ring, always the same size) with its name beside it, or hides it for null. Call right
-    /// after <see cref="Begin"/>, so that its name comes first. The name goes to the left of the marker where the view ends on the right.
+    /// after <see cref="Begin"/>, so that its name comes first. The name goes to the left of the marker where the view ends on the right, and where it would cover the view cube.
     /// </summary>
     /// <param name="landed">Whether it stands on the ground. The marker then has a short upright line, as a pin in a map.</param>
     /// <param name="comesFromLeft">
@@ -107,8 +110,10 @@ public sealed class LabelOverlay
         }
         const double gap = CraftRingSize / 2 + 5;
         double w = WidthOf(name, CraftFontSize), h = CraftFontSize + 4 + 2 * BackingPadY;
-        double left = p.X - gap - w, x = p.X + gap + w > _canvas.ActualWidth || (comesFromLeft == true && left >= 0) ? left : p.X + gap;
         double y = Math.Clamp(comesFromLeft is null ? p.Y - h / 2 : p.Y + 2, 0, Math.Max(0, _canvas.ActualHeight - h));
+        var cube = new Rect(_canvas.ActualWidth - ViewCubeSize, _canvas.ActualHeight - ViewCubeSize, ViewCubeSize, ViewCubeSize);
+        double left = p.X - gap - w;
+        double x = p.X + gap + w > _canvas.ActualWidth || new Rect(p.X + gap, y, w, h).IntersectsWith(cube) || (comesFromLeft == true && left >= 0) ? left : p.X + gap;
         var rect = new Rect(x, y, w, h);
         Place(name, rect, Palette.Mission, CraftFontSize, backing: true);
         _craftArea = Rect.Union(rect, new Rect(p.X - CraftRingSize / 2, p.Y - CraftRingSize / 2, CraftRingSize, CraftRingSize));

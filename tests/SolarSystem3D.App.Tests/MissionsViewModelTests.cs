@@ -523,4 +523,221 @@ public class MissionsViewModelTests
         missions.RideAlongCommand.Execute(null);
         Assert.Same(missions.Craft, vm.SelectedBody);
     }
+
+    // ------------------------------------------------------------------ Mars: the stop after a landing
+
+    private static readonly Mission Curiosity = MissionCatalog.All.Single(m => m.Id == "curiosity"), Tianwen = MissionCatalog.All.Single(m => m.Id == "tianwen-1");
+
+    /// <summary>One Mars day after the touchdown: where the clock stops by itself.</summary>
+    private static DateTime StopOf(Mission m) => MissionPace.StopAfter(m, m.Events[0].Utc)!.Value;
+
+    /// <summary>Runs the clock in steps of a quarter of a second until it stops, or for at most 20 minutes of real time.</summary>
+    private static void RunToTheStop(MainViewModel vm)
+    {
+        for (int k = 0; k < 4800 && vm.Clock.IsRunning; k++) vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
+    }
+
+    /// <summary>With Auto on and running forward, the clock stops exactly one Mars day after the landing and says so. Play goes on, and so does Next event.</summary>
+    [Fact]
+    public void AutoStopsExactlyOneMarsDayAfterTheLandingAndPlayGoesOn()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Curiosity);
+        Assert.Equal(StopOf(Curiosity), vm.Clock.PauseAt); // Auto and running forward from the launch: the stop is the next one ahead
+        vm.Clock.Utc = Curiosity.Landing!.TouchdownUtc.AddMinutes(-30);
+        RunToTheStop(vm);
+        Assert.Equal((StopOf(Curiosity), false), (vm.Clock.Utc, vm.Clock.IsRunning));
+        Assert.Equal(MissionState.Landed, missions.State);
+        Assert.Equal(MissionMessages.StoppedAfterLanding, missions.Message);
+        Assert.Equal("Stopped one Mars day after landing. Press Next event or Play to go on.", missions.Message!.Text);
+        Assert.Equal(Curiosity.EndUtc, vm.Clock.PauseAt); // from the stop on, the next stop is the end of the mission
+
+        // Play goes on, and the message of the latest event is back: it is no longer true that the clock stopped.
+        vm.Clock.IsRunning = true;
+        Assert.Equal(MissionMessages.For(Curiosity.Events.Single(e => e.Name == "Landing")), missions.Message);
+        vm.Clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.True(vm.Clock.IsRunning);
+        Assert.True(vm.Clock.Utc > StopOf(Curiosity));
+        Assert.Equal(MissionState.Landed, missions.State);
+    }
+
+    [Fact]
+    public void NextEventGoesOnFromTheStop()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Curiosity);
+        vm.Clock.Utc = Curiosity.Landing!.TouchdownUtc.AddMinutes(-30);
+        RunToTheStop(vm);
+        Assert.Equal(MissionMessages.StoppedAfterLanding, missions.Message);
+        Assert.True(missions.NextEventCommand.CanExecute(null) || Curiosity.Events.Last().Utc <= vm.Clock.Utc);
+        var after = Curiosity.Events.FirstOrDefault(e => e.Utc > vm.Clock.Utc);
+        if (after is not null)
+        {
+            missions.NextEventCommand.Execute(null);
+            Assert.Equal((after.Utc, MissionMessages.For(after)), (vm.Clock.Utc, missions.Message));
+        }
+    }
+
+    /// <summary>The stop belongs to Auto running forward from before it: not backwards, not at another speed, not from a later date.</summary>
+    [Fact]
+    public void NoStopBackwardsAtAnotherSpeedOrFromALaterDate()
+    {
+        var (vm, missions, _, _) = Open();
+        var stop = StopOf(Curiosity);
+        missions.StartCommand.Execute(Curiosity);
+
+        // Backwards, through the stop.
+        vm.Clock.Utc = stop.AddHours(2);
+        Assert.Equal(Curiosity.EndUtc, vm.Clock.PauseAt); // from a later date, there is no stop ahead
+        (vm.Clock.IsReversed, vm.Clock.IsRunning) = (true, true);
+        for (int k = 0; k < 40; k++) vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
+        Assert.True(vm.Clock.IsRunning);
+        Assert.True(vm.Clock.Utc < stop.AddHours(-2));
+        Assert.NotEqual(MissionMessages.StoppedAfterLanding, missions.Message);
+
+        // Forward again from before the stop: it stops, as the stop is ahead again.
+        vm.Clock.IsReversed = false;
+        Assert.Equal(stop, vm.Clock.PauseAt);
+        RunToTheStop(vm);
+        Assert.Equal((stop, false), (vm.Clock.Utc, vm.Clock.IsRunning));
+
+        // Another speed: none.
+        vm.Clock.Utc = stop.AddHours(-3);
+        missions.SpeedChoice = TimeRate.All.Single(r => r.Name == "1 day / s");
+        Assert.Equal(Curiosity.EndUtc, vm.Clock.PauseAt);
+        vm.Clock.IsRunning = true;
+        vm.Clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.True(vm.Clock.IsRunning);
+        Assert.True(vm.Clock.Utc > stop);
+        // Auto again, from before the stop: the stop is back.
+        vm.Clock.Utc = stop.AddHours(-3);
+        missions.SpeedChoice = TimeRate.Auto;
+        Assert.Equal(stop, vm.Clock.PauseAt);
+
+        // The Voyagers have no such stop, and a mission that is left has none.
+        missions.StartCommand.Execute(Voyager1);
+        Assert.Equal(Voyager1.EndUtc, vm.Clock.PauseAt);
+        missions.LeaveCommand.Execute(null);
+        Assert.Null(vm.Clock.PauseAt);
+    }
+
+    /// <summary>The other Mars landers stop too, the Voyagers do not. A date typed in after the stop keeps the clock going.</summary>
+    [Fact]
+    public void EveryLanderStopsAfterItsLandingAndStartedLaterDoesNot()
+    {
+        foreach (var m in MissionCatalog.All.Where(m => m.Landing is not null))
+        {
+            var (vm, missions, _, _) = Open();
+            missions.StartCommand.Execute(m);
+            vm.Clock.Utc = m.Landing!.TouchdownUtc.AddHours(-1);
+            RunToTheStop(vm);
+            Assert.True(vm.Clock.Utc == m.Landing.TouchdownUtc.AddSeconds(MissionPace.MarsDaySeconds), m.Name);
+            Assert.False(vm.Clock.IsRunning, m.Name);
+
+            vm.Clock.Utc = m.Landing.TouchdownUtc.AddSeconds(MissionPace.MarsDaySeconds).AddMinutes(1);
+            vm.Clock.IsRunning = true;
+            vm.Clock.Advance(TimeSpan.FromSeconds(0.5));
+            Assert.True(vm.Clock.IsRunning, m.Name);
+        }
+    }
+
+    // ------------------------------------------------------------------ Mars: the speed on the ground
+
+    [Fact]
+    public void OnTheGroundTheSpeedSaysSoWhenTheCapBindsAndNoEventIsToBlame()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Curiosity);
+        var landing = Curiosity.Landing!.TouchdownUtc;
+        vm.Clock.Utc = landing;
+        Assert.Equal("Speed: auto, slowed for the landing", missions.SpeedText);
+        vm.Clock.Utc = landing.AddDays(0.5);
+        Assert.Equal(MissionPace.GroundRate, vm.Clock.AutoSecondsPerSecond);
+        Assert.Equal("Speed: auto, one hour a second on the ground", missions.SpeedText);
+        Assert.Equal("Auto, one hour a second on the ground", missions.AutoText);
+        vm.Clock.Utc = Curiosity.Events[1].Utc;
+        Assert.Equal("Speed: auto, slowed for entry into the atmosphere", missions.SpeedText);
+        vm.Clock.Utc = Curiosity.Events[0].Utc.AddDays(60);
+        Assert.Equal("Speed: auto", missions.SpeedText);
+
+        // Told to the window: the text changes when the state does, not only when the event does.
+        var raised = new List<string?>();
+        missions.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        vm.Clock.Utc = landing.AddDays(0.5);
+        Assert.Contains(nameof(missions.SpeedText), raised);
+        missions.SpeedChoice = TimeRate.All[3];
+        Assert.Equal("Speed: 1 hour per second", missions.SpeedText);
+    }
+
+    // ------------------------------------------------------------------ Mars: in orbit
+
+    /// <summary>An event reached by running while in orbit shows its message: the one about why there is no marker does not hide it.</summary>
+    [Fact]
+    public void AnEventReachedInOrbitShowsItsMessage()
+    {
+        var midway = new MissionEvent("Midway", "April 1, 2021 UTC", Utc(2021, 4, 1), "A test event in the middle of the orbit.", TimeSpan.Zero, null, null);
+        var mission = Tianwen with { Events = [.. Tianwen.Events.Where(e => e.Utc < midway.Utc), midway, .. Tianwen.Events.Where(e => e.Utc > midway.Utc)] };
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(mission);
+        vm.Clock.Utc = Utc(2021, 3, 31);
+        Assert.Equal(MissionState.InOrbit, missions.State);
+        Assert.Equal(MissionMessages.Hidden(mission, MissionState.InOrbit), missions.Message);
+        missions.SpeedChoice = TimeRate.All.Single(r => r.Name == "1 day / s");
+        vm.Clock.IsRunning = true;
+        vm.Clock.Advance(TimeSpan.FromSeconds(1.5));
+        Assert.Equal(MissionState.InOrbit, missions.State);
+        Assert.Equal(MissionMessages.For(midway), missions.Message);
+
+        // Backwards over it, the same.
+        vm.Clock.Utc = Utc(2021, 4, 2);
+        missions.CloseMessageCommand.Execute(null);
+        vm.Clock.IsReversed = true;
+        vm.Clock.Advance(TimeSpan.FromSeconds(1.5));
+        Assert.Equal(MissionMessages.For(midway), missions.Message);
+    }
+
+    [Fact]
+    public void EnteringTheOrbitByHandShowsWhyThereIsNoMarker()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Tianwen);
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = Utc(2021, 3, 20);
+        Assert.Equal(MissionState.InOrbit, missions.State);
+        Assert.Equal("In orbit around Mars", missions.Message!.Title);
+        Assert.Contains("no tracked orbit", missions.Message.Text);
+        vm.Clock.Utc = Tianwen.Landing!.TouchdownUtc.AddMinutes(1);
+        Assert.Equal(MissionState.Landed, missions.State);
+    }
+
+    // ------------------------------------------------------------------ Mars: the note about the size of the planets
+
+    [Fact]
+    public void TheSizeNoteIsTrueInEveryState()
+    {
+        var (vm, missions, _, _) = Open();
+        vm.Display.BodyScale = 3;
+        missions.StartCommand.Execute(Curiosity);
+        vm.Clock.IsRunning = false;
+        var changed = new List<string?>();
+        missions.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        // In flight the craft can be inside a planet that is drawn too large.
+        Assert.Equal("Planets and moons are drawn 3 times too large, so the spacecraft can look inside them", missions.SizeNote);
+        // On the ground it stands on the ground of the larger planet.
+        changed.Clear();
+        vm.Clock.Utc = Curiosity.Landing!.TouchdownUtc.AddHours(1);
+        Assert.Equal("Planets and moons are drawn 3 times too large. Curiosity is shown on the ground of the larger Mars", missions.SizeNote);
+        Assert.Contains(nameof(missions.SizeNote), changed);
+        Assert.Contains(nameof(missions.HasNotes), changed);
+        vm.Clock.Utc = Curiosity.Landing!.TouchdownUtc.AddSeconds(-5); // still coming down
+        Assert.Equal("Planets and moons are drawn 3 times too large, so the spacecraft can look inside them", missions.SizeNote);
+
+        // In orbit nothing is shown that could be inside.
+        missions.StartCommand.Execute(Tianwen);
+        vm.Clock.Utc = Utc(2021, 3, 20);
+        Assert.Equal("Planets and moons are drawn 3 times too large", missions.SizeNote);
+        vm.Display.BodyScale = 1;
+        Assert.Equal("", missions.SizeNote);
+    }
 }

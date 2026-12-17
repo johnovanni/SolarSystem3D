@@ -72,8 +72,31 @@ public class MissionMessageTests
             MissionMessages.Hidden(MissionCatalog.All.Single(m => m.Id == "spirit"), MissionState.BeforeLaunch).Text);
         foreach (var m in MissionCatalog.All.Where(m => m.Group == "Mars"))
             Assert.DoesNotContain(" 0 minutes", MissionMessages.Hidden(m, MissionState.BeforeLaunch).Text);
-        Assert.Equal("Tianwen-1 is in orbit on this date, and its orbit is not drawn.",
-            MissionMessages.Hidden(MissionCatalog.All.Single(m => m.Id == "tianwen-1"), MissionState.InOrbit).Text);
+    }
+
+    /// <summary>In orbit: why there is no marker, where the craft really is, and when the marker comes back. The gap ends on the day of the landing.</summary>
+    [Fact]
+    public void InOrbitTheMessageSaysWhyThereIsNoMarkerWhereTheCraftIsAndWhenItReturns()
+    {
+        var tianwen = MissionCatalog.All.Single(m => m.Id == "tianwen-1");
+        var message = MissionMessages.Hidden(tianwen, MissionState.InOrbit);
+        Assert.Equal("In orbit around Mars", message.Title);
+        Assert.Equal("Tianwen-1 is circling Mars. The app has no tracked orbit for it, so no marker shows until May 14, 2021, the day it lands.", message.Text);
+        Assert.True(message.Text.Length <= 138); // the room kept free for a message
+        Assert.Equal(new DateTime(2021, 5, 14), tianwen.Landing!.TouchdownUtc.Date);
+        var track = PathData.Default.Track(tianwen.NaifId); // the gap ends on that day, an hour before the touchdown
+        Assert.True(track.IsInGap(AstroCore.Astronomy.AstroTime.ToJulianDayTT(new DateTime(2021, 5, 14, 22, 0, 0, DateTimeKind.Utc))));
+        Assert.False(track.IsInGap(AstroCore.Astronomy.AstroTime.ToJulianDayTT(new DateTime(2021, 5, 14, 22, 30, 0, DateTimeKind.Utc))));
+    }
+
+    /// <summary>The clock's stop after a landing: the message says what happened and how to go on.</summary>
+    [Fact]
+    public void TheStopAfterALandingSaysHowToGoOn()
+    {
+        var stopped = MissionMessages.StoppedAfterLanding;
+        Assert.Equal("Clock stopped", stopped.Title);
+        Assert.Equal("Stopped one Mars day after landing. Press Next event or Play to go on.", stopped.Text);
+        Assert.Equal("", stopped.DateText);
     }
 
     [Fact]

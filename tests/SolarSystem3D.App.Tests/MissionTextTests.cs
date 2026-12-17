@@ -210,11 +210,22 @@ public class MissionTextTests
     public void TheListIsGroupedAndCanBeSearched()
     {
         var missions = TestApp.ViewModel(out _).Missions;
-        Assert.Equal(["Outer planets", "Mars"], missions.Groups.Select(g => g.Name));
-        Assert.Equal(["Voyager 1", "Voyager 2"], missions.Groups[0].Missions.Select(m => m.Mission.Name));
-        Assert.Equal("NASA, launched 1977", missions.Groups[0].Missions[0].Mission.FlownBy);
+        Assert.Equal(["Mars", "Outer planets"], missions.Groups.Select(g => g.Name));
+        Assert.Equal(["Voyager 1", "Voyager 2"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
+        Assert.Equal("NASA, launched 1977", missions.Groups[1].Missions[0].Mission.FlownBy);
+        // Inside Mars, in order of launch, as the catalog has them.
+        var mars = missions.Groups[0].Missions.Select(m => m.Mission).ToList();
+        Assert.Equal(["Mars Pathfinder", "Spirit", "Opportunity", "Phoenix", "Curiosity", "InSight", "Tianwen-1", "Perseverance"], mars.Select(m => m.Name));
+        Assert.Equal(mars.OrderBy(m => m.LaunchUtc), mars);
+        Assert.Equal(MissionCatalog.All.Where(m => m.Group == "Mars"), mars);
         Assert.Equal("", missions.NothingFound);
 
+        missions.FindText = "rover"; // the kind of craft, and a place
+        Assert.Equal(["Mars Pathfinder", "Spirit", "Opportunity", "Curiosity", "Tianwen-1", "Perseverance"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
+        missions.FindText = "China";
+        Assert.Equal(["Tianwen-1"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
+        missions.FindText = "Saturn"; // the hint under the box
+        Assert.Equal(["Voyager 1", "Voyager 2"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
         missions.FindText = "uranus";
         Assert.Equal(["Voyager 2"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
         missions.FindText = " voyager ";
@@ -223,7 +234,7 @@ public class MissionTextTests
         Assert.Empty(missions.Groups);
         Assert.Equal("No mission found for \"Apollo\".", missions.NothingFound);
         missions.FindText = "";
-        Assert.Equal([2, 8], missions.Groups.Select(g => g.Missions.Count));
+        Assert.Equal([8, 2], missions.Groups.Select(g => g.Missions.Count));
         Assert.Equal("", missions.NothingFound);
     }
 
@@ -232,14 +243,14 @@ public class MissionTextTests
     public void TheListMarksTheMissionThatIsOn()
     {
         var missions = TestApp.ViewModel(out _).Missions;
-        var (one, two) = (missions.Groups[0].Missions[0], missions.Groups[0].Missions[1]);
+        var (one, two) = (missions.Groups[1].Missions[0], missions.Groups[1].Missions[1]);
         Assert.Equal((false, "Voyager 1, NASA, launched 1977"), (one.IsOn, one.SpokenName));
         missions.StartCommand.Execute(Voyager1);
         Assert.Equal((true, false, "Voyager 1, NASA, launched 1977, showing now"), (one.IsOn, two.IsOn, one.SpokenName));
         missions.FindText = "Triton";
         missions.StartCommand.Execute(Voyager2);
         missions.FindText = "";
-        Assert.Same(one, missions.Groups[0].Missions[0]);
+        Assert.Same(one, missions.Groups[1].Missions[0]);
         Assert.Equal((false, true), (one.IsOn, two.IsOn));
         missions.LeaveCommand.Execute(null);
         Assert.False(one.IsOn || two.IsOn);
@@ -309,5 +320,94 @@ public class MissionTextTests
         Assert.Equal("", missions.PathNote);
         missions.PathSeenFrom = "Saturn";
         Assert.Equal("Path shown as seen from Saturn", missions.PathNote);
+    }
+
+    // ------------------------------------------------------------------ the ten missions
+
+    /// <summary>Every mission starts at its launch, shows its events in turn with facts and a message for each, and leaves what it found.</summary>
+    [Fact]
+    public void EveryMissionStartsShowsItsEventsAndLeavesAgain()
+    {
+        foreach (var m in MissionCatalog.All)
+        {
+            var vm = TestApp.ViewModel(out var system);
+            var (missions, before) = (vm.Missions, vm.Clock.Utc);
+            vm.Clock.IsRunning = false;
+            missions.StartCommand.Execute(m);
+            vm.Clock.IsRunning = false;
+            Assert.Equal((m, MissionState.Flying, MissionMessages.For(m.Events[0]), m.Events[0].Utc), (missions.Current, missions.State, missions.Message, vm.Clock.Utc));
+            Assert.Equal(MissionPace.StopAfter(m, m.Events[0].Utc) ?? m.EndUtc, vm.Clock.PauseAt); // a Mars day after a landing, or the end
+            Assert.Equal(m.Name, vm.SelectedTitle);
+            foreach (var e in m.Events)
+            {
+                missions.GoToEventCommand.Execute(e);
+                Assert.Equal(MissionMessages.For(e), missions.Message);
+                Assert.Equal(MissionFacts.At(missions.Craft!, system, e.Utc)!.Rows, TestApp.Rows(vm));
+                Assert.NotEmpty(missions.SpeedText);
+            }
+            foreach (var utc in new[] { Utc(1960), Utc(2060) })
+            {
+                vm.Clock.Utc = utc;
+                Assert.NotNull(missions.Message);
+                Assert.Equal(m.Name, vm.SelectedTitle);
+            }
+            missions.LeaveCommand.Execute(null);
+            Assert.Equal((false, null, MissionState.None, before, null), (missions.IsOn, missions.Message, missions.State, vm.Clock.Utc, vm.Clock.PauseAt));
+            Assert.Empty(missions.Timeline);
+            Assert.Equal("", missions.SizeNote);
+            Assert.DoesNotContain(missions.Groups.SelectMany(g => g.Missions), i => i.IsOn);
+        }
+    }
+
+    /// <summary>A landed craft can be left for a Voyager without leaving first: nothing of the landing stays on.</summary>
+    [Fact]
+    public void FromALandedCraftStraightToAVoyager()
+    {
+        var vm = TestApp.ViewModel(out _);
+        var missions = vm.Missions;
+        vm.Display.BodyScale = 2;
+        var curiosity = MissionCatalog.All.Single(m => m.Id == "curiosity");
+        missions.StartCommand.Execute(curiosity);
+        vm.Clock.Utc = curiosity.Landing!.TouchdownUtc.AddHours(3);
+        Assert.Equal(MissionState.Landed, missions.State);
+        missions.StartCommand.Execute(Voyager1);
+        vm.Clock.IsRunning = false;
+        Assert.Equal((Voyager1, MissionState.Flying, Voyager1.Events[0].Utc, 0), (missions.Current, missions.State, vm.Clock.Utc, missions.EventIndex));
+        Assert.Equal(MissionMessages.For(Voyager1.Events[0]), missions.Message);
+        Assert.Equal(Voyager1.EndUtc, vm.Clock.PauseAt);
+        Assert.Equal("Planets and moons are drawn 2 times too large, so the spacecraft can look inside them", missions.SizeNote);
+        Assert.Equal("Speed: auto, slowed for launch", missions.SpeedText);
+        Assert.Equal("Voyager 1", vm.SelectedTitle);
+        Assert.Equal(["Launch", "Jupiter"], missions.Timeline.Take(2).Select(e => e.Name));
+        missions.LeaveCommand.Execute(null);
+        Assert.False(missions.IsOn);
+    }
+
+    /// <summary>The facts panel and the messages say the right thing in each state of a Mars lander.</summary>
+    [Fact]
+    public void EachStateOfALanderHasItsOwnFactsAndMessage()
+    {
+        var vm = TestApp.ViewModel(out _);
+        var missions = vm.Missions;
+        var tianwen = MissionCatalog.All.Single(m => m.Id == "tianwen-1");
+        missions.StartCommand.Execute(tianwen);
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = tianwen.Events[0].Utc.AddDays(30);
+        Assert.Equal("Nearest planet", vm.InfoRows[0].Label);
+        vm.Clock.Utc = new DateTime(2021, 3, 20, 0, 0, 0, DateTimeKind.Utc);
+        Assert.Equal(("Where", "In orbit around Mars (orbit not drawn)"), (vm.InfoRows[0].Label, vm.InfoRows[0].Value));
+        Assert.Equal((MissionState.InOrbit, "In orbit around Mars"), (missions.State, missions.Message!.Title));
+        vm.Clock.Utc = tianwen.Events.Single(e => e.Name == "Entering the atmosphere").Utc.AddSeconds(60);
+        Assert.Equal("Height above the landing place", vm.InfoRows[1].Label);
+        Assert.StartsWith("About ", vm.InfoRows[1].Value);
+        vm.Clock.Utc = tianwen.Landing!.TouchdownUtc.AddHours(2);
+        Assert.Equal("Landing place", vm.InfoRows[0].Label);
+        Assert.Contains("Utopia Planitia", vm.InfoRows[0].Value);
+        vm.Clock.Utc = new DateTime(2051, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        Assert.Equal("After the path ends", missions.Message!.Title);
+        Assert.Equal("Tianwen-1 is not shown on this date. The app shows it until January 1, 2050 UTC.", missions.Message.Text);
+        vm.Clock.Utc = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        Assert.Equal("Before the path starts", missions.Message!.Title);
+        Assert.Contains("Its path starts on July 23, 2020, at 05:59 UTC", missions.Message.Text);
     }
 }

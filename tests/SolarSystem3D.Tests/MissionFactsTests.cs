@@ -451,7 +451,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
             var facts = At(m, utc);
             Assert.Equal(MissionFactsKind.InOrbit, facts.Kind);
             Assert.Equal(["Where", "Distance from the Sun", "Distance from Earth", "Light time from Earth", "Accuracy", "Source"], facts.Rows.Select(r => r.Label));
-            Assert.Equal("In orbit around Mars. Its orbit is not drawn.", facts.Rows[0].Value);
+            Assert.Equal("In orbit around Mars (orbit not drawn)", facts.Rows[0].Value);
             Assert.DoesNotContain("About", string.Join(" ", facts.Rows.Select(r => r.Value))); // Mars itself, exactly
             Assert.Equal(m.Source, Value(facts.Rows, "Source"));
         }
@@ -602,6 +602,26 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         var pathfinder = Get("pathfinder");
         Assert.Equal(PathLabel.Calculated.Accuracy() + " " + pathfinder.AccuracyNote, Value(At(pathfinder, Utc(1997, 1, 4)).Rows, "Accuracy"));
         Assert.StartsWith("Worked out from the known dates and gravity", PathLabel.Calculated.Accuracy());
+    }
+
+    /// <summary>A calculated descent is good to about 1 km, so from 100 km up the height and the distance have three figures: "About 125 km" stands beside a message that says 125 km, and not "About 130 km". Below that, whole kilometers.</summary>
+    [Fact]
+    public void ACalculatedDescentHasThreeFiguresAboveAHundredKm()
+    {
+        int above = 0, below = 0;
+        foreach (var m in MissionCatalog.All.Where(m => m.Landing is not null))
+            for (var utc = m.Events.Single(e => e.Name == "Entering the atmosphere").Utc; utc < m.Landing!.TouchdownUtc; utc = utc.AddSeconds(2))
+            {
+                var facts = At(m, utc);
+                if (facts.Kind != MissionFactsKind.Descending || facts.Label == PathLabel.Tracked) continue;
+                foreach (var (label, km) in new[] { ("Height above the landing place", facts.Nearest.HeightKm), ("Distance to the landing place", facts.SiteKm) })
+                {
+                    string shown = Value(facts.Rows, label), whole = "About " + Math.Round(km).ToString("N0", CultureInfo.InvariantCulture) + " km";
+                    if (km is >= 100 and < 999.5) { Assert.Equal(whole, shown); above++; }
+                    else if (km is >= 10 and < 99.5) { Assert.Equal(whole, shown); below++; }
+                }
+            }
+        Assert.True(above > 50 && below > 50, $"{above}, {below}");
     }
 
     [Fact]
