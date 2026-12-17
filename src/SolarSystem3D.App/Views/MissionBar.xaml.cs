@@ -12,7 +12,7 @@ public partial class MissionBar : UserControl
 
     /// <summary>
     /// With less room than this the speed does not fit between the two buttons: the longest, "Speed: auto, slowed for entry into the atmosphere", needs
-    /// about 340 pixels, and the buttons about 200. In the middle column it would take two to four lines, and the bar, and with it the view above it,
+    /// about 340 pixels, and the buttons about 240. In the middle column it would take two to four lines, and the bar, and with it the view above it,
     /// would change its height with every event.
     /// </summary>
     private const double SpeedBesideWidth = 620;

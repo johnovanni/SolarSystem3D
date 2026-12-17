@@ -166,15 +166,15 @@ public static class MissionCatalog
     });
 
     /// <summary>
-    /// The missions with this text in their name, group, operator or search words (rover, lander, helicopter), or in the name of one of their events, ignoring case: "mars" finds the eight
+    /// The missions with this text in their name, group, operator, landing place (Gale Crater) or search words (rover, lander, helicopter), or in the name of one of their events, ignoring case: "mars" finds the eight
     /// Mars missions and "china" Tianwen-1. All of them for no text.
     /// </summary>
     public static IReadOnlyList<Mission> Search(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         text = text.Trim();
-        bool Has(string name) => name.Contains(text, StringComparison.OrdinalIgnoreCase);
-        return All.Where(m => Has(m.Name) || Has(m.Group) || Has(m.Operator) || Has(m.SearchWords) || m.Events.Any(e => Has(e.Name))).ToArray();
+        bool Has(string? name) => name is not null && name.Contains(text, StringComparison.OrdinalIgnoreCase);
+        return All.Where(m => Has(m.Name) || Has(m.Group) || Has(m.Operator) || Has(m.SearchWords) || Has(m.Landing?.Place) || m.Events.Any(e => Has(e.Name))).ToArray();
     }
 
     private static MissionEvent Launch(string utc, string message) => Event("Launch", utc, message, LaunchSlow, "launch", "399");

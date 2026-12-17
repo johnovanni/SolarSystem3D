@@ -57,6 +57,10 @@ public sealed partial class MissionsViewModel : ObservableObject
     private bool _wasAuto, _goingToEvent;
     private MissionEvent? _messageEvent; // what the message is about, unless it says why the craft is hidden
     private MissionEvent? _closedEvent; // the event whose message the user closed, until another message of an event shows
+    /// <summary>The clock stopped by itself a Mars day after a landing. The window gives the view the keyboard, so that the space bar plays.</summary>
+    internal event EventHandler? ClockStoppedForLanding;
+
+    private bool _stopShown; // the message that the clock has stopped is up
     private DateTime? _stopAt; // where the clock stops by itself, if it is Clock.PauseAt for that reason and not for the end of the mission
 
     internal MissionsViewModel(MainViewModel main)
@@ -182,6 +186,8 @@ public sealed partial class MissionsViewModel : ObservableObject
         if (Session.Leave() is not { } before) return;
         var view = before.View as BeforeView;
 
+        // First, so that nothing that the clock does now looks at a mission that has ended, or at a message that belongs to it.
+        (Message, _messageEvent, _stopShown) = (null, null, false);
         Clock.PauseAt = null;
         Clock.AutoSecondsPerSecond = null;
         Clock.Rate = TimeRate.All.FirstOrDefault(r => r.Name == before.RateName) ?? Clock.Rate;
@@ -319,9 +325,9 @@ public sealed partial class MissionsViewModel : ObservableObject
             // one in orbit is not shown at all.
             return State switch
             {
-                MissionState.Landed => $"{drawn}. {Current!.Name} is shown on the ground of the larger {LandedOn}",
-                MissionState.InOrbit => drawn,
-                _ => $"{drawn}, so the spacecraft can look inside them",
+                MissionState.Landed => $"{drawn}. The marker is on the ground of the larger {LandedOn}",
+                MissionState.Flying => $"{drawn}, so the spacecraft can look inside them",
+                _ => drawn, // no craft is shown: before its path starts, in orbit, after the end Rep
             };
         }
     }
@@ -369,6 +375,9 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     private bool HasMessage() => Message is not null;
 
+    /// <summary>Any other message than the stop is not the stop. (The stop sets its flag after the message.)</summary>
+    partial void OnMessageChanged(MissionMessage? value) => _stopShown = false;
+
     private void GoTo(MissionEvent e)
     {
         _lastUtc = e.Utc;
@@ -383,8 +392,9 @@ public sealed partial class MissionsViewModel : ObservableObject
     private void OnClockChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(SimulationClock.Utc)) OnTimeChanged();
-        else if (e.PropertyName == nameof(SimulationClock.IsRunning) && Clock.IsRunning && Message == MissionMessages.StoppedAfterLanding)
+        else if (e.PropertyName == nameof(SimulationClock.IsRunning) && Clock.IsRunning && _stopShown && Current is not null)
         {
+            _stopShown = false;
             // Play goes on from the stop, and the message says that the clock has stopped no more. The latest event's message is back, unless it was closed.
             var latest = EventIndex >= 0 ? Events[EventIndex] : null;
             Show(latest == _closedEvent ? null : latest);
@@ -421,7 +431,12 @@ public sealed partial class MissionsViewModel : ObservableObject
         {
             // An event reached by running while in orbit shows its own message, and is not hidden under the one about the orbit.
             if (Clock.IsMovingOn && reached is not null) Show(reached);
-            else if (State != was) (Message, _messageEvent) = (MissionMessages.Hidden(Current, State), null);
+            else if (State != was)
+            {
+                // Running into the orbit from the event that is the latest, as Next event then Play does, keeps that event's message.
+                bool keep = Clock.IsMovingOn && State == MissionState.InOrbit && EventIndex >= 0 && _messageEvent == Events[EventIndex];
+                if (!keep) (Message, _messageEvent) = (MissionMessages.Hidden(Current, State), null);
+            }
         }
         else if (Clock.IsMovingOn)
         {
@@ -436,7 +451,11 @@ public sealed partial class MissionsViewModel : ObservableObject
             if (had != EventIndex) Show(latest);
             else if (Message is not null && _messageEvent != latest) Show(latest == _closedEvent ? null : latest);
         }
-        if (stopped) (Message, _messageEvent) = (MissionMessages.StoppedAfterLanding, null);
+        if (stopped)
+        {
+            (Message, _messageEvent, _stopShown) = (MissionMessages.StoppedAfterLanding(Events.Any(e => e.Utc > Clock.Utc)), null, true);
+            ClockStoppedForLanding?.Invoke(this, EventArgs.Empty);
+        }
         if (reached is not null) Scene?.EventReached();
         if (!Clock.IsMovingOn) Scene?.DateSet();
     }

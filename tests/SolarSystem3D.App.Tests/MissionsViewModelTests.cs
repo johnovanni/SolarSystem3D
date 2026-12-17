@@ -548,8 +548,8 @@ public class MissionsViewModelTests
         RunToTheStop(vm);
         Assert.Equal((StopOf(Curiosity), false), (vm.Clock.Utc, vm.Clock.IsRunning));
         Assert.Equal(MissionState.Landed, missions.State);
-        Assert.Equal(MissionMessages.StoppedAfterLanding, missions.Message);
-        Assert.Equal("Stopped one Mars day after landing. Press Next event or Play to go on.", missions.Message!.Text);
+        Assert.Equal(MissionMessages.StoppedAfterLanding(false), missions.Message);
+        Assert.Equal("Stopped one Mars day after landing. Press Play (space bar) to go on.", missions.Message!.Text); // Curiosity has no later event
         Assert.Equal(Curiosity.EndUtc, vm.Clock.PauseAt); // from the stop on, the next stop is the end of the mission
 
         // Play goes on, and the message of the latest event is back: it is no longer true that the clock stopped.
@@ -561,22 +561,68 @@ public class MissionsViewModelTests
         Assert.Equal(MissionState.Landed, missions.State);
     }
 
+    /// <summary>A lander with a later event says "Next event" and goes on to it; Curiosity has none, so its text does not name the button and the button is off.</summary>
+    [Theory]
+    [InlineData("spirit")]
+    [InlineData("perseverance")]
+    public void NextEventGoesOnFromTheStop(string id)
+    {
+        var mission = MissionCatalog.All.Single(m => m.Id == id);
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(mission);
+        vm.Clock.Utc = mission.Landing!.TouchdownUtc.AddMinutes(-30);
+        RunToTheStop(vm);
+        Assert.Equal(MissionMessages.StoppedAfterLanding(true), missions.Message);
+        Assert.Equal("Stopped one Mars day after landing. Press Next event or Play (space bar) to go on.", missions.Message!.Text);
+        var after = mission.Events.First(e => e.Utc > vm.Clock.Utc);
+        Assert.True(missions.NextEventCommand.CanExecute(null));
+        missions.NextEventCommand.Execute(null);
+        Assert.Equal((after.Utc, MissionMessages.For(after)), (vm.Clock.Utc, missions.Message));
+    }
+
     [Fact]
-    public void NextEventGoesOnFromTheStop()
+    public void WithoutALaterEventTheStopDoesNotNameNextEvent()
     {
         var (vm, missions, _, _) = Open();
         missions.StartCommand.Execute(Curiosity);
         vm.Clock.Utc = Curiosity.Landing!.TouchdownUtc.AddMinutes(-30);
         RunToTheStop(vm);
-        Assert.Equal(MissionMessages.StoppedAfterLanding, missions.Message);
-        Assert.True(missions.NextEventCommand.CanExecute(null) || Curiosity.Events.Last().Utc <= vm.Clock.Utc);
-        var after = Curiosity.Events.FirstOrDefault(e => e.Utc > vm.Clock.Utc);
-        if (after is not null)
-        {
-            missions.NextEventCommand.Execute(null);
-            Assert.Equal((after.Utc, MissionMessages.For(after)), (vm.Clock.Utc, missions.Message));
-        }
+        Assert.False(missions.NextEventCommand.CanExecute(null));
+        Assert.DoesNotContain("Next event", missions.Message!.Text);
     }
+
+    /// <summary>Leaving at the stop, with the clock running before the mission: the stop message is up and Leave sets the clock running again.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LeavingAtTheStopPutsEverythingBack(bool wasRunning)
+    {
+        var (vm, missions, _, _) = Open();
+        vm.Clock.IsRunning = wasRunning;
+        var before = vm.Clock.Utc;
+        missions.StartCommand.Execute(Curiosity);
+        vm.Clock.Utc = Curiosity.Landing!.TouchdownUtc.AddMinutes(-30);
+        RunToTheStop(vm);
+        Assert.NotNull(missions.Message);
+        missions.LeaveCommand.Execute(null);
+        Assert.Equal((false, null, before, wasRunning, null), (missions.IsOn, missions.Message, vm.Clock.Utc, vm.Clock.IsRunning, vm.Clock.PauseAt));
+        Assert.Empty(missions.Timeline);
+    }
+
+    /// <summary>A stop gives the keyboard to the view, so that the space bar plays: a button of the missions that had it would be pressed instead.</summary>
+    [Fact]
+    public void TheStopIsAnnounced()
+    {
+        var (vm, missions, _, _) = Open();
+        int stops = 0;
+        missions.ClockStoppedForLanding += (_, _) => stops++;
+        missions.StartCommand.Execute(Curiosity);
+        vm.Clock.Utc = Curiosity.Landing!.TouchdownUtc.AddMinutes(-30);
+        RunToTheStop(vm);
+        Assert.Equal(1, stops);
+    }
+
+    /// <summary>Next event onto the orbit event, with the clock running: the first frame is already in orbit, and the event
 
     /// <summary>The stop belongs to Auto running forward from before it: not backwards, not at another speed, not from a later date.</summary>
     [Fact]
@@ -593,7 +639,7 @@ public class MissionsViewModelTests
         for (int k = 0; k < 40; k++) vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
         Assert.True(vm.Clock.IsRunning);
         Assert.True(vm.Clock.Utc < stop.AddHours(-2));
-        Assert.NotEqual(MissionMessages.StoppedAfterLanding, missions.Message);
+        Assert.NotEqual(MissionMessages.StoppedAfterLanding(false), missions.Message);
 
         // Forward again from before the stop: it stops, as the stop is ahead again.
         vm.Clock.IsReversed = false;
@@ -727,7 +773,7 @@ public class MissionsViewModelTests
         // On the ground it stands on the ground of the larger planet.
         changed.Clear();
         vm.Clock.Utc = Curiosity.Landing!.TouchdownUtc.AddHours(1);
-        Assert.Equal("Planets and moons are drawn 3 times too large. Curiosity is shown on the ground of the larger Mars", missions.SizeNote);
+        Assert.Equal("Planets and moons are drawn 3 times too large. The marker is on the ground of the larger Mars", missions.SizeNote);
         Assert.Contains(nameof(missions.SizeNote), changed);
         Assert.Contains(nameof(missions.HasNotes), changed);
         vm.Clock.Utc = Curiosity.Landing!.TouchdownUtc.AddSeconds(-5); // still coming down
@@ -737,6 +783,18 @@ public class MissionsViewModelTests
         missions.StartCommand.Execute(Tianwen);
         vm.Clock.Utc = Utc(2021, 3, 20);
         Assert.Equal("Planets and moons are drawn 3 times too large", missions.SizeNote);
+        // Before the path starts and after it ends no craft is shown, and the Voyagers too say only how large the planets are.
+        vm.Clock.Utc = Utc(2051);
+        Assert.Equal("Planets and moons are drawn 3 times too large", missions.SizeNote);
+        vm.Clock.Utc = Utc(2019);
+        Assert.Equal("Planets and moons are drawn 3 times too large", missions.SizeNote);
+        missions.StartCommand.Execute(Voyager1);
+        vm.Clock.Utc = Utc(1960);
+        Assert.Equal("Planets and moons are drawn 3 times too large", missions.SizeNote);
+        vm.Clock.Utc = Utc(2060);
+        Assert.Equal("Planets and moons are drawn 3 times too large", missions.SizeNote);
+        vm.Clock.Utc = Utc(1980);
+        Assert.Equal("Planets and moons are drawn 3 times too large, so the spacecraft can look inside them", missions.SizeNote);
         vm.Display.BodyScale = 1;
         Assert.Equal("", missions.SizeNote);
     }

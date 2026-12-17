@@ -57,7 +57,7 @@
                     <Button Style="{StaticResource StepButton}" Content="−1h" CommandParameter="-1h" ToolTip="Back one hour"/>
                     <Button Content="◀◀" Command="{Binding PlayBackwardCommand}" ToolTip="Run backwards" Margin="8,2,2,2"/>
                     <Button Content="{Binding PlayGlyph}" Command="{Binding TogglePlayCommand}" MinWidth="40" FontSize="14"
-                            ToolTip="Play / pause (Space)"/>
+                            AutomationProperties.Name="{Binding PlayName}" ToolTip="Play / pause (Space)"/>
                     <Button Content="▶▶" Command="{Binding PlayForwardCommand}" ToolTip="Run forwards" Margin="2,2,8,2"/>
                     <Button Style="{StaticResource StepButton}" Content="+1h" CommandParameter="+1h" ToolTip="Forward one hour"/>
                     <Button Style="{StaticResource StepButton}" Content="+1d" CommandParameter="+1d" ToolTip="Forward one day"/>

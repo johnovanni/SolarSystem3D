@@ -221,6 +221,10 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("lander", "pathfinder phoenix insight tianwen-1")]
     [InlineData("helicopter", "perseverance")]
     [InlineData("Sojourner", "pathfinder")]
+    [InlineData("Gale", "curiosity")]
+    [InlineData("Jezero", "perseverance")]
+    [InlineData("Gusev", "spirit")]
+    [InlineData("Utopia", "tianwen-1")]
     public void SearchFindsNamesAndEvents(string text, string ids) =>
         Assert.Equal(ids, string.Join(' ', MissionCatalog.Search(text).Select(m => m.Id)));
 

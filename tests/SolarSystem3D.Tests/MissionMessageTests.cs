@@ -81,7 +81,7 @@ public class MissionMessageTests
         var tianwen = MissionCatalog.All.Single(m => m.Id == "tianwen-1");
         var message = MissionMessages.Hidden(tianwen, MissionState.InOrbit);
         Assert.Equal("In orbit around Mars", message.Title);
-        Assert.Equal("Tianwen-1 is circling Mars. The app has no tracked orbit for it, so no marker shows until May 14, 2021, the day it lands.", message.Text);
+        Assert.Equal("Tianwen-1 is circling Mars. The app has no tracked orbit for it, so no marker shows until May 14, 2021, the day its lander touches down.", message.Text);
         Assert.True(message.Text.Length <= 138); // the room kept free for a message
         Assert.Equal(new DateTime(2021, 5, 14), tianwen.Landing!.TouchdownUtc.Date);
         var track = PathData.Default.Track(tianwen.NaifId); // the gap ends on that day, an hour before the touchdown
@@ -93,10 +93,12 @@ public class MissionMessageTests
     [Fact]
     public void TheStopAfterALandingSaysHowToGoOn()
     {
-        var stopped = MissionMessages.StoppedAfterLanding;
-        Assert.Equal("Clock stopped", stopped.Title);
-        Assert.Equal("Stopped one Mars day after landing. Press Next event or Play to go on.", stopped.Text);
-        Assert.Equal("", stopped.DateText);
+        var (later, none) = (MissionMessages.StoppedAfterLanding(true), MissionMessages.StoppedAfterLanding(false));
+        Assert.Equal("Clock stopped", later.Title);
+        Assert.Equal("Stopped one Mars day after landing. Press Next event or Play (space bar) to go on.", later.Text);
+        Assert.Equal("Stopped one Mars day after landing. Press Play (space bar) to go on.", none.Text);
+        Assert.Equal("", later.DateText);
+        Assert.True(later.Text.Length <= 138);
     }
 
     [Fact]

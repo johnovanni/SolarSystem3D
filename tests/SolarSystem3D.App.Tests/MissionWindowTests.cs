@@ -587,6 +587,17 @@ public class MissionWindowTests
                     w.Seconds(0.1);
                     check(w, $"{width}x{height}, {m.Name}, {utc:yyyy-MM}");
                 }
+                // A lander: where the clock stops by itself, with its message, and the ground long after.
+                if (m.Landing is { } site)
+                {
+                    w.Vm.Clock.Utc = site.TouchdownUtc.AddSeconds(MissionPace.MarsDaySeconds);
+                    w.Vm.Missions.Message = MissionMessages.StoppedAfterLanding(m.Events.Any(e => e.Utc > w.Vm.Clock.Utc));
+                    w.Seconds(0.1);
+                    check(w, $"{width}x{height}, {m.Name}, the stop");
+                    w.Vm.Clock.Utc = site.TouchdownUtc.AddDays(30);
+                    w.Seconds(0.1);
+                    check(w, $"{width}x{height}, {m.Name}, on the ground later");
+                }
                 w.Vm.SelectedBody = w.Vm.System!.Find("Saturn");
                 w.Seconds(0.1);
                 check(w, $"{width}x{height}, {m.Name}, Saturn's panel");
@@ -783,6 +794,8 @@ public class MissionWindowTests
         var view = new MissionMessage { DataContext = vm, Margin = new Thickness(8) };
         var messages = MissionCatalog.All.SelectMany(m => m.Events.Select(MissionMessages.For)
             .Append(MissionMessages.Hidden(m, MissionState.BeforeLaunch)).Append(MissionMessages.Hidden(m, MissionState.AfterEnd))).ToList();
+        messages.AddRange([MissionMessages.StoppedAfterLanding(true), MissionMessages.StoppedAfterLanding(false),
+            MissionMessages.Hidden(MissionCatalog.All.Single(m => m.Id == "tianwen-1"), MissionState.InOrbit)]);
         for (int width = 370; width <= 1400; width += width < 620 ? 5 : 60)
         {
             double tallest = 0;
@@ -1039,6 +1052,25 @@ public class MissionWindowTests
     });
 
     // ------------------------------------------------------------------ the list of ten and the panel of a lander
+
+    /// <summary>When the clock stops by itself the view has the keyboard, wherever it was: a mission button would press itself on Space. Then Space plays. Play and Pause have names.</summary>
+    [Fact]
+    public void AfterTheStopTheSpaceBarPlays() => TestWindow.Run(() =>
+    {
+        var spirit = MissionCatalog.All.Single(m => m.Id == "spirit");
+        using var w = Started(spirit);
+        Assert.Equal("Play", TestWindow.NameOf(w.Button("Play")));
+        w.Vm.Clock.Utc = spirit.Landing!.TouchdownUtc.AddMinutes(-30);
+        w.Button("Next event").Focus();
+        w.Vm.Clock.IsRunning = true;
+        Assert.Equal("Pause", TestWindow.NameOf(w.Button("Pause")));
+        for (int k = 0; k < 4800 && w.Vm.Clock.IsRunning; k++) w.Vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
+        TestWindow.Pump(DispatcherPriority.Input);
+        Assert.False(w.Vm.Clock.IsRunning);
+        Assert.Same(w.Viewport, Keyboard.FocusedElement);
+        w.Press(Key.Space);
+        Assert.True(w.Vm.Clock.IsRunning);
+    });
 
     private static ScrollViewer ScrollOf(DependencyObject inside)
     {

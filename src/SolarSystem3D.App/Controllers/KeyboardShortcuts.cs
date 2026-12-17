@@ -31,6 +31,7 @@ public sealed class KeyboardShortcuts
     public KeyboardShortcuts(UIElement window, UIElement view, MainViewModel vm)
     {
         (_view, _vm) = (view, vm);
+        vm.Missions.ClockStoppedForLanding += OnClockStopped;
         Listen(window);
     }
 
@@ -89,6 +90,9 @@ public sealed class KeyboardShortcuts
         if (IsMissionButton(focused)) KeepFocus((ButtonBase)focused!);
         return true;
     }
+
+    /// <summary>The clock stopped by itself after a landing: the view has the keyboard, so that the space bar plays and does not press a button of the missions.</summary>
+    private void OnClockStopped(object? sender, EventArgs e) => _view.Focus();
 
     private void OnClick(object sender, RoutedEventArgs e)
     {

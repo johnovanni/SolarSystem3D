@@ -155,6 +155,7 @@ public sealed partial class MainViewModel : ObservableObject
         else if (e.PropertyName == nameof(SimulationClock.IsRunning) || e.PropertyName == nameof(SimulationClock.IsReversed))
         {
             OnPropertyChanged(nameof(PlayGlyph));
+            OnPropertyChanged(nameof(PlayName));
             if (!Clock.IsRunning) RefreshInfo(); // while running, the facts are up to a quarter of a second old
         }
     }
@@ -169,6 +170,9 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     public string PlayGlyph => Clock.IsRunning ? "⏸" : "▶";
+
+    /// <summary>For a screen reader: what the button does when pressed.</summary>
+    public string PlayName => Clock.IsRunning ? "Pause" : "Play";
 
     [RelayCommand] private void TogglePlay() => Clock.IsRunning = !Clock.IsRunning;
 

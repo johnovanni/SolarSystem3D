@@ -341,8 +341,8 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
 
     /// <summary>
     /// A height or distance near the ground, in meters under 1 km and otherwise in km. Where the path is not tracked its error can be kilometers, so
-    /// two figures are all there is, and it says "About". In a descent the path is good to about 1 km, so from 100 km up it has three figures, the
-    /// last of them the kilometer: "About 125 km" beside a message that says 125 km.
+    /// two figures are all there is, and it says "About". In a descent the path is good to about 1 km, so from 100 km up it has three figures: "About 125 km"
+    /// beside a message that says 125 km, and "About 3,220 km".
     /// </summary>
     private string Low(double km)
     {
@@ -352,7 +352,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         if (!exact && value >= 1)
         {
             double step = Math.Pow(10, Math.Floor(Math.Log10(value)) - 1);
-            if (Kind == MissionFactsKind.Descending && unit == "km" && value >= 100) step = 1;
+            if (Kind == MissionFactsKind.Descending && unit == "km" && value >= 100) step = Math.Pow(10, Math.Floor(Math.Log10(value)) - 2);
             value = Math.Round(value / step, MidpointRounding.AwayFromZero) * step;
         }
         // Two figures are all a calculated path allows, so no decimal where the second figure is before the point: "About 45 km", not "45.0".

@@ -604,24 +604,26 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.StartsWith("Worked out from the known dates and gravity", PathLabel.Calculated.Accuracy());
     }
 
-    /// <summary>A calculated descent is good to about 1 km, so from 100 km up the height and the distance have three figures: "About 125 km" stands beside a message that says 125 km, and not "About 130 km". Below that, whole kilometers.</summary>
+    /// <summary>A calculated descent is good to about 1 km, so from 100 km up, with no upper limit, the height and the distance have three figures: "About 125 km" stands beside a message that says 125 km, and not "About 130 km", and "About 3,220 km", not "3,215". Below that, whole kilometers. Starts 1,000 km up.</summary>
     [Fact]
     public void ACalculatedDescentHasThreeFiguresAboveAHundredKm()
     {
-        int above = 0, below = 0;
+        int above = 0, below = 0, high = 0;
         foreach (var m in MissionCatalog.All.Where(m => m.Landing is not null))
-            for (var utc = m.Events.Single(e => e.Name == "Entering the atmosphere").Utc; utc < m.Landing!.TouchdownUtc; utc = utc.AddSeconds(2))
+            for (var utc = m.Events.Single(e => e.Name == "Entering the atmosphere").Utc.AddMinutes(-30); utc < m.Landing!.TouchdownUtc; utc = utc.AddSeconds(utc < m.Events.Single(e => e.Name == "Entering the atmosphere").Utc ? 20 : 2))
             {
                 var facts = At(m, utc);
                 if (facts.Kind != MissionFactsKind.Descending || facts.Label == PathLabel.Tracked) continue;
                 foreach (var (label, km) in new[] { ("Height above the landing place", facts.Nearest.HeightKm), ("Distance to the landing place", facts.SiteKm) })
                 {
                     string shown = Value(facts.Rows, label), whole = "About " + Math.Round(km).ToString("N0", CultureInfo.InvariantCulture) + " km";
-                    if (km is >= 100 and < 999.5) { Assert.Equal(whole, shown); above++; }
+                    double step = km >= 100 ? Math.Pow(10, Math.Floor(Math.Log10(km)) - 2) : 1;
+                    string threeFigures = "About " + (Math.Round(km / step, MidpointRounding.AwayFromZero) * step).ToString("N0", CultureInfo.InvariantCulture) + " km";
+                    if (km >= 100) { Assert.Equal(threeFigures, shown); above++; if (km >= 1000) high++; }
                     else if (km is >= 10 and < 99.5) { Assert.Equal(whole, shown); below++; }
                 }
             }
-        Assert.True(above > 50 && below > 50, $"{above}, {below}");
+        Assert.True(above > 50 && below > 50 && high > 10, $"{above}, {below}, {high}");
     }
 
     [Fact]
