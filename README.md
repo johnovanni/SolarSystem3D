@@ -11,10 +11,11 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
   forward and reverse play, and speeds from real time to 10 years per second.
 - **A 3D view you can explore.** Left-drag rotates, right-drag pans and the mouse wheel zooms.
   Click an object to select it. Double-click to center on it: the camera then follows that object while time runs.
-- **Spacecraft missions.** Pick Voyager 1 or Voyager 2 on the Missions tab. Ride along with the spacecraft or see its whole path,
+- **Spacecraft missions.** Pick one of ten on the Missions tab: Voyager 1 and 2, and eight that landed on Mars (Pathfinder, Spirit,
+  Opportunity, Phoenix, Curiosity, InSight, Perseverance, and China's Tianwen-1 with its Zhurong rover). Ride along with the spacecraft or see its whole path,
   step through its launch, flybys and later events, and read what happened at each in a message on the screen. The automatic speed slows
   down for the events. The path is solid where it was fitted to radio tracking and dashed where it was not, and the panel says which.
-  Near a moon with a map, a button shows it close by. Leaving the mission brings back the date, speed, selection and view from before.
+  Watch a Mars landing from the side; the marker then stays at the landing place as Mars turns. Near a moon with a map, a button shows it close by. Leaving the mission brings back the date, speed, selection and view from before.
 - **Orbits for every kind of body**, each switchable on or off: planets, dwarf planets, moons
   (shown when you zoom in), comets near perihelion or all periodic comets, the brightest N asteroids,
   and the selected object (highlighted).
@@ -71,6 +72,7 @@ dotnet test
 | Planetary moons | JPL mean elements in Laplace or equatorial frames with node and apsis precession; phase and rate **calibrated against JPL Horizons** (2000–2026) | Galileans 0.06°–0.8°, Titan 0.5°, Titania 0.04°, Triton 0.007° |
 | 19 moons of Jupiter, Saturn, Uranus and Neptune, during the Voyager flybys | JPL Horizons positions, stored as short polynomial pieces; eased into the row above over a day on either side | within 1 km on the dates checked |
 | Voyager 1 and 2, 1977–2050 | NASA/JPL path files, stored as short polynomial pieces | the copy is within 1 km near planets and 10 km in cruise on the dates checked, except in October 1989: two of the files disagree by 280 km where they meet, and the correction for that fades out over 30 days. How good the path itself is depends on the part: see below |
+| Eight Mars missions, 1996–2021, and their landing places | NASA/JPL path files, JPL Horizons, NASA's Planetary Data System, positions that Tianwen-1 radioed home, and China's published flight data | the copy is within 1 km near planets and 10 km in cruise on the dates checked; each marker is within 1 km of the published landing place. How good the path itself is: see below |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
 | Dwarf planets, asteroids | JPL SBDB osculating elements, two-body propagation | Ceres 0.014°, Eris 0.01° |
 | Comets | JPL SBDB elements (elliptic, parabolic and hyperbolic) | Encke 0.6° (planetary perturbations) |
@@ -98,6 +100,12 @@ inferred there. They do hold two small course corrections, on the dates in NASA'
 the cruise between the planets: where they meet tracked parts they were mostly within 15,000 km of them, at worst 65,000 km, and in between their error
 is not known. After 1992 the path is **Predicted** from the last tracking in the file. Details are in the missions'
 [`CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/CREDITS.md).
+
+NASA's Mars landers are **Tracked** from start to ground, the descent being worked out from the craft's own sensors. Pathfinder's first two months, 49 seconds
+before its descent and the last two minutes are **Calculated**, because no tracked path was found. Tianwen-1 is **Tracked by volunteers, unofficial** to
+November 5, 2020, then Predicted and Calculated; its orbits are not drawn, and its descent has the shape of China's published flight data. The last part of each
+descent is lifted by up to 5 km, because the app's Mars is smooth. Details are in
+[`MARS-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/MARS-CREDITS.md).
 
 Orbital elements are two-body approximations. Expect asteroid and comet positions to drift slowly
 as you move away from their element epochs, mostly because of Jupiter's pull. Planet accuracy drops outside 1950–2050
@@ -155,7 +163,9 @@ Data comes from the NASA/JPL Solar System Dynamics group:
 calibration and testing.
 The Voyager paths are from NASA's Navigation and Ancillary Information Facility
 ([NAIF](https://naif.jpl.nasa.gov/pub/naif/VOYAGER/kernels/spk/)). Credit: NASA/JPL-Caltech. Every file, correction and event source is listed in the
-missions' [`CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/CREDITS.md).
+missions' [`CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/CREDITS.md). The Mars missions have their own page,
+[`MARS-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/MARS-CREDITS.md): NASA/JPL-Caltech; Daniel Estévez and AMSAT-DL, and Bill Gray, for
+Tianwen-1's flight (CC BY 4.0 where his data has a license); and the published papers on its landing (CC BY 4.0).
 Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
 
 ## Map credits
@@ -203,7 +213,7 @@ Details, terms and how each picture is processed are in the same `CREDITS.md`.
 - **Snapshots.** `SolarSystem3D.App.exe --snapshot <body> <utcIso> <out.png>` renders one view to a PNG and exits. It waits for the globe maps and
   for the Sun picture (or its failure). The window is placed off the screen, never takes the keyboard, and is not in the taskbar.
   - `--from-earth` or `--from-sun`: look from there. `--names`: feature names. `--no-globes`: plain balls. `--select`: show the body in the right panel.
-  - `--mission voyager-1` (or `voyager-2`): the mission's own view, Ride along, or its whole path with `--whole-path`. The body is then only used
+  - `--mission voyager-1` (or `voyager-2`, `pathfinder`, `spirit`, `opportunity`, `phoenix`, `curiosity`, `insight`, `perseverance`, `tianwen-1`): the mission's own view, Ride along, or its whole path with `--whole-path`. The body is then only used
     by `--select`.
   - `--size 1536x816`: the size of the window with its frame, at least 1000x640. Without it, the window is as large as a maximized one.
   - `--bench`: write the time of 200 steps of the clock to `<out.png>.txt`. Error messages go there too.

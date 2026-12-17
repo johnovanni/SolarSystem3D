@@ -21,6 +21,20 @@ Sources and links for items 1 to 9 are in `src/SolarSystem3D.Core/Data/Embedded/
 | 8 | **Where Triton was.** The app uses JPL's newer solution for Neptune's moons (NEP098). Voyager 2's path was made with the older one (NEP097). From July to October 1989 they put Triton 39 to 159 km apart, and 63 km at the closest pass. | The app's closest distance from Triton's center is 39,734 km, NASA's file by itself gives 39,783, and the archive has 39,790. | Explained; disclosed in the credits |
 | 9 | **Two tracked paths of Voyager 2 that don't meet.** On 1989-10-01 JPL's Neptune file and its file for the years after are 280 km apart. Elsewhere JPL's rough design path and the tracked files are 500 to 65,000 km apart. | Both files on that day are fitted to tracking. 280 km out of 4.5 billion is very little, but much more than either claims near a planet. | Open; disclosed in the results and the README |
 
+## The Mars landers
+
+Sources are in `src/SolarSystem3D.Core/Data/Embedded/Missions/MARS-CREDITS.md`.
+
+| # | What disagrees | Why it is interesting | Status |
+|---|---|---|---|
+| 16 | **Where Perseverance landed.** JPL Horizons' path ends about 15 km from the published landing place. NASA's archive (NAIF) has the real landing. | Horizons seems to hold a planned landing, not the flown one, though its notes say "fit to tracking data". Both are from JPL. | Explained in part; the app uses the archive |
+| 17 | **Where Pathfinder stands.** JPL's path has it at 326.48 degrees east, today's maps at 326.75, 15 km apart on the ground. | The zero meridian of Mars was moved by 0.27 degrees between two editions of the map grid. The lander has not moved. | Explained; disclosed in the credits |
+| 18 | **When Phoenix touched down.** NASA's mission page has 23:38:38 UTC. The time of its signal on Earth, less the travel time, and NASA's descent file both give 23:38:24. | Fourteen seconds between two NASA sources. The app uses 23:38:24. | Open; disclosed in the credits |
+| 19 | **Where Tianwen-1 was on the way to Mars.** JPL Horizons' copy of the volunteers' path is 516 km from the position that the probe itself radioed home on February 7, 2021. | The copy was last revised in November 2020, so its end is a forecast, and it misses a course correction. | Explained; drawn dashed, and disclosed |
+| 20 | **How long Zhurong's lander took to come down.** Huang and others (2021) have 537 seconds from entry to touchdown; Wei and others (2022) have 510. | Two papers about one flight. 537 seconds fits the announced time, 7:18 a.m. in Beijing; 510 would be 7:17. | Open; the app uses 537, disclosed in the credits |
+| 21 | **Ingenuity's first flight.** JPL has 07:34 UTC on April 19, 2021. Wikipedia's page on Perseverance has 07:15, which is the time that was planned. | A planned time that stayed on a page after the event. | Explained; disclosed in the credits |
+| 22 | **Curiosity's short climb during its descent.** It rose 0.5 km in NASA's file and rises 1.3 km in the app. | The app's Mars is smooth, and the real ground at Gale Crater is 5 km lower. The path is lifted to end on the app's ground, and that adds to the climb. | Explained; disclosed in the credits |
+
 ## Moons
 
 | # | What disagrees | Why it is interesting | Status |
