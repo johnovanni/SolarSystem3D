@@ -65,7 +65,7 @@ public sealed class LandingView
         _ground = Place(LandedJd);
         _incoming = _ground - Place(_entryJd);
         _side = Vector3d.Cross(_ground, _incoming).Normalized();
-        double RollFrom(Vector3d side) => Math.Abs(CameraFlight.RollBetween(FromTheSide(_ground, side, LandedJd), FromAbove(_ground, _ground.Length)));
+        double RollFrom(Vector3d side) => Math.Abs(CameraFlight.RollBetween(FromTheSide(_ground, side, ClosestKm / GlobeGeometry.AuKm), FromAbove(_ground, _ground.Length)));
         if (RollFrom(-_side) < RollFrom(_side)) _side = -_side;
 
         // Until the entry the camera comes closer evenly, as fast as it can with the landing place in the view all the time. That needs less and less room,
@@ -123,9 +123,9 @@ public sealed class LandingView
         var axes = _site.AxesAt(jdTT);
         var at = axes.Transpose() * craft;
         double risen = jdTT - LandedJd;
-        var view = !landed ? FromTheSide(at, _side, jdTT)
+        var view = !landed ? FromTheSide(at, _side, ClosestAt(jdTT))
             : !trueSize || risen >= _riseDays ? FromAbove(at, radiusAu)
-            : new CameraFlight(FromTheSide(at, _side, jdTT), FromAbove(at, radiusAu), _riseDays, turnPart: 1).Advance(risen);
+            : new CameraFlight(FromTheSide(at, _side, ClosestAt(jdTT)), FromAbove(at, radiusAu), _riseDays, turnPart: 1).Advance(risen);
         return view.Turned(axes);
     }
 
@@ -142,9 +142,9 @@ public sealed class LandingView
 
     private Vector3d OnPlanet(Vector3d fromCenter, double jdTT) => _site.AxesAt(jdTT).Transpose() * fromCenter;
 
-    private CameraPose FromTheSide(Vector3d craft, Vector3d side, double jdTT)
+    private CameraPose FromTheSide(Vector3d craft, Vector3d side, double closestAu)
     {
-        var (direction, distance) = RideCamera.LandingAim(craft, _ground, side, ClosestAt(jdTT));
+        var (direction, distance) = RideCamera.LandingAim(craft, _ground, side, closestAu);
         return CameraPose.Toward(direction, distance, Pole, craft.Normalized());
     }
 

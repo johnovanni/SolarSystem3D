@@ -367,6 +367,71 @@ public class RideCameraTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>A craft that flies straight down to a place on Mars at 5.5 km/s, 12 degrees below level there, on a heading (0 north, 90 east).</summary>
+    private static (Mission Mission, Spacecraft Craft) MadeUpLanding(double latitude, double heading)
+    {
+        var touchdown = new DateTime(2020, 3, 1, 12, 0, 0, DateTimeKind.Utc);
+        var site = new LandingSite("499", latitude, 40, touchdown, "Nowhere");
+        double end = AstroTime.ToJulianDayTT(touchdown), days = 40 / 1440.0, km = 5.5 * 40 * 60;
+        var axes = site.AxesAt(end);
+        Vector3d place = site.FromCenterAt(end) * AuKm, up = place.Normalized(), pole = axes * new Vector3d(0, 0, 1);
+        Vector3d north = (pole - up * Vector3d.Dot(pole, up)).Normalized(), east = Vector3d.Cross(north, up);
+        double h = heading * Math.PI / 180, down = 12 * Math.PI / 180;
+        var way = (north * Math.Cos(h) + east * Math.Sin(h)) * Math.Cos(down) - up * Math.Sin(down);
+        Vector3d middle = place - way * (km / 2), half = way * (km / 2); // a straight line: two coefficients for each axis
+        var track = new PathTrack([new PathTrack.Piece(end - days, end, PathLabel.Tracked, "499", [middle.X, half.X, middle.Y, half.Y, middle.Z, half.Z])]);
+        var mission = new Mission("made-up", "Made up", "Mars", "Test", touchdown.AddMinutes(-40), 0,
+        [
+            new("Launch", "", touchdown.AddMinutes(-40), "", TimeSpan.FromMinutes(1), null, null),
+            new("Entry", "", touchdown.AddMinutes(-6), "", TimeSpan.FromMinutes(5), null, null),
+            new("Landing", "", touchdown, "", TimeSpan.FromMinutes(10), null, null),
+        ]) { Landing = site };
+        return (mission, new Spacecraft("0", "Made up", track, (_, _) => Vector3d.Zero, site));
+    }
+
+    /// <summary>
+    /// Of the two sides of the path the camera takes the one from which the view rolls less to have north up, for the eight missions and for a landing at any
+    /// latitude on any heading. Every view on the way is a real one.
+    /// </summary>
+    [Fact]
+    public void TheSideOfALandingIsTheOneWithTheSmallerRoll()
+    {
+        var landings = Landings.Select(m => (m.Name, Mission: m, Craft: Spacecraft.For(m, Bodies))).ToList();
+        for (int latitude = -85; latitude <= 85; latitude += 10)
+            for (int heading = 0; heading < 360; heading += 10)
+            {
+                var (m, craft) = MadeUpLanding(latitude, heading);
+                landings.Add(($"latitude {latitude}, heading {heading}", m, craft));
+            }
+        var wrong = new List<string>();
+        foreach (var (name, m, craft) in landings)
+        {
+            var landing = new LandingView(m, craft);
+            DateTime touchdown = m.Landing!.TouchdownUtc, entry = m.Events.Last(e => e.Utc < touchdown).Utc;
+            Vector3d At(double jd) => craft.RelativePositionAt(jd) - craft.BodyPositionAt("499", jd);
+            CameraPose View(DateTime utc)
+            {
+                double jd = AstroTime.ToJulianDayTT(utc);
+                var view = landing.At(jd, At(jd), RadiusAu("499"), 1)!.Value;
+                foreach (var v in new[] { view.Position, view.Look, view.Up }) Assert.True(double.IsFinite(v.X + v.Y + v.Z), $"{name} at {utc:u}: {v}");
+                Assert.InRange(view.Look.Length * AuKm, 499.9, 40_000);
+                return view;
+            }
+            foreach (double minutes in new[] { -9.9, -5, 0, 2 }) View(entry.AddMinutes(minutes));
+            View(touchdown.AddSeconds(90));
+
+            double landed = AstroTime.ToJulianDayTT(touchdown), later = AstroTime.ToJulianDayTT(touchdown.AddMinutes(30));
+            CameraPose side = View(touchdown), above = View(touchdown.AddMinutes(30)).Turned(landing.GroundTurn(later, landed)!.Value);
+            var craftAt = At(landed);
+            var (direction, distance) = RideCamera.LandingAim(craftAt, craftAt, side.Look, 500 / AuKm); // it looks away from one side, so toward the camera on the other
+            var other = CameraPose.Toward(direction, distance, North, craftAt.Normalized());
+            Assert.True(Vector3d.Dot(side.Position, other.Position) < 0);
+            double rolls = Math.Abs(CameraFlight.RollBetween(side, above)), otherwise = Math.Abs(CameraFlight.RollBetween(other, above));
+            if (!(rolls <= otherwise + 1e-6)) wrong.Add($"{name}: {rolls:F0} degrees instead of {otherwise:F0}");
+        }
+        Assert.True(wrong.Count == 0, $"{wrong.Count} of {landings.Count} on the wrong side: {string.Join("; ", wrong.Take(12))}");
+    }
+
     // ------------------------------------------------------------------ the whole path
 
     /// <summary>All of the path flown, and Jupiter's orbit, are in view, with the Sun in the middle, in a wide, a small and a tall window.</summary>

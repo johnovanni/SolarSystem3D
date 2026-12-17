@@ -124,13 +124,14 @@ public sealed class LabelOverlay
     /// Marks the place where the spacecraft will land with a pin: an upright line on a dot, with its name. The spacecraft's name comes first, so call it
     /// after <see cref="ShowCraft"/>; null leaves the pin to that.
     /// </summary>
-    public void ShowLandingPlace(Point? at)
+    /// <param name="comesFromLeft">As for <see cref="ShowCraft"/>. The name goes beyond the pin, away from the spacecraft, if there is room for it.</param>
+    public void ShowLandingPlace(Point? at, bool comesFromLeft = true)
     {
         if (at is not Point p) return;
         ShowPin(p, foot: true);
         const string text = "Landing place";
-        double w = WidthOf(text, CraftFontSize);
-        if (p.X + 6 + w > _canvas.ActualWidth) p.X -= w + 12; // to the left of the pin where the view ends on the right
+        double toLeft = WidthOf(text, CraftFontSize) + 12; // TryAdd places it 6 to the right of the point
+        if (p.X + toLeft - 6 > _canvas.ActualWidth || (!comesFromLeft && p.X + 6 - toLeft >= 0)) p.X -= toLeft;
         TryAdd(text, p, Colors.White, force: true, fontSize: CraftFontSize, backing: true);
     }
 

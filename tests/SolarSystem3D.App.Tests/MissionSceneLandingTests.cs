@@ -492,13 +492,15 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
 
     /// <summary>
     /// While the landing place is marked, the craft's name is on the other side of the craft, and the two names and the pin keep clear of each other, whatever
-    /// the size that Mars is drawn at. They do not change sides back and forth.
+    /// the size that Mars is drawn at. They do not change sides back and forth. The landing place's name is beyond the pin, as seen from the craft, where
+    /// there is room for it.
     /// </summary>
     [Theory]
     [InlineData("curiosity", 1)]
     [InlineData("curiosity", 3)]
     [InlineData("perseverance", 1)]
     [InlineData("perseverance", 3)]
+    [InlineData("tianwen-1", 1)]
     public void TheNamesKeepClearOfTheWayAhead(string id, double scale) => TestWindow.Run(() =>
     {
         using var w = new TestWindow().Load();
@@ -524,6 +526,9 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
             if (sides.Count == 0 || sides[^1] != left) sides.Add(left);
             if (Math.Abs(pin.X - craft.X) > 10) Assert.Equal(pin.X > craft.X, left);
             Assert.False(name.IntersectsWith(place));
+            if (!left && pin.X > 130) Assert.True(place.Right < pin.X, $"{minutes} min: the pin is at {pin}, its name at {place}");
+            if (left && pin.X < w.Viewport.ActualWidth - 130) Assert.True(place.Left > pin.X);
+            if (Math.Abs(pin.X - craft.X) > 20) Assert.Equal(pin.Y, place.Top + place.Height / 2, 2.0); // beside the pin, and not pushed below the craft's name
             if (Math.Abs(pin.X - craft.X) > 10) Assert.False(name.IntersectsWith(new Rect(pin.X - 2, pin.Y - 26, 4, 28)));
         }
         Assert.True(sides.Count <= 2);

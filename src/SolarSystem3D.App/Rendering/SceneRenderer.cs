@@ -639,8 +639,9 @@ public sealed class SceneRenderer
         var craft = sys.Craft;
         var craftScreen = CraftMarker = CraftOnScreen(proj, balls);
         LandingPlaceMarker = LandingPlaceOnScreen(proj, balls);
-        _labels.ShowCraft(craft?.Name ?? "", craftScreen, craft is { IsLanded: true }, LandingPlaceMarker is { } pin ? ComesFromLeft(proj, craft!, craftScreen, pin) : null);
-        _labels.ShowLandingPlace(LandingPlaceMarker);
+        bool? fromLeft = LandingPlaceMarker is { } pin ? ComesFromLeft(proj, craft!, craftScreen, pin) : null;
+        _labels.ShowCraft(craft?.Name ?? "", craftScreen, craft is { IsLanded: true }, fromLeft);
+        _labels.ShowLandingPlace(LandingPlaceMarker, fromLeft ?? true);
 
         // Then the selected body, so it wins the space among the rest.
         Point? selScreen = null;
