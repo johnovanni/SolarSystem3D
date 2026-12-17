@@ -1041,14 +1041,26 @@ public class MissionWindowTests
         Assert.Equal(1, Tabs(w).SelectedIndex);
     });
 
-    /// <summary>When a button has nothing more to do, the focus goes to its neighbor and is not lost.</summary>
+    /// <summary>
+    /// When a button has nothing more to do, the focus goes to its neighbor and is not lost. Each press goes on by one event, with the focus kept on Next
+    /// event until the last. The key is Enter: WPF's buttons take Space only while the computer's real left mouse button is up and the mouse is not captured
+    /// (ButtonBase.OnKeyDown and OnKeyUp), so during a long run a hand on the mouse lost presses here (5 of 7). Space on these buttons is pressed in
+    /// <see cref="SpaceAndEnterPressTheMissionButtonWithTheFocus"/>.
+    /// </summary>
     [Fact]
     public void AtTheLastEventTheFocusGoesToPrevious() => TestWindow.Run(() =>
     {
         using var w = Started(Voyager2);
-        w.Button("Next event").Focus();
-        for (int k = 1; k < Voyager2.Events.Count; k++) w.Press(Key.Space);
+        var next = w.Button("Next event");
+        next.Focus();
+        for (int k = 1; k < Voyager2.Events.Count; k++)
+        {
+            Assert.Same(next, Keyboard.FocusedElement);
+            w.Press(Key.Enter);
+            Assert.Equal(k, w.Vm.Missions.EventIndex);
+        }
         Assert.Equal(Voyager2.Events.Count - 1, w.Vm.Missions.EventIndex);
+        Assert.False(next.IsEnabled);
         Assert.Same(w.Button("Previous event"), Keyboard.FocusedElement);
     });
 
