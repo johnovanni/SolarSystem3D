@@ -119,7 +119,7 @@ tools/missions/.cache/venv/Scripts/python tools/missions/build_cassini_paths.py 
   move onto the ground is over 2 km, Cassini's speed falls before 10:32, or a correction is over 1,000 km.
 - **reference** writes `cassini-reference.json` for the tests: 20 random dates for each source, craft, and cruise or near a planet or moon,
   straight from the original files (for Horizons, asked again; for the Huygens tables, their own rows); every minute of Huygens' tables and its
-  touchdown; the twelve closest approaches of the plan's events table, from the original source, with the published figures; and 20 dates
+  touchdown; the twelve closest approaches of the plan's events table, from the original source, as heights above the body's shape, with the published figures; and 20 dates
   for each moon.
 - **check** compares the written file with those, with the landing place, and with the app's planets.
 
@@ -138,6 +138,14 @@ one. Huygens' coast is also moved onto Cassini at the separation, so that it lea
 reconstructions, and the app has Titan from Horizons). The fit is within 10 km in cruise, 1 km near planets and moons, and 0.1 km within
 1,500 km of Titan's ground (Huygens, and Cassini's 81 close passes of Titan).
 
+**Closest approaches.** Each is the least height above the body's IAU shape (NAIF's `pck00011.tpc`, with the body's IAU rotation), at the
+point below the craft, and is compared as a height with the published one: within 1% where the events table states it. The shapes:
+Venus a sphere of 6,051.8 km; Earth 6,378.1366 and 6,356.7519 km; Jupiter 71,492 and 66,854 km and Saturn 60,268 and 54,364 km (the 1-bar
+level); Phoebe 109.4 x 108.5 x 101.8 km; Titan 2,575.15 x 2,574.78 x 2,574.47 km; Enceladus 256.6 x 251.4 x 248.3 km. The plume pass of
+2015-10-28 (E21) is 49.0 km above the point at 83.4° S. Published figures the events table does not state are printed but not judged: the
+19,980 km of Saturn's arrival is 2.8% below the height over the 1-bar ellipsoid at 16° N (it fits the equatorial radius), the first Grand
+Finale dive's "about 3,000 km" 1.7% above, and Enceladus E2's 175 km 5.3% above the 166 km of the source.
+
 **Landing.** On today's Titan (AstroCore's rotation, IAU 2009/2015) Huygens lands at 10.573° S, 167.665° E (Atkinson, Kazeminejad and
 Lebreton, 2011). The table's last row, turned into space with the old rotation and back onto today's, is 0.78 km from there. The end of the
 descent is moved onto that place on Titan's ellipsoid, nothing at 150 km up and all of it at touchdown.
@@ -150,7 +158,7 @@ descent is moved onto that place on Titan's ellipsoid, nothing at 150 km up and 
 | Corrections | 32.2 km at most; Huygens 0.78 km onto the landing place, 7.0 km onto Cassini at the separation |
 | Reference dates where no correction reaches | worst 6.5 km in cruise, 0.51 km near planets and moons; Huygens' tables 0.016 km |
 | Huygens' touchdown | on the published place (under 1 m), at 11:38:10.770 UTC; passes 150 km at 09:10:48 UTC |
-| Closest approaches | within 0.4% of the original files (Phoebe, whose moon comes from Horizons), the rest within 0.12%; the six whose distance the events table states within 0.24% of it |
+| Closest approaches, as heights (see above) | within 0.41% of the original source's height (the most: E21 and Phoebe, whose moon comes from Horizons); the six whose height the events table states: Venus 0.08% and 0.07%, Earth 0.36%, Jupiter 0.24%, Titan (Ta) 0.03%, Enceladus (E21) 0.48% |
 | Moons | 1 km at most from Horizons |
 | Cassini at 10:32:00 UTC | 1,328 km above Saturn's 1-bar level, 34.46 km/s and still speeding up |
 

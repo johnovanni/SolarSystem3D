@@ -58,6 +58,7 @@ segments change there.
 SHA-256 of each file, with the labels that describe them:
 
 - `https://naif.jpl.nasa.gov/pub/naif/generic_kernels/lsk/naif0012.tls` `678e32bdb5a744117a467cd9601cd6b373f0e9bc9bbde1371d5eee39600a039b`
+- `https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc` `3dff7b1dbeceaa01f25467767d3fa25816051c85d162d1edf04acb310ee28bb1`
 - `https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/co_1997288_97318_launch_v1.bsp` `b4758f013b20189a75cad7d99458bd98a31c0b2a5bf7723fc5134480500694ea`
 - `https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/co_1997288_97318_launch_v1.lbl` `431ed2c97dd5e3a196679560d78e33fdb930914ece7d2fe9eb97051767dbf8b2`
 - `https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/co_1997319_99311_i_cru_v1.bsp` `45fc9a410c08f607f365241d0ae2fdee6773ffe6881624079fac010766843a58`

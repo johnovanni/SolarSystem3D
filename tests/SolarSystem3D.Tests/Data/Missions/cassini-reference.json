@@ -1,7 +1,7 @@
 {
  "source": "NASA/NAIF SPK files, the DTWG's Huygens tables (NASA PDS), and the JPL Horizons API; geometric, J2000 ecliptic, km, TDB; written by tools/missions/build_cassini_paths.py",
- "fetchedUtc": "2026-12-17T13:35:02Z",
- "notes": "rows and descents: the original sources, before any correction; movedKm: how far the corrections move the path at that time. rows: 20 random dates per source, craft, and cruise or near a planet or moon. descents: Huygens' tables every 60 rows (a minute) from the entry interface, and touchdown, from Titan's center. events: closest approaches in the plan's events table, from the original source; publishedKm is a height above radiusKm. landing: planetocentric, on Titan's ellipsoid in AstroCore's rotation.",
+ "fetchedUtc": "2026-12-17T14:07:12Z",
+ "notes": "rows and descents: the original sources, before any correction; movedKm: how far the corrections move the path at that time. rows: 20 random dates per source, craft, and cruise or near a planet or moon. descents: Huygens' tables every 60 rows (a minute) from the entry interface, and touchdown, from Titan's center. events: closest approaches in the plan's events table, from the original source: the least height above the body's IAU shape (pck00011 radiiKm), with the planetocentric place below; publishedKm is the published height. landing: planetocentric, on Titan's ellipsoid in AstroCore's rotation.",
  "landing": {
   "id": -150,
   "latitudeDeg": -10.573,
@@ -335,13 +335,19 @@
    "name": "Venus",
    "utc": "1998-04-26T13:44:41Z",
    "jdTdb": 2450930.0734292306,
-   "centerKm": 6335.55,
-   "surfaceKm": 283.75,
-   "radiusKm": 6051.8,
+   "heightKm": 283.751,
+   "centerKm": 6335.551,
+   "latitudeDeg": 15.053,
+   "eastLongitudeDeg": 247.552,
+   "radiiKm": [
+    6051.8,
+    6051.8,
+    6051.8
+   ],
    "publishedKm": 284,
-   "publishedCenterKm": 6335.8,
    "publishedSource": "PDS MISSION.CAT (https://atmos.nmsu.edu/PDS/data/hpdtwg_0001/CATALOG/MISSION.CAT)",
-   "statedInEvents": true
+   "statedInEvents": true,
+   "knownDisagreement": null
   },
   {
    "craft": -82,
@@ -349,69 +355,99 @@
    "name": "Venus",
    "utc": "1999-06-24T20:29:55Z",
    "jdTdb": 2451354.3548505125,
-   "centerKm": 6654.4,
-   "surfaceKm": 602.6,
-   "radiusKm": 6051.8,
+   "heightKm": 602.599,
+   "centerKm": 6654.399,
+   "latitudeDeg": -19.092,
+   "eastLongitudeDeg": 7.97,
+   "radiiKm": [
+    6051.8,
+    6051.8,
+    6051.8
+   ],
    "publishedKm": 603,
-   "publishedCenterKm": 6654.8,
    "publishedSource": "NASA, 602.6 km at 20:29:55 UTC as quoted in a search; https://solarsystem.nasa.gov/news/12190/cassini-completes-second-venus-flyby has about 600 km",
-   "statedInEvents": true
+   "statedInEvents": true,
+   "knownDisagreement": null
   },
   {
    "craft": -82,
    "body": 399,
    "name": "Earth",
-   "utc": "1999-08-18T03:28:26Z",
-   "jdTdb": 2451408.645483598,
+   "utc": "1999-08-18T03:28:25Z",
+   "jdTdb": 2451408.6454812833,
+   "heightKm": 1174.912,
    "centerKm": 7549.63,
-   "surfaceKm": 1171.49,
-   "radiusKm": 6378.1366,
+   "latitudeDeg": -23.506,
+   "eastLongitudeDeg": 231.381,
+   "radiiKm": [
+    6378.1366,
+    6378.1366,
+    6356.7519
+   ],
    "publishedKm": 1171,
-   "publishedCenterKm": 7549.1366,
    "publishedSource": "https://www.jpl.nasa.gov/news/cassini-successfully-completes-flyby-of-earth/",
-   "statedInEvents": true
+   "statedInEvents": true,
+   "knownDisagreement": null
   },
   {
    "craft": -82,
    "body": 599,
    "name": "Jupiter",
    "utc": "2000-12-30T10:04:22Z",
-   "jdTdb": 2451908.9204407856,
-   "centerKm": 9794457.02,
-   "surfaceKm": 9722965.02,
-   "radiusKm": 71492,
+   "jdTdb": 2451908.9204431004,
+   "heightKm": 9722965.08,
+   "centerKm": 9794457.017,
+   "latitudeDeg": 0.188,
+   "eastLongitudeDeg": 20.205,
+   "radiiKm": [
+    71492.0,
+    71492.0,
+    66854.0
+   ],
    "publishedKm": 9700000,
-   "publishedCenterKm": 9771492,
    "publishedSource": "https://science.nasa.gov/missions/cassini/cassini-celebrates-10-years-since-jupiter-encounter/ (from the cloud tops)",
-   "statedInEvents": true
+   "statedInEvents": true,
+   "knownDisagreement": null
   },
   {
    "craft": -82,
    "body": 609,
    "name": "Phoebe",
    "utc": "2004-06-11T19:33:37Z",
-   "jdTdb": 2453168.3157567666,
-   "centerKm": 2180.85,
-   "surfaceKm": 2074.35,
-   "radiusKm": 106.5,
+   "jdTdb": 2453168.315754452,
+   "heightKm": 2071.896,
+   "centerKm": 2180.855,
+   "latitudeDeg": 5.638,
+   "eastLongitudeDeg": 38.407,
+   "radiiKm": [
+    109.4,
+    108.5,
+    101.8
+   ],
    "publishedKm": 2068,
-   "publishedCenterKm": 2174.5,
    "publishedSource": "https://www.jpl.nasa.gov/news/cassini-makes-close-observations-of-phoebe/",
-   "statedInEvents": false
+   "statedInEvents": false,
+   "knownDisagreement": null
   },
   {
    "craft": -82,
    "body": 699,
    "name": "Saturn",
    "utc": "2004-07-01T02:38:22Z",
-   "jdTdb": 2453187.6107255104,
-   "centerKm": 80245.85,
-   "surfaceKm": 19977.85,
-   "radiusKm": 60268,
+   "jdTdb": 2453187.6107150936,
+   "heightKm": 20542.558,
+   "centerKm": 80245.848,
+   "latitudeDeg": 16.306,
+   "eastLongitudeDeg": 29.068,
+   "radiiKm": [
+    60268.0,
+    60268.0,
+    54364.0
+   ],
    "publishedKm": 19980,
-   "publishedCenterKm": 80248,
    "publishedSource": "https://science.nasa.gov/resource/saturn-arrival-a-guide-to-saturn-orbit-insertion/ (above the cloud tops)",
-   "statedInEvents": false
+   "statedInEvents": false,
+   "knownDisagreement": null
   },
   {
    "craft": -82,
@@ -419,27 +455,39 @@
    "name": "Titan",
    "utc": "2004-10-26T15:30:05Z",
    "jdTdb": 2453305.1466317414,
-   "centerKm": 3749.01,
-   "surfaceKm": 1174.01,
-   "radiusKm": 2575,
+   "heightKm": 1174.348,
+   "centerKm": 3749.006,
+   "latitudeDeg": 38.859,
+   "eastLongitudeDeg": 271.269,
+   "radiiKm": [
+    2575.15,
+    2574.78,
+    2574.47
+   ],
    "publishedKm": 1174,
-   "publishedCenterKm": 3749,
    "publishedSource": "https://science.nasa.gov/missions/cassini/titan-flyby-a-t-a-oct-26-2004/",
-   "statedInEvents": true
+   "statedInEvents": true,
+   "knownDisagreement": null
   },
   {
    "craft": -82,
    "body": 602,
    "name": "Enceladus",
-   "utc": "2005-07-14T19:55:21Z",
-   "jdTdb": 2453566.3308458766,
-   "centerKm": 420.49,
-   "surfaceKm": 168.39,
-   "radiusKm": 252.1,
+   "utc": "2005-07-14T19:55:22Z",
+   "jdTdb": 2453566.330855136,
+   "heightKm": 166.223,
+   "centerKm": 420.537,
+   "latitudeDeg": -21.734,
+   "eastLongitudeDeg": 28.999,
+   "radiiKm": [
+    256.6,
+    251.4,
+    248.3
+   ],
    "publishedKm": 175,
-   "publishedCenterKm": 427.1,
    "publishedSource": "https://www.jpl.nasa.gov/images/pia07723-enceladus-the-plot-thickens/",
-   "statedInEvents": false
+   "statedInEvents": false,
+   "knownDisagreement": null
   },
   {
    "craft": -82,
@@ -447,55 +495,79 @@
    "name": "Titan",
    "utc": "2006-07-22T00:25:26Z",
    "jdTdb": 2453938.518414161,
-   "centerKm": 3524.87,
-   "surfaceKm": 949.87,
-   "radiusKm": 2575,
+   "heightKm": 950.4,
+   "centerKm": 3524.873,
+   "latitudeDeg": 85.399,
+   "eastLongitudeDeg": 41.096,
+   "radiiKm": [
+    2575.15,
+    2574.78,
+    2574.47
+   ],
    "publishedKm": 950,
-   "publishedCenterKm": 3525,
    "publishedSource": "https://science.nasa.gov/missions/cassini/titan-flyby-t-16-july-22-2006-utc/",
-   "statedInEvents": false
+   "statedInEvents": false,
+   "knownDisagreement": null
   },
   {
    "craft": -82,
    "body": 602,
    "name": "Enceladus",
    "utc": "2015-10-28T15:22:42Z",
-   "jdTdb": 2457324.141548408,
-   "centerKm": 297.37,
-   "surfaceKm": 49.07,
-   "radiusKm": 248.3,
+   "jdTdb": 2457324.141547251,
+   "heightKm": 49.026,
+   "centerKm": 297.374,
+   "latitudeDeg": -83.418,
+   "eastLongitudeDeg": 291.419,
+   "radiiKm": [
+    256.6,
+    251.4,
+    248.3
+   ],
    "publishedKm": 49,
-   "publishedCenterKm": 297.3,
-   "publishedSource": "https://www.jpl.nasa.gov/news/deepest-ever-dive-through-enceladus-plume-completed/ (over the south pole, so the radius is Enceladus's polar one, pck00011)",
-   "statedInEvents": true
+   "publishedSource": "https://www.jpl.nasa.gov/news/deepest-ever-dive-through-enceladus-plume-completed/",
+   "statedInEvents": true,
+   "knownDisagreement": null
   },
   {
    "craft": -82,
    "body": 606,
    "name": "Titan",
    "utc": "2017-04-22T06:08:07Z",
-   "jdTdb": 2457865.7564361757,
-   "centerKm": 3554.74,
-   "surfaceKm": 979.74,
-   "radiusKm": 2575,
+   "jdTdb": 2457865.756435018,
+   "heightKm": 980.217,
+   "centerKm": 3554.742,
+   "latitudeDeg": 65.489,
+   "eastLongitudeDeg": 259.473,
+   "radiiKm": [
+    2575.15,
+    2574.78,
+    2574.47
+   ],
    "publishedKm": 979,
-   "publishedCenterKm": 3554,
    "publishedSource": "https://www.jpl.nasa.gov/news/cassini-completes-final-and-fateful-titan-flyby/",
-   "statedInEvents": false
+   "statedInEvents": false,
+   "knownDisagreement": null
   },
   {
    "craft": -82,
    "body": 699,
    "name": "Saturn",
-   "utc": "2017-04-26T09:03:35Z",
-   "jdTdb": 2457869.878284555,
-   "centerKm": 63173.06,
-   "surfaceKm": 2905.06,
-   "radiusKm": 60268,
+   "utc": "2017-04-26T09:02:43Z",
+   "jdTdb": 2457869.8776873327,
+   "heightKm": 2947.788,
+   "centerKm": 63184.395,
+   "latitudeDeg": -3.849,
+   "eastLongitudeDeg": 318.709,
+   "radiiKm": [
+    60268.0,
+    60268.0,
+    54364.0
+   ],
    "publishedKm": 3000,
-   "publishedCenterKm": 63268,
    "publishedSource": "https://www.jpl.nasa.gov/news/nasa-spacecraft-dives-between-saturn-and-its-rings/ (about 3,000 km from the cloud tops)",
-   "statedInEvents": false
+   "statedInEvents": false,
+   "knownDisagreement": null
   }
  ],
  "descents": [

@@ -42,10 +42,11 @@ DTWG = "https://atmos.nmsu.edu/PDS/data/hpdtwg_0001/"
 LAUNCH, INNER, OUTER = "co_1997288_97318_launch_v1.bsp", "co_1997319_99311_i_cru_v1.bsp", "co_1999312_01066_o_cru_v1.bsp"
 APPROACH, COAST = "041014R_SCPSE_01066_04199.bsp", "050214R_SCPSE_04336_05015.bsp"
 ENTRY_TABLE, DESCENT_TABLE, OLD_TITAN = "HUY_DTWG_ENTRY_EME2000_POS.TAB", "HUY_DTWG_DESCENT_POS.TAB", "050214_PCK.TXT"
-LEAPS, HORIZONS_SOURCE = "naif0012.tls", "JPL Horizons"
+LEAPS, SHAPES, HORIZONS_SOURCE = "naif0012.tls", "pck00011.tpc", "JPL Horizons"
 # file: where it is, SHA-256, what its own notes say (None for files that only describe another one)
 DOWNLOADS = {
     LEAPS: (NAIF + "generic_kernels/lsk/", "678e32bdb5a744117a467cd9601cd6b373f0e9bc9bbde1371d5eee39600a039b", None),
+    SHAPES: (NAIF + "generic_kernels/pck/", "3dff7b1dbeceaa01f25467767d3fa25816051c85d162d1edf04acb310ee28bb1", None),
     LAUNCH: (NAIF + PDS_SPK, "b4758f013b20189a75cad7d99458bd98a31c0b2a5bf7723fc5134480500694ea",
              '`PRODUCT_VERSION_TYPE = ACTUAL`. Its notes: "created by merging regular reconstructed SPK files"; '
              '"contained only reconstructed trajectories". Made from 000331R_SK_LP0_V1P32, whose notes say "Final, archival trajectory '
@@ -103,29 +104,32 @@ MAX_SITE_KM, MAX_SOLID_KM, MAX_TOUCHDOWN_KM = 2.0, 1_000, 1.0
 FIT_CRUISE_KM, FIT_NEAR_KM, FIT_LOW_KM = 10.0, 1.0, 0.1
 CHECK_JOINT_KM, CHECK_SITE_KM, CHECK_PUBLISHED, MAX_BYTES = 50.0, 1.0, 0.01, 3_000_000
 RANDOM_DATES, SEED = 20, 20261217
+# Closest approaches whose published height the sources do not meet within 1%: (body, around) and where the disagreement is written down
+KNOWN = {}
 
 # JPL Horizons: Cassini from Saturn every 10 minutes, and every 20 seconds where that is not enough; the moons every hour
 COARSE_STEP, DENSE_STEP, END_STEP, MOON_STEP, CHUNK = 600, 20, 10, 3600, 40_000
 FLAG_KMS, DENSE_MARGIN = 5e-5, 3600          # speed that 10-minute samples miss by more than this (km/s) gets samples every 20 s, an hour around
 TOUR_START, MOON_START, MOON_END = "2004-07-01T14:00:00", "2004-05-29", "2017-09-18"
 
-# Closest approaches in the plan's events table: craft, body, around (UTC), published height km (None: not published), radius km,
-# where it is published, and whether the events table states the distance (then it must be met within 1%)
-EVENTS = [(CASSINI, VENUS, "1998-04-26T13:45", 284, 6051.8, "PDS MISSION.CAT (https://atmos.nmsu.edu/PDS/data/hpdtwg_0001/CATALOG/MISSION.CAT)", True),
-          (CASSINI, VENUS, "1999-06-24T20:30", 603, 6051.8, "NASA, 602.6 km at 20:29:55 UTC as quoted in a search; "
+# Closest approaches in the plan's events table: craft, body, around (UTC), published height km, where it is published, and whether the
+# events table states the distance (then the height must be met within 1%). Heights are above the body's IAU shape in pck00011, at the point
+# below the craft: a sphere for Venus, the 1-bar ellipsoids of Jupiter and Saturn, Earth's ellipsoid, three axes for Phoebe, Titan, Enceladus.
+EVENTS = [(CASSINI, VENUS, "1998-04-26T13:45", 284, "PDS MISSION.CAT (https://atmos.nmsu.edu/PDS/data/hpdtwg_0001/CATALOG/MISSION.CAT)", True),
+          (CASSINI, VENUS, "1999-06-24T20:30", 603, "NASA, 602.6 km at 20:29:55 UTC as quoted in a search; "
            "https://solarsystem.nasa.gov/news/12190/cassini-completes-second-venus-flyby has about 600 km", True),
-          (CASSINI, EARTH, "1999-08-18T03:28", 1171, 6378.1366, "https://www.jpl.nasa.gov/news/cassini-successfully-completes-flyby-of-earth/", True),
-          (CASSINI, JUPITER, "2000-12-30T10:05", 9_700_000, 71492,
+          (CASSINI, EARTH, "1999-08-18T03:28", 1171, "https://www.jpl.nasa.gov/news/cassini-successfully-completes-flyby-of-earth/", True),
+          (CASSINI, JUPITER, "2000-12-30T10:05", 9_700_000,
            "https://science.nasa.gov/missions/cassini/cassini-celebrates-10-years-since-jupiter-encounter/ (from the cloud tops)", True),
-          (CASSINI, PHOEBE, "2004-06-11T19:33", 2068, 106.5, "https://www.jpl.nasa.gov/news/cassini-makes-close-observations-of-phoebe/", False),
-          (CASSINI, SATURN, "2004-07-01T02:38", 19_980, 60268,
+          (CASSINI, PHOEBE, "2004-06-11T19:33", 2068, "https://www.jpl.nasa.gov/news/cassini-makes-close-observations-of-phoebe/", False),
+          (CASSINI, SATURN, "2004-07-01T02:38", 19_980,
            "https://science.nasa.gov/resource/saturn-arrival-a-guide-to-saturn-orbit-insertion/ (above the cloud tops)", False),
-          (CASSINI, TITAN, "2004-10-26T15:30", 1174, 2575, "https://science.nasa.gov/missions/cassini/titan-flyby-a-t-a-oct-26-2004/", True),
-          (CASSINI, 602, "2005-07-14T19:55", 175, 252.1, "https://www.jpl.nasa.gov/images/pia07723-enceladus-the-plot-thickens/", False),
-          (CASSINI, TITAN, "2006-07-22T00:25", 950, 2575, "https://science.nasa.gov/missions/cassini/titan-flyby-t-16-july-22-2006-utc/", False),
-          (CASSINI, 602, "2015-10-28T15:22", 49, 248.3, "https://www.jpl.nasa.gov/news/deepest-ever-dive-through-enceladus-plume-completed/ (over the south pole, so the radius is Enceladus's polar one, pck00011)", True),
-          (CASSINI, TITAN, "2017-04-22T06:08", 979, 2575, "https://www.jpl.nasa.gov/news/cassini-completes-final-and-fateful-titan-flyby/", False),
-          (CASSINI, SATURN, "2017-04-26T09:03", 3000, 60268,
+          (CASSINI, TITAN, "2004-10-26T15:30", 1174, "https://science.nasa.gov/missions/cassini/titan-flyby-a-t-a-oct-26-2004/", True),
+          (CASSINI, 602, "2005-07-14T19:55", 175, "https://www.jpl.nasa.gov/images/pia07723-enceladus-the-plot-thickens/", False),
+          (CASSINI, TITAN, "2006-07-22T00:25", 950, "https://science.nasa.gov/missions/cassini/titan-flyby-t-16-july-22-2006-utc/", False),
+          (CASSINI, 602, "2015-10-28T15:22", 49, "https://www.jpl.nasa.gov/news/deepest-ever-dive-through-enceladus-plume-completed/", True),
+          (CASSINI, TITAN, "2017-04-22T06:08", 979, "https://www.jpl.nasa.gov/news/cassini-completes-final-and-fateful-titan-flyby/", False),
+          (CASSINI, SATURN, "2017-04-26T09:03", 3000,
            "https://www.jpl.nasa.gov/news/nasa-spacecraft-dives-between-saturn-and-its-rings/ (about 3,000 km from the cloud tops)", False)]
 
 
@@ -157,12 +161,15 @@ def leaps():
 
 
 def load(*files):
-    """Makes these the only files SPICE has open, with the leap seconds."""
+    """Makes these the only files SPICE has open, with the leap seconds, and today's shapes and rotations of the bodies (not with the
+    old rotation of Titan, which would mix with them)."""
     global _loaded
     if _loaded == files:
         return
     sp.kclear()
     sp.furnsh(os.path.join(KERNELS, LEAPS))
+    if OLD_TITAN not in files:
+        sp.furnsh(os.path.join(KERNELS, SHAPES))
     for file in files:
         sp.furnsh(os.path.join(KERNELS, file))
     _loaded = files
@@ -888,17 +895,34 @@ def horizons_at(body, center, times):
     return base.horizons_at(body, center, np.array(times, float))
 
 
-def event_distance(craft, body, around):
-    """The closest approach as the original source has it: Cassini's own file and its planets, or Horizons' Cassini from the body's center."""
+def above(body, t, km):
+    """Height above the body's IAU shape (pck00011) at the point below the craft, and that point's planetocentric latitude and east longitude.
+    km is from the body's center, J2000 ecliptic."""
+    if _loaded is None or OLD_TITAN in _loaded:
+        load()
+    fixed = sp.pxform("ECLIPJ2000", f"IAU_{NAMES[body].upper()}", t) @ km
+    point, height = sp.nearpt(fixed, *sp.bodvcd(body, "RADII", 3)[1])
+    _, longitude, latitude = sp.reclat(point)
+    return float(height), float(np.degrees(latitude)), float(np.degrees(longitude)) % 360
+
+
+def lowest(position, body, around):
+    """The closest approach: the time of the least height above the body's shape, the height, the distance from the center, and the place below."""
+    when, height = base.closest(lambda times: np.array([above(body, t, p)[0] for t, p in zip(times, position(times))]), around)
+    km = position(np.array([when]))[0]
+    _, latitude, longitude = above(body, when, km)
+    return when, height, float(np.linalg.norm(km)), latitude, longitude
+
+
+def event_source(craft, body, around):
+    """Cassini from the body's center, as the original source has it: Cassini's own file and its planets and moons, or Horizons' Cassini."""
     if around >= tour_times()[0]:
         first = round(around) // 60 * 60 - 3600
         rows, _ = horizons(craft, body, first, first + 7200, 720, False)
-        samples = Samples(rows)
-        return base.closest(lambda t: np.linalg.norm(samples.at(t), axis=1), around)
+        return Samples(rows).at
     starts = source_starts()
     k = max(i for i, s in enumerate(starts[:-1]) if s <= around)
-    file = SOURCES[k][1]
-    return base.closest(lambda t: np.linalg.norm(native(file, craft, body, t, starts[k], starts[k + 1]), axis=1), around)
+    return lambda t: native(SOURCES[k][1], craft, body, t, starts[k], starts[k + 1])
 
 
 def reference():
@@ -948,11 +972,12 @@ def reference():
         km = horizons_at(body, SATURN, times)
         moons += [dict(id=body, center=SATURN, jdTdb=jd_of(t), xKm=p[0], yKm=p[1], zKm=p[2]) for t, p in sorted(zip(times, km.tolist()))]
         print(f"{NAMES[body]}: {RANDOM_DATES} dates", flush=True)
-    for craft, body, around, published, radius, where, stated in EVENTS:
-        when, km = event_distance(craft, body, utc(around))
-        events.append(dict(craft=craft, body=body, name=NAMES[body], utc=utc_text(when), jdTdb=jd_of(when), centerKm=round(km, 2), surfaceKm=round(km - radius, 2),
-                           radiusKm=radius, publishedKm=published, publishedCenterKm=published + radius, publishedSource=where, statedInEvents=stated))
-        print(f"{CRAFT[craft]} at {NAMES[body]}: {km - radius:,.1f} km up at {utc_text(when)} (published {published:,} km)", flush=True)
+    for craft, body, around, published, where, stated in EVENTS:
+        when, height, km, latitude, longitude = lowest(event_source(craft, body, utc(around)), body, utc(around))
+        events.append(dict(craft=craft, body=body, name=NAMES[body], utc=utc_text(when), jdTdb=jd_of(when), heightKm=round(height, 3), centerKm=round(km, 3),
+                           latitudeDeg=round(latitude, 3), eastLongitudeDeg=round(longitude, 3), radiiKm=[float(r) for r in sp.bodvcd(body, "RADII", 3)[1]],
+                           publishedKm=published, publishedSource=where, statedInEvents=stated, knownDisagreement=KNOWN.get((body, around))))
+        print(f"{CRAFT[craft]} at {NAMES[body]}: {height:,.2f} km up at {utc_text(when)}, over {latitude:.2f}, {longitude:.2f} E (published {published:,} km)", flush=True)
     place, away = site_check()
     down = path[-1].end
     doc = dict(source="NASA/NAIF SPK files, the DTWG's Huygens tables (NASA PDS), and the JPL Horizons API; geometric, J2000 ecliptic, km, TDB; "
@@ -961,7 +986,8 @@ def reference():
                notes="rows and descents: the original sources, before any correction; movedKm: how far the corrections move the path at that time. "
                      "rows: 20 random dates per source, craft, and cruise or near a planet or moon. descents: Huygens' tables every 60 rows (a minute) "
                      "from the entry interface, and touchdown, from Titan's center. events: closest approaches in the plan's events table, from the "
-                     "original source; publishedKm is a height above radiusKm. landing: planetocentric, on Titan's ellipsoid in AstroCore's rotation.",
+                     "original source: the least height above the body's IAU shape (pck00011 radiiKm), with the planetocentric place below; "
+                     "publishedKm is the published height. landing: planetocentric, on Titan's ellipsoid in AstroCore's rotation.",
                landing=dict(id=HUYGENS, latitudeDeg=LANDING[0], longitudeEastDeg=LANDING[1], touchdownUtc=utc_text(down, 3), touchdownJdTdb=jd_of(down),
                             passes150KmUtc=utc_text(above, 1), passes150KmJdTdb=jd_of(above), tableLatitudeDeg=place[0], tableLongitudeEastDeg=place[1],
                             tableKmFromPlace=away, separationUtc=SEPARATION + "Z", separationJdTdb=jd_of(utc(SEPARATION))),
@@ -1038,7 +1064,7 @@ def check():
     for e in doc["events"]:
         craft, body = e["craft"], e["body"]
 
-        def distance(times):
+        def position(times):
             out = []
             for t in times:
                 p, piece = evaluate(tracks[craft], jd_of(t))
@@ -1046,13 +1072,19 @@ def check():
                     p = p - moon_at(body, jd_of(t))
                 elif piece[2] != body:
                     raise SystemExit(f"Cassini at {NAMES[body]} is not stored from its center.")
-                out.append(np.linalg.norm(p))
+                out.append(p)
             return np.array(out)
-        when, got = base.closest(distance, t_of(e["jdTdb"]))
-        published = abs(got / e["publishedCenterKm"] - 1)
-        judge(abs(got / e["centerKm"] - 1) <= 0.01 and abs(when - t_of(e["jdTdb"])) <= 60 and (published <= CHECK_PUBLISHED or not e["statedInEvents"]),
-              f"Cassini at {e['name']}: {got - e['radiusKm']:,.1f} km up at {utc_text(when)}; the source {e['surfaceKm']:,.1f} km at {e['utc']}; "
-              f"published {e['publishedKm']:,} km, {100 * published:.2f}% off from the center" + ("" if e["statedInEvents"] else " (not stated in the events table)"))
+        when, km_up, _, latitude, longitude = lowest(position, body, t_of(e["jdTdb"]))
+        published = abs(km_up / e["publishedKm"] - 1)
+        text = (f"Cassini at {e['name']}: {km_up:,.2f} km up at {utc_text(when)} over {latitude:.2f}, {longitude:.2f} E; the source {e['heightKm']:,.2f} km at "
+                f"{e['utc']}; published {e['publishedKm']:,} km, {100 * published:.2f}% off")
+        same = abs(km_up / e["heightKm"] - 1) <= 0.01 and abs(when - t_of(e["jdTdb"])) <= 60
+        if not e["statedInEvents"]:
+            judge(same, text + " (the events table states no distance)")
+        elif published > CHECK_PUBLISHED and e["knownDisagreement"]:
+            judge(same, text + f" (LISTED DISAGREEMENT: {e['knownDisagreement']})")
+        else:
+            judge(same and published <= CHECK_PUBLISHED, text)
     if failed:
         raise SystemExit(f"{len(failed)} checks failed.")
 
