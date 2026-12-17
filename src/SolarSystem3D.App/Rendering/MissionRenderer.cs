@@ -149,5 +149,6 @@ public sealed class MissionRenderer
     /// <summary>The paths of the other craft.</summary>
     internal Point3DCollection OtherPoints => _others.Points;
 
-    private static Point3DCollection Points(IEnumerable<Vector3d> points) => new(points.Select(p => new Point3D(p.X, p.Y, p.Z)));
+    /// <summary>Made from an array, whose size is known, so that the collection is made at its size at once: a line is made again at every step riding along.</summary>
+    private static Point3DCollection Points(IEnumerable<Vector3d> points) => new(points.Select(p => new Point3D(p.X, p.Y, p.Z)).ToArray());
 }

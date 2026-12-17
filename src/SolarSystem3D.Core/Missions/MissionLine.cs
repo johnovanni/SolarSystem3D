@@ -37,6 +37,14 @@ public sealed class MissionLine
     /// <summary>Forget the known points beyond this many. A build uses about 2,000 and adds about 100.</summary>
     private const int MostKnown = 20_000;
 
+    /// <summary>
+    /// In a long stay in orbit the line is only split again at the craft until the craft has moved by this part of the camera's distance from it. A build
+    /// cuts the pieces finer near the craft: one this far from where it was built is at most 0.3 times as long, and turns by at most 1.5 degrees, so it
+    /// is within about 0.0033 of its length (1e-4 of the camera's distance) of the path. Measured on Cassini's orbits, the path is then nowhere more than
+    /// 0.27 pixels farther from the line than from one built at that moment (MissionGeometryTests).
+    /// </summary>
+    private const double SplitFor = 0.1;
+
     private readonly PathTrack _track;
     private readonly Func<string, double, Vector3d> _bodyPositionAt;
     private List<Vector3d> _past = [], _future = [];
@@ -49,6 +57,8 @@ public sealed class MissionLine
     private Matrix3d? _ground; // the axes that the points are in, if they turn with a planet
     private double _groundJd;
     private Part _part;
+    private List<PathLines.Point> _dated = []; // in a long stay, the pieces of the last build in order of date, the craft's place among them
+    private (double From, double To)? _orbit; // in a long stay, the orbit the craft was on at the last build: the line is only split again while it is on it
 
     /// <summary>Where on its path the craft is.</summary>
     private enum Part { Flying, InOrbit, Landed }
@@ -114,7 +124,7 @@ public sealed class MissionLine
         if (part == Part.Flying && !_track.Covers(jdNow))
         {
             if (FrameBodyId is null) return false;
-            (FrameBodyId, _past, _future, _ground, Placed) = (null, [], [], null, null);
+            (FrameBodyId, _past, _future, _ground, Placed, _orbit, _dated) = (null, [], [], null, null, null, []);
             return true;
         }
 
@@ -139,11 +149,15 @@ public sealed class MissionLine
         }
         else _ground = null;
         Placed = placed;
-        double moved = (craft - _builtAt).Length;
-        bool craftShows = moved > 0 && !(moved <= Shows * (craft - view.Eye).Length);
+        double moved = (craft - _builtAt).Length, away = (craft - view.Eye).Length;
+        bool craftShows = moved > 0 && !(moved <= Shows * away);
         bool viewChanged = (view.Eye - _builtFor.Eye).Length > ViewChange * _clearance ||
                            Math.Abs(view.PixelsPerRadian - _builtFor.PixelsPerRadian) > ViewChange * _builtFor.PixelsPerRadian;
-        if (frame != FrameBodyId || part != _part || craftShows || viewChanged)
+        // In a long stay in orbit the two orbits drawn stay the same until the craft passes the next apoapsis (or goes back past the last one): there
+        // the line is split again at the craft, and built again only when the pieces near it would show their corners.
+        bool split = _orbit is { } orbit && orbit.From <= jdNow && jdNow < orbit.To && frame == FrameBodyId && part == _part && !viewChanged &&
+                     moved <= SplitFor * away;
+        if (!split && (frame != FrameBodyId || part != _part || craftShows || viewChanged))
         {
             if (frame != FrameBodyId || _known.Count > MostKnown) _known.Clear();
             var (from, to) = PathLines.Span(_track, frame, part == Part.InOrbit ? jdNow : end);
@@ -152,14 +166,48 @@ public sealed class MissionLine
                 _landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu, placed);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
             (FrameBodyId, _part, _builtAt, _end, _builtFor, _clearance, Span) = (frame, part, craft, craft, view, clearance, (from, to));
+            // Only a plain path of one kind can be split again anywhere: no dashes (their sizes depend on where the craft is), and not over a turning ground.
+            _orbit = part == Part.Flying && placed is null && frame != PathLines.SunId && double.IsPositiveInfinity(clearance) ? PathLines.OrbitAt(_track, frame, end) : null;
+            _dated = _orbit is null ? [] : [.. past, .. future];
             Builds++;
             return true;
         }
         if (craft == _end) return changed;
+        if (split)
+        {
+            SplitAt(jdNow, craft);
+            return true;
+        }
         _end = craft;
         if (_past.Count > 0) _past[^1] = craft;
         if (_future.Count > 0) _future[0] = craft;
         return true;
+    }
+
+    /// <summary>
+    /// Splits the pieces of the last build into the past and the future at the craft, as a build does: the piece that the craft is on is cut at it. The
+    /// pieces are pairs in order of date that join end to end, so the one it is on is found by halving.
+    /// </summary>
+    private void SplitAt(double jdNow, Vector3d craft)
+    {
+        int pairs = _dated.Count / 2, low = 0, high = pairs;
+        while (low < high) // the first piece that ends after the craft
+        {
+            int middle = (low + high) / 2;
+            if (_dated[2 * middle + 1].Jd <= jdNow) low = middle + 1;
+            else high = middle;
+        }
+        var (past, future) = (new List<Vector3d>(2 * low + 2), new List<Vector3d>(2 * (pairs - low) + 2));
+        for (int k = 0; k < 2 * low; k++) past.Add(_dated[k].At);
+        int next = low;
+        if (low < pairs && _dated[2 * low].Jd <= jdNow)
+        {
+            if (_dated[2 * low].Jd < jdNow) past.AddRange([_dated[2 * low].At, craft]);
+            future.AddRange([craft, _dated[2 * low + 1].At]);
+            next++;
+        }
+        for (int k = 2 * next; k < _dated.Count; k++) future.Add(_dated[k].At);
+        (_past, _future, _end) = (past, future, craft);
     }
 }
 

@@ -768,6 +768,89 @@ public class MissionGeometryTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Riding along in a long stay, the line of two orbits is not built again at every step, as it was (718 pieces, +30% of the app's own work in 2012): it is
+    /// split again at the craft, and built again only when the craft passes the next apoapsis, when the view changes, or when the craft has moved by a tenth
+    /// of the camera's distance, so that the pieces near it stay fine. At every step it ends at the craft, covers the same dates, and is nowhere farther from
+    /// the path than one built from nothing by half a pixel.
+    /// </summary>
+    [Theory]
+    [InlineData("2012-03-15", 585_000, 20)] // the app's ride-along camera then: 201 builds before
+    [InlineData("2012-03-15", 5_000, 50)]
+    [InlineData("2005-07-14 16:00", 5_000, 100)] // on the way in to Enceladus: near the camera the craft soon moves by a tenth of its distance
+    public void ARunningLineInALongStayIsSplitAgainNotBuilt(string date, double cameraKm, int mostBuilds)
+    {
+        var track = Track(Cassini);
+        var line = new MissionLine(track, Planets.PositionAt);
+        double now = Jd(date);
+        var offset = new Vector3d(0.6, -0.64, 0.48) * (cameraKm / AuKm); // riding along: the camera keeps its place beside the craft
+        var view = new PathView(offset, PixelsPerRadian(1150));
+        line.Update(now, PathFrame.Flyby, HelioAt(track, now), view);
+        const int steps = 200;
+        double stepDays = cameraKm > 100_000 ? 0.01 : 0.0002; // the bench's steps; near the craft, a clock slowed for an event (720 s a second, 24 s a frame)
+        double more = 0, worst = 0, worstFresh = 0;
+        var watch = Stopwatch.StartNew();
+        for (int k = 1; k <= steps; k++)
+        {
+            line.Update(now += stepDays, PathFrame.Flyby, HelioAt(track, now), view);
+            Assert.Equal(track.RelativeAt(now), line.Past[^1]);
+            Assert.Equal(track.RelativeAt(now), line.Future[0]);
+            Assert.Equal(PathLines.Span(track, "699", now), line.Span);
+            if (k % 20 != 0) continue;
+            var off = PixelsOffThePath(track, line, now, view);
+            (more, worst, worstFresh) = (Math.Max(more, off.More), Math.Max(worst, off.Kept), Math.Max(worstFresh, off.Fresh));
+        }
+        double ms = watch.Elapsed.TotalMilliseconds / steps;
+        output.WriteLine($"{date}, camera {cameraKm:N0} km: {line.Builds} builds in {steps} steps, {ms:F2} ms a step, " +
+                         $"{line.Past.Count + line.Future.Count} points; the path is at most {more:F3} pixels farther off the line than off one built from nothing " +
+                         $"(at most {worst:F3} and {worstFresh:F3})");
+        Assert.True(line.Builds <= mostBuilds, $"{line.Builds} builds");
+        Assert.True(more < 0.5, $"{more:F3} pixels");
+
+        // Past the next apoapsis: the line is of the next two orbits, built again.
+        var (builds, until) = (line.Builds, line.Span.To);
+        while (now < until + 0.01) line.Update(now += 0.05, PathFrame.Flyby, HelioAt(track, now), view);
+        Assert.True(line.Builds > builds);
+        Assert.Equal(PathLines.Span(track, "699", now), line.Span);
+        Assert.True(PixelsOffThePath(track, line, now, view).More < 0.5);
+
+        // A change of the view (another size of the window) builds it again at once.
+        builds = line.Builds;
+        line.Update(now += stepDays, PathFrame.Flyby, HelioAt(track, now), view with { PixelsPerRadian = view.PixelsPerRadian * 1.5 });
+        Assert.Equal(builds + 1, line.Builds);
+    }
+
+    /// <summary>
+    /// How far the path is from the line drawn, in pixels, at most more than from a line built from nothing for the same date and camera; and how far at most
+    /// from either. The places on the path are a second apart at the craft and farther apart away from it, as the pieces are, each from the nearest piece.
+    /// (A line built from nothing is itself up to a pixel off the path far from the craft, where its pieces are long.)
+    /// </summary>
+    private static (double More, double Kept, double Fresh) PixelsOffThePath(PathTrack track, MissionLine line, double now, PathView view)
+    {
+        var eye = view.Eye - line.CenterInScene;
+        var (from, to) = PathLines.Span(track, "699", now);
+        var (past, future, _) = PathLines.BuildDated(track, "699", now, from, to, Planets.PositionAt, view with { Eye = eye });
+        var fresh = past.Concat(future).Select(p => p.At).ToList();
+        var kept = line.Past.Concat(line.Future).ToList();
+        var places = new List<Vector3d>();
+        for (double seconds = 1; seconds < (to - from) * 86_400; seconds *= 1.03)
+            foreach (double jd in new[] { now - seconds / 86_400, now + seconds / 86_400 })
+                if (jd > from && jd < to) places.Add(track.RelativeAt(jd));
+        double Off(List<Vector3d> pairs, Vector3d p)
+        {
+            double nearest = double.PositiveInfinity;
+            for (int k = 0; k + 1 < pairs.Count; k += 2)
+            {
+                var (a, b) = (pairs[k], pairs[k + 1]);
+                double t = Math.Clamp(Vector3d.Dot(p - a, b - a) / Math.Max(1e-40, (b - a).LengthSquared), 0, 1);
+                nearest = Math.Min(nearest, (a + (b - a) * t - p).Length);
+            }
+            return nearest / (p - eye).Length * view.PixelsPerRadian;
+        }
+        var off = places.Select(p => (Kept: Off(kept, p), Fresh: Off(fresh, p))).ToList();
+        return (off.Max(o => o.Kept - o.Fresh), off.Max(o => o.Kept), off.Max(o => o.Fresh));
+    }
+
+    /// <summary>
     /// The whole path at Saturn: every orbit, from the arrival to the end, without a break, each point on the path. They are built once, so they are made of
     /// few pieces that still look round from any distance.
     /// </summary>
