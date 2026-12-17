@@ -5,8 +5,9 @@ namespace SolarSystem3D.Core.Missions;
 
 /// <summary>
 /// The paths of the spacecraft, and of the moons they passed, from NASA's files and JPL Horizons. The data files are made by
-/// tools/missions/build_paths.py (voyager.paths, which also describes the format) and build_mars_paths.py (mars.paths). Their sources are in
-/// Data/Embedded/Missions/CREDITS.md and MARS-CREDITS.md. Every embedded <c>*.paths</c> file is read, and each track is in one file only.
+/// tools/missions/build_paths.py (voyager.paths, which also describes the format), build_mars_paths.py (mars.paths) and build_cassini_paths.py
+/// (cassini.paths). Their sources are in Data/Embedded/Missions/CREDITS.md, MARS-CREDITS.md and CASSINI-CREDITS.md. Every embedded <c>*.paths</c>
+/// file is read. A spacecraft's track is in one file only; a moon's may come from several, for flybys on different dates.
 /// </summary>
 public sealed class PathData
 {
@@ -33,7 +34,11 @@ public sealed class PathData
 
     private PathData(Dictionary<int, PathTrack> tracks, Dictionary<int, string> files) => (_tracks, _files) = (tracks, files);
 
-    /// <summary>All the tracks of several files together. Throws <see cref="InvalidDataException"/> naming both files if two have the same track.</summary>
+    /// <summary>
+    /// All the tracks of several files together. A moon's track (a positive id) may be in several files when their dates do not overlap: the
+    /// pieces join in date order, and the time between them is a gap. Throws <see cref="InvalidDataException"/> naming both files if two have
+    /// the same spacecraft (a negative id), or the same moon on the same dates.
+    /// </summary>
     public static PathData Join(params (string Name, PathData Data)[] files)
     {
         ArgumentNullException.ThrowIfNull(files);
@@ -42,8 +47,17 @@ public sealed class PathData
         foreach (var (name, data) in files)
             foreach (var (id, track) in data._tracks)
             {
-                if (!tracks.TryAdd(id, track)) throw new InvalidDataException($"Track {id} is in both {origin[id]} and {name}.");
-                origin[id] = name;
+                if (tracks.TryAdd(id, track))
+                {
+                    origin[id] = name;
+                    continue;
+                }
+                if (id < 0) throw new InvalidDataException($"Track {id} is in both {origin[id]} and {name}.");
+                var pieces = tracks[id].Pieces.Concat(track.Pieces).OrderBy(p => p.Start).ToArray();
+                if (pieces.Zip(pieces.Skip(1)).Any(p => p.First.End > p.Second.Start))
+                    throw new InvalidDataException($"Track {id} is in both {origin[id]} and {name}, on the same dates.");
+                tracks[id] = new PathTrack(pieces);
+                origin[id] = $"{origin[id]} and {name}";
             }
         return new PathData(tracks, origin);
     }

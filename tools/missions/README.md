@@ -1,6 +1,7 @@
 # Mission path tools
 
-Two tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, and `build_mars_paths.py` the Mars missions (at the end).
+Three tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions, and
+`build_cassini_paths.py` Cassini and Huygens (both at the end).
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
 planets they passed during the flybys. The app never runs it; only this tool uses the network.
@@ -97,3 +98,60 @@ later one. The fit is within 10 km in cruise, 1 km near planets, and 0.1 km belo
 | Step between pieces, with the app's planets | 2.00 km at most |
 
 The file is 73,692 bytes.
+
+## Cassini and Huygens: `build_cassini_paths.py`
+
+It makes `cassini.paths`: Cassini (-82) from launch to its last signal at Saturn, 2017-09-15 10:32:00 UTC, and Huygens (-150) from its
+separation, 2004-12-25 02:00 UTC, to the ground of Titan. Both are solid all the way. It also holds the moons of Saturn during Cassini's close
+passes. It has the same four commands, uses the same venv, and shares the fitting and the file format with `build_paths.py`.
+
+```
+tools/missions/.cache/venv/Scripts/python tools/missions/build_cassini_paths.py fetch      # then build, reference, check
+```
+
+- **fetch** downloads NASA's three merged cruise files and two reconstructions from NAIF, and the Huygens tables of the DTWG from NASA's
+  Planetary Data System (about 66 MB, into `.cache/cassini-kernels`; the PDS Atmospheres server drops connections, so it tries again). It stops
+  if a file has changed. From JPL Horizons it asks for Cassini from Saturn every 10 minutes for the 13 years, every 20 seconds around the
+  506 places where 10 minutes are not enough (close passes of Titan, and burns: found from Horizons' own speeds), and the nine moons every
+  hour (about 700,000 rows, into `.cache/cassini-horizons`).
+- **build** checks Huygens' landing place on today's Titan and Cassini's last minutes, then joins, fits and writes the file, and
+  `CASSINI-CREDITS.md` down to "Event sources". It stops if the table's touchdown is over 1 km from the published place on today's Titan, the
+  move onto the ground is over 2 km, Cassini's speed falls before 10:32, or a correction is over 1,000 km.
+- **reference** writes `cassini-reference.json` for the tests: 20 random dates for each source, craft, and cruise or near a planet or moon,
+  straight from the original files (for Horizons, asked again; for the Huygens tables, their own rows); every minute of Huygens' tables and its
+  touchdown; the twelve closest approaches of the plan's events table, from the original source, with the published figures; and 20 dates
+  for each moon.
+- **check** compares the written file with those, with the landing place, and with the app's planets.
+
+**Sources.** Cassini: `co_1997288_97318_launch_v1.bsp`, `co_1997319_99311_i_cru_v1.bsp` and `co_1999312_01066_o_cru_v1.bsp` (NAIF's merges of the
+navigation team's final reconstructions, the "R" files their logs name) to 2001-03-07 12:00 TDB; `041014R_SCPSE_01066_04199.bsp` (the
+reconstruction of the approach and the orbit insertion) to 2004-07-01 14:00 TDB; then JPL Horizons, which has the uniform reconstruction of
+the tour. Huygens: `050214R_SCPSE_04336_05015.bsp` to the top of the atmosphere, then the DTWG's two tables of 2006 (data set
+HP-SSA-DTWG-6-TRAJECTORY-V1.0): positions from Titan's center to 09:28:05 UTC, then height, longitude and latitude to touchdown, turned into
+space with the rotation of Titan they were made with.
+
+**Centers.** As for the Voyagers: Earth for the first three days, Venus for four days around each pass, Earth from 1999-08-16 to the change of
+file on 08-19, Jupiter from 2000-12-01 to 2001-01-31, Saturn from 2004-06-01 to the end. Huygens is stored from Titan's center.
+
+**Joins.** A Sun-centered piece bends to a planet-centered one, using the app's own planets; otherwise the earlier piece bends to the later
+one. Huygens' coast is also moved onto Cassini at the separation, so that it leaves Cassini as stored (they come from different
+reconstructions, and the app has Titan from Horizons). The fit is within 10 km in cruise, 1 km near planets and moons, and 0.1 km within
+1,500 km of Titan's ground (Huygens, and Cassini's 81 close passes of Titan).
+
+**Landing.** On today's Titan (AstroCore's rotation, IAU 2009/2015) Huygens lands at 10.573° S, 167.665° E (Atkinson, Kazeminejad and
+Lebreton, 2011). The table's last row, turned into space with the old rotation and back onto today's, is 0.78 km from there. The end of the
+descent is moved onto that place on Titan's ellipsoid, nothing at 150 km up and all of it at touchdown.
+
+### Result (2026-12-17)
+
+| | |
+|---|---|
+| Jumps where one reconstruction meets the next | 0 to 32.2 km (Cassini), 24.4 and 1.1 km (Huygens) |
+| Corrections | 32.2 km at most; Huygens 0.78 km onto the landing place, 7.0 km onto Cassini at the separation |
+| Reference dates where no correction reaches | worst 6.5 km in cruise, 0.51 km near planets and moons; Huygens' tables 0.016 km |
+| Huygens' touchdown | on the published place (under 1 m), at 11:38:10.770 UTC; passes 150 km at 09:10:48 UTC |
+| Closest approaches | within 0.4% of the original files (Phoebe, whose moon comes from Horizons), the rest within 0.12%; the six whose distance the events table states within 0.24% of it |
+| Moons | 1 km at most from Horizons |
+| Cassini at 10:32:00 UTC | 1,328 km above Saturn's 1-bar level, 34.46 km/s and still speeding up |
+
+The file is 1,497,216 bytes: 1.41 MB of them are Cassini.

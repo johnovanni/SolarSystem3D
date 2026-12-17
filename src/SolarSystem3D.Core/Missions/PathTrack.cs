@@ -32,6 +32,9 @@ public sealed class PathTrack
         Stretches = stretches;
     }
 
+    /// <summary>The pieces in time order, for joining the tracks of a moon from several files.</summary>
+    internal IReadOnlyList<Piece> Pieces => _pieces;
+
     public double StartJd => _pieces[0].Start;
     public double EndJd => _pieces[^1].End;
 

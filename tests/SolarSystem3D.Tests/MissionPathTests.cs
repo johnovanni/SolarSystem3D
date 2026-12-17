@@ -314,6 +314,123 @@ public class MissionPathTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>
+    /// A moon's track may come from several files, when their dates do not overlap: Titan from Voyager's file in 1980 and from Cassini's in
+    /// 2005. The pieces join in date order, and the years between are a gap, where the moon's own model counts. A craft's track in two files
+    /// is still refused, naming both, and so is a moon's on the same dates.
+    /// </summary>
+    [Fact]
+    public void TitanTracksFromTwoFilesJoin()
+    {
+        double v1 = Jd("1980-11-11"), v2 = Jd("1980-11-14"), c1 = Jd("2005-01-13"), c2 = Jd("2005-01-16");
+        var voyager = PathData.Load(new MemoryStream(PathFile((606, [(v1, v2, 699, 3, new Vector3d(1_000_000, 0, 0))]),
+            (Voyager1, [(v1, v2, 699, 0, new Vector3d(0, 0, 5_000_000))]))), "voyager.paths");
+        var cassini = PathData.Load(new MemoryStream(PathFile((606, [(c1, c2, 699, 3, new Vector3d(0, 1_000_000, 0))]),
+            (-82, [(c1, c2, 699, 0, new Vector3d(0, 0, 3_000_000))]))), "cassini.paths");
+
+        foreach (var joined in new[] { PathData.Join(("voyager.paths", voyager), ("cassini.paths", cassini)), PathData.Join(("cassini.paths", cassini), ("voyager.paths", voyager)) })
+        {
+            var titan = joined.Track(606);
+            Assert.Equal(v1, titan.StartJd);
+            Assert.Equal(c2, titan.EndJd);
+            Assert.Equal(2, titan.Stretches.Count);
+            Assert.Equal(new Vector3d(1_000_000, 0, 0) / AuKm, titan.RelativeAt(Jd("1980-11-12")));
+            Assert.Equal(new Vector3d(0, 1_000_000, 0) / AuKm, titan.RelativeAt(Jd("2005-01-14")));
+            Assert.False(titan.Covers(Jd("1995-01-01")));
+            Assert.Throws<ArgumentOutOfRangeException>(() => titan.RelativeAt(Jd("1995-01-01")));
+            Assert.True(joined.Contains(Voyager1) && joined.Contains(-82));
+
+            var own = KeplerOrbit.ForSatellite(1_221_900, 0.029, 78.3, 11.7, 0.3, 78.6, 15.945448, 0, 0, AstroTime.J2000, Matrix3d.Identity, "plane");
+            var orbit = new FlybyMoonOrbit(titan, own);
+            Assert.Equal(own.PositionAt(Jd("1995-01-01")), orbit.PositionAt(Jd("1995-01-01")));
+            Assert.Equal(titan.RelativeAt(Jd("1980-11-12 12:00")), orbit.PositionAt(Jd("1980-11-12 12:00")));
+            Assert.Equal(titan.RelativeAt(Jd("2005-01-14 12:00")), orbit.PositionAt(Jd("2005-01-14 12:00")));
+        }
+
+        var again = PathData.Load(new MemoryStream(PathFile((-82, [(v1, v2, 10, 0, new Vector3d(1, 2, 3))]))), "again.paths");
+        var craft = Assert.Throws<InvalidDataException>(() => PathData.Join(("cassini.paths", cassini), ("again.paths", again)));
+        Assert.Contains("cassini.paths", craft.Message);
+        Assert.Contains("again.paths", craft.Message);
+
+        var sameDates = PathData.Load(new MemoryStream(PathFile((606, [(Jd("2005-01-15"), Jd("2005-01-20"), 699, 3, new Vector3d(1, 2, 3))]))), "overlap.paths");
+        var moon = Assert.Throws<InvalidDataException>(() => PathData.Join(("cassini.paths", cassini), ("overlap.paths", sameDates)));
+        Assert.Contains("cassini.paths", moon.Message);
+        Assert.Contains("overlap.paths", moon.Message);
+
+        // The files built into the app: Titan during Voyager 1's flyby and during Huygens' descent, and nothing in between.
+        var real = PathData.Default.Track(606);
+        Assert.True(real.Covers(Jd("1980-11-12 05:40")));
+        Assert.True(real.Covers(Jd("2005-01-14 11:38")));
+        Assert.False(real.Covers(Jd("1995-01-01")));
+    }
+
+    /// <summary>A path file in the format of tools/missions/build_paths.py, with pieces of degree 0: each holds one position.</summary>
+    private static byte[] PathFile(params (int Id, (double Start, double End, int Center, int Label, Vector3d Km)[] Pieces)[] tracks)
+    {
+        using var memory = new MemoryStream();
+        using (var writer = new BinaryWriter(memory, System.Text.Encoding.ASCII, leaveOpen: true))
+        {
+            writer.Write("SS3DPTH1"u8);
+            writer.Write(tracks.Length);
+            foreach (var (id, pieces) in tracks)
+            {
+                writer.Write(id);
+                writer.Write(pieces.Length);
+                foreach (var (start, end, center, label, km) in pieces)
+                {
+                    writer.Write(start);
+                    writer.Write(end);
+                    writer.Write(center);
+                    writer.Write(label);
+                    writer.Write(0);
+                    writer.Write(km.X);
+                    writer.Write(km.Y);
+                    writer.Write(km.Z);
+                }
+            }
+        }
+        byte[] content = memory.ToArray();
+        return content.Concat(SHA256.HashData(content)).ToArray();
+    }
+
+    /// <summary>
+    /// Cassini's and Huygens' paths, and the moons they passed, against their sources (tools/missions/build_cassini_paths.py reference): 100 km
+    /// near a planet or moon, 10,000 km in cruise, and 0.1 km for Huygens' descent, beyond the recorded move onto the landing place.
+    /// </summary>
+    [Fact]
+    public void CassiniAndHuygensMatchTheirSources()
+    {
+        var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", "cassini-reference.json"))).RootElement;
+        var worst = new SortedDictionary<string, (int Count, double Km)>();
+        foreach (string kind in new[] { "rows", "descents" })
+        {
+            foreach (var r in doc.GetProperty(kind).EnumerateArray())
+            {
+                var (id, jd, km) = Row(r);
+                string center = r.GetProperty("center").GetInt32().ToString(CultureInfo.InvariantCulture), label = r.GetProperty("label").GetString()!;
+                var track = PathData.Default.Track(id);
+                Assert.Equal(center, track.CenterIdAt(jd));
+                Assert.Equal(label, track.LabelAt(jd).Text());
+                double off = (track.RelativeAt(jd) * AuKm - km).Length, moved = r.GetProperty("movedKm").GetDouble();
+                bool near = center != "10";
+                if (kind == "descents") Assert.True(Math.Abs(off - moved) <= 0.1, $"{id} at {jd}: {off:N3} km off, moved {moved:N3} km");
+                else Assert.True(off < (near ? 100 : 10_000), $"{id} at {jd}: {off:N1} km off");
+                string group = $"{id} {kind} {r.GetProperty("source").GetString()}, {(near ? "near a planet or moon" : "cruise")}";
+                var (count, most) = worst.GetValueOrDefault(group);
+                worst[group] = (count + 1, Math.Max(most, off));
+            }
+        }
+        foreach (var (id, jd, km) in doc.GetProperty("moons").EnumerateArray().Select(Row))
+        {
+            double off = (PathData.Default.Track(id).RelativeAt(jd) * AuKm - km).Length;
+            Assert.True(off < 2, $"{id} at {jd}: {off:N3} km off");
+            var (count, most) = worst.GetValueOrDefault($"{id} moon");
+            worst[$"{id} moon"] = (count + 1, Math.Max(most, off));
+        }
+        foreach (var (group, (count, km)) in worst) output.WriteLine($"{group}: {count} dates, worst {km:N3} km");
+        Assert.True(doc.GetProperty("descents").GetArrayLength() > 150);
+    }
+
     // ------------------------------------------------------------------ moons
 
     /// <summary>Positions (AU, from the planet) the app gave before it had this data, on 1990-01-01 and 2026-11-10.</summary>
