@@ -169,6 +169,46 @@ public class SnapshotOptionsTests
     [Fact]
     public void ASizeWithoutAValue_IsAnError() => Assert.Contains("--size", Assert.Throws<FormatException>(() => ParseFlags("--size")).Message);
 
+    // ------------------------------------------------------------------ the craft followed, and "Body size"
+
+    [Fact]
+    public void ACraftOfTheMission_IsReadByItsId()
+    {
+        var o = ParseFlags("--craft", "Huygens", "--mission", "cassini-huygens");
+        Assert.Equal("huygens", o.CraftId);
+        Assert.Equal("cassini", ParseFlags("--mission", "cassini-huygens", "--craft", "cassini").CraftId);
+        Assert.Null(ParseFlags("--mission", "cassini-huygens").CraftId); // the main one, as when the mission starts
+    }
+
+    [Theory]
+    [InlineData("--mission", "--craft", "huygens")] // a craft needs its mission
+    [InlineData("cassini, huygens", "--mission", "cassini-huygens", "--craft", "titan")] // the message lists the craft there are
+    [InlineData("--craft", "--mission", "cassini-huygens", "--craft")]
+    public void ACraftThatIsNotRight_IsAnError(string inMessage, params string[] flags)
+    {
+        var ex = Assert.Throws<FormatException>(() => ParseFlags(flags));
+        Assert.Contains(inMessage, ex.Message);
+        Assert.Contains("Usage", ex.Message);
+    }
+
+    [Theory]
+    [InlineData("50", 50)]
+    [InlineData("1", 1)]
+    [InlineData("2.5", 2.5)]
+    [InlineData("1000", 1000)]
+    public void TheBodySize_IsRead(string text, double size) => Assert.Equal(size, ParseFlags("--body-size", text).BodySize);
+
+    [Fact]
+    public void WithoutABodySize_ThereIsNone() => Assert.Null(ParseFlags().BodySize);
+
+    [Theory]
+    [InlineData("0.5")] // the slider goes from 1 to 1000
+    [InlineData("1001")]
+    [InlineData("big")]
+    [InlineData("NaN")]
+    public void ABodySizeThatIsNotRight_IsAnError(string text) =>
+        Assert.Contains(text, Assert.Throws<FormatException>(() => ParseFlags("--body-size", text)).Message);
+
     /// <summary>The snapshot's window is drawn where no screen is, also with several screens, and with one to the left of or above the main one.</summary>
     [Theory]
     [InlineData(0, 0, 1536, 864)]

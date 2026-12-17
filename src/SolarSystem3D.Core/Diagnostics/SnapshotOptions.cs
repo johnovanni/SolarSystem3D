@@ -28,6 +28,8 @@ public enum SnapshotView
 /// <param name="MissionId">A mission to turn on, or null. The view is then the mission's own, Ride along, and the body is only used by <paramref name="Select"/>.</param>
 /// <param name="WholePath">Show the mission's whole path instead of riding along.</param>
 /// <param name="Size">The size of the window with its frame, or null for that of a maximized window.</param>
+/// <param name="CraftId">The craft of the mission to follow, or null for its main one (the one followed when the mission starts).</param>
+/// <param name="BodySize">"Body size" on the Explore tab, from 1 to 1000, or null to leave it at 1.</param>
 public sealed record SnapshotOptions(
     string Body,
     DateTime Utc,
@@ -39,13 +41,15 @@ public sealed record SnapshotOptions(
     bool Select,
     string? MissionId = null,
     bool WholePath = false,
-    (int Width, int Height)? Size = null)
+    (int Width, int Height)? Size = null,
+    string? CraftId = null,
+    double? BodySize = null)
 {
     public const string Switch = "--snapshot";
 
     public const string Usage =
         "Usage: SolarSystem3D.exe --snapshot <body> <utcIso> <out.png> [--from-earth | --from-sun] [--names] [--no-globes] [--bench] [--select] " +
-        "[--mission <id> [--whole-path]] [--size <width>x<height>]";
+        "[--mission <id> [--whole-path] [--craft <id>]] [--size <width>x<height>] [--body-size <1 to 1000>]";
 
     /// <summary>The window does not get smaller than this.</summary>
     private const int MinWidth = 1000, MinHeight = 640;
@@ -85,8 +89,9 @@ public sealed record SnapshotOptions(
 
         var view = SnapshotView.Default;
         bool names = false, noGlobes = false, bench = false, select = false, wholePath = false;
-        string? mission = null;
+        string? mission = null, craft = null;
         (int, int)? size = null;
+        double? bodySize = null;
         for (int k = 4; k < args.Count; k++)
         {
             string flag = args[k];
@@ -109,18 +114,33 @@ public sealed record SnapshotOptions(
                 case "--mission": mission = ReadMission(Value()); break;
                 case "--whole-path": wholePath = true; break;
                 case "--size": size = ReadSize(Value()); break;
+                case "--craft": craft = Value(); break;
+                case "--body-size": bodySize = ReadBodySize(Value()); break;
                 default: throw new FormatException($"Unknown option \"{flag}\". {Usage}");
             }
         }
         if (wholePath && mission is null) throw new FormatException($"--whole-path needs --mission. {Usage}");
+        if (craft is not null) craft = ReadCraft(mission, craft);
         if (mission is not null && view != SnapshotView.Default)
             throw new FormatException($"--mission has its own view: --from-earth and --from-sun don't go with it. {Usage}");
-        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select, mission, wholePath, size);
+        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select, mission, wholePath, size, craft, bodySize);
     }
 
     private static string ReadMission(string id) =>
         MissionCatalog.All.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase))?.Id
         ?? throw new FormatException($"No mission \"{id}\". The missions are {string.Join(", ", MissionCatalog.All.Select(m => m.Id))}. {Usage}");
+
+    private static string ReadCraft(string? missionId, string id)
+    {
+        var mission = MissionCatalog.All.FirstOrDefault(m => m.Id == missionId) ?? throw new FormatException($"--craft needs --mission. {Usage}");
+        return mission.Craft.FirstOrDefault(c => string.Equals(c.Id, id, StringComparison.OrdinalIgnoreCase))?.Id
+            ?? throw new FormatException($"{mission.Name} has no craft \"{id}\". Its craft are {string.Join(", ", mission.Craft.Select(c => c.Id))}. {Usage}");
+    }
+
+    private static double ReadBodySize(string text) =>
+        double.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double size) && size is >= 1 and <= 1000
+            ? size
+            : throw new FormatException($"Could not use the body size \"{text}\"; give a number from 1 to 1000, as on the slider. {Usage}");
 
     private static (int, int) ReadSize(string text)
     {

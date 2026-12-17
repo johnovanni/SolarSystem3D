@@ -153,8 +153,9 @@ public partial class MainWindow : Window
 
             _vm.Clock.IsRunning = false;
             _vm.Display.LabelFeatures = o.Names;
+            if (o.BodySize is { } bodySize) _vm.Display.BodyScale = bodySize;
             var body = _controller.FindBody(o.Body) ?? throw new ArgumentException($"No body named \"{o.Body}\".");
-            if (o.MissionId is { } id) await ShowMissionAsync(MissionCatalog.All.Single(m => m.Id == id), o.Utc, o.WholePath);
+            if (o.MissionId is { } id) await ShowMissionAsync(MissionCatalog.All.Single(m => m.Id == id), o.Utc, o.WholePath, o.CraftId);
             else _vm.Clock.Utc = o.Utc;
             if (o.Select) _vm.SelectedBody = body;
             if (o.MissionId is null) _controller.PlaceSnapshotCamera(body, o.View, SnapshotHeightFraction, SnapshotFieldOfViewDeg);
@@ -199,13 +200,22 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Turns a mission on as its button does, stops the clock at a date, and waits until the mission's camera stands still.</summary>
-    private async Task ShowMissionAsync(Mission mission, DateTime utc, bool wholePath)
+    /// <summary>
+    /// Turns a mission on as its button does, stops the clock at a date, follows a craft of it as its button does (or the main one), and waits until the
+    /// mission's camera stands still.
+    /// </summary>
+    private async Task ShowMissionAsync(Mission mission, DateTime utc, bool wholePath, string? craftId)
     {
         Tabs.SelectedIndex = 1;
         _vm.Missions.StartCommand.Execute(mission);
         _vm.Clock.IsRunning = false;
         _vm.Clock.Utc = utc;
+        if (craftId is not null && mission.CraftFor(craftId) is var craft && _vm.Missions.Session.Following != craft)
+        {
+            if (!_vm.Missions.FollowCraftCommand.CanExecute(craft))
+                throw new InvalidOperationException($"{craft.Name} cannot be followed on {utc:yyyy-MM-ddTHH:mm:ssZ}: {_vm.Missions.CraftNote}");
+            _vm.Missions.FollowCraftCommand.Execute(craft);
+        }
         (wholePath ? _vm.Missions.WholePathCommand : _vm.Missions.RideAlongCommand).Execute(null);
 
         if (Viewport.Camera is not { } camera) return;
