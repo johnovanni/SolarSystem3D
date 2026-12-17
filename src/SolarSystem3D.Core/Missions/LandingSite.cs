@@ -59,10 +59,13 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     }
 }
 
-/// <summary>The landing places of the craft that came down on Mars. The sources are in Data/Embedded/Missions/MARS-CREDITS.md.</summary>
+/// <summary>
+/// The landing places of the craft that came down on Mars (sources in Data/Embedded/Missions/MARS-CREDITS.md) and of Huygens on Titan
+/// (CASSINI-CREDITS.md).
+/// </summary>
 public static class LandingSites
 {
-    private const string Mars = "499";
+    private const string Mars = GroundFacts.MarsId;
 
     public static LandingSite Pathfinder { get; } = new(Mars, 19.095, 326.747, Utc(1997, 7, 4, 16, 56, 55), "Ares Vallis");
     public static LandingSite Spirit { get; } = new(Mars, -14.5692, 175.4729, Utc(2004, 1, 4, 4, 25, 32), "Gusev Crater");
@@ -74,9 +77,16 @@ public static class LandingSites
     /// <summary>The time is the published entry into the atmosphere, 23:08:54 UTC, and the published 537 seconds after it.</summary>
     public static LandingSite Tianwen1 { get; } = new(Mars, 25.066, 109.925, Utc(2021, 5, 14, 23, 17, 51), "Utopia Planitia");
 
+    /// <summary>The eight on Mars.</summary>
     public static IReadOnlyList<LandingSite> All { get; } =
         [Pathfinder, Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance, Tianwen1];
 
-    private static DateTime Utc(int year, int month, int day, int hour, int minute, int second) =>
-        new(year, month, day, hour, minute, second, DateTimeKind.Utc);
+    /// <summary>
+    /// Huygens on Titan: the place published in 2011 on today's map of Titan, planetocentric, on AstroCore's rotation of Titan (IAU 2009/2015), and the
+    /// touchdown of the European team's reconstruction of the descent. tools/missions/build_cassini_paths.py ends the path here (cassini-reference.json, "landing").
+    /// </summary>
+    public static LandingSite Huygens { get; } = new(GroundFacts.TitanId, -10.573, 167.665, Utc(2005, 1, 14, 11, 38, 10, 769), "Adiri region, Titan");
+
+    private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
+        new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);
 }

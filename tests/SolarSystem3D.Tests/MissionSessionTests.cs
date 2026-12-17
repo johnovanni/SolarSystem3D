@@ -162,7 +162,7 @@ public class MissionSessionTests
             Assert.NotNull(e);
             visited.Add(e);
             utc = e.Utc;
-            for (double s = 0; s < secondsBetween; s += 0.01) utc = utc.AddSeconds(0.01 * MissionPace.At(m, utc).Rate);
+            for (double s = 0; s < secondsBetween; s += 0.01) utc = utc.AddSeconds(0.01 * MissionPace.At(m, m.Main, utc).Rate);
         }
         Assert.Equal(m.Events.Reverse(), visited);
     }
@@ -174,5 +174,95 @@ public class MissionSessionTests
         var utc = Voyager1.Events[2].Utc;
         Assert.Equal((-1, null, null), (session.EventIndexAt(utc), session.Next(utc), session.Previous(utc)));
         Assert.Equal(MissionState.None, session.StateAt(utc));
+    }
+
+    // ------------------------------------------------------------------ two craft
+
+    private static MissionSession OnCassiniHuygens() => On(TwoCraftMission.Mission);
+
+    /// <summary>
+    /// Huygens rides on Cassini until its own path starts at the separation, then flies, then is on Titan. The state depends on the date only, so it is
+    /// the same with the clock running backwards. Before the launch it is not carried yet.
+    /// </summary>
+    [Fact]
+    public void HuygensIsCarriedUntilSeparation()
+    {
+        var session = OnCassiniHuygens();
+        var huygens = TwoCraftMission.Huygens;
+        var dates = new (DateTime Utc, MissionState State)[]
+        {
+            (new DateTime(1997, 10, 1, 0, 0, 0, DateTimeKind.Utc), MissionState.BeforeLaunch),
+            (new DateTime(1999, 8, 18, 0, 0, 0, DateTimeKind.Utc), MissionState.Carried),
+            (new DateTime(2004, 12, 24, 0, 0, 0, DateTimeKind.Utc), MissionState.Carried),
+            (new DateTime(2004, 12, 25, 1, 59, 0, DateTimeKind.Utc), MissionState.Carried),
+            (new DateTime(2004, 12, 25, 3, 0, 0, DateTimeKind.Utc), MissionState.Flying),
+            (new DateTime(2005, 1, 14, 11, 0, 0, DateTimeKind.Utc), MissionState.Flying),
+            (new DateTime(2005, 1, 14, 12, 0, 0, DateTimeKind.Utc), MissionState.Landed),
+            (new DateTime(2015, 1, 14, 12, 0, 0, DateTimeKind.Utc), MissionState.Landed),
+        };
+        foreach (var order in new[] { dates, dates.Reverse().ToArray() })
+            foreach (var (utc, state) in order)
+            {
+                Assert.True(state == session.StateAt(huygens, utc), $"{utc:u}: {session.StateAt(huygens, utc)}");
+                // The view follows Cassini, the main craft, which flies all the time.
+                Assert.Equal(utc.Year < 1998 ? MissionState.BeforeLaunch : MissionState.Flying, session.StateAt(utc));
+            }
+        Assert.Equal(TwoCraftMission.Cassini, session.Following);
+        var carried = MissionMessages.Hidden(TwoCraftMission.Mission, huygens, MissionState.Carried);
+        Assert.Equal("Huygens rides on Cassini until December 25, 2004.", carried.Text);
+        Assert.Equal("Carried by Cassini", carried.Title);
+    }
+
+    /// <summary>Cassini's path ends at its last signal, at Saturn. From then it is not shown, and the message gives the mission's own reason.</summary>
+    [Fact]
+    public void CassiniEndsAtSaturn()
+    {
+        var session = OnCassiniHuygens();
+        var end = TwoCraftMission.CassiniEnd;
+        var track = PathData.Default.Track(-82);
+        Assert.Equal("699", track.CenterIdAt(track.EndJd));
+        Assert.Equal(MissionState.Flying, session.StateAt(end.AddSeconds(-1)));
+        foreach (var utc in new[] { end.AddSeconds(1), end.AddDays(1), new DateTime(2049, 12, 31, 0, 0, 0, DateTimeKind.Utc) })
+            Assert.Equal(MissionState.AfterEnd, session.StateAt(utc));
+        var message = MissionMessages.Hidden(TwoCraftMission.Mission, TwoCraftMission.Cassini, MissionState.AfterEnd);
+        Assert.Equal("Cassini is not shown on this date. " + TwoCraftMission.EndNote, message.Text);
+        Assert.True(message.Text.Length <= 138);
+    }
+
+    /// <summary>
+    /// Choosing an event, or the clock reaching it, follows the craft it belongs to: "Separation" Huygens, "Enceladus" Cassini. An event of a craft that
+    /// is still carried does not move the view onto it.
+    /// </summary>
+    [Fact]
+    public void FollowingAnEventsCraft()
+    {
+        var session = OnCassiniHuygens();
+        Assert.Equal(TwoCraftMission.Cassini, session.Following);
+        session.FollowFor(TwoCraftMission.Named("Separation"));
+        Assert.Equal(TwoCraftMission.Huygens, session.Following);
+        Assert.Equal(MissionState.Flying, session.StateAt(TwoCraftMission.Named("Separation").Utc));
+        session.FollowFor(TwoCraftMission.Named("Landing"));
+        Assert.Equal(TwoCraftMission.Huygens, session.Following);
+        Assert.Equal(MissionState.Landed, session.StateAt(TwoCraftMission.Named("Landing").Utc));
+        session.FollowFor(TwoCraftMission.Named("Enceladus"));
+        Assert.Equal(TwoCraftMission.Cassini, session.Following);
+
+        // Huygens' own event before the separation: it is carried then, so the view stays with Cassini.
+        var early = new MissionEvent("Huygens checkout", "", new DateTime(2004, 9, 1, 0, 0, 0, DateTimeKind.Utc), "", TimeSpan.Zero, null, null) { CraftId = "huygens" };
+        session.FollowFor(early);
+        Assert.Equal(TwoCraftMission.Cassini, session.Following);
+
+        session.Follow("huygens");
+        session.FollowFor(TwoCraftMission.Named("Titan")); // CraftId null: the main craft
+        Assert.Equal(TwoCraftMission.Cassini, session.Following);
+        Assert.Throws<ArgumentException>(() => session.Follow("galileo"));
+
+        // Another mission starts on its own craft, and leaving follows nothing.
+        session.Follow("huygens");
+        session.Start(Voyager1, () => throw new InvalidOperationException("captured again"));
+        Assert.Equal(Voyager1.Main, session.Following);
+        session.Leave();
+        Assert.Null(session.Following);
+        Assert.Equal(MissionState.None, session.StateAt(Voyager1.Events[1].Utc));
     }
 }

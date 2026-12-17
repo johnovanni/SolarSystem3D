@@ -336,7 +336,7 @@ public class MissionTextTests
             missions.StartCommand.Execute(m);
             vm.Clock.IsRunning = false;
             Assert.Equal((m, MissionState.Flying, MissionMessages.For(m.Events[0]), m.Events[0].Utc), (missions.Current, missions.State, missions.Message, vm.Clock.Utc));
-            Assert.Equal(MissionPace.StopAfter(m, m.Events[0].Utc) ?? m.EndUtc, vm.Clock.PauseAt); // a Mars day after a landing, or the end
+            Assert.Equal(MissionPace.StopAfter(m, m.Main, m.Events[0].Utc) ?? m.EndUtc, vm.Clock.PauseAt); // a Mars day after a landing, or the end
             Assert.Equal(m.Name, vm.SelectedTitle);
             foreach (var e in m.Events)
             {

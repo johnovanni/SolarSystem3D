@@ -16,7 +16,7 @@ public class MissionPaceTests(ITestOutputHelper output)
         DateTime first = m.Events[0].Utc, utc = backwards ? End : first;
         while (utc >= first && utc <= End)
         {
-            double rate = MissionPace.At(m, utc).Rate;
+            double rate = MissionPace.At(m, m.Main, utc).Rate;
             Assert.True(rate > 0 && double.IsFinite(rate), $"{rate} at {utc:u}");
             flown.Add((utc, rate));
             Assert.True(flown.Count < 1_000 / Step, "The mission does not end.");
@@ -60,13 +60,13 @@ public class MissionPaceTests(ITestOutputHelper output)
     {
         var m = MissionCatalog.All[0];
         MissionEvent Named(string name) => m.Events.Single(e => e.Name == name);
-        Assert.Same(Named("Saturn"), MissionPace.At(m, Named("Saturn").Utc.AddDays(1)).SlowedFor);
-        Assert.Same(Named("Jupiter"), MissionPace.At(m, Named("Jupiter").Utc.AddDays(-1)).SlowedFor);
-        Assert.Same(Named("Io"), MissionPace.At(m, Named("Io").Utc).SlowedFor);
-        Assert.Null(MissionPace.At(m, new DateTime(1985, 1, 1, 0, 0, 0, DateTimeKind.Utc)).SlowedFor);
+        Assert.Same(Named("Saturn"), MissionPace.At(m, m.Main, Named("Saturn").Utc.AddDays(1)).SlowedFor);
+        Assert.Same(Named("Jupiter"), MissionPace.At(m, m.Main, Named("Jupiter").Utc.AddDays(-1)).SlowedFor);
+        Assert.Same(Named("Io"), MissionPace.At(m, m.Main, Named("Io").Utc).SlowedFor);
+        Assert.Null(MissionPace.At(m, m.Main, new DateTime(1985, 1, 1, 0, 0, 0, DateTimeKind.Utc)).SlowedFor);
         // Between two events on one day the gap sets the speed, but it is still slow because of them. The nearer one is named.
-        Assert.Same(Named("Jupiter"), MissionPace.At(m, Named("Jupiter").Utc.AddMinutes(30)).SlowedFor);
-        Assert.Same(Named("Io"), MissionPace.At(m, Named("Io").Utc.AddMinutes(-30)).SlowedFor);
+        Assert.Same(Named("Jupiter"), MissionPace.At(m, m.Main, Named("Jupiter").Utc.AddMinutes(30)).SlowedFor);
+        Assert.Same(Named("Io"), MissionPace.At(m, m.Main, Named("Io").Utc.AddMinutes(-30)).SlowedFor);
     }
 
     /// <summary>
@@ -83,7 +83,7 @@ public class MissionPaceTests(ITestOutputHelper output)
         int named = 0, quiet = 0;
         foreach (var (utc, rate) in Fly(m).Where((_, k) => k % 10 == 0))
         {
-            var slowedFor = MissionPace.At(m, utc).SlowedFor;
+            var slowedFor = MissionPace.At(m, m.Main, utc).SlowedFor;
             int k = ends.FindLastIndex(ends.Count - 2, d => d <= utc);
             double part = rate / ((ends[k + 1] - ends[k]).TotalSeconds / MissionPace.CruiseSeconds);
             bool inWindow = m.Events.Any(e => (utc - e.Utc).Duration() <= e.SlowHalfWidth);
@@ -94,9 +94,9 @@ public class MissionPaceTests(ITestOutputHelper output)
         Assert.True(named > 100 && quiet > 100);
 
         var photo = MissionCatalog.All[0].Events.Single(e => e.SlowedFor == "the photo");
-        Assert.Same(photo, MissionPace.At(MissionCatalog.All[0], photo.Utc.AddDays(30)).SlowedFor);
-        Assert.Null(MissionPace.At(MissionCatalog.All[0], photo.Utc.AddYears(1)).SlowedFor);
-        Assert.Null(MissionPace.At(MissionCatalog.All[0], photo.Utc.AddYears(-1)).SlowedFor);
+        Assert.Same(photo, MissionPace.At(MissionCatalog.All[0], MissionCatalog.All[0].Main, photo.Utc.AddDays(30)).SlowedFor);
+        Assert.Null(MissionPace.At(MissionCatalog.All[0], MissionCatalog.All[0].Main, photo.Utc.AddYears(1)).SlowedFor);
+        Assert.Null(MissionPace.At(MissionCatalog.All[0], MissionCatalog.All[0].Main, photo.Utc.AddYears(-1)).SlowedFor);
     }
 
     /// <summary>The speed of the stretch before an event and of the one after it meet there, with no step.</summary>
@@ -105,7 +105,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     {
         foreach (var m in MissionCatalog.All)
             foreach (var e in m.Events.Skip(1))
-                Assert.Equal(1, MissionPace.At(m, e.Utc).Rate / MissionPace.At(m, e.Utc.AddMilliseconds(-1)).Rate, 0.001);
+                Assert.Equal(1, MissionPace.At(m, m.Main, e.Utc).Rate / MissionPace.At(m, m.Main, e.Utc.AddMilliseconds(-1)).Rate, 0.001);
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public class MissionPaceTests(ITestOutputHelper output)
         foreach (var m in MissionCatalog.All)
             foreach (var utc in new[] { DateTime.MinValue, m.LaunchUtc, End, DateTime.MaxValue })
             {
-                double rate = MissionPace.At(m, utc).Rate;
+                double rate = MissionPace.At(m, m.Main, utc).Rate;
                 Assert.True(double.IsFinite(rate) && rate > 0, $"{m.Name}: {rate} at {utc:u}");
             }
     }
@@ -135,14 +135,14 @@ public class MissionPaceTests(ITestOutputHelper output)
             .Concat(Enumerable.Range(0, 1000).SelectMany(d => new[] { first.AddDays(-d), End.AddDays(d) }));
         foreach (var utc in dates.Where(d => d < first || d >= End))
         {
-            var (rate, slowedFor) = MissionPace.At(m, utc);
+            var (rate, slowedFor) = MissionPace.At(m, m.Main, utc);
             Assert.True(double.IsFinite(rate) && rate > 0, $"{rate} at {utc:u}");
             double cruise = utc < first ? firstCruise : lastCruise;
             Assert.True(rate <= cruise, $"{rate / cruise:F1} times the cruise speed at {utc:u}");
             if (utc < first.AddYears(-1) || utc >= End) Assert.True(slowedFor is null, $"Slowed for {slowedFor?.SlowedFor} at {utc:u}");
         }
         // Just before the launch it is still slowed for it.
-        Assert.Same(m.Events[0], MissionPace.At(m, first.AddDays(-5)).SlowedFor);
+        Assert.Same(m.Events[0], MissionPace.At(m, m.Main, first.AddDays(-5)).SlowedFor);
     }
 
     /// <summary>
@@ -162,7 +162,7 @@ public class MissionPaceTests(ITestOutputHelper output)
             for (double outside = 1; outside < 20 * 365.25 * 86400; outside *= 1.1)
                 foreach (int side in new[] { -1, 1 })
                 {
-                    double step = longest * MissionPace.At(m, e.Utc.AddSeconds(side * (half + outside))).Rate;
+                    double step = longest * MissionPace.At(m, m.Main, e.Utc.AddSeconds(side * (half + outside))).Rate;
                     Assert.True(step < outside + 0.1 * half, $"{e.Name}: a step of {step / 86400:F2} days from {outside / 86400:F2} days outside");
                 }
         }
@@ -191,7 +191,7 @@ public class MissionPaceTests(ITestOutputHelper output)
         bool back = to < from;
         for (var utc = from; back ? utc >= to : utc <= to; )
         {
-            double rate = MissionPace.At(m, utc).Rate;
+            double rate = MissionPace.At(m, m.Main, utc).Rate;
             Assert.True(rate > 0 && double.IsFinite(rate), $"{rate} at {utc:u}");
             flown.Add((utc, rate));
             Assert.True(flown.Count < 1_000 / Step, "It does not get there.");
@@ -221,7 +221,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     public void TheSpeedChangesSmoothlyFromLaunchToTheStopAndBack(string id)
     {
         var m = Get(id);
-        var stop = MissionPace.StopAfter(m, Touchdown(m))!.Value;
+        var stop = MissionPace.StopAfter(m, m.Main, Touchdown(m))!.Value;
         int half = (int)(0.5 / Step);
         foreach (bool backwards in new[] { false, true })
         {
@@ -245,15 +245,15 @@ public class MissionPaceTests(ITestOutputHelper output)
         double fastest = 0;
         foreach (var utc in dates.Where(d => d >= Touchdown(m)))
         {
-            double rate = MissionPace.At(m, utc).Rate;
+            double rate = MissionPace.At(m, m.Main, utc).Rate;
             fastest = Math.Max(fastest, rate);
-            Assert.True(rate <= MissionPace.GroundRate && rate > 0, $"{rate} at {utc:u}");
+            Assert.True(rate <= GroundFacts.For("499").GroundRate && rate > 0, $"{rate} at {utc:u}");
         }
         output.WriteLine($"{m.Name}: fastest on the ground {fastest:F0} times");
-        Assert.Equal(3600, MissionPace.GroundRate);
+        Assert.Equal(3600, GroundFacts.For("499").GroundRate);
         // Just before the touchdown it is slow, so the limit does not make a step.
-        Assert.True(MissionPace.At(m, Touchdown(m).AddSeconds(-1)).Rate < 100);
-        Assert.Equal(1, MissionPace.At(m, Touchdown(m)).Rate / MissionPace.At(m, Touchdown(m).AddMilliseconds(-1)).Rate, 0.001);
+        Assert.True(MissionPace.At(m, m.Main, Touchdown(m).AddSeconds(-1)).Rate < 100);
+        Assert.Equal(1, MissionPace.At(m, m.Main, Touchdown(m)).Rate / MissionPace.At(m, m.Main, Touchdown(m).AddMilliseconds(-1)).Rate, 0.001);
     }
 
     /// <summary>Flying a whole simulated day after the touchdown, which Auto does in about half a minute, the rate never jumps either.</summary>
@@ -262,7 +262,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     public void TheDayAfterTheTouchdownIsFlownCalmly(string id)
     {
         var m = Get(id);
-        var stop = MissionPace.StopAfter(m, Touchdown(m))!.Value;
+        var stop = MissionPace.StopAfter(m, m.Main, Touchdown(m))!.Value;
         var flown = FlyBetween(m, Touchdown(m), stop);
         double seconds = flown.Count * Step;
         output.WriteLine($"{m.Name}: {seconds:F1} s from touchdown to the stop, fastest {flown.Max(f => f.Rate):F0}");
@@ -275,23 +275,23 @@ public class MissionPaceTests(ITestOutputHelper output)
     public void AutoStopsOneMarsDayAfterLanding(string id)
     {
         var m = Get(id);
-        var stop = MissionPace.StopAfter(m, m.Events[0].Utc)!.Value;
+        var stop = MissionPace.StopAfter(m, m.Main, m.Events[0].Utc)!.Value;
         Assert.Equal(Touchdown(m).AddSeconds(88_775.244), stop, TimeSpan.FromMilliseconds(1));
         Assert.Equal(DateTimeKind.Utc, stop.Kind);
         // Before the stop it is the same from anywhere, going either way: the clock has not passed it yet.
         foreach (var utc in new[] { DateTime.MinValue, m.LaunchUtc, m.Events[1].Utc, Touchdown(m).AddSeconds(-1), Touchdown(m), Touchdown(m).AddHours(5), stop.AddMilliseconds(-1) })
-            Assert.Equal(stop, MissionPace.StopAfter(m, utc));
+            Assert.Equal(stop, MissionPace.StopAfter(m, m.Main, utc));
         // At the stop and after it, from a later event too, there is nothing to stop at.
         foreach (var utc in new[] { stop, stop.AddSeconds(1), MissionPace.PathEnd, DateTime.MaxValue }.Concat(m.Events.Where(e => e.Utc > stop).Select(e => e.Utc)))
-            Assert.Null(MissionPace.StopAfter(m, utc));
+            Assert.Null(MissionPace.StopAfter(m, m.Main, utc));
 
         // Flown on Auto from the launch, the clock reaches the stop and is held there, at a day and about a minute and a half of real time at most.
         var utcNow = m.Events[0].Utc;
         double real = 0;
         while (utcNow < stop && real < 1_000)
         {
-            double rate = MissionPace.At(m, utcNow).Rate;
-            utcNow = MissionPace.StopAfter(m, utcNow) is { } until && utcNow.AddSeconds(Step * rate) >= until ? until : utcNow.AddSeconds(Step * rate);
+            double rate = MissionPace.At(m, m.Main, utcNow).Rate;
+            utcNow = MissionPace.StopAfter(m, m.Main, utcNow) is { } until && utcNow.AddSeconds(Step * rate) >= until ? until : utcNow.AddSeconds(Step * rate);
             real += Step;
         }
         Assert.Equal(stop, utcNow);
@@ -304,7 +304,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     {
         foreach (var m in MissionCatalog.All.Where(m => m.Landing is null))
             foreach (var utc in new[] { DateTime.MinValue, m.Events[0].Utc, m.Events[^1].Utc, End, DateTime.MaxValue })
-                Assert.Null(MissionPace.StopAfter(m, utc));
+                Assert.Null(MissionPace.StopAfter(m, m.Main, utc));
     }
 
     /// <summary>After the stop, Play or "Next event" goes on from there: the next event is found, and the speed from the stop to it is finite and at most an hour per second.</summary>
@@ -315,15 +315,15 @@ public class MissionPaceTests(ITestOutputHelper output)
         var m = Get(id);
         var session = new MissionSession();
         session.Start(m, () => new BeforeMission(DateTime.UtcNow, false, false, "", null, null));
-        var stop = MissionPace.StopAfter(m, Touchdown(m))!.Value;
+        var stop = MissionPace.StopAfter(m, m.Main, Touchdown(m))!.Value;
         var next = session.Next(stop);
         Assert.Equal(m.Events.FirstOrDefault(e => e.Utc > stop), next);
         Assert.Equal(next is null, id == "curiosity");
-        Assert.Null(MissionPace.StopAfter(m, stop)); // from here Auto runs on, at most an hour a second
+        Assert.Null(MissionPace.StopAfter(m, m.Main, stop)); // from here Auto runs on, at most an hour a second
         foreach (var utc in new[] { stop, stop.AddSeconds(1), stop.AddDays(1), next?.Utc.AddDays(-1) ?? stop.AddYears(1) })
-            Assert.InRange(MissionPace.At(m, utc).Rate, 1, 3600);
+            Assert.InRange(MissionPace.At(m, m.Main, utc).Rate, 1, 3600);
         // Coming from the later event, going on or back, there is nothing to stop at.
-        if (next is not null) Assert.Null(MissionPace.StopAfter(m, next.Utc));
+        if (next is not null) Assert.Null(MissionPace.StopAfter(m, m.Main, next.Utc));
     }
 
     [Fact]
@@ -349,9 +349,74 @@ public class MissionPaceTests(ITestOutputHelper output)
             for (double outside = 1; outside < 5 * 365.25 * 86400; outside *= 1.1)
                 foreach (int side in new[] { -1, 1 })
                 {
-                    double step = longest * MissionPace.At(m, e.Utc.AddSeconds(side * (half + outside))).Rate;
+                    double step = longest * MissionPace.At(m, m.Main, e.Utc.AddSeconds(side * (half + outside))).Rate;
                     Assert.True(step < outside + 0.1 * half, $"{e.Name}: a step of {step / 86400:F2} days from {outside / 86400:F2} days outside");
                 }
         }
+    }
+
+    // ------------------------------------------------------------------ the ground of another body, and orbit
+
+    /// <summary>
+    /// A Titan day, from noon to noon at one place: Titan turns once in 15.945 days (AstroCore's IAU rotation, 22.5769768° a day) and goes around the
+    /// Sun with Saturn, so the Sun comes back a little later. On its ground the clock stops one Titan day after the landing, and a day passes in as
+    /// many real seconds as a Mars day does.
+    /// </summary>
+    [Fact]
+    public void TitanDayIs15Point969Days()
+    {
+        var titan = GroundFacts.For("606");
+        output.WriteLine($"Titan's solar day: {titan.SolarDaySeconds:N1} s, {titan.SolarDaySeconds / 86400:F5} days; ground rate {titan.GroundRate:N1}");
+        Assert.Equal(15.969, titan.SolarDaySeconds / 86400, 0.001);
+        Assert.InRange(titan.SolarDaySeconds, 1_379_700, 1_379_799);
+        Assert.Equal(("606", "Titan", 1_270.0, 1_500.0), (titan.BodyId, titan.Name, titan.AtmosphereTopKm, titan.NearGroundKm));
+        Assert.Equal(88_775.244 / 3_600, titan.SolarDaySeconds / titan.GroundRate, 1e-9);
+
+        var m = TwoCraftMission.Mission;
+        var huygens = TwoCraftMission.Huygens;
+        var touchdown = LandingSites.Huygens.TouchdownUtc;
+        var stop = MissionPace.StopAfter(m, huygens, TwoCraftMission.Named("Separation").Utc)!.Value;
+        Assert.Equal(touchdown.AddSeconds(titan.SolarDaySeconds), stop, TimeSpan.FromMilliseconds(1));
+        Assert.Null(MissionPace.StopAfter(m, TwoCraftMission.Cassini, touchdown)); // Cassini does not land
+        foreach (var utc in new[] { touchdown, touchdown.AddHours(1), touchdown.AddDays(8), stop.AddDays(-1) })
+        {
+            Assert.True(MissionPace.At(m, huygens, utc).Rate <= titan.GroundRate, $"{utc:u}");
+            Assert.True(MissionPace.At(m, TwoCraftMission.Cassini, utc).Rate >= MissionPace.At(m, huygens, utc).Rate, $"{utc:u}");
+        }
+
+        var message = MissionMessages.StoppedAfterLanding(titan, laterEvent: true);
+        Assert.Equal("Stopped one Titan day, 16 Earth days, after landing. Press Next event or Play (space bar) to go on.", message.Text);
+        Assert.True(message.Text.Length <= 138);
+    }
+
+    [Fact]
+    public void MarsGroundRateIsStill3600()
+    {
+        var mars = GroundFacts.For("499");
+        Assert.Equal(3600, mars.GroundRate);
+        Assert.Equal(("499", "Mars", 88_775.244, 125.5, 1_000.0), (mars.BodyId, mars.Name, mars.SolarDaySeconds, mars.AtmosphereTopKm, mars.NearGroundKm));
+        Assert.Equal("Stopped one Mars day after landing. Press Play (space bar) to go on.", MissionMessages.StoppedAfterLanding(mars, false).Text);
+        Assert.Throws<ArgumentException>(() => GroundFacts.For("399"));
+    }
+
+    /// <summary>
+    /// Around Saturn, where Cassini's path stays centered on one planet for years, the automatic speed is at most 5 days per real second, and it eases
+    /// down to that on the way in. The Voyagers' flybys stay centered on a planet for up to 92 days and are not slowed (<c>TenMissionsUnchanged</c>).
+    /// </summary>
+    [Fact]
+    public void InOrbitAroundSaturnCassiniGoesAtMostFiveDaysASecond()
+    {
+        var m = TwoCraftMission.Mission;
+        double fastest = 0;
+        for (var utc = new DateTime(2004, 6, 2, 0, 0, 0, DateTimeKind.Utc); utc < TwoCraftMission.CassiniEnd; utc = utc.AddDays(5))
+        {
+            double rate = MissionPace.At(m, TwoCraftMission.Cassini, utc).Rate;
+            fastest = Math.Max(fastest, rate);
+            Assert.True(rate <= 432_000, $"{rate / 86400:F2} days a second at {utc:u}");
+        }
+        output.WriteLine($"Fastest around Saturn: {fastest / 86400:F2} days a second");
+        Assert.True(fastest > 400_000);
+        // In the cruise, years before, it is not held back.
+        Assert.True(MissionPace.At(m, TwoCraftMission.Cassini, new DateTime(2002, 6, 1, 0, 0, 0, DateTimeKind.Utc)).Rate > 10 * 432_000);
     }
 }

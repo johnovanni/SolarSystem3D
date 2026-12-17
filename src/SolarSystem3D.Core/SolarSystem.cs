@@ -47,6 +47,22 @@ public sealed class SolarSystem
     }
     private Spacecraft? _craft;
 
+    /// <summary>
+    /// The mission's other spacecraft, such as Huygens while the view follows Cassini: shown and moved with the clock like <see cref="Craft"/>, but not
+    /// followed. Empty for a mission with one craft, and with none.
+    /// </summary>
+    public IReadOnlyList<Spacecraft> OtherCraft
+    {
+        get => _otherCraft;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _otherCraft = value;
+            if (!double.IsNaN(JulianDateTT)) foreach (var c in value) c.UpdatePosition(JulianDateTT);
+        }
+    }
+    private IReadOnlyList<Spacecraft> _otherCraft = [];
+
     /// <summary>Raised after the set of bodies changes (e.g. catalogs reloaded).</summary>
     public event EventHandler? BodiesChanged;
 
@@ -103,14 +119,15 @@ public sealed class SolarSystem
     public CelestialBody? Find(string name) => _byName.TryGetValue(name, out var b) ? b : null;
 
     /// <summary>Where the Sun, a planet, a dwarf planet or a moon is from the Sun at any date, by its Horizons id ("599" is Jupiter).</summary>
-    public Vector3d PositionAt(string bodyId, double jdTT)
+    public Vector3d PositionAt(string bodyId, double jdTT) => bodyId == Sun.Id ? Vector3d.Zero : MajorBody(bodyId).PositionAt(jdTT);
+
+    /// <summary>The Sun, a planet, a dwarf planet or a moon, by its Horizons id. Throws <see cref="ArgumentException"/> if there is none.</summary>
+    public CelestialBody MajorBody(string bodyId)
     {
-        if (bodyId == Sun.Id) return Vector3d.Zero;
-        CelestialBody? body = null;
+        if (bodyId == Sun.Id) return Sun;
         foreach (var b in _majorBodies) // planets come first, and they are asked for most
-            if (b.Id == bodyId) { body = b; break; }
-        if (body is null) throw new ArgumentException($"No body has the id {bodyId}.", nameof(bodyId));
-        return body.PositionAt(jdTT);
+            if (b.Id == bodyId) return b;
+        throw new ArgumentException($"No body has the id {bodyId}.", nameof(bodyId));
     }
 
     /// <summary>Case-insensitive substring search, major bodies first.</summary>
@@ -136,5 +153,6 @@ public sealed class SolarSystem
         else
             foreach (var b in _smallBodies) b.UpdatePosition(jdTT);
         _craft?.UpdatePosition(jdTT);
+        foreach (var c in _otherCraft) c.UpdatePosition(jdTT);
     }
 }

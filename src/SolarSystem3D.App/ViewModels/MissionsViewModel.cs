@@ -160,7 +160,7 @@ public sealed partial class MissionsViewModel : ObservableObject
             Ride(waitForCamera: false);
             return;
         }
-        var craft = Spacecraft.For(mission, system);
+        var craft = Spacecraft.For(mission.Main, system); // the craft followed at the start
         Session.Start(mission, () => new BeforeMission(Clock.Utc, Clock.IsRunning, Clock.IsReversed, Clock.Rate.Name, _main.SelectedBody?.Id,
             new BeforeView(_main.SelectedBody, Scene?.CaptureView())));
         Craft = craft;
@@ -436,7 +436,7 @@ public sealed partial class MissionsViewModel : ObservableObject
             {
                 // Running into the orbit from the event that is the latest, as Next event then Play does, keeps that event's message.
                 bool keep = Clock.IsMovingOn && State == MissionState.InOrbit && Message is not null && EventIndex >= 0 && _messageEvent == Events[EventIndex];
-                if (!keep) (Message, _messageEvent) = (MissionMessages.Hidden(Current, State), null);
+                if (!keep) (Message, _messageEvent) = (MissionMessages.Hidden(Current, Session.Following!, State), null);
             }
         }
         else if (Clock.IsMovingOn)
@@ -454,7 +454,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         }
         if (stopped)
         {
-            (Message, _messageEvent, _stopShown) = (MissionMessages.StoppedAfterLanding(Events.Any(e => e.Utc > Clock.Utc)), null, true);
+            (Message, _messageEvent, _stopShown) = (MissionMessages.StoppedAfterLanding(GroundFacts.For(Session.Following!.Landing!.BodyId), Events.Any(e => e.Utc > Clock.Utc)), null, true);
             ClockStoppedForLanding?.Invoke(this, EventArgs.Empty);
         }
         if (reached is not null) Scene?.EventReached();
@@ -485,7 +485,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private void SetPause()
     {
         if (Current is null) return;
-        _stopAt = IsAuto ? MissionPace.StopAfter(Current, Clock.Utc) : null;
+        _stopAt = IsAuto ? MissionPace.StopAfter(Current, Session.Following!, Clock.Utc) : null;
         Clock.PauseAt = _stopAt ?? Current.EndUtc;
     }
 
@@ -514,7 +514,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(AutoText), nameof(SpeedText))]
     private MissionEvent? _slowedFor;
 
-    /// <summary>On the ground of a planet the automatic speed is held at <see cref="MissionPace.GroundRate"/>, and that, and not an event, is what limits it.</summary>
+    /// <summary>On the ground the automatic speed is held at <see cref="GroundFacts.GroundRate"/>, and that, and not an event, is what limits it.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AutoText), nameof(SpeedText))]
     private bool _atGroundLimit;
@@ -547,9 +547,9 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     private void SetPace()
     {
-        var (rate, slowedFor) = MissionPace.At(Current!, Clock.Utc);
+        var (rate, slowedFor) = MissionPace.At(Current!, Session.Following!, Clock.Utc);
         Clock.AutoSecondsPerSecond = rate;
         SlowedFor = slowedFor;
-        AtGroundLimit = State == MissionState.Landed && rate >= MissionPace.GroundRate;
+        AtGroundLimit = State == MissionState.Landed && Session.Following?.Landing is { } site && rate >= GroundFacts.For(site.BodyId).GroundRate;
     }
 }

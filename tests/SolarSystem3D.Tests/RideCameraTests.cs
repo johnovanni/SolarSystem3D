@@ -167,7 +167,7 @@ public class RideCameraTests(ITestOutputHelper output)
         var guide = new RideGuide();
         double dt = 1 / framesPerSecond;
         var pose = At(Direction(100, 10), 12_000 / AuKm);
-        for (var utc = from; backwards ? utc > to : utc < to; utc = utc.AddSeconds((backwards ? -dt : dt) * MissionPace.At(m, utc).Rate))
+        for (var utc = from; backwards ? utc > to : utc < to; utc = utc.AddSeconds((backwards ? -dt : dt) * MissionPace.At(m, m.Main, utc).Rate))
         {
             double jd = AstroTime.ToJulianDayTT(utc);
             var craft = CraftAt(m, jd);
@@ -316,7 +316,7 @@ public class RideCameraTests(ITestOutputHelper output)
     {
         foreach (var m in Landings)
         {
-            var craft = Spacecraft.For(m, Bodies);
+            var craft = Spacecraft.For(m.Main, Bodies);
             var landing = new LandingView(m, craft);
             DateTime touchdown = m.Landing!.TouchdownUtc, entry = m.Events.Last(e => e.Utc < touchdown).Utc;
             double radius = RadiusAu("499");
@@ -336,7 +336,7 @@ public class RideCameraTests(ITestOutputHelper output)
             const double step = 0.05; // real seconds
             double turn = 0, roll = 0, rise = 0, rolled = 0, nearing = 0, early = 0, lowest = double.PositiveInfinity, seconds = 0, arrived = 0;
             CameraPose? last = null;
-            for (var utc = entry.AddMinutes(-9.99); utc < touchdown.AddMinutes(20); utc = utc.AddSeconds(step * MissionPace.At(m, utc).Rate))
+            for (var utc = entry.AddMinutes(-9.99); utc < touchdown.AddMinutes(20); utc = utc.AddSeconds(step * MissionPace.At(m, m.Main, utc).Rate))
             {
                 double jd = AstroTime.ToJulianDayTT(utc);
                 var view = View(utc)!.Value;
@@ -429,7 +429,7 @@ public class RideCameraTests(ITestOutputHelper output)
     [Fact]
     public void TheSideOfALandingIsTheOneWithTheSmallerRoll()
     {
-        var landings = Landings.Select(m => (m.Name, Mission: m, Craft: Spacecraft.For(m, Bodies))).ToList();
+        var landings = Landings.Select(m => (m.Name, Mission: m, Craft: Spacecraft.For(m.Main, Bodies))).ToList();
         for (int latitude = -85; latitude <= 85; latitude += 10)
             for (int heading = 0; heading < 360; heading += 10)
             {

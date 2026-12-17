@@ -1,6 +1,8 @@
+using AstroCore.Astronomy;
+
 namespace SolarSystem3D.Core.Missions;
 
-/// <summary>The automatic speed: quick between events, slow around them.</summary>
+/// <summary>The automatic speed: quick between events, slow around them, and limited on the ground and in orbit.</summary>
 public static class MissionPace
 {
     public const double CruiseSeconds = 20, EventSeconds = 30, EaseSeconds = 1.5;
@@ -8,43 +10,76 @@ public static class MissionPace
     /// <summary>Where every path so far ends, because the app's precise planets end there.</summary>
     public static readonly DateTime PathEnd = new(2050, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
-    /// <summary>A Mars day (a sol) in seconds: the time from noon to noon at one place.</summary>
-    public const double MarsDaySeconds = 88_775.244;
-
-    /// <summary>The most simulated seconds per real second on Mars's ground, so that day and night do not flicker: one hour per real second.</summary>
-    public const double GroundRate = 3600;
+    /// <summary>The most simulated seconds per real second in orbit, so that each orbit can be seen: 5 days.</summary>
+    public const double OrbitRate = 5 * 86_400;
 
     /// <summary>
-    /// Where the automatic speed stops the clock: a Mars day (a sol) after a landing, or null for a mission that does not land. Choosing an event,
-    /// or Play, goes on from there. It is meant for the clock running forward: the stop is the next one ahead, so it is the same from any date
-    /// before it, and null from the stop itself or any later date, such as a later event the user came from or went to. Running backwards, the
-    /// clock does not stop at it. Whoever moves the clock decides which way it goes; this only says where the one stop is.
+    /// How long a path must stay centered on one planet for the craft to count as in orbit, in days. The Voyagers' flybys stay centered on a planet
+    /// for up to 92 days (Voyager 2 at Neptune), and Cassini's on Jupiter for 61; Cassini stays at Saturn for 13 years.
     /// </summary>
-    public static DateTime? StopAfter(Mission m, DateTime utc)
+    public const double OrbitStayDays = 365;
+
+    /// <summary>
+    /// Where the automatic speed stops the clock: a local day after the followed craft lands (<see cref="GroundFacts.SolarDaySeconds"/>), or null for a
+    /// craft that does not land. Choosing an event, or Play, goes on from there. It is meant for the clock running forward: the stop is the next one
+    /// ahead, so it is the same from any date before it, and null from the stop itself or any later date, such as a later event the user came from or
+    /// went to. Running backwards, the clock does not stop at it. Whoever moves the clock decides which way it goes; this only says where the one stop is.
+    /// </summary>
+    /// <param name="following">The craft the view follows: its landing counts.</param>
+    public static DateTime? StopAfter(Mission m, MissionCraft following, DateTime utc)
     {
         ArgumentNullException.ThrowIfNull(m);
-        if (m.Landing is not { } site) return null;
-        var stop = site.TouchdownUtc.AddSeconds(MarsDaySeconds);
+        ArgumentNullException.ThrowIfNull(following);
+        if (following.Landing is not { } site) return null;
+        var stop = site.TouchdownUtc.AddSeconds(GroundFacts.For(site.BodyId).SolarDaySeconds);
         return utc < stop ? stop : null;
     }
 
     /// <summary>
     /// Simulated seconds per real second, and the event it is slowed for: null once the speed is back to at least half the cruise speed, as it no
-    /// longer looks slow. On the ground of a planet it is also limited to <see cref="GroundRate"/> (the event named is then the nearest one, or
-    /// none far from all of them). Each stretch between events has a cruise speed, and
-    /// each event has a slow speed in its window. Away from its stretch or window, each allows more speed the farther off it is, and the
-    /// lowest one counts, so the speed never jumps. Before the first event and after the path ends, the speed levels off at the cruise speed
-    /// of the stretch next to it. It depends only on the date, so it is the same running backwards.
+    /// longer looks slow. Each stretch between events has a cruise speed, and each event has a slow speed in its window. Away from its stretch or
+    /// window, each allows more speed the farther off it is, and the lowest one counts, so the speed never jumps. Before the first event and after the
+    /// path ends, the speed levels off at the cruise speed of the stretch next to it. On the ground of the followed craft's landing place it is also
+    /// limited to <see cref="GroundFacts.GroundRate"/> (the event named is then the nearest one, or none far from all of them), and in orbit, where its
+    /// path stays centered on one planet for more than <see cref="OrbitStayDays"/>, to <see cref="OrbitRate"/>, allowing more the farther off that
+    /// stay, as for a stretch. It depends only on the date, so it is the same running backwards.
     /// </summary>
-    public static (double Rate, MissionEvent? SlowedFor) At(Mission m, DateTime utc)
+    /// <param name="following">The craft the view follows: its landing and its path count.</param>
+    public static (double Rate, MissionEvent? SlowedFor) At(Mission m, MissionCraft following, DateTime utc)
     {
         ArgumentNullException.ThrowIfNull(m);
+        ArgumentNullException.ThrowIfNull(following);
         var (rate, slowedFor) = Uncapped(m, utc);
-        // From the touchdown on, never more than an hour per real second, so that day and night on Mars do not flicker. The speed is much lower
+        // From the touchdown on, never more than a local day in about 25 real seconds, so that day and night do not flicker. The speed is much lower
         // than this at the touchdown, whatever the next event is, so the limit makes no step. It depends only on the date.
-        if (m.Landing is { } site && utc >= site.TouchdownUtc && rate > GroundRate) rate = GroundRate;
+        if (following.Landing is { } site && utc >= site.TouchdownUtc) rate = Math.Min(rate, GroundFacts.For(site.BodyId).GroundRate);
+        foreach (var (start, end) in OrbitStays(following.NaifId))
+        {
+            double jd = AstroTime.ToJulianDayTT(utc), outside = Math.Max(0, Math.Max(start - jd, jd - end)) * 86_400;
+            rate = Math.Min(rate, OrbitRate + outside / EaseSeconds);
+        }
         return (rate, slowedFor);
     }
+
+    /// <summary>
+    /// The stretches of a craft's path, as TT Julian dates, that stay centered on one planet without a break for more than <see cref="OrbitStayDays"/>.
+    /// Worked out once for each craft. None for a path that is not in <see cref="PathData.Default"/>, such as one made up for a test.
+    /// </summary>
+    private static IReadOnlyList<(double Start, double End)> OrbitStays(int naifId) => Stays.GetOrAdd(naifId, id =>
+    {
+        var stays = new List<(double Start, double End)>();
+        if (!PathData.Default.Contains(id)) return stays;
+        (double Start, double End, string Center)? run = null;
+        foreach (var (start, end, _, center) in PathData.Default.Track(id).Stretches.Append((0.0, 0.0, PathLabel.Tracked, PathLines.SunId)))
+        {
+            if (run is { } r && r.Center == center && r.End == start) { run = r with { End = end }; continue; }
+            if (run is { } done && done.Center != PathLines.SunId && done.End - done.Start > OrbitStayDays) stays.Add((done.Start, done.End));
+            run = (start, end, center);
+        }
+        return stays;
+    });
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, IReadOnlyList<(double Start, double End)>> Stays = new();
 
     /// <summary>
     /// How many real seconds the automatic speed takes from some simulated seconds before an event until the event, if nothing else slows it: evenly within the

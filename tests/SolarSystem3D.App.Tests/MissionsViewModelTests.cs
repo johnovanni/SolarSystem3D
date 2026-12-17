@@ -208,7 +208,7 @@ public class MissionsViewModelTests
             vm.Clock.IsReversed = back;
             for (int k = 0; k < 2000; k++)
             {
-                var (rate, slowedFor) = MissionPace.At(Voyager1, vm.Clock.Utc);
+                var (rate, slowedFor) = MissionPace.At(Voyager1, Voyager1.Main, vm.Clock.Utc);
                 Assert.Equal(rate, vm.Clock.AutoSecondsPerSecond);
                 Assert.Same(slowedFor, missions.SlowedFor);
                 vm.Clock.Advance(Frame);
@@ -243,7 +243,7 @@ public class MissionsViewModelTests
         Assert.False(missions.IsAuto);
         Assert.Same(TimeRate.All[2], missions.SpeedChoice);
         missions.IsAuto = true;
-        Assert.Equal(MissionPace.At(Voyager1, vm.Clock.Utc).Rate, vm.Clock.AutoSecondsPerSecond);
+        Assert.Equal(MissionPace.At(Voyager1, Voyager1.Main, vm.Clock.Utc).Rate, vm.Clock.AutoSecondsPerSecond);
 
         // The list offers nothing for a moment while its choices change.
         missions.SpeedChoice = null;
@@ -262,7 +262,7 @@ public class MissionsViewModelTests
         for (int k = 0; k < 60 && vm.Clock.IsRunning; k++) vm.Clock.Advance(Frame);
         Assert.Equal((MissionPace.PathEnd, false), (vm.Clock.Utc, vm.Clock.IsRunning));
         Assert.Equal(MissionState.AfterEnd, missions.State);
-        Assert.Equal(MissionMessages.Hidden(Voyager1, MissionState.AfterEnd), missions.Message);
+        Assert.Equal(MissionMessages.Hidden(Voyager1, Voyager1.Main, MissionState.AfterEnd), missions.Message);
         Assert.Equal(Voyager1.Events.Count - 1, missions.EventIndex);
     }
 
@@ -460,7 +460,7 @@ public class MissionsViewModelTests
         {
             vm.Clock.Utc = utc;
             Assert.Equal(MissionState.BeforeLaunch, missions.State);
-            Assert.Equal(MissionMessages.Hidden(Voyager1, MissionState.BeforeLaunch), missions.Message);
+            Assert.Equal(MissionMessages.Hidden(Voyager1, Voyager1.Main, MissionState.BeforeLaunch), missions.Message);
             Assert.Same(Voyager1.Events[0], missions.Session.Next(vm.Clock.Utc));
             Assert.True(missions.NextEventCommand.CanExecute(null));
             Assert.False(missions.PreviousEventCommand.CanExecute(null));
@@ -529,7 +529,7 @@ public class MissionsViewModelTests
     private static readonly Mission Curiosity = MissionCatalog.All.Single(m => m.Id == "curiosity"), Tianwen = MissionCatalog.All.Single(m => m.Id == "tianwen-1");
 
     /// <summary>One Mars day after the touchdown: where the clock stops by itself.</summary>
-    private static DateTime StopOf(Mission m) => MissionPace.StopAfter(m, m.Events[0].Utc)!.Value;
+    private static DateTime StopOf(Mission m) => MissionPace.StopAfter(m, m.Main, m.Events[0].Utc)!.Value;
 
     /// <summary>Runs the clock in steps of a quarter of a second until it stops, or for at most 20 minutes of real time.</summary>
     private static void RunToTheStop(MainViewModel vm)
@@ -548,7 +548,7 @@ public class MissionsViewModelTests
         RunToTheStop(vm);
         Assert.Equal((StopOf(Curiosity), false), (vm.Clock.Utc, vm.Clock.IsRunning));
         Assert.Equal(MissionState.Landed, missions.State);
-        Assert.Equal(MissionMessages.StoppedAfterLanding(false), missions.Message);
+        Assert.Equal(MissionMessages.StoppedAfterLanding(GroundFacts.For("499"), false), missions.Message);
         Assert.Equal("Stopped one Mars day after landing. Press Play (space bar) to go on.", missions.Message!.Text); // Curiosity has no later event
         Assert.Equal(Curiosity.EndUtc, vm.Clock.PauseAt); // from the stop on, the next stop is the end of the mission
 
@@ -572,7 +572,7 @@ public class MissionsViewModelTests
         missions.StartCommand.Execute(mission);
         vm.Clock.Utc = mission.Landing!.TouchdownUtc.AddMinutes(-30);
         RunToTheStop(vm);
-        Assert.Equal(MissionMessages.StoppedAfterLanding(true), missions.Message);
+        Assert.Equal(MissionMessages.StoppedAfterLanding(GroundFacts.For("499"), true), missions.Message);
         Assert.Equal("Stopped one Mars day after landing. Press Next event or Play (space bar) to go on.", missions.Message!.Text);
         var after = mission.Events.First(e => e.Utc > vm.Clock.Utc);
         Assert.True(missions.NextEventCommand.CanExecute(null));
@@ -706,7 +706,7 @@ public class MissionsViewModelTests
         for (int k = 0; k < 40; k++) vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
         Assert.True(vm.Clock.IsRunning);
         Assert.True(vm.Clock.Utc < stop.AddHours(-2));
-        Assert.NotEqual(MissionMessages.StoppedAfterLanding(false), missions.Message);
+        Assert.NotEqual(MissionMessages.StoppedAfterLanding(GroundFacts.For("499"), false), missions.Message);
 
         // Forward again from before the stop: it stops, as the stop is ahead again.
         vm.Clock.IsReversed = false;
@@ -744,10 +744,10 @@ public class MissionsViewModelTests
             missions.StartCommand.Execute(m);
             vm.Clock.Utc = m.Landing!.TouchdownUtc.AddHours(-1);
             RunToTheStop(vm);
-            Assert.True(vm.Clock.Utc == m.Landing.TouchdownUtc.AddSeconds(MissionPace.MarsDaySeconds), m.Name);
+            Assert.True(vm.Clock.Utc == m.Landing.TouchdownUtc.AddSeconds(GroundFacts.For("499").SolarDaySeconds), m.Name);
             Assert.False(vm.Clock.IsRunning, m.Name);
 
-            vm.Clock.Utc = m.Landing.TouchdownUtc.AddSeconds(MissionPace.MarsDaySeconds).AddMinutes(1);
+            vm.Clock.Utc = m.Landing.TouchdownUtc.AddSeconds(GroundFacts.For("499").SolarDaySeconds).AddMinutes(1);
             vm.Clock.IsRunning = true;
             vm.Clock.Advance(TimeSpan.FromSeconds(0.5));
             Assert.True(vm.Clock.IsRunning, m.Name);
@@ -765,7 +765,7 @@ public class MissionsViewModelTests
         vm.Clock.Utc = landing;
         Assert.Equal("Speed: auto, slowed for the landing", missions.SpeedText);
         vm.Clock.Utc = landing.AddDays(0.5);
-        Assert.Equal(MissionPace.GroundRate, vm.Clock.AutoSecondsPerSecond);
+        Assert.Equal(GroundFacts.For("499").GroundRate, vm.Clock.AutoSecondsPerSecond);
         Assert.Equal("Speed: auto, one hour a second on the ground", missions.SpeedText);
         Assert.Equal("Auto, one hour a second on the ground", missions.AutoText);
         vm.Clock.Utc = Curiosity.Events[1].Utc;
@@ -794,7 +794,7 @@ public class MissionsViewModelTests
         missions.StartCommand.Execute(mission);
         vm.Clock.Utc = Utc(2021, 3, 31);
         Assert.Equal(MissionState.InOrbit, missions.State);
-        Assert.Equal(MissionMessages.Hidden(mission, MissionState.InOrbit), missions.Message);
+        Assert.Equal(MissionMessages.Hidden(mission, mission.Main, MissionState.InOrbit), missions.Message);
         missions.SpeedChoice = TimeRate.All.Single(r => r.Name == "1 day / s");
         vm.Clock.IsRunning = true;
         vm.Clock.Advance(TimeSpan.FromSeconds(1.5));
@@ -825,7 +825,7 @@ public class MissionsViewModelTests
             (vm.Clock.IsReversed, vm.Clock.IsRunning) = (true, true);
             for (int k = 0; k < 120; k++) vm.Clock.Advance(TimeSpan.FromSeconds(1 / 30.0));
             Assert.Equal(MissionState.BeforeLaunch, missions.State);
-            Assert.Equal(MissionMessages.Hidden(m, MissionState.BeforeLaunch), missions.Message);
+            Assert.Equal(MissionMessages.Hidden(m, m.Main, MissionState.BeforeLaunch), missions.Message);
         }
     }
 
@@ -840,7 +840,7 @@ public class MissionsViewModelTests
         (vm.Clock.IsReversed, vm.Clock.IsRunning) = (true, true);
         for (int k = 0; k < 30; k++) vm.Clock.Advance(TimeSpan.FromSeconds(1 / 30.0));
         Assert.Equal(MissionState.InOrbit, missions.State);
-        Assert.Equal(MissionMessages.Hidden(Tianwen, MissionState.InOrbit), missions.Message);
+        Assert.Equal(MissionMessages.Hidden(Tianwen, Tianwen.Main, MissionState.InOrbit), missions.Message);
     }
 
     /// <summary>Pathfinder's path starts in the middle of a minute, half a minute before its launch event. A date typed there shows the craft, so the message that it is not shown goes.</summary>

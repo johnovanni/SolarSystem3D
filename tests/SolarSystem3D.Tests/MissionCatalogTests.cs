@@ -297,7 +297,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
         foreach (var m in MarsIds.Select(Get))
         {
             var entry = m.Events.Single(e => e.Name == "Entering the atmosphere");
-            var craft = Spacecraft.For(m, LazySystem.Value);
+            var craft = Spacecraft.For(m.Main, LazySystem.Value);
             double Height(DateTime utc) => SurfaceHeight.Km(Body("499"), craft.PositionAt(AstroTime.ToJulianDayTT(utc)), utc);
             output.WriteLine($"{m.Name}: {Height(entry.Utc):F2} km at {entry.Utc:HH:mm:ss.f}, {Height(entry.Utc.AddSeconds(-1)):F2} km a second before");
             Assert.InRange(Height(entry.Utc), 124, 126);

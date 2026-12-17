@@ -409,7 +409,7 @@ public sealed class SceneController
             return Spacecraft.ClosestViewKm / AuKm;
         double height = (craft.Position - planet.Position).Length * AuKm - planet.RadiusKm;
         double extra = craft.IsLanded ? planet.RadiusKm * Math.Max(0, GlobeRenderer.DrawScale(planet, _vm.Display.BodyScale) - 1) : 0;
-        return ((height < Spacecraft.NearGroundKm ? Spacecraft.ClosestNearGroundKm : Spacecraft.ClosestViewKm) + extra) / AuKm;
+        return ((height < craft.NearGroundKm ? Spacecraft.ClosestNearGroundKm : Spacecraft.ClosestViewKm) + extra) / AuKm;
     }
 
     private static void StopCameraAnimation(ProjectionCamera cam)

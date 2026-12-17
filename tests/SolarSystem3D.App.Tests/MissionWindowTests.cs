@@ -620,8 +620,8 @@ public class MissionWindowTests
                 // A lander: where the clock stops by itself, with its message, and the ground long after.
                 if (m.Landing is { } site)
                 {
-                    w.Vm.Clock.Utc = site.TouchdownUtc.AddSeconds(MissionPace.MarsDaySeconds);
-                    w.Vm.Missions.Message = MissionMessages.StoppedAfterLanding(m.Events.Any(e => e.Utc > w.Vm.Clock.Utc));
+                    w.Vm.Clock.Utc = site.TouchdownUtc.AddSeconds(GroundFacts.For("499").SolarDaySeconds);
+                    w.Vm.Missions.Message = MissionMessages.StoppedAfterLanding(GroundFacts.For("499"), m.Events.Any(e => e.Utc > w.Vm.Clock.Utc));
                     w.Seconds(0.1);
                     check(w, $"{width}x{height}, {m.Name}, the stop");
                     w.Vm.Clock.Utc = site.TouchdownUtc.AddDays(30);
@@ -732,7 +732,7 @@ public class MissionWindowTests
             {
                 using var w = Started(m, width, height, maximized);
                 var missions = w.Vm.Missions;
-                var messages = m.Events.Select(MissionMessages.For).Append(MissionMessages.Hidden(m, MissionState.BeforeLaunch)).ToList();
+                var messages = m.Events.Select(MissionMessages.For).Append(MissionMessages.Hidden(m, m.Main, MissionState.BeforeLaunch)).ToList();
                 var view = w.Bounds(w.Viewport);
                 var cube = new Rect(view.Right - 75, view.Bottom - 75, 75, 75);
                 Rect? covered = null;
@@ -823,9 +823,10 @@ public class MissionWindowTests
         var vm = TestApp.ViewModel(out _).Missions;
         var view = new MissionMessage { DataContext = vm, Margin = new Thickness(8) };
         var messages = MissionCatalog.All.SelectMany(m => m.Events.Select(MissionMessages.For)
-            .Append(MissionMessages.Hidden(m, MissionState.BeforeLaunch)).Append(MissionMessages.Hidden(m, MissionState.AfterEnd))).ToList();
-        messages.AddRange([MissionMessages.StoppedAfterLanding(true), MissionMessages.StoppedAfterLanding(false),
-            MissionMessages.Hidden(MissionCatalog.All.Single(m => m.Id == "tianwen-1"), MissionState.InOrbit)]);
+            .Append(MissionMessages.Hidden(m, m.Main, MissionState.BeforeLaunch)).Append(MissionMessages.Hidden(m, m.Main, MissionState.AfterEnd))).ToList();
+        var tianwen = MissionCatalog.All.Single(m => m.Id == "tianwen-1");
+        messages.AddRange([MissionMessages.StoppedAfterLanding(GroundFacts.For("499"), true), MissionMessages.StoppedAfterLanding(GroundFacts.For("499"), false),
+            MissionMessages.Hidden(tianwen, tianwen.Main, MissionState.InOrbit)]);
         for (int width = 370; width <= 1400; width += width < 620 ? 5 : 60)
         {
             double tallest = 0;

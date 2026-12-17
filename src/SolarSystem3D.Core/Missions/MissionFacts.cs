@@ -9,7 +9,10 @@ public enum MissionFactsKind
 {
     /// <summary>The path covers the date and the craft is not coming down to a landing place: the facts of a craft in space.</summary>
     Flying,
-    /// <summary>The craft is under 1,000 km above the planet it will land on, and has not touched down: height and speed over the ground.</summary>
+    /// <summary>
+    /// The craft is lower above the body it will land on than <see cref="GroundFacts.NearGroundKm"/> (Mars 1,000 km, Titan 1,500 km), and has not
+    /// touched down: height and speed over the ground.
+    /// </summary>
     Descending,
     /// <summary>The path has a gap, where the craft is in orbit and the orbit is not drawn: the facts of the planet it orbits.</summary>
     InOrbit,
@@ -28,7 +31,8 @@ public sealed record NearBody(CelestialBody Body, double HeightKm, double Speed)
 /// </summary>
 /// <param name="Nearest">
 /// The nearest of the eight planets and the five recognized dwarf planets: Ceres, Pluto, Haumea, Makemake and Eris. The candidates do not count, as
-/// the app has only some of them. Beyond the planets it is a dwarf planet for decades: for Voyager 1, Haumea in 2026.
+/// the app has only some of them. Beyond the planets it is a dwarf planet for decades: for Voyager 1, Haumea in 2026. Coming down and on the ground
+/// it is the body landed on, which may be a moon (Titan); in a gap of the path, the planet orbited.
 /// </param>
 /// <param name="Moon">
 /// The nearest of its moons that are exactly where JPL has them on this date: our Moon, or the main moons during a flyby. Null if there are none.
@@ -42,10 +46,10 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     private const double AuKm = 149_597_870.7, LightKmPerSecond = 299_792.458;
     private const string EarthId = "399", JupiterId = "599";
 
-    /// <summary>Below this height above the planet that it lands on, a craft is coming down and its facts are those of a descent.</summary>
-    public const double DescentKm = 1_000;
-
-    /// <summary>Which rows there are. For <see cref="MissionFactsKind.InOrbit"/> and <see cref="MissionFactsKind.OnTheGround"/> the nearest body is the planet, with no height or speed.</summary>
+    /// <summary>
+    /// Which rows there are. For <see cref="MissionFactsKind.InOrbit"/> the nearest body is the planet orbited and for <see cref="MissionFactsKind.OnTheGround"/>
+    /// the body landed on, with no height or speed.
+    /// </summary>
     public MissionFactsKind Kind { get; init; } = MissionFactsKind.Flying;
 
     /// <summary>Where the path comes from, from <see cref="Mission.Source"/>.</summary>
@@ -63,7 +67,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// <summary>For a descent: speed over the ground, with the turning of the planet taken off, km/s.</summary>
     public double GroundSpeed { get; init; }
 
-    /// <summary>On the ground: the local mean solar time at the landing place, in hours from 0 to 24 (<see cref="LocalMeanSolarHours"/>).</summary>
+    /// <summary>On the ground: the local time at the landing place, in hours from 0 to 24 (<see cref="GroundFacts.LocalHours"/>).</summary>
     public double LocalHours { get; init; }
 
     /// <summary>The moment the facts are about.</summary>
@@ -77,9 +81,6 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
 
     /// <summary>For a path that falls freely from one position, forward or back in time: all of Tianwen-1's calculated parts above the atmosphere, and Pathfinder's 49 seconds.</summary>
     private const string Coasting = "Worked out from one position and gravity, not tracked.";
-
-    /// <summary>Descents begin 125 km up. Half a kilometer more, so that the entry event itself, given to a tenth of a second, is inside.</summary>
-    private const double AtmosphereKm = 125.5;
 
     /// <summary>Half the time step for speeds: short enough for the tightest flyby, long enough for the precision of a Julian date (0.04 ms).</summary>
     private const double HalfStepDays = 30 / 86400.0;
@@ -117,33 +118,41 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         {
             Source = craft.Source, AccuracyNote = craft.AccuracyNote, Utc = utc,
         };
-        // Coming down only if the unbroken run of the path that holds the date ends at the touchdown: Tianwen-1 is just as near Mars, and low, in
-        // the minutes before its gap, three months before it lands.
-        if (craft.Landing is { } landing && nearest.Body.Id == landing.BodyId && nearest.HeightKm < DescentKm
-            && craft.Track.RunAt(jd).End >= landing.LandedFromJd(craft.Track))
+        // Coming down when low above the body it lands on, a planet or a moon, and only if the unbroken run of the path that holds the date ends at the
+        // touchdown: Tianwen-1 is just as near Mars, and low, in the minutes before its gap, three months before it lands. The body landed on takes the
+        // place of the nearest planet; for a moon, its planet is its parent.
+        if (craft.Landing is { } landing && system.MajorBody(landing.BodyId) is var body
+            && SurfaceHeight.Km(body, position, utc) < GroundFacts.For(landing.BodyId).NearGroundKm && craft.Track.RunAt(jd).End >= landing.LandedFromJd(craft.Track))
         {
             double siteKm = (position - (craft.BodyPositionAt(landing.BodyId, jd) + landing.FromCenterAt(jd))).Length * AuKm;
-            return facts with { Kind = MissionFactsKind.Descending, Site = landing, SiteKm = siteKm, GroundSpeed = SpeedOverTheGround(craft, landing, utc) };
+            return facts with
+            {
+                Kind = MissionFactsKind.Descending, Nearest = body == nearest.Body ? nearest : NearestOf([body])!, Site = landing, SiteKm = siteKm,
+                GroundSpeed = SpeedOverTheGround(craft, landing, utc),
+            };
         }
         return facts;
     }
 
+    /// <summary>The nearest body of all: <see cref="Moon"/> where it is nearer than <see cref="Nearest"/>, as Titan is during a close pass, and otherwise <see cref="Nearest"/>.</summary>
+    public NearBody NearestBody => Moon is { } moon && moon.HeightKm < Nearest.HeightKm ? moon : Nearest;
+
     private static MissionFacts OnTheGround(Spacecraft craft, SolarSystem system, LandingSite site, DateTime utc, double jd)
     {
-        var planet = system.MajorBodies.Single(b => b.Id == site.BodyId);
+        var ground = system.MajorBody(site.BodyId);
         var position = craft.PositionAt(jd);
-        return new MissionFacts(new NearBody(planet, 0, 0), null, position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, 0,
+        return new MissionFacts(new NearBody(ground, 0, 0), null, position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, 0,
             craft.Track.LabelAt(Math.Min(jd, craft.Track.EndJd)))
         {
             Kind = MissionFactsKind.OnTheGround, Source = craft.Source, AccuracyNote = craft.AccuracyNote, Site = site, Utc = utc,
-            LocalHours = LocalMeanSolarHours(site.EastLongitudeDeg, jd),
+            LocalHours = GroundFacts.For(site.BodyId).LocalHours(site, ground.PositionAt(jd), jd),
         };
     }
 
     /// <summary>In a gap the craft has no place of its own, and its position is the center of the planet it orbits, so the distances are that planet's.</summary>
     private static MissionFacts InOrbit(Spacecraft craft, SolarSystem system, DateTime utc, double jd)
     {
-        var planet = system.MajorBodies.Single(b => b.Id == craft.Track.GapCenterIdAt(jd));
+        var planet = system.MajorBody(craft.Track.GapCenterIdAt(jd));
         var position = craft.PositionAt(jd);
         var before = craft.Track.Stretches.Last(t => t.End <= jd);
         return new MissionFacts(new NearBody(planet, 0, 0), null, position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, 0, before.Label)
@@ -243,12 +252,13 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     }
 
     /// <summary>
-    /// Height above the landing place, which is on the planet's smooth shape (the app's Mars), so it is the height above that shape; and the
-    /// speed over the ground, Mars's turning taken off. Not the speed relative to Mars, of which most is its turning near the end.
+    /// The body landed on, and for a moon its planet. Height above the landing place, which is on the body's smooth shape (the app's Mars), so it is
+    /// the height above that shape; and the speed over the ground, the body's turning taken off. Not the speed relative to the body, of which most is
+    /// its turning near the end.
     /// </summary>
     private List<(string, string)> DescentRows() =>
     [
-        ("Nearest planet", Nearest.Body.Name),
+        Nearest.Body is NaturalSatellite { Parent: { } planet } ? ("Nearest moon", $"{Nearest.Body.Name}, a moon of {planet.Name}") : ("Nearest planet", Nearest.Body.Name),
         ("Height above the landing place", Low(Nearest.HeightKm)),
         ("Distance to the landing place", Low(SiteKm)),
         ("Speed over the ground", GroundSpeedText(GroundSpeed)),
@@ -269,17 +279,18 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         ("Source", Source),
     ];
 
-    /// <summary>No speed, height or nearest planet: the craft is at one place, which turns with its planet.</summary>
+    /// <summary>No speed, height or nearest planet: the craft is at one place, which turns with the body it is on.</summary>
     private List<(string, string)> GroundRows()
     {
         var site = Site!;
+        var ground = GroundFacts.For(site.BodyId);
         int minutes = (int)Math.Floor(LocalHours * 60);
         string accuracy = "The marker is within 1 km of the published landing place, and it turns with " + Nearest.Body.Name + ".";
         return
         [
             ("Landing place", string.Create(Inv, $"{site.Place}, {Math.Abs(site.LatitudeDeg):F2}° {(site.LatitudeDeg < 0 ? "S" : "N")}, {site.EastLongitudeDeg:F2}° E")),
             ("On the surface since", string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, {site.TouchdownUtc:HH:mm} UTC")),
-            ("Local time there", string.Create(Inv, $"{minutes / 60 % 24:00}:{minutes % 60:00}, local mean solar time")),
+            ("Local time there", string.Create(Inv, $"{minutes / 60 % 24:00}:{minutes % 60:00}, {ground.LocalTimeWords}")),
             ("Distance from Earth", Distance(EarthKm)),
             ("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)),
             ("Accuracy", AccuracyNote is null ? accuracy : accuracy + " " + AccuracyNote),
@@ -296,7 +307,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         if (Kind == MissionFactsKind.Descending && Label == PathLabel.Calculated) return CalculatedDescentText();
         if (Label == PathLabel.Calculated && Source != MissionCatalog.TianwenSource) return CalculatedStart;
         string sentence = IsTrackingInferred ? PathLabels.InferredTracking
-            : Kind == MissionFactsKind.Descending && Label == PathLabel.Tracked ? "Radio tracking as far as Mars, then a descent worked out from the craft's own sensors."
+            : Kind == MissionFactsKind.Descending && Label == PathLabel.Tracked ? $"Radio tracking as far as {Nearest.Body.Name}, then a descent worked out from the craft's own sensors."
             : Label == PathLabel.Predicted && Source != MissionCatalog.VoyagerSource ? "Predicted from the last positions that the probe radioed. No official path from China was found."
             : Label == PathLabel.Calculated && Source == MissionCatalog.TianwenSource ? Coasting
             : Label.Accuracy();
@@ -313,12 +324,13 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
 
     /// <summary>
     /// For the calculated parts of a descent, which two craft have: above the atmosphere both coast, and below it each path is made in its own way
-    /// (MARS-CREDITS.md). It stands without the mission's note, which would say the same again.
+    /// (MARS-CREDITS.md). It stands without the mission's note, which would say the same again. Any other calculated descent gets the label's own sentence.
     /// </summary>
     private string CalculatedDescentText() =>
-        Nearest.HeightKm > AtmosphereKm ? Coasting
+        Nearest.HeightKm > GroundFacts.For(Site!.BodyId).AtmosphereTopKm ? Coasting
         : Site == LandingSites.Tianwen1 ? "Height and speed are read from China's published flight data; the positions are worked out from them, not tracked."
-        : "A straight line to the landing place from where its sensors' record ends, slowing down as under a parachute; not measured.";
+        : Site == LandingSites.Pathfinder ? "A straight line to the landing place from where its sensors' record ends, slowing down as under a parachute; not measured."
+        : Label.Accuracy();
 
     /// <summary>The two flybys of Jupiter are tracked by inference only (CREDITS.md). Every tracked part near Jupiter is one of them, and only the Voyagers went.</summary>
     private bool IsTrackingInferred => Label == PathLabel.Tracked && Nearest.Body.Id == JupiterId && Source == MissionCatalog.VoyagerSource;

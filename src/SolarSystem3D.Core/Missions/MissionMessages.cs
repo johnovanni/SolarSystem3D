@@ -1,4 +1,5 @@
 using System.Globalization;
+using AstroCore.Astronomy;
 
 namespace SolarSystem3D.Core.Missions;
 
@@ -17,16 +18,28 @@ public static class MissionMessages
         return new MissionMessage(e.Name, e.DateText, e.Message);
     }
 
-    /// <summary>What shows when the clock has stopped by itself a Mars day after a landing (<see cref="MissionPace.StopAfter"/>).</summary>
+    /// <summary>
+    /// What shows when the clock has stopped by itself a local day after a landing (<see cref="MissionPace.StopAfter"/>): "one Mars day", or "one Titan
+    /// day, 16 Earth days,", as a Titan day is not near an Earth day.
+    /// </summary>
+    /// <param name="ground">The body landed on.</param>
     /// <param name="laterEvent">Whether an event is still ahead, so that Next event is a way on.</param>
-    public static MissionMessage StoppedAfterLanding(bool laterEvent) => new("Clock stopped", "", laterEvent
-        ? "Stopped one Mars day after landing. Press Next event or Play (space bar) to go on."
-        : "Stopped one Mars day after landing. Press Play (space bar) to go on.");
+    public static MissionMessage StoppedAfterLanding(GroundFacts ground, bool laterEvent)
+    {
+        ArgumentNullException.ThrowIfNull(ground);
+        string stopped = $"Stopped one {ground.Name} day{ground.DayLengthWords} after landing.";
+        return new("Clock stopped", "", laterEvent ? $"{stopped} Press Next event or Play (space bar) to go on." : $"{stopped} Press Play (space bar) to go on.");
+    }
 
-    /// <summary>Why the spacecraft is hidden: before its path starts, in orbit where the path has a gap, or after the mission ends.</summary>
-    public static MissionMessage Hidden(Mission m, MissionState state)
+    /// <summary>
+    /// Why a craft of the mission is hidden: before its path starts, while another craft carries it, in orbit where the path has a gap, or after its
+    /// path or the mission ends.
+    /// </summary>
+    /// <param name="craft">The craft that is hidden: the one the view follows.</param>
+    public static MissionMessage Hidden(Mission m, MissionCraft craft, MissionState state)
     {
         ArgumentNullException.ThrowIfNull(m);
+        ArgumentNullException.ThrowIfNull(craft);
         switch (state)
         {
             case MissionState.BeforeLaunch:
@@ -36,20 +49,33 @@ public static class MissionMessages
                 string after = (start - m.LaunchUtc).TotalMinutes < 1 ? "at the launch" : string.Create(Inv, $"{(start - m.LaunchUtc).TotalMinutes:0} minutes after launch");
                 return new MissionMessage("Before the path starts", "", string.Create(Inv,
                     $"{m.Name} is not shown on this date. Its path starts on {start:MMMM d, yyyy}, at {start:HH:mm} UTC, {after}."));
+            case MissionState.Carried:
+                // Where it is: aboard the other craft, until its own path starts.
+                var carrier = m.CraftFor(craft.CarriedById);
+                var own = AstroTime.FromJulianDayUtc(PathData.Default.Track(craft.NaifId).StartJd); // TT, a minute ahead of UTC
+                own = own.AddSeconds(-AstroTime.TtMinusUtcSeconds(own));
+                return new MissionMessage($"Carried by {carrier.Name}", "", string.Create(Inv, $"{craft.Name} rides on {carrier.Name} until {own:MMMM d, yyyy}."));
             case MissionState.AfterEnd:
-                // A craft that stands on the ground has no "predicted path": the app only shows it until its mission's end.
-                return new MissionMessage("After the path ends", "", m.Landing is null
-                    ? string.Create(Inv, $"{m.Name} is not shown on this date. Its predicted path ends on {m.EndUtc:MMMM d, yyyy} UTC.")
-                    : string.Create(Inv, $"{m.Name} is not shown on this date. The app shows it until {m.EndUtc:MMMM d, yyyy} UTC."));
+                // A craft that stands on the ground has no "predicted path": the app only shows it until its mission's end. A craft whose path ends
+                // for a reason of its own says so.
+                string name = Of(m, craft);
+                return new MissionMessage("After the path ends", "", craft.EndNote is { } note ? $"{name} is not shown on this date. {note}"
+                    : craft.Landing is null
+                    ? string.Create(Inv, $"{name} is not shown on this date. Its predicted path ends on {craft.EndUtc:MMMM d, yyyy} UTC.")
+                    : string.Create(Inv, $"{name} is not shown on this date. The app shows it until {craft.EndUtc:MMMM d, yyyy} UTC."));
             case MissionState.InOrbit:
                 // Why no marker, where the craft is, and when the marker is back: the gap in the path ends on the day of the landing.
-                string planet = m.Landing?.BodyId == "499" ? "Mars" : "the planet";
-                string back = m.Landing is { } site ? string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, the day its lander touches down") : "the path continues";
-                return new MissionMessage($"In orbit around {planet}", "", $"{m.Name} is circling {planet}. The app has no tracked orbit for it, so no marker shows until {back}.");
+                string? body = craft.Landing is { } landing ? GroundFacts.For(landing.BodyId).Name : null;
+                string back = craft.Landing is { } site ? string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, the day its lander touches down") : "the path continues";
+                return new MissionMessage(body is null ? "In orbit" : $"In orbit around {body}", "",
+                    $"{Of(m, craft)} is {(body is null ? "in orbit" : $"circling {body}")}. The app has no tracked orbit for it, so no marker shows until {back}.");
             default:
                 throw new ArgumentOutOfRangeException(nameof(state), state, "The spacecraft is not hidden.");
         }
     }
+
+    /// <summary>The mission's name for its main craft, as the ten missions with one craft are named for it; otherwise the craft's own.</summary>
+    private static string Of(Mission m, MissionCraft craft) => m.Craft.Count == 1 ? m.Name : craft.Name;
 
     /// <summary>
     /// The event that the clock reached or passed, going either way from one moment to another; the last one, if it passed several. Null for

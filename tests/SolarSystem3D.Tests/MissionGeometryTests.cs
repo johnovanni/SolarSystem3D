@@ -404,7 +404,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     {
         foreach (var m in Landings)
         {
-            var craft = Spacecraft.For(m, Planets);
+            var craft = Spacecraft.For(m.Main, Planets);
             var line = new MissionLine(craft, new LandingView(m, craft));
             double landed = Tt(m.Landing!.TouchdownUtc), entry = Tt(m.Events.Last(e => e.Utc < m.Landing.TouchdownUtc).Utc);
             foreach (var (now, name) in new[] { (entry - 35 / 1440.0, "35 min before the entry"), (entry - 15 / 1440.0, "15 min before"), (entry - 9 / 1440.0, "9 min before"), (entry, "entry"),
@@ -439,7 +439,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     {
         foreach (var m in Landings)
         {
-            var craft = Spacecraft.For(m, Planets);
+            var craft = Spacecraft.For(m.Main, Planets);
             var line = new MissionLine(craft, new LandingView(m, craft));
             double landed = Tt(m.Landing!.TouchdownUtc);
             var mars = Planets.PositionAt("499", landed);
@@ -482,7 +482,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     public void InOrbitThePathFlownStays()
     {
         var m = Landings.Single(x => x.Id == "tianwen-1");
-        var craft = Spacecraft.For(m, Planets);
+        var craft = Spacecraft.For(m.Main, Planets);
         var track = craft.Track;
         var (before, after) = track.Stretches.Zip(track.Stretches.Skip(1)).Single(p => p.First.End != p.Second.Start);
         var line = new MissionLine(craft, new LandingView(m, craft));
@@ -694,7 +694,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     private static (SolarSystem System, Spacecraft Craft) Ship(string missionId = "voyager-1")
     {
         var system = MajorBodyCatalog.CreateSkeleton();
-        return (system, Spacecraft.For(MissionCatalog.All.Single(m => m.Id == missionId), system));
+        return (system, Spacecraft.For(MissionCatalog.All.Single(m => m.Id == missionId).Main, system));
     }
 
     [Fact]

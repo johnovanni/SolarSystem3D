@@ -72,7 +72,7 @@ public class LandingTests(ITestOutputHelper output)
             [new MissionEvent("Launch", "", start, "", TimeSpan.FromHours(6), "launch", "399")]) { Landing = SiteOf(craft) };
     }
 
-    private static Spacecraft CraftOf(int craft) => Spacecraft.For(MissionOf(craft), System);
+    private static Spacecraft CraftOf(int craft) => Spacecraft.For(MissionOf(craft).Main, System);
 
     private static MissionSession SessionOf(int craft)
     {
@@ -86,8 +86,8 @@ public class LandingTests(ITestOutputHelper output)
         Rotation.BodyFixedToEcliptic(utc).Transpose() * fromCenterAu * AuKm;
 
     /// <summary>The distance along the ground between two places, in km, taking Mars as a ball of mean radius (the places are close to the ground).</summary>
-    private static double GroundKm(GeoPosition a, GeoPosition b) =>
-        Math.Acos(Math.Clamp(Vector3d.Dot(a.ToUnitVector(), b.ToUnitVector()), -1, 1)) * 3389.5;
+    private static double GroundKm(GeoPosition a, GeoPosition b, double meanRadiusKm = 3389.5) =>
+        Math.Acos(Math.Clamp(Vector3d.Dot(a.ToUnitVector(), b.ToUnitVector()), -1, 1)) * meanRadiusKm;
 
     private static double EllipsoidRadiusKm(double planetocentricLatitudeDeg)
     {
@@ -488,7 +488,7 @@ public class LandingTests(ITestOutputHelper output)
             var mission = MissionCatalog.All.Single(m => m.NaifId == group.Key);
             Assert.Null(mission.Landing);
             Assert.Equal(new DateTime(2050, 1, 1, 0, 0, 0, DateTimeKind.Utc), mission.EndUtc);
-            var craft = Spacecraft.For(mission, System);
+            var craft = Spacecraft.For(mission.Main, System);
             var session = new MissionSession();
             session.Start(mission, () => new BeforeMission(Utc("2026-12-16"), false, false, "1 day/s", null, null));
             foreach (var r in group)
@@ -501,6 +501,182 @@ public class LandingTests(ITestOutputHelper output)
                 Assert.False(craft.IsLanded);
                 Assert.Equal(r.State, session.StateAt(utc).ToString());
                 Assert.Equal(r.Label, craft.Track.Covers(jd) ? craft.Track.LabelAt(jd).ToString() : "");
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ Huygens on Titan
+
+    private static readonly Lazy<JsonElement> CassiniReference = new(() =>
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", "cassini-reference.json"))).RootElement);
+
+    private const int Huygens = -150, Cassini = -82;
+
+    /// <summary>Titan's mean radius, km (pck00011: 2575.15, 2574.78, 2574.47), for distances along the ground near the site.</summary>
+    private const double TitanMeanKm = 2574.8;
+
+    private static CelestialBody Titan => System.MajorBodies.Single(b => b.Id == "606");
+
+    /// <summary>The site in the app is the one the path tool put the end of Huygens' path on (cassini-reference.json, "landing").</summary>
+    [Fact]
+    public void HuygensSiteIsTheOneInTheReference()
+    {
+        var l = CassiniReference.Value.GetProperty("landing");
+        var site = LandingSites.Huygens;
+        Assert.Equal(Huygens, l.GetProperty("id").GetInt32());
+        Assert.Equal("606", site.BodyId);
+        Assert.Equal(l.GetProperty("latitudeDeg").GetDouble(), site.LatitudeDeg);
+        Assert.Equal(l.GetProperty("longitudeEastDeg").GetDouble(), site.EastLongitudeDeg);
+        Assert.Equal("Adiri region, Titan", site.Place);
+        Assert.Equal(DateTimeKind.Utc, site.TouchdownUtc.Kind);
+        // The tool gives the touchdown to the millisecond from its TDB date, and TDB and TT differ by up to 2 ms.
+        Assert.Equal(Utc(l.GetProperty("touchdownUtc").GetString()!), site.TouchdownUtc, TimeSpan.FromMilliseconds(2));
+        Assert.DoesNotContain(site, LandingSites.All); // the eight on Mars
+    }
+
+    [Fact]
+    public void TouchdownIsWithinASecondOf113810()
+    {
+        var site = LandingSites.Huygens;
+        var published = new DateTime(2005, 1, 14, 11, 38, 10, DateTimeKind.Utc);
+        double seconds = (PathData.Default.Track(Huygens).EndJd - Tt(published)) / Second;
+        output.WriteLine($"Huygens' path ends {seconds:N3} s after 11:38:10 UTC; the site says {site.TouchdownUtc:HH:mm:ss.fff}");
+        Assert.InRange(seconds, 0, 1);
+        Assert.InRange((site.TouchdownUtc - published).TotalSeconds, 0, 1);
+        Assert.Equal(MissionState.Landed, SessionOfHuygens().StateAt(site.TouchdownUtc));
+    }
+
+    /// <summary>
+    /// Within 1 km of 10.573° S, 167.665° E on AstroCore's Titan at the touchdown, a day later and ten years later: the end of the stored path, and
+    /// the marker, which turns with Titan and stays on its ground.
+    /// </summary>
+    [Fact]
+    public void HuygensLandsAtThePublishedPlace()
+    {
+        var site = LandingSites.Huygens;
+        var published = new GeoPosition(-10.573, 167.665);
+        var track = PathData.Default.Track(Huygens);
+        Assert.Equal("606", track.CenterIdAt(track.EndJd));
+        double pathKm = GroundKm(BodyRotations.Titan.ToBodyFixed(track.RelativeAt(track.EndJd), UtcOf(track.EndJd)), published, TitanMeanKm);
+        output.WriteLine($"The end of the stored path: {pathKm * 1000:N1} m from the published place");
+        Assert.True(pathKm < 1, $"{pathKm:N3} km");
+
+        var craft = Spacecraft.For(TwoCraftMission.Huygens, System);
+        foreach (var utc in new[] { site.TouchdownUtc, site.TouchdownUtc.AddHours(24), site.TouchdownUtc.AddYears(10) })
+        {
+            double jd = Tt(utc);
+            craft.UpdatePosition(jd);
+            Assert.True(craft.HasPosition && craft.IsLanded, $"{utc:u}");
+            var fromCenter = craft.Position - Titan.PositionAt(jd);
+            double along = GroundKm(BodyRotations.Titan.ToBodyFixed(fromCenter, utc), published, TitanMeanKm);
+            output.WriteLine($"{utc:u}: {along * 1000:N1} m from the published place, {fromCenter.Length * AuKm:N3} km from Titan's center");
+            Assert.True(along < 1, $"{utc:u}: {along:N3} km from the published place");
+            Assert.Equal(site.FromCenterAt(jd).Length * AuKm, fromCenter.Length * AuKm, 1e-3);
+        }
+    }
+
+    /// <summary>
+    /// Titan's position changes model where its window in cassini.paths ends (2005-01-16, easing over a day): the marker stays on Titan's ground,
+    /// whichever model places Titan, as the marker and the globe are placed from the same Titan.
+    /// </summary>
+    [Fact]
+    public void HuygensStaysOnTitanAcrossTheWindowEdge()
+    {
+        var system = new SolarSystemFactory(new CatalogStore(Path.Combine(Path.GetTempPath(), "SolarSystem3D-tests-empty-cache"))).Create(out _);
+        var titan = system.MajorBodies.Single(b => b.Id == "606");
+        var craft = Spacecraft.For(TwoCraftMission.Huygens, system);
+        system.Craft = craft;
+        double worst = 0;
+        for (var utc = Utc("2005-01-15"); utc <= Utc("2005-01-18"); utc = utc.AddHours(1))
+        {
+            double jd = Tt(utc);
+            system.Update(jd);
+            Assert.True(craft.IsLanded);
+            double off = Math.Abs((craft.Position - titan.Position).Length * AuKm - LandingSites.Huygens.FromCenterAt(jd).Length * AuKm);
+            worst = Math.Max(worst, off);
+            Assert.True(off < 1, $"{utc:u}: {off:N3} km off Titan's ground");
+        }
+        output.WriteLine($"Worst {worst * 1000:N3} m off Titan's ground from 2005-01-15 to 01-18");
+    }
+
+    /// <summary>
+    /// Huygens' path starts where Cassini is, so nothing jumps at the separation, either way in time: before it Huygens is not shown, and from it on it
+    /// is within 1 km of Cassini. Cassini is the craft followed, Huygens one of the others.
+    /// </summary>
+    [Fact]
+    public void TheCraftDoesNotJumpAtSeparation()
+    {
+        var system = new SolarSystemFactory(new CatalogStore(Path.Combine(Path.GetTempPath(), "SolarSystem3D-tests-empty-cache"))).Create(out _);
+        var cassini = Spacecraft.For(TwoCraftMission.Cassini, system);
+        var huygens = Spacecraft.For(TwoCraftMission.Huygens, system);
+        system.Craft = cassini;
+        system.OtherCraft = [huygens];
+        Assert.Equal(new[] { huygens }, system.OtherCraft);
+
+        double start = PathData.Default.Track(Huygens).StartJd;
+        foreach (double jd in new[] { start - Second, start, start + Second, start, start - Second })
+        {
+            system.Update(jd);
+            double km = (huygens.Position - cassini.Position).Length * AuKm;
+            output.WriteLine($"{UtcOf(jd):HH:mm:ss.fff}: Huygens {km * 1000:N1} m from Cassini, shown: {huygens.HasPosition}");
+            // Before its path starts Huygens is not shown: it is inside Cassini.
+            Assert.Equal(jd >= start, huygens.HasPosition);
+            if (huygens.HasPosition) Assert.True(km < 1, $"{km:N3} km apart at {UtcOf(jd):u}");
+        }
+        Assert.Equal(Cassini.ToString(CultureInfo.InvariantCulture), cassini.Id);
+    }
+
+    private static MissionSession SessionOfHuygens()
+    {
+        var session = new MissionSession();
+        session.Start(TwoCraftMission.Mission, () => new BeforeMission(Utc("2026-12-17"), false, false, "1 day/s", null, null));
+        session.Follow("huygens");
+        return session;
+    }
+
+    /// <summary>
+    /// The Voyagers and the eight Mars missions, on 40 dates each: position, whether it is shown or landed, label, state, automatic speed and what it
+    /// is slowed for, the stop, and every row of the facts. Data/Missions/ten-missions-baseline.json was made by running the same calls at main cac4e1d,
+    /// before Cassini and Huygens (see the Task 2 report of the Cassini–Huygens plan).
+    /// </summary>
+    [Fact]
+    public void TenMissionsUnchanged()
+    {
+        using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", "ten-missions-baseline.json")));
+        var rows = file.RootElement.GetProperty("rows").EnumerateArray().ToList();
+        Assert.Equal(400, rows.Count);
+        foreach (var group in rows.GroupBy(r => r.GetProperty("mission").GetString()!))
+        {
+            Assert.Equal(40, group.Count());
+            var m = MissionCatalog.All.Single(x => x.Id == group.Key);
+            Assert.Single(m.Craft);
+            var craft = Spacecraft.For(m.Main, System);
+            var session = new MissionSession();
+            session.Start(m, () => new BeforeMission(Utc("2026-12-17"), false, false, "1 day/s", null, null));
+            foreach (var r in group)
+            {
+                var utc = Utc(r.GetProperty("utc").GetString()!);
+                string where = $"{m.Name} at {utc:o}";
+                double jd = Tt(utc);
+                craft.UpdatePosition(jd);
+                var expected = new Vector3d(r.GetProperty("x").GetDouble(), r.GetProperty("y").GetDouble(), r.GetProperty("z").GetDouble());
+                Assert.True((craft.Position - expected).Length < 1e-12, $"{where}: {(craft.Position - expected).Length * AuKm:N6} km off");
+                Assert.Equal(r.GetProperty("hasPosition").GetBoolean(), craft.HasPosition);
+                Assert.Equal(r.GetProperty("isLanded").GetBoolean(), craft.IsLanded);
+                Assert.Equal(r.GetProperty("label").GetString(), craft.Track.Covers(jd) ? craft.Track.LabelAt(jd).Text() : "");
+                Assert.Equal(r.GetProperty("state").GetString(), session.StateAt(utc).ToString());
+
+                var (rate, slowedFor) = MissionPace.At(m, m.Main, utc);
+                double expectedRate = r.GetProperty("rate").GetDouble();
+                Assert.True(Math.Abs(rate - expectedRate) <= 1e-12 * expectedRate, $"{where}: rate {rate} instead of {expectedRate}");
+                Assert.Equal(r.GetProperty("slowedFor").GetString(), slowedFor?.Name);
+                var stop = MissionPace.StopAfter(m, m.Main, utc);
+                Assert.Equal(r.GetProperty("stopAfter").GetString(), stop?.ToString("o", CultureInfo.InvariantCulture));
+
+                var facts = MissionFacts.At(craft, System, utc)?.Rows.Select(f => $"{f.Label}\t{f.Value}").ToArray();
+                var stored = r.GetProperty("facts");
+                if (stored.ValueKind == JsonValueKind.Null) Assert.True(facts is null, where);
+                else Assert.Equal(stored.EnumerateArray().Select(f => f.GetString()!).ToArray(), facts);
             }
         }
     }

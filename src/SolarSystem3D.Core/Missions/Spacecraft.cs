@@ -5,8 +5,8 @@ using SolarSystem3D.Core.Bodies;
 namespace SolarSystem3D.Core.Missions;
 
 /// <summary>
-/// A spacecraft on its path. It is a body, so it can be selected, followed and clicked, but it belongs to <see cref="SolarSystem.Craft"/>
-/// and not to the lists of bodies or the search. It has no orbit and no parent.
+/// A spacecraft on its path. It is a body, so it can be selected, followed and clicked, but it belongs to <see cref="SolarSystem.Craft"/> or
+/// <see cref="SolarSystem.OtherCraft"/> and not to the lists of bodies or the search. It has no orbit and no parent.
 /// </summary>
 public sealed class Spacecraft : CelestialBody
 {
@@ -19,8 +19,8 @@ public sealed class Spacecraft : CelestialBody
     /// <summary>The same within <see cref="NearGroundKm"/> of the ground that the craft lands on.</summary>
     public const double ClosestNearGroundKm = 300;
 
-    /// <summary>How near the ground a landing craft must be for that, in km.</summary>
-    public const double NearGroundKm = 1_000;
+    /// <summary>How near the ground that it lands on a craft must be for that, in km (<see cref="GroundFacts.NearGroundKm"/>). Zero for a craft that does not land.</summary>
+    public double NearGroundKm => Landing is { } site ? GroundFacts.For(site.BodyId).NearGroundKm : 0;
 
     /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date.</param>
     /// <param name="landing">Where the path ends on the ground, or null if it does not.</param>
@@ -36,13 +36,13 @@ public sealed class Spacecraft : CelestialBody
         _endJd = endUtc is { } end ? AstroTime.ToJulianDayTT(end) : double.PositiveInfinity;
     }
 
-    /// <summary>The spacecraft of a mission. Give it to <see cref="SolarSystem.Craft"/> to have it move.</summary>
-    public static Spacecraft For(Mission mission, SolarSystem system)
+    /// <summary>One craft of a mission. Give it to <see cref="SolarSystem.Craft"/> or <see cref="SolarSystem.OtherCraft"/> to have it move.</summary>
+    public static Spacecraft For(MissionCraft craft, SolarSystem system)
     {
-        ArgumentNullException.ThrowIfNull(mission);
+        ArgumentNullException.ThrowIfNull(craft);
         ArgumentNullException.ThrowIfNull(system);
-        return new Spacecraft(mission.NaifId.ToString(CultureInfo.InvariantCulture), mission.Name, PathData.Default.Track(mission.NaifId), system.PositionAt,
-            mission.Landing, mission.EndUtc) { Source = mission.Source, AccuracyNote = mission.AccuracyNote };
+        return new Spacecraft(craft.NaifId.ToString(CultureInfo.InvariantCulture), craft.Name, PathData.Default.Track(craft.NaifId), system.PositionAt,
+            craft.Landing, craft.EndUtc) { Source = craft.Source, AccuracyNote = craft.AccuracyNote };
     }
 
     public override BodyKind Kind => BodyKind.Spacecraft;
@@ -52,10 +52,10 @@ public sealed class Spacecraft : CelestialBody
     /// <summary>Where the path ends on the ground, or null for a craft that does not land.</summary>
     public LandingSite? Landing { get; }
 
-    /// <summary>Where the path comes from, from <see cref="Mission.Source"/>, for the facts.</summary>
+    /// <summary>Where the path comes from, from <see cref="MissionCraft.Source"/>, for the facts.</summary>
     public string Source { get; init; } = "";
 
-    /// <summary>What the mission adds about how far the path can be trusted (<see cref="Mission.AccuracyNote"/>), or null.</summary>
+    /// <summary>What the mission adds about how far the path can be trusted (<see cref="MissionCraft.AccuracyNote"/>), or null.</summary>
     public string? AccuracyNote { get; init; }
 
     private readonly double _endJd;
@@ -88,7 +88,7 @@ public sealed class Spacecraft : CelestialBody
 
     /// <summary>
     /// Position from the Sun. Outside the path's dates, where the path starts or ends; in a gap, the center of the body orbited. After a landing
-    /// it is the landing place, which turns with its planet, and after the end of the mission it is where the craft was then.
+    /// it is the landing place, which turns with its planet or moon, and after the end of the mission it is where the craft was then.
     /// </summary>
     public override Vector3d RelativePositionAt(double jdTT)
     {

@@ -48,12 +48,14 @@ public sealed class LandingView
     private readonly double _riseDays, _entryJd, _firstAu, _entryAu, _approachDays;
     private readonly Vector3d _ground, _incoming, _side; // in the axes that turn with the planet
 
-    /// <param name="mission">A mission with a <see cref="Mission.Landing"/>. The event before the landing is the entry into the atmosphere.</param>
+    /// <param name="mission">The mission. Its event before the landing is the entry into the atmosphere.</param>
+    /// <param name="craft">One of the mission's craft, with a <see cref="Spacecraft.Landing"/>.</param>
     public LandingView(Mission mission, Spacecraft craft)
     {
         ArgumentNullException.ThrowIfNull(mission);
         ArgumentNullException.ThrowIfNull(craft);
-        (_craft, _site) = (craft, mission.Landing ?? throw new ArgumentException($"{mission.Name} does not land.", nameof(mission)));
+        (_craft, _site) = (craft, craft.Landing ?? throw new ArgumentException($"{craft.Name} does not land.", nameof(craft)));
+        var lander = mission.Craft.Single(c => c.Landing == _site);
         _entry = mission.Events.Last(e => e.Utc < _site.TouchdownUtc);
         _entryJd = AstroTime.ToJulianDayTT(_entry.Utc);
         LandedJd = _site.LandedFromJd(craft.Track);
@@ -75,7 +77,7 @@ public sealed class LandingView
         double rate = Enumerable.Range(1, Samples).Select(k => (double)k / Samples)
             .Min(part => Math.Log(_firstAu / Needed(part)) / (RealSecondsBefore(0) - RealSecondsBefore(part * Lead.TotalDays)));
         _entryAu = _firstAu * Math.Exp(-rate * RealSecondsBefore(0));
-        _approachDays = Math.Log(_entryAu * GlobeGeometry.AuKm / ClosestKm) / (1 - SlowingPart / 2) / Approach * MissionPace.At(mission, _entry.Utc).Rate / 86400;
+        _approachDays = Math.Log(_entryAu * GlobeGeometry.AuKm / ClosestKm) / (1 - SlowingPart / 2) / Approach * MissionPace.At(mission, lander, _entry.Utc).Rate / 86400;
     }
 
     /// <summary>The real seconds at the automatic speed until the entry, from some days after <see cref="FromJd"/>.</summary>

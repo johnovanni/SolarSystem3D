@@ -12,6 +12,8 @@ public enum MissionState
     None,
     /// <summary>The path has not started. It starts about an hour after the real launch, so this includes that hour.</summary>
     BeforeLaunch,
+    /// <summary>The craft's own path has not started, as it is still carried by another craft, which is flying: Huygens before its separation from Cassini.</summary>
+    Carried,
     /// <summary>The path covers the date, so the spacecraft can be shown.</summary>
     Flying,
     /// <summary>The spacecraft is in orbit, where the path has a gap: no spacecraft is shown, and the orbit is not drawn.</summary>
@@ -28,7 +30,10 @@ public sealed class MissionSession
     public Mission? Current { get; private set; }
     public BeforeMission? Before { get; private set; }
 
-    /// <summary>Starts a mission, or changes to another one.</summary>
+    /// <summary>The craft the view follows: the main one after <see cref="Start"/>, and null with no mission.</summary>
+    public MissionCraft? Following { get; private set; }
+
+    /// <summary>Starts a mission, or changes to another one. Either way the view follows its main craft.</summary>
     /// <param name="capture">Says what the app looks like now. Asked only if no mission is on, so the first answer is kept.</param>
     public void Start(Mission m, Func<BeforeMission> capture)
     {
@@ -36,6 +41,27 @@ public sealed class MissionSession
         ArgumentNullException.ThrowIfNull(capture);
         if (Current is null) Before = capture();
         Current = m;
+        Following = m.Main;
+    }
+
+    /// <summary>Follows one of the mission's craft, by its <see cref="MissionCraft.Id"/>. Throws <see cref="ArgumentException"/> if there is none.</summary>
+    public void Follow(string craftId)
+    {
+        ArgumentNullException.ThrowIfNull(craftId);
+        if (Current is null) throw new InvalidOperationException("No mission is on.");
+        Following = Current.CraftFor(craftId);
+    }
+
+    /// <summary>
+    /// Follows the craft that an event belongs to, when it is chosen or the clock reaches it: Huygens for its separation, Cassini for Enceladus. A craft
+    /// that is still carried at the event's date is not followed, as there is nothing of it to see.
+    /// </summary>
+    public void FollowFor(MissionEvent e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        if (Current is null) return;
+        var craft = Current.CraftFor(e.CraftId);
+        if (StateAt(craft, e.Utc) != MissionState.Carried) Following = craft;
     }
 
     /// <summary>Ends the mission and returns what to restore, or null if none is on.</summary>
@@ -44,16 +70,24 @@ public sealed class MissionSession
         var before = Before;
         Current = null;
         Before = null;
+        Following = null;
         return before;
     }
 
-    public MissionState StateAt(DateTime utc)
+    /// <summary>The state of the craft followed.</summary>
+    public MissionState StateAt(DateTime utc) => Following is { } craft ? StateAt(craft, utc) : MissionState.None;
+
+    /// <summary>The state of one of the mission's craft. It depends on the date only, so it is the same with the clock running either way.</summary>
+    public MissionState StateAt(MissionCraft craft, DateTime utc)
     {
+        ArgumentNullException.ThrowIfNull(craft);
         if (Current is null) return MissionState.None;
-        var track = PathData.Default.Track(Current.NaifId);
+        var track = PathData.Default.Track(craft.NaifId);
         double jdTT = AstroTime.ToJulianDayTT(utc);
-        if (jdTT < track.StartJd) return MissionState.BeforeLaunch;
-        if (Current.Landing is { } site && jdTT >= site.LandedFromJd(track)) return utc <= Current.EndUtc ? MissionState.Landed : MissionState.AfterEnd;
+        if (jdTT < track.StartJd)
+            return craft.CarriedById is { } carrier && StateAt(Current.CraftFor(carrier), utc) != MissionState.BeforeLaunch
+                ? MissionState.Carried : MissionState.BeforeLaunch;
+        if (craft.Landing is { } site && jdTT >= site.LandedFromJd(track)) return utc <= craft.EndUtc ? MissionState.Landed : MissionState.AfterEnd;
         if (jdTT <= track.EndJd) return track.IsInGap(jdTT) ? MissionState.InOrbit : MissionState.Flying;
         return MissionState.AfterEnd;
     }
@@ -91,13 +125,13 @@ public sealed class MissionSession
     {
         ArgumentNullException.ThrowIfNull(center);
         if (center is Spacecraft) return PathFrame.Flyby;
-        var (track, jdTT) = (Current is null ? null : PathData.Default.Track(Current.NaifId), AstroTime.ToJulianDayTT(utc));
+        var (track, jdTT) = (Following is null ? null : PathData.Default.Track(Following.NaifId), AstroTime.ToJulianDayTT(utc));
         string passed;
         switch (StateAt(utc))
         {
             case MissionState.Flying: passed = track!.CenterIdAt(jdTT); break;
             case MissionState.InOrbit: passed = track!.GapCenterIdAt(jdTT); break;
-            case MissionState.Landed: passed = Current!.Landing!.BodyId; break;
+            case MissionState.Landed: passed = Following!.Landing!.BodyId; break;
             default: return PathFrame.Sun;
         }
         return passed != PathLines.SunId && (center.Id == passed || center.Parent?.Id == passed) ? PathFrame.Flyby : PathFrame.Sun;
@@ -111,7 +145,7 @@ public sealed class MissionSession
     {
         if (StateAt(utc) != MissionState.Flying) return null;
         var launch = Current!.Events[0];
-        var track = PathData.Default.Track(Current.NaifId);
+        var track = PathData.Default.Track(Following!.NaifId);
         double jdTT = AstroTime.ToJulianDayTT(launch.Utc + launch.SlowHalfWidth);
         return launch.LookAtBodyId == bodyId && track.CenterIdAt(AstroTime.ToJulianDayTT(utc)) == bodyId && track.CenterIdAt(jdTT) == bodyId
             ? track.RelativeAt(jdTT).Normalized() : null;
@@ -126,7 +160,7 @@ public sealed class MissionSession
         if (StateAt(utc) != MissionState.Flying) return null;
         var near = Current!.Events.Where(e => e.LookAtBodyId is not null && (utc - e.Utc).Duration() <= e.SlowHalfWidth).MinBy(e => (utc - e.Utc).Duration());
         if (near is not null) return near.LookAtBodyId;
-        string center = PathData.Default.Track(Current.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc));
+        string center = PathData.Default.Track(Following!.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc));
         return center == PathLines.SunId ? null : center;
     }
 }

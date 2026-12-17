@@ -281,7 +281,7 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         var m = Find(id);
         var s = At(m, Touchdown(m));
         s.Vm.Clock.IsRunning = true;
-        var stop = MissionPace.StopAfter(m, Touchdown(m))!.Value;
+        var stop = MissionPace.StopAfter(m, m.Main, Touchdown(m))!.Value;
         double radius = MarsKm / AuKm, seconds = 0, step = 0, fastest = 0;
         Point? place = null;
         var heights = new List<double>();

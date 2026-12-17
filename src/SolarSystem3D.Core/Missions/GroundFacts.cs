@@ -1,0 +1,68 @@
+using AstroCore.Astronomy;
+using AstroCore.Bodies;
+
+namespace SolarSystem3D.Core.Missions;
+
+/// <summary>What differs between the bodies a craft can land on.</summary>
+/// <param name="BodyId">Its Horizons id, as in <see cref="LandingSite.BodyId"/>.</param>
+/// <param name="SolarDaySeconds">From noon to noon at one place, in seconds.</param>
+/// <param name="AtmosphereTopKm">
+/// How high a descent begins, above the body's smooth shape: Mars's 125 km, and half a kilometer more, so that an entry event given to a tenth of a
+/// second is inside; Titan's 1,270 km, where Huygens' entry began. Above it a calculated path is a coast.
+/// </param>
+/// <param name="NearGroundKm">Below this height above the body that it lands on, a craft is coming down, and the camera may come nearer.</param>
+public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeconds, double AtmosphereTopKm, double NearGroundKm)
+{
+    public const string MarsId = "499", TitanId = "606";
+
+    /// <summary>A Mars day (a sol), the time from noon to noon at one place on Mars.</summary>
+    private const double MarsDaySeconds = 88_775.244;
+
+    /// <summary>Saturn's sidereal year, in days (NASA's Saturn fact sheet).</summary>
+    private const double SaturnYearDays = 10_759.22;
+
+    private static readonly GroundFacts Mars = new(MarsId, "Mars", MarsDaySeconds, 125.5, 1_000);
+
+    /// <summary>
+    /// Titan turns once in 360 / 22.5769768 days (AstroCore's rotation, IAU 2009/2015) and is carried around the Sun with Saturn in the same direction,
+    /// so the Sun comes back to the same place in its sky a little later than that: 15.969 days.
+    /// </summary>
+    private static readonly GroundFacts Titan = new(TitanId, "Titan",
+        86_400 / (BodyRotations.Titan.Elements.W.C1 / 360 - 1 / SaturnYearDays), 1_270, 1_500);
+
+    /// <summary>The facts of a body a craft can land on: Mars ("499") or Titan ("606"). Throws <see cref="ArgumentException"/> for any other.</summary>
+    public static GroundFacts For(string bodyId) => bodyId switch
+    {
+        MarsId => Mars,
+        TitanId => Titan,
+        _ => throw new ArgumentException($"No craft in the app lands on {bodyId}.", nameof(bodyId)),
+    };
+
+    /// <summary>
+    /// The most simulated seconds per real second on this ground, so that day and night do not flicker: a local day in 88,775.244 / 3,600 real seconds,
+    /// about 25, as a Mars day at one hour per real second. Mars: exactly 3,600.
+    /// </summary>
+    public double GroundRate => 3600 * (SolarDaySeconds / MarsDaySeconds);
+
+    /// <summary>
+    /// The time of day at a landing place, in hours from 0 to 24. On Mars it is local mean solar time (<see cref="MissionFacts.LocalMeanSolarHours"/>),
+    /// as NASA's landing pages give it. Elsewhere it is the Sun's place in the sky: 12 when the Sun is due north or south, with a local day divided into
+    /// 24 equal hours.
+    /// </summary>
+    /// <param name="bodyFromSunAu">Where the body is from the Sun at this date, AU, J2000 ecliptic.</param>
+    public double LocalHours(LandingSite site, Vector3d bodyFromSunAu, double jdTT)
+    {
+        ArgumentNullException.ThrowIfNull(site);
+        if (BodyId == MarsId) return MissionFacts.LocalMeanSolarHours(site.EastLongitudeDeg, jdTT);
+        var sun = site.AxesAt(jdTT).Transpose() * -bodyFromSunAu; // in the axes that turn with the body
+        double belowTheSunDeg = Math.Atan2(sun.Y, sun.X) / Frames.Deg;
+        double hours = (12 + (site.EastLongitudeDeg - belowTheSunDeg) / 15) % 24;
+        return hours < 0 ? hours + 24 : hours;
+    }
+
+    /// <summary>How the local time is called on this ground, after the time itself.</summary>
+    internal string LocalTimeWords => BodyId == MarsId ? "local mean solar time" : $"by the Sun, a {Name} day in 24 hours";
+
+    /// <summary>How long a local day is, for a message: nothing for a day about as long as Earth's, otherwise ", 16 Earth days,".</summary>
+    internal string DayLengthWords => SolarDaySeconds < 2 * 86_400 ? "" : $", {Math.Round(SolarDaySeconds / 86_400):0} Earth days,";
+}

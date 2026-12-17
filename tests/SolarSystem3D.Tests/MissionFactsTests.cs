@@ -1,5 +1,6 @@
 using System.Globalization;
 using AstroCore.Astronomy;
+using AstroCore.Bodies;
 using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
@@ -19,7 +20,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
 
     private static DateTime Utc(int year, int month, int day, int hour = 0) => new(year, month, day, hour, 0, 0, DateTimeKind.Utc);
 
-    private static MissionFacts At(Mission m, DateTime utc) => MissionFacts.At(Spacecraft.For(m, System), System, utc)!;
+    private static MissionFacts At(Mission m, DateTime utc) => MissionFacts.At(Spacecraft.For(m.Main, System), System, utc)!;
 
     private static DateTime Event(Mission m, string name) => m.Events.Single(e => e.Name == name).Utc;
 
@@ -60,7 +61,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         double jd = AstroTime.ToJulianDayTT(utc);
         var moon = System.Find(name)!;
         Assert.True(GlobeCatalog.TryGet(moon.Id, out var globe));
-        var below = globe.Rotation.ToBodyFixed(Spacecraft.For(MissionCatalog.All[mission], System).PositionAt(jd) - moon.PositionAt(jd), utc);
+        var below = globe.Rotation.ToBodyFixed(Spacecraft.For(MissionCatalog.All[mission].Main, System).PositionAt(jd) - moon.PositionAt(jd), utc);
         Assert.Equal(latitude, below.LatitudeDeg, 0.1);
         Assert.Equal(0, Math.IEEERemainder(below.LongitudeDeg - longitude, 360), 0.1);
     }
@@ -115,7 +116,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         var named = new HashSet<string>();
         foreach (var m in MissionCatalog.All)
         {
-            var craft = Spacecraft.For(m, moved);
+            var craft = Spacecraft.For(m.Main, moved);
             for (var utc = m.Events[0].Utc.AddDays(1); utc.Year < 2050; utc = utc.AddDays(31))
             {
                 moved.Update(AstroTime.ToJulianDayTT(utc));
@@ -170,7 +171,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         var track = PathData.Default.Track(m.NaifId);
         double CenterKm(DateTime t) => track.RelativeAt(AstroTime.ToJulianDayTT(t)).Length * AuKm;
         var planet = System.MajorBodies.Single(b => b.Id == m.Events.Single(e => e.Name == name).LookAtBodyId);
-        double Speed(DateTime t) => MissionFacts.SpeedRelativeTo(Spacecraft.For(m, System), planet, t);
+        double Speed(DateTime t) => MissionFacts.SpeedRelativeTo(Spacecraft.For(m.Main, System), planet, t);
 
         var far = near.AddHours(-10);
         double gained = Speed(near) * Speed(near) - Speed(far) * Speed(far), expected = 2 * gm * (1 / CenterKm(near) - 1 / CenterKm(far));
@@ -197,7 +198,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
             Assert.Equal("Earth", first.Nearest.Body.Name);
             Assert.InRange(first.Nearest.Speed, 14, 15);
             Assert.InRange(At(m, MissionPace.PathEnd.AddMinutes(-2)).SunSpeed, 14, 18);
-            var craft = Spacecraft.For(m, System);
+            var craft = Spacecraft.For(m.Main, System);
             Assert.Null(MissionFacts.At(craft, System, m.LaunchUtc));
             Assert.Null(MissionFacts.At(craft, System, MissionPace.PathEnd.AddDays(1)));
         }
@@ -355,7 +356,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         foreach (var m in MarsIds.Select(Get))
         {
-            var craft = Spacecraft.For(m, System);
+            var craft = Spacecraft.For(m.Main, System);
             var first = At(m, m.Events[0].Utc);
             Assert.Equal(MissionFactsKind.Flying, first.Kind);
             Assert.Equal("Earth", first.Nearest.Body.Name);
@@ -424,7 +425,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     public void TheSpeedOverTheGroundTakesOffTheTurningOfMars(string id)
     {
         var m = Get(id);
-        var craft = Spacecraft.For(m, System);
+        var craft = Spacecraft.For(m.Main, System);
         var mars = System.MajorBodies.Single(b => b.Id == "499");
         var utc = m.Events.Single(e => e.Name == "Entering the atmosphere").Utc.AddSeconds(90);
         double jd = AstroTime.ToJulianDayTT(utc);
@@ -501,8 +502,8 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
             Assert.Contains(site.TouchdownUtc.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture), Value(facts.Rows, "On the surface since"));
             Assert.Equal(m.Source, Value(facts.Rows, "Source"));
         }
-        Assert.Null(MissionFacts.At(Spacecraft.For(m, System), System, m.EndUtc.AddMinutes(1)));
-        Assert.Null(MissionFacts.At(Spacecraft.For(m, System), System, m.Events[0].Utc.AddDays(-1)));
+        Assert.Null(MissionFacts.At(Spacecraft.For(m.Main, System), System, m.EndUtc.AddMinutes(1)));
+        Assert.Null(MissionFacts.At(Spacecraft.For(m.Main, System), System, m.Events[0].Utc.AddDays(-1)));
         // A moment earlier it was still coming down.
         Assert.Equal(MissionFactsKind.Descending, At(m, site.TouchdownUtc.AddSeconds(-1)).Kind);
     }
@@ -651,5 +652,82 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
                     Assert.DoesNotMatch("^About [0-9,]+\\.0 ", Value(facts.Rows, label));
             }
         }
+    }
+
+    // ------------------------------------------------------------------ at Saturn and on Titan
+
+    /// <summary>At Cassini's first close pass of Titan (Ta) the nearest body is the moon, 1,174 km below, and the planet is given too.</summary>
+    [Fact]
+    public void NearestBodyIsTitanAtTa()
+    {
+        var utc = new DateTime(2004, 10, 26, 15, 30, 0, DateTimeKind.Utc);
+        var facts = MissionFacts.At(Spacecraft.For(TwoCraftMission.Cassini, System), System, utc)!;
+        output.WriteLine($"{facts.NearestBody.Body.Name} {facts.NearestBody.HeightKm:N1} km; planet {facts.Nearest.Body.Name}");
+        Assert.Equal("606", facts.NearestBody.Body.Id);
+        Assert.InRange(facts.NearestBody.HeightKm, 1_174 - 12, 1_174 + 12);
+        Assert.Equal("699", facts.Nearest.Body.Id);
+        Assert.Same(facts.Moon, facts.NearestBody);
+        Assert.Contains(("Nearest planet", "Saturn"), facts.Rows);
+        Assert.Contains(("Nearest main moon", "Titan"), facts.Rows);
+
+        // Far from every moon, the planet is the nearest body.
+        var cruise = MissionFacts.At(Spacecraft.For(TwoCraftMission.Cassini, System), System, new DateTime(2002, 6, 1, 0, 0, 0, DateTimeKind.Utc))!;
+        Assert.Same(cruise.Nearest, cruise.NearestBody);
+    }
+
+    /// <summary>
+    /// Huygens coming down and on the ground: the body is Titan, a moon, with its planet; the sentence on the source names Titan; the local time is the
+    /// Sun's place in Titan's sky, in 24 hours of a Titan day.
+    /// </summary>
+    [Fact]
+    public void HuygensFactsAreAboutTitan()
+    {
+        var craft = Spacecraft.For(TwoCraftMission.Huygens, System);
+        var down = MissionFacts.At(craft, System, new DateTime(2005, 1, 14, 10, 30, 0, DateTimeKind.Utc))!;
+        foreach (var (label, value) in down.Rows) output.WriteLine($"{label}: {value}");
+        Assert.Equal(MissionFactsKind.Descending, down.Kind);
+        Assert.Equal(LandingSites.Huygens, down.Site);
+        Assert.Equal(("Nearest moon", "Titan, a moon of Saturn"), down.Rows[0]);
+        Assert.Equal("Height above the landing place", down.Rows[1].Label);
+        Assert.Contains(down.Rows, r => r.Label == "Accuracy" && r.Value.StartsWith("Radio tracking as far as Titan, ", StringComparison.Ordinal));
+        Assert.DoesNotContain(down.Rows, r => r.Value.Contains("Mars", StringComparison.Ordinal) || r.Value.Contains("planet", StringComparison.Ordinal));
+
+        // 1,600 km up it is not coming down yet; 1,400 km up it is (Titan's thick air begins about 1,270 km up).
+        Assert.Equal(MissionFactsKind.Flying, MissionFacts.At(craft, System, HeightCrossing(craft, 1_600))!.Kind);
+        Assert.Equal(MissionFactsKind.Descending, MissionFacts.At(craft, System, HeightCrossing(craft, 1_400))!.Kind);
+
+        foreach (var utc in new[] { LandingSites.Huygens.TouchdownUtc, new DateTime(2005, 1, 20, 0, 0, 0, DateTimeKind.Utc), new DateTime(2012, 3, 15, 0, 0, 0, DateTimeKind.Utc) })
+        {
+            var ground = MissionFacts.At(craft, System, utc)!;
+            Assert.Equal(MissionFactsKind.OnTheGround, ground.Kind);
+            Assert.Equal("606", ground.Nearest.Body.Id);
+            var sun = BodySubPoints.SubSolarPoint(jd => System.PositionAt("606", jd), AstroCore.Bodies.BodyRotations.Titan, utc);
+            double expected = ((12 + (LandingSites.Huygens.EastLongitudeDeg - sun.LongitudeDeg) / 15) % 24 + 24) % 24;
+            output.WriteLine($"{utc:u}: {ground.LocalHours:F3} h on Titan; Sun over {sun.LatitudeDeg:F1}, {sun.LongitudeDeg:F1}");
+            Assert.Equal(expected, ground.LocalHours, 0.01);
+            var time = ground.Rows.Single(r => r.Label == "Local time there").Value;
+            Assert.EndsWith(", by the Sun, a Titan day in 24 hours", time);
+            Assert.Contains(ground.Rows, r => r.Label == "Accuracy" && r.Value.Contains("it turns with Titan.", StringComparison.Ordinal));
+        }
+
+        // A quarter of a Titan day later, the Sun has moved six Titan hours.
+        var start = new DateTime(2005, 1, 20, 0, 0, 0, DateTimeKind.Utc);
+        double later = MissionFacts.At(craft, System, start.AddSeconds(GroundFacts.For("606").SolarDaySeconds / 4))!.LocalHours;
+        Assert.Equal(6, ((later - MissionFacts.At(craft, System, start)!.LocalHours) % 24 + 24) % 24, 0.05);
+    }
+
+    /// <summary>The date on the way down at which Huygens is this high above Titan.</summary>
+    private static DateTime HeightCrossing(Spacecraft craft, double km)
+    {
+        var titan = System.MajorBodies.Single(b => b.Id == "606");
+        DateTime low = new(2005, 1, 14, 8, 0, 0, DateTimeKind.Utc), high = LandingSites.Huygens.TouchdownUtc;
+        double Height(DateTime utc) => SurfaceHeight.Km(titan, craft.PositionAt(AstroTime.ToJulianDayTT(utc)), utc);
+        while ((high - low).TotalSeconds > 1)
+        {
+            var middle = low + (high - low) / 2;
+            if (Height(middle) > km) low = middle;
+            else high = middle;
+        }
+        return low;
     }
 }

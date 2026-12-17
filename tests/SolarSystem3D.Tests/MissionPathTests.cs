@@ -398,7 +398,7 @@ public class MissionPathTests(ITestOutputHelper output)
     /// near a planet or moon, 10,000 km in cruise, and 0.1 km for Huygens' descent, beyond the recorded move onto the landing place.
     /// </summary>
     [Fact]
-    public void CassiniAndHuygensMatchTheirSources()
+    public void CassiniPathsMatchTheirSources()
     {
         var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", "cassini-reference.json"))).RootElement;
         var worst = new SortedDictionary<string, (int Count, double Km)>();
