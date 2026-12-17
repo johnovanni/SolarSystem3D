@@ -45,6 +45,13 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     public double GroundRate => 3600 * (SolarDaySeconds / MarsDaySeconds);
 
     /// <summary>
+    /// <see cref="GroundRate"/> in words, for the speed bar: "one hour a second" on Mars, and on Titan, where a day is 16 Earth days long,
+    /// "15.5 hours a second" (55,951 seconds a second, rounded to a tenth of an hour).
+    /// </summary>
+    public string GroundRateWords => BodyId == MarsId ? "one hour a second"
+        : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{GroundRate / 3600:0.#} hours a second");
+
+    /// <summary>
     /// The time of day at a landing place, in hours from 0 to 24. On Mars it is local mean solar time (<see cref="MissionFacts.LocalMeanSolarHours"/>),
     /// as NASA's landing pages give it. Elsewhere it is the Sun's place in the sky: 12 when the Sun is due north or south, with a local day divided into
     /// 24 equal hours.

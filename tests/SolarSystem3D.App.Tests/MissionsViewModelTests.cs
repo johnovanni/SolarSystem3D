@@ -783,6 +783,32 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         Assert.Equal("Speed: 1 hour per second", missions.SpeedText);
     }
 
+    /// <summary>
+    /// On Titan's ground the limit is not one hour a second: a Titan day (15.97 Earth days) passes in the same 24.7 real seconds as a Mars day, so the
+    /// clock runs about 15.5 hours a second there, and the speed bar says so.
+    /// </summary>
+    [Fact]
+    public void OnTitansGroundTheSpeedSaysTitansOwnRate()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(CassiniHuygens);
+        missions.GoToEventCommand.Execute(Named(CassiniHuygens, "Landing"));
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = Touchdown.AddDays(3);
+        var titan = GroundFacts.For("606");
+        Assert.Equal(("Huygens", MissionState.Landed), (missions.Craft!.Name, missions.State));
+        Assert.Equal(titan.GroundRate, vm.Clock.AutoSecondsPerSecond);
+        output.WriteLine($"Titan's ground: {titan.GroundRate:N0} s a second, {titan.GroundRate / 3600:F2} hours, a Titan day in {titan.SolarDaySeconds / titan.GroundRate:F1} s");
+        Assert.InRange(titan.GroundRate / 3600, 15.45, 15.55); // the words below round this
+        Assert.Equal("Speed: auto, 15.5 hours a second on the ground", missions.SpeedText);
+        Assert.Equal("Auto, 15.5 hours a second on the ground", missions.AutoText);
+
+        // Mars keeps its own words.
+        missions.StartCommand.Execute(Curiosity);
+        vm.Clock.Utc = Curiosity.Landing!.TouchdownUtc.AddDays(0.5);
+        Assert.Equal("Speed: auto, one hour a second on the ground", missions.SpeedText);
+    }
+
     // ------------------------------------------------------------------ Mars: in orbit
 
     /// <summary>An event reached by running while in orbit shows its message: the one about why there is no marker does not hide it.</summary>

@@ -570,8 +570,11 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(AutoText), nameof(SpeedText))]
     private bool _atGroundLimit;
 
-    /// <summary>What the automatic speed is doing: "Auto", "Auto, slowed for Saturn", or "Auto, one hour a second on the ground".</summary>
-    public string AutoText => AtGroundLimit ? $"{TimeRate.Auto.Name}, one hour a second on the ground"
+    /// <summary>
+    /// What the automatic speed is doing: "Auto", "Auto, slowed for Saturn", or on the ground, "Auto, one hour a second on the ground" (Mars) or
+    /// "Auto, 15.5 hours a second on the ground" (Titan) (<see cref="GroundFacts.GroundRateWords"/>).
+    /// </summary>
+    public string AutoText => AtGroundLimit && Session.Following?.Landing is { } site ? $"{TimeRate.Auto.Name}, {GroundFacts.For(site.BodyId).GroundRateWords} on the ground"
         : SlowedFor is { SlowedFor: { } what } ? $"{TimeRate.Auto.Name}, slowed for {what}" : TimeRate.Auto.Name;
 
     /// <summary>The speed in words, for the bar under the view: "Speed: auto, slowed for Saturn", "Speed: 1 week per second".</summary>
