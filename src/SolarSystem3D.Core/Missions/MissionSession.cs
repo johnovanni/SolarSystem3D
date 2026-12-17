@@ -64,6 +64,21 @@ public sealed class MissionSession
         if (StateAt(craft, e.Utc) != MissionState.Carried) Following = craft;
     }
 
+    /// <summary>
+    /// The event of another craft than the one followed whose slow window the clock has just entered, going either way from one moment to another, if that
+    /// craft can be seen then (flying or on the ground): Cassini's pass of Enceladus while the view is on Huygens on Titan. The view goes to it there, so
+    /// that the approach is seen as for any event, and not only at the event's moment. Null for none, with one craft, and with no mission. Of two, the one
+    /// nearest in time. An event with no slow window has none to enter.
+    /// </summary>
+    public MissionEvent? WindowEntered(DateTime from, DateTime to)
+    {
+        if (Current is not { } m || Following is not { } following || m.Craft.Count < 2) return null;
+        bool Inside(MissionEvent e, DateTime utc) => (utc - e.Utc).Duration() <= e.SlowHalfWidth;
+        return m.Events.Where(e => e.SlowHalfWidth > TimeSpan.Zero && Inside(e, to) && !Inside(e, from) && m.CraftFor(e.CraftId) is var craft && craft != following
+                                   && StateAt(craft, to) is MissionState.Flying or MissionState.Landed)
+            .MinBy(e => (to - e.Utc).Duration());
+    }
+
     /// <summary>Ends the mission and returns what to restore, or null if none is on.</summary>
     public BeforeMission? Leave()
     {

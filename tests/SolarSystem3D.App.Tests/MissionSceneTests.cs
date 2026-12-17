@@ -1652,6 +1652,60 @@ public class MissionSceneTests(ITestOutputHelper output)
     });
 
     /// <summary>
+    /// From the stop a Titan day after the landing, Play runs on with Huygens on Titan's ground until Cassini's next event, Enceladus. The view goes to Cassini as
+    /// the clock enters that event's slow window, gently (in 1.5 s, at most 40 degrees a second), so that at the closest approach Cassini is in the middle and
+    /// Enceladus is in view. It used to change only at the closest approach, and the camera arrived with Enceladus thousands of km behind it, off the screen.
+    /// </summary>
+    [Fact]
+    public void FromHuygensOnTheGroundPlayShowsCassiniAtEnceladus() => TestApp.OnUiThread(() =>
+    {
+        var enceladus = Named(CassiniHuygens, "Enceladus");
+        var s = Riding(CassiniHuygens, "Landing");
+        var stop = MissionPace.StopAfter(CassiniHuygens, CassiniHuygens.CraftFor("huygens"), Touchdown)!.Value;
+        s.Vm.Clock.IsRunning = true;
+        for (int k = 0; k < 3000 && s.Vm.Clock.IsRunning; k++) s.Frame();
+        Assert.Equal((stop, false), (s.Vm.Clock.Utc, s.Vm.Clock.IsRunning));
+        Assert.Equal(("Huygens", MissionState.Landed), (s.Missions.Craft!.Name, s.Missions.State));
+
+        s.Vm.Clock.IsRunning = true; // Play
+        var window = enceladus.Utc - enceladus.SlowHalfWidth;
+        var look = s.Camera.LookDirection;
+        double seconds = 0, switched = double.NaN, arrived = double.NaN, fastest = 0, rate = s.Vm.Clock.AutoSecondsPerSecond!.Value, steepest = 0;
+        while (s.Vm.Clock.Utc < enceladus.Utc)
+        {
+            Assert.True(seconds < 600 && s.Vm.Clock.IsRunning, $"{s.Vm.Clock.Utc:O}, running {s.Vm.Clock.IsRunning}");
+            // Months on the ground go quickly in long frames; the day before the window, and all of it, frame by frame.
+            double frame = s.Vm.Clock.Utc < window.AddDays(-1) ? 0.25 : 1 / 30.0;
+            s.Frame(frame);
+            seconds += frame;
+            if (frame > 0.1)
+            {
+                (look, rate) = (s.Camera.LookDirection, s.Vm.Clock.AutoSecondsPerSecond!.Value);
+                continue;
+            }
+            fastest = Math.Max(fastest, Vector3D.AngleBetween(look, s.Camera.LookDirection) / frame);
+            look = s.Camera.LookDirection;
+            steepest = Math.Max(steepest, s.Vm.Clock.AutoSecondsPerSecond!.Value / rate);
+            rate = s.Vm.Clock.AutoSecondsPerSecond!.Value;
+            if (double.IsNaN(switched) && s.Missions.Craft!.Name == "Cassini") switched = seconds;
+            if (!double.IsNaN(switched) && double.IsNaN(arrived) && FromMiddle(s, s.Missions.Craft!.Position) < 1e-6) arrived = seconds;
+        }
+        var moon = s.System.Find("Enceladus")!;
+        output.WriteLine($"Cassini followed {seconds - switched:F1} real s before the closest approach, in the middle {arrived - switched:F2} s after the switch; " +
+                         $"at most {fastest:F1} degrees a second, speed up at most {steepest:F2}x a frame; at the closest approach Enceladus is " +
+                         $"{FromMiddle(s, moon.Position):F1} degrees from the middle, the camera {DistanceKm(s):N0} km from Cassini");
+        Assert.Equal("Cassini", s.Missions.Craft!.Name);
+        Assert.Equal("cassini", s.Missions.Session.Following!.Id);
+        Assert.Same(s.Missions.Craft, s.Controller.Center);
+        Assert.True(FromMiddle(s, s.Missions.Craft.Position) < 1e-6, "Cassini is not in the middle");
+        Assert.True(InView(s, s.ScenePoint(moon)), "Enceladus is out of view");
+        Assert.InRange(arrived - switched, 0, 1.55);
+        Assert.True(fastest < 40.01, $"{fastest:F1} degrees a second");
+        Assert.True(steepest <= 3, $"{steepest:F2}x in a frame");
+        Assert.True(s.Vm.Clock.Utc - enceladus.Utc < TimeSpan.FromSeconds(60)); // the frame that reached it
+    });
+
+    /// <summary>
     /// Any date, event and view with two craft: the camera always has a place, it is centered on something that exists then, and the craft followed is never
     /// one that is carried.
     /// </summary>

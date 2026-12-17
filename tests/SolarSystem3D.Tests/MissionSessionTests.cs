@@ -265,4 +265,30 @@ public class MissionSessionTests
         Assert.Null(session.Following);
         Assert.Equal(MissionState.None, session.StateAt(Voyager1.Events[1].Utc));
     }
+
+    /// <summary>
+    /// The slow window of an event of the other craft, entered by the clock either way: the view goes to that craft there. Not the followed craft's own
+    /// events, not a window the clock was already in, not a craft that is carried then, and none for a mission with one craft.
+    /// </summary>
+    [Fact]
+    public void TheWindowOfAnEventOfTheOtherCraftIsEnteredEitherWay()
+    {
+        var session = OnCassiniHuygens();
+        var (enceladus, landing, separation) = (TwoCraftMission.Named("Enceladus"), TwoCraftMission.Named("Landing"), TwoCraftMission.Named("Separation"));
+        DateTime Edge(MissionEvent e, int side) => e.Utc + side * e.SlowHalfWidth;
+        session.Follow("huygens");
+        Assert.Same(enceladus, session.WindowEntered(Edge(enceladus, -1) - Second, Edge(enceladus, -1)));
+        Assert.Same(enceladus, session.WindowEntered(Edge(enceladus, 1) + Second, Edge(enceladus, 1))); // backwards
+        Assert.Null(session.WindowEntered(Edge(enceladus, -1), Edge(enceladus, -1) + Second)); // already in it
+        Assert.Null(session.WindowEntered(Edge(enceladus, -1) - 2 * Second, Edge(enceladus, -1) - Second)); // not yet
+        Assert.Null(session.WindowEntered(Edge(landing, -1) - Second, Edge(landing, -1))); // its own
+
+        session.Follow("cassini");
+        Assert.Null(session.WindowEntered(Edge(enceladus, -1) - Second, Edge(enceladus, -1)));
+        Assert.Same(landing, session.WindowEntered(Edge(landing, -1) - Second, Edge(landing, -1)));
+        Assert.Null(session.WindowEntered(Edge(separation, -1) - Second, Edge(separation, -1))); // Huygens is still carried
+
+        var voyager = On(Voyager1);
+        Assert.Null(voyager.WindowEntered(Edge(Voyager1.Events[1], -1) - Second, Edge(Voyager1.Events[1], -1)));
+    }
 }

@@ -1189,6 +1189,52 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         Assert.Equal(MissionPace.At(m, Cassini, vm.Clock.Utc).Rate, rates[^1]);
     }
 
+    /// <summary>
+    /// Running on from Huygens on Titan, the view goes to Cassini as the clock enters the slow window of Cassini's pass of Enceladus, not at its moment, so the
+    /// approach is seen; the message stays until the event. Inside the window the user's own choice holds until the event, which then takes the view as before.
+    /// </summary>
+    [Fact]
+    public void TheViewGoesToTheOtherCraftAsTheClockEntersItsEventsWindow()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(CassiniHuygens);
+        var enceladus = Named(CassiniHuygens, "Enceladus");
+        missions.GoToEventCommand.Execute(Named(CassiniHuygens, "Last data"));
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = enceladus.Utc - enceladus.SlowHalfWidth - TimeSpan.FromHours(6);
+        Assert.Equal(("Huygens", MissionState.Landed), (missions.Craft!.Name, missions.State));
+        var message = missions.Message;
+        vm.Clock.IsRunning = true;
+        for (int k = 0; k < 60 * 60 && missions.Craft!.Name == "Huygens"; k++) vm.Clock.Advance(Frame);
+        Assert.Equal("Cassini", missions.Craft!.Name);
+        Assert.Same(missions.Craft, vm.SelectedBody);
+        Assert.InRange(vm.Clock.Utc, enceladus.Utc - enceladus.SlowHalfWidth, enceladus.Utc - enceladus.SlowHalfWidth + TimeSpan.FromMinutes(1));
+        Assert.Equal(message, missions.Message); // nothing has happened yet
+        Assert.Equal("Speed: auto, slowed for Enceladus", missions.SpeedText);
+
+        // Huygens again, by its button, inside the window: it stays until the closest approach, which shows its message and takes the view to Cassini.
+        missions.FollowCraftCommand.Execute(Huygens);
+        for (int k = 0; k < 60 * 30 && vm.Clock.Utc < enceladus.Utc; k++)
+        {
+            vm.Clock.Advance(Frame);
+            if (vm.Clock.Utc < enceladus.Utc) Assert.Equal("Huygens", missions.Craft!.Name);
+        }
+        Assert.True(vm.Clock.Utc >= enceladus.Utc);
+        Assert.Equal("Cassini", missions.Craft!.Name);
+        Assert.Equal(MissionMessages.For(enceladus), missions.Message);
+
+        // Running backwards into a window of Huygens' events (here the last data) from Cassini, the view goes to Huygens there too.
+        var last = Named(CassiniHuygens, "Last data");
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = last.Utc + last.SlowHalfWidth + TimeSpan.FromMinutes(30);
+        missions.FollowCraftCommand.Execute(Cassini);
+        vm.Clock.IsReversed = true;
+        vm.Clock.IsRunning = true;
+        for (int k = 0; k < 60 * 60 && missions.Craft!.Name == "Cassini"; k++) vm.Clock.Advance(Frame);
+        Assert.Equal("Huygens", missions.Craft!.Name);
+        Assert.InRange(vm.Clock.Utc, last.Utc + last.SlowHalfWidth - TimeSpan.FromMinutes(1), last.Utc + last.SlowHalfWidth);
+    }
+
     /// <summary>The mission can be started and left from each of its events, by either craft: everything comes back, and nothing of the two craft stays.</summary>
     [Fact]
     public void StartAndLeaveFromEachEvent()

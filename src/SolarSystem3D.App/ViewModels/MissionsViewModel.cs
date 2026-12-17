@@ -449,14 +449,19 @@ public sealed partial class MissionsViewModel : ObservableObject
         if (!Clock.IsMovingOn) _easeFrom = null;
         else if (_easeFrom is not null && Clock.AutoSecondsPerSecond is > 0 and var ran) _easeElapsed += Math.Abs((_lastUtc - from).TotalSeconds) / ran;
         var reached = Clock.IsMovingOn ? MissionMessages.Reached(Current, from, _lastUtc) : null;
-        if (reached is not null)
+        // The clock reached an event of the other craft, or entered its slow window: the view goes to it, so that its approach is seen.
+        if ((reached ?? (Clock.IsMovingOn ? Session.WindowEntered(from, _lastUtc) : null)) is { } other)
         {
             var before = Session.Following;
-            Session.FollowFor(reached); // the clock reached an event of the other craft: the view goes to it
+            Session.FollowFor(other);
             // In the second after a craft button the speed is still on its way to the old target. To a slower one it goes at once, as at any event; to a
-            // faster one it sets out again from where it is, so that no frame jumps.
-            if (Session.Following != before && _easeFrom is not null && Clock.AutoSecondsPerSecond is { } now)
-                (_easeFrom, _easeElapsed) = (MissionPace.At(Current, Session.Following!, Clock.Utc).Rate < now ? null : now, 0);
+            // faster one it sets out again from where it is, so that no frame jumps. Without a button, the speed goes up to the new craft's, if it is
+            // faster, in the same way.
+            if (Session.Following != before && Clock.AutoSecondsPerSecond is { } now)
+            {
+                bool faster = MissionPace.At(Current, Session.Following!, Clock.Utc).Rate > now;
+                if (_easeFrom is not null || faster) (_easeFrom, _easeElapsed) = (faster ? now : null, 0);
+            }
         }
         FollowClock();
 
