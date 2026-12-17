@@ -89,6 +89,15 @@ public sealed class MissionLine
     /// <summary>Where the center of <see cref="FrameBodyId"/> is now, from the scene's origin.</summary>
     public Vector3d CenterInScene { get; private set; }
 
+    /// <summary>
+    /// Around the planet that the craft lands on, where a place of a date is put so that it is above the ground it was above at its time, in the axes of
+    /// <see cref="Ground"/>; null otherwise. The paths of the other craft are drawn the same way, over the same ground.
+    /// </summary>
+    public Func<double, Vector3d, Vector3d>? Placed { get; private set; }
+
+    /// <summary>The axes that <see cref="Past"/> and <see cref="Future"/> are in, as a matrix to the ecliptic, while they turn with a planet; null otherwise.</summary>
+    public Matrix3d? Ground => _ground;
+
     /// <summary>Points of <see cref="Past"/> or <see cref="Future"/> relative to the scene's origin.</summary>
     public IEnumerable<Vector3d> InScene(IReadOnlyList<Vector3d> points)
     {
@@ -105,7 +114,7 @@ public sealed class MissionLine
         if (part == Part.Flying && !_track.Covers(jdNow))
         {
             if (FrameBodyId is null) return false;
-            (FrameBodyId, _past, _future, _ground) = (null, [], [], null);
+            (FrameBodyId, _past, _future, _ground, Placed) = (null, [], [], null, null);
             return true;
         }
 
@@ -129,6 +138,7 @@ public sealed class MissionLine
             view = view with { Eye = _ground.Value.Transpose() * view.Eye };
         }
         else _ground = null;
+        Placed = placed;
         double moved = (craft - _builtAt).Length;
         bool craftShows = moved > 0 && !(moved <= Shows * (craft - view.Eye).Length);
         bool viewChanged = (view.Eye - _builtFor.Eye).Length > ViewChange * _clearance ||
@@ -157,6 +167,10 @@ public sealed class MissionLine
 /// The path of a mission's craft that the view does not follow, such as Huygens while the view rides with Cassini: thin and plain, with no part brighter than
 /// another, as seen from where the followed craft's line is, over the same dates. Built again only when those change, or when the camera has moved enough to
 /// change how long its dashes look. Nothing is drawn before the craft's own path starts, while another craft carries it.
+/// <para>
+/// While the followed craft's line is drawn over the turning ground of the planet it lands on, so is this one, in the same way (as Cassini's while the view
+/// rides with Huygens on Titan): otherwise it would sweep across the view as the planet turns, and not meet the other line where the craft parted.
+/// </para>
 /// </summary>
 public sealed class PlainLine
 {
@@ -167,9 +181,11 @@ public sealed class PlainLine
     private readonly Func<string, double, Vector3d> _bodyPositionAt;
     private readonly Dictionary<double, PathLines.Point> _known = [];
     private List<Vector3d> _points = [];
-    private (string? Frame, double From, double To) _builtFor;
+    private (string? Frame, double From, double To, bool Placed) _builtFor;
     private PathView _view;
     private double _clearance;
+    private Matrix3d? _ground;
+    private double _groundJd;
 
     /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date.</param>
     public PlainLine(PathTrack track, Func<string, double, Vector3d> bodyPositionAt)
@@ -179,8 +195,18 @@ public sealed class PlainLine
         (_track, _bodyPositionAt) = (track, bodyPositionAt);
     }
 
-    /// <summary>Pairs of points in AU from the center of the frame's body.</summary>
+    /// <summary>Pairs of points in AU from the center of the frame's body; in the axes of the ground while it is drawn over the turning ground.</summary>
     public IReadOnlyList<Vector3d> Points => _points;
+
+    /// <summary>The points of <see cref="Points"/> relative to the scene's origin.</summary>
+    public IEnumerable<Vector3d> InScene
+    {
+        get
+        {
+            var center = CenterInScene;
+            return _ground is { } ground ? _points.Select(p => center + ground * p) : _points.Select(p => center + p);
+        }
+    }
 
     /// <summary>Where the center of the frame's body is now, from the scene's origin.</summary>
     public Vector3d CenterInScene { get; private set; }
@@ -193,25 +219,30 @@ public sealed class PlainLine
     /// <param name="span">The dates that it is drawn for (<see cref="MissionLine.Span"/>).</param>
     /// <param name="origin">What is at the scene's (0,0,0), in AU from the Sun.</param>
     /// <param name="view">The camera, relative to the scene's origin.</param>
-    public bool Update(double jdNow, string? frameBodyId, (double From, double To) span, Vector3d origin, PathView view)
+    /// <param name="placed">The followed craft's <see cref="MissionLine.Placed"/>, or null.</param>
+    /// <param name="ground">The followed craft's <see cref="MissionLine.Ground"/>: the axes the points are in while <paramref name="placed"/> is given.</param>
+    public bool Update(double jdNow, string? frameBodyId, (double From, double To) span, Vector3d origin, PathView view,
+        Func<double, Vector3d, Vector3d>? placed = null, Matrix3d? ground = null)
     {
         double from = Math.Max(span.From, _track.StartJd), to = Math.Min(span.To, _track.EndJd);
         if (frameBodyId is null || !(from < to) || jdNow < _track.StartJd)
         {
             if (_builtFor.Frame is null) return false;
-            (_builtFor, _points) = ((null, 0, 0), []);
+            (_builtFor, _points, _ground) = ((null, 0, 0, false), [], null);
             return true;
         }
+        if (placed is null) ground = null;
         var center = (frameBodyId == PathLines.SunId ? Vector3d.Zero : _bodyPositionAt(frameBodyId, jdNow)) - origin;
-        bool changed = center != CenterInScene;
-        CenterInScene = center;
+        bool changed = center != CenterInScene || (ground is null) != (_ground is null) || (ground is not null && jdNow != _groundJd);
+        (CenterInScene, _ground, _groundJd) = (center, ground, jdNow);
         view = view with { Eye = view.Eye - center };
+        if (ground is { } axes) view = view with { Eye = axes.Transpose() * view.Eye };
         bool viewChanged = (view.Eye - _view.Eye).Length > ViewChange * _clearance ||
                            Math.Abs(view.PixelsPerRadian - _view.PixelsPerRadian) > ViewChange * _view.PixelsPerRadian;
-        if (_builtFor == (frameBodyId, from, to) && !viewChanged) return changed;
-        if (_builtFor.Frame != frameBodyId) _known.Clear();
-        var (points, clearance) = PathLines.BuildPlain(_track, frameBodyId, from, to, _bodyPositionAt, view, _known);
-        (_points, _builtFor, _view, _clearance) = (points.ConvertAll(p => p.At), (frameBodyId, from, to), view, clearance);
+        if (_builtFor == (frameBodyId, from, to, placed is not null) && !viewChanged) return changed;
+        if (_builtFor.Frame != frameBodyId || _builtFor.Placed != (placed is not null)) _known.Clear();
+        var (points, clearance) = PathLines.BuildPlain(_track, frameBodyId, from, to, _bodyPositionAt, view, _known, placed);
+        (_points, _builtFor, _view, _clearance) = (points.ConvertAll(p => p.At), (frameBodyId, from, to, placed is not null), view, clearance);
         Builds++;
         return true;
     }

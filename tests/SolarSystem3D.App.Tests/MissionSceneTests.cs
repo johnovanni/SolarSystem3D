@@ -1574,6 +1574,52 @@ public class MissionSceneTests(ITestOutputHelper output)
     });
 
     /// <summary>
+    /// Following Huygens over Titan's turning ground, Cassini's thin path is drawn over the same ground, as Huygens' own line is: it stays where it is over
+    /// Titan while Titan turns, and the two lines meet where Huygens separated. Drawn among the stars, it swept across the view once a Titan day, and its
+    /// separation was far from Huygens' (seen in the Task 6 pictures).
+    /// </summary>
+    [Fact]
+    public void TheOtherCraftsPathTurnsWithTheGroundToo() => TestApp.OnUiThread(() =>
+    {
+        var s = Following("Landing", Touchdown.AddHours(5));
+        var titan = s.System.Find("Titan")!;
+        // The other craft's line in Titan's own axes, in km from its center.
+        List<Vector3d> OverTheGround()
+        {
+            var (center, axes) = (V(s.ScenePoint(titan)), LandingSites.Huygens.AxesAt(s.System.JulianDateTT).Transpose());
+            return s.Controller.MissionLines.OtherPoints.Select(p => axes * (V(p) - center) * AuKm).ToList();
+        }
+        // How far the start of Huygens' line, its separation, is from the other line, as a part of its distance from Titan.
+        double SeparationOffTheOtherLine()
+        {
+            var start = V(s.Controller.MissionLines.PastPoints[0]);
+            var others = s.Controller.MissionLines.OtherPoints.Select(V).ToList();
+            double nearest = double.PositiveInfinity;
+            for (int k = 0; k + 1 < others.Count; k += 2)
+            {
+                var (a, b) = (others[k], others[k + 1]);
+                double t = Math.Clamp(Vector3d.Dot(start - a, b - a) / Math.Max(1e-30, (b - a).LengthSquared), 0, 1);
+                nearest = Math.Min(nearest, (a + (b - a) * t - start).Length);
+            }
+            return nearest / (start - V(s.ScenePoint(titan))).Length;
+        }
+
+        Assert.Equal("Huygens", s.Missions.Craft!.Name);
+        var first = OverTheGround();
+        Assert.NotEmpty(first);
+        double offFirst = SeparationOffTheOtherLine();
+        s.Vm.Clock.Utc = Touchdown.AddDays(6);
+        s.Seconds(2);
+        var later = OverTheGround();
+        double offLater = SeparationOffTheOtherLine();
+        double moved = Math.Max((later[0] - first[0]).Length, (later[^1] - first[^1]).Length);
+        output.WriteLine($"{first.Count} and {later.Count} points; the ends moved {moved:N0} km over the ground in 6 days; " +
+                         $"the separation is {offFirst:P3} and {offLater:P3} of its distance off the other line");
+        Assert.True(moved < 1, $"Cassini's line moved {moved:N0} km over Titan's ground");
+        Assert.True(Math.Max(offFirst, offLater) < 1e-3, $"{offFirst:P3}, {offLater:P3}");
+    });
+
+    /// <summary>
     /// When the clock reaches an event of the other craft, the view goes to it: the craft is in the middle within 1.5 real seconds, and the view turns at most 40
     /// degrees a second, here from Huygens on Titan to Cassini at Enceladus.
     /// </summary>

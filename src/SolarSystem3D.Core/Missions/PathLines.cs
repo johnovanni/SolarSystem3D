@@ -175,12 +175,13 @@ public static class PathLines
     /// frame's center, all of one kind, with no craft on them. Stretches centered elsewhere are drawn as seen from the frame too. Tracked stretches are solid and
     /// the others dashed, as always.
     /// </summary>
+    /// <param name="placed">Where to draw a place on the path of a date, if not where it was: as the followed craft's line places its own (<see cref="MissionLine.Placed"/>).</param>
     internal static (List<Point> Points, double Clearance) BuildPlain(PathTrack track, string frameBodyId, double jdFrom, double jdTo,
-        Func<string, double, Vector3d> bodyPositionAt, PathView view, Dictionary<double, Point>? known = null)
+        Func<string, double, Vector3d> bodyPositionAt, PathView view, Dictionary<double, Point>? known = null, Func<double, Vector3d, Vector3d>? placed = null)
     {
         ArgumentNullException.ThrowIfNull(track);
         ArgumentNullException.ThrowIfNull(bodyPositionAt);
-        var builder = new Builder(track, frameBodyId, double.NegativeInfinity, bodyPositionAt, view, known ?? [], ShortestAu, null);
+        var builder = new Builder(track, frameBodyId, double.NegativeInfinity, bodyPositionAt, view, known ?? [], ShortestAu, placed);
         foreach (var (start, end, label, _) in track.Stretches)
         {
             double from = Math.Max(start, jdFrom), to = Math.Min(end, jdTo);

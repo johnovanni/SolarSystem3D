@@ -87,7 +87,7 @@ public sealed class MissionRenderer
         // During a flyby the path can go behind the planet and its moons. Twice as far as the planet there is nothing more that would show.
         _past.ClearFrom = _future.ClearFrom = _others.ClearFrom =
             FrameBodyId is null or PathLines.SunId ? double.PositiveInfinity : 2 * (_line.CenterInScene - view.Eye).Length;
-        UpdateOthers(jdTT, _line.FrameBodyId, _line.Span, origin, view, except: _followed!);
+        UpdateOthers(jdTT, _line.FrameBodyId, _line.Span, origin, view, except: _followed!, _line.Placed, _line.Ground);
         if (!changed) return;
         _past.Points = Points(_line.InScene(_line.Past));
         _future.Points = Points(_line.InScene(_line.Future));
@@ -126,12 +126,15 @@ public sealed class MissionRenderer
     }
 
     /// <param name="except">The craft whose path is drawn otherwise.</param>
-    private void UpdateOthers(double jdTT, string? frameBodyId, (double From, double To) span, Vector3d origin, PathView view, Spacecraft except)
+    /// <param name="placed">As the followed craft's line places its own over the turning ground (<see cref="MissionLine.Placed"/>), or null.</param>
+    /// <param name="ground">The axes of that ground now (<see cref="MissionLine.Ground"/>), or null.</param>
+    private void UpdateOthers(double jdTT, string? frameBodyId, (double From, double To) span, Vector3d origin, PathView view, Spacecraft except,
+        Func<double, Vector3d, Vector3d>? placed = null, Matrix3d? ground = null)
     {
         bool changed = false;
         foreach (var (craft, line) in _plain)
-            changed |= line.Update(jdTT, craft == except ? null : frameBodyId, span, origin, view);
-        if (changed) _others.Points = Points(_plain.SelectMany(p => p.Line.Points.Select(q => p.Line.CenterInScene + q)));
+            changed |= line.Update(jdTT, craft == except ? null : frameBodyId, span, origin, view, placed, ground);
+        if (changed) _others.Points = Points(_plain.SelectMany(p => p.Line.InScene));
     }
 
     /// <summary>The bright line: the path flown, or in the whole path at a planet the orbit the craft is on.</summary>
