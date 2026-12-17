@@ -42,7 +42,7 @@ public static class MissionPace
     /// path ends, the speed levels off at the cruise speed of the stretch next to it. On the ground of the followed craft's landing place it is also
     /// limited to <see cref="GroundFacts.GroundRate"/> (the event named is then the nearest one, or none far from all of them), and in orbit, where its
     /// path stays centered on one planet for more than <see cref="OrbitStayDays"/>, to <see cref="OrbitRate"/>, allowing more the farther off that
-    /// stay, as for a stretch. It depends only on the date, so it is the same running backwards.
+    /// stay, as for a stretch. While the followed craft is carried, its carrier's path counts for that. It depends only on the date, so it is the same running backwards.
     /// </summary>
     /// <param name="following">The craft the view follows: its landing and its path count.</param>
     public static (double Rate, MissionEvent? SlowedFor) At(Mission m, MissionCraft following, DateTime utc)
@@ -53,13 +53,21 @@ public static class MissionPace
         // From the touchdown on, never more than a local day in about 25 real seconds, so that day and night do not flicker. The speed is much lower
         // than this at the touchdown, whatever the next event is, so the limit makes no step. It depends only on the date.
         if (following.Landing is { } site && utc >= site.TouchdownUtc) rate = Math.Min(rate, GroundFacts.For(site.BodyId).GroundRate);
-        foreach (var (start, end) in OrbitStays(following.NaifId))
+        foreach (var (start, end) in OrbitStays(PacedBy(m, following, utc).NaifId))
         {
             double jd = AstroTime.ToJulianDayTT(utc), outside = Math.Max(0, Math.Max(start - jd, jd - end)) * 86_400;
             rate = Math.Min(rate, OrbitRate + outside / EaseSeconds);
         }
         return (rate, slowedFor);
     }
+
+    /// <summary>
+    /// Whose path sets the pace in orbit: the carrier's while the craft is carried, before its own path starts (Huygens rides on Cassini, around Saturn
+    /// from the arrival), and otherwise the craft's own.
+    /// </summary>
+    private static MissionCraft PacedBy(Mission m, MissionCraft craft, DateTime utc) =>
+        craft.CarriedById is { } carrier && PathData.Default.Contains(craft.NaifId)
+        && AstroTime.ToJulianDayTT(utc) < PathData.Default.Track(craft.NaifId).StartJd ? PacedBy(m, m.CraftFor(carrier), utc) : craft;
 
     /// <summary>
     /// The stretches of a craft's path, as TT Julian dates, that stay centered on one planet without a break for more than <see cref="OrbitStayDays"/>.

@@ -419,4 +419,20 @@ public class MissionPaceTests(ITestOutputHelper output)
         // In the cruise, years before, it is not held back.
         Assert.True(MissionPace.At(m, TwoCraftMission.Cassini, new DateTime(2002, 6, 1, 0, 0, 0, DateTimeKind.Utc)).Rate > 10 * 432_000);
     }
+
+    /// <summary>
+    /// A craft followed while it is still carried is where its carrier is, so it gets its carrier's pace in orbit: Huygens, followed from Saturn
+    /// arrival to its separation, runs at most 5 days a second, as Cassini does. The view can be on Huygens then if the clock runs back over the separation.
+    /// </summary>
+    [Fact]
+    public void ACarriedCraftKeepsItsCarriersOrbitPace()
+    {
+        var m = TwoCraftMission.Mission;
+        for (var utc = new DateTime(2004, 7, 1, 0, 0, 0, DateTimeKind.Utc); utc < new DateTime(2004, 12, 25, 0, 0, 0, DateTimeKind.Utc); utc = utc.AddDays(3))
+        {
+            var (rate, slowedFor) = MissionPace.At(m, TwoCraftMission.Huygens, utc);
+            Assert.True(rate <= 432_000, $"{rate / 86400:F2} days a second at {utc:u}");
+            Assert.Equal(MissionPace.At(m, TwoCraftMission.Cassini, utc), (rate, slowedFor));
+        }
+    }
 }
