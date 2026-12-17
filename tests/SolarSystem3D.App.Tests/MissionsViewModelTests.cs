@@ -622,8 +622,75 @@ public class MissionsViewModelTests
         Assert.Equal(1, stops);
     }
 
-    /// <summary>Next event onto the orbit event, with the clock running: the first frame is already in orbit, and the event
+    /// <summary>
+    /// Next event onto the orbit event with the clock running: the first frame is already past the end of the path, in orbit. The event's message
+    /// stays up, also 5 real seconds later.
+    /// </summary>
+    [Fact]
+    public void TheOrbitEventsMessageStaysWhenTheClockRunsOnIntoOrbit()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Tianwen);
+        var orbit = Tianwen.Events.Single(e => e.Name == "Orbit around Mars");
+        vm.Clock.Utc = Tianwen.Events[0].Utc.AddDays(10);
+        vm.Clock.IsRunning = true;
+        missions.NextEventCommand.Execute(null);
+        Assert.Equal((orbit.Utc, MissionMessages.For(orbit)), (vm.Clock.Utc, missions.Message));
+        for (int k = 0; k < 20; k++) vm.Clock.Advance(TimeSpan.FromSeconds(0.25)); // 5 seconds
+        Assert.Equal(MissionState.InOrbit, missions.State);
+        Assert.True(vm.Clock.Utc > new DateTime(2021, 2, 10, 12, 0, 0, DateTimeKind.Utc));
+        Assert.Equal(MissionMessages.For(orbit), missions.Message);
+    }
 
+    /// <summary>
+    /// The marker is gone in orbit, so there is always a message. When the event's message is no longer up, nothing is kept: after running through
+    /// the gap (which clears it) and back into it, and after closing it and running on.
+    /// </summary>
+    [Fact]
+    public void InOrbitThereIsNeverNoMessage()
+    {
+        var orbit = Tianwen.Events.Single(e => e.Name == "Orbit around Mars");
+        var inOrbit = new DateTime(2021, 4, 1, 0, 0, 0, DateTimeKind.Utc);
+        var afterTheGap = new DateTime(2021, 5, 14, 22, 30, 0, DateTimeKind.Utc);
+        void RunTo(MainViewModel vm, DateTime utc) => vm.Clock.AddSeconds((utc - vm.Clock.Utc).TotalSeconds);
+
+        // Through the gap and back into it.
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Tianwen);
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = Tianwen.Events[0].Utc.AddDays(10);
+        missions.NextEventCommand.Execute(null);
+        RunTo(vm, inOrbit);
+        Assert.Equal(MissionMessages.For(orbit), missions.Message); // the event that was the latest keeps its message
+        RunTo(vm, afterTheGap);
+        Assert.Equal(MissionState.Flying, missions.State);
+        Assert.Null(missions.Message);
+        RunTo(vm, afterTheGap.AddMinutes(-30));
+        Assert.Equal(MissionState.InOrbit, missions.State);
+        Assert.Equal("In orbit around Mars", missions.Message?.Title);
+
+        // The message closed just after Next event, and the clock runs into orbit.
+        (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Tianwen);
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = Tianwen.Events[0].Utc.AddDays(10);
+        missions.NextEventCommand.Execute(null);
+        missions.CloseMessageCommand.Execute(null);
+        RunTo(vm, inOrbit);
+        Assert.Equal(MissionState.InOrbit, missions.State);
+        Assert.Equal("In orbit around Mars", missions.Message?.Title);
+    }
+
+    [Fact]
+    public void SearchFindsTheLandingPlace()
+    {
+        var missions = TestApp.ViewModel(out _).Missions;
+        foreach (var (text, name) in new[] { ("Gale", "Curiosity"), ("Jezero", "Perseverance"), ("Gusev", "Spirit"), ("Utopia", "Tianwen-1") })
+        {
+            missions.FindText = text;
+            Assert.Equal([name], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
+        }
+    }
     /// <summary>The stop belongs to Auto running forward from before it: not backwards, not at another speed, not from a later date.</summary>
     [Fact]
     public void NoStopBackwardsAtAnotherSpeedOrFromALaterDate()

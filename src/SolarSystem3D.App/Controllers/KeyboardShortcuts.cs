@@ -91,8 +91,14 @@ public sealed class KeyboardShortcuts
         return true;
     }
 
-    /// <summary>The clock stopped by itself after a landing: the view has the keyboard, so that the space bar plays and does not press a button of the missions.</summary>
-    private void OnClockStopped(object? sender, EventArgs e) => _view.Focus();
+    /// <summary>
+    /// The clock stopped by itself after a landing. If a button of the missions has the keyboard, the view takes it, so that the space bar plays and does
+    /// not press the button. A box that is typed in keeps it: the rest of the typing would be read as shortcuts.
+    /// </summary>
+    private void OnClockStopped(object? sender, EventArgs e)
+    {
+        if (IsMissionButton(Keyboard.FocusedElement)) _view.Focus();
+    }
 
     private void OnClick(object sender, RoutedEventArgs e)
     {

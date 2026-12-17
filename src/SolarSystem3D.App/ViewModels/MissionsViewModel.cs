@@ -327,7 +327,7 @@ public sealed partial class MissionsViewModel : ObservableObject
             {
                 MissionState.Landed => $"{drawn}. The marker is on the ground of the larger {LandedOn}",
                 MissionState.Flying => $"{drawn}, so the spacecraft can look inside them",
-                _ => drawn, // no craft is shown: before its path starts, in orbit, after the end Rep
+                _ => drawn, // no craft is shown: before its path starts, in orbit, after the end
             };
         }
     }
@@ -434,7 +434,7 @@ public sealed partial class MissionsViewModel : ObservableObject
             else if (State != was)
             {
                 // Running into the orbit from the event that is the latest, as Next event then Play does, keeps that event's message.
-                bool keep = Clock.IsMovingOn && State == MissionState.InOrbit && EventIndex >= 0 && _messageEvent == Events[EventIndex];
+                bool keep = Clock.IsMovingOn && State == MissionState.InOrbit && Message is not null && EventIndex >= 0 && _messageEvent == Events[EventIndex];
                 if (!keep) (Message, _messageEvent) = (MissionMessages.Hidden(Current, State), null);
             }
         }

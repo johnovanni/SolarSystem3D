@@ -357,6 +357,36 @@ public class MissionWindowTests
         }
     });
 
+    /// <summary>With a landed craft and with Tianwen-1 in orbit the note is whole, readable and clear of the view cube, and says what is true there.</summary>
+    [Fact]
+    public void TheNoteIsWholeForALandedCraftAndInOrbit() => TestWindow.Run(() =>
+    {
+        var (curiosity, tianwen) = (MissionCatalog.All.Single(m => m.Id == "curiosity"), MissionCatalog.All.Single(m => m.Id == "tianwen-1"));
+        foreach (var (width, height, maximized) in Sizes)
+            foreach (var (mission, utc, expected) in new[]
+            {
+                (curiosity, curiosity.Landing!.TouchdownUtc.AddHours(1), "Planets and moons are drawn 2 times too large. The marker is on the ground of the larger Mars"),
+                (tianwen, Utc(2021, 3, 20), "Planets and moons are drawn 2 times too large"),
+            })
+            {
+                using var w = Started(mission, width, height, maximized);
+                w.Vm.Clock.Utc = utc;
+                w.Seconds(0.5);
+                var slider = TestWindow.Logical<Slider>(w.Root).Single(s => s.Maximum == 3 && s.Minimum == 0);
+                slider.Value = Math.Log10(2);
+                w.Layout();
+                string where = $"{width}x{height}, {mission.Name}";
+                var note = TestWindow.Visible<TextBlock>(w.Root).Single(t => t.Text.Contains("too large"));
+                Assert.Equal(expected, note.Text);
+                AssertWhole(note, where);
+                Assert.True(note.FontSize >= 14 && Contrast(note) >= 4.5, where);
+                var view = w.Bounds(w.Viewport);
+                var cube = new Rect(view.Right - 75, view.Bottom - 75, 75, 75);
+                var box = w.Bounds(note);
+                Assert.True(view.Contains(box) && !box.IntersectsWith(cube), $"{where}: the note is at {box}");
+            }
+    });
+
     /// <summary>
     /// The note about planets that are drawn too large comes and goes with the slider, at once. Together with the other notes it is whole and clear of the
     /// message, the craft, its name and the view cube at every size.
@@ -1053,7 +1083,10 @@ public class MissionWindowTests
 
     // ------------------------------------------------------------------ the list of ten and the panel of a lander
 
-    /// <summary>When the clock stops by itself the view has the keyboard, wherever it was: a mission button would press itself on Space. Then Space plays. Play and Pause have names.</summary>
+    /// <summary>
+    /// When the clock stops by itself the view takes the keyboard from a mission button, which would press itself on Space; then Space plays. A box
+    /// that is typed in keeps it: the rest of the typing would be shortcuts. Play and Pause have names.
+    /// </summary>
     [Fact]
     public void AfterTheStopTheSpaceBarPlays() => TestWindow.Run(() =>
     {
@@ -1070,6 +1103,35 @@ public class MissionWindowTests
         Assert.Same(w.Viewport, Keyboard.FocusedElement);
         w.Press(Key.Space);
         Assert.True(w.Vm.Clock.IsRunning);
+    });
+
+    /// <summary>The stop leaves the keyboard where text is typed or a choice made: the two search boxes, the date, the time and the speed box.</summary>
+    [Fact]
+    public void TheStopLeavesTheKeyboardInABoxThatIsTypedIn() => TestWindow.Run(() =>
+    {
+        var spirit = MissionCatalog.All.Single(m => m.Id == "spirit");
+        using var w = Started(spirit);
+        foreach (int tab in new[] { 1, 0 })
+        {
+            Tabs(w).SelectedIndex = tab;
+            w.Layout();
+            var boxes = new List<UIElement>();
+            boxes.Add(TestWindow.Visible<TextBox>(Tabs(w)).First()); // "Find a mission", or "Find an object" on the other tab
+            boxes.Add(w.Named<TextBox>("TimeBox"));
+            boxes.Add(TestWindow.Visible<TextBox>(TestWindow.Visible<DatePicker>(w.Root).Single()).Single()); // the date
+            boxes.Add(w.Named<ComboBox>("SpeedBox"));
+            foreach (var box in boxes)
+            {
+                w.Vm.Clock.Utc = spirit.Landing!.TouchdownUtc.AddMinutes(-30);
+                w.Vm.Missions.SpeedChoice = TimeRate.Auto;
+                w.Vm.Clock.IsRunning = true;
+                Assert.True(box.Focus(), "can not focus " + box.GetType().Name + " on tab " + tab);
+                for (int k = 0; k < 4800 && w.Vm.Clock.IsRunning; k++) w.Vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
+                TestWindow.Pump(DispatcherPriority.Input);
+                Assert.False(w.Vm.Clock.IsRunning);
+                Assert.True(box.IsKeyboardFocusWithin, TestWindow.NameOf(box) + " lost the keyboard to " + Keyboard.FocusedElement);
+            }
+        }
     });
 
     private static ScrollViewer ScrollOf(DependencyObject inside)
