@@ -45,7 +45,7 @@ public static class PathLines
     /// </summary>
     private static readonly (int From, int To)[] DashPlaces = [(2, 6), (3, 5), (2, 4), (4, 6), (1, 3), (5, 7)];
 
-    /// <summary>Pieces are not cut shorter than this. The craft's marker covers it, as the camera stays 2,000 km away.</summary>
+    /// <summary>Pieces are not cut shorter than this. The craft's marker covers it, as the camera stays 2,000 km away from a craft that does not land.</summary>
     internal const double ShortestAu = 10 / AuKm;
 
     /// <summary>

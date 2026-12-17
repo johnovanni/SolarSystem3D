@@ -150,7 +150,8 @@ tools/missions/.cache/venv/Scripts/python -m pip install -r tools/missions/requi
 tools/missions/.cache/venv/Scripts/python tools/missions/build_paths.py fetch
 ```
 
-Then run it again with `build`, `reference` and `check`. [`tools/missions/README.md`](tools/missions/README.md) explains each step.
+Then run it again with `build`, `reference` and `check`. `tools/missions/build_mars_paths.py` does the same for the Mars missions, in `mars.paths`.
+[`tools/missions/README.md`](tools/missions/README.md) explains each step.
 
 ## Data sources
 

@@ -135,7 +135,15 @@ public sealed class SceneController
 
     // ------------------------------------------------------------------ frame loop
 
-    private void OnRendering(object? sender, EventArgs e) => Frame(_frameClock.Elapsed);
+    private void OnRendering(object? sender, EventArgs e)
+    {
+        Frame(_frameClock.Elapsed);
+        // HelixToolkit has a handler of its own, in which the view spins on after a drag. Added again in every frame, this one always comes after it.
+        CompositionTarget.Rendering -= OnRendered;
+        CompositionTarget.Rendering += OnRendered;
+    }
+
+    private void OnRendered(object? sender, EventArgs e) => _missions.KeepAboveGround();
 
     /// <summary>Advances the clock and the camera to <paramref name="now"/>, in real time since the app started, and redraws what has changed.</summary>
     internal void Frame(TimeSpan now)
@@ -167,6 +175,7 @@ public sealed class SceneController
             _viewDirty = true;
         }
         _missions.Move(elapsed.TotalSeconds, bodiesMoved);
+        _missions.KeepAboveGround();
         if (_viewDirty)
         {
             _viewDirty = false;

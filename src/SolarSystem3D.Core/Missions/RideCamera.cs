@@ -1,4 +1,5 @@
 using AstroCore.Astronomy;
+using SolarSystem3D.Core.Viewing;
 
 namespace SolarSystem3D.Core.Missions;
 
@@ -38,6 +39,9 @@ public static class RideCamera
     /// <summary>How far the view of a launch is turned away from the way the craft goes, so that the path does not come straight at the camera.</summary>
     private const double LaunchAsideDegrees = 10;
 
+    /// <summary>The most it is turned away to see a craft that starts on the far side, and how far past the body's edge it then shows, as a part of the body's radius.</summary>
+    private const double LaunchMostAsideDegrees = 100, LaunchClear = 1.02;
+
     /// <summary>The body left behind must fit within these angles from the middle of the view, to the side and up or down (as tangents): the view is 45 degrees wide.</summary>
     private static readonly double TanBeside = Math.Tan(18.5 * Frames.Deg), TanAbove = Math.Tan(13 * Frames.Deg);
 
@@ -45,6 +49,10 @@ public static class RideCamera
     /// The view just after a launch. The craft may start over the night side, and then nothing could be seen of the body from behind the craft. So
     /// the camera looks across the sunlight, which shows the body half lit, from the side that the craft leaves toward. As the craft gets away, the
     /// view becomes the usual one, with the body behind it.
+    /// <para>
+    /// A path can start on the far side, as Spirit's and Opportunity's do, and come round within minutes. While the body hides the craft, the camera
+    /// stands farther to its side, as far as it takes to see it just past the edge.
+    /// </para>
     /// </summary>
     /// <param name="craft">From the center of the body, in AU.</param>
     /// <param name="sun">From the center of the body.</param>
@@ -56,9 +64,28 @@ public static class RideCamera
         var toward = Square(leaving, toSun);
         var side = Vector3d.Cross(toSun, toward);
         double over = Vector3d.Dot(side, craft.Normalized());
-        if (Math.Abs(over) > 0.05 ? over < 0 : side.Z < 0) side = -side; // the side that the craft is on, so that it is not behind the body
-        var across = toward * Math.Cos(LaunchAsideDegrees * Frames.Deg) + side * Math.Sin(LaunchAsideDegrees * Frames.Deg);
+        if (Math.Abs(over) > 0.05 ? over < 0 : side.Z < 0) side = -side; // the side that the craft is on
 
+        (Vector3d Direction, double Distance) From(double asideDegrees) => LaunchView(craft, toward, side, asideDegrees, bodyRadiusAu);
+        bool Hides((Vector3d Direction, double Distance) view, double radius) =>
+            Occlusion.IsOverTheHorizon(craft - view.Direction * view.Distance, craft, new Sphere(Vector3d.Zero, radius), North, 1);
+        var usual = From(LaunchAsideDegrees);
+        if (!Hides(usual, bodyRadiusAu)) return usual;
+        double hidden = LaunchAsideDegrees, seen = LaunchMostAsideDegrees;
+        while (seen - hidden > 0.01)
+        {
+            double middle = (hidden + seen) / 2;
+            if (Hides(From(middle), LaunchClear * bodyRadiusAu)) hidden = middle;
+            else seen = middle;
+        }
+        return From(seen);
+    }
+
+    /// <param name="toward">Across the sunlight, as near as can be to where the craft leaves.</param>
+    /// <param name="side">Square to that and to the sunlight.</param>
+    private static (Vector3d Direction, double Distance) LaunchView(Vector3d craft, Vector3d toward, Vector3d side, double asideDegrees, double bodyRadiusAu)
+    {
+        var across = toward * Math.Cos(asideDegrees * Frames.Deg) + side * Math.Sin(asideDegrees * Frames.Deg);
         double away = Math.Clamp((craft.Length / bodyRadiusAu - NearInRadii) / (AwayInRadii - NearInRadii), 0, 1);
         var from = Turn(across, craft, AngleDegrees(across, craft) * away * away * (3 - 2 * away));
         var direction = DirectionToward(from, Vector3d.Zero);
@@ -103,6 +130,28 @@ public static class RideCamera
         // How high it must look down from to be that far above the ground, by the cosine rule.
         double r = craft.Length, eye = site.Length + LandingHeightKm / AuKm, sin = (eye * eye - r * r - distance * distance) / (2 * r * distance);
         return (sin > least ? Toward(Math.Min(1, sin)) : direction, distance);
+    }
+
+    /// <summary>
+    /// A view of a craft above a body, raised if the camera would be too low: turned up about the craft, so that the craft keeps its place on the screen. Moved
+    /// again and again by a hand that pulls it down, the camera slides along the lowest height as on a floor.
+    /// </summary>
+    /// <param name="view">With the craft at (0,0,0).</param>
+    /// <param name="craft">From the body's center, in AU.</param>
+    /// <param name="lowestAu">The least distance of the camera from the body's center.</param>
+    public static CameraPose KeptAbove(CameraPose view, Vector3d craft, double lowestAu)
+    {
+        double r = craft.Length, distance = view.Position.Length;
+        if (!(distance > 0) || !(r > 0) || (craft + view.Position).Length >= lowestAu * (1 - 1e-9)) return view;
+        var up = craft.Normalized();
+        double nearest = Math.Max(distance, lowestAu - r); // straight up from a craft far below that height, the camera must be at least so far off
+        double wanted = Math.Asin(Math.Clamp((lowestAu * lowestAu - r * r - nearest * nearest) / (2 * r * nearest), -1, 1)); // by the cosine rule
+        var axis = Vector3d.Cross(view.Position, up);
+        double now = Math.Atan2(Vector3d.Dot(view.Position, up), axis.Length);
+        axis = axis.Length > 1e-9 * distance ? axis.Normalized() : Vector3d.Cross(view.Look, view.Up).Normalized();
+        Vector3d Raised(Vector3d v) => Rotate(v, axis, wanted - now);
+        double farther = nearest / distance;
+        return new CameraPose(Raised(view.Position) * farther, Raised(view.Look) * farther, Raised(view.Up));
     }
 
     /// <summary>Turns from one direction toward another by at most maxDegrees, the short way round.</summary>

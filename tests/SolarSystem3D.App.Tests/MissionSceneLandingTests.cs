@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Windows;
 using System.Windows.Media.Media3D;
 using AstroCore.Astronomy;
@@ -7,6 +8,11 @@ using SolarSystem3D.Core.Missions;
 using Xunit.Abstractions;
 
 namespace SolarSystem3D.App.Tests;
+
+internal static class TestWindowCamera
+{
+    public static PerspectiveCamera Camera(this TestWindow w) => (PerspectiveCamera)w.Viewport.Camera!;
+}
 
 /// <summary>The eight landings on Mars with the app's own scene and camera: what the user would see, frame by frame.</summary>
 public class MissionSceneLandingTests(ITestOutputHelper output)
@@ -363,6 +369,171 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
             s.Settle();
             Assert.True(Math.Abs(((Vector3D)s.Camera.Position).Length * AuKm - closest) < 1, $"{((Vector3D)s.Camera.Position).Length * AuKm:N0} km at {utc:u}");
         }
+    });
+
+    // ------------------------------------------------------------------ the user's camera stays above the ground
+
+    /// <summary>HelixToolkit's own way to turn the view, as its mouse handler does for each move of the mouse: about the point looked at, half a degree a pixel.</summary>
+    private static void HelixDrag(TestWindow w, double right, double down)
+    {
+        var controller = w.Viewport.CameraController!;
+        var handler = controller.GetType().GetField("rotateHandler", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(controller)!;
+        handler.GetType().GetMethod("RotateTurntable")!.Invoke(handler, [new Vector(right, down), w.Camera().Position + w.Camera().LookDirection]);
+    }
+
+    /// <summary>What HelixToolkit does in a frame of its own, after ours: the view spins on after a drag or an arrow key.</summary>
+    private static void HelixFrame(TestWindow w, double seconds)
+    {
+        var controller = w.Viewport.CameraController!;
+        controller.GetType().GetMethod("OnTimeStep", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(controller, [seconds]);
+        w.Controller.Missions.KeepAboveGround(); // as after every frame of HelixToolkit's
+    }
+
+    private static TestWindow Landing(Mission m, DateTime utc, double bodyScale = 1)
+    {
+        var w = new TestWindow().Load();
+        w.Vm.Missions.StartCommand.Execute(m);
+        w.Vm.Clock.IsRunning = false;
+        w.Vm.Display.BodyScale = bodyScale;
+        w.Vm.Clock.Utc = utc;
+        w.Seconds(bodyScale == 1 ? 2 : 8);
+        return w;
+    }
+
+    /// <summary>How high the camera is above the drawn ground, in km, and how far from looking at the craft, in degrees.</summary>
+    private static (double Height, double Aside) Seen(TestWindow w, double bodyScale = 1)
+    {
+        var (cam, craft) = (w.Camera(), w.Vm.Missions.Craft!);
+        var eye = (V(cam.Position) + craft.Position - w.Vm.System!.Find("Mars")!.Position) * AuKm;
+        double ground = craft.Landing!.FromCenterAt(w.Vm.System.JulianDateTT).Length * AuKm * bodyScale;
+        return (eye.Length - ground, RideCamera.AngleDegrees(V(cam.LookDirection), V(cam.Position) * -1));
+    }
+
+    /// <summary>
+    /// Dragging the view down below the horizon stops at about 50 km above the ground, as on a floor: the craft stays in the middle, the view never jumps, a drag
+    /// to the side goes on along the floor, and a drag back leaves it at once.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 60, 1)]
+    [InlineData(0, 80, 1)]
+    [InlineData(0, 200, 1)]
+    [InlineData(-2, 80, 1)]
+    [InlineData(-2, 200, 1)]
+    [InlineData(300, 200, 1)]
+    [InlineData(300, 400, 3)] // close to the enlarged Mars
+    public void ADragStopsAboveTheGround(double minutes, int pixels, double bodyScale) => TestWindow.Run(() =>
+    {
+        using var w = Landing(Curiosity, Touchdown(Curiosity).AddMinutes(minutes), bodyScale);
+        var missions = w.Controller.Missions;
+        if (bodyScale > 1)
+        {
+            for (int k = 0; k < 100; k++) w.Controller.Wheel(120);
+            w.Seconds(1);
+            Assert.InRange(Seen(w, bodyScale).Height, 200, 400);
+        }
+        missions.Press();
+        double lowest = double.PositiveInfinity, most = 0;
+        void Move(double right, double down)
+        {
+            var before = w.Camera().LookDirection;
+            missions.Drag();
+            HelixDrag(w, right, down);
+            w.Controller.Frame(w.Now(1 / 60.0));
+            var (height, aside) = Seen(w, bodyScale);
+            lowest = Math.Min(lowest, height);
+            most = Math.Max(most, Vector3D.AngleBetween(before, w.Camera().LookDirection));
+            Assert.True(aside < 0.01, $"{aside:F2} degrees beside the craft");
+            Assert.True(height > 45, $"{height:F0} km above the ground");
+        }
+        for (int k = 0; k < pixels / 4; k++) Move(0, -4);
+        output.WriteLine($"{minutes} min, {pixels} pixels, size {bodyScale}: {Seen(w, bodyScale).Height:F0} km above the ground, {lowest:F0} at the lowest, at most {most:F2} degrees in a move of 2");
+        if (bodyScale > 1) Assert.InRange(lowest, 45, 110);
+        if (pixels >= 80 && minutes < 100) Assert.InRange(Seen(w, bodyScale).Height, 45, 75);
+        Assert.True(most < 2.2);
+
+        // Along the floor, and off it.
+        var start = (w.Camera().LookDirection, w.Camera().UpDirection);
+        for (int k = 0; k < 20; k++) Move(4, 0);
+        // HelixToolkit turns about the north of the ecliptic, so a view to the north rolls more than it turns.
+        Assert.True(Math.Max(Vector3D.AngleBetween(start.LookDirection, w.Camera().LookDirection), Vector3D.AngleBetween(start.UpDirection, w.Camera().UpDirection)) > 15);
+        Assert.True(most < 5, $"{most:F1} degrees in a move of 2");
+        double floor = Seen(w, bodyScale).Height;
+        for (int k = 0; k < 3; k++) Move(0, 4);
+        if (floor < 75) Assert.True(Seen(w, bodyScale).Height > floor + 10);
+        missions.Release();
+
+        // With the clock running the view stays the user's, above the ground.
+        w.Vm.Clock.IsRunning = true;
+        for (int k = 0; k < 90; k++)
+        {
+            w.Controller.Frame(w.Now(1 / 30.0));
+            Assert.True(Seen(w, bodyScale).Height > 45);
+        }
+    });
+
+    /// <summary>The view spins on after a quick drag, and the arrow keys push it the same way. It comes to rest on the floor, without trembling.</summary>
+    [Fact]
+    public void TheViewThatSpinsOnStopsAboveTheGroundToo() => TestWindow.Run(() =>
+    {
+        using var w = Landing(Curiosity, Touchdown(Curiosity));
+        for (int k = 0; k < 120; k++)
+        {
+            if (k < 40) w.Viewport.CameraController!.AddRotateForce(0.3, -1); // an arrow key held down
+            w.Controller.Frame(w.Now(1 / 60.0));
+            var before = w.Camera().LookDirection;
+            HelixFrame(w, 1 / 60.0);
+            var (height, aside) = Seen(w);
+            Assert.True(height > 45 && aside < 0.01, $"{height:F0} km above the ground, {aside:F2} degrees beside the craft");
+            Assert.True(Vector3D.AngleBetween(before, w.Camera().LookDirection) < 6);
+        }
+        Assert.InRange(Seen(w).Height, 45, 75);
+        for (int k = 0; k < 120; k++)
+        {
+            w.Controller.Frame(w.Now(1 / 60.0));
+            HelixFrame(w, 1 / 60.0);
+        }
+        var rest = (w.Camera().Position, w.Camera().LookDirection, w.Camera().UpDirection);
+        w.Controller.Frame(w.Now(1 / 60.0));
+        HelixFrame(w, 1 / 60.0);
+        Assert.Equal(rest, (w.Camera().Position, w.Camera().LookDirection, w.Camera().UpDirection));
+    });
+
+    /// <summary>A side of the view cube can be a view from under the ground. The camera goes toward it and stops above the ground. The wheel comes closer along the floor.</summary>
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(-6.0)]
+    public void TheViewCubeAndTheWheelStayAboveTheGround(double minutes) => TestWindow.Run(() =>
+    {
+        using var w = Landing(Curiosity, Touchdown(Curiosity).AddMinutes(minutes));
+        var up = (V(w.Camera().Position) * 0 + w.Vm.Missions.Craft!.Position - w.Vm.System!.Find("Mars")!.Position).Normalized();
+        var cube = new[] { new Vector3D(1, 0, 0), new Vector3D(-1, 0, 0), new Vector3D(0, 1, 0), new Vector3D(0, -1, 0), new Vector3D(0, 0, 1), new Vector3D(0, 0, -1) };
+        foreach (var look in cube)
+        {
+            w.Controller.Missions.Press();
+            w.Viewport.CameraController!.ChangeDirection(look, Math.Abs(look.Z) > 0.5 ? new Vector3D(0, 1, 0) : new Vector3D(0, 0, 1), 500);
+            w.Controller.Missions.Release();
+            var last = w.Camera().LookDirection;
+            for (int k = 0; k < 60; k++)
+            {
+                w.Controller.Frame(w.Now(1 / 30.0));
+                Assert.True(Seen(w).Height > 45, $"{look}: {Seen(w).Height:F0} km above the ground");
+            }
+            w.StopAnimations(); // the views that are above the ground are WPF's own, which do not move here
+            w.Seconds(0.5);
+            Assert.True(Seen(w).Height > 45, $"{look}: {Seen(w).Height:F0} km above the ground");
+            if (Vector3d.Dot(V(look), up) < -0.1) Assert.True(Vector3D.AngleBetween(look, w.Camera().LookDirection) < 1); // it got there
+        }
+        for (int k = 0; k < 20; k++) HelixDrag(w, 0, -4);
+        for (int k = 0; k < 40; k++)
+        {
+            w.Controller.Wheel(k < 25 ? 120 : -120);
+            w.Controller.Frame(w.Now(1 / 30.0));
+            w.Controller.Frame(w.Now(1 / 30.0));
+            Assert.True(Seen(w).Height > 45, $"wheel {k}: {Seen(w).Height:F0} km above the ground");
+        }
+        w.StopAnimations();
+        w.Seconds(1);
+        Assert.True(Seen(w).Height > 45);
     });
 
     // ------------------------------------------------------------------ the marker

@@ -996,8 +996,11 @@ public class MissionWindowTests
         {
             Assert.Equal((Shortcut.PlayPause, Shortcut.Overview, Shortcut.CenterOnSelected),
                 (For(Key.Space, none, new Button(), on), For(Key.Home, none, null, on), For(Key.F, none, null, on)));
-            foreach (var typing in new object[] { new TextBox(), new ComboBox(), new DatePicker() })
+            foreach (var typing in new object[] { new TextBox(), new ComboBox { IsEditable = true }, new DatePicker() })
                 Assert.All(new[] { Key.Space, Key.Home, Key.F }, k => Assert.Equal(Shortcut.None, For(k, none, typing, on)));
+            // A closed list of choices has no use for Space, so it plays. The others choose in it.
+            Assert.Equal((Shortcut.PlayPause, Shortcut.None, Shortcut.None), (For(Key.Space, none, new ComboBox(), on), For(Key.Home, none, new ComboBox(), on), For(Key.F, none, new ComboBox(), on)));
+            Assert.Equal(Shortcut.None, For(Key.Space, none, new ComboBoxItem(), on, popup: true)); // an open one
         }
     });
 
@@ -1103,6 +1106,22 @@ public class MissionWindowTests
         Assert.Same(w.Viewport, Keyboard.FocusedElement);
         w.Press(Key.Space);
         Assert.True(w.Vm.Clock.IsRunning);
+    });
+
+    /// <summary>After Auto is chosen the closed Speed box keeps the keyboard, and Space plays from there, as the message of the stop says.</summary>
+    [Fact]
+    public void SpacePlaysFromTheClosedSpeedBox() => TestWindow.Run(() =>
+    {
+        using var w = Started(Voyager1);
+        w.Vm.Clock.IsRunning = false;
+        var box = w.Named<ComboBox>("SpeedBox");
+        Assert.True(box.Focus());
+        w.Press(Key.Space);
+        Assert.True(w.Vm.Clock.IsRunning);
+        Assert.False(box.IsDropDownOpen);
+        Assert.Same(box, Keyboard.FocusedElement);
+        w.Press(Key.Space);
+        Assert.False(w.Vm.Clock.IsRunning);
     });
 
     /// <summary>The stop leaves the keyboard where text is typed or a choice made: the two search boxes, the date, the time and the speed box.</summary>

@@ -31,6 +31,7 @@
 3. **After Zhurong's landing the view rolls by 86 degrees** to put north at the top, over about 6 seconds. The others roll 41 degrees or less, Curiosity 3.
 4. **With Tianwen-1 in orbit there is no marker** from February 10 to May 14, 2021. No tracked orbit is in the app, and it doesn't invent one.
 5. **In the smallest window** (1000 pixels wide) the bar at the top still cuts off Play and the Speed box. The space bar plays and pauses.
+6. **Pathfinder's speed in its first days is much too low,** because Earth's pull is left out of the calculated start. The panel says so.
 
 ## What is solid, and what is dashed
 
@@ -64,7 +65,7 @@
 | On the ground | 8.4 | 7.2 |
 | Whole path | 4.8 | 4.1 |
 
-**These are rough.** The computer was busy with other work, and single runs differ by more than these rows do. A mission costs about 1 ms or less per picture. That is over the
+**These are rough.** The computer was busy with other work, and single runs differ by more than these rows do. A mission costs about 1 ms per picture. That is over the
 plan's 10% on the ground and in the whole path, but well inside what your screen can show.
 
 ## Choices to check
@@ -92,12 +93,12 @@ These came up while building:
 ## Sources that disagree
 
 Seven new entries are in `docs/research/scientific-inconsistencies.md` (16 to 22). The most interesting: JPL's public copy of Perseverance's landing
-is 15 km from where the rover stands, while NASA's archive has it right.
+is 15 km from where the rover landed, while NASA's archive has it right.
 
 ## Not checked
 
 - **A real mouse and keyboard,** and how a landing feels while it moves. Clicks, drags, the wheel and keys were tested with made-up input, and the pictures were looked at one by one.
-- The whole of each mission from beginning to end in one go.
+- **A whole mission on a real screen.** Each one was run from beginning to end and back off the screen, but nobody has watched one.
 - Speed on another computer, or in a larger window.
 - Touch screens and screen readers.
 - The positions of Zhurong's descent against a published path, because there is none.

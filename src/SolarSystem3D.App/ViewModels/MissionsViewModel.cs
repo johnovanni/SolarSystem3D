@@ -110,7 +110,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     /// <summary>The same events as the timeline shows them.</summary>
     public IReadOnlyList<MissionEventItem> Timeline { get; private set; } = [];
 
-    /// <summary>The spacecraft, or null with no mission. It is hidden unless <see cref="State"/> is Flying.</summary>
+    /// <summary>The spacecraft, or null with no mission. It is hidden unless <see cref="State"/> is Flying or Landed.</summary>
     [ObservableProperty] private Spacecraft? _craft;
 
     [ObservableProperty] private MissionState _state;
@@ -429,8 +429,9 @@ public sealed partial class MissionsViewModel : ObservableObject
         // Landed counts with Flying: the craft is shown, and no message says why it is hidden.
         if (State is not (MissionState.Flying or MissionState.Landed))
         {
-            // An event reached by running while in orbit shows its own message, and is not hidden under the one about the orbit.
-            if (Clock.IsMovingOn && reached is not null) Show(reached);
+            // An event reached by running while in orbit shows its own message, and is not hidden under the one about the orbit. Not an event that was only
+            // passed on the way back into the orbit, such as the entry, nor the launch on the way back past it: there the message says why the craft is gone.
+            if (State == MissionState.InOrbit && reached is not null && (reached == Events[EventIndex] || Session.StateAt(reached.Utc) == MissionState.InOrbit)) Show(reached);
             else if (State != was)
             {
                 // Running into the orbit from the event that is the latest, as Next event then Play does, keeps that event's message.
@@ -449,7 +450,7 @@ public sealed partial class MissionsViewModel : ObservableObject
             // hidden. If no event lies between the two dates, a message that was closed stays closed.
             var latest = EventIndex >= 0 ? Events[EventIndex] : null;
             if (had != EventIndex) Show(latest);
-            else if (Message is not null && _messageEvent != latest) Show(latest == _closedEvent ? null : latest);
+            else if (Message is not null && (_messageEvent != latest || latest is null)) Show(latest == _closedEvent ? null : latest);
         }
         if (stopped)
         {

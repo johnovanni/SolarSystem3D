@@ -294,6 +294,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     private string AccuracyText()
     {
         if (Kind == MissionFactsKind.Descending && Label == PathLabel.Calculated) return CalculatedDescentText();
+        if (Label == PathLabel.Calculated && Source != MissionCatalog.TianwenSource) return CalculatedStart;
         string sentence = IsTrackingInferred ? PathLabels.InferredTracking
             : Kind == MissionFactsKind.Descending && Label == PathLabel.Tracked ? "Radio tracking as far as Mars, then a descent worked out from the craft's own sensors."
             : Label == PathLabel.Predicted && Source != MissionCatalog.VoyagerSource ? "Predicted from the last positions that the probe radioed. No official path from China was found."
@@ -301,6 +302,14 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
             : Label.Accuracy();
         return AccuracyNote is null ? sentence : sentence + " " + AccuracyNote;
     }
+
+    /// <summary>
+    /// For Pathfinder's first two months, the only calculated part of a flight between the planets beside Tianwen-1's (MARS-CREDITS.md). It stands without the
+    /// mission's note, which would say the same again.
+    /// </summary>
+    private const string CalculatedStart =
+        "Worked out from the known dates and the Sun's gravity, not tracked. Earth's pull is left out, so the speed near Earth is much too low. " +
+        "On other missions this method was up to 130,000 km off.";
 
     /// <summary>
     /// For the calculated parts of a descent, which two craft have: above the atmosphere both coast, and below it each path is made in its own way

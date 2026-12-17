@@ -494,6 +494,44 @@ internal sealed class MissionController : IMissionScene
             RideCamera.MessageHeight(width) / height);
     }
 
+    // ------------------------------------------------------------------ above the ground
+
+    /// <summary>How near the ground the camera may come, in km.</summary>
+    private const double LowestKm = 50;
+
+    /// <summary>How long our own flight takes that replaces an animation which would end under the ground.</summary>
+    private const double ReplacedSeconds = 0.5;
+
+    /// <summary>
+    /// With a craft that lands in the middle, the camera stays above the ground of its planet as that is drawn: under it there would be nothing to see, as a
+    /// globe shows only from outside. Whatever moved the camera (a drag, the spin after it, the wheel, a key, the view cube), this raises it again before the
+    /// picture is drawn. HelixToolkit turns the view on from where it is, so it is not fought with. Call at the end of every frame.
+    /// </summary>
+    public void KeepAboveGround()
+    {
+        if (_landing is null || Missions.State is not (MissionState.Flying or MissionState.Landed) || _scene.Center != Missions.Craft || Camera is not { } cam) return;
+        var planet = Body(_landing.BodyId);
+        var craft = Missions.Craft!.Position - planet.Position;
+        double lowest = (_landing.GroundRadiusKm * GlobeRenderer.DrawScale(planet, _vm.Display.BodyScale) + LowestKm) / AuKm;
+        CameraPose Kept(CameraPose view) => RideCamera.KeptAbove(view, craft, lowest);
+
+        if (cam.HasAnimatedProperties)
+        {
+            var end = ToPose(((Point3D)cam.GetAnimationBaseValue(ProjectionCamera.PositionProperty), (Vector3D)cam.GetAnimationBaseValue(ProjectionCamera.LookDirectionProperty),
+                (Vector3D)cam.GetAnimationBaseValue(ProjectionCamera.UpDirectionProperty)));
+            if (Kept(end) == end && Kept(ToPose(Read(cam))) == ToPose(Read(cam))) return;
+            // An animation of WPF's cannot be raised on its way. A flight of our own goes there instead, or to just above the ground.
+            Take(cam);
+            _guided = false;
+            _flight = new Flight(new CameraFlight(ToPose(Read(cam)), Kept(end), ReplacedSeconds), ReplacedSeconds, false, null, Now);
+        }
+        var (seen, view) = (Read(cam), ToPose(Read(cam)));
+        var kept = Kept(view);
+        if (kept == view) return;
+        (cam.Position, cam.LookDirection, cam.UpDirection) = FromPose(kept);
+        if (seen == _left) _left = Read(cam); // otherwise the user moved it, and Move must still find that out
+    }
+
     // ------------------------------------------------------------------ the camera
 
     /// <summary>Flies from what is on screen now. Afterwards the camera is kept on the view.</summary>

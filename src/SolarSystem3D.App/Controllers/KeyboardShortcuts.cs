@@ -11,7 +11,8 @@ namespace SolarSystem3D.App.Controllers;
 public enum Shortcut { None, PlayPause, Overview, CenterOnSelected, PreviousEvent, NextEvent, CloseMessage }
 
 /// <summary>
-/// The keys that work in the whole window. Space plays and pauses, except on a button of the missions, where it presses that button. After a click
+/// The keys that work in the whole window. Space plays and pauses, except in a box that is typed in, in an open list, and on a button of the missions,
+/// where it presses that button. After a click
 /// with the mouse on such a button the focus goes back to the 3D view, so that Space then plays and pauses as ever.
 /// </summary>
 public sealed class KeyboardShortcuts
@@ -55,7 +56,9 @@ public sealed class KeyboardShortcuts
                 if (key == Key.Right) return Shortcut.NextEvent;
             }
         }
-        if (focused is TextBox or DatePicker or ComboBox) return Shortcut.None;
+        if (inPopup || focused is TextBox or DatePicker) return Shortcut.None;
+        // A closed list of choices, such as the speeds, uses Home, End and letters to choose, but not Space.
+        if (focused is ComboBox box && (key != Key.Space || box.IsDropDownOpen || box.IsEditable)) return Shortcut.None;
         return key switch
         {
             Key.Space => IsMissionButton(focused) ? Shortcut.None : Shortcut.PlayPause,

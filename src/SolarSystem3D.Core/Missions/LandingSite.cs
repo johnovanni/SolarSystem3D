@@ -30,6 +30,9 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// <summary>The axes that turn with the body, as a matrix from them to the J2000 ecliptic, at a TT Julian date. Their third axis is the body's north pole.</summary>
     public Matrix3d AxesAt(double jdTT) => Shape.Rotation.BodyFixedToEcliptic(UtcOf(jdTT));
 
+    /// <summary>The body's radius at its equator, where its ground is highest, in km.</summary>
+    public double GreatestRadiusKm => Shape.EquatorialKm;
+
     private GlobeSpec Shape => GlobeCatalog.TryGet(BodyId, out var spec) ? spec : throw new InvalidOperationException($"{BodyId} has no known shape.");
 
     /// <summary>

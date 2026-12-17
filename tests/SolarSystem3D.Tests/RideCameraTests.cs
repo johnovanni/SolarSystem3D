@@ -367,6 +367,39 @@ public class RideCameraTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>
+    /// A view from under the lowest height is raised to it, and no other is touched. The craft keeps its distance and its place on the screen, and doing it
+    /// again changes nothing. Also from straight below, and from a craft far inside a body that is drawn too large.
+    /// </summary>
+    [Fact]
+    public void AViewFromTooLowIsRaisedToTheLowestHeight()
+    {
+        const double ground = 3_396, lowest = ground + 50;
+        int raised = 0;
+        foreach (var down in Sky())
+            foreach (double height in new[] { -2_000.0, 0, 30, 2_000 })
+                foreach (double km in new[] { 300.0, 500, 3_000, 20_000 })
+                    foreach (var look in Sky())
+                    {
+                        var craft = down * ((ground + height) / AuKm);
+                        var view = CameraPose.Toward(look, km / AuKm, new Vector3d(0.3, 0.1, 0.9));
+                        var kept = RideCamera.KeptAbove(view, craft, lowest / AuKm);
+                        double before = (craft + view.Position).Length * AuKm, after = (craft + kept.Position).Length * AuKm;
+                        if (before >= lowest)
+                        {
+                            Assert.Equal(view, kept);
+                            continue;
+                        }
+                        raised++;
+                        Assert.Equal(lowest, after, 1e-3);
+                        Assert.Equal(0, (kept.Position + kept.Look).Length * AuKm, 1e-3); // the craft stays in the middle
+                        Assert.Equal(Math.Max(km, lowest - ground - height), kept.Look.Length * AuKm, 1e-3);
+                        Assert.Equal(90, Angle(kept.Up, kept.Look), 1e-6);
+                        Assert.Equal(kept, RideCamera.KeptAbove(kept, craft, lowest / AuKm));
+                    }
+        Assert.True(raised > 1_000);
+    }
+
     /// <summary>A craft that flies straight down to a place on Mars at 5.5 km/s, 12 degrees below level there, on a heading (0 north, 90 east).</summary>
     private static (Mission Mission, Spacecraft Craft) MadeUpLanding(double latitude, double heading)
     {

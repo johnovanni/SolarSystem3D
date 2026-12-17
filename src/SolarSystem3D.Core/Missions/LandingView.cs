@@ -84,6 +84,9 @@ public sealed class LandingView
     /// <summary>The Horizons id of the planet.</summary>
     public string BodyId => _site.BodyId;
 
+    /// <summary>The planet's greatest radius, at its equator, in km.</summary>
+    public double GroundRadiusKm => _site.GreatestRadiusKm;
+
     /// <summary>Whether the craft is on its way down, or in the ten minutes before.</summary>
     public bool IsComingDown(double jdTT) => FromJd <= jdTT && jdTT < LandedJd;
 

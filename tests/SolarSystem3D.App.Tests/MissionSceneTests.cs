@@ -1038,6 +1038,30 @@ public class MissionSceneTests(ITestOutputHelper output)
         }
     });
 
+    /// <summary>Every craft can be seen at its launch, with the clock stopped there and in the first seconds of running, and Earth is about half in sunlight at first.</summary>
+    [Fact]
+    public void NoCraftStartsBehindEarth() => TestApp.OnUiThread(() =>
+    {
+        foreach (var m in MissionCatalog.All)
+        {
+            var s = new TestScene();
+            s.Missions.StartCommand.Execute(m);
+            s.Vm.Clock.IsRunning = false;
+            s.Seconds(2);
+            var center = s.ScenePoint(s.System.Find("Earth")!);
+            double phase = Vector3D.AngleBetween(s.ScenePoint(s.System.Sun) - center, s.Camera.Position - center);
+            output.WriteLine($"{m.Name}: {phase:F0} degrees from full, marker at {s.Controller.CraftMarker}");
+            Assert.True(s.Controller.CraftMarker is not null, $"{m.Name} is hidden at its launch.");
+            Assert.InRange(phase, 65, 115);
+            s.Vm.Clock.IsRunning = true;
+            for (int k = 0; k < 150; k++)
+            {
+                s.Frame();
+                Assert.True(s.Controller.CraftMarker is not null, $"{m.Name} is hidden {k / 30.0:F1} s after the launch.");
+            }
+        }
+    });
+
     // ------------------------------------------------------------------ how often the whole path moves
 
     /// <summary>

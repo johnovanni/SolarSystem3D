@@ -809,6 +809,55 @@ public class MissionsViewModelTests
         Assert.Equal(MissionMessages.For(midway), missions.Message);
     }
 
+    /// <summary>
+    /// Running backwards past the launch passes the launch event, but the craft is gone there, and the message says why. (The event's own message said that it
+    /// lifted off.)
+    /// </summary>
+    [Fact]
+    public void RunningBackPastTheLaunchSaysWhyTheCraftIsGone()
+    {
+        foreach (var m in new[] { Voyager1, Curiosity })
+        {
+            var (vm, missions, _, _) = Open();
+            missions.StartCommand.Execute(m);
+            vm.Clock.Utc = m.Events[0].Utc.AddHours(30);
+            missions.SpeedChoice = TimeRate.All.Single(r => r.Name == "1 day / s");
+            (vm.Clock.IsReversed, vm.Clock.IsRunning) = (true, true);
+            for (int k = 0; k < 120; k++) vm.Clock.Advance(TimeSpan.FromSeconds(1 / 30.0));
+            Assert.Equal(MissionState.BeforeLaunch, missions.State);
+            Assert.Equal(MissionMessages.Hidden(m, MissionState.BeforeLaunch), missions.Message);
+        }
+    }
+
+    /// <summary>A frame can pass the entry and end in orbit. The entry's message would then be about a craft that is not coming down.</summary>
+    [Fact]
+    public void RunningBackIntoTheOrbitSaysWhyThereIsNoMarker()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Tianwen);
+        vm.Clock.Utc = Tianwen.Landing!.TouchdownUtc.AddDays(1);
+        missions.SpeedChoice = TimeRate.All.Single(r => r.Name == "1 week / s");
+        (vm.Clock.IsReversed, vm.Clock.IsRunning) = (true, true);
+        for (int k = 0; k < 30; k++) vm.Clock.Advance(TimeSpan.FromSeconds(1 / 30.0));
+        Assert.Equal(MissionState.InOrbit, missions.State);
+        Assert.Equal(MissionMessages.Hidden(Tianwen, MissionState.InOrbit), missions.Message);
+    }
+
+    /// <summary>Pathfinder's path starts in the middle of a minute, half a minute before its launch event. A date typed there shows the craft, so the message that it is not shown goes.</summary>
+    [Fact]
+    public void ADateBetweenTheStartOfThePathAndTheLaunchEventHasNoOldMessage()
+    {
+        var pathfinder = MissionCatalog.All.Single(m => m.Id == "pathfinder");
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(pathfinder);
+        vm.Clock.IsRunning = false;
+        vm.StepCommand.Execute("-1h");
+        Assert.Equal((MissionState.BeforeLaunch, "Before the path starts"), (missions.State, missions.Message?.Title));
+        vm.Clock.Utc = new DateTime(1996, 12, 4, 6, 58, 10, DateTimeKind.Utc);
+        Assert.Equal((MissionState.Flying, -1), (missions.State, missions.EventIndex));
+        Assert.Null(missions.Message);
+    }
+
     [Fact]
     public void EnteringTheOrbitByHandShowsWhyThereIsNoMarker()
     {

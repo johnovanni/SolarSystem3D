@@ -347,7 +347,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(m.Source, Value(rows, "Source"));
         Assert.DoesNotContain("Voyager", Value(rows, "Source"));
         Assert.DoesNotContain("Jupiter", Value(rows, "Accuracy"));
-        Assert.StartsWith(At(m, utc).Label.Accuracy(), Value(rows, "Accuracy"));
+        if (id != "pathfinder") Assert.StartsWith(At(m, utc).Label.Accuracy(), Value(rows, "Accuracy")); // its calculated start has a text of its own
     }
 
     [Fact]
@@ -460,6 +460,19 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(MissionFacts.Distance(earthKm), Value(At(m, Utc(2021, 3, 20)).Rows, "Distance from Earth"));
         Assert.Equal(MissionFacts.Distance((System.PositionAt("499", jd)).Length * AuKm), Value(At(m, Utc(2021, 3, 20)).Rows, "Distance from the Sun"));
         Assert.Equal(MissionFacts.LightTime(earthKm / 299_792.458), Value(At(m, Utc(2021, 3, 20)).Rows, "Light time from Earth"));
+    }
+
+    /// <summary>Pathfinder's calculated start leaves Earth's pull out, so the speed shown near Earth is far from the real one, and the panel says so.</summary>
+    [Fact]
+    public void PathfindersCalculatedStartSaysThatItsSpeedIsTooLow()
+    {
+        var pathfinder = MissionCatalog.All.Single(m => m.Id == "pathfinder");
+        string Accuracy(DateTime utc) => At(pathfinder, utc).Rows.Single(r => r.Label == "Accuracy").Value;
+        const string text = "Worked out from the known dates and the Sun's gravity, not tracked. Earth's pull is left out, so the speed near Earth is much too low. " +
+                            "On other missions this method was up to 130,000 km off.";
+        foreach (var utc in new[] { pathfinder.Events[0].Utc, Utc(1996, 12, 6), Utc(1997, 1, 15) }) Assert.Equal(text, Accuracy(utc));
+        Assert.DoesNotContain("Earth's pull", Accuracy(Utc(1997, 4, 1))); // tracked
+        Assert.DoesNotContain("Earth's pull", Accuracy(pathfinder.Landing!.TouchdownUtc.AddSeconds(-30)));
     }
 
     /// <summary>Tianwen-1's path from November 2020 to February 2021 is not one of the Voyagers' predictions, and its sentence claims no more than was found.</summary>
@@ -599,8 +612,6 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
             Assert.Equal((MissionFactsKind.Flying, PathLabel.Calculated), (facts.Kind, facts.Label));
             Assert.Equal(coasting + " " + tianwen.AccuracyNote, Value(facts.Rows, "Accuracy"));
         }
-        var pathfinder = Get("pathfinder");
-        Assert.Equal(PathLabel.Calculated.Accuracy() + " " + pathfinder.AccuracyNote, Value(At(pathfinder, Utc(1997, 1, 4)).Rows, "Accuracy"));
         Assert.StartsWith("Worked out from the known dates and gravity", PathLabel.Calculated.Accuracy());
     }
 
