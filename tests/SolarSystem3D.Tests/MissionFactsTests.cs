@@ -34,7 +34,14 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
                 var facts = At(m, e.Utc);
                 Assert.Contains(e.LookAtBodyId, new[] { facts.Nearest.Body.Id, facts.Moon?.Body.Id });
                 Assert.True(facts.Nearest.Body is Planet);
-                Assert.Same(facts.Nearest.Body, facts.Moon!.Body.Parent);
+                // A planet without moons (Venus, passed twice by Cassini) has none to name (controller's ruling on Task 3). The app names a moon only
+                // where it has the moon's tracked position, so Cassini's Jupiter, 9.7 million km away, and its events in orbit around Saturn may name
+                // none: the moon is required for a flyby within 5 million km on a path with no long stay in orbit, the limits of the other two rulings.
+                bool hasMoons = System.MajorBodies.Any(b => b.Parent == facts.Nearest.Body);
+                bool inOrbit = MissionPace.LongStays(PathData.Default.Track(m.NaifId)).Any(stay => AstroTime.ToJulianDayTT(e.Utc) >= stay.Start);
+                if (!hasMoons) Assert.Null(facts.Moon);
+                else if (facts.Nearest.HeightKm < 5e6 && !inOrbit) Assert.Same(facts.Nearest.Body, facts.Moon!.Body.Parent);
+                else if (facts.Moon is { } moon) Assert.Same(facts.Nearest.Body, moon.Body.Parent);
             }
         Assert.Equal(("Jupiter", "Io"), Near(Voyager1, Event(Voyager1, "Jupiter")));
         Assert.Equal(("Jupiter", "Io"), Near(Voyager1, Event(Voyager1, "Io")));
@@ -93,7 +100,9 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(("Mars", null), Near(Voyager1, Utc(1978, 2, 15)));
         Assert.Equal(("Jupiter", null), Near(Voyager2, Utc(1978, 12, 1)));
         Assert.Equal(("Uranus", null), Near(Voyager2, Utc(1985, 7, 1)));
-        foreach (var m in MissionCatalog.All.Where(m => m.Landing is null)) // the Mars missions have no moons of Mars on the path
+        // The missions with no long stay in orbit: the Mars missions have no moons of Mars on the path, so these are the Voyagers. Cassini, in orbit
+        // around Saturn for 13 years, is left out (controller's ruling on Task 3).
+        foreach (var m in MissionCatalog.All.Where(m => m.Landing is null && !m.Craft.Any(c => MissionPace.LongStays(PathData.Default.Track(c.NaifId)).Count > 0)))
             for (var utc = m.Events[0].Utc.AddDays(5); utc.Year < 2050; utc = utc.AddDays(20))
             {
                 var facts = At(m, utc);
@@ -117,7 +126,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         foreach (var m in MissionCatalog.All)
         {
             var craft = Spacecraft.For(m.Main, moved);
-            for (var utc = m.Events[0].Utc.AddDays(1); utc.Year < 2050; utc = utc.AddDays(31))
+            for (var utc = m.Events[0].Utc.AddDays(1); utc.Year < 2050 && utc < m.Main.EndUtc; utc = utc.AddDays(31)) // to the craft's own end
             {
                 moved.Update(AstroTime.ToJulianDayTT(utc));
                 craft.UpdatePosition(moved.JulianDateTT);
@@ -192,15 +201,19 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void TheFirstAndLastMomentOfThePathHaveFactsAndOutsideItThereAreNone()
     {
+        // Each craft's own path start and end; the speeds are the Voyagers' (controller's ruling on Task 3).
         foreach (var m in MissionCatalog.All.Where(m => m.Landing is null))
         {
+            bool voyager = m.Id.StartsWith("voyager", StringComparison.Ordinal);
             var first = At(m, m.Events[0].Utc);
             Assert.Equal("Earth", first.Nearest.Body.Name);
-            Assert.InRange(first.Nearest.Speed, 14, 15);
-            Assert.InRange(At(m, MissionPace.PathEnd.AddMinutes(-2)).SunSpeed, 14, 18);
+            if (voyager) Assert.InRange(first.Nearest.Speed, 14, 15);
+            var end = m.Main.EndUtc;
+            var last = At(m, end.AddMinutes(-2));
+            if (voyager) Assert.InRange(last.SunSpeed, 14, 18);
             var craft = Spacecraft.For(m.Main, System);
             Assert.Null(MissionFacts.At(craft, System, m.LaunchUtc));
-            Assert.Null(MissionFacts.At(craft, System, MissionPace.PathEnd.AddDays(1)));
+            Assert.Null(MissionFacts.At(craft, System, end.AddDays(1)));
         }
     }
 

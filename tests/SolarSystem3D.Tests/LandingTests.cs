@@ -527,7 +527,7 @@ public class LandingTests(ITestOutputHelper output)
         Assert.Equal("606", site.BodyId);
         Assert.Equal(l.GetProperty("latitudeDeg").GetDouble(), site.LatitudeDeg);
         Assert.Equal(l.GetProperty("longitudeEastDeg").GetDouble(), site.EastLongitudeDeg);
-        Assert.Equal("Adiri region, Titan", site.Place);
+        Assert.Equal("Between Adiri and Shangri-La, Titan", site.Place); // NASA's words for the place (CASSINI-CREDITS.md, Event sources)
         Assert.Equal(DateTimeKind.Utc, site.TouchdownUtc.Kind);
         // The tool gives the touchdown to the millisecond from its TDB date, and TDB and TT differ by up to 2 ms.
         Assert.Equal(Utc(l.GetProperty("touchdownUtc").GetString()!), site.TouchdownUtc, TimeSpan.FromMilliseconds(2));

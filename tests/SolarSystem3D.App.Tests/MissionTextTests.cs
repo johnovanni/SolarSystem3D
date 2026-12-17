@@ -211,7 +211,7 @@ public class MissionTextTests
     {
         var missions = TestApp.ViewModel(out _).Missions;
         Assert.Equal(["Mars", "Outer planets"], missions.Groups.Select(g => g.Name));
-        Assert.Equal(["Voyager 1", "Voyager 2"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Voyager 1", "Voyager 2", "Cassini–Huygens"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
         Assert.Equal("NASA, launched 1977", missions.Groups[1].Missions[0].Mission.FlownBy);
         // Inside Mars, in order of launch, as the catalog has them.
         var mars = missions.Groups[0].Missions.Select(m => m.Mission).ToList();
@@ -225,7 +225,7 @@ public class MissionTextTests
         missions.FindText = "China";
         Assert.Equal(["Tianwen-1"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
         missions.FindText = "Saturn"; // the hint under the box
-        Assert.Equal(["Voyager 1", "Voyager 2"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Voyager 1", "Voyager 2", "Cassini–Huygens"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
         missions.FindText = "uranus";
         Assert.Equal(["Voyager 2"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
         missions.FindText = " voyager ";
@@ -234,7 +234,7 @@ public class MissionTextTests
         Assert.Empty(missions.Groups);
         Assert.Equal("No mission found for \"Apollo\".", missions.NothingFound);
         missions.FindText = "";
-        Assert.Equal([8, 2], missions.Groups.Select(g => g.Missions.Count));
+        Assert.Equal([8, 3], missions.Groups.Select(g => g.Missions.Count));
         Assert.Equal("", missions.NothingFound);
     }
 
@@ -337,7 +337,9 @@ public class MissionTextTests
             vm.Clock.IsRunning = false;
             Assert.Equal((m, MissionState.Flying, MissionMessages.For(m.Events[0]), m.Events[0].Utc), (missions.Current, missions.State, missions.Message, vm.Clock.Utc));
             Assert.Equal(MissionPace.StopAfter(m, m.Main, m.Events[0].Utc) ?? m.EndUtc, vm.Clock.PauseAt); // a Mars day after a landing, or the end
-            Assert.Equal(m.Name, vm.SelectedTitle);
+            // The mission's name for a one-craft mission, and the followed craft's for Cassini–Huygens (controller's ruling on Task 3).
+            string Title() => m.Craft.Count == 1 ? m.Name : missions.Session.Following!.Name;
+            Assert.Equal(Title(), vm.SelectedTitle);
             foreach (var e in m.Events)
             {
                 missions.GoToEventCommand.Execute(e);
@@ -349,7 +351,7 @@ public class MissionTextTests
             {
                 vm.Clock.Utc = utc;
                 Assert.NotNull(missions.Message);
-                Assert.Equal(m.Name, vm.SelectedTitle);
+                Assert.Equal(Title(), vm.SelectedTitle);
             }
             missions.LeaveCommand.Execute(null);
             Assert.Equal((false, null, MissionState.None, before, null), (missions.IsOn, missions.Message, missions.State, vm.Clock.Utc, vm.Clock.PauseAt));

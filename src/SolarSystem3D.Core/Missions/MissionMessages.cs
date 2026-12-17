@@ -57,9 +57,10 @@ public static class MissionMessages
                 return new MissionMessage($"Carried by {carrier.Name}", "", string.Create(Inv, $"{craft.Name} rides on {carrier.Name} until {own:MMMM d, yyyy}."));
             case MissionState.AfterEnd:
                 // A craft that stands on the ground has no "predicted path": the app only shows it until its mission's end. A craft whose path ends
-                // for a reason of its own says so.
+                // for a reason of its own says only that, in its own words ("Cassini burned up in Saturn's atmosphere..."), which fit the room kept
+                // for a message where the words before it would not.
                 string name = Of(m, craft);
-                return new MissionMessage("After the path ends", "", craft.EndNote is { } note ? $"{name} is not shown on this date. {note}"
+                return new MissionMessage("After the path ends", "", craft.EndNote is { } note ? note
                     : craft.Landing is null
                     ? string.Create(Inv, $"{name} is not shown on this date. Its predicted path ends on {craft.EndUtc:MMMM d, yyyy} UTC.")
                     : string.Create(Inv, $"{name} is not shown on this date. The app shows it until {craft.EndUtc:MMMM d, yyyy} UTC."));

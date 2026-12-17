@@ -74,18 +74,24 @@ public static class MissionPace
     /// Worked out once for each craft. None for a path that is not in <see cref="PathData.Default"/>, such as one made up for a test.
     /// </summary>
     private static IReadOnlyList<(double Start, double End)> OrbitStays(int naifId) => Stays.GetOrAdd(naifId, id =>
+        PathData.Default.Contains(id) ? LongStays(PathData.Default.Track(id)).Select(s => (s.Start, s.End)).ToList() : []);
+
+    /// <summary>
+    /// The stretches of a path, as TT Julian dates, that stay centered on one body other than the Sun without a break for more than
+    /// <see cref="OrbitStayDays"/>, with that body: Cassini's 13 years at Saturn. The automatic speed and the view of the whole path both use them.
+    /// </summary>
+    internal static IReadOnlyList<(double Start, double End, string CenterId)> LongStays(PathTrack track)
     {
-        var stays = new List<(double Start, double End)>();
-        if (!PathData.Default.Contains(id)) return stays;
+        var stays = new List<(double Start, double End, string CenterId)>();
         (double Start, double End, string Center)? run = null;
-        foreach (var (start, end, _, center) in PathData.Default.Track(id).Stretches.Append((0.0, 0.0, PathLabel.Tracked, PathLines.SunId)))
+        foreach (var (start, end, _, center) in track.Stretches.Append((0.0, 0.0, PathLabel.Tracked, PathLines.SunId)))
         {
             if (run is { } r && r.Center == center && r.End == start) { run = r with { End = end }; continue; }
-            if (run is { } done && done.Center != PathLines.SunId && done.End - done.Start > OrbitStayDays) stays.Add((done.Start, done.End));
+            if (run is { } done && done.Center != PathLines.SunId && done.End - done.Start > OrbitStayDays) stays.Add((done.Start, done.End, done.Center));
             run = (start, end, center);
         }
         return stays;
-    });
+    }
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, IReadOnlyList<(double Start, double End)>> Stays = new();
 

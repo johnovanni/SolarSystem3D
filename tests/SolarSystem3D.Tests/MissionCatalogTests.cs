@@ -36,11 +36,13 @@ public class MissionCatalogTests(ITestOutputHelper output)
     private static DateTime Closest(Mission m, string bodyId, DateTime near) =>
         Enumerable.Range(-2400, 4801).Select(s => near.AddSeconds(s)).MinBy(t => DistanceKm(m, bodyId, t));
 
-    private static MissionState StateOf(Mission m, DateTime utc)
+    private static MissionState StateOf(Mission m, DateTime utc) => StateOf(m, m.Main, utc);
+
+    private static MissionState StateOf(Mission m, MissionCraft craft, DateTime utc)
     {
         var session = new MissionSession();
         session.Start(m, () => new BeforeMission(utc, false, false, "", null, null));
-        return session.StateAt(utc);
+        return session.StateAt(craft, utc);
     }
 
     private static Mission Get(string id) => MissionCatalog.All.Single(m => m.Id == id);
@@ -60,7 +62,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
             ("voyager-1", "Voyager 1", "NASA", Utc("1977-09-05 12:56"), -31),
             ("voyager-2", "Voyager 2", "NASA", Utc("1977-08-20 14:29"), -32),
         };
-        var voyagers = MissionCatalog.All.Where(m => m.Group == "Outer planets").ToList(); // the Mars missions are listed below
+        var voyagers = MissionCatalog.All.Where(m => m.Group == "Outer planets" && m.Id.StartsWith("voyager")).ToList(); // Cassini and the Mars missions are below
         Assert.Equal(missions, voyagers.Select(m => (m.Id, m.Name, m.Operator, m.LaunchUtc, m.NaifId)));
 
         static string[] Rows(string id) => Get(id).Events.Select(e => $"{e.Name} | {e.Utc:yyyy-MM-dd HH:mm} | {e.DateText}").ToArray();
@@ -99,9 +101,12 @@ public class MissionCatalogTests(ITestOutputHelper output)
             {
                 output.WriteLine($"{m.Name}, {e.Name}, {e.Utc:yyyy-MM-dd HH:mm} ({e.Message.Length}): {e.Message}");
                 Assert.Equal(DateTimeKind.Utc, e.Utc.Kind);
-                var state = StateOf(m, e.Utc);
-                Assert.True(state is MissionState.Flying or MissionState.Landed or MissionState.InOrbit, $"{m.Name}: no position at {e.Name} ({state})");
-                if (state == MissionState.Flying) Assert.True(track.Covers(AstroTime.ToJulianDayTT(e.Utc)), $"{m.Name}: no path at {e.Name}");
+                // The craft the event belongs to has a position then: Huygens' events are on Huygens' path, not Cassini's.
+                var craft = m.CraftFor(e.CraftId);
+                var state = StateOf(m, craft, e.Utc);
+                Assert.True(state is MissionState.Flying or MissionState.Landed or MissionState.InOrbit, $"{m.Name}: no position for {craft.Name} at {e.Name} ({state})");
+                if (state == MissionState.Flying)
+                    Assert.True(PathData.Default.Track(craft.NaifId).Covers(AstroTime.ToJulianDayTT(e.Utc)), $"{m.Name}: no path at {e.Name}");
                 Assert.Equal(e.DateText, e.Utc.ToString("MMMM d, yyyy 'UTC'", CultureInfo.InvariantCulture));
                 Assert.InRange(e.Message.Length, 20, 159);
                 Assert.EndsWith(".", e.Message);
@@ -122,10 +127,14 @@ public class MissionCatalogTests(ITestOutputHelper output)
             var expected = e.Name switch
             {
                 "Jupiter" or "Saturn" or "Uranus" or "Neptune" => TimeSpan.FromDays(1.5),
+                "Venus" or "Venus again" or "Earth" or "Arrival at Saturn" or "First dive inside the rings" => TimeSpan.FromDays(1.5), // Cassini's planets
                 "Io" or "Ganymede" or "Titan" or "Triton" => TimeSpan.FromHours(3),
+                "Phoebe" or "Enceladus" or "Lakes on Titan" or "Through the plume" or "Last Titan pass" => TimeSpan.FromHours(3), // Cassini's moons
                 "Launch" => TimeSpan.FromHours(6), // Earth falls away in the first hours
-                "Entering the atmosphere" => TimeSpan.FromMinutes(5),
-                "Landing" => TimeSpan.FromMinutes(10),
+                "Entering the atmosphere" or "Parachute" => TimeSpan.FromMinutes(5),
+                "Landing" or "Last data" => TimeSpan.FromMinutes(10),
+                "Separation" or "The end" => TimeSpan.FromHours(1),
+                "Equinox" or "Photo of Earth" => TimeSpan.FromDays(1),
                 "Orbit around Mars" => TimeSpan.Zero, // none: the craft is hidden for three months after it
                 _ => TimeSpan.FromDays(10),
             };
@@ -207,18 +216,27 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [Theory]
     [InlineData("voy", "voyager-1 voyager-2")]
     [InlineData("VOYAGER 2", "voyager-2")]
-    [InlineData("saturn", "voyager-1 voyager-2")]
+    [InlineData("saturn", "voyager-1 voyager-2 cassini-huygens")]
     [InlineData("pale blue", "voyager-1")]
     [InlineData(" uranus ", "voyager-2")]
-    [InlineData("", "voyager-1 voyager-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
-    [InlineData("   ", "voyager-1 voyager-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("", "voyager-1 voyager-2 cassini-huygens pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("   ", "voyager-1 voyager-2 cassini-huygens pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("Apollo", "")]
     [InlineData("mars", "pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("China", "tianwen-1")]
     [InlineData("zhurong", "tianwen-1")]
     [InlineData("Ingenuity", "perseverance")]
     [InlineData("rover", "pathfinder spirit opportunity curiosity tianwen-1 perseverance")]
-    [InlineData("lander", "pathfinder phoenix insight tianwen-1")]
+    [InlineData("lander", "cassini-huygens pathfinder phoenix insight tianwen-1")]
+    [InlineData("titan", "voyager-1 cassini-huygens")]
+    [InlineData("huygens", "cassini-huygens")]
+    [InlineData("ESA", "cassini-huygens")]
+    [InlineData("enceladus", "cassini-huygens")]
+    [InlineData("probe", "cassini-huygens")]
+    [InlineData("cassini", "cassini-huygens")]
+    [InlineData("Italy", "cassini-huygens")]
+    [InlineData("adiri", "cassini-huygens")] // Huygens' landing place, not the mission's main craft's
+    [InlineData("Shangri-La", "cassini-huygens")]
     [InlineData("helicopter", "perseverance")]
     [InlineData("Sojourner", "pathfinder")]
     [InlineData("Gale", "curiosity")]
@@ -242,7 +260,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     public void TheEightMarsMissionsAreListedWithTheirEvents()
     {
         Assert.Equal(MarsIds, MissionCatalog.All.Where(m => m.Group == "Mars").Select(m => m.Id));
-        Assert.Equal(MarsIds.Length + 2, MissionCatalog.All.Count);
+        Assert.Equal(MarsIds.Length + 3, MissionCatalog.All.Count); // and the Voyagers and Cassini–Huygens
         Assert.All(MarsIds.Select(Get), m => Assert.Equal(m.Id == "tianwen-1" ? "China (CNSA)" : "NASA", m.Operator));
         (string Id, string Name, DateTime Launch, int Naif)[] missions =
         [
@@ -423,10 +441,16 @@ public class MissionCatalogTests(ITestOutputHelper output)
 
     /// <summary>The Voyagers' view was worked out before the Mars missions, and must be exactly the same: the same number of points and the same sums.</summary>
     [Fact]
-    public void VoyagerWholePathIsUnchanged()
+    public void VoyagerWholePathIsUnchanged() => WholePathIsAsInTheBaseline("voyager-extent-baseline.json", 18);
+
+    /// <summary>The Mars missions' view, worked out before Cassini (at f6722c2, before PathExtent learned of orbits), is exactly the same.</summary>
+    [Fact]
+    public void MarsWholePathIsUnchanged() => WholePathIsAsInTheBaseline("mars-extent-baseline.json", 39);
+
+    private static void WholePathIsAsInTheBaseline(string file, int rows)
     {
-        var baseline = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", "voyager-extent-baseline.json"))).RootElement;
-        Assert.Equal(18, baseline.GetArrayLength());
+        var baseline = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", file))).RootElement;
+        Assert.Equal(rows, baseline.GetArrayLength());
         foreach (var row in baseline.EnumerateArray())
         {
             var extent = new PathExtent(PathData.Default.Track(row.GetProperty("naif").GetInt32()), ExtentSystem.PositionAt);
@@ -440,6 +464,317 @@ public class MissionCatalogTests(ITestOutputHelper output)
             Assert.Equal(row.GetProperty("dx").GetDouble(), extent.ViewDirection.X, 1e-12);
             Assert.Equal(row.GetProperty("dy").GetDouble(), extent.ViewDirection.Y, 1e-12);
             Assert.Equal(row.GetProperty("dz").GetDouble(), extent.ViewDirection.Z, 1e-12);
+            // None of them stays in orbit for years, so none is framed by its orbits.
+            foreach (int year in new[] { 1977, 1990, 2004, 2012, 2026, 2049 })
+                Assert.Null(extent.OrbitsAt(AstroTime.ToJulianDayTT(new DateTime(year, 6, 1, 0, 0, 0, DateTimeKind.Utc))));
         }
+    }
+
+    /// <summary>
+    /// From the arrival at Saturn on, the whole path is framed by all of Cassini's orbits around Saturn, from Saturn's center, on every date: so the view
+    /// does not grow orbit by orbit. Before the arrival it is framed as for the Voyagers. A few hundred points hold every orbit, so fitting the view is quick.
+    /// </summary>
+    [Fact]
+    public void CassiniWholePathAtSaturnFitsItsOrbits()
+    {
+        var track = PathData.Default.Track(-82);
+        var extent = new PathExtent(track, ExtentSystem.PositionAt);
+        var arrival = Event("cassini-huygens", "Arrival at Saturn").Utc;
+        double Jd(DateTime utc) => AstroTime.ToJulianDayTT(utc);
+
+        // Before the arrival, also on the way in, centered on Saturn since June 1, 2004, it is as now.
+        foreach (var utc in new[] { Utc("1999-08-18 03:28"), Utc("2004-06-11 19:34"), arrival.AddMinutes(-2) })
+            Assert.Null(extent.OrbitsAt(Jd(utc)));
+
+        var orbits = extent.OrbitsAt(Jd(Utc("2012-03-15 00:00")))!;
+        Assert.Equal("699", orbits.BodyId);
+        output.WriteLine($"Arrival found at {AstroTime.FromJulianDayUtc(orbits.ArrivalJd):u} TT; {orbits.Points.Count} points");
+        Assert.InRange((orbits.ArrivalJd - Jd(arrival)) * 1440, -1, 1); // the closest approach, as the event
+        Assert.InRange(orbits.Points.Count, 50, 1000);
+        // The same points on every date from the arrival on, also after the end of the path, where the view stays on Saturn.
+        foreach (var utc in new[] { arrival.AddMinutes(2), Utc("2005-01-14 11:38"), Utc("2017-09-15 10:31"), Utc("2017-09-16 00:00"), Utc("2030-01-01 00:00") })
+            Assert.Same(orbits.Points, extent.OrbitsAt(Jd(utc))!.Points);
+
+        // Every orbit, flown or not: every half hour of the path from the arrival to the end, from Saturn's center.
+        var dense = new List<Vector3d>();
+        for (double jd = orbits.ArrivalJd; jd <= track.EndJd; jd += 1 / 48.0) dense.Add(track.RelativeAt(jd));
+        Assert.All(dense, p => Assert.True(p.Length < 0.2, "Cassini never left Saturn by more than 0.2 AU."));
+        double farthest = dense.Max(p => p.Length);
+        output.WriteLine($"Farthest from Saturn: {farthest * AuKm:N0} km; held {orbits.Points.Max(p => p.Length) * AuKm:N0} km");
+        Assert.InRange(orbits.Points.Max(p => p.Length) / farthest, 0.999, 1 + 1e-9);
+
+        // Seen from any side, the points need the camera as far back as the whole of every orbit does, within 1%.
+        var north = new Vector3d(0, 0, 1);
+        for (int k = 0; k < 12; k++)
+            foreach (double downDeg in new[] { 0.0, 35, 80 })
+            {
+                var side = new Vector3d(Math.Cos(k * Math.Tau / 12), Math.Sin(k * Math.Tau / 12), 0);
+                var direction = (side * Math.Cos(downDeg * Math.PI / 180) - north * Math.Sin(downDeg * Math.PI / 180)).Normalized();
+                var up = (north - direction * Vector3d.Dot(north, direction)).Normalized();
+                double all = RideCamera.FitDistance(dense, direction, up, 0.41, 0.27), held = RideCamera.FitDistance(orbits.Points, direction, up, 0.41, 0.27);
+                Assert.InRange(held / all, 0.99, 1.0001);
+            }
+    }
+
+    // ------------------------------------------------------------------ Cassini and Huygens
+
+    private static readonly Lazy<System.Text.Json.JsonElement> CassiniReference = new(() => System.Text.Json.JsonDocument.Parse(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", "cassini-reference.json"))).RootElement);
+
+    private static Mission Cassini => Get("cassini-huygens");
+
+    private static Vector3d CraftAt(MissionCraft craft, DateTime utc) =>
+        Spacecraft.For(craft, LazySystem.Value).PositionAt(AstroTime.ToJulianDayTT(utc));
+
+    /// <summary>
+    /// The least height of Cassini's path in the app above a body, near a date, and when. For a body the app has a shape for (Earth, Jupiter, Saturn,
+    /// Titan) it is the height above that shape (<see cref="SurfaceHeight"/>), which is the IAU's. For the others it is the distance from the body's
+    /// center, less the radius of its IAU shape (pck00011) at the place below, from cassini-reference.json: Venus is a ball, and the place below at
+    /// Phoebe and Enceladus is the same within metres for the app's path.
+    /// </summary>
+    private static (DateTime Utc, double HeightKm) ClosestApproach(System.Text.Json.JsonElement reference)
+    {
+        var body = Body(reference.GetProperty("body").GetInt32().ToString(CultureInfo.InvariantCulture));
+        var spacecraft = Spacecraft.For(Cassini.Main, LazySystem.Value);
+        double radiusBelow = reference.GetProperty("centerKm").GetDouble() - reference.GetProperty("heightKm").GetDouble();
+        bool shaped = SolarSystem3D.Core.Globes.GlobeCatalog.TryGet(body.Id, out _);
+        double Height(DateTime utc)
+        {
+            var at = spacecraft.PositionAt(AstroTime.ToJulianDayTT(utc));
+            return shaped ? SurfaceHeight.Km(body, at, utc) : (at - PositionOf(body, AstroTime.ToJulianDayTT(utc))).Length * AuKm - radiusBelow;
+        }
+        var near = Utc(reference.GetProperty("utc").GetString()!);
+        var coarse = Enumerable.Range(-240, 481).Select(k => near.AddSeconds(10 * k)).MinBy(Height);
+        var closest = Enumerable.Range(-100, 201).Select(k => coarse.AddSeconds(0.1 * k)).MinBy(Height);
+        return (closest, Height(closest));
+    }
+
+    [Fact]
+    public void CassiniHuygensHasTwoCraft()
+    {
+        var m = Cassini;
+        Assert.Equal(new[] { "voyager-1", "voyager-2", "cassini-huygens" }, MissionCatalog.All.Where(x => x.Group == "Outer planets").Select(x => x.Id));
+        Assert.Equal(2, MissionCatalog.All.ToList().IndexOf(m)); // after the Voyagers
+        Assert.Equal(("Cassini–Huygens", "Outer planets", "NASA, ESA and Italy (ASI)", -82), (m.Name, m.Group, m.Operator, m.NaifId));
+        Assert.Equal("titan probe lander saturn enceladus rings esa europe italy", m.SearchWords);
+        Assert.Equal(Utc("1997-10-15 08:43"), m.LaunchUtc); // NASA; the Planetary Data System has 08:55 (CASSINI-CREDITS.md)
+
+        Assert.Equal(new[] { "cassini", "huygens" }, m.Craft.Select(c => c.Id));
+        var (cassini, huygens) = (m.Craft[0], m.Craft[1]);
+        Assert.Same(cassini, m.Main);
+        Assert.Equal(("Cassini", -82, null as LandingSite, null as string), (cassini.Name, cassini.NaifId, cassini.Landing, cassini.CarriedById));
+        Assert.Equal(("Huygens", -150, "cassini"), (huygens.Name, huygens.NaifId, huygens.CarriedById));
+        Assert.Same(LandingSites.Huygens, huygens.Landing);
+        Assert.Null(m.Landing); // the main craft's: Cassini does not land
+        Assert.Equal("Between Adiri and Shangri-La, Titan", LandingSites.Huygens.Place); // NASA's words (CASSINI-CREDITS.md, Event sources)
+
+        // Cassini's path, and the mission, end at its last signal.
+        var end = Utc(CassiniReference.Value.GetProperty("cassiniEndUtc").GetString()!);
+        Assert.Equal(end, cassini.EndUtc);
+        Assert.Equal(end, m.EndUtc);
+        Assert.Equal("Cassini burned up in Saturn's atmosphere on September 15, 2017, so that it could never land on a moon that might have life.", cassini.EndNote);
+        Assert.Equal(MissionPace.PathEnd, huygens.EndUtc); // it stays on Titan's ground
+        Assert.Null(huygens.EndNote);
+
+        Assert.All(m.Craft, c => Assert.False(string.IsNullOrWhiteSpace(c.Source)));
+        Assert.Equal(cassini.Source, m.Source);
+        Assert.NotEqual(cassini.Source, huygens.Source);
+        // Huygens' accuracy, in the words of its files' own labels.
+        Assert.Contains("radio tracking", huygens.AccuracyNote);
+        Assert.Contains("2007", huygens.AccuracyNote);
+        Assert.Contains("radar", huygens.AccuracyNote);
+        Assert.Contains("about 10 km", huygens.AccuracyNote);
+    }
+
+    [Fact]
+    public void CassiniHuygensHasItsEventsOnTheRightDates()
+    {
+        string Row(MissionEvent e) => $"{e.CraftId ?? "cassini"} | {e.Name} | {e.Utc:yyyy-MM-dd HH:mm:ss.fff} | {e.DateText} | {e.LookAtBodyId ?? "-"} | {e.SlowedFor}";
+        foreach (var e in Cassini.Events) output.WriteLine(Row(e));
+        Assert.Equal(new[]
+        {
+            "cassini | Launch | 1997-10-15 09:27:00.000 | October 15, 1997 UTC | 399 | launch",
+            "cassini | Venus | 1998-04-26 13:45:00.000 | April 26, 1998 UTC | 299 | Venus",
+            "cassini | Venus again | 1999-06-24 20:30:00.000 | June 24, 1999 UTC | 299 | Venus",
+            "cassini | Earth | 1999-08-18 03:28:00.000 | August 18, 1999 UTC | 399 | Earth",
+            "cassini | Jupiter | 2000-12-30 10:04:00.000 | December 30, 2000 UTC | 599 | Jupiter",
+            "cassini | Phoebe | 2004-06-11 19:34:00.000 | June 11, 2004 UTC | 609 | Phoebe",
+            "cassini | Arrival at Saturn | 2004-07-01 02:38:00.000 | July 1, 2004 UTC | 699 | Saturn",
+            "cassini | Titan | 2004-10-26 15:30:00.000 | October 26, 2004 UTC | 606 | Titan",
+            "huygens | Separation | 2004-12-25 02:00:00.000 | December 25, 2004 UTC | 699 | the separation",
+            "huygens | Entering the atmosphere | 2005-01-14 09:05:52.500 | January 14, 2005 UTC | 606 | entry into the atmosphere",
+            "huygens | Parachute | 2005-01-14 09:10:21.000 | January 14, 2005 UTC | 606 | the parachute",
+            "huygens | Landing | 2005-01-14 11:38:10.769 | January 14, 2005 UTC | - | the landing",
+            "huygens | Last data | 2005-01-14 12:50:24.000 | January 14, 2005 UTC | - | the last data",
+            "cassini | Enceladus | 2005-07-14 19:55:00.000 | July 14, 2005 UTC | 602 | Enceladus",
+            "cassini | Lakes on Titan | 2006-07-22 00:25:00.000 | July 22, 2006 UTC | 606 | Titan",
+            "cassini | Equinox | 2009-08-11 12:00:00.000 | August 11, 2009 UTC | 699 | the equinox",
+            "cassini | Photo of Earth | 2013-07-19 21:27:00.000 | July 19, 2013 UTC | 699 | the photo of Earth",
+            "cassini | Through the plume | 2015-10-28 15:23:00.000 | October 28, 2015 UTC | 602 | Enceladus",
+            "cassini | Last Titan pass | 2017-04-22 06:08:00.000 | April 22, 2017 UTC | 606 | Titan",
+            "cassini | First dive inside the rings | 2017-04-26 09:03:00.000 | April 26, 2017 UTC | 699 | the first dive",
+            "cassini | The end | 2017-09-15 10:31:00.000 | September 15, 2017 UTC | 699 | the end",
+        }, Cassini.Events.Select(Row));
+        Assert.Equal(LandingSites.Huygens.TouchdownUtc, Cassini.Events.Single(e => e.Name == "Landing").Utc);
+        // The craft of an event is one of the mission's.
+        Assert.All(Cassini.Events, e => Assert.Contains(Cassini.CraftFor(e.CraftId), Cassini.Craft));
+    }
+
+    /// <summary>
+    /// Every closest approach in the owner's events table with a stated distance: the least height of the path in the app is within 1% of the
+    /// published one, and within a minute of the event. (Moved here from Task 2, which had no events yet.)
+    /// </summary>
+    [Fact]
+    public void ClosestApproachesMatchThePublished()
+    {
+        int stated = 0;
+        foreach (var reference in CassiniReference.Value.GetProperty("events").EnumerateArray())
+        {
+            var (utc, height) = ClosestApproach(reference);
+            string bodyId = reference.GetProperty("body").GetInt32().ToString(CultureInfo.InvariantCulture);
+            var e = Cassini.Events.Where(x => x.LookAtBodyId == bodyId && x.CraftId is null).MinBy(x => (x.Utc - utc).Duration())!;
+            double published = reference.GetProperty("publishedKm").GetDouble();
+            output.WriteLine($"{e.Name}: {height:N1} km at {utc:HH:mm:ss.f} (event {e.Utc:HH:mm}), published {published:N0} km, {(height / published - 1) * 100:+0.00;-0.00} %");
+            Assert.InRange((e.Utc - utc).TotalSeconds, -60, 60);
+            if (!reference.GetProperty("statedInEvents").GetBoolean()) continue;
+            stated++;
+            Assert.InRange(height / published, 0.99, 1.01);
+        }
+        Assert.Equal(6, stated); // Venus twice, Earth, Jupiter, Titan's first close look and the dive through the plume
+    }
+
+    /// <summary>
+    /// Every number in a message of Cassini and Huygens is worked out again from the path in the app: heights and distances within 1%, and the
+    /// rest exactly. A number not checked here fails the test.
+    /// </summary>
+    [Fact]
+    public void CassiniMessagesAgreeWithThePath()
+    {
+        var m = Cassini;
+        var (cassini, huygens) = (m.Craft[0], m.Craft[1]);
+        var titan = Body("606");
+        var checkedText = new Dictionary<string, List<string>>();
+        MissionEvent E(string name) => m.Events.Single(e => e.Name == name);
+        void Says(string name, string text)
+        {
+            Assert.Contains(text, E(name).Message);
+            (checkedText.TryGetValue(name, out var list) ? list : checkedText[name] = []).Add(text);
+        }
+        void Measures(string name, string text, double value)
+        {
+            Says(name, text);
+            var number = System.Text.RegularExpressions.Regex.Match(text, @"(\d[\d,]*(?:\.\d+)?)( million| billion)?");
+            double stated = double.Parse(number.Groups[1].Value, NumberStyles.Number, CultureInfo.InvariantCulture)
+                            * (number.Groups[2].Value == " million" ? 1e6 : number.Groups[2].Value == " billion" ? 1e9 : 1);
+            output.WriteLine($"{name}: \"{text}\", measured {value:N1}, {(stated / value - 1) * 100:+0.00;-0.00} %");
+            Assert.InRange(stated / value, 0.99, 1.01);
+        }
+
+        Says("Launch", $"{m.LaunchUtc:HH:mm} UTC");
+        Says("Launch", $"{(m.Events[0].Utc - m.LaunchUtc).TotalMinutes:0} minutes later");
+        Assert.Equal(44, (m.Events[0].Utc - m.LaunchUtc).TotalMinutes);
+
+        // The closest approaches, with the height of the path in the app above each body's shape.
+        foreach (var reference in CassiniReference.Value.GetProperty("events").EnumerateArray())
+        {
+            var (utc, height) = ClosestApproach(reference);
+            string bodyId = reference.GetProperty("body").GetInt32().ToString(CultureInfo.InvariantCulture);
+            var e = m.Events.Where(x => x.LookAtBodyId == bodyId && x.CraftId is null).MinBy(x => (x.Utc - utc).Duration())!;
+            var number = System.Text.RegularExpressions.Regex.Match(e.Message, @"\d[\d,]*(?:\.\d+)?( million)? km");
+            Assert.True(number.Success, $"{e.Name} gives no height");
+            Measures(e.Name, number.Value, height);
+        }
+
+        // Huygens' descent: 1,250 km up at entry, rounded to 10 km, coming in at 6 km/s; the parachute 155 km up.
+        var probe = Spacecraft.For(huygens, LazySystem.Value);
+        double Height(DateTime utc) => SurfaceHeight.Km(titan, probe.PositionAt(AstroTime.ToJulianDayTT(utc)), utc);
+        var entry = E("Entering the atmosphere");
+        Assert.True(Height(entry.Utc.AddSeconds(-1)) > Height(entry.Utc), "Huygens is going down at entry");
+        Says(entry.Name, string.Create(CultureInfo.InvariantCulture, $"about {Math.Round(Height(entry.Utc) / 10) * 10:N0} km up"));
+        double Speed(DateTime utc)
+        {
+            double jd = AstroTime.ToJulianDayTT(utc), dt = 0.5 / 86400;
+            var a = probe.PositionAt(jd - dt) - PositionOf(titan, jd - dt);
+            var b = probe.PositionAt(jd + dt) - PositionOf(titan, jd + dt);
+            return (b - a).Length * AuKm;
+        }
+        Measures(entry.Name, "6 km/s", Speed(entry.Utc));
+        Measures("Parachute", "155 km", Height(E("Parachute").Utc));
+        Says("Separation", $"{(entry.Utc - E("Separation").Utc).TotalDays:0} days");
+
+        Says("Last data", $"{(E("Last data").Utc - LandingSites.Huygens.TouchdownUtc).TotalMinutes:0} minutes after the landing");
+        Assert.Equal(72, Math.Round((E("Last data").Utc - LandingSites.Huygens.TouchdownUtc).TotalMinutes));
+
+        // The photo of Earth: how far Earth was.
+        var photo = E("Photo of Earth");
+        Measures(photo.Name, "1.44 billion km", (CraftAt(cassini, photo.Utc) - PositionOf(Body("399"), AstroTime.ToJulianDayTT(photo.Utc))).Length * AuKm);
+        Says("The end", $"{cassini.EndUtc:HH:mm} UTC");
+        // The last signal's time on the way to Earth, from the path: NASA has it received at 11:55 UTC (7:55 a.m. EDT).
+        var last = cassini.EndUtc.AddSeconds(-1);
+        double lightMinutes = (CraftAt(cassini, last) - PositionOf(Body("399"), AstroTime.ToJulianDayTT(last))).Length * AuKm / 299_792.458 / 60;
+        output.WriteLine($"The last signal takes {lightMinutes:F1} minutes to reach Earth");
+        Says("The end", $"{Math.Round(lightMinutes):0} minutes later");
+        Assert.Equal(83, Math.Round(lightMinutes));
+
+        // Nothing else in any message is a number that was not checked.
+        foreach (var e in m.Events)
+            foreach (System.Text.RegularExpressions.Match n in System.Text.RegularExpressions.Regex.Matches(e.Message, @"\d[\d,.:]*\d|\d"))
+                Assert.True(checkedText.TryGetValue(e.Name, out var texts) && texts.Any(t => t.Contains(n.Value)), $"{e.Name}: \"{n.Value}\" is not checked");
+    }
+
+    /// <summary>
+    /// The equinox is when the Sun crosses Saturn's equator, the plane of its rings. NASA gives the day, August 11, 2009, and the event is at its middle.
+    /// By the app's Saturn and its IAU pole the crossing is on that day too, inside the event's slow window. (A hundredth of a degree in the pole
+    /// moves the crossing by about a day, so no minute is claimed.)
+    /// </summary>
+    [Fact]
+    public void TheEquinoxIsWhenTheSunCrossesTheRings()
+    {
+        Assert.True(SolarSystem3D.Core.Globes.GlobeCatalog.TryGet("699", out var saturn));
+        var saturnBody = Body("699");
+        double SunLatitude(DateTime utc) => saturn.Rotation.ToBodyFixed(-PositionOf(saturnBody, AstroTime.ToJulianDayTT(utc)), utc).LatitudeDeg;
+        var day = Utc("2009-08-11 00:00");
+        Assert.True(SunLatitude(day.AddDays(-1)) * SunLatitude(day.AddDays(2)) < 0);
+        var crossing = Enumerable.Range(0, 3 * 1440).Select(k => day.AddDays(-1).AddMinutes(k)).MinBy(t => Math.Abs(SunLatitude(t)));
+        var equinox = Cassini.Events.Single(e => e.Name == "Equinox");
+        output.WriteLine($"The Sun crosses Saturn's equator at {crossing:u}; the event is at {equinox.Utc:u}");
+        Assert.Equal(new DateTime(2009, 8, 11), crossing.Date);
+        Assert.Equal(new DateTime(2009, 8, 11, 12, 0, 0, DateTimeKind.Utc), equinox.Utc);
+        Assert.True((equinox.Utc - crossing).Duration() <= equinox.SlowHalfWidth);
+        Assert.Contains("edge-on", equinox.Message);
+    }
+
+    /// <summary>Huygens is carried until its separation, flies from it to the touchdown, and is on the ground from then on; Cassini flies to its end.</summary>
+    [Fact]
+    public void EachEventIsOnItsOwnCraftsPath()
+    {
+        var m = Cassini;
+        var (cassini, huygens) = (m.Craft[0], m.Craft[1]);
+        var separation = m.Events.Single(e => e.Name == "Separation");
+        Assert.Equal(Utc(CassiniReference.Value.GetProperty("landing").GetProperty("separationUtc").GetString()!), separation.Utc);
+        Assert.Equal(MissionState.Flying, StateOf(m, huygens, separation.Utc)); // at exactly the separation: Huygens can be followed
+        Assert.Equal(MissionState.Carried, StateOf(m, huygens, separation.Utc.AddSeconds(-1)));
+        foreach (var e in m.Events)
+        {
+            var expected = e.CraftId == "huygens" ? (e.Utc >= LandingSites.Huygens.TouchdownUtc ? MissionState.Landed : MissionState.Flying) : MissionState.Flying;
+            Assert.Equal(expected, StateOf(m, m.CraftFor(e.CraftId), e.Utc));
+            Assert.Equal(MissionState.Flying, StateOf(m, cassini, e.Utc)); // Cassini flies through all of them
+        }
+        Assert.Equal(MissionState.AfterEnd, StateOf(m, cassini, cassini.EndUtc.AddSeconds(1)));
+        Assert.Equal(MissionState.Landed, StateOf(m, huygens, cassini.EndUtc.AddYears(10)));
+    }
+
+    /// <summary>The Huygens landing message says where it is and that "Feature names" shows Titan's radar map; the plan's words for the panels.</summary>
+    [Fact]
+    public void TheHuygensMessagesSayWhatToLookFor()
+    {
+        var landing = Cassini.Events.Single(e => e.Name == "Landing");
+        Assert.Contains("Adiri", landing.Message);
+        Assert.Contains("\"Feature names\"", landing.Message);
+        Assert.Contains("radar map", landing.Message);
+        Assert.All(Cassini.Events, e => Assert.DoesNotContain("NASA says", e.Message));
+        Assert.Contains("08:43 UTC", Cassini.Events[0].Message); // NASA's launch time, not the Planetary Data System's 08:55
+        Assert.Contains("Enceladus", Cassini.Events.Single(e => e.Name == "Through the plume").Message);
+        Assert.Contains("rings", Cassini.Events.Single(e => e.Name == "First dive inside the rings").Message);
     }
 }

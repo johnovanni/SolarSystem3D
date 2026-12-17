@@ -207,4 +207,78 @@ prints both.
 
 ## Event sources
 
-To be added with the mission events.
+This part is written by hand; the tool keeps it. Each date, time, distance and place in the mission's messages (MissionCatalog.cs) was checked on
+2026-12-17 on a page named here. "Read" means the page was opened and the wording is quoted; "search result only" means a search gave the wording but
+the page itself was not opened, or could not be; such an item is marked. Times are UTC. Where sources disagree, the app uses the reconstructed path or
+the navigation team's figure, and the other is listed under "Where sources disagree".
+
+**Closest approaches.** Each flyby event is at the minute nearest the least height of Cassini's path above the body's IAU shape (pck00011; Saturn's and
+Jupiter's at the 1-bar level). The height in each message is the path's own, as the app draws it, to three figures, and agrees with the published one within
+1% wherever the plan's events table states a distance (a test works each one out again, `ClosestApproachesMatchThePublished`).
+
+| Event | Time used | Height in the message (path) | Page and wording |
+|---|---|---|---|
+| Launch | 1997-10-15 09:27 (the first whole minute of the path, which starts at 09:26:08) | | NASA, https://science.nasa.gov/missions/cassini/remembering-cassinis-beautiful-launch-19-years-ago (read): "Launch occurred at 4:43 a.m. EDT, Oct. 15, 1997 from Launch Complex 40 on Cape Canaveral Air Station" = 08:43 UTC. |
+| Venus | 1998-04-26 13:45 | 284 km (283.8) | NASA PDS, https://atmos.nmsu.edu/PDS/data/hpdtwg_0001/CATALOG/MISSION.CAT (read): "The first Venus encounter occurred on 26 April 1998", "the altitude was 284 km". |
+| Venus again | 1999-06-24 20:30 | 603 km (602.6) | NASA, https://science.nasa.gov/missions/cassini/significant-event-report-for-week-ending-6301999/ (read): "Closest Approach occurred on June 24, at 20:29:55 UTC at an altitude of 602.6 kilometers above the surface of Venus." |
+| Earth | 1999-08-18 03:28 | 1,171 km (1,175.2) | JPL, https://www.jpl.nasa.gov/news/cassini-successfully-completes-flyby-of-earth/ (read): "8:28 p.m. Pacific Daylight Time (03:28 Universal Time August 18)", "about 1,171 kilometers". The plan's events table states 1,171 km, so the message keeps it; it is 0.4% from the path's height above Earth's ellipsoid (1,171 km is the height above the equatorial radius). |
+| Jupiter | 2000-12-30 10:04 | 9.7 million km (9.72 million) | NASA, https://science.nasa.gov/missions/cassini/cassini-celebrates-10-years-since-jupiter-encounter/ (read): "Dec. 30, 2000, at 2:05 a.m. Pacific Time (10:05 a.m. UTC)", "within about 9.7 million kilometers (6 million miles) of Jupiter's cloud tops". The path's closest is 10:04:22. |
+| Phoebe | 2004-06-11 19:34 | 2,080 km (2,079.8) | JPL, https://www.jpl.nasa.gov/news/cassini-makes-close-observations-of-phoebe/ (read): "Friday, June 11", "approximately 2,068 kilometers (about 1,285 miles)". The page gives no time; the path's closest is 19:33:37. |
+| Arrival at Saturn | 2004-07-01 02:38 | 20,500 km (20,544) | NASA, https://science.nasa.gov/resource/saturn-arrival-a-guide-to-saturn-orbit-insertion/ (read): crossing the ring plane, a burn of "approximately 96 minutes", closest approach "19,980 kilometers (12,400 miles) from Saturn's cloud tops" at 9:03 p.m. PDT (Earth received time). See "Where sources disagree". |
+| Titan | 2004-10-26 15:30 | 1,174 km (1,174.4) | NASA, https://science.nasa.gov/missions/cassini/titan-flyby-a-t-a-oct-26-2004/ (read): "Oct. 26, 2004 (15:30 SCET)", "730 miles (1,174 km)". |
+| Separation (Huygens) | 2004-12-25 02:00:00 | | ESA, https://www.esa.int/Newsroom/Press_Releases/Huygens_begins_its_final_journey_into_the_unknown (read): "The separation occurred at 02:00 UTC (03:00 CET)", "its 20-day coast phase to Titan". Huygens' path starts there (cassini-reference.json, "separationUtc"). |
+| Entering the atmosphere (Huygens) | 2005-01-14 09:05:52.5 | about 1,250 km up, at 6 km/s | The first row of the Huygens team's reconstructed entry, `HUY_DTWG_ENTRY_EME2000_POS.TAB`, where the path enters the table of the atmosphere: 1,247.7 km above the 2,575 km sphere, 6.0285 km/s (research file, from the table). The height in the message is the path's, rounded to 10 km. |
+| Parachute (Huygens) | 2005-01-14 09:10:21.0 | about 155 km up (154.9) | The start of the parachute sequence, T0, in `HUY_DTWG_ENTRY.TAB`: 09:10:20.999 at 154.8 km (research file). NASA, https://science.nasa.gov/missions/cassini/cassini-significant-events-011305-011905/ (read): "The descent lasted 2 hours and 27 minutes." |
+| Landing (Huygens) | 2005-01-14 11:38:10.769 | | The last row of `HUY_DTWG_DESCENT_POS.TAB`, the path's touchdown (`LandingSites.Huygens`). ESA, https://sci.esa.int/web/cassini-huygens/-/36396-results-from-huygens (read): "11:38:11 Landing". |
+| Last data (Huygens) | 2005-01-14 12:50:24 | 72 minutes after the landing | ESA, https://sci.esa.int/web/cassini-huygens/-/36396-results-from-huygens (read): "12:50:24 Cassini signal detection ended, giving 72 minutes data on surface." Why: NASA, https://science.nasa.gov/missions/cassini/cassini-significant-events-011305-011905/ (read): "loss of signal was due to the orbiter moving outside the beamwidth of the Huygens transmitting antennas". |
+| Enceladus | 2005-07-14 19:55 | 166 km (165.7) | JPL, https://www.jpl.nasa.gov/images/pia07723-enceladus-the-plot-thickens/ (read): "the flyby on July 14, 2005", "within 175 kilometers (109 miles) from the surface", "a large peak in the abundance of water vapor", "fine, powder-sized icy particles", "'tiger stripe' fractures straddling the south pole". See "Where sources disagree". |
+| Lakes on Titan | 2006-07-22 00:25 | 950 km (950.4) | NASA, https://science.nasa.gov/missions/cassini/titan-flyby-t-16-july-22-2006-utc/ (read): "July 21, 2006 (July 22 UTC)", "590 miles (950 km)". JPL, https://www.jpl.nasa.gov/news/cassini-finds-lakes-on-titans-arctic-region/ (read): "Numerous well-defined dark patches resembling lakes are present in radar images of Titan's high latitudes", "the liquids in the lakes are most likely methane or a combination of methane and ethane". |
+| Equinox | 2009-08-11 12:00 | | NASA, https://science.nasa.gov/missions/cassini/cassini-significant-events-080509-081109/ (read): "The solar ring plane crossing which occurred today", Tuesday, Aug. 11, "sunlight will hit Saturn's thin rings edge-on", "the rings simply vanish", out-of-plane structures "cast long shadows across the rings". It gives the day only, so the clock goes to the middle of it. |
+| Photo of Earth | 2013-07-19 21:27 | 1.44 billion km (1.446 billion) | NASA, https://www.nasa.gov/home/hqnews/2013/jun/HQ_13-187_Cassini_Earth_Photo.html (read): "Cassini will start obtaining the Earth part of the mosaic at 5:27 p.m. EDT (2:27 p.m. PDT or 21:27 UTC)", "898 million (1.44 billion kilometers) away", "while Saturn is eclipsing the sun from Cassini's point of view". JPL, https://www.jpl.nasa.gov/images/pia17172-the-day-the-earth-smiled (read): "On July 19, 2013 ... Cassini spacecraft slipped into Saturn's shadow". The public was asked to wave: NASA, https://science.nasa.gov/resource/wave-at-saturn (read). |
+| Through the plume | 2015-10-28 15:23 | 49 km (49.2) | JPL, https://www.jpl.nasa.gov/news/deepest-ever-dive-through-enceladus-plume-completed/ (read): "Oct. 28, 2015", "at approximately 8:22 a.m. PDT (11:22 a.m. EDT)", "30 miles (49 kilometers) above the moon's south polar region". The path's closest is 15:22:42. |
+| Last Titan pass | 2017-04-22 06:08 | 980 km (980.3) | JPL, https://www.jpl.nasa.gov/news/cassini-completes-final-and-fateful-titan-flyby/ (read): "its 127th and final close approach to Titan on April 21 at 11:08 p.m. PDT", "about 608 miles (979 kilometers)", and from it "22 dives between the rings and the planet, beginning April 26". |
+| First dive inside the rings | 2017-04-26 09:03 | 2,950 km (2,947.8) | JPL, https://www.jpl.nasa.gov/news/nasa-spacecraft-dives-between-saturn-and-its-rings/ (read): ring-plane crossing at "2 a.m. PDT (5 a.m. EDT) on April 26", "about 1,900 miles (3,000 kilometers) of Saturn's cloud tops". See "Where sources disagree". |
+| The end | 2017-09-15 10:31 | 83 minutes for the last signal to reach Earth (path: 83.4) | JPL Horizons' notes on Cassini (-82, research file): atmospheric entry at 10:31 UTC and loss of signal at 10:32 UTC at Saturn, received on Earth at 11:55. NASA, https://www.nasa.gov/news-release/nasas-cassini-spacecraft-ends-its-historic-exploration-of-saturn/ (read): "Loss of contact with the Cassini spacecraft occurred at 7:55 a.m. EDT", the plunge was intentional, to keep Saturn's moons, Enceladus above all, clean for future study. |
+
+### Huygens' landing place
+
+NASA, https://science.nasa.gov/resource/huygens-landing-site-2/ (read): "The landing site is located on the boundary between the bright region called Adiri
+and the dark one called Shangri-la", "a latitude of 10.3° south and a longitude of 192.32° west (or 167.7° east)". So the app calls the place "Between Adiri
+and Shangri-La, Titan", not "Adiri region", which would put it inside Adiri. Shangri-La is spelled as on the IAU's map of Titan (USGS Gazetteer of
+Planetary Nomenclature), from which the app's "Feature names" come. The latitude and longitude are on today's map of Titan, above (Atkinson, Kazeminejad and
+Lebreton 2011); NASA's 10.3° S is on the older map.
+
+### Where sources disagree
+
+- **Launch time:** 08:43 UTC (NASA, above) and 08:55 UTC (NASA PDS, MISSION.CAT, read: "on 15 October 1997 at 08:55 UTC"). The app says 08:43.
+- **Saturn arrival:** NASA's 19,980 km "from Saturn's cloud tops" fits a height above Saturn's equatorial radius, 60,268 km. Cassini was then at 16° N,
+  where the 1-bar level is lower, and the path's height above it is 20,544 km, 2.8% more. The message gives the path's height. MISSION.CAT has the plan
+  before arrival, 18,000 km.
+- **First Grand Finale dive:** JPL's "about 3,000 km" is a round figure; the path's least height above the 1-bar level is 2,947.8 km, 1.7% less. The
+  message gives the path's height.
+- **Enceladus, July 14, 2005:** JPL's 175 km against 166 km above Enceladus's IAU shape (pck00011; 165.7 km in the app, 166.2 km in the file, 168.4 km in
+  Horizons above a mean radius): 5.3% apart. The message gives the path's height.
+- **Phoebe:** JPL's 2,068 km against 2,080 km in the app. Near Phoebe the path is NAIF's 041014R file, and the app places Phoebe with JPL Horizons, whose
+  Phoebe is 20 km from that file's (see "Planets and moons"); the file's own height is 2,071.9 km. The message gives the app's height.
+- **Earth flyby:** 1,171 km (JPL, after the flyby), 1,175 km (MISSION.CAT), 1,166 km (the target before it, search result only), and 1,175.2 km above the
+  ellipsoid on the path. The message keeps the owner's 1,171 km, 0.4% from the path.
+- **Jupiter:** 10:05 UTC (NASA), "2:12 a.m." in JPL's release of December 30, 2000 (search result only, time zone not seen); the path's closest is 10:04:22.
+- **Titan, October 26, 2004:** ESA, https://sci.esa.int/web/cassini-huygens/-/36042-successful-titan-a-flyby (search result only), has "03:30 UT, 27 October 2004"
+  and about 1,200 km; NASA and the path have 15:30 UTC on the 26th and 1,174 km.
+- **Huygens' entry:** the nominal hand-off at 1,270 km (the Huygens team, ESA) and 09:05:56 (ESA, results page above), against the reconstructed table's
+  first row, 1,247.7 km at 09:05:52.5. The app uses the reconstruction.
+- **Parachute:** 09:10:20.999 (the reconstruction's T0), 09:10:20.828 (NASA PDS integrated timeline, research file) and 09:10:24 "Main parachute" (ESA,
+  results page above). The app uses the reconstruction, to the second: 09:10:21.
+- **Touchdown:** 11:38:10.77 (the reconstruction; Kazeminejad and others 2007) and 11:38:11 (ESA); "around 11:30" and 11:27 in ESA's timeline from before
+  the landing; 11:24:20 in JPL Horizons' prediction for -150.
+- **Last data:** 12:50:24 (ESA) and 1:12:09 of surface data (NASA, page above), which is 12:50:20. The app uses ESA's.
+- **Separation date:** December 25 at 02:00 UTC (ESA) and "24 December 2004" (MISSION.CAT, the date in the United States).
+- **Huygens' landing latitude:** 10.3° S (NASA, 2005; on the older map), 10.2507° S (the reconstruction's own table, older map), 10.573° S (today's map,
+  2011; used by the app).
+- **Equinox:** NASA gives the day. By the app's Saturn and its IAU pole the Sun crosses Saturn's equator at 00:46 UTC; the research file, from JPL Horizons
+  as seen from Earth, has about 02:04 UTC at Saturn. A hundredth of a degree in Saturn's pole moves the crossing by about a day, so the app claims only the
+  day and puts the event at its middle.
+- **Photo of Earth:** NASA's 21:27 UTC is the start of the 15 minutes, and it is the time people on Earth were asked to wave, so it may be Earth time
+  (light leaving or reaching Earth) rather than the time at Cassini, about 80 minutes later. The release does not say. The app uses 21:27 UTC as written,
+  and the event's slow window is a day either way.
+- **The research file** says the entry table `HUY_DTWG_ENTRY.TAB` ends at 09:28:15.815; it ends at 09:28:04.999.

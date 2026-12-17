@@ -152,6 +152,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
+    [InlineData(2)] // Cassini–Huygens, following Cassini
     public void TheLongestFrameDoesNotPassOverASlowWindow(int mission)
     {
         const double longest = 0.25;
@@ -434,5 +435,181 @@ public class MissionPaceTests(ITestOutputHelper output)
             Assert.True(rate <= 432_000, $"{rate / 86400:F2} days a second at {utc:u}");
             Assert.Equal(MissionPace.At(m, TwoCraftMission.Cassini, utc), (rate, slowedFor));
         }
+    }
+
+    // ------------------------------------------------------------------ Cassini and Huygens
+
+    private static Mission CassiniHuygens => Get("cassini-huygens");
+    private static MissionCraft CassiniCraft => CassiniHuygens.CraftFor("cassini");
+    private static MissionCraft HuygensCraft => CassiniHuygens.CraftFor("huygens");
+    private static MissionEvent CassiniEvent(string name) => CassiniHuygens.Events.Single(e => e.Name == name);
+
+    /// <summary>Flies with the automatic speed, following one craft, from one moment to another in either direction: the clock and the rate at each step.</summary>
+    private static List<(DateTime Utc, double Rate)> Following(MissionCraft craft, DateTime from, DateTime to)
+    {
+        var m = CassiniHuygens;
+        var flown = new List<(DateTime, double)>();
+        bool back = to < from;
+        for (var utc = from; back ? utc >= to : utc <= to; )
+        {
+            double rate = MissionPace.At(m, craft, utc).Rate;
+            Assert.True(rate > 0 && double.IsFinite(rate), $"{rate} at {utc:u}");
+            flown.Add((utc, rate));
+            Assert.True(flown.Count < 3_600 / Step, "It does not get there in an hour.");
+            utc = utc.AddSeconds((back ? -Step : Step) * rate);
+        }
+        return flown;
+    }
+
+    private static (DateTime Utc, double Factor) WorstChangeInHalfASecond(List<(DateTime Utc, double Rate)> flown)
+    {
+        int half = (int)(0.5 / Step);
+        return flown.Skip(half).Zip(flown, (b, a) => (a.Utc, Factor: Math.Max(a.Rate / b.Rate, b.Rate / a.Rate))).MaxBy(p => p.Factor);
+    }
+
+    private void Stretches(List<(DateTime Utc, double Rate)> flown, DateTime from, DateTime to)
+    {
+        var events = CassiniHuygens.Events.Where(e => e.Utc >= from && e.Utc <= to).Select(e => (Name: e.Name, Utc: e.Utc)).Prepend((Name: "start", Utc: from)).Append((Name: "end", Utc: to)).ToList();
+        foreach (var (a, b) in events.Zip(events.Skip(1)))
+            output.WriteLine($"  {a.Name} to {b.Name}: {flown.Count(f => f.Utc >= a.Utc && f.Utc < b.Utc) * Step:F1} s");
+    }
+
+    /// <summary>On Auto, from the launch to the arrival at Saturn takes 3 to 8 real minutes: past Venus twice, Earth, Jupiter and Phoebe.</summary>
+    [Fact]
+    public void LaunchToSaturnTakesThreeToEightMinutes()
+    {
+        var (from, to) = (CassiniHuygens.Events[0].Utc, CassiniEvent("Arrival at Saturn").Utc);
+        var flown = Following(CassiniCraft, from, to);
+        Stretches(flown, from, to);
+        double seconds = flown.Count * Step;
+        output.WriteLine($"Launch to Saturn: {seconds:F0} s ({seconds / 60:F1} minutes)");
+        Assert.InRange(seconds, 3 * 60, 8 * 60);
+    }
+
+    /// <summary>
+    /// On Auto, following Cassini, from the arrival to its end takes 12 to 30 real minutes (about 27): 13 years at most 5 days a second (16 minutes),
+    /// slowed for each event, Huygens' too. The plan's 17 minutes counted only the cap (controller's ruling on Task 3).
+    /// </summary>
+    [Fact]
+    public void ArrivalToTheEndTakesTwelveToThirtyMinutes()
+    {
+        var (from, to) = (CassiniEvent("Arrival at Saturn").Utc, CassiniCraft.EndUtc);
+        var flown = Following(CassiniCraft, from, to);
+        Stretches(flown, from, to);
+        double seconds = flown.Count * Step;
+        output.WriteLine($"Arrival to the end, following Cassini: {seconds:F0} s ({seconds / 60:F1} minutes)");
+        Assert.InRange(seconds, 12 * 60, 30 * 60);
+    }
+
+    /// <summary>Following Huygens, from its separation to its touchdown on Titan takes 60 to 200 real seconds: 20 days of coasting and the descent.</summary>
+    [Fact]
+    public void SeparationToTouchdownFollowingHuygensTakesOneToThreeMinutes()
+    {
+        var (from, to) = (CassiniEvent("Separation").Utc, LandingSites.Huygens.TouchdownUtc);
+        var flown = Following(HuygensCraft, from, to);
+        Stretches(flown, from, to);
+        double seconds = flown.Count * Step;
+        output.WriteLine($"Separation to touchdown, following Huygens: {seconds:F1} s");
+        Assert.InRange(seconds, 60, 200);
+    }
+
+    /// <summary>
+    /// Following Huygens, Auto stops one Titan day after the landing. Next event from the stop is Enceladus, five months later, and it is Cassini's, so
+    /// the view follows Cassini again; Cassini does not land, so nothing stops it there.
+    /// </summary>
+    [Fact]
+    public void AutoStopsOneTitanDayAfterLandingAndNextEventFollowsCassini()
+    {
+        var m = CassiniHuygens;
+        var session = new MissionSession();
+        session.Start(m, () => new BeforeMission(DateTime.UtcNow, false, false, "", null, null));
+        var separation = CassiniEvent("Separation");
+        session.FollowFor(separation);
+        Assert.Same(HuygensCraft, session.Following);
+
+        var stop = MissionPace.StopAfter(m, HuygensCraft, separation.Utc)!.Value;
+        Assert.Equal(LandingSites.Huygens.TouchdownUtc.AddSeconds(GroundFacts.For("606").SolarDaySeconds), stop, TimeSpan.FromMilliseconds(1));
+        Assert.Null(MissionPace.StopAfter(m, CassiniCraft, separation.Utc));
+
+        // Flown on Auto from the separation, the clock reaches the stop and is held there.
+        var utc = separation.Utc;
+        double real = 0;
+        while (utc < stop && real < 1_000)
+        {
+            double rate = MissionPace.At(m, session.Following!, utc).Rate;
+            utc = MissionPace.StopAfter(m, session.Following!, utc) is { } until && utc.AddSeconds(Step * rate) >= until ? until : utc.AddSeconds(Step * rate);
+            real += Step;
+        }
+        Assert.Equal(stop, utc);
+        output.WriteLine($"Separation to the stop, following Huygens: {real:F0} s");
+        Assert.InRange(real, 60 + 24, 300);
+
+        var next = session.Next(stop)!;
+        Assert.Equal("Enceladus", next.Name);
+        session.FollowFor(next);
+        Assert.Same(CassiniCraft, session.Following);
+        Assert.Null(MissionPace.StopAfter(m, CassiniCraft, stop));
+        Assert.InRange(MissionPace.At(m, CassiniCraft, stop).Rate, 1, 432_000);
+    }
+
+    /// <summary>
+    /// Every hour from August 2004 to September 2017, following Cassini, the automatic speed is at most 5 days per real second, and flown on Auto it
+    /// never changes more than 3 times in half a real second. (Moved here from Task 2, which had no events yet.)
+    /// </summary>
+    [Fact]
+    public void OrbitRateIsAtMostFiveDaysASecond()
+    {
+        var m = CassiniHuygens;
+        DateTime from = new(2004, 8, 1, 0, 0, 0, DateTimeKind.Utc), to = new(2017, 9, 1, 0, 0, 0, DateTimeKind.Utc);
+        double fastest = 0;
+        for (var utc = from; utc <= to; utc = utc.AddHours(1))
+        {
+            double rate = MissionPace.At(m, CassiniCraft, utc).Rate;
+            fastest = Math.Max(fastest, rate);
+            Assert.True(rate <= MissionPace.OrbitRate, $"{rate / 86400:F2} days a second at {utc:u}");
+        }
+        Assert.True(fastest > 0.95 * MissionPace.OrbitRate);
+        var worst = WorstChangeInHalfASecond(Following(CassiniCraft, from, to));
+        output.WriteLine($"Fastest {fastest / 86400:F2} days a second; largest change in half a second {worst.Factor:F2} times, at {worst.Utc:u}");
+        Assert.True(worst.Factor <= 3, $"{worst.Factor:F2} times at {worst.Utc:u}");
+    }
+
+    /// <summary>
+    /// A few seconds either side of the separation, following Huygens or Cassini, running forward or back, the speed does not step: Huygens is paced by
+    /// Cassini's orbit while it is carried, and by its own path after it.
+    /// </summary>
+    [Fact]
+    public void TheRateIsContinuousAtTheSeparation()
+    {
+        var m = CassiniHuygens;
+        var separation = CassiniEvent("Separation").Utc;
+        foreach (var craft in new[] { HuygensCraft, CassiniCraft })
+        {
+            Assert.Equal(1, MissionPace.At(m, craft, separation.AddMilliseconds(-1)).Rate / MissionPace.At(m, craft, separation).Rate, 0.001);
+            foreach (bool back in new[] { false, true })
+            {
+                // Five real seconds either side, in the separation's slow window of an hour.
+                var flown = back ? Following(craft, separation.AddMinutes(20), separation.AddMinutes(-20)) : Following(craft, separation.AddMinutes(-20), separation.AddMinutes(20));
+                Assert.InRange(flown.Count * Step, 9, 11);
+                var worst = WorstChangeInHalfASecond(flown);
+                output.WriteLine($"{craft.Name}{(back ? ", backwards" : "")}: largest change in half a second {worst.Factor:F3} times, at {worst.Utc:u}");
+                Assert.True(worst.Factor <= 3, $"{craft.Name}: {worst.Factor:F2} times at {worst.Utc:u}");
+            }
+        }
+    }
+
+    /// <summary>From the launch to the end following Cassini, and from the separation to the stop following Huygens, either way, the speed changes smoothly.</summary>
+    [Fact]
+    public void TheSpeedChangesSmoothlyFollowingEitherCraft()
+    {
+        var m = CassiniHuygens;
+        var stop = MissionPace.StopAfter(m, HuygensCraft, CassiniEvent("Separation").Utc)!.Value;
+        foreach (var (craft, from, to) in new[] { (CassiniCraft, m.Events[0].Utc, CassiniCraft.EndUtc), (HuygensCraft, CassiniEvent("Separation").Utc, stop) })
+            foreach (bool back in new[] { false, true })
+            {
+                var worst = WorstChangeInHalfASecond(back ? Following(craft, to, from) : Following(craft, from, to));
+                output.WriteLine($"{craft.Name}{(back ? ", backwards" : "")}: largest change in half a second {worst.Factor:F2} times, at {worst.Utc:u}");
+                Assert.True(worst.Factor <= 3, $"{craft.Name}: {worst.Factor:F2} times at {worst.Utc:u}");
+            }
     }
 }

@@ -5,7 +5,8 @@ namespace SolarSystem3D.Core.Missions;
 /// <summary>
 /// The missions the app knows. The Voyagers' dates are from NASA; the Mars missions' are from NASA, JPL, NASA's Planetary Data System, NSSDCA, a
 /// Chinese news agency, Springer articles, Spaceflight Now, Universe Today and Wikipedia, each page opened and listed in the credits. The sources
-/// are in Data/Embedded/Missions/CREDITS.md (the Voyagers) and MARS-CREDITS.md (the Mars missions, under "Event sources"). The heights in the Voyagers'
+/// are in Data/Embedded/Missions/CREDITS.md (the Voyagers), MARS-CREDITS.md (the Mars missions, under "Event sources") and CASSINI-CREDITS.md
+/// (Cassini and Huygens, from NASA, JPL and ESA pages and the path files, under "Event sources"). The heights in the Voyagers'
 /// messages are above the flattened planet (<see cref="SurfaceHeight"/>), rounded to 1,000 km, or to 100 km below 100,000 km. Tests work them out again.
 /// </summary>
 public static class MissionCatalog
@@ -15,6 +16,16 @@ public static class MissionCatalog
 
     /// <summary>The source of Tianwen-1's path. Its calculated parts start from positions the probe radioed, so they have a sentence of their own.</summary>
     internal const string TianwenSource = "Volunteers' path in JPL Horizons; later parts calculated here; descent from China's published flight data";
+
+    private const string CassiniSource = "NASA/JPL, Cassini path files (NAIF archive) to Saturn, then JPL Horizons";
+
+    private const string HuygensSource = "NASA/JPL, Huygens path file (NAIF archive); entry and descent from the Huygens team (NASA's Planetary Data System)";
+
+    /// <summary>Cassini's last signal, where its path ends (CASSINI-CREDITS.md).</summary>
+    private static readonly DateTime CassiniEnd = new(2017, 9, 15, 10, 32, 0, DateTimeKind.Utc);
+
+    /// <summary>Huygens' separation and Cassini's end are slow for an hour either way; the equinox and the photo of Earth for a day.</summary>
+    private static readonly TimeSpan SeparationSlow = TimeSpan.FromHours(1), EndSlow = TimeSpan.FromHours(1), DaySlow = TimeSpan.FromDays(1);
 
     /// <summary>Around the launch, 6 hours either way: long enough to watch Earth fall away behind the craft.</summary>
     private static readonly TimeSpan LaunchSlow = TimeSpan.FromHours(6);
@@ -70,6 +81,69 @@ public static class MissionCatalog
             Other("Interstellar space", "2018-11-05 12:00", "interstellar space",
                 "Voyager 2 becomes the second spacecraft to reach interstellar space, about 18 billion km from the Sun."),
         })) { Source = VoyagerSource },
+
+        // Cassini and Huygens. Every date, time, distance and place is from a page that was read, listed in CASSINI-CREDITS.md under "Event sources".
+        // A closest approach is at the minute nearest the least height of Cassini's path above the body's IAU shape, and the height in its message is
+        // that of the path (tests work them out again), to three figures: where a published figure differs, the credits say why.
+        new Mission("cassini-huygens", "Cassini–Huygens", "Outer planets", "NASA, ESA and Italy (ASI)", Utc("1997-10-15 08:43"), -82, Array.AsReadOnly(new[]
+        {
+            Launch("1997-10-15 09:27",
+                "Cassini, carrying the Huygens probe, lifted off from Cape Canaveral, Florida, at 08:43 UTC. The path shown here starts 44 minutes later."),
+            Planet("Venus", "1998-04-26 13:45", "299",
+                "Cassini passes Venus, about 284 km above the surface. Venus's gravity speeds it up on its long way to Saturn."),
+            Event("Venus again", "1999-06-24 20:30",
+                "Cassini passes Venus a second time, about 603 km above the surface, and gains more speed.", PlanetSlow, "Venus", "299"),
+            Planet("Earth", "1999-08-18 03:28", "399",
+                "Cassini swings past Earth, about 1,171 km up. Earth's gravity sends it on toward Jupiter."),
+            Planet("Jupiter", "2000-12-30 10:04", "599",
+                "Cassini passes Jupiter, about 9.7 million km from the cloud tops. Jupiter's gravity bends its path toward Saturn."),
+            Moon("Phoebe", "2004-06-11 19:34", "609",
+                "Cassini passes Phoebe, a small, dark outer moon of Saturn, about 2,080 km above the surface."),
+            Event("Arrival at Saturn", "2004-07-01 02:38",
+                "Cassini crosses the rings and fires its engine to slow into orbit, about 20,500 km above Saturn's cloud tops.", PlanetSlow, "Saturn", "699"),
+            Moon("Titan", "2004-10-26 15:30", "606",
+                "Cassini passes Titan, about 1,174 km above the surface: its first close look at Saturn's largest moon."),
+            Huygens(Event("Separation", "2004-12-25 02:00",
+                "The Huygens probe, built by ESA, separates from Cassini. It coasts toward Titan for 20 days.", SeparationSlow, "the separation", "699")),
+            Huygens(Event("Entering the atmosphere", "2005-01-14 09:05:52.5",
+                "Huygens enters Titan's atmosphere about 1,250 km up, at 6 km/s. Its heat shield slows it.", EntrySlow, "entry into the atmosphere", "606")),
+            Huygens(Event("Parachute", "2005-01-14 09:10:21",
+                "Huygens' first parachute opens about 155 km up, and its heat shield falls away. The descent to the ground takes two and a half hours.",
+                EntrySlow, "the parachute", "606")),
+            Huygens(Event("Landing", LandingSites.Huygens.TouchdownUtc,
+                "Huygens lands on Titan, between Adiri and Shangri-La. Turn on \"Feature names\" to see Titan's radar map instead of its haze.",
+                LandingSlow, "the landing", null)),
+            Huygens(Event("Last data", "2005-01-14 12:50:24",
+                "Cassini stops hearing Huygens 72 minutes after the landing, as it moves out of the probe's radio beam.", LandingSlow, "the last data", null)),
+            Moon("Enceladus", "2005-07-14 19:55", "602",
+                "Cassini passes Enceladus, about 166 km above the surface, and finds water vapor and ice rising from cracks near its south pole."),
+            Event("Lakes on Titan", "2006-07-22 00:25",
+                "Cassini passes Titan, about 950 km above the surface. Its radar finds lakes near the north pole, most likely of liquid methane and ethane.", MoonSlow, "Titan", "606"),
+            // NASA gives the day only, so the clock goes to the middle of it. By the app's Saturn and its IAU pole the Sun crosses the equator at 00:46 UTC
+            // that day (a test works it out), but a hundredth of a degree in the pole moves that by a day.
+            Event("Equinox", "2009-08-11 12:00",
+                "Equinox at Saturn: sunlight strikes the rings edge-on, so they almost vanish, and anything standing up from them casts long shadows.",
+                DaySlow, "the equinox", "699"),
+            // NASA's start of the 15 minutes in which Cassini took the Earth part of its mosaic.
+            Event("Photo of Earth", "2013-07-19 21:27",
+                "From Saturn's shadow, Cassini photographs Earth, 1.44 billion km away, as a pale blue dot. People on Earth were asked to wave.",
+                DaySlow, "the photo of Earth", "699"),
+            Event("Through the plume", "2015-10-28 15:23",
+                "Cassini dives through the plume of Enceladus, 49 km above its south polar region: its deepest pass through the spray.", MoonSlow, "Enceladus", "602"),
+            Event("Last Titan pass", "2017-04-22 06:08",
+                "Cassini passes Titan for the last time, about 980 km up. Titan's gravity bends its orbit to pass inside Saturn's rings.", MoonSlow, "Titan", "606"),
+            Event("First dive inside the rings", "2017-04-26 09:03",
+                "Cassini makes its first dive through the gap between Saturn and its rings, about 2,950 km above the cloud tops.", PlanetSlow, "the first dive", "699"),
+            Event("The end", "2017-09-15 10:31",
+                "Cassini plunges into Saturn's atmosphere and burns up. Its last signal, sent at 10:32 UTC, reaches Earth 83 minutes later.", EndSlow, "the end", "699"),
+        })) { SearchWords = "titan probe lander saturn enceladus rings esa europe italy", Source = CassiniSource, EndUtc = CassiniEnd,
+              Craft = [
+                  new MissionCraft("cassini", "Cassini", -82) { Source = CassiniSource, EndUtc = CassiniEnd,
+                      EndNote = "Cassini burned up in Saturn's atmosphere on September 15, 2017, so that it could never land on a moon that might have life." },
+                  new MissionCraft("huygens", "Huygens", -150) { Landing = LandingSites.Huygens, CarriedById = "cassini", Source = HuygensSource,
+                      AccuracyNote = "The coast is fitted to radio tracking and optical navigation pictures of the probe. The descent is the Huygens team's 2007 " +
+                                     "reconstruction; its own notes say its heights do not match the probe's radar. The landing place, on today's map of Titan (2011), is known to about 10 km." },
+              ] },
 
         // The Mars missions. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at
         // the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second;
@@ -166,15 +240,17 @@ public static class MissionCatalog
     });
 
     /// <summary>
-    /// The missions with this text in their name, group, operator, landing place (Gale Crater) or search words (rover, lander, helicopter), or in the name of one of their events, ignoring case: "mars" finds the eight
-    /// Mars missions and "china" Tianwen-1. All of them for no text.
+    /// The missions with this text in their name, group, operator, search words (rover, lander, helicopter), in the name or landing place of one of their
+    /// craft (Huygens, Gale Crater, Adiri), or in the name of one of their events, ignoring case: "mars" finds the eight Mars missions and "china"
+    /// Tianwen-1. All of them for no text.
     /// </summary>
     public static IReadOnlyList<Mission> Search(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         text = text.Trim();
         bool Has(string? name) => name is not null && name.Contains(text, StringComparison.OrdinalIgnoreCase);
-        return All.Where(m => Has(m.Name) || Has(m.Group) || Has(m.Operator) || Has(m.SearchWords) || Has(m.Landing?.Place) || m.Events.Any(e => Has(e.Name))).ToArray();
+        return All.Where(m => Has(m.Name) || Has(m.Group) || Has(m.Operator) || Has(m.SearchWords)
+                              || m.Craft.Any(c => Has(c.Name) || Has(c.Landing?.Place)) || m.Events.Any(e => Has(e.Name))).ToArray();
     }
 
     private static MissionEvent Launch(string utc, string message) => Event("Launch", utc, message, LaunchSlow, "launch", "399");
@@ -196,9 +272,14 @@ public static class MissionCatalog
     private static MissionEvent Other(string name, string utc, string slowedFor, string message) =>
         Event(name, utc, message, OtherSlow, slowedFor, null);
 
-    private static MissionEvent Event(string name, string utc, string message, TimeSpan slow, string slowedFor, string? bodyId)
+    /// <summary>An event of Huygens, not of the mission's main craft.</summary>
+    private static MissionEvent Huygens(MissionEvent e) => e with { CraftId = "huygens" };
+
+    private static MissionEvent Event(string name, string utc, string message, TimeSpan slow, string slowedFor, string? bodyId) =>
+        Event(name, Utc(utc), message, slow, slowedFor, bodyId);
+
+    private static MissionEvent Event(string name, DateTime date, string message, TimeSpan slow, string slowedFor, string? bodyId)
     {
-        var date = Utc(utc);
         return new MissionEvent(name, date.ToString("MMMM d, yyyy 'UTC'", CultureInfo.InvariantCulture), date, message, slow, slowedFor, bodyId);
     }
 

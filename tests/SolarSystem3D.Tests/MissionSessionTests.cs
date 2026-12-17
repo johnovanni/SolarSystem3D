@@ -225,7 +225,7 @@ public class MissionSessionTests
         foreach (var utc in new[] { end.AddSeconds(1), end.AddDays(1), new DateTime(2049, 12, 31, 0, 0, 0, DateTimeKind.Utc) })
             Assert.Equal(MissionState.AfterEnd, session.StateAt(utc));
         var message = MissionMessages.Hidden(TwoCraftMission.Mission, TwoCraftMission.Cassini, MissionState.AfterEnd);
-        Assert.Equal("Cassini is not shown on this date. " + TwoCraftMission.EndNote, message.Text);
+        Assert.Equal(TwoCraftMission.EndNote, message.Text); // only the craft's own words (controller's ruling on Task 3)
         Assert.True(message.Text.Length <= 138);
     }
 

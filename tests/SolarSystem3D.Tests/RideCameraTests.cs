@@ -81,7 +81,10 @@ public class RideCameraTests(ITestOutputHelper output)
             var fromEye = body - (craft - direction * distance);
             double half = Math.Asin(radius / fromEye.Length) * 180 / Math.PI;
             output.WriteLine($"{mission.Name}, {e.Name}: camera {distance * AuKm:N0} km from the craft; the body is {2 * half:F1} degrees wide");
-            Assert.InRange(half, 0.5, 12.5);
+            // At least a degree wide for a flyby closer than 5 million km. A farther one (Cassini's Jupiter, 9.7 million km away) is only in view
+            // (controller's ruling on Task 3).
+            if (away * AuKm < 5e6) Assert.InRange(half, 0.5, 12.5);
+            else Assert.InRange(half, 0, 12.5);
             var up = RideCamera.Level(direction, North, 180);
             double above = Math.Abs(90 - Angle(fromEye, up)), aside = Math.Abs(90 - Angle(fromEye, Vector3d.Cross(direction, up)));
             Assert.True(above + half < 14 && aside + half < 21, $"{e.Name}: {above:F1} above or below, {aside:F1} to the side, {half:F1} in radius");

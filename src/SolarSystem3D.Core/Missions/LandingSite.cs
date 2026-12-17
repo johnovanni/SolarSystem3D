@@ -84,8 +84,10 @@ public static class LandingSites
     /// <summary>
     /// Huygens on Titan: the place published in 2011 on today's map of Titan, planetocentric, on AstroCore's rotation of Titan (IAU 2009/2015), and the
     /// touchdown of the European team's reconstruction of the descent. tools/missions/build_cassini_paths.py ends the path here (cassini-reference.json, "landing").
+    /// The place is in NASA's words: "on the boundary between the bright region called Adiri and the dark one called Shangri-la", spelled as on the
+    /// IAU's map of Titan, where the app's "Feature names" take theirs from.
     /// </summary>
-    public static LandingSite Huygens { get; } = new(GroundFacts.TitanId, -10.573, 167.665, Utc(2005, 1, 14, 11, 38, 10, 769), "Adiri region, Titan");
+    public static LandingSite Huygens { get; } = new(GroundFacts.TitanId, -10.573, 167.665, Utc(2005, 1, 14, 11, 38, 10, 769), "Between Adiri and Shangri-La, Titan");
 
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);

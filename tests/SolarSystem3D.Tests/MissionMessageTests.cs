@@ -54,7 +54,8 @@ public class MissionMessageTests
             Assert.DoesNotContain("has not", before.Text);
 
             var after = MissionMessages.Hidden(m, m.Main, MissionState.AfterEnd);
-            Assert.Contains("January 1, 2050 UTC", after.Text);
+            // A craft whose path ends for a reason of its own (Cassini) says why; the others are shown until the end of the app's planets.
+            Assert.Contains(m.Main.EndNote ?? "January 1, 2050 UTC", after.Text);
             Assert.All(new[] { before, after }, x => Assert.True(x.Text.Length < 160 && x.Title.Length > 0));
         }
         Assert.Equal("Voyager 1 is not shown on this date. Its path starts on September 5, 1977, at 13:59 UTC, 63 minutes after launch.",
@@ -105,7 +106,7 @@ public class MissionMessageTests
     [Fact]
     public void EveryMessageIsOneOrTwoPlainSentences()
     {
-        foreach (var m in MissionCatalog.All.Where(m => m.Group == "Mars"))
+        foreach (var m in MissionCatalog.All.Where(m => m.Group == "Mars" || m.Id == "cassini-huygens"))
             foreach (var e in m.Events)
             {
                 var message = MissionMessages.For(e);
@@ -115,6 +116,8 @@ public class MissionMessageTests
                 Assert.DoesNotContain("colour", message.Text);
                 Assert.DoesNotContain("metre", message.Text);
                 Assert.DoesNotContain("centre", message.Text);
+                Assert.DoesNotContain("NASA says", message.Text);
+                Assert.DoesNotContain("  ", message.Text);
             }
     }
 
@@ -124,5 +127,19 @@ public class MissionMessageTests
         var spirit = MissionCatalog.All.Single(m => m.Id == "spirit");
         Assert.Equal("Spirit is not shown on this date. The app shows it until January 1, 2050 UTC.", MissionMessages.Hidden(spirit, spirit.Main, MissionState.AfterEnd).Text);
         Assert.Equal("Voyager 1 is not shown on this date. Its predicted path ends on January 1, 2050 UTC.", MissionMessages.Hidden(Voyager1, Voyager1.Main, MissionState.AfterEnd).Text);
+    }
+
+    /// <summary>Cassini–Huygens: where each craft is when it is hidden, in the plan's words.</summary>
+    [Fact]
+    public void CassiniAndHuygensSayWhereTheyAre()
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == "cassini-huygens");
+        var (cassini, huygens) = (m.CraftFor("cassini"), m.CraftFor("huygens"));
+        Assert.Equal("Huygens rides on Cassini until December 25, 2004.", MissionMessages.Hidden(m, huygens, MissionState.Carried).Text);
+        Assert.Equal("Cassini burned up in Saturn's atmosphere on September 15, 2017, so that it could never land on a moon that might have life.",
+            MissionMessages.Hidden(m, cassini, MissionState.AfterEnd).Text);
+        Assert.Equal("Cassini–Huygens is not shown on this date. Its path starts on October 15, 1997, at 09:27 UTC, 44 minutes after launch.",
+            MissionMessages.Hidden(m, cassini, MissionState.BeforeLaunch).Text);
+        Assert.Equal("Huygens is not shown on this date. The app shows it until January 1, 2050 UTC.", MissionMessages.Hidden(m, huygens, MissionState.AfterEnd).Text);
     }
 }

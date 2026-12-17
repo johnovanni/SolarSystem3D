@@ -80,7 +80,7 @@ public class MissionWindowTests
         w.Layout();
         Assert.Equal(["Find a mission", "Type a name or a place, such as Saturn.",
             "Mars", .. MissionCatalog.All.Where(m => m.Group == "Mars").SelectMany(m => new[] { m.Name, m.FlownBy }),
-            "Outer planets", "Voyager 1", "NASA, launched 1977", "Voyager 2", "NASA, launched 1977",
+            "Outer planets", "Voyager 1", "NASA, launched 1977", "Voyager 2", "NASA, launched 1977", "Cassini–Huygens", "NASA, ESA and Italy (ASI), launched 1997",
             "The spacecraft's path", "Tracked", "Not tracked"], TestWindow.Texts(w.Find<MissionsPanel>()));
         w.Vm.Missions.FindText = "Moon";
         w.Layout();
@@ -742,7 +742,9 @@ public class MissionWindowTests
                     w.Layout();
                     covered = Rect.Union(covered ?? Rect.Empty, w.Bounds(w.Find<MissionMessage>()));
                 }
-                for (var utc = m.Events[0].Utc.AddDays(1); utc.Year < 2050; utc = utc.AddDays(utc.Year < 1991 ? 73 : 731))
+                // To the end of the mission: 2050, or Cassini's last signal in 2017, after which there is no marker (as the rulings on Task 3 stop
+                // the facts at each craft's own end).
+                for (var utc = m.Events[0].Utc.AddDays(1); utc.Year < 2050 && utc < m.EndUtc; utc = utc.AddDays(utc.Year < 1991 ? 73 : 731))
                 {
                     w.Vm.Clock.Utc = utc;
                     missions.Message = messages[0];
@@ -755,7 +757,9 @@ public class MissionWindowTests
                     Assert.True((w.Viewport.Camera!.Position - camera).Length < 1e-3 * ((System.Windows.Media.Media3D.Vector3D)camera).Length, $"{width}x{height}, {m.Name}, {utc:u}: the view moves from {camera} to {w.Viewport.Camera!.Position} when the message closes.");
 
                     var overlay = w.Named<Canvas>("Overlay");
-                    var name = w.Bounds(TestWindow.Visible<Border>(overlay).Single(b => b.Child is TextBlock t && t.Text == m.Name));
+                    // The mission's name for a one-craft mission, and the followed craft's for Cassini–Huygens (controller's ruling on Task 3).
+                    string label = m.Craft.Count == 1 ? m.Name : missions.Session.Following!.Name;
+                    var name = w.Bounds(TestWindow.Visible<Border>(overlay).Single(b => b.Child is TextBlock t && t.Text == label));
                     var ring = w.Bounds(TestWindow.Visible<System.Windows.Shapes.Ellipse>(overlay).Single(e => e.ActualWidth is > 15 and < 17));
                     var craft = Rect.Union(name, ring);
                     string at = $"{width}x{height}, {m.Name}, {utc:yyyy-MM}: the craft at {craft}";
@@ -1182,7 +1186,7 @@ public class MissionWindowTests
             // The names, in the order of the list: Mars first, in order of launch, then the Voyagers.
             Assert.Equal(["Mars Pathfinder, NASA, launched 1996", "Spirit, NASA, launched 2003", "Opportunity, NASA, launched 2003", "Phoenix, NASA, launched 2007",
                 "Curiosity, NASA, launched 2011", "InSight, NASA, launched 2018", "Tianwen-1, China (CNSA), launched 2020", "Perseverance, NASA, launched 2020",
-                "Voyager 1, NASA, launched 1977", "Voyager 2, NASA, launched 1977"], buttons.Select(TestWindow.NameOf));
+                "Voyager 1, NASA, launched 1977", "Voyager 2, NASA, launched 1977", "Cassini–Huygens, NASA, ESA and Italy (ASI), launched 1997"], buttons.Select(TestWindow.NameOf));
             Assert.Equal(["Mars", "Outer planets"], TestWindow.Texts(panel).Where(t => t is "Mars" or "Outer planets"));
 
             // Tab goes from the search box through the missions in that order, and each one that has the focus is in view.
@@ -1264,7 +1268,7 @@ public class MissionWindowTests
     public void EveryNewControlHasANameAndTheMessageIsAPoliteLiveRegion() => TestWindow.Run(() =>
     {
         using var w = Started(Voyager1);
-        Assert.All(MissionParts(w).SelectMany(p => TestWindow.Visible<Control>(p).Where(c => c is Button or TextBox)), c => Assert.Matches("^[A-Z][A-Za-z0-9 ,()-]+$", TestWindow.NameOf(c)));
+        Assert.All(MissionParts(w).SelectMany(p => TestWindow.Visible<Control>(p).Where(c => c is Button or TextBox)), c => Assert.Matches("^[A-Z][A-Za-z0-9 ,()–-]+$", TestWindow.NameOf(c))); // the en dash of Cassini–Huygens
 
         var message = w.Find<MissionMessage>();
         var peer = UIElementAutomationPeer.CreatePeerForElement(message);
