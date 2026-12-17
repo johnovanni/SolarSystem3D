@@ -79,6 +79,9 @@ internal sealed class MissionController : IMissionScene
     /// <summary>The camera is on its way to a view.</summary>
     public bool IsFlying => _flight is not null;
 
+    /// <summary>The work started in the background when a mission's craft were first shown (<see cref="PathExtent.FindOrbits(PathTrack)"/>). For tests.</summary>
+    internal Task OrbitsFound { get; private set; } = Task.CompletedTask;
+
     private PerspectiveCamera? Camera => _viewport.Camera as PerspectiveCamera;
     private MissionsViewModel Missions => _vm.Missions;
 
@@ -139,7 +142,17 @@ internal sealed class MissionController : IMissionScene
         }
         _landing = craft.Landing is null ? null : new LandingView(Missions.Current!, craft);
         _renderer.ShowMission(craft, PathFrame.Flyby, _landing, Missions.OtherCraft);
-        if (!fromOther) _ = Task.Run(craft.Track.FindOrbits); // a date typed in Cassini's 13 years at Saturn then draws its line at once
+        if (!fromOther && Missions.MainCraft is { } main)
+        {
+            // A date typed in Cassini's 13 years at Saturn then draws its line at once, and the first view of the whole path there shows all of its
+            // orbits without a pause.
+            var (track, mainTrack) = (craft.Track, main.Track);
+            OrbitsFound = Task.Run(() =>
+            {
+                track.FindOrbits();
+                PathExtent.FindOrbits(mainTrack);
+            });
+        }
         _turnedTo = Now;
         if (fromOther) _vm.FocusName = craft.Name;
         return fromOther;
@@ -348,7 +361,7 @@ internal sealed class MissionController : IMissionScene
         if (!Missions.IsOn || _renderer.Origin is not { } center) return;
         _renderer.MissionFrame = Missions.Session.FrameFor(center, _vm.Clock.Utc);
         _renderer.MissionOrbits = Missions.IsWholePath && Missions.MainCraft is { } main && WholeOrbits is { } orbits && orbits.BodyId == center.Id
-            ? (main, orbits) : null;
+            ? (main, orbits, Extent()) : null;
     }
 
     /// <summary>Tells the user when the path is drawn around a planet, and when a planet in view has a map with black areas. Call after the view was drawn.</summary>

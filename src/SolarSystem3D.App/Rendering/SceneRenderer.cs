@@ -149,7 +149,7 @@ public sealed class SceneRenderer
     /// The orbits to draw in the view of the whole path while a craft is in orbit for years (<see cref="MissionRenderer.Orbits"/>), or null for the usual
     /// lines. Changing it moves neither the craft nor the camera.
     /// </summary>
-    public (Spacecraft Craft, OrbitFrame Frame)? MissionOrbits
+    public (Spacecraft Craft, OrbitFrame Frame, PathExtent Extent)? MissionOrbits
     {
         get => _mission.Orbits;
         set => _mission.Orbits = value;

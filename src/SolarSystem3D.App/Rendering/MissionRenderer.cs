@@ -43,10 +43,10 @@ public sealed class MissionRenderer
 
     /// <summary>
     /// The orbits to draw for the view of the whole path, or null for the usual lines: a craft in a long stay in orbit, and that stay
-    /// (<see cref="PathExtent.OrbitsAt"/>). The craft's own line then is the orbit it is on, bright, and every other craft's path is drawn plain, as seen
-    /// from the body orbited. Takes effect at the next <see cref="Update"/>.
+    /// (<see cref="PathExtent.OrbitsAt"/>), with the extent that has the lines of all of them (<see cref="PathExtent.OrbitLines"/>). The craft's own line then
+    /// is the orbit it is on, bright, and every other craft's path is drawn plain, as seen from the body orbited. Takes effect at the next <see cref="Update"/>.
     /// </summary>
-    public (Spacecraft Craft, OrbitFrame Frame)? Orbits { get; set; }
+    public (Spacecraft Craft, OrbitFrame Frame, PathExtent Extent)? Orbits { get; set; }
 
     /// <summary>The Horizons id of the body the path is drawn around, or null while none shows.</summary>
     public string? FrameBodyId => Orbits is { } o ? o.Frame.BodyId : _line?.FrameBodyId;
@@ -78,7 +78,7 @@ public sealed class MissionRenderer
         if (_line is null) return;
         if (Orbits is { } orbits)
         {
-            UpdateOrbits(jdTT, origin, view, orbits.Craft, orbits.Frame);
+            UpdateOrbits(jdTT, origin, view, orbits.Craft, orbits.Frame, orbits.Extent);
             return;
         }
         bool left = _orbitsShown; // the view of the orbits has just ended: its lines go, but are kept for the next time
@@ -97,12 +97,12 @@ public sealed class MissionRenderer
     /// Every orbit thin, made once for the craft and its stay and kept; the one it is on bright, made again only for the next orbit. The other craft as seen
     /// from the body orbited, over all of their own paths.
     /// </summary>
-    private void UpdateOrbits(double jdTT, Vector3d origin, PathView view, Spacecraft craft, OrbitFrame frame)
+    private void UpdateOrbits(double jdTT, Vector3d origin, PathView view, Spacecraft craft, OrbitFrame frame, PathExtent extent)
     {
         var center = craft.BodyPositionAt(frame.BodyId, jdTT) - origin;
         if (_orbitsBuiltFor is not { } built || built.Craft != craft || built.Frame != frame)
         {
-            _orbitPoints = PathLines.Orbits(craft.Track, frame.BodyId, frame.ArrivalJd, Math.Min(frame.EndJd, craft.Track.EndJd), craft.BodyPositionAt);
+            _orbitPoints = extent.OrbitLines(frame); // made in the background when the mission started, if that has finished
             _orbitsBuiltFor = (craft, frame);
             _orbitsCenter = new Vector3d(double.NaN, 0, 0);
             _brightOrbit = null;
@@ -145,6 +145,9 @@ public sealed class MissionRenderer
 
     /// <summary>Every orbit, in the whole path at a planet.</summary>
     internal Point3DCollection OrbitPoints => _orbits.Points;
+
+    /// <summary>The lines of every orbit that <see cref="OrbitPoints"/> were made from, as the extent gave them.</summary>
+    internal IReadOnlyList<Vector3d> OrbitLines => _orbitPoints;
 
     /// <summary>The paths of the other craft.</summary>
     internal Point3DCollection OtherPoints => _others.Points;

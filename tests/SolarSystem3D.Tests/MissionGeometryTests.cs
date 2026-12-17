@@ -879,6 +879,45 @@ public class MissionGeometryTests(ITestOutputHelper output)
         Assert.Equal(293, track.ApoapsesIn(AtSaturn()).Count(a => a > frame.ArrivalJd && a < frame.EndJd));
     }
 
+    /// <summary>
+    /// The orbits that frame the whole path in a long stay, and the lines of all of them, are made once for a track: in the background when a mission starts
+    /// (with no solar system to ask, as a stay centered on its body never asks), or when they are first shown if that has not finished. Either way they are the
+    /// same, and every view of the whole path of that track then has them at once.
+    /// </summary>
+    [Fact]
+    public void TheLinesOfEveryOrbitAreMadeOnceForATrack()
+    {
+        double jd = Jd("2012-03-15");
+        var (shown, background) = (new PathTrack([.. Track(Cassini).Pieces]), new PathTrack([.. Track(Cassini).Pieces])); // copies that nothing else has made
+        Assert.False(PathExtent.HasOrbitsReady(shown));
+
+        // When it is shown, before any background work.
+        var extent = new PathExtent(shown, Planets.PositionAt);
+        var frame = extent.OrbitsAt(jd)!;
+        var lines = extent.OrbitLines(frame);
+        Assert.Equal(PathLines.Orbits(shown, "699", frame.ArrivalJd, Math.Min(frame.EndJd, shown.EndJd), Planets.PositionAt), lines);
+        Assert.Same(lines, extent.OrbitLines(frame));
+        Assert.Same(lines, new PathExtent(shown, Planets.PositionAt).OrbitLines(frame));
+        Assert.True(PathExtent.HasOrbitsReady(shown));
+
+        // In the background.
+        var watch = Stopwatch.StartNew();
+        Task.Run(() => PathExtent.FindOrbits(background)).Wait();
+        output.WriteLine($"made in the background in {watch.Elapsed.TotalMilliseconds:F0} ms");
+        Assert.True(PathExtent.HasOrbitsReady(background));
+        var later = new PathExtent(background, Planets.PositionAt);
+        var laterFrame = later.OrbitsAt(jd)!;
+        Assert.Equal((frame.BodyId, frame.ArrivalJd, frame.EndJd), (laterFrame.BodyId, laterFrame.ArrivalJd, laterFrame.EndJd));
+        Assert.Equal(frame.Points, laterFrame.Points);
+        Assert.Equal(lines, later.OrbitLines(laterFrame));
+        Assert.Same(later.OrbitLines(laterFrame), new PathExtent(background, Planets.PositionAt).OrbitLines(laterFrame));
+
+        // A path with no long stay has nothing to make.
+        PathExtent.FindOrbits(Track(-31));
+        Assert.True(PathExtent.HasOrbitsReady(Track(-31)));
+        Assert.Null(new PathExtent(Track(-31), Planets.PositionAt).OrbitsAt(Jd("1980-11-12")));
+    }
+
     // ------------------------------------------------------------------ the spacecraft as a body
 
     private static (SolarSystem System, Spacecraft Craft) Ship(string missionId = "voyager-1")

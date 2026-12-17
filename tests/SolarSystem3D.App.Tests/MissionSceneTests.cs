@@ -1523,6 +1523,36 @@ public class MissionSceneTests(ITestOutputHelper output)
         Assert.Same(saturn, s.Controller.Center);
     });
 
+    /// <summary>
+    /// The first Whole path at Saturn does not stall: the orbits that frame it and the lines of all of them are worked out in the background when the mission
+    /// starts, so the command only shows them (it took 0.13 to 0.43 s, Task 6).
+    /// </summary>
+    [Fact]
+    public void TheFirstWholePathAtSaturnDoesNotStall() => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene();
+        s.Missions.StartCommand.Execute(CassiniHuygens);
+        s.Vm.Clock.IsRunning = false;
+        Assert.True(s.Controller.Missions.OrbitsFound.Wait(TimeSpan.FromSeconds(30)), "the background work did not finish");
+        var cassini = s.Missions.MainCraft!;
+        Assert.True(PathExtent.HasOrbitsReady(cassini.Track));
+        // What the background made: any extent of the track gives the same frame and the same lines, without making them again.
+        var extent = new PathExtent(cassini.Track, cassini.BodyPositionAt);
+        var frame = extent.OrbitsAt(AstroTime.ToJulianDayTT(Utc(2012, 3, 15)))!;
+        var lines = extent.OrbitLines(frame);
+        s.Vm.Clock.Utc = Utc(2012, 3, 15);
+        s.Seconds(1);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        s.Missions.WholePathCommand.Execute(null);
+        double ms = watch.Elapsed.TotalMilliseconds;
+        s.Frame();
+        output.WriteLine($"Whole path took {ms:F0} ms, with its first frame {watch.Elapsed.TotalMilliseconds:F0} ms; {lines.Count / 2:N0} pieces");
+        Assert.Same(s.System.Find("Saturn"), s.Controller.Center);
+        Assert.Same(lines, s.Controller.MissionLines.OrbitLines); // not made again on this thread
+        Assert.Equal(lines.Count, s.Controller.MissionLines.OrbitPoints.Count);
+        Assert.True(ms < 50, $"{ms:F0} ms");
+    });
+
     /// <summary>At 10:32 UTC Cassini's marker goes, and Saturn stays in view, also on a later date.</summary>
     [Fact]
     public void TheEndLeavesSaturnInView() => TestApp.OnUiThread(() =>

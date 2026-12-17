@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using AstroCore.Astronomy;
 
 namespace SolarSystem3D.Core.Missions;
@@ -25,7 +27,19 @@ public sealed class PathExtent
     private readonly List<(double Jd, Vector3d At)> _path = [];
     private readonly Vector3d[] _orbit;
     private readonly IReadOnlyList<(double Start, double End, string CenterId)> _stays;
-    private readonly Lazy<IReadOnlyList<OrbitFrame>> _orbits;
+    private readonly Orbits _orbits;
+
+    /// <summary>
+    /// The orbits of a track's long stays and their lines, worked out once for each track, on whichever thread asks first (<see cref="FindOrbits"/>):
+    /// they depend on the track alone. A view of the whole path made later for the same track finds them ready.
+    /// </summary>
+    private sealed class Orbits(PathTrack track)
+    {
+        public readonly Lazy<IReadOnlyList<OrbitFrame>> Frames = new(() => FindFrames(track), LazyThreadSafetyMode.ExecutionAndPublication);
+        public readonly ConcurrentDictionary<OrbitFrame, IReadOnlyList<Vector3d>> Lines = new();
+    }
+
+    private static readonly ConditionalWeakTable<PathTrack, Orbits> OrbitsOf = new();
 
     /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date.</param>
     public PathExtent(PathTrack track, Func<string, double, Vector3d> bodyPositionAt)
@@ -47,8 +61,52 @@ public sealed class PathExtent
             if (track.Covers(jd)) _path.Add((jd, At(jd))); // not in a gap, where the craft is in orbit and there is no path
         ViewDirection = RideCamera.WholePathDirection(At(track.EndJd));
         _stays = MissionPace.LongStays(track);
-        _orbits = new Lazy<IReadOnlyList<OrbitFrame>>(FindOrbits);
+        _orbits = OrbitsOf.GetValue(track, t => new Orbits(t));
     }
+
+    /// <summary>
+    /// Works out the orbits that frame the whole path in each long stay of a track, and the lines of all of them (<see cref="OrbitLines"/>), so that the
+    /// first view of the whole path there does not wait for them: about a tenth of a second for Cassini's 13 years at Saturn. It may run on any thread,
+    /// and does nothing for a track with no long stay. Lines that would need where a body is are left to be made when they are shown.
+    /// </summary>
+    public static void FindOrbits(PathTrack track)
+    {
+        ArgumentNullException.ThrowIfNull(track);
+        if (MissionPace.LongStays(track).Count == 0) return;
+        var orbits = OrbitsOf.GetValue(track, t => new Orbits(t));
+        foreach (var frame in orbits.Frames.Value)
+        {
+            if (orbits.Lines.ContainsKey(frame)) continue;
+            try { orbits.Lines.TryAdd(frame, Lines(track, frame, NoBody)); }
+            catch (NoBodyException) { } // not centered on the body all through: made on the thread that shows it
+        }
+    }
+
+    /// <summary>Whether the orbits of every long stay of a track and their lines are ready (<see cref="FindOrbits(PathTrack)"/>). True for a track with none.</summary>
+    public static bool HasOrbitsReady(PathTrack track)
+    {
+        ArgumentNullException.ThrowIfNull(track);
+        if (MissionPace.LongStays(track).Count == 0) return true;
+        return OrbitsOf.TryGetValue(track, out var orbits) && orbits.Frames.IsValueCreated && orbits.Frames.Value.All(orbits.Lines.ContainsKey);
+    }
+
+    /// <summary>
+    /// Every orbit of one of this path's long stays, for the view of the whole path (<see cref="PathLines.Orbits"/>, from the arrival to the end of the
+    /// stay or of the path): made once for the track, in the background if <see cref="FindOrbits(PathTrack)"/> has run, and then the same list.
+    /// </summary>
+    public IReadOnlyList<Vector3d> OrbitLines(OrbitFrame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        return _orbits.Lines.TryGetValue(frame, out var lines) ? lines : _orbits.Lines.GetOrAdd(frame, Lines(_track, frame, _bodyPositionAt));
+    }
+
+    private static IReadOnlyList<Vector3d> Lines(PathTrack track, OrbitFrame frame, Func<string, double, Vector3d> bodyPositionAt) =>
+        PathLines.Orbits(track, frame.BodyId, frame.ArrivalJd, Math.Min(frame.EndJd, track.EndJd), bodyPositionAt);
+
+    /// <summary>For the lines made in the background, which have no solar system to ask: a stay centered on its body all through never asks.</summary>
+    private static Vector3d NoBody(string id, double jd) => throw new NoBodyException();
+
+    private sealed class NoBodyException : Exception;
 
     /// <summary>The direction to look in to see this path from the side. It is the same on every date, so the view is always the same way up and round.</summary>
     public Vector3d ViewDirection { get; }
@@ -82,7 +140,7 @@ public sealed class PathExtent
     {
         foreach (var (start, end, _) in _stays)
             if (jdTT >= start && (jdTT <= end || end >= _track.EndJd))
-                return _orbits.Value.FirstOrDefault(f => f.EndJd == end) is { } o && jdTT >= o.ArrivalJd ? o : null;
+                return _orbits.Frames.Value.FirstOrDefault(f => f.EndJd == end) is { } o && jdTT >= o.ArrivalJd ? o : null;
         return null;
     }
 
@@ -91,16 +149,16 @@ public sealed class PathExtent
     /// end of the stay. Of a sample every <see cref="OrbitStepDays"/>, only those that are farthest out in one of <see cref="OrbitDirections"/> directions
     /// are kept: they need the camera as far back as all of the orbits do, within a fraction of a percent, and are quick to fit.
     /// </summary>
-    private IReadOnlyList<OrbitFrame> FindOrbits()
+    private static IReadOnlyList<OrbitFrame> FindFrames(PathTrack track)
     {
         var frames = new List<OrbitFrame>();
-        foreach (var (start, end, center) in _stays)
+        foreach (var (start, end, center) in MissionPace.LongStays(track))
         {
-            double arrival = FirstClosest(start, end);
+            double arrival = FirstClosest(track, start, end);
             var samples = new List<Vector3d>();
             for (double jd = arrival; jd < end; jd += OrbitStepDays)
-                if (_track.Covers(jd)) samples.Add(_track.RelativeAt(jd)); // a gap has no position
-            samples.Add(_track.RelativeAt(end));
+                if (track.Covers(jd)) samples.Add(track.RelativeAt(jd)); // a gap has no position
+            samples.Add(track.RelativeAt(end));
 
             var kept = new SortedSet<int> { Enumerable.Range(0, samples.Count).MaxBy(k => samples[k].LengthSquared) };
             double golden = Math.PI * (3 - Math.Sqrt(5));
@@ -123,9 +181,9 @@ public sealed class PathExtent
     }
 
     /// <summary>The first closest approach to the center in a stay: where the distance first stops falling, found to about a second.</summary>
-    private double FirstClosest(double start, double end)
+    private static double FirstClosest(PathTrack track, double start, double end)
     {
-        double Distance(double jd) => _track.RelativeAt(jd).Length;
+        double Distance(double jd) => track.RelativeAt(jd).Length;
         const double step = 1 / 24.0;
         double at = start;
         while (at + step < end && Distance(at + step) < Distance(at)) at += step;
