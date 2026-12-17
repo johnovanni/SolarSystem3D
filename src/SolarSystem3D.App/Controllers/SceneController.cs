@@ -435,9 +435,25 @@ public sealed class SceneController
         dir.Normalize();
         double distance = zoom ? ViewingDistance(body) : (new Point3D(0, 0, 0) - cam.Position).Length;
         var newPos = new Point3D(-dir.X * distance, -dir.Y * distance, -dir.Z * distance);
-        CameraHelper.AnimateTo(cam, newPos, dir * distance, new Vector3D(0, 0, 1), 700);
+        CameraHelper.AnimateTo(cam, newPos, dir * distance, UpFor(dir, cam.UpDirection), 700);
         _viewDirty = true;
     }
+
+    /// <summary>
+    /// What is up on the screen: north, except when the camera looks within about 3 degrees of straight north or south, as after a click on N or S of the view
+    /// cube. Looking along its own up, a camera has no view, and HelixToolkit turns it to places that are no numbers. Then it is <paramref name="other"/>, if
+    /// that is far enough from the way it looks, or else the +Y axis.
+    /// </summary>
+    /// <param name="look">A unit vector.</param>
+    private static Vector3D UpFor(Vector3D look, Vector3D other)
+    {
+        if (Math.Abs(look.Z) < StraightNorth) return new Vector3D(0, 0, 1);
+        other.Normalize(); // no numbers if it has no length, and then the comparison is false
+        return Math.Abs(Vector3D.DotProduct(look, other)) < StraightNorth ? other : new Vector3D(0, 1, 0);
+    }
+
+    /// <summary>The cosine of 3 degrees.</summary>
+    private const double StraightNorth = 0.99863;
 
     /// <summary>A comfortable camera distance for looking at a body (and its main moons).</summary>
     private double ViewingDistance(CelestialBody body)
@@ -514,7 +530,7 @@ public sealed class SceneController
         cam.FieldOfView = fieldOfViewDeg;
         cam.Position = new Point3D(-dir.X * distance, -dir.Y * distance, -dir.Z * distance);
         cam.LookDirection = dir * distance;
-        cam.UpDirection = Math.Abs(dir.Z) > 0.999 ? new Vector3D(0, 1, 0) : new Vector3D(0, 0, 1);
+        cam.UpDirection = UpFor(dir, new Vector3D(0, 1, 0));
         RefreshNow();
     }
 
