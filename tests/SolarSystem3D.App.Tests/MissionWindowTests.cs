@@ -1360,6 +1360,147 @@ public class MissionWindowTests
         Assert.Contains(RidesOnCassini, TestWindow.Texts(w.Find<CraftPanel>()));
     });
 
+    /// <summary>The mark of an event on the bar, as the mouse finds it.</summary>
+    private static Button Mark(TestWindow w, string name) =>
+        TestWindow.Visible<Button>(w.Find<MissionBar>()).Single(b => b.DataContext is ViewModels.MissionEventItem item && item.Event == Named(CassiniHuygens, name));
+
+    /// <summary>HelixToolkit's own way to turn the view, as its mouse handler does for each move of the mouse: about the point looked at, half a degree a pixel.</summary>
+    private static void HelixDrag(TestWindow w, double right, double down)
+    {
+        var controller = w.Viewport.CameraController!;
+        var handler = controller.GetType().GetField("rotateHandler", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(controller)!;
+        var camera = (PerspectiveCamera)w.Viewport.Camera!;
+        handler.GetType().GetMethod("RotateTurntable")!.Invoke(handler, [new Vector(right, down), camera.Position + camera.LookDirection]);
+    }
+
+    /// <summary>How far the camera is from Huygens and above Titan's ground (a sphere of 2,575 km), in km, and how far from looking at the craft, in degrees.</summary>
+    private static (double FromCraft, double Height, double Aside) Seen(TestWindow w)
+    {
+        const double AuKm = 149_597_870.7;
+        var camera = (PerspectiveCamera)w.Viewport.Camera!;
+        var craft = w.Vm.Missions.Craft!;
+        var at = new AstroCore.Astronomy.Vector3d(camera.Position.X, camera.Position.Y, camera.Position.Z);
+        double height = (at + craft.Position - w.Vm.System!.Find("Titan")!.Position).Length * AuKm - 2575;
+        return (at.Length * AuKm, height, Vector3D.AngleBetween(camera.LookDirection, -(Vector3D)camera.Position));
+    }
+
+    /// <summary>
+    /// Cassini–Huygens with the real input, in the hidden window (Task 6): started with the keyboard and with the mouse; Huygens followed by clicking its event's
+    /// mark and back to Cassini by its button; a drag and the wheel during the descent; a date typed into the date box; running backwards over the separation
+    /// with the button; and leaving from Huygens on the ground.
+    /// </summary>
+    [Fact]
+    public void CassiniHuygensWithTheMouseAndTheKeyboard() => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow().Load();
+        var missions = w.Vm.Missions;
+        Tabs(w).SelectedIndex = 1;
+        w.Layout();
+        const string start = "Cassini–Huygens, NASA, ESA and Italy (ASI), launched 1997";
+
+        // Started with the keyboard, left, and started with the mouse.
+        w.Button(start).Focus();
+        w.Press(Key.Enter);
+        Assert.Same(CassiniHuygens, missions.Current);
+        Assert.True(w.Vm.Clock.IsRunning);
+        Assert.Equal("Cassini", missions.Craft!.Name);
+        w.Click(w.Button("Leave mission"));
+        w.Seconds(1);
+        Assert.False(missions.IsOn);
+        w.Click(w.Button(start));
+        Assert.Same(CassiniHuygens, missions.Current);
+        Assert.True(w.Vm.Clock.IsRunning);
+        w.Press(Key.Space);
+        Assert.False(w.Vm.Clock.IsRunning);
+        w.Seconds(2);
+        Assert.Same(missions.Craft, w.Controller.Center);
+
+        // An event of Huygens' follows Huygens; the button goes back to Cassini, and the other button to Huygens.
+        w.Click(Mark(w, "Separation"));
+        w.Seconds(2);
+        Assert.Equal(("Huygens", "huygens"), (missions.Craft!.Name, missions.Session.Following!.Id));
+        Assert.Same(missions.Craft, w.Controller.Center);
+        w.Click(w.Button("Cassini"));
+        w.Seconds(2);
+        Assert.Equal("Cassini", missions.Craft!.Name);
+        Assert.Same(missions.Craft, w.Controller.Center);
+        w.Click(w.Button("Huygens"));
+        w.Seconds(2);
+        Assert.Equal("Huygens", missions.Craft!.Name);
+
+        // A drag during the descent turns the view, which stays on Huygens and above the ground, also while the clock runs.
+        w.Click(Mark(w, "Parachute"));
+        w.Vm.Clock.Utc = Named(CassiniHuygens, "Parachute").Utc.AddMinutes(30);
+        w.Seconds(2);
+        Assert.Equal((MissionState.Flying, "Huygens"), (missions.State, missions.Craft!.Name));
+        var before = ((PerspectiveCamera)w.Viewport.Camera!).LookDirection;
+        w.Controller.Missions.Press();
+        for (int k = 0; k < 20; k++)
+        {
+            w.Controller.Missions.Drag();
+            HelixDrag(w, 4, -2);
+            w.Controller.Frame(w.Now(1 / 60.0));
+            Assert.True(Seen(w).Aside < 0.01 && Seen(w).Height > 45, $"drag {k}: {Seen(w)}");
+        }
+        w.Controller.Missions.Release();
+        double turned = Vector3D.AngleBetween(before, ((PerspectiveCamera)w.Viewport.Camera!).LookDirection);
+        Assert.True(turned > 10, $"the drag turned the view {turned:F1} degrees");
+        w.Vm.Clock.IsRunning = true;
+        for (int k = 0; k < 60; k++)
+        {
+            w.Controller.Frame(w.Now(1 / 30.0));
+            Assert.True(Seen(w).Aside < 0.01 && Seen(w).Height > 45, $"running {k}: {Seen(w)}");
+        }
+        w.Vm.Clock.IsRunning = false;
+
+        // The wheel comes to 300 km from Huygens near the ground, and no nearer.
+        for (int k = 0; k < 200; k++) w.Controller.Wheel(120);
+        w.StopAnimations();
+        w.Seconds(1);
+        Assert.True(Math.Abs(Seen(w).FromCraft - 300) < 1 && Seen(w).Height > 45, $"{Seen(w)}");
+
+        // A date typed in the middle of the 13 years: Cassini on its orbit, seen from Saturn, on the first frame.
+        w.Click(w.Button("Cassini"));
+        w.Seconds(2);
+        var date = new DateTime(2012, 3, 15);
+        var box = TestWindow.Visible<TextBox>(TestWindow.Visible<DatePicker>(w.Root).Single()).Single();
+        box.Focus();
+        box.Text = date.ToString("d", System.Globalization.CultureInfo.CurrentCulture);
+        w.Press(Key.Enter);
+        w.Controller.Frame(w.Now(1 / 30.0));
+        Assert.Equal(date, w.Vm.Clock.Utc.Date);
+        Assert.Equal(("Cassini", MissionState.Flying), (missions.Craft!.Name, missions.State));
+        Assert.NotNull(w.Controller.CraftMarker);
+        Assert.Equal("699", w.Controller.PathSeenFrom);
+        w.Seconds(2);
+        Assert.Same(missions.Craft, w.Controller.Center);
+
+        // Backwards over the separation with the button: Huygens goes back into Cassini, and the view to Cassini.
+        w.Click(Mark(w, "Separation"));
+        w.Vm.Clock.Utc = Named(CassiniHuygens, "Separation").Utc.AddMinutes(30);
+        w.Seconds(2);
+        Assert.Equal("Huygens", missions.Craft!.Name);
+        w.Click(TestWindow.Visible<Button>(w.Root).Single(b => b.Command == w.Vm.PlayBackwardCommand));
+        Assert.True(w.Vm.Clock.IsRunning && w.Vm.Clock.IsReversed);
+        for (int k = 0; k < 30 * 30 && w.Vm.Clock.Utc > Named(CassiniHuygens, "Separation").Utc.AddMinutes(-20); k++) w.Controller.Frame(w.Now(1 / 30.0));
+        Assert.True(w.Vm.Clock.Utc < Named(CassiniHuygens, "Separation").Utc, $"{w.Vm.Clock.Utc:u}");
+        w.Press(Key.Space);
+        w.Seconds(2);
+        Assert.Equal("Cassini", missions.Craft!.Name);
+        Assert.Same(missions.Craft, w.Controller.Center);
+        Assert.Contains(RidesOnCassini, TestWindow.Texts(w.Find<CraftPanel>()));
+
+        // Leaving from Huygens on the ground, with the mouse.
+        w.Click(Mark(w, "Landing"));
+        w.Seconds(2);
+        Assert.Equal(("Huygens", MissionState.Landed), (missions.Craft!.Name, missions.State));
+        w.Click(w.Button("Leave mission"));
+        w.Seconds(2);
+        Assert.False(missions.IsOn);
+        Assert.Empty(TestWindow.Visible<MissionBar>(w.Root));
+        Assert.Empty(TestWindow.Visible<CraftPanel>(w.Root));
+    });
+
     /// <summary>
     /// After Cassini's end, the button goes back to it from Huygens on Titan: its end note shows, and the view stays on Saturn, where its path ended.
     /// </summary>

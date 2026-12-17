@@ -139,7 +139,7 @@ Volume HPDTWG_0001, data set `HP-SSA-DTWG-6-TRAJECTORY-V1.0`. Published 2007-03-
 
 | File | Size | Contents |
 |---|---|---|
-| HUY_DTWG_ENTRY.TAB | 219K | 1-s rows, 09:05:52.522 → 09:28:15.815 UTC; ET, elapsed time from T0, UTC; altitude above 2575 km sphere; **west longitude**, latitude; angle of attack (not computed, 0); inertial velocity (km/s); 1-σ altitude/lon/lat errors |
+| HUY_DTWG_ENTRY.TAB | 219K | 1-s rows, 09:05:52.522 → 09:28:04.999 UTC (corrected 2026-12-17 from the downloaded file, 1,333 rows, last at 100.05 km; an earlier version of this note had 09:28:15.815); ET, elapsed time from T0, UTC; altitude above 2575 km sphere; **west longitude**, latitude; angle of attack (not computed, 0); inertial velocity (km/s); 1-σ altitude/lon/lat errors |
 | HUY_DTWG_DESCENT_POS.TAB | 1.4M | 09:10:20.999 → 11:38:10.769; ET, elapsed time, UTC; pressure (mbar); altitude above 2575 km sphere; **west longitude**, latitude; 1-σ errors |
 | HUY_DTWG_DESCENT_VEL.TAB | 1.2M | descent velocity (m/s) relative to the 2575 km sphere, with 1-σ |
 | HUY_DTWG_ENTRY_AERO.TAB | 119K | aerodynamics |

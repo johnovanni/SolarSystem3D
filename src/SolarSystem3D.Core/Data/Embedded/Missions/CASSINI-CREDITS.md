@@ -281,4 +281,4 @@ Lebreton 2011); NASA's 10.3° S is on the older map.
 - **Photo of Earth:** NASA's 21:27 UTC is the start of the 15 minutes, and it is the time people on Earth were asked to wave, so it may be Earth time
   (light leaving or reaching Earth) rather than the time at Cassini, about 80 minutes later. The release does not say. The app uses 21:27 UTC as written,
   and the event's slow window is a day either way.
-- **The research file** says the entry table `HUY_DTWG_ENTRY.TAB` ends at 09:28:15.815; it ends at 09:28:04.999.
+- **The research file** said the entry table `HUY_DTWG_ENTRY.TAB` ends at 09:28:15.815; it ends at 09:28:04.999. The research file was corrected on 2026-12-17.
