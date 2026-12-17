@@ -111,7 +111,7 @@ public static class MissionCatalog
                 "Huygens' first parachute opens about 155 km up, and its heat shield falls away. The descent to the ground takes two and a half hours.",
                 EntrySlow, "the parachute", "606")),
             Huygens(Event("Landing", LandingSites.Huygens.TouchdownUtc,
-                "Huygens lands on Titan, between Adiri and Shangri-La. Turn on \"Feature names\" to see Titan's radar map instead of its haze.",
+                "Huygens lands on Titan, between Adiri and Shangri-La. Turn on \"Feature names\" to see Titan's ground in infrared light instead of its haze.",
                 LandingSlow, "the landing", null)),
             Huygens(Event("Last data", "2005-01-14 12:50:24",
                 "Cassini stops hearing Huygens 72 minutes after the landing, as it moves out of the probe's radio beam.", LandingSlow, "the last data", null)),

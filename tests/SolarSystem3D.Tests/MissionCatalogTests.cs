@@ -764,14 +764,18 @@ public class MissionCatalogTests(ITestOutputHelper output)
         Assert.Equal(MissionState.Landed, StateOf(m, huygens, cassini.EndUtc.AddYears(10)));
     }
 
-    /// <summary>The Huygens landing message says where it is and that "Feature names" shows Titan's radar map; the plan's words for the panels.</summary>
+    /// <summary>
+    /// The Huygens landing message says where it is and that "Feature names" shows Titan's ground. The plan said "radar map", but the map that shows is Cassini's
+    /// infrared mosaic (titan.jpg, Maps/CREDITS.md), and Titan's own caption says so: the message says infrared too (Task 6).
+    /// </summary>
     [Fact]
     public void TheHuygensMessagesSayWhatToLookFor()
     {
         var landing = Cassini.Events.Single(e => e.Name == "Landing");
         Assert.Contains("Adiri", landing.Message);
         Assert.Contains("\"Feature names\"", landing.Message);
-        Assert.Contains("radar map", landing.Message);
+        Assert.Contains("infrared", landing.Message);
+        Assert.DoesNotContain("radar", landing.Message);
         Assert.All(Cassini.Events, e => Assert.DoesNotContain("NASA says", e.Message));
         Assert.Contains("08:43 UTC", Cassini.Events[0].Message); // NASA's launch time, not the Planetary Data System's 08:55
         Assert.Contains("Enceladus", Cassini.Events.Single(e => e.Name == "Through the plume").Message);
