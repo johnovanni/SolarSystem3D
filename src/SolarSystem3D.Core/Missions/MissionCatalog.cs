@@ -5,8 +5,9 @@ namespace SolarSystem3D.Core.Missions;
 /// <summary>
 /// The missions the app knows. The Voyagers' dates are from NASA; the Mars missions' are from NASA, JPL, NASA's Planetary Data System, NSSDCA, a
 /// Chinese news agency, Springer articles, Spaceflight Now, Universe Today and Wikipedia, each page opened and listed in the credits. The sources
-/// are in Data/Embedded/Missions/CREDITS.md (the Voyagers), MARS-CREDITS.md (the Mars missions, under "Event sources") and CASSINI-CREDITS.md
-/// (Cassini and Huygens, from NASA, JPL and ESA pages and the path files, under "Event sources"). The heights in the Voyagers'
+/// are in Data/Embedded/Missions/CREDITS.md (the Voyagers), MARS-CREDITS.md (the Mars missions, under "Event sources"), CASSINI-CREDITS.md
+/// (Cassini and Huygens, from NASA, JPL and ESA pages and the path files, under "Event sources") and PIONEER-CREDITS.md (the Pioneers, from NASA
+/// pages and the path files, under "Event sources"). The heights in the Voyagers'
 /// messages are above the flattened planet (<see cref="SurfaceHeight"/>), rounded to 1,000 km, or to 100 km below 100,000 km. Tests work them out again.
 /// </summary>
 public static class MissionCatalog
@@ -16,6 +17,8 @@ public static class MissionCatalog
 
     /// <summary>The source of Tianwen-1's path. Its calculated parts start from positions the probe radioed, so they have a sentence of their own.</summary>
     internal const string TianwenSource = "Volunteers' path in JPL Horizons; later parts calculated here; descent from China's published flight data";
+
+    private const string PioneerSource = "NASA/JPL, old Pioneer files (JPL Horizons)";
 
     private const string CassiniSource = "NASA/JPL, Cassini path files (NAIF archive) to Saturn, then JPL Horizons";
 
@@ -42,6 +45,33 @@ public static class MissionCatalog
 
     public static IReadOnlyList<Mission> All { get; } = Array.AsReadOnly(new[]
     {
+        // The Pioneers. Every date and fact is from a page that was read, listed in PIONEER-CREDITS.md under "Event sources". A closest approach is at the
+        // minute nearest the least distance of the path from the planet's center, and the height in its message is the path's least above the flattened
+        // planet, to three figures (tests work them out again). Where NASA gives only the day, the clock goes to the middle of it.
+        new Mission("pioneer-10", "Pioneer 10", "Outer planets", "NASA", Utc("1972-03-03 01:49"), -23, Array.AsReadOnly(new[]
+        {
+            Launch("1972-03-03 02:05",
+                "Pioneer 10 lifted off from Cape Canaveral, Florida, at 01:49 UTC. The path shown here starts 15 minutes later."),
+            Other("Through the asteroid belt", "1973-02-15 12:00", "the asteroid belt",
+                "Pioneer 10 comes out of the asteroid belt unharmed, after seven months in it. It is the first spacecraft to cross the belt."),
+            Planet("Jupiter", "1973-12-04 02:25", "599",
+                "Pioneer 10 is the first spacecraft to visit Jupiter. It passes about 132,000 km above the cloud tops."),
+            Other("Beyond Neptune", "1983-06-13 12:00", "Neptune's orbit",
+                "Pioneer 10 crosses the orbit of Neptune, then the outermost planet. It is the first spacecraft to go beyond all the planets."),
+            Other("Last signal", "2003-01-23 12:00", "the last signal",
+                "Pioneer 10's last, faint signal reaches Earth from 12.2 billion km away, after more than 11 hours. The craft was designed to last 21 months."),
+        })) { SearchWords = "first", Source = PioneerSource, AccuracyOf = PioneerAccuracy("127,000", 2003) },
+        new Mission("pioneer-11", "Pioneer 11", "Outer planets", "NASA", Utc("1973-04-06 02:11"), -24, Array.AsReadOnly(new[]
+        {
+            Launch("1973-04-06 02:26",
+                "Pioneer 11 lifted off from Cape Canaveral, Florida, at 02:11 UTC. The path shown here starts 14 minutes later."),
+            Planet("Jupiter", "1974-12-03 05:21", "599",
+                "Pioneer 11 passes Jupiter, about 42,300 km above the cloud tops. Jupiter's gravity swings it back across the solar system, toward Saturn."),
+            Planet("Saturn", "1979-09-01 16:31", "699",
+                "Pioneer 11 is the first spacecraft to visit Saturn. It passes about 20,700 km above the cloud tops, and finds a narrow new ring, the F ring."),
+            Other("Last contact", "1995-09-30 12:00", "the last contact",
+                "NASA has its last regular contact with Pioneer 11, from 6.6 billion km away. A few more minutes of data come in November, and then no more."),
+        })) { SearchWords = "first", Source = PioneerSource + "; at Saturn, a JPL path fitted in 2010 (NAIF archive)", AccuracyOf = PioneerAccuracy("459,000", 1995) },
         new Mission("voyager-1", "Voyager 1", "Outer planets", "NASA", Utc("1977-09-05 12:56"), -31, Array.AsReadOnly(new[]
         {
             Launch("1977-09-05 13:59",
@@ -252,6 +282,16 @@ public static class MissionCatalog
         return All.Where(m => Has(m.Name) || Has(m.Group) || Has(m.Operator) || Has(m.SearchWords)
                               || m.Craft.Any(c => Has(c.Name) || Has(c.Landing?.Place)) || m.Events.Any(e => Has(e.Name))).ToArray();
     }
+
+    /// <summary>
+    /// A Pioneer's own sentences. The old files' pieces do not meet, and the largest gap between two of them, which the tool closes, shows how far off they can
+    /// be (PIONEER-CREDITS.md). After them the path is carried on.
+    /// </summary>
+    private static IReadOnlyDictionary<PathLabel, string> PioneerAccuracy(string gapKm, int heardUntil) => new Dictionary<PathLabel, string>
+    {
+        [PathLabel.OldArchive] = $"{PathLabel.OldArchive.Accuracy()} Where its pieces met, they were up to {gapKm} km apart.",
+        [PathLabel.Predicted] = $"Carried on from 1990 by calculation. The craft was heard until {heardUntil}.",
+    };
 
     private static MissionEvent Launch(string utc, string message) => Event("Launch", utc, message, LaunchSlow, "launch", "399");
 

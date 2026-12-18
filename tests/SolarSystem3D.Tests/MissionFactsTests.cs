@@ -14,7 +14,7 @@ namespace SolarSystem3D.Tests;
 public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private const double AuKm = 149_597_870.7;
-    private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
+    private static readonly Mission Voyager1 = NumberedMissions.Numbered(0), Voyager2 = NumberedMissions.Numbered(1);
 
     /// <summary>The bodies are never moved to the dates asked for: the facts must not depend on that.</summary>
     private static readonly SolarSystem System = new SolarSystemFactory(new CatalogStore(Path.Combine(Path.GetTempPath(), "SolarSystem3D.no-such-folder"))).Create(out _);
@@ -69,7 +69,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         double jd = AstroTime.ToJulianDayTT(utc);
         var moon = System.Find(name)!;
         Assert.True(GlobeCatalog.TryGet(moon.Id, out var globe));
-        var below = globe.Rotation.ToBodyFixed(Spacecraft.For(MissionCatalog.All[mission].Main, System).PositionAt(jd) - moon.PositionAt(jd), utc);
+        var below = globe.Rotation.ToBodyFixed(Spacecraft.For(NumberedMissions.Numbered(mission).Main, System).PositionAt(jd) - moon.PositionAt(jd), utc);
         Assert.Equal(latitude, below.LatitudeDeg, 0.1);
         Assert.Equal(0, Math.IEEERemainder(below.LongitudeDeg - longitude, 360), 0.1);
     }
@@ -88,7 +88,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(1, "Triton", 38_381)]
     public void TheDistanceToItIsTheHeightAboveItsSurface(int mission, string name, double km)
     {
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         var facts = At(m, Event(m, name));
         double height = new[] { facts.Nearest, facts.Moon }.Single(b => b?.Body.Name == name)!.HeightKm;
         Assert.InRange(height, km - 5, km + Math.Max(50, 0.015 * km)); // the events are to the minute
@@ -109,7 +109,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
                 var facts = At(m, utc);
                 bool passing = PathData.Default.Track(m.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc)) == facts.Nearest.Body.Id;
                 if (passing) Assert.NotNull(facts.Moon);
-                else Assert.True(facts.Moon is null || facts.Moon.Body.Name == "Moon" || utc.Year is 1979 or 1980 or 1981 or 1986 or 1989);
+                else Assert.True(facts.Moon is null || facts.Moon.Body.Name == "Moon" || utc.Year is 1974 or 1979 or 1980 or 1981 or 1986 or 1989); // 1974: Pioneer 11 passes while Jupiter is still nearest to Pioneer 10
             }
     }
 
@@ -176,7 +176,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(1, "Neptune", 6_836_527, 0.01)]
     public void SpeedsRelativeToAPlanetAgreeWithItsGravity(int mission, string name, double gm, double tolerance)
     {
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         var near = Event(m, name);
         var track = PathData.Default.Track(m.NaifId);
         double CenterKm(DateTime t) => track.RelativeAt(AstroTime.ToJulianDayTT(t)).Length * AuKm;
@@ -197,7 +197,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(0, 520e6)]
     [InlineData(1, 470e6)]
     public void SpeedsRelativeToTheSunAreNearThePublishedOnes(int mission, double kmAYear) =>
-        Assert.InRange(At(MissionCatalog.All[mission], Utc(2026, 1, 1)).SunSpeed * 365.25 * 86400 / kmAYear, 0.95, 1.05);
+        Assert.InRange(At(NumberedMissions.Numbered(mission), Utc(2026, 1, 1)).SunSpeed * 365.25 * 86400 / kmAYear, 0.95, 1.05);
 
     [Fact]
     public void TheFirstAndLastMomentOfThePathHaveFactsAndOutsideItThereAreNone()
@@ -340,6 +340,54 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal("Its own.", Accuracy(Voyager1.Main with { AccuracyOf = tracked }, Utc(1979, 3, 5)));
         var pathfinder = Get("pathfinder").Main;
         Assert.Equal("Also its own.", Accuracy(pathfinder with { AccuracyOf = tracked, AccuracyNote = null }, Utc(1997, 1, 15)));
+    }
+
+    /// <summary>
+    /// No moon is named far from its planet. Pioneer 10's nearest planet is Saturn from far beyond the planets, and Cassini passes Titan there every few weeks
+    /// from 2004 on, so the rows would come and go. The farthest a Voyager names one is 2.75 AU, as the other one passes, and that stays.
+    /// </summary>
+    [Fact]
+    public void AMoonIsNotNamedFromFarBeyondItsPlanet()
+    {
+        var ten = Get("pioneer-10");
+        foreach (var utc in new[] { Utc(2004, 10, 26, 2), Utc(2005, 12, 27), Utc(1979, 3, 5) })
+        {
+            var facts = At(ten, utc);
+            Assert.True(facts.Nearest.HeightKm / AuKm > 10 && facts.Moon is null, $"{utc:u}: {facts.Moon?.Body.Name}");
+            Assert.DoesNotContain(facts.Rows, r => r.Label.Contains("moon"));
+        }
+        Assert.Equal("Titan", Near(Get("cassini-huygens"), Utc(2004, 10, 26, 16)).Item2);
+        var voyager = At(Voyager1, Utc(1981, 9, 22));
+        Assert.True(voyager.Moon is not null && voyager.Nearest.HeightKm / AuKm is > 2.7 and < 2.8);
+    }
+
+    /// <summary>The Pioneers' own words for each part of their paths: not those of the Voyagers, Tianwen-1 or Pathfinder.</summary>
+    [Fact]
+    public void ThePioneersHaveTheirOwnSentences()
+    {
+        static string Row(Mission m, DateTime utc, string label) => Value(At(m, utc).Rows, label);
+        const string old = "NASA rebuilt this path from old files for its archive, and says how they were made is not well known.";
+        var (ten, eleven) = (Get("pioneer-10"), Get("pioneer-11"));
+        Assert.Equal(old + " Where its pieces met, they were up to 127,000 km apart.", Row(ten, Utc(1973, 12, 4), "Accuracy"));
+        Assert.Equal(old + " Where its pieces met, they were up to 459,000 km apart.", Row(eleven, Utc(1974, 12, 3), "Accuracy"));
+        Assert.Equal("Approximate (old NASA files)", Row(eleven, Utc(1979, 8, 19), "Path"));
+        Assert.Equal(("Tracked", "Fitted to radio tracking of the spacecraft during the flight."),
+            (Row(eleven, Event(eleven, "Saturn"), "Path"), Row(eleven, Event(eleven, "Saturn"), "Accuracy")));
+        Assert.Equal("Approximate (old NASA files)", Row(eleven, Utc(1979, 9, 6), "Path"));
+        foreach (var utc in new[] { Utc(1990, 1, 3), Utc(2026, 12, 17), Utc(2049, 12, 31) })
+        {
+            Assert.Equal(("Predicted", "Carried on from 1990 by calculation. The craft was heard until 2003."), (Row(ten, utc, "Path"), Row(ten, utc, "Accuracy")));
+            Assert.Equal(("Predicted", "Carried on from 1990 by calculation. The craft was heard until 1995."), (Row(eleven, utc, "Path"), Row(eleven, utc, "Accuracy")));
+        }
+        // The largest gap between two pieces, from the tool's own record, rounded to 1,000 km.
+        var doc = global::System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", "pioneer-reference.json"))).RootElement;
+        foreach (var m in new[] { ten, eleven })
+        {
+            double most = doc.GetProperty("corrections").EnumerateArray().Where(c => c.GetProperty("craft").GetInt32() == m.NaifId).Max(c => c.GetProperty("km").GetDouble());
+            Assert.Contains(string.Create(CultureInfo.InvariantCulture, $"up to {Math.Round(most / 1000) * 1000:N0} km apart"), m.AccuracyOf![PathLabel.OldArchive]);
+        }
+        Assert.Equal("NASA/JPL, old Pioneer files (JPL Horizons)", ten.Source);
+        Assert.Equal("NASA/JPL, old Pioneer files (JPL Horizons); at Saturn, a JPL path fitted in 2010 (NAIF archive)", eleven.Source);
     }
 
     /// <summary>The sentences that the Voyagers and the Mars missions had before a craft could have its own, word for word.</summary>

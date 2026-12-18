@@ -4,7 +4,7 @@ namespace SolarSystem3D.Tests;
 
 public class MissionMessageTests
 {
-    private static readonly Mission Voyager1 = MissionCatalog.All[0];
+    private static readonly Mission Voyager1 = NumberedMissions.Numbered(0);
     private static readonly TimeSpan Second = TimeSpan.FromSeconds(1);
 
     private static MissionEvent Named(string name) => Voyager1.Events.Single(e => e.Name == name);

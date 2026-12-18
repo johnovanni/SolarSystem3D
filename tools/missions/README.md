@@ -1,7 +1,7 @@
 # Mission path tools
 
-Three tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions, and
-`build_cassini_paths.py` Cassini and Huygens (both at the end).
+Four tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
+`build_cassini_paths.py` Cassini and Huygens, and `build_pioneer_paths.py` Pioneer 10 and 11 (the last three at the end).
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
 planets they passed during the flybys. The app never runs it; only this tool uses the network.
@@ -163,3 +163,42 @@ descent is moved onto that place on Titan's ellipsoid, nothing at 150 km up and 
 | Cassini at 10:32:00 UTC | 1,328 km above Saturn's 1-bar level, 34.46 km/s and still speeding up |
 
 The file is 1,497,216 bytes: 1.41 MB of them are Cassini.
+
+## Pioneer 10 and 11: `build_pioneer_paths.py`
+
+It makes `pioneer.paths`: Pioneer 10 (-23) and Pioneer 11 (-24) from about 15 minutes after launch to 2050-01-01, and the moons of Jupiter and Saturn
+around the three passes. Only Pioneer 11 at Saturn is solid. It has the same four commands and uses the same venv, and parts of `build_paths.py` and
+`build_cassini_paths.py`.
+
+```
+tools/missions/.cache/venv/Scripts/python tools/missions/build_pioneer_paths.py fetch      # then build, reference, check
+```
+
+- **fetch** downloads `p11_sat336.bsp` from NAIF (80 KB, into `.cache/pioneer-kernels`; it stops if the file has changed), and NAIF's leap seconds and
+  planet shapes into Cassini's folder if they are not there. From JPL Horizons it asks for each piece of the paths by itself (every 12 hours in cruise, 30
+  minutes at Jupiter, and 20 seconds to an hour near Earth and the closest approaches) and the moons every 15 minutes, into `.cache/pioneer-horizons`. It
+  stops if the samples miss Horizons' own speed by over 0.02 m/s.
+- **build** first checks that the solid part passes Saturn within 5 seconds of NAIF's time. Then it joins, fits and writes the file, and
+  `PIONEER-CREDITS.md` down to "Event sources". It stops if the solid part would have to move at all, or a dashed one by over 500,000 km.
+- **reference** writes `pioneer-reference.json` for the tests: 20 random dates for each craft, label, and cruise or near a planet, and 20 for each moon, from the
+  original file or asked from Horizons again; the corrections; and the three closest approaches.
+- **check** compares the written file with those and with the app's planets, and makes sure that no moon has the same dates in `voyager.paths` or
+  `cassini.paths`.
+
+**The old pieces do not meet.** Horizons' paths are merges of 7 and 10 pieces from old files, and an extension from 1990-01-02 on. Where one piece ends and the
+next begins there is a jump: 15 of them are over 1,000 km, with the two at the ends of the solid part, and three over 100,000 km. The end of the earlier piece is moved onto the later one, as it is the
+end that has drifted. The move fades over 30 days, or longer if it would change the speed by over 50 m/s, but over half the piece at most, and it stays 1.5
+days away from a closest approach. The list is in `PIONEER-CREDITS.md`.
+
+### Result (2026-12-17)
+
+| | |
+|---|---|
+| Pioneer 11 at Saturn | not moved; closest at 1979-09-01 16:30:33.9 UTC, 80,930 km from the center (NAIF: 16:30:33.4) |
+| Old path at Saturn | 562 to 1,516 km from the solid one |
+| Largest moves | Pioneer 10: 126,512 km (1983-06-12). Pioneer 11: 458,951 km (1976-05-26) and 376,083 km (1984-12-31) |
+| Reference dates where no correction reaches | worst 8.0 km in cruise, 0.75 km near planets |
+| Moons | 0.90 km at most from Horizons |
+| Closest approaches, as heights | 131,633 and 42,256 km at Jupiter, 20,745 km at Saturn: within 1% of NASA's pages on the craft |
+
+The file is 418,608 bytes; about 290,000 of them are the moons.

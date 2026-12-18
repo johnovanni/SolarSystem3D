@@ -15,7 +15,7 @@ namespace SolarSystem3D.App.Tests;
 public class MissionSceneTests(ITestOutputHelper output)
 {
     private const double AuKm = 149_597_870.7;
-    private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
+    private static readonly Mission Voyager1 = NumberedMissions.Numbered(0), Voyager2 = NumberedMissions.Numbered(1);
 
     private static DateTime Utc(int year, int month = 1, int day = 1) => new(year, month, day, 0, 0, 0, DateTimeKind.Utc);
     private static MissionEvent Named(Mission m, string name) => m.Events.Single(e => e.Name == name);
@@ -83,7 +83,7 @@ public class MissionSceneTests(ITestOutputHelper output)
     [InlineData(1)]
     public void EveryEventIsShownWithItsBodyInView(int mission) => TestApp.OnUiThread(() =>
     {
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         var s = new TestScene();
         s.Missions.StartCommand.Execute(m);
         s.Vm.Clock.IsRunning = false;
@@ -357,7 +357,7 @@ public class MissionSceneTests(ITestOutputHelper output)
     [InlineData(1, "Triton", -1, false)] // 62%
     public void ACloseUpShowsTheSideThatTheCraftSees(int mission, string name, int hours, bool dark) => TestApp.OnUiThread(() =>
     {
-        var s = Riding(MissionCatalog.All[mission], name);
+        var s = Riding(NumberedMissions.Numbered(mission), name);
         var moon = s.System.Find(name)!;
         s.Vm.Clock.IsRunning = false;
         s.Vm.Clock.Utc = s.Vm.Clock.Utc.AddHours(hours);
@@ -376,7 +376,7 @@ public class MissionSceneTests(ITestOutputHelper output)
         var look = new Vector3d(cam.LookDirection.X, cam.LookDirection.Y, cam.LookDirection.Z);
         Assert.Equal(dark ? 60 : phase, RideCamera.AngleDegrees(look, sun), 0.1);
         Assert.Equal(dark ? phase - 60 : 0, RideCamera.AngleDegrees(look, seen), 0.1);
-        Assert.Equal(dark ? $"{name} is shown from its sunlit side. The side toward {MissionCatalog.All[mission].Name} is mostly dark" : "", s.Missions.CloseUpNote);
+        Assert.Equal(dark ? $"{name} is shown from its sunlit side. The side toward {NumberedMissions.Numbered(mission).Name} is mostly dark" : "", s.Missions.CloseUpNote);
         Assert.Equal(dark, s.Missions.HasNotes && s.Missions.CloseUpNote != "");
 
         s.Vm.Clock.IsRunning = true;
@@ -816,7 +816,7 @@ public class MissionSceneTests(ITestOutputHelper output)
     public void EarthFallsAwaySlowlyAfterLaunch(int mission) => TestApp.OnUiThread(() =>
     {
         var s = new TestScene();
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         s.Missions.StartCommand.Execute(m);
         while (s.Vm.Clock.Utc == m.Events[0].Utc) s.Frame();
         var earth = s.System.Find("Earth")!;
@@ -967,7 +967,7 @@ public class MissionSceneTests(ITestOutputHelper output)
     [InlineData(1, "Neptune", "Triton")]
     public void TheViewIsEmptyForLessThanThreeSecondsBetweenTwoBodies(int mission, string from, string to) => TestApp.OnUiThread(() =>
     {
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         var s = Riding(m, from);
         s.Vm.Clock.IsRunning = true;
         var bodies = new[] { s.System.Find(from)!, s.System.Find(to)! };
@@ -994,7 +994,7 @@ public class MissionSceneTests(ITestOutputHelper output)
     public void AtTheLaunchHalfOfEarthIsInSunlight(int mission) => TestApp.OnUiThread(() =>
     {
         var s = new TestScene();
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         s.Missions.StartCommand.Execute(m);
         var earth = s.System.Find("Earth")!;
         double radius = 6378.137 / AuKm;
@@ -1150,7 +1150,7 @@ public class MissionSceneTests(ITestOutputHelper output)
     public void APlanetThatIsPassedDoesNotShudder(int mission, string name) => TestApp.OnUiThread(() =>
     {
         const double frame = 1 / 75.0;
-        var s = Riding(MissionCatalog.All[mission], name); // half a second past it
+        var s = Riding(NumberedMissions.Numbered(mission), name); // half a second past it
         var body = s.System.Find(name)!;
         Point Place()
         {
@@ -1183,7 +1183,7 @@ public class MissionSceneTests(ITestOutputHelper output)
     public void ASteadyZoomMovesTogetherWithTheBodies(int mission, int year, int month, bool whole) => TestApp.OnUiThread(() =>
     {
         const double frame = 1 / 75.0;
-        var s = Riding(MissionCatalog.All[mission]);
+        var s = Riding(NumberedMissions.Numbered(mission));
         s.Vm.Clock.IsRunning = false;
         s.Vm.Clock.Utc = Utc(year, month);
         if (whole) s.Missions.WholePathCommand.Execute(null);

@@ -8,7 +8,7 @@ namespace SolarSystem3D.App.Tests;
 /// <summary>What the Missions tab, the timeline and the panel on the right say in each state, without a window.</summary>
 public class MissionTextTests
 {
-    private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
+    private static readonly Mission Voyager1 = NumberedMissions.Numbered(0), Voyager2 = NumberedMissions.Numbered(1);
     private static readonly Mission CassiniHuygens = MissionCatalog.All.Single(m => m.Id == "cassini-huygens");
 
     private static DateTime Utc(int year, int month = 1, int day = 1) => new(year, month, day, 0, 0, 0, DateTimeKind.Utc);
@@ -212,8 +212,8 @@ public class MissionTextTests
     {
         var missions = TestApp.ViewModel(out _).Missions;
         Assert.Equal(["Mars", "Outer planets"], missions.Groups.Select(g => g.Name));
-        Assert.Equal(["Voyager 1", "Voyager 2", "Cassini–Huygens"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
-        Assert.Equal("NASA, launched 1977", missions.Groups[1].Missions[0].Mission.FlownBy);
+        Assert.Equal(["Pioneer 10", "Pioneer 11", "Voyager 1", "Voyager 2", "Cassini–Huygens"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
+        Assert.Equal("NASA, launched 1972", missions.Groups[1].Missions[0].Mission.FlownBy);
         // Inside Mars, in order of launch, as the catalog has them.
         var mars = missions.Groups[0].Missions.Select(m => m.Mission).ToList();
         Assert.Equal(["Mars Pathfinder", "Spirit", "Opportunity", "Phoenix", "Curiosity", "InSight", "Tianwen-1", "Perseverance"], mars.Select(m => m.Name));
@@ -226,7 +226,7 @@ public class MissionTextTests
         missions.FindText = "China";
         Assert.Equal(["Tianwen-1"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
         missions.FindText = "Saturn"; // the hint under the box
-        Assert.Equal(["Voyager 1", "Voyager 2", "Cassini–Huygens"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Pioneer 11", "Voyager 1", "Voyager 2", "Cassini–Huygens"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
         missions.FindText = "uranus";
         Assert.Equal(["Voyager 2"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
         missions.FindText = " voyager ";
@@ -235,7 +235,7 @@ public class MissionTextTests
         Assert.Empty(missions.Groups);
         Assert.Equal("No mission found for \"Apollo\".", missions.NothingFound);
         missions.FindText = "";
-        Assert.Equal([8, 3], missions.Groups.Select(g => g.Missions.Count));
+        Assert.Equal([8, 5], missions.Groups.Select(g => g.Missions.Count));
         Assert.Equal("", missions.NothingFound);
     }
 
@@ -244,14 +244,14 @@ public class MissionTextTests
     public void TheListMarksTheMissionThatIsOn()
     {
         var missions = TestApp.ViewModel(out _).Missions;
-        var (one, two) = (missions.Groups[1].Missions[0], missions.Groups[1].Missions[1]);
+        var (one, two) = (missions.Groups[1].Missions[2], missions.Groups[1].Missions[3]); // the Voyagers, after the Pioneers
         Assert.Equal((false, "Voyager 1, NASA, launched 1977"), (one.IsOn, one.SpokenName));
         missions.StartCommand.Execute(Voyager1);
         Assert.Equal((true, false, "Voyager 1, NASA, launched 1977, showing now"), (one.IsOn, two.IsOn, one.SpokenName));
         missions.FindText = "Triton";
         missions.StartCommand.Execute(Voyager2);
         missions.FindText = "";
-        Assert.Same(one, missions.Groups[1].Missions[0]);
+        Assert.Same(one, missions.Groups[1].Missions[2]);
         Assert.Equal((false, true), (one.IsOn, two.IsOn));
         missions.LeaveCommand.Execute(null);
         Assert.False(one.IsOn || two.IsOn);

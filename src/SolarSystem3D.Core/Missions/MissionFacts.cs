@@ -91,6 +91,12 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// <summary>An asteroid is named from here in: farther off it is only a dot.</summary>
     private const double AsteroidKm = 1_000_000;
 
+    /// <summary>
+    /// A moon is named while its planet is nearer than this, 3 AU. From farther off it tells nothing, and it would come and go with another craft's passes: Saturn
+    /// is the nearest planet to Pioneer 10 while Cassini is there. The Voyagers name one from up to 2.75 AU.
+    /// </summary>
+    private const double MoonKm = 3 * AuKm;
+
     /// <summary>For a path that falls freely from one position, forward or back in time: all of Tianwen-1's calculated parts above the atmosphere, and Pathfinder's 49 seconds.</summary>
     private const string Coasting = "Worked out from one position and gravity, not tracked.";
 
@@ -125,7 +131,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         }
 
         var nearest = NearestOf(system.MajorBodies.Where(b => b is Planet or DwarfPlanet { IsIauRecognized: true }))!;
-        var facts = new MissionFacts(nearest, NearestOf(nearest.Body.Satellites.Where(m => IsWhereJplHasIt(m, jd))),
+        var facts = new MissionFacts(nearest, nearest.HeightKm < MoonKm ? NearestOf(nearest.Body.Satellites.Where(m => IsWhereJplHasIt(m, jd))) : null,
             position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, SpeedRelativeTo(craft, system.Sun, utc), craft.Track.LabelAt(jd))
         {
             Source = craft.Source, AccuracyNote = craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, Utc = utc,

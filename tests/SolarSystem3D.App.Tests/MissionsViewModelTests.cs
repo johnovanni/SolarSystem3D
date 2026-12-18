@@ -10,7 +10,7 @@ namespace SolarSystem3D.App.Tests;
 /// <summary>Missions on the view model, without a scene.</summary>
 public class MissionsViewModelTests(ITestOutputHelper output)
 {
-    private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
+    private static readonly Mission Voyager1 = NumberedMissions.Numbered(0), Voyager2 = NumberedMissions.Numbered(1);
     private static readonly DateTime Before = new(2026, 12, 15, 18, 30, 21, 345, DateTimeKind.Utc);
     private static readonly TimeSpan Frame = TimeSpan.FromSeconds(1 / 60.0);
 
@@ -275,7 +275,7 @@ public class MissionsViewModelTests(ITestOutputHelper output)
     [InlineData(1)]
     public void EveryEventShowsItsMessageInBothDirections(int mission)
     {
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         var (vm, missions, _, scene) = Open();
         missions.StartCommand.Execute(m);
         var shown = new List<string>();

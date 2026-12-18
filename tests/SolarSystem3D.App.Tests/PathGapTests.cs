@@ -88,7 +88,7 @@ public class PathGapTests(ITestOutputHelper output)
     public void TheSolidPathHasNoGapsWhileTheViewMoves() => TestWindow.Run(() =>
     {
         using var w = new TestWindow().Load();
-        var mission = MissionCatalog.All[1];
+        var mission = NumberedMissions.Numbered(1);
         var triton = mission.Events.Single(e => e.Name == "Triton");
         w.Vm.Missions.StartCommand.Execute(mission);
         w.Vm.Missions.GoToEventCommand.Execute(triton);

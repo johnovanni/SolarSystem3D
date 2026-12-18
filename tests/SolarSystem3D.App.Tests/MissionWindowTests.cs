@@ -20,7 +20,7 @@ namespace SolarSystem3D.App.Tests;
 /// <summary>The main window during a mission: what shows, whether it can be read, and the keyboard. Nothing is opened on the screen.</summary>
 public class MissionWindowTests
 {
-    private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
+    private static readonly Mission Voyager1 = NumberedMissions.Numbered(0), Voyager2 = NumberedMissions.Numbered(1);
 
     private static DateTime Utc(int year, int month = 1, int day = 1) => new(year, month, day, 0, 0, 0, DateTimeKind.Utc);
     private static MissionEvent Named(Mission m, string name) => m.Events.Single(e => e.Name == name);
@@ -80,7 +80,7 @@ public class MissionWindowTests
         w.Layout();
         Assert.Equal(["Find a mission", "Type a name or a place, such as Saturn.",
             "Mars", .. MissionCatalog.All.Where(m => m.Group == "Mars").SelectMany(m => new[] { m.Name, m.FlownBy }),
-            "Outer planets", "Voyager 1", "NASA, launched 1977", "Voyager 2", "NASA, launched 1977", "Cassini–Huygens", "NASA, ESA and Italy (ASI), launched 1997",
+            "Outer planets", "Pioneer 10", "NASA, launched 1972", "Pioneer 11", "NASA, launched 1973", "Voyager 1", "NASA, launched 1977", "Voyager 2", "NASA, launched 1977", "Cassini–Huygens", "NASA, ESA and Italy (ASI), launched 1997",
             "The spacecraft's path", "Tracked", "Not tracked"], TestWindow.Texts(w.Find<MissionsPanel>()));
         w.Vm.Missions.FindText = "Moon";
         w.Layout();
@@ -199,20 +199,20 @@ public class MissionWindowTests
     [InlineData(1, "Triton")]
     public void AMoonThatIsPassedIsNamedAndRound(int mission, string name) => TestWindow.Run(() =>
     {
-        using var w = Started(MissionCatalog.All[mission]);
+        using var w = Started(NumberedMissions.Numbered(mission));
         var moon = (SolarSystem3D.Core.Bodies.NaturalSatellite)w.Vm.System!.Find(name)!;
         var flat = new Dictionary<MeshGeometry3D, double>();
-        w.Vm.Missions.GoToEventCommand.Execute(Named(MissionCatalog.All[mission], name));
+        w.Vm.Missions.GoToEventCommand.Execute(Named(NumberedMissions.Numbered(mission), name));
         w.Seconds(2);
         Assert.Contains(name, TestWindow.Texts(w.Named<Canvas>("Overlay")));
         Assert.DoesNotContain("·   0 moons in view", w.Vm.StatusText);
 
         // All the way to it, too: the ball changes only while the change is smaller than half a pixel.
-        w.Vm.Clock.Utc = Named(MissionCatalog.All[mission], name).Utc.AddHours(-8);
+        w.Vm.Clock.Utc = Named(NumberedMissions.Numbered(mission), name).Utc.AddHours(-8);
         w.Seconds(2);
         w.Vm.Clock.IsRunning = true;
         var meshes = new HashSet<MeshGeometry3D>();
-        while (w.Vm.Clock.Utc < Named(MissionCatalog.All[mission], name).Utc.AddMinutes(10))
+        while (w.Vm.Clock.Utc < Named(NumberedMissions.Numbered(mission), name).Utc.AddMinutes(10))
         {
             w.Controller.Frame(w.Now(0.1));
             var (mesh, pixels) = Ball(w, moon);
@@ -1024,12 +1024,13 @@ public class MissionWindowTests
         }
         var names = order.Select(TestWindow.NameOf).ToList();
         int first = names.IndexOf("Speed");
-        // Mars is listed first, in order of launch, and then the Voyagers.
+        // Mars is listed first, in order of launch, and then the Pioneers and the Voyagers.
         Assert.Equal(["Speed", "Missions", "Find a mission", "Mars Pathfinder, NASA, launched 1996", "Spirit, NASA, launched 2003", "Opportunity, NASA, launched 2003",
             "Phoenix, NASA, launched 2007", "Curiosity, NASA, launched 2011", "InSight, NASA, launched 2018", "Tianwen-1, China (CNSA), launched 2020",
-            "Perseverance, NASA, launched 2020", "Voyager 1, NASA, launched 1977, showing now", "Voyager 2, NASA, launched 1977"], names.Skip(first).Take(13));
+            "Perseverance, NASA, launched 2020", "Pioneer 10, NASA, launched 1972", "Pioneer 11, NASA, launched 1973", "Voyager 1, NASA, launched 1977, showing now",
+            "Voyager 2, NASA, launched 1977"], names.Skip(first).Take(15));
         int close = names.IndexOf("Close the message");
-        Assert.True(close > first + 12);
+        Assert.True(close > first + 14);
         Assert.Equal(["Close the message", .. Voyager1.Events.Select((e, k) => $"{e.Name}, {e.DateText}, {(k == 0 ? "the latest event reached" : "still to come")}"),
             "Next event", "Ride along, on", "Whole path", "Leave mission"], names.Skip(close));
         Assert.Equal(1, Tabs(w).SelectedIndex); // going past the tabs does not change them
@@ -1198,7 +1199,8 @@ public class MissionWindowTests
             // The names, in the order of the list: Mars first, in order of launch, then the Voyagers.
             Assert.Equal(["Mars Pathfinder, NASA, launched 1996", "Spirit, NASA, launched 2003", "Opportunity, NASA, launched 2003", "Phoenix, NASA, launched 2007",
                 "Curiosity, NASA, launched 2011", "InSight, NASA, launched 2018", "Tianwen-1, China (CNSA), launched 2020", "Perseverance, NASA, launched 2020",
-                "Voyager 1, NASA, launched 1977", "Voyager 2, NASA, launched 1977", "Cassini–Huygens, NASA, ESA and Italy (ASI), launched 1997"], buttons.Select(TestWindow.NameOf));
+                "Pioneer 10, NASA, launched 1972", "Pioneer 11, NASA, launched 1973", "Voyager 1, NASA, launched 1977", "Voyager 2, NASA, launched 1977",
+                "Cassini–Huygens, NASA, ESA and Italy (ASI), launched 1997"], buttons.Select(TestWindow.NameOf));
             Assert.Equal(["Mars", "Outer planets"], TestWindow.Texts(panel).Where(t => t is "Mars" or "Outer planets"));
 
             // Tab goes from the search box through the missions in that order, and each one that has the focus is in view.

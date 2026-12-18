@@ -879,7 +879,7 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
     [InlineData(1, "Triton", true, 2.832782579318022E-05, -8.276664014728692E-05, 9.502756834591042E-07, -2.832782579318022E-05, 8.276664014728692E-05, -9.502756834591042E-07, -0.0030624293868369507, 0.010432555252558462, 0.9999408899115754)]
     public void VoyagerViewsAreUnchanged(int mission, string name, bool ran, double px, double py, double pz, double lx, double ly, double lz, double ux, double uy, double uz) => TestApp.OnUiThread(() =>
     {
-        var s = Starting(MissionCatalog.All[mission]);
+        var s = Starting(NumberedMissions.Numbered(mission));
         s.Vm.Clock.IsRunning = false;
         s.Missions.GoToEventCommand.Execute(s.Missions.Current!.Events.Single(e => e.Name == name));
         s.Seconds(2);

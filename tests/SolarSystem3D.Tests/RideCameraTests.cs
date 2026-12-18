@@ -189,7 +189,7 @@ public class RideCameraTests(ITestOutputHelper output)
     public void RidingAlongIsSmoothAndNeverInsideABody(int mission, bool backwards)
     {
         const double fps = 60;
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         DateTime first = m.Events[0].Utc, end = m.Events.Last(e => e.LookAtBodyId != null).Utc.AddDays(60);
         string[] balls = ["399", "301", "501", "502", "503", "504", "599", "606", "699", "701", "702", "703", "704", "705", "799", "801", "899"];
         CameraPose? last = null;
@@ -602,7 +602,7 @@ public class RideCameraTests(ITestOutputHelper output)
     [Fact]
     public void TheWholePathGrowsSmoothly()
     {
-        var m = MissionCatalog.All[0];
+        var m = NumberedMissions.Numbered(0);
         var extent = new PathExtent(PathData.Default.Track(m.NaifId), Bodies.PositionAt);
         var up = RideCamera.Level(extent.ViewDirection, North, 180);
         double last = 0;
@@ -633,7 +633,7 @@ public class RideCameraTests(ITestOutputHelper output)
     public void TheBodyToWatch(int mission, string date, string? id)
     {
         var session = new MissionSession();
-        session.Start(MissionCatalog.All[mission], () => new BeforeMission(default, true, false, "", null, null));
+        session.Start(NumberedMissions.Numbered(mission), () => new BeforeMission(default, true, false, "", null, null));
         Assert.Equal(id, session.BodyToWatch(Utc(date)));
         session.Leave();
         Assert.Null(session.BodyToWatch(Utc(date)));

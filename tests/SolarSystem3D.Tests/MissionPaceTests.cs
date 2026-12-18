@@ -30,7 +30,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     [InlineData(1)]
     public void EachStretchAndTheWholeMissionTakeTheRightTime(int mission)
     {
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         var flown = Fly(m);
         var took = m.Events.Zip(m.Events.Skip(1)).Select(p => (p.First, p.Second,
             Seconds: flown.Count(f => f.Utc >= p.First.Utc && f.Utc < p.Second.Utc) * Step)).ToList();
@@ -48,7 +48,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     [InlineData(1, true)]
     public void TheSpeedChangesSmoothly(int mission, bool backwards)
     {
-        var flown = Fly(MissionCatalog.All[mission], backwards);
+        var flown = Fly(NumberedMissions.Numbered(mission), backwards);
         int half = (int)(0.5 / Step);
         var worst = flown.Skip(half).Zip(flown, (b, a) => (a.Utc, Factor: Math.Max(a.Rate / b.Rate, b.Rate / a.Rate))).MaxBy(p => p.Factor);
         output.WriteLine($"Largest change in half a second: {worst.Factor:F2} times, at {worst.Utc:u}");
@@ -58,7 +58,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     [Fact]
     public void ItSaysWhatItIsSlowedFor()
     {
-        var m = MissionCatalog.All[0];
+        var m = NumberedMissions.Numbered(0);
         MissionEvent Named(string name) => m.Events.Single(e => e.Name == name);
         Assert.Same(Named("Saturn"), MissionPace.At(m, m.Main, Named("Saturn").Utc.AddDays(1)).SlowedFor);
         Assert.Same(Named("Jupiter"), MissionPace.At(m, m.Main, Named("Jupiter").Utc.AddDays(-1)).SlowedFor);
@@ -78,7 +78,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     [InlineData(1)]
     public void ItNamesNothingOnceTheSpeedIsBackToHalf(int mission)
     {
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         var ends = m.Events.Select(e => e.Utc).Append(End).ToList();
         int named = 0, quiet = 0;
         foreach (var (utc, rate) in Fly(m).Where((_, k) => k % 10 == 0))
@@ -93,10 +93,10 @@ public class MissionPaceTests(ITestOutputHelper output)
         }
         Assert.True(named > 100 && quiet > 100);
 
-        var photo = MissionCatalog.All[0].Events.Single(e => e.SlowedFor == "the photo");
-        Assert.Same(photo, MissionPace.At(MissionCatalog.All[0], MissionCatalog.All[0].Main, photo.Utc.AddDays(30)).SlowedFor);
-        Assert.Null(MissionPace.At(MissionCatalog.All[0], MissionCatalog.All[0].Main, photo.Utc.AddYears(1)).SlowedFor);
-        Assert.Null(MissionPace.At(MissionCatalog.All[0], MissionCatalog.All[0].Main, photo.Utc.AddYears(-1)).SlowedFor);
+        var photo = NumberedMissions.Numbered(0).Events.Single(e => e.SlowedFor == "the photo");
+        Assert.Same(photo, MissionPace.At(NumberedMissions.Numbered(0), NumberedMissions.Numbered(0).Main, photo.Utc.AddDays(30)).SlowedFor);
+        Assert.Null(MissionPace.At(NumberedMissions.Numbered(0), NumberedMissions.Numbered(0).Main, photo.Utc.AddYears(1)).SlowedFor);
+        Assert.Null(MissionPace.At(NumberedMissions.Numbered(0), NumberedMissions.Numbered(0).Main, photo.Utc.AddYears(-1)).SlowedFor);
     }
 
     /// <summary>The speed of the stretch before an event and of the one after it meet there, with no step.</summary>
@@ -125,7 +125,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     [InlineData(1)]
     public void TheSpeedLevelsOffOutsideThePath(int mission)
     {
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         DateTime first = m.Events[0].Utc, last = m.Events[^1].Utc;
         double firstCruise = (m.Events[1].Utc - first).TotalSeconds / MissionPace.CruiseSeconds;
         double lastCruise = (End - last).TotalSeconds / MissionPace.CruiseSeconds;
@@ -156,7 +156,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     public void TheLongestFrameDoesNotPassOverASlowWindow(int mission)
     {
         const double longest = 0.25;
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         foreach (var e in m.Events)
         {
             double half = e.SlowHalfWidth.TotalSeconds;
@@ -166,6 +166,28 @@ public class MissionPaceTests(ITestOutputHelper output)
                     double step = longest * MissionPace.At(m, m.Main, e.Utc.AddSeconds(side * (half + outside))).Rate;
                     Assert.True(step < outside + 0.1 * half, $"{e.Name}: a step of {step / 86400:F2} days from {outside / 86400:F2} days outside");
                 }
+        }
+    }
+
+    // ------------------------------------------------------------------ the Pioneers
+
+    /// <summary>On Auto a few minutes from the launch to the last event, and no jump in the speed, going on or back.</summary>
+    [Theory]
+    [InlineData("pioneer-10")]
+    [InlineData("pioneer-11")]
+    public void ThePioneersTakeAFewMinutes(string id)
+    {
+        var m = Get(id);
+        int half = (int)(0.5 / Step);
+        foreach (bool backwards in new[] { false, true })
+        {
+            var flown = Fly(m, backwards);
+            var worst = flown.Skip(half).Zip(flown, (b, a) => (a.Utc, Factor: Math.Max(a.Rate / b.Rate, b.Rate / a.Rate))).MaxBy(p => p.Factor);
+            double seconds = flown.Count(f => f.Utc < m.Events[^1].Utc) * Step;
+            output.WriteLine($"{m.Name}{(backwards ? ", backwards" : "")}: {seconds / 60:F1} minutes from launch to {m.Events[^1].Name}, {flown.Count * Step / 60:F1} to 2050; " +
+                             $"largest change in half a second {worst.Factor:F2} times, at {worst.Utc:u}");
+            Assert.InRange(seconds, 60, 360);
+            Assert.True(worst.Factor <= 3, $"{worst.Factor:F2} times at {worst.Utc:u}");
         }
     }
 

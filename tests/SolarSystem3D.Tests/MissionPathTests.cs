@@ -277,7 +277,7 @@ public class MissionPathTests(ITestOutputHelper output)
     public void AMoonsTrackHasAGapBetweenTheFlybys()
     {
         var io = PathData.Default.Track(501);
-        Assert.Equal(2, io.Stretches.Count);
+        Assert.Equal(4, io.Stretches.Count); // the Pioneers, one each, and the Voyagers
         Assert.True(io.Covers(Jd("1979-03-05")));
         Assert.False(io.Covers(Jd("1979-05-01")));
         Assert.True(io.Covers(Jd("1979-07-09")));
@@ -441,6 +441,71 @@ public class MissionPathTests(ITestOutputHelper output)
         }
         foreach (var (group, (count, km)) in worst) output.WriteLine($"{group}: {count} dates, worst {km:N3} km");
         Assert.True(doc.GetProperty("descents").GetArrayLength() > 150);
+    }
+
+    /// <summary>
+    /// The Pioneers' paths, and the moons they passed, against their sources (tools/missions/build_pioneer_paths.py reference): 100 km near a planet and
+    /// 10,000 km in cruise, beyond the recorded moves that join the old files' pieces. The solid part is not moved at all.
+    /// </summary>
+    [Fact]
+    public void PioneerPathsMatchTheirSources()
+    {
+        var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", "pioneer-reference.json"))).RootElement;
+        var worst = new SortedDictionary<string, (int Count, double Km)>();
+        void Note(string group, double km) => worst[group] = (worst.GetValueOrDefault(group).Count + 1, Math.Max(worst.GetValueOrDefault(group).Km, km));
+        foreach (var r in doc.GetProperty("rows").EnumerateArray())
+        {
+            var (id, jd, km) = Row(r);
+            string center = r.GetProperty("center").GetInt32().ToString(CultureInfo.InvariantCulture), label = r.GetProperty("label").GetString()!;
+            var track = PathData.Default.Track(id);
+            Assert.Equal((center, label), (track.CenterIdAt(jd), track.LabelAt(jd).Text()));
+            double off = (track.RelativeAt(jd) * AuKm - km).Length, moved = r.GetProperty("movedKm").GetDouble();
+            Assert.True(Math.Abs(off - moved) < (center != "10" ? 2 : 15), $"{id} at {jd}: {off:N1} km off, moved {moved:N1} km");
+            if (label == "Tracked") Assert.Equal(0, moved);
+            Note($"{id} {label}, {(center != "10" ? "near a planet" : "cruise")}{(moved > 0 ? ", where moved" : "")}", off);
+        }
+        foreach (var (id, jd, km) in doc.GetProperty("moons").EnumerateArray().Select(Row))
+        {
+            double off = (PathData.Default.Track(id).RelativeAt(jd) * AuKm - km).Length;
+            Assert.True(off < 2, $"{id} at {jd}: {off:N3} km off");
+            Note($"{id} moon", off);
+        }
+        foreach (var (group, (count, km)) in worst) output.WriteLine($"{group}: {count} dates, worst {km:N2} km");
+        Assert.Equal((140, 280), (doc.GetProperty("rows").GetArrayLength(), doc.GetProperty("moons").GetArrayLength()));
+        // No move reaches within a million km of a planet, and a move never changes the speed by more than 50 m/s.
+        foreach (var c in doc.GetProperty("corrections").EnumerateArray())
+        {
+            double join = c.GetProperty("jdTdb").GetDouble(), days = c.GetProperty("days").GetDouble(), far = join + (c.GetProperty("after").GetBoolean() ? days : -days);
+            Assert.True(1.5 * c.GetProperty("km").GetDouble() / (days * 86_400) <= 0.0501, $"{c}");
+            foreach (var e in doc.GetProperty("events").EnumerateArray().Where(e => e.GetProperty("craft").GetInt32() == c.GetProperty("craft").GetInt32()))
+            {
+                double pass = e.GetProperty("jdTdb").GetDouble();
+                Assert.True(pass < Math.Min(join, far) - 1.49 || pass > Math.Max(join, far) + 1.49, $"{c} reaches the pass at {pass}");
+            }
+        }
+        foreach (var e in doc.GetProperty("events").EnumerateArray())
+            foreach (double days in new[] { -1.5, 1.5 })
+                Assert.True(PathData.Default.Track(e.GetProperty("craft").GetInt32()).RelativeAt(e.GetProperty("jdTdb").GetDouble() + days).Length * AuKm > 1_000_000);
+    }
+
+    /// <summary>Only Pioneer 11's pass of Saturn was fitted to tracking. The dates are those of NASA's files, in TDB.</summary>
+    [Fact]
+    public void OnlySaturnIsSolid()
+    {
+        static (double, double, PathLabel)[] Labels(int id)
+        {
+            var runs = new List<(double Start, double End, PathLabel Label)>();
+            foreach (var (start, end, label, _) in PathData.Default.Track(id).Stretches)
+                if (runs.Count > 0 && runs[^1].Label == label && runs[^1].End == start) runs[^1] = runs[^1] with { End = end };
+                else runs.Add((start, end, label));
+            return runs.Select(r => (Math.Round(r.Start, 4), Math.Round(r.End, 4), r.Label)).ToArray();
+        }
+        static double Day(string date) => Math.Round(Jd(date), 4);
+        double end = Day("2050-01-01"), carriedOn = Day("1990-01-02 00:00:57.183");
+        Assert.Equal([(Day("1972-03-03 02:04:42.185"), carriedOn, PathLabel.OldArchive), (carriedOn, end, PathLabel.Predicted)], Labels(-23));
+        Assert.Equal([(Day("1973-04-06 02:25:44.185"), Day("1979-08-20 12:00"), PathLabel.OldArchive), (Day("1979-08-20 12:00"), Day("1979-09-05"), PathLabel.Tracked),
+            (Day("1979-09-05"), carriedOn, PathLabel.OldArchive), (carriedOn, end, PathLabel.Predicted)], Labels(-24));
+        Assert.All(new[] { -23, -24 }, id => Assert.Equal(id == -24, PathData.Default.Track(id).Stretches.Any(s => s.Label.IsSolid())));
     }
 
     // ------------------------------------------------------------------ moons

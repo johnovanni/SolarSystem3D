@@ -5,7 +5,7 @@ namespace SolarSystem3D.Tests;
 
 public class MissionSessionTests
 {
-    private static readonly Mission Voyager1 = MissionCatalog.All[0], Voyager2 = MissionCatalog.All[1];
+    private static readonly Mission Voyager1 = NumberedMissions.Numbered(0), Voyager2 = NumberedMissions.Numbered(1);
     private static readonly TimeSpan Second = TimeSpan.FromSeconds(1);
 
     private static BeforeMission Looked(string rate) => new(new DateTime(2026, 12, 15, 0, 0, 0, DateTimeKind.Utc), true, false, rate, "399", new object());
@@ -64,7 +64,7 @@ public class MissionSessionTests
     [InlineData(1)]
     public void StateFollowsThePath(int mission)
     {
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         var session = On(m);
         var track = PathData.Default.Track(m.NaifId);
         var pathStart = AstroTime.FromJulianDayUtc(track.StartJd).AddSeconds(-AstroTime.TtMinusUtcSeconds(m.LaunchUtc));
@@ -88,8 +88,8 @@ public class MissionSessionTests
     [InlineData(1)]
     public void NextAndCurrentAroundEveryEvent(int mission)
     {
-        var events = MissionCatalog.All[mission].Events;
-        var session = On(MissionCatalog.All[mission]);
+        var events = NumberedMissions.Numbered(mission).Events;
+        var session = On(NumberedMissions.Numbered(mission));
         for (int k = 0; k < events.Count; k++)
         {
             MissionEvent e = events[k];
@@ -115,7 +115,7 @@ public class MissionSessionTests
     [InlineData(1, "Interstellar space", "Triton", "Interstellar space")]
     public void PreviousStepsBackFromInsideTheSlowWindow(int mission, string name, string inside, string after)
     {
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         var session = On(m);
         int k = m.Events.ToList().FindIndex(e => e.Name == name);
         var utc = m.Events[k].Utc;
@@ -152,7 +152,7 @@ public class MissionSessionTests
     [InlineData(1, 10)]
     public void RepeatedPressesReachTheLaunch(int mission, double secondsBetween)
     {
-        var m = MissionCatalog.All[mission];
+        var m = NumberedMissions.Numbered(mission);
         var session = On(m);
         var visited = new List<MissionEvent>();
         var utc = new DateTime(2040, 1, 1, 0, 0, 0, DateTimeKind.Utc);

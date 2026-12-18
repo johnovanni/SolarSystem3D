@@ -20,6 +20,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="SolarSystem3D.Tests" />
+    <Compile Include="..\SolarSystem3D.Tests\NumberedMissions.cs" />
   </ItemGroup>
 
   <ItemGroup>
