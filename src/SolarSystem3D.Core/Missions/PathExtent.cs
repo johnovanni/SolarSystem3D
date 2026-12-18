@@ -111,6 +111,18 @@ public sealed class PathExtent
     /// <summary>The direction to look in to see this path from the side. It is the same on every date, so the view is always the same way up and round.</summary>
     public Vector3d ViewDirection { get; }
 
+    /// <summary>
+    /// The direction to look in on a date: <see cref="ViewDirection"/>, but for a long stay whose orbits all lie about in one plane that it would see nearly from the edge,
+    /// square to that plane. Juno's orbits over Jupiter's poles would be one narrow bundle; from there they open like a fan. (Cassini's lie in many planes, and Galileo's are seen well.)
+    /// </summary>
+    public Vector3d ViewDirectionAt(double jdTT) => OrbitsAt(jdTT) is { Facing: { } facing } && IsEdgeOn(facing) ? facing : ViewDirection;
+
+    /// <summary>Whether <see cref="ViewDirectionAt"/> is not the same on every date.</summary>
+    public bool TurnsForOrbits => _stays.Count > 0 && _orbits.Frames.Value.Any(f => f.Facing is { } facing && IsEdgeOn(facing));
+
+    /// <summary>Whether the usual direction is within 15 degrees of the plane that this one is square to.</summary>
+    private bool IsEdgeOn(Vector3d facing) => Math.Abs(Vector3d.Dot(ViewDirection, facing)) < Math.Sin(15 * Frames.Deg);
+
     /// <summary>Points from the Sun that the view must hold on a date: first the 48 points of the orbit that frames the path, then the path flown so far.</summary>
     public IEnumerable<Vector3d> FlownBy(double jdTT)
     {
@@ -175,9 +187,22 @@ public sealed class PathExtent
                 }
                 kept.Add(best);
             }
-            frames.Add(new OrbitFrame(center, arrival, end, kept.Select(k => samples[k]).ToArray()));
+            frames.Add(new OrbitFrame(center, arrival, end, kept.Select(k => samples[k]).ToArray()) { Facing = Facing(samples) });
         }
         return frames;
+    }
+
+    /// <summary>
+    /// The direction square to the plane of the orbits, looking down on the planets, if they all lie about in one; otherwise null. Each step between two samples has the direction
+    /// square to it and the center. In one plane these are all the same, and their mean is as long as they are.
+    /// </summary>
+    private static Vector3d? Facing(IReadOnlyList<Vector3d> samples)
+    {
+        const double onePlane = 0.95;
+        var sum = Vector3d.Zero;
+        for (int k = 1; k < samples.Count; k++) sum += Vector3d.Cross(samples[k - 1], samples[k]).Normalized();
+        if (sum.Length < onePlane * (samples.Count - 1)) return null;
+        return sum.Normalized() * (sum.Z > 0 ? -1 : 1);
     }
 
     /// <summary>The first closest approach to the center in a stay: where the distance first stops falling, found to about a second.</summary>
@@ -205,4 +230,8 @@ public sealed class PathExtent
 /// <param name="ArrivalJd">The first closest approach to it, as a TT Julian date: from here on the view is framed by the orbits.</param>
 /// <param name="EndJd">The end of the stay in orbit, as a TT Julian date.</param>
 /// <param name="Points">Points of the orbits, from the body's center, in AU, J2000 ecliptic. The view must hold them around the body.</param>
-public sealed record OrbitFrame(string BodyId, double ArrivalJd, double EndJd, IReadOnlyList<Vector3d> Points);
+public sealed record OrbitFrame(string BodyId, double ArrivalJd, double EndJd, IReadOnlyList<Vector3d> Points)
+{
+    /// <summary>The direction to look in to see the orbits from the side, if they all lie about in one plane; otherwise null. See <see cref="PathExtent.ViewDirectionAt"/>.</summary>
+    public Vector3d? Facing { get; init; }
+}

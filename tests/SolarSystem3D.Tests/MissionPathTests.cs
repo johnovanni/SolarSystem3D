@@ -277,7 +277,7 @@ public class MissionPathTests(ITestOutputHelper output)
     public void AMoonsTrackHasAGapBetweenTheFlybys()
     {
         var io = PathData.Default.Track(501);
-        Assert.Equal(5 + 12, io.Stretches.Count); // the Pioneers, the Voyagers and New Horizons, one each, and twelve passes of Galileo
+        Assert.Equal(5 + 12 + 16, io.Stretches.Count); // the Pioneers, the Voyagers and New Horizons, one each, twelve passes of Galileo and sixteen of Juno
         Assert.True(io.Covers(Jd("1979-03-05")));
         Assert.False(io.Covers(Jd("1979-05-01")));
         Assert.True(io.Covers(Jd("1979-07-09")));

@@ -122,7 +122,7 @@ internal sealed class MissionController : IMissionScene
     {
         _scene.ZoomToward = null;
         _scene.CenterOn(WholePathCenter());
-        var direction = Extent().ViewDirection;
+        var direction = Extent().ViewDirectionAt(_vm.Clock.JulianDateTT);
         FlyTo(WholePathView(direction, RideCamera.Level(direction, new Vector3d(0, 0, 1), 180)));
     }
 
@@ -225,8 +225,15 @@ internal sealed class MissionController : IMissionScene
         if (_scene.Center == center) return;
         _scene.CenterOn(center);
         if (!_guided || _pressed) return;
-        var now = ToPose(Read(Camera));
-        FlyTo(WholePathView(now.Look.Normalized(), now.Up));
+        // The direction stays, but for orbits that are seen from another one, as Juno's are.
+        var extent = Extent();
+        var (look, up) = (ToPose(Read(Camera)).Look.Normalized(), ToPose(Read(Camera)).Up);
+        if (extent.TurnsForOrbits)
+        {
+            look = extent.ViewDirectionAt(_vm.Clock.JulianDateTT);
+            up = RideCamera.Level(look, new Vector3d(0, 0, 1), 180);
+        }
+        FlyTo(WholePathView(look, up));
     }
 
     public bool CloseUp(CelestialBody body)

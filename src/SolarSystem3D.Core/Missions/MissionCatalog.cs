@@ -7,7 +7,7 @@ namespace SolarSystem3D.Core.Missions;
 /// Chinese news agency, Springer articles, Spaceflight Now, Universe Today and Wikipedia, each page opened and listed in the credits. The sources
 /// are in Data/Embedded/Missions/CREDITS.md (the Voyagers), MARS-CREDITS.md (the Mars missions, under "Event sources"), CASSINI-CREDITS.md
 /// (Cassini and Huygens, from NASA, JPL and ESA pages and the path files, under "Event sources"), PIONEER-CREDITS.md (the Pioneers, from NASA
-/// pages and the path files, under "Event sources"), NEWHORIZONS-CREDITS.md and GALILEO-CREDITS.md (the same for New Horizons and Galileo). The heights in the Voyagers'
+/// pages and the path files, under "Event sources"), NEWHORIZONS-CREDITS.md, GALILEO-CREDITS.md and JUNO-CREDITS.md (the same for New Horizons, Galileo and Juno). The heights in the Voyagers'
 /// messages are above the flattened planet (<see cref="SurfaceHeight"/>), rounded to 1,000 km, or to 100 km below 100,000 km. Tests work them out again.
 /// </summary>
 public static class MissionCatalog
@@ -27,6 +27,11 @@ public static class MissionCatalog
     private const string GalileoSource = "NASA/JPL, Galileo path files (NAIF archive)";
 
     private const string GalileoProbeSource = "NASA/JPL, Galileo probe path file (NAIF archive); entry and fall from the probe's own data (NASA's Planetary Data System)";
+
+    private const string JunoSource = "JPL's Juno navigation team (JPL Horizons)";
+
+    /// <summary>The last whole second of JPL's plan for Juno, where its path ends (JUNO-CREDITS.md).</summary>
+    private static readonly DateTime JunoEnd = new(2028, 9, 2, 1, 35, 50, DateTimeKind.Utc);
 
     /// <summary>Galileo's end in Jupiter, where its path ends (GALILEO-CREDITS.md).</summary>
     private static readonly DateTime GalileoEnd = new(2003, 9, 21, 18, 57, 0, DateTimeKind.Utc);
@@ -279,6 +284,40 @@ public static class MissionCatalog
               {
                   [PathLabel.Predicted] = "JPL's forecast, carried on from the last tracking used for this path, on July 20, 2026.",
               } },
+
+        // Juno. Every date and fact is from a page that was read, listed in JUNO-CREDITS.md under "Event sources", and every time is at the spacecraft. A closest approach is
+        // at the second nearest the least distance of the path from the body's center, and the height in its message is the path's then, to three figures (tests work them
+        // out again). It still flies: when the tools have newer tracking, the last event, the sentence for Predicted and the end note go with it.
+        new Mission("juno", "Juno", "Outer planets", "NASA", Utc("2011-08-05 16:25"), -61, Array.AsReadOnly(new[]
+        {
+            Launch("2011-08-05 17:19",
+                "Juno lifted off from Cape Canaveral, Florida, at 16:25 UTC. The path shown here starts 53 minutes later."),
+            Planet("Earth", "2013-10-09 19:21:25", "399",
+                "Juno swings past Earth, about 561 km up, off the coast of South Africa. Earth's gravity speeds it up and sends it on to Jupiter."),
+            Event("Arrival at Jupiter", "2016-07-05 02:30",
+                "Juno fires its main engine for 35 minutes and goes into orbit over Jupiter's poles. Earth hears of it 48 minutes later.", SeparationSlow, "the burn into orbit", "599"),
+            // Juno goes from pole to pole in two hours, so its passes are slow for as long as those of a moon.
+            Event("First close pass", "2016-08-27 12:50:44",
+                "Juno passes about 4,160 km above Jupiter's cloud tops, for the first time with all of its science instruments on.", MoonSlow, "the first close pass", "599"),
+            Moon("Ganymede", "2021-06-07 16:56:09", "503",
+                "Juno passes Ganymede, about 1,050 km above the surface: the closest look at Jupiter's largest moon since Galileo's in 2000."),
+            Moon("Europa", "2022-09-29 09:36:29", "502",
+                "Juno passes Europa, about 354 km above the ice: the closest look at this moon since Galileo's in 2000."),
+            Moon("Io", "2023-12-30 08:36:01", "501",
+                "Juno passes Io, the most volcanic world known, about 1,500 km above the surface. No spacecraft had been so near in over 20 years."),
+            Event("Io again", "2024-02-03 17:48:35",
+                "Juno passes Io again, about 1,510 km above the surface. Io's gravity shortens each orbit of Jupiter from 35 days to 33.", MoonSlow, "Io", "501"),
+            Event("Latest pass in the tracking", "2026-11-13 14:51:17",
+                "Pass 89, about 12,900 km above the cloud tops, is the last in the tracking used here. In December 2026 Juno was still flying.", MoonSlow, "the latest pass", "599"),
+        })) { SearchWords = "orbiter poles junocam", Source = JunoSource, EndUtc = JunoEnd,
+              Craft = [
+                  new MissionCraft("juno", "Juno", -61) { Source = JunoSource, EndUtc = JunoEnd,
+                      EndNote = "JPL's plan for Juno ends here, on September 2, 2028. The app has no path for it after that.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Predicted] = "JPL's forecast from the last tracking, November 30, 2026, and after February 2027 its plan for the mission.",
+                      } },
+              ] },
 
         // The Mars missions. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at
         // the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second;

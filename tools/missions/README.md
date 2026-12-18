@@ -1,8 +1,8 @@
 # Mission path tools
 
-Six tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
-`build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, `build_newhorizons_paths.py` New Horizons, and
-`build_galileo_paths.py` Galileo and its probe (the last five at the end).
+Seven tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
+`build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, `build_newhorizons_paths.py` New Horizons,
+`build_galileo_paths.py` Galileo and its probe, and `build_juno_paths.py` Juno (the last six at the end).
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
 planets they passed during the flybys. The app never runs it; only this tool uses the network.
@@ -296,3 +296,50 @@ cruise, 1 km at Jupiter, and 0.1 km near Earth, Venus and the asteroids, within 
 | Step between pieces, with the app's planets and asteroids | 3.2 km at most |
 
 The file is 620,324 bytes: 484,000 of them are Galileo, 90,000 the two asteroids.
+
+## Juno: `build_juno_paths.py`
+
+It makes `juno.paths`: Juno (-61) from 53 minutes after launch, 2011-08-05 17:18:06 UTC, to the end of JPL's plan for it, 2028-09-02 01:35:51 UTC, and Io, Europa, Ganymede, Amalthea and
+Thebe during its passes. The path is solid to 2026-11-30, where the tracking ends that JPL had used on 2026-12-18, then dashed. It has the same four commands and uses the same venv, and
+parts of `build_paths.py`, `build_cassini_paths.py`, `build_pioneer_paths.py` and `build_galileo_paths.py`.
+
+```
+tools/missions/.cache/venv/Scripts/python tools/missions/build_juno_paths.py fetch      # then build, reference, check
+```
+
+**Juno still flies,** and JPL adds an orbit to its path about every 33 days. `fetch` asks Horizons how far the tracking reaches, and stops when that has changed: the top of the script says
+what to change then. The last event, the sentence for "Predicted" and the end note in `MissionCatalog.cs`, and their tests, go with it.
+
+- **fetch** also downloads NASA's two lists of Juno's passes and the labels of the solutions (105 small text files, into `.cache/juno-kernels`; it stops if one is not the one this tool was written
+  for). From JPL Horizons it asks for each solution by itself: every hour in cruise, 5 minutes near Earth, 10 minutes at Jupiter, and 20 seconds where that is not enough. The moons come every
+  hour, Amalthea and Thebe every half hour. All go into `.cache/juno-horizons`.
+- **build** first checks all 89 tracked passes of Jupiter against NASA's list, and stops if one is off by over 10 seconds, or the farthest point before it by over 10 km. Then it joins, fits and
+  writes the file, and `JUNO-CREDITS.md` down to "Event sources". It stops if a piece would have to move by over 1,000 km.
+- **reference** writes `juno-reference.json` for the tests, from new Horizons requests: 20 random dates for each label and center, and one more in every solution; 20 for each moon; every pass in
+  NASA's lists; the corrections; and nine closest approaches.
+- **check** compares the written file with those and with the app's planets, and makes sure that no moon has the same dates in another `.paths` file.
+
+To try something out, set the environment variable `JUNO_OUT` to a folder: the three files are then written there.
+
+**Solutions.** Horizons' path is made of 101 reconstructions by the navigation team, at Jupiter one for each orbit, then a forecast and a plan. Where one ends and the next begins there is a small
+step. The times are in the labels of NAIF's files. The earlier solution is eased onto the later one, over a day at Jupiter, where they meet far from the planet. The forecast is moved onto the
+tracking, never the other way round.
+
+**Moons.** Asked for Juno from Ganymede, Horizons has Ganymede where the navigation team had it, 11 km from where it has Ganymede itself. The team's moons are used, as the distance of a pass is
+measured from them: each is Juno from Jupiter less Juno from the moon.
+
+**Centers.** Earth for the first three days and for five around the pass of 2013, Jupiter from 2016-06-04 to the end. The fit is within 10 km in cruise, 1 km at Jupiter, and 0.1 km near Earth and
+within 2,000 km of a big moon.
+
+### Result (2026-12-18)
+
+| | |
+|---|---|
+| The 89 tracked passes of Jupiter | within 0.5 s of NASA's times; the farthest points before them within 0.4 km in height |
+| The 20 passes of the forecast and the plan | within 1 s |
+| Moves between solutions | 40 km at most in cruise (2014-09-03), 33 km at Jupiter (2017-06-08); the forecast 2.3 km, the plan 5.3 km |
+| Reference dates where no correction reaches | worst 1.6 km in cruise, 0.77 km at Jupiter, 0.09 km near Earth |
+| Moons | 0.85 km at most from the navigation team's |
+| Closest approaches as heights | Ganymede 1,046 km, Europa 354 km, Io 1,500 and 1,507 km: within 1% of the published |
+
+The file is 933,908 bytes: 844,000 of them are Juno.
