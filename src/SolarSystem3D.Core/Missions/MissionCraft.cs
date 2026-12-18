@@ -1,10 +1,16 @@
 namespace SolarSystem3D.Core.Missions;
 
-/// <summary>One spacecraft of a mission. Most missions have one; Cassini-Huygens has two.</summary>
+/// <summary>One spacecraft of a mission. Most missions have one; Cassini–Huygens and Galileo have two.</summary>
 /// <param name="Id">Its name for the events and the buttons, such as "huygens".</param>
 /// <param name="NaifId">Its path in <see cref="PathData"/>.</param>
 public sealed record MissionCraft(string Id, string Name, int NaifId)
 {
+    /// <summary>What to call it at the start of a sentence: its name, or such as "The probe".</summary>
+    public string InSentence { get; init; } = Name;
+
+    /// <summary>What to call it before the name of an event in the timeline, where there is little room: its name, or such as "Probe".</summary>
+    public string InTimeline { get; init; } = Name;
+
     /// <summary>Where it came down, or null if it did not.</summary>
     public LandingSite? Landing { get; init; }
 

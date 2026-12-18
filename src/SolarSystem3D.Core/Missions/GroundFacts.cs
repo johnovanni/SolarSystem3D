@@ -3,23 +3,26 @@ using AstroCore.Bodies;
 
 namespace SolarSystem3D.Core.Missions;
 
-/// <summary>What differs between the bodies a craft can land on.</summary>
+/// <summary>What differs between the bodies a craft can land on, or sink into.</summary>
 /// <param name="BodyId">Its Horizons id, as in <see cref="LandingSite.BodyId"/>.</param>
 /// <param name="SolarDaySeconds">From noon to noon at one place, in seconds.</param>
 /// <param name="AtmosphereTopKm">
 /// How high a descent begins, above the body's smooth shape: Mars's 125 km, and half a kilometer more, so that an entry event given to a tenth of a
-/// second is inside; Titan's 1,270 km, where Huygens' entry began. Above it a calculated path is a coast.
+/// second is inside; Titan's 1,270 km, where Huygens' entry began; Jupiter's 450 km, where that of Galileo's probe did. Above it a calculated path is a coast.
 /// </param>
 /// <param name="NearGroundKm">Below this height above the body that it lands on, a craft is coming down, and the camera may come nearer.</param>
 public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeconds, double AtmosphereTopKm, double NearGroundKm)
 {
-    public const string MarsId = "499", TitanId = "606";
+    public const string MarsId = "499", TitanId = "606", JupiterId = "599";
 
     /// <summary>A Mars day (a sol), the time from noon to noon at one place on Mars.</summary>
     private const double MarsDaySeconds = 88_775.244;
 
     /// <summary>Saturn's sidereal year, in days (NASA's Saturn fact sheet).</summary>
     private const double SaturnYearDays = 10_759.22;
+
+    /// <summary>Jupiter's sidereal year, in days (NASA's Jupiter fact sheet).</summary>
+    private const double JupiterYearDays = 4_332.589;
 
     private static readonly GroundFacts Mars = new(MarsId, "Mars", MarsDaySeconds, 125.5, 1_000);
 
@@ -30,11 +33,16 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     private static readonly GroundFacts Titan = new(TitanId, "Titan",
         86_400 / (BodyRotations.Titan.Elements.W.C1 / 360 - 1 / SaturnYearDays), 1_270, 1_500);
 
-    /// <summary>The facts of a body a craft can land on: Mars ("499") or Titan ("606"). Throws <see cref="ArgumentException"/> for any other.</summary>
+    /// <summary>Jupiter turns once in 9.925 hours (System III, AstroCore's rotation). It has no ground: only the heights count for Galileo's probe.</summary>
+    private static readonly GroundFacts Jupiter = new(JupiterId, "Jupiter",
+        86_400 / (BodyRotations.Jupiter.Elements.W.C1 / 360 - 1 / JupiterYearDays), 450.5, 1_500);
+
+    /// <summary>The facts of a body a craft can come down on: Mars ("499"), Titan ("606") or Jupiter ("599"). Throws <see cref="ArgumentException"/> for any other.</summary>
     public static GroundFacts For(string bodyId) => bodyId switch
     {
         MarsId => Mars,
         TitanId => Titan,
+        JupiterId => Jupiter,
         _ => throw new ArgumentException($"No craft in the app lands on {bodyId}.", nameof(bodyId)),
     };
 

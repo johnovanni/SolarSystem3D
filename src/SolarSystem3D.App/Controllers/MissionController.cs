@@ -376,9 +376,14 @@ internal sealed class MissionController : IMissionScene
         Missions.PathTurnsWithTheGround = _renderer.MissionTurnsWithTheGround;
         Missions.PathSeenFrom = _renderer.MissionFrameBodyId is { } id && id != PathLines.SunId ? Body(id).Name : null;
         Missions.MapNote = Missions.IsOn ? _renderer.MapNote : "";
+        Missions.DepthNote = IsBelowTheCloudTops ? $"{Missions.Session.Following!.InSentence} is below the cloud tops" : "";
         if (Missions.CloseUpNote != "" && !IsFlying && !IsCloseUpNoteTrue()) // on the way there the camera may pass the dark side
             Missions.CloseUpNote = "";
     }
+
+    /// <summary>The craft followed has sunk below the 1-bar level of a planet with no ground, as Galileo's probe did.</summary>
+    private bool IsBelowTheCloudTops => Missions is { State: MissionState.Flying, Craft: { Landing: { HasGround: false } site } craft } &&
+        (craft.Position - Body(site.BodyId).Position).Length * AuKm < site.GreatestRadiusKm && SurfaceHeight.Km(Body(site.BodyId), craft.Position, _vm.Clock.Utc) < 0;
 
     /// <summary>The note says that a moon is seen from its sunlit side, and that the craft's side is mostly dark. The date and the view may have changed since.</summary>
     private bool IsCloseUpNoteTrue() =>
@@ -528,12 +533,12 @@ internal sealed class MissionController : IMissionScene
 
     /// <summary>
     /// The planet or moon to keep behind the craft (<see cref="MissionSession.BodyToWatch"/>). After the end of a path that ends at a planet without a landing,
-    /// as Cassini's does in Saturn, that planet: the marker is gone, and the view stays on it.
+    /// as Cassini's does in Saturn and the probe's in Jupiter, that planet: the marker is gone, and the view stays on it.
     /// </summary>
     private CelestialBody? BodyToWatch()
     {
         if (Missions.Session.BodyToWatch(_vm.Clock.Utc) is { } id) return Body(id);
-        if (Missions is { State: MissionState.AfterEnd, Craft: { Landing: null } craft } && craft.Track.CenterIdAt(craft.Track.EndJd) is var last && last != PathLines.SunId)
+        if (Missions is { State: MissionState.AfterEnd, Craft: { Lands: false } craft } && craft.Track.CenterIdAt(craft.Track.EndJd) is var last && last != PathLines.SunId)
             return Body(last);
         return null;
     }

@@ -11,7 +11,7 @@ public enum MissionFactsKind
     Flying,
     /// <summary>
     /// The craft is lower above the body it will land on than <see cref="GroundFacts.NearGroundKm"/> (Mars 1,000 km, Titan 1,500 km), and has not
-    /// touched down: height and speed over the ground.
+    /// touched down: height and speed over the ground. So too Galileo's probe, sinking into Jupiter, which has no ground: how far above or below the cloud tops.
     /// </summary>
     Descending,
     /// <summary>The path has a gap, where the craft is in orbit and the orbit is not drawn: the facts of the planet it orbits.</summary>
@@ -290,12 +290,25 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// the height above that shape; and the speed over the ground, the body's turning taken off. Not the speed relative to the body, of which most is
     /// its turning near the end.
     /// </summary>
-    private List<(string, string)> DescentRows() =>
+    private List<(string, string)> DescentRows() => Site is { HasGround: false } ? FallRows() :
     [
         Nearest.Body is NaturalSatellite { Parent: { } planet } ? ("Nearest moon", $"{Nearest.Body.Name}, a moon of {planet.Name}") : ("Nearest planet", Nearest.Body.Name),
         ("Height above the landing place", Low(Nearest.HeightKm)),
         ("Distance to the landing place", Low(SiteKm)),
         ("Speed over the ground", GroundSpeedText(GroundSpeed)),
+        ("Distance from Earth", Distance(EarthKm)),
+        ("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)),
+        ("Path", Label.Text()),
+        ("Accuracy", AccuracyText()),
+        ("Source", Source),
+    ];
+
+    /// <summary>The same for a planet with no ground: there is no landing place, and its height goes on below the cloud tops.</summary>
+    private List<(string, string)> FallRows() =>
+    [
+        ("Nearest planet", Nearest.Body.Name),
+        ("Height", string.Create(Inv, $"{Math.Abs(Nearest.HeightKm):N0} km {(Nearest.HeightKm < 0 ? "below" : "above")} the cloud tops (the 1-bar level)")),
+        ("Speed over the turning planet", GroundSpeedText(GroundSpeed)),
         ("Distance from Earth", Distance(EarthKm)),
         ("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)),
         ("Path", Label.Text()),

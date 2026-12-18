@@ -19,6 +19,12 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// </summary>
     public int ShownDecimals { get; init; } = 2;
 
+    /// <summary>
+    /// False for a craft that sank into a planet with no ground: this is then the last known place of Galileo's probe, in Jupiter's air. Its path goes down there
+    /// like any descent, but it does not land: nothing marks the place, the clock does not stop, and there is no time on the ground. Its path just ends.
+    /// </summary>
+    public bool HasGround { get; init; } = true;
+
     /// <summary>The place from the body's center, in AU, J2000 ecliptic, on the body's IAU ellipsoid.</summary>
     /// <param name="jdTT">A TT Julian date. The rotation of the body counts it as UTC, so it is turned back to UTC first.</param>
     public Vector3d FromCenterAt(double jdTT) => FromCenterAt(jdTT, 1);
@@ -68,7 +74,7 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
 
 /// <summary>
 /// The landing places of the craft that came down on Mars (sources in Data/Embedded/Missions/MARS-CREDITS.md) and of Huygens on Titan
-/// (CASSINI-CREDITS.md).
+/// (CASSINI-CREDITS.md), and the last place of Galileo's probe in Jupiter (GALILEO-CREDITS.md).
 /// </summary>
 public static class LandingSites
 {
@@ -98,6 +104,12 @@ public static class LandingSites
     {
         ShownDecimals = 3,
     };
+
+    /// <summary>
+    /// Galileo's probe in Jupiter at its last data, 133 km below the 1-bar level, where tools/missions/build_galileo_paths.py ends its path (galileo-reference.json,
+    /// "probe"). Jupiter has no ground there or anywhere. The place is planetocentric, on Jupiter's System III.
+    /// </summary>
+    public static LandingSite GalileoProbe { get; } = new(GroundFacts.JupiterId, 6.410, 357.880, Utc(1995, 12, 7, 23, 6, 13, 654), "Jupiter's air") { HasGround = false };
 
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);

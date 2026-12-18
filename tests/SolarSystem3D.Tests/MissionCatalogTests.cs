@@ -128,6 +128,11 @@ public class MissionCatalogTests(ITestOutputHelper output)
             {
                 "Jupiter" or "Saturn" or "Uranus" or "Neptune" => TimeSpan.FromDays(1.5),
                 "Venus" or "Venus again" or "Earth" or "Arrival at Saturn" or "First dive inside the rings" => TimeSpan.FromDays(1.5), // Cassini's planets
+                "Earth again" => TimeSpan.FromDays(1.5), // Galileo
+                "Europa" or "Callisto" or "Amalthea" => TimeSpan.FromHours(3),
+                "Gaspra" or "Ida" => TimeSpan.FromMinutes(30),
+                "Comet hits Jupiter" => TimeSpan.FromDays(1),
+                "Release" or "Arrival at Jupiter" => TimeSpan.FromHours(1), // the arrival not longer, or its window would begin before the probe's entry
                 "Io" or "Ganymede" or "Titan" or "Triton" => TimeSpan.FromHours(3),
                 "Phoebe" or "Enceladus" or "Lakes on Titan" or "Through the plume" or "Last Titan pass" => TimeSpan.FromHours(3), // Cassini's moons
                 "Pluto" => TimeSpan.FromDays(1.5), // New Horizons
@@ -223,13 +228,13 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("pale blue", "voyager-1")]
     [InlineData("pioneer", "pioneer-10 pioneer-11")]
     [InlineData("belt", "pioneer-10 new-horizons")]
-    [InlineData("first", "pioneer-10 pioneer-11 cassini-huygens new-horizons perseverance")]
+    [InlineData("first", "pioneer-10 pioneer-11 galileo cassini-huygens new-horizons perseverance")]
     [InlineData("pluto", "new-horizons")]
     [InlineData("arrokoth", "new-horizons")]
     [InlineData("ultima thule", "new-horizons")]
     [InlineData(" uranus ", "voyager-2")]
-    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 cassini-huygens new-horizons pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
-    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 cassini-huygens new-horizons pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("Apollo", "")]
     [InlineData("mars", "pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("China", "tianwen-1")]
@@ -241,7 +246,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("huygens", "cassini-huygens")]
     [InlineData("ESA", "cassini-huygens")]
     [InlineData("enceladus", "cassini-huygens")]
-    [InlineData("probe", "cassini-huygens")]
+    [InlineData("probe", "galileo cassini-huygens")]
     [InlineData("cassini", "cassini-huygens")]
     [InlineData("Italy", "cassini-huygens")]
     [InlineData("adiri", "cassini-huygens")] // Huygens' landing place, not the mission's main craft's
@@ -406,7 +411,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     public void TheEightMarsMissionsAreListedWithTheirEvents()
     {
         Assert.Equal(MarsIds, MissionCatalog.All.Where(m => m.Group == "Mars").Select(m => m.Id));
-        Assert.Equal(MarsIds.Length + 6, MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Cassini–Huygens and New Horizons
+        Assert.Equal(MarsIds.Length + 7, MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Galileo, Cassini–Huygens and New Horizons
         Assert.All(MarsIds.Select(Get), m => Assert.Equal(m.Id == "tianwen-1" ? "China (CNSA)" : "NASA", m.Operator));
         (string Id, string Name, DateTime Launch, int Naif)[] missions =
         [
@@ -699,8 +704,8 @@ public class MissionCatalogTests(ITestOutputHelper output)
     public void CassiniHuygensHasTwoCraft()
     {
         var m = Cassini;
-        Assert.Equal(new[] { "pioneer-10", "pioneer-11", "voyager-1", "voyager-2", "cassini-huygens", "new-horizons" }, MissionCatalog.All.Where(x => x.Group == "Outer planets").Select(x => x.Id));
-        Assert.Equal(4, MissionCatalog.All.ToList().IndexOf(m)); // after the Pioneers and the Voyagers
+        Assert.Equal(new[] { "pioneer-10", "pioneer-11", "voyager-1", "voyager-2", "galileo", "cassini-huygens", "new-horizons" }, MissionCatalog.All.Where(x => x.Group == "Outer planets").Select(x => x.Id));
+        Assert.Equal(5, MissionCatalog.All.ToList().IndexOf(m)); // after the Pioneers, the Voyagers and Galileo
         Assert.Equal(("Cassini–Huygens", "Outer planets", "NASA, ESA and Italy (ASI)", -82), (m.Name, m.Group, m.Operator, m.NaifId));
         Assert.Equal("titan probe lander saturn enceladus rings esa europe italy", m.SearchWords);
         Assert.Equal(Utc("1997-10-15 08:43"), m.LaunchUtc); // NASA; the Planetary Data System has 08:55 (CASSINI-CREDITS.md)

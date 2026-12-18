@@ -102,9 +102,10 @@ public sealed class MissionSession
         if (jdTT < track.StartJd)
             return craft.CarriedById is { } carrier && StateAt(Current.CraftFor(carrier), utc) != MissionState.BeforeLaunch
                 ? MissionState.Carried : MissionState.BeforeLaunch;
-        if (craft.Landing is { } site && jdTT >= site.LandedFromJd(track)) return utc <= craft.EndUtc ? MissionState.Landed : MissionState.AfterEnd;
+        bool lands = craft.Landing is { HasGround: true };
+        if (lands && jdTT >= craft.Landing!.LandedFromJd(track)) return utc <= craft.EndUtc ? MissionState.Landed : MissionState.AfterEnd;
         // A craft that ends without a landing, as Cassini did in Saturn at 10:32 UTC, is gone from that moment, though its path reaches it.
-        if (jdTT <= track.EndJd && (craft.Landing is not null || utc < craft.EndUtc)) return track.IsInGap(jdTT) ? MissionState.InOrbit : MissionState.Flying;
+        if (jdTT <= track.EndJd && (lands || utc < craft.EndUtc)) return track.IsInGap(jdTT) ? MissionState.InOrbit : MissionState.Flying;
         return MissionState.AfterEnd;
     }
 

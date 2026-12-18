@@ -80,7 +80,7 @@ public class MissionWindowTests
         w.Layout();
         Assert.Equal(["Find a mission", "Type a name or a place, such as Saturn.",
             "Mars", .. MissionCatalog.All.Where(m => m.Group == "Mars").SelectMany(m => new[] { m.Name, m.FlownBy }),
-            "Outer planets", "Pioneer 10", "NASA, launched 1972", "Pioneer 11", "NASA, launched 1973", "Voyager 1", "NASA, launched 1977", "Voyager 2", "NASA, launched 1977", "Cassini–Huygens", "NASA, ESA and Italy (ASI), launched 1997", "New Horizons", "NASA, launched 2006",
+            "Outer planets", "Pioneer 10", "NASA, launched 1972", "Pioneer 11", "NASA, launched 1973", "Voyager 1", "NASA, launched 1977", "Voyager 2", "NASA, launched 1977", "Galileo", "NASA, launched 1989", "Cassini–Huygens", "NASA, ESA and Italy (ASI), launched 1997", "New Horizons", "NASA, launched 2006",
             "The spacecraft's path", "Tracked", "Not tracked"], TestWindow.Texts(w.Find<MissionsPanel>()));
         w.Vm.Missions.FindText = "Moon";
         w.Layout();
@@ -834,6 +834,7 @@ public class MissionWindowTests
         for (int width = 370; width <= 1400; width += width < 620 ? 5 : 60)
         {
             double tallest = 0;
+            var tooTall = new List<string>();
             foreach (var message in messages)
             {
                 vm.Message = message;
@@ -845,8 +846,10 @@ public class MissionWindowTests
                     view.UpdateLayout();
                 }
                 tallest = Math.Max(tallest, view.DesiredSize.Height);
+                if (view.DesiredSize.Height > RideCamera.MessageHeight(width)) tooTall.Add(message.Text);
             }
-            Assert.True(tallest <= RideCamera.MessageHeight(width) && tallest > RideCamera.MessageHeight(width) - 45, $"{width} wide: {tallest}, {RideCamera.MessageHeight(width)} kept free");
+            Assert.True(tallest <= RideCamera.MessageHeight(width) && tallest > RideCamera.MessageHeight(width) - 45,
+                $"{width} wide: {tallest}, {RideCamera.MessageHeight(width)} kept free. Too tall: {string.Join(" | ", tooTall)}");
         }
     });
 
@@ -1200,7 +1203,7 @@ public class MissionWindowTests
             Assert.Equal(["Mars Pathfinder, NASA, launched 1996", "Spirit, NASA, launched 2003", "Opportunity, NASA, launched 2003", "Phoenix, NASA, launched 2007",
                 "Curiosity, NASA, launched 2011", "InSight, NASA, launched 2018", "Tianwen-1, China (CNSA), launched 2020", "Perseverance, NASA, launched 2020",
                 "Pioneer 10, NASA, launched 1972", "Pioneer 11, NASA, launched 1973", "Voyager 1, NASA, launched 1977", "Voyager 2, NASA, launched 1977",
-                "Cassini–Huygens, NASA, ESA and Italy (ASI), launched 1997", "New Horizons, NASA, launched 2006"], buttons.Select(TestWindow.NameOf));
+                "Galileo, NASA, launched 1989", "Cassini–Huygens, NASA, ESA and Italy (ASI), launched 1997", "New Horizons, NASA, launched 2006"], buttons.Select(TestWindow.NameOf));
             Assert.Equal(["Mars", "Outer planets"], TestWindow.Texts(panel).Where(t => t is "Mars" or "Outer planets"));
 
             // Tab goes from the search box through the missions in that order, and each one that has the focus is in view.

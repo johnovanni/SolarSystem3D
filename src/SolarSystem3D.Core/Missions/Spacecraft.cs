@@ -50,8 +50,11 @@ public sealed class Spacecraft : CelestialBody
     public PathTrack Track { get; }
     public Func<string, double, Vector3d> BodyPositionAt { get; }
 
-    /// <summary>Where the path ends on the ground, or null for a craft that does not land.</summary>
+    /// <summary>Where the path ends on the ground, or null for a craft that does not land. Without ground (<see cref="LandingSite.HasGround"/>) it just ends there.</summary>
     public LandingSite? Landing { get; }
+
+    /// <summary>Whether the path ends on the ground, where the craft then stays.</summary>
+    public bool Lands => Landing is { HasGround: true };
 
     /// <summary>The craft's long stays in orbit, for every line of its whole path (<see cref="MissionLine"/>).</summary>
     internal LongStays LongStays { get; }
@@ -91,7 +94,7 @@ public sealed class Spacecraft : CelestialBody
     {
         IsLanded = IsLandedAt(jdTT);
         // A craft that ends without a landing, as Cassini did in Saturn, is gone from its end on, though its path reaches it.
-        HasPosition = IsLanded || (Track.Covers(jdTT) && (Landing is not null || jdTT < _endJd));
+        HasPosition = IsLanded || (Track.Covers(jdTT) && (Lands || jdTT < _endJd));
         base.UpdatePosition(jdTT);
     }
 
@@ -99,15 +102,17 @@ public sealed class Spacecraft : CelestialBody
     /// Whether the craft is on the ground at a TT Julian date: from the touchdown (<see cref="LandingSite.LandedFromJd"/>, the one rule for it) to
     /// the end of the mission.
     /// </summary>
-    public bool IsLandedAt(double jdTT) => Landing is not null && jdTT >= Landing.LandedFromJd(Track) && jdTT <= _endJd;
+    public bool IsLandedAt(double jdTT) => Lands && jdTT >= Landing!.LandedFromJd(Track) && jdTT <= _endJd;
 
     /// <summary>
     /// Position from the Sun. Outside the path's dates, where the path starts or ends; in a gap, the center of the body orbited. After a landing
-    /// it is the landing place, which turns with its planet or moon, and after the end of the mission it is where the craft was then.
+    /// it is the landing place, which turns with its planet or moon, and after the end of the mission it is where the craft was then. After a path that ended
+    /// in a planet with no ground it stays beside that planet, where it was at the end, so that a view centered on it still has the planet in it.
     /// </summary>
     public override Vector3d RelativePositionAt(double jdTT)
     {
-        if (Landing is not null && jdTT >= Landing.LandedFromJd(Track))
+        if (Landing is { HasGround: false } last && jdTT > Track.EndJd) return BodyPositionAt(last.BodyId, jdTT) + Track.RelativeAt(Track.EndJd);
+        if (Lands && jdTT >= Landing!.LandedFromJd(Track))
         {
             double jd = Math.Min(jdTT, _endJd);
             return BodyPositionAt(Landing.BodyId, jd) + Landing.FromCenterAt(jd);

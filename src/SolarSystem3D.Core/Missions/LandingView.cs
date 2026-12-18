@@ -4,7 +4,7 @@ using SolarSystem3D.Core.Globes;
 namespace SolarSystem3D.Core.Missions;
 
 /// <summary>
-/// How one landing is seen while riding along, on Mars or on Titan. From ten minutes before the craft enters the atmosphere the camera is to the side of the path
+/// How one landing is seen while riding along, on Mars or on Titan, or how Galileo's probe sinks into Jupiter. From ten minutes before the craft enters the atmosphere the camera is to the side of the path
 /// (<see cref="RideCamera.LandingAim"/>). After the touchdown it rises until all of the planet is in view, with the landing place on the near side,
 /// and then turns with the planet, so that day and night pass over a place that stays in front.
 /// <para>
@@ -14,6 +14,9 @@ namespace SolarSystem3D.Core.Missions;
 /// The view depends on the date only. It is therefore the same however the user came to the date, and with the clock running either way. The side
 /// of the path is chosen once, in axes that turn with the planet: the one from which the view rolls less to end with the planet's north up. For a craft
 /// that comes in from the west or the east the camera looks north.
+/// </para>
+/// <para>
+/// A planet with no ground (<see cref="LandingSite.HasGround"/>) has only the way down: at its end the path ends, and with it this view.
 /// </para>
 /// </summary>
 public sealed class LandingView
@@ -60,8 +63,11 @@ public sealed class LandingView
         _entryJd = AstroTime.ToJulianDayTT(_entry.Utc);
         LandedJd = _site.LandedFromJd(craft.Track);
         FromJd = AstroTime.ToJulianDayTT(_entry.Utc - Lead);
-        var touchdown = mission.Events.Single(e => e.Utc == _site.TouchdownUtc);
-        _riseDays = RiseSeconds * 2 * touchdown.SlowHalfWidth.TotalDays / MissionPace.EventSeconds;
+        if (_site.HasGround)
+        {
+            var touchdown = mission.Events.Single(e => e.Utc == _site.TouchdownUtc);
+            _riseDays = RiseSeconds * 2 * touchdown.SlowHalfWidth.TotalDays / MissionPace.EventSeconds;
+        }
 
         Vector3d Place(double jd) => OnPlanet(craft.RelativePositionAt(jd) - craft.BodyPositionAt(_site.BodyId, jd), jd);
         _ground = Place(LandedJd);
@@ -82,7 +88,7 @@ public sealed class LandingView
 
     /// <summary>
     /// The entry into the atmosphere: the first of the lander's events before its touchdown, on the part of its path that ends on the ground, at which it is no
-    /// higher than the top of the atmosphere (<see cref="GroundFacts.AtmosphereTopKm"/>: Mars 125.5 km, Titan 1,270 km). Huygens has its parachute after the
+    /// higher than the top of the atmosphere (<see cref="GroundFacts.AtmosphereTopKm"/>: Mars 125.5 km, Titan 1,270 km, Jupiter 450.5 km). Huygens has its parachute after the
     /// entry; on Mars the entry is the last event before the touchdown. The height counts from the body's equator, where its ground is highest.
     /// </summary>
     private static MissionEvent Entry(Mission mission, MissionCraft lander, Spacecraft craft, LandingSite site)
@@ -160,6 +166,7 @@ public sealed class LandingView
     /// </summary>
     public Matrix3d? GroundTurn(double fromJdTT, double toJdTT)
     {
+        if (!_site.HasGround) return null;
         double Grounded(double jd) => Math.Min(Math.Max(jd, LandedJd), _craft.EndJd);
         var (from, to) = (Grounded(fromJdTT), Grounded(toJdTT));
         return from == to ? null : _site.AxesAt(to) * _site.AxesAt(from).Transpose();

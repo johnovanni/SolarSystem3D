@@ -968,7 +968,7 @@ public class MissionsViewModelTests(ITestOutputHelper output)
 
         void Expect(MissionCraft followed, bool huygensFree, string where)
         {
-            bool onCassini = followed == Cassini;
+            bool onCassini = followed == Cassini, beforeLaunch = vm.Clock.Utc < CassiniHuygens.LaunchUtc; // then Cassini does not carry it yet, and no reason is given
             Assert.True(followed == missions.Session.Following, where);
             Assert.Equal(followed.Name, missions.Craft!.Name);
             Assert.Equal(followed.Name, vm.SelectedTitle);
@@ -977,9 +977,9 @@ public class MissionsViewModelTests(ITestOutputHelper output)
             Assert.Equal([onCassini, !onCassini], choices.Select(c => c.IsFollowed));
             Assert.Equal([true, huygensFree], choices.Select(c => c.CanFollow));
             Assert.Equal([true, huygensFree], choices.Select(c => missions.FollowCraftCommand.CanExecute(c.Craft)));
-            Assert.Equal(huygensFree ? "" : RidesOnCassini, missions.CraftNote);
+            Assert.Equal(huygensFree || beforeLaunch ? "" : RidesOnCassini, missions.CraftNote);
             Assert.Equal(onCassini ? "Cassini, followed" : "Cassini", choices[0].SpokenName);
-            Assert.Equal(!onCassini ? "Huygens, followed" : huygensFree ? "Huygens" : "Huygens, rides on Cassini until December 25, 2004", choices[1].SpokenName);
+            Assert.Equal(!onCassini ? "Huygens, followed" : huygensFree || beforeLaunch ? "Huygens" : "Huygens, rides on Cassini until December 25, 2004", choices[1].SpokenName);
         }
 
         // Carried: on the launch pad, on the way to Saturn and in orbit before the separation. A press does nothing.

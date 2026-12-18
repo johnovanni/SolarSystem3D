@@ -214,7 +214,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         _main.SelectedBody = view?.Selected is { } body ? _main.System!.Current(body) : null;
         Scene?.Leave(view?.Scene);
         (Craft, _allCraft, CraftChoices, CraftNote, _easeFrom) = (null, [], [], "", null);
-        (CloseUpBody, CloseUpNote) = (null, "");
+        (CloseUpBody, CloseUpNote, DepthNote) = (null, "", "");
         OnMissionChanged();
         _main.RefreshInfo(); // at once, also if the clock runs
     }
@@ -222,7 +222,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private void OnMissionChanged()
     {
         // With two craft each event says whose it is: "Huygens: Landing".
-        Timeline = Events.Select((e, k) => new MissionEventItem(e, k == 0, k == Events.Count - 1, CraftChoices.Count > 0 ? Current!.CraftFor(e.CraftId).Name : null)).ToArray();
+        Timeline = Events.Select((e, k) => new MissionEventItem(e, k == 0, k == Events.Count - 1, CraftChoices.Count > 0 ? Current!.CraftFor(e.CraftId).InTimeline : null)).ToArray();
         MarkTimeline();
         MarkCraftChoices();
         foreach (var item in _items) item.IsOn = item.Mission == Current;
@@ -318,7 +318,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PathNote), nameof(HasNotes))]
     private string? _pathSeenFrom;
 
-    /// <summary>Whether the path is drawn over the ground of that planet, and turns with it: during a landing and after it. Set by the scene.</summary>
+    /// <summary>Whether the path is drawn over the ground of that planet, and turns with it: during a landing and after it, and as the probe sinks into Jupiter. Set by the scene.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PathNote))]
     private bool _pathTurnsWithTheGround;
@@ -327,6 +327,11 @@ public sealed partial class MissionsViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNotes))]
     private string _mapNote = "";
+
+    /// <summary>Says that the probe followed is below Jupiter's cloud tops: its marker shows although it is just inside the planet. Set by the scene.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNotes))]
+    private string _depthNote = "";
 
     /// <summary>
     /// With "Body size" above 1 a planet can be so large that a craft in flight is inside it. The number is as the slider shows it, but with decimals where that would be 1.
@@ -360,9 +365,10 @@ public sealed partial class MissionsViewModel : ObservableObject
         OnPropertyChanged(nameof(HasNotes));
     }
 
-    public bool HasNotes => PathNote != "" || MapNote != "" || SizeNote != "" || CloseUpNote != "";
+    public bool HasNotes => PathNote != "" || DepthNote != "" || MapNote != "" || SizeNote != "" || CloseUpNote != "";
 
     public string PathNote => PathSeenFrom is null ? ""
+        : PathTurnsWithTheGround && Session.Following?.Landing is { HasGround: false } ? $"Path shown turning with {PathSeenFrom}"
         : PathTurnsWithTheGround ? $"Path shown over the ground of {PathSeenFrom}, turning with it"
         : $"Path shown as seen from {PathSeenFrom}";
 
@@ -688,9 +694,10 @@ public sealed partial class MissionsViewModel : ObservableObject
         foreach (var choice in CraftChoices)
         {
             bool followed = choice.Craft == Session.Following;
-            bool can = followed || Session.StateAt(choice.Craft, Clock.Utc) is not (MissionState.Carried or MissionState.BeforeLaunch);
+            var state = Session.StateAt(choice.Craft, Clock.Utc);
+            bool can = followed || state is not (MissionState.Carried or MissionState.BeforeLaunch);
             changed |= can != choice.CanFollow;
-            (choice.IsFollowed, choice.CanFollow) = (followed, can);
+            (choice.IsFollowed, choice.CanFollow, choice.IsCarried) = (followed, can, !followed && state == MissionState.Carried);
         }
         CraftNote = CraftChoices.FirstOrDefault(c => c.Reason != "")?.Reason ?? "";
         if (changed) FollowCraftCommand.NotifyCanExecuteChanged();

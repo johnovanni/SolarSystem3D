@@ -7,7 +7,7 @@ namespace SolarSystem3D.Core.Missions;
 /// Chinese news agency, Springer articles, Spaceflight Now, Universe Today and Wikipedia, each page opened and listed in the credits. The sources
 /// are in Data/Embedded/Missions/CREDITS.md (the Voyagers), MARS-CREDITS.md (the Mars missions, under "Event sources"), CASSINI-CREDITS.md
 /// (Cassini and Huygens, from NASA, JPL and ESA pages and the path files, under "Event sources"), PIONEER-CREDITS.md (the Pioneers, from NASA
-/// pages and the path files, under "Event sources") and NEWHORIZONS-CREDITS.md (the same for New Horizons). The heights in the Voyagers'
+/// pages and the path files, under "Event sources"), NEWHORIZONS-CREDITS.md and GALILEO-CREDITS.md (the same for New Horizons and Galileo). The heights in the Voyagers'
 /// messages are above the flattened planet (<see cref="SurfaceHeight"/>), rounded to 1,000 km, or to 100 km below 100,000 km. Tests work them out again.
 /// </summary>
 public static class MissionCatalog
@@ -24,10 +24,20 @@ public static class MissionCatalog
 
     private const string HuygensSource = "NASA/JPL, Huygens path file (NAIF archive); entry and descent from the Huygens team (NASA's Planetary Data System)";
 
+    private const string GalileoSource = "NASA/JPL, Galileo path files (NAIF archive)";
+
+    private const string GalileoProbeSource = "NASA/JPL, Galileo probe path file (NAIF archive); entry and fall from the probe's own data (NASA's Planetary Data System)";
+
+    /// <summary>Galileo's end in Jupiter, where its path ends (GALILEO-CREDITS.md).</summary>
+    private static readonly DateTime GalileoEnd = new(2003, 9, 21, 18, 57, 0, DateTimeKind.Utc);
+
     /// <summary>Cassini's last signal, where its path ends (CASSINI-CREDITS.md).</summary>
     private static readonly DateTime CassiniEnd = new(2017, 9, 15, 10, 32, 0, DateTimeKind.Utc);
 
-    /// <summary>Huygens' separation and Cassini's end are slow for an hour either way; the equinox and the photo of Earth for a day.</summary>
+    /// <summary>
+    /// Huygens' separation, the release of Galileo's probe and the two ends are slow for an hour either way; the equinox, the photo of Earth and the comet at Jupiter for a
+    /// day. Galileo's burn into orbit too has an hour: a day would begin before the probe's entry, and take the view away from the probe just then.
+    /// </summary>
     private static readonly TimeSpan SeparationSlow = TimeSpan.FromHours(1), EndSlow = TimeSpan.FromHours(1), DaySlow = TimeSpan.FromDays(1);
 
     /// <summary>Around the launch, 6 hours either way: long enough to watch Earth fall away behind the craft.</summary>
@@ -116,6 +126,72 @@ public static class MissionCatalog
             Other("Interstellar space", "2018-11-05 12:00", "interstellar space",
                 "Voyager 2 becomes the second spacecraft to reach interstellar space, about 18 billion km from the Sun."),
         })) { Source = VoyagerSource },
+
+        // Galileo and its probe. Every date and fact is from a page that was read, listed in GALILEO-CREDITS.md under "Event sources". A closest approach is at the
+        // second nearest (not the minute, as these passes are so low that the facts beside the message would then have quite another height) the least distance of the path from the body's center, and the height in its message is the path's, to three figures (tests work them out
+        // again). It can differ from a published one by some km, as the moons' radii are newer here: the credits say where.
+        new Mission("galileo", "Galileo", "Outer planets", "NASA", Utc("1989-10-18 16:53"), -77, Array.AsReadOnly(new[]
+        {
+            Launch("1989-10-19 01:29",
+                "The Space Shuttle Atlantis lifted off with Galileo from Florida on October 18, at 16:53 UTC. The path shown here starts 8.6 hours later."),
+            Planet("Venus", "1990-02-10 05:58:48", "299",
+                "Galileo passes Venus, about 16,100 km above the surface. Venus's gravity speeds it up, the first of three pushes on its way to Jupiter."),
+            Planet("Earth", "1990-12-08 20:34:34", "399",
+                "Galileo swings past Earth, about 960 km up, and gains speed. It will be back in two years."),
+            Event("Gaspra", "1991-10-29 22:36:46",
+                "Galileo is the first spacecraft to visit an asteroid. It passes Gaspra, an uneven rock about 18 km long, at about 1,600 km.", AsteroidSlow, "Gaspra", "20000951"),
+            Event("Earth again", "1992-12-08 15:09:25",
+                "Galileo passes Earth a second time, about 303 km up. Now it is fast enough to reach Jupiter.", PlanetSlow, "Earth", "399"),
+            Event("Ida", "1993-08-28 16:52:05",
+                "Galileo passes the asteroid Ida at about 2,390 km. Its pictures show a tiny moon, Dactyl, the first known of an asteroid (not drawn here).",
+                AsteroidSlow, "Ida", "20000243"),
+            // NASA's time for the first of the pictures, as seen from Earth. At Galileo, which was nearer, it was half an hour earlier.
+            Event("Comet hits Jupiter", "1994-07-22 08:06",
+                "From 238 million km away, Galileo sees the last piece of Comet Shoemaker–Levy 9 hit Jupiter, on the side turned away from Earth.", DaySlow, "the comet", "599"),
+            // The first tenth of a second on the probe's own path.
+            Probe(Event("Release", "1995-07-13 05:30:01.4",
+                "The probe separates from Galileo, about 82 million km from Jupiter. It coasts there for five months.", SeparationSlow, "the release", "599")),
+            Probe(Event("Entering the atmosphere", "1995-12-07 22:04:44",
+                "The probe hits Jupiter's air about 450 km above the cloud tops, at 47 km/s. Its heat shield slows it, at up to 228 times the pull of gravity on Earth.",
+                EntrySlow, "entry into the atmosphere", "599")),
+            Probe(Event("Parachute", "1995-12-07 22:07:30",
+                "The probe's parachute opens, 53 seconds late, about 23 km above the cloud tops. It sinks into Jupiter and radios what it measures to Galileo.",
+                EntrySlow, "the parachute", "599")),
+            Probe(Event("Last data", "1995-12-07 23:06:09",
+                "The probe falls silent about 132 km below the cloud tops, where the pressure is 22 times that of the air on Earth's ground.", LandingSlow, "the last data", "599")),
+            Event("Arrival at Jupiter", "1995-12-08 00:27",
+                "Galileo fires its main engine for 49 minutes, nearly 7 hours after passing Io. It is the first spacecraft to go into orbit around Jupiter.",
+                SeparationSlow, "the burn into orbit", "599"),
+            Moon("Ganymede", "1996-06-27 06:29:07", "503",
+                "Galileo passes Ganymede, about 838 km above the surface, and finds that it has a magnetic field of its own: the first moon known to have one."),
+            Moon("Europa", "2000-01-03 17:59:43", "502",
+                "Galileo passes Europa, about 356 km above the surface. The magnetic field it measures there is a strong sign of a salty ocean under the ice."),
+            Moon("Callisto", "2001-05-25 11:23:58", "504",
+                "Galileo passes Callisto, about 131 km above the surface, its closest pass of this moon. Callisto's gravity turns it toward Io."),
+            Moon("Io", "2002-01-17 14:08:28", "501",
+                "Galileo passes Io, about 103 km above the surface, its closest pass of this moon. It had just switched to standby, so it took no pictures."),
+            Moon("Amalthea", "2002-11-05 06:18:40", "505",
+                "Galileo passes little Amalthea, about 169 km above the surface. The moon's weak pull on it suggests that Amalthea is a loose pile of rubble."),
+            Event("The end", "2003-09-21 18:56",
+                "Galileo falls into Jupiter and burns up at 18:57 UTC. It was sent there so that it could never hit Europa, which may have an ocean under its ice.",
+                EndSlow, "the end", "599"),
+        })) { SearchWords = "first asteroid probe orbiter io europa ganymede callisto dactyl shoemaker-levy", Source = GalileoSource, EndUtc = GalileoEnd,
+              Craft = [
+                  new MissionCraft("galileo", "Galileo", -77) { Source = GalileoSource, EndUtc = GalileoEnd,
+                      EndNote = "Galileo burned up in Jupiter on September 21, 2003, so that it could never hit Europa, which may have an ocean under its ice.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Predicted] = "The navigation team's forecast for the last eight days, carried on from its path fitted to tracking until September 13, 2003.",
+                      } },
+                  new MissionCraft("galileo-probe", "Galileo probe", -344) { Landing = LandingSites.GalileoProbe, CarriedById = "galileo", InSentence = "The probe", InTimeline = "Probe",
+                      Source = GalileoProbeSource, EndUtc = LandingSites.GalileoProbe.TouchdownUtc,
+                      EndNote = "The Galileo probe sent data for about an hour as it sank into Jupiter. Heat and pressure then destroyed it.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "Fitted to radio tracking until the entry. In the fall, the height is from the probe's own sensors, and the place over Jupiter is " +
+                                                "worked out from its tracked entry and the winds that its signal showed.",
+                      } },
+              ] },
 
         // Cassini and Huygens. Every date, time, distance and place is from a page that was read, listed in CASSINI-CREDITS.md under "Event sources".
         // A closest approach is at the minute nearest the least height of Cassini's path above the body's IAU shape, and the height in its message is
@@ -343,6 +419,9 @@ public static class MissionCatalog
 
     /// <summary>An event of Huygens, not of the mission's main craft.</summary>
     private static MissionEvent Huygens(MissionEvent e) => e with { CraftId = "huygens" };
+
+    /// <summary>An event of Galileo's probe.</summary>
+    private static MissionEvent Probe(MissionEvent e) => e with { CraftId = "galileo-probe" };
 
     private static MissionEvent Event(string name, string utc, string message, TimeSpan slow, string slowedFor, string? bodyId) =>
         Event(name, Utc(utc), message, slow, slowedFor, bodyId);

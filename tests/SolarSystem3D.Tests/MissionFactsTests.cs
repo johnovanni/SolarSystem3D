@@ -34,7 +34,8 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
             {
                 var facts = At(m, e.Utc);
                 Assert.Contains(e.LookAtBodyId, new[] { facts.Nearest.Body.Id, facts.Moon?.Body.Id, facts.Asteroid?.Body.Id });
-                Assert.True(facts.Nearest.Body is Planet || m.Id == "new-horizons"); // Pluto, a dwarf planet, and it is the nearest one at Arrokoth too
+                // Pluto, a dwarf planet, and it is the nearest one at Arrokoth too. In the asteroid belt Ceres can be nearest, as at Gaspra.
+                Assert.True(facts.Nearest.Body is Planet || m.Id == "new-horizons" || facts.Asteroid is not null);
                 // A planet without moons (Venus, passed twice by Cassini) has none to name (controller's ruling on Task 3). The app names a moon only
                 // where it has the moon's tracked position, so Cassini's Jupiter, 9.7 million km away, and its events in orbit around Saturn may name
                 // none: the moon is required for a flyby within 5 million km on a path with no long stay in orbit, the limits of the other two rulings.

@@ -46,7 +46,13 @@ public static class MissionMessages
                 // This also shows between the real launch and the start of the path, so it must not say that the launch is still to come.
                 var start = m.Events[0].Utc;
                 // A path that starts at the launch itself, as Mars Pathfinder's does, is not "0 minutes after launch".
-                string after = (start - m.LaunchUtc).TotalMinutes < 1 ? "at the launch" : string.Create(Inv, $"{(start - m.LaunchUtc).TotalMinutes:0} minutes after launch");
+                // Galileo's starts hours after it, as the Space Shuttle first took it into orbit.
+                string after = (start - m.LaunchUtc).TotalMinutes switch
+                {
+                    < 1 => "at the launch",
+                    < 120 and var minutes => string.Create(Inv, $"{minutes:0} minutes after launch"),
+                    var minutes => string.Create(Inv, $"{minutes / 60:0.0} hours after launch"),
+                };
                 return new MissionMessage("Before the path starts", "", string.Create(Inv,
                     $"{m.Name} is not shown on this date. Its path starts on {start:MMMM d, yyyy}, at {start:HH:mm} UTC, {after}."));
             case MissionState.Carried:
@@ -54,7 +60,7 @@ public static class MissionMessages
                 var carrier = m.CraftFor(craft.CarriedById);
                 var own = AstroTime.FromJulianDayUtc(PathData.Default.Track(craft.NaifId).StartJd); // TT, a minute ahead of UTC
                 own = own.AddSeconds(-AstroTime.TtMinusUtcSeconds(own));
-                return new MissionMessage($"Carried by {carrier.Name}", "", string.Create(Inv, $"{craft.Name} rides on {carrier.Name} until {own:MMMM d, yyyy}."));
+                return new MissionMessage($"Carried by {carrier.Name}", "", string.Create(Inv, $"{craft.InSentence} rides on {carrier.Name} until {own:MMMM d, yyyy}."));
             case MissionState.AfterEnd:
                 // A craft that stands on the ground has no "predicted path": the app only shows it until its mission's end. A craft whose path ends
                 // for a reason of its own says only that, in its own words ("Cassini burned up in Saturn's atmosphere..."), with no title: its note

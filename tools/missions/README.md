@@ -1,8 +1,8 @@
 # Mission path tools
 
-Five tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
-`build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, and `build_newhorizons_paths.py` New Horizons (the last four
-at the end).
+Six tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
+`build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, `build_newhorizons_paths.py` New Horizons, and
+`build_galileo_paths.py` Galileo and its probe (the last five at the end).
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
 planets they passed during the flybys. The app never runs it; only this tool uses the network.
@@ -248,3 +248,51 @@ from telescopes, moved to meet it. An asteroid's track must run from 1949-01-01 
 | Step between pieces, with the app's planets and Arrokoth | 0.20 km at most |
 
 The file is 114,012 bytes; about 46,000 of them are Arrokoth.
+
+## Galileo and its probe: `build_galileo_paths.py`
+
+It makes `galileo.paths`: Galileo (-77) from the end of its upper stage's burns, 1989-10-19 01:28:37 UTC, to its end in Jupiter, 2003-09-21 18:57:00 UTC; its probe (-344) from the
+release, 1995-07-13 05:30:01 UTC, to its last data in Jupiter's air, 1995-12-07 23:06:14 UTC; the four big moons of Jupiter and Amalthea during the passes; and the asteroids Gaspra
+(20000951) and Ida (20000243) from 1949 to 2051. All of it is solid but Galileo's last eight days. It has the same four commands and uses the same venv, and parts of `build_paths.py`,
+`build_cassini_paths.py` and `build_pioneer_paths.py`.
+
+```
+tools/missions/.cache/venv/Scripts/python tools/missions/build_galileo_paths.py fetch      # then build, reference, check
+```
+
+- **fetch** downloads five path files from NAIF and four tables of the probe from NASA's Planetary Data System, with their labels (about 66 MB, into `.cache/galileo-kernels`; it stops if a
+  file has changed), and NAIF's leap seconds and planet shapes into Cassini's folder if they are not there. From JPL Horizons it asks for the moons every hour (Amalthea every half hour) from
+  1995 to 2003 and the two asteroids every 5 days, into `.cache/galileo-horizons`.
+- **build** first checks the passes of Gaspra and Ida against the file's own label, the probe's fall against its tables, and every closest approach against the published figures. Then it
+  joins, fits and writes the file, and `GALILEO-CREDITS.md` down to "Event sources". It stops if a piece would have to move by over 1,000 km, or an asteroid by over 500 km.
+- **reference** writes `galileo-reference.json` for the tests: 20 random dates for each file, label and center, and one more in every piece in cruise; the probe's fall every 10 seconds, from
+  its tables; 20 for each moon and asteroid; the corrections; and the eleven closest approaches.
+- **check** compares the written file with those and with the app's planets, and makes sure that no moon has the same dates in another `.paths` file.
+
+To try something out, set the environment variable `GALILEO_OUT` to a folder: the three files are then written there.
+
+**Sources.** The navigation team's reconstruction of the cruise (29 solutions, one after the other) to 1995-07-01, of the approach to 1995-11-21, then JPL's reconstruction of 2021 to
+2002-11-26, which goes with the moons as known now, and the navigation team's last file: reconstruction to 2003-09-13 13:58:56 UTC, then forecast.
+
+**Gaspra and Ida.** For a day to each side of a pass the path is stored from the asteroid, as the navigation team measured it, and laid around JPL's asteroid of today. That shift fades over 5
+days. The file's own asteroids are not quite those of its solutions: that is found from the jumps where it changes to them and back, and taken off.
+
+**The probe's fall.** The place over Jupiter is from `probetrj.tab`, a calculation from the tracked entry, carried east by the wind that was measured from the probe's signal. The height is from
+its own sensors, two tables with 19 seconds between them that a smooth curve bridges. `GALILEO-CREDITS.md` has the details, with the two compared.
+
+**Centers.** Earth for three days, Venus for four, Earth for five and for six around its two passes, Gaspra and Ida for two, and Jupiter from 1995-11-21 to the end. The fit is within 10 km in
+cruise, 1 km at Jupiter, and 0.1 km near Earth, Venus and the asteroids, within 1,500 km of a moon, and in the probe's fall.
+
+### Result (2026-12-18)
+
+| | |
+|---|---|
+| Moves between solutions | 659 km at most (1992-10-20), in cruise; 407 km in Jupiter orbit (2003-01-28); 5.8 km at most between the 33 parts of the reconstruction of 2021 |
+| Shift at Gaspra and Ida | 126 and 281 km; the passes 1,600.8 and 2,391.2 km from the center, as measured |
+| Reference dates where no correction reaches | worst 4.9 km in cruise, 0.94 km at Jupiter, 0.03 km near Earth, Venus and the asteroids |
+| The probe's fall | within 0.07 km of its sensors' height and 0.19 km of its place; 132.5 km below the 1-bar level at the last data; the wind carried it 575 km |
+| Closest approaches of the moons, from their centers | within 0.1 km of the navigation team's, Amalthea 3.4 km (they give 11.7 km as its uncertainty) |
+| Moons and asteroids | 0.86 km and 8.4 km at most from Horizons |
+| Step between pieces, with the app's planets and asteroids | 3.2 km at most |
+
+The file is 620,324 bytes: 484,000 of them are Galileo, 90,000 the two asteroids.

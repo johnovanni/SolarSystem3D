@@ -49,7 +49,7 @@ public sealed partial class MissionEventItem(MissionEvent e, bool isFirst, bool 
 /// A button for one craft of a mission that has two: "Cassini" or "Huygens". The followed one is pressed, with a check mark and not only a color. One that
 /// cannot be followed, as Huygens while Cassini carries it, is greyed, and the panel says why beside it.
 /// </summary>
-/// <param name="carried">Why it cannot be followed while it is carried or before the launch, or empty for a craft that is never carried.</param>
+/// <param name="carried">Why it cannot be followed while it is carried, or empty for a craft that is never carried.</param>
 public sealed partial class CraftChoice(MissionCraft craft, string carried) : ObservableObject
 {
     public MissionCraft Craft { get; } = craft;
@@ -61,17 +61,22 @@ public sealed partial class CraftChoice(MissionCraft craft, string carried) : Ob
 
     /// <summary>Whether it can be followed now: not while it is carried by the other one or before the launch, when there is nothing of it to see.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SpokenName), nameof(Reason))]
+    [NotifyPropertyChangedFor(nameof(SpokenName))]
     private bool _canFollow = true;
 
-    /// <summary>Why it cannot be followed, as a sentence ("Huygens rides on Cassini until December 25, 2004."), or empty.</summary>
-    public string Reason => CanFollow ? "" : carried;
+    /// <summary>Whether the other craft carries it now. Not before the launch: then neither is flying.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SpokenName), nameof(Reason))]
+    private bool _isCarried;
+
+    /// <summary>Why it cannot be followed, as a sentence ("Huygens rides on Cassini until December 25, 2004."), or empty: also before the launch, when that would not be true yet.</summary>
+    public string Reason => IsCarried ? carried : "";
 
     /// <summary>On the button: "✓ Cassini" for the craft followed, "Huygens" for the other.</summary>
     public string Text => IsFollowed ? $"✓ {Craft.Name}" : Craft.Name;
 
     /// <summary>For a screen reader: "Cassini, followed", "Huygens", or "Huygens, rides on Cassini until December 25, 2004".</summary>
     public string SpokenName => IsFollowed ? $"{Craft.Name}, followed"
-        : !CanFollow && Reason.StartsWith(Craft.Name + " ", StringComparison.Ordinal) ? $"{Craft.Name},{Reason[Craft.Name.Length..].TrimEnd('.')}"
+        : Reason.StartsWith(Craft.InSentence + " ", StringComparison.Ordinal) ? $"{Craft.Name},{Reason[Craft.InSentence.Length..].TrimEnd('.')}"
         : Craft.Name;
 }

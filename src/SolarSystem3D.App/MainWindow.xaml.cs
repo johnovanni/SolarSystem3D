@@ -225,7 +225,10 @@ public partial class MainWindow : Window
         {
             var before = (camera.Position, camera.LookDirection, camera.UpDirection);
             await NextFrameAsync();
-            still = _controller.Missions.IsFlying || before != (camera.Position, camera.LookDirection, camera.UpDirection) ? 0 : still + 1;
+            // On some dates the last digits of the view go on changing from frame to frame: less than a billionth of its size counts as standing still.
+            double size = 1e-9 * camera.LookDirection.Length;
+            bool moved = (camera.Position - before.Position).Length > size || (camera.LookDirection - before.LookDirection).Length > size || (camera.UpDirection - before.UpDirection).Length > 1e-9;
+            still = _controller.Missions.IsFlying || moved ? 0 : still + 1;
             if (DateTime.UtcNow > deadline) throw new TimeoutException("The camera did not come to rest.");
         }
     }

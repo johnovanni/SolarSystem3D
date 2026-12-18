@@ -229,7 +229,22 @@ public sealed class SceneRenderer
     private Point? CraftOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders, Spacecraft? craft)
     {
         if (craft is not { HasPosition: true }) return null;
-        return craft.IsLanded ? GroundOnScreen(proj, occluders, craft.Landing!) : OnScreen(proj, occluders, ToScene(craft), craft.Landing);
+        if (craft.IsLanded) return GroundOnScreen(proj, occluders, craft.Landing!);
+        // Galileo's probe sinks below Jupiter's cloud tops, just inside the globe as it is drawn. Its marker shows as long as the cloud tops straight above it do.
+        if (CloudTopsAbove(craft) is { } above)
+            return !IsBehind(proj, occluders, above, craft.Landing) && proj.TryProject(ToScene(craft), out var at) && proj.IsOnScreen(at) ? at : null;
+        return OnScreen(proj, occluders, ToScene(craft), craft.Landing);
+    }
+
+    /// <summary>
+    /// The point of the globe's surface straight above a craft that has sunk a little way into a planet with no ground, or null: for any other craft, for one still outside, and with the
+    /// planet drawn too large.
+    /// </summary>
+    private Point3D? CloudTopsAbove(Spacecraft craft)
+    {
+        if (craft.Landing is not { HasGround: false } site || _system!.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId) is not { } planet || GlobeRenderer.DrawScale(planet, _options.BodyScale) > 1.001) return null;
+        double height = SurfaceHeight.Km(planet, craft.Position, SimulationUtc);
+        return height < 0 ? ToScene(craft.Position + (craft.Position - planet.Position).Normalized() * (-height / AuKm)) : null;
     }
 
     /// <summary>Where a point of the scene is on screen, or null if it is out of view or behind a ball.</summary>
@@ -237,9 +252,13 @@ public sealed class SceneRenderer
     /// A landing place that the point is at, or may be near: the planet there hides everything round its edge, down to the ground. (A name may shine through
     /// a ball that it belongs to, so the usual rule does not hide what is just above the surface.)
     /// </param>
-    private Point? OnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders, Point3D p, LandingSite? near)
+    private Point? OnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders, Point3D p, LandingSite? near) =>
+        proj.TryProject(p, out var screen) && proj.IsOnScreen(screen) && !IsBehind(proj, occluders, p, near) ? screen : null;
+
+    /// <summary>Whether a point of the scene is behind a ball, seen from the camera.</summary>
+    /// <param name="near">As for <see cref="OnScreen"/>.</param>
+    private bool IsBehind(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders, Point3D p, LandingSite? near)
     {
-        if (!proj.TryProject(p, out var screen) || !proj.IsOnScreen(screen)) return null;
         var (eye, point) = (new Vector3d(proj.Eye.X, proj.Eye.Y, proj.Eye.Z), new Vector3d(p.X, p.Y, p.Z));
         foreach (var (body, ball) in occluders)
         {
@@ -255,9 +274,9 @@ public sealed class SceneRenderer
                 hidden = _globes.OrientationOf(body) is { } orientation && GlobeCatalog.TryGet(body.Id, out var spec)
                     ? Occlusion.IsHidden(eye, point, ball, orientation * new Vector3d(0, 0, 1), spec.PolarRatio)
                     : Occlusion.IsHidden(eye, point, [ball]);
-            if (hidden) return null;
+            if (hidden) return true;
         }
-        return screen;
+        return false;
     }
 
     /// <summary>Whether a point is inside a ball as it is drawn: a globe flattened at its poles, or a round ball.</summary>
@@ -283,10 +302,10 @@ public sealed class SceneRenderer
         return OnScreen(proj, occluders, ToScene(planet.Position + site.FromCenterAt(_system.JulianDateTT, scale)), site);
     }
 
-    /// <summary>Where to mark the place that the craft will land on, or null: only while it comes in, and not where its planet looks small.</summary>
+    /// <summary>Where to mark the place that the craft will land on, or null: only while it comes in, not where its planet looks small, and not on a planet with no ground.</summary>
     private Point? LandingPlaceOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders)
     {
-        if (_landing is null || !_landing.IsComingDown(_system!.JulianDateTT) || _system.Craft?.Landing is not { } site) return null;
+        if (_landing is null || !_landing.IsComingDown(_system!.JulianDateTT) || _system.Craft?.Landing is not { HasGround: true } site) return null;
         return occluders.Any(o => o.Body.Id == site.BodyId && proj.PixelSize(2 * o.Ball.Radius, new Point3D(o.Ball.Centre.X, o.Ball.Centre.Y, o.Ball.Centre.Z)) >= GlobeThresholds.NamesPx)
             ? GroundOnScreen(proj, occluders, site) : null;
     }
