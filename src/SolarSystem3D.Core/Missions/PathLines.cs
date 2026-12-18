@@ -254,6 +254,29 @@ public static class PathLines
         return (builder.Past, builder.Future);
     }
 
+    /// <summary>
+    /// A dashed stretch as seen from the Sun, as a build of the whole line draws it, with each dash that the craft is not on taken from <paramref name="kept"/>
+    /// (<see cref="StayDashes"/>). Where the dashes lie is chosen again for the camera each time, from the points in <paramref name="known"/>.
+    /// </summary>
+    /// <param name="kept">The pieces of a dash between two points, and how near the camera is to it if it is drawn with fewer pieces (infinite if it is not).</param>
+    internal static (List<Point> Past, List<Point> Future, double Clearance) BuildDashes(PathTrack track, double jdNow, double jdFrom, double jdTo,
+        Func<string, double, Vector3d> bodyPositionAt, PathView view, Dictionary<double, Point> known, double shortestAu,
+        Func<Point, Point, (IReadOnlyList<Point> Pieces, double Away)> kept)
+    {
+        var builder = new Builder(track, SunId, jdNow, bodyPositionAt, view, known, shortestAu, null) { KeptDash = kept };
+        builder.Add(jdFrom, jdTo, solid: false);
+        return (builder.Past, builder.Future, builder.Clearance);
+    }
+
+    /// <summary>The pieces of one dash between two dates as seen from the Sun, with no craft on it. They depend on the path alone, and not on the camera.</summary>
+    internal static List<Point> DashPieces(PathTrack track, double jdFrom, double jdTo, Func<string, double, Vector3d> bodyPositionAt,
+        Dictionary<double, Point> known, double shortestAu)
+    {
+        var builder = new Builder(track, SunId, double.NegativeInfinity, bodyPositionAt, new PathView(), known, shortestAu, null);
+        builder.AddDash(jdFrom, jdTo);
+        return builder.Future;
+    }
+
     /// <summary>The date halfway along a piece, as a build cuts it.</summary>
     internal static double MiddleJd(Point a, Point b) => a.Jd + (b.Jd - a.Jd) / 2;
 
@@ -284,6 +307,9 @@ public static class PathLines
 
         public double Clearance { get; private set; } = double.PositiveInfinity;
 
+        /// <summary>Where the pieces of a dash that the craft is not on come from, if they are kept; null to work them out.</summary>
+        public Func<Point, Point, (IReadOnlyList<Point> Pieces, double Away)>? KeptDash { get; init; }
+
         /// <summary>Pieces made before, in their place.</summary>
         public void Insert(List<Point> past, List<Point> future)
         {
@@ -300,6 +326,8 @@ public static class PathLines
             if (solid) Solid(a, b);
             else Dashes(a, b);
         }
+
+        public void AddDash(double from, double to) => Dash(At(from), At(to));
 
         private Point At(double jd)
         {
@@ -358,7 +386,14 @@ public static class PathLines
             {
                 Point start = At(a.Jd + from * eighth), end = At(a.Jd + to * eighth);
                 if (!IsOpen(a, start) || !IsOpen(end, b)) continue;
-                Dash(start, end);
+                if (KeptDash is null)
+                {
+                    Dash(start, end);
+                    return;
+                }
+                var (pieces, away) = KeptDash(start, end);
+                (end.Jd <= _now ? Past : Future).AddRange(pieces);
+                Clearance = Math.Min(Clearance, away);
                 return;
             }
         }

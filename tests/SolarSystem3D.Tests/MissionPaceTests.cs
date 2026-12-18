@@ -402,7 +402,7 @@ public class MissionPaceTests(ITestOutputHelper output)
 
     /// <summary>
     /// Around Saturn, where Cassini's path stays centered on one planet for years, the automatic speed is at most 5 days per real second, and it eases
-    /// down to that on the way in. The Voyagers' flybys stay centered on a planet for up to 92 days and are not slowed (<c>TenMissionsUnchanged</c>).
+    /// down to that on the way in. The Voyagers' flybys stay centered on a planet for up to 92 days and are not slowed (<c>ElevenMissionsUnchanged</c>).
     /// </summary>
     [Fact]
     public void InOrbitAroundSaturnCassiniGoesAtMostFiveDaysASecond()
@@ -435,6 +435,21 @@ public class MissionPaceTests(ITestOutputHelper output)
             Assert.True(rate <= 432_000, $"{rate / 86400:F2} days a second at {utc:u}");
             Assert.Equal(MissionPace.At(m, TwoCraftMission.Cassini, utc), (rate, slowedFor));
         }
+    }
+
+    /// <summary>A long stay is one around a planet. Two years centered on a moon or an asteroid are none, and a year or less around a planet is a flyby.</summary>
+    [Theory]
+    [InlineData("599", 730, true)]
+    [InlineData("599", 360, false)]
+    [InlineData("606", 730, false)]
+    [InlineData("20486958", 730, false)]
+    [InlineData("10", 730, false)]
+    public void LongStaysAreAroundPlanetsOnly(string center, double days, bool isStay)
+    {
+        const double start = 2455197.5;
+        PathTrack.Piece Piece(double from, double to, string id) => new(from, to, PathLabel.Tracked, id, [1e6, 0, 0]);
+        var stays = MissionPace.LongStays(new PathTrack([Piece(start - 100, start, "10"), Piece(start, start + days, center), Piece(start + days, start + days + 100, "10")]));
+        Assert.Equal(isStay ? [(start, start + days, center)] : [], stays);
     }
 
     // ------------------------------------------------------------------ Cassini and Huygens

@@ -77,8 +77,8 @@ public static class MissionPace
         PathData.Default.Contains(id) ? LongStays(PathData.Default.Track(id)).Select(s => (s.Start, s.End)).ToList() : []);
 
     /// <summary>
-    /// The stretches of a path, as TT Julian dates, that stay centered on one body other than the Sun without a break for more than
-    /// <see cref="OrbitStayDays"/>, with that body: Cassini's 13 years at Saturn. The automatic speed and the view of the whole path both use them.
+    /// The stretches of a path, as TT Julian dates, that stay centered on one planet without a break for more than <see cref="OrbitStayDays"/>, with that
+    /// planet: Cassini's 13 years at Saturn. Not those centered on a moon or an asteroid. The automatic speed and the view of the whole path both use them.
     /// </summary>
     internal static IReadOnlyList<(double Start, double End, string CenterId)> LongStays(PathTrack track)
     {
@@ -87,11 +87,14 @@ public static class MissionPace
         foreach (var (start, end, _, center) in track.Stretches.Append((0.0, 0.0, PathLabel.Tracked, PathLines.SunId)))
         {
             if (run is { } r && r.Center == center && r.End == start) { run = r with { End = end }; continue; }
-            if (run is { } done && done.Center != PathLines.SunId && done.End - done.Start > OrbitStayDays) stays.Add((done.Start, done.End, done.Center));
+            if (run is { } done && Planets.Contains(done.Center) && done.End - done.Start > OrbitStayDays) stays.Add((done.Start, done.End, done.Center));
             run = (start, end, center);
         }
         return stays;
     }
+
+    /// <summary>The eight planets, by their Horizons ids.</summary>
+    private static readonly HashSet<string> Planets = ["199", "299", "399", "499", "599", "699", "799", "899"];
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, IReadOnlyList<(double Start, double End)>> Stays = new();
 

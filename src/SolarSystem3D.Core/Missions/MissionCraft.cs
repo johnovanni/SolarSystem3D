@@ -14,6 +14,12 @@ public sealed record MissionCraft(string Id, string Name, int NaifId)
     /// <summary>What to add about how far the path can be trusted. Null for nothing.</summary>
     public string? AccuracyNote { get; init; }
 
+    /// <summary>
+    /// A craft's own sentence on how good its path is, for some of the labels, such as how Juno's forecast was made. It takes the place of the usual one
+    /// (<see cref="PathLabels.Accuracy"/>). Null: the usual ones. The usual sentence for <see cref="PathLabel.Predicted"/> is true for the Voyagers only.
+    /// </summary>
+    public IReadOnlyDictionary<PathLabel, string>? AccuracyOf { get; init; }
+
     /// <summary>Until when it is shown: on its path, and then at its landing place.</summary>
     public DateTime EndUtc { get; init; } = MissionPace.PathEnd;
 

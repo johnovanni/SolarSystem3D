@@ -637,26 +637,33 @@ public class LandingTests(ITestOutputHelper output)
     /// <summary>
     /// The Voyagers and the eight Mars missions, on 40 dates each: position, whether it is shown or landed, label, state, automatic speed and what it
     /// is slowed for, the stop, and every row of the facts. Data/Missions/ten-missions-baseline.json was made by running the same calls at main cac4e1d,
-    /// before Cassini and Huygens (see the Task 2 report of the Cassini–Huygens plan).
+    /// before Cassini and Huygens (see the Task 2 report of the Cassini–Huygens plan). Cassini and Huygens, on 40 dates each, followed in turn, are in
+    /// cassini-huygens-baseline.json, made with the code of main 3891196, before the groundwork for the outer five.
     /// </summary>
     [Fact]
-    public void TenMissionsUnchanged()
+    public void ElevenMissionsUnchanged()
     {
-        using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", "ten-missions-baseline.json")));
-        var rows = file.RootElement.GetProperty("rows").EnumerateArray().ToList();
-        Assert.Equal(400, rows.Count);
-        foreach (var group in rows.GroupBy(r => r.GetProperty("mission").GetString()!))
+        static List<JsonElement> Rows(string name) => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", name)))
+            .RootElement.GetProperty("rows").EnumerateArray().ToList();
+        static string? CraftOf(JsonElement r) => r.TryGetProperty("craft", out var id) ? id.GetString() : null;
+        var (ten, two) = (Rows("ten-missions-baseline.json"), Rows("cassini-huygens-baseline.json"));
+        Assert.Equal((400, 80), (ten.Count, two.Count));
+        var groups = ten.Concat(two).GroupBy(r => (Mission: r.GetProperty("mission").GetString()!, Craft: CraftOf(r))).ToList();
+        Assert.Equal(12, groups.Count);
+        foreach (var group in groups)
         {
             Assert.Equal(40, group.Count());
-            var m = MissionCatalog.All.Single(x => x.Id == group.Key);
-            Assert.Single(m.Craft);
-            var craft = Spacecraft.For(m.Main, System);
+            var m = MissionCatalog.All.Single(x => x.Id == group.Key.Mission);
+            Assert.Equal(group.Key.Craft is null ? 1 : 2, m.Craft.Count);
+            var followed = m.CraftFor(group.Key.Craft);
+            var craft = Spacecraft.For(followed, System);
             var session = new MissionSession();
             session.Start(m, () => new BeforeMission(Utc("2026-12-17"), false, false, "1 day/s", null, null));
+            session.Follow(followed.Id);
             foreach (var r in group)
             {
                 var utc = Utc(r.GetProperty("utc").GetString()!);
-                string where = $"{m.Name} at {utc:o}";
+                string where = $"{craft.Name} at {utc:o}";
                 double jd = Tt(utc);
                 craft.UpdatePosition(jd);
                 var expected = new Vector3d(r.GetProperty("x").GetDouble(), r.GetProperty("y").GetDouble(), r.GetProperty("z").GetDouble());
@@ -666,11 +673,11 @@ public class LandingTests(ITestOutputHelper output)
                 Assert.Equal(r.GetProperty("label").GetString(), craft.Track.Covers(jd) ? craft.Track.LabelAt(jd).Text() : "");
                 Assert.Equal(r.GetProperty("state").GetString(), session.StateAt(utc).ToString());
 
-                var (rate, slowedFor) = MissionPace.At(m, m.Main, utc);
+                var (rate, slowedFor) = MissionPace.At(m, followed, utc);
                 double expectedRate = r.GetProperty("rate").GetDouble();
                 Assert.True(Math.Abs(rate - expectedRate) <= 1e-12 * expectedRate, $"{where}: rate {rate} instead of {expectedRate}");
                 Assert.Equal(r.GetProperty("slowedFor").GetString(), slowedFor?.Name);
-                var stop = MissionPace.StopAfter(m, m.Main, utc);
+                var stop = MissionPace.StopAfter(m, followed, utc);
                 Assert.Equal(r.GetProperty("stopAfter").GetString(), stop?.ToString("o", CultureInfo.InvariantCulture));
 
                 var facts = MissionFacts.At(craft, System, utc)?.Rows.Select(f => $"{f.Label}\t{f.Value}").ToArray();

@@ -33,6 +33,10 @@ public sealed class SolarSystem
     public IEnumerable<Asteroid> Asteroids => _smallBodies.OfType<Asteroid>();
     public IEnumerable<Comet> Comets => _smallBodies.OfType<Comet>();
 
+    /// <summary>The asteroids that a spacecraft passes (<see cref="MissionSmallBodies"/>). Kept apart, as there can be 200,000 others to look through.</summary>
+    public IReadOnlyList<Asteroid> PassedAsteroids => _passedAsteroids;
+    private readonly List<Asteroid> _passedAsteroids = [];
+
     /// <summary>
     /// The spacecraft of the mission that is on, or null. It moves with the clock, but it is in none of the lists above and not in the search.
     /// </summary>
@@ -98,6 +102,7 @@ public sealed class SolarSystem
     {
         foreach (var b in _smallBodies) _byName.Remove(b.Name);
         _smallBodies.Clear();
+        _passedAsteroids.Clear();
         foreach (var b in bodies)
         {
             _smallBodies.Add(b);
@@ -114,7 +119,11 @@ public sealed class SolarSystem
     public CelestialBody? Current(CelestialBody body) =>
         body == Sun || _majorBodies.Contains(body) || _smallBodies.Contains(body) ? body : _smallBodies.Find(b => b.Id == body.Id && b.Kind == body.Kind);
 
-    private void Register(CelestialBody body) => _byName.TryAdd(body.Name, body);
+    private void Register(CelestialBody body)
+    {
+        _byName.TryAdd(body.Name, body);
+        if (body is Asteroid asteroid && MissionSmallBodies.Find(body.Id) is not null) _passedAsteroids.Add(asteroid);
+    }
 
     public CelestialBody? Find(string name) => _byName.TryGetValue(name, out var b) ? b : null;
 

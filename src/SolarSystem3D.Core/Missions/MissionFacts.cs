@@ -58,6 +58,15 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// <summary>What the mission adds to the sentence on accuracy, from <see cref="Mission.AccuracyNote"/>, or null.</summary>
     public string? AccuracyNote { get; init; }
 
+    /// <summary>The craft's own sentences on accuracy for some labels, from <see cref="MissionCraft.AccuracyOf"/>, or null.</summary>
+    public IReadOnlyDictionary<PathLabel, string>? AccuracyOf { get; init; }
+
+    /// <summary>
+    /// The nearest of the asteroids that a craft passes (<see cref="MissionSmallBodies"/>), if it is within <see cref="AsteroidKm"/> and where JPL has it on this
+    /// date. Null otherwise.
+    /// </summary>
+    public NearBody? Asteroid { get; init; }
+
     /// <summary>Where the craft is coming down or has landed. Null in flight.</summary>
     public LandingSite? Site { get; init; }
 
@@ -78,6 +87,9 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
 
     /// <summary>From here in, a distance says what it is measured to: the surface or the center.</summary>
     private const double CloseKm = 10_000_000;
+
+    /// <summary>An asteroid is named from here in: farther off it is only a dot.</summary>
+    private const double AsteroidKm = 1_000_000;
 
     /// <summary>For a path that falls freely from one position, forward or back in time: all of Tianwen-1's calculated parts above the atmosphere, and Pathfinder's 49 seconds.</summary>
     private const string Coasting = "Worked out from one position and gravity, not tracked.";
@@ -116,7 +128,8 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         var facts = new MissionFacts(nearest, NearestOf(nearest.Body.Satellites.Where(m => IsWhereJplHasIt(m, jd))),
             position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, SpeedRelativeTo(craft, system.Sun, utc), craft.Track.LabelAt(jd))
         {
-            Source = craft.Source, AccuracyNote = craft.AccuracyNote, Utc = utc,
+            Source = craft.Source, AccuracyNote = craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, Utc = utc,
+            Asteroid = NearestOf(system.PassedAsteroids.Where(a => a.Orbit is FlybyMoonOrbit orbit && orbit.IsPreciseAt(jd))) is { HeightKm: < AsteroidKm } asteroid ? asteroid : null,
         };
         // Coming down when low above the body it lands on, a planet or a moon, and only if the unbroken run of the path that holds the date ends at the
         // touchdown: Tianwen-1 is just as near Mars, and low, in the minutes before its gap, three months before it lands. The body landed on takes the
@@ -134,8 +147,11 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         return facts;
     }
 
-    /// <summary>The nearest body of all: <see cref="Moon"/> where it is nearer than <see cref="Nearest"/>, as Titan is during a close pass, and otherwise <see cref="Nearest"/>.</summary>
-    public NearBody NearestBody => Moon is { } moon && moon.HeightKm < Nearest.HeightKm ? moon : Nearest;
+    /// <summary>
+    /// The nearest body of all: <see cref="Nearest"/>, or <see cref="Moon"/> where that is nearer, as Titan is during a close pass, or <see cref="Asteroid"/>, as
+    /// Gaspra is.
+    /// </summary>
+    public NearBody NearestBody => new[] { Nearest, Moon, Asteroid }.OfType<NearBody>().MinBy(b => b.HeightKm)!;
 
     private static MissionFacts OnTheGround(Spacecraft craft, SolarSystem system, LandingSite site, DateTime utc, double jd)
     {
@@ -229,7 +245,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     private List<(string, string)> FlyingRows()
     {
         var rows = new List<(string, string)>();
-        // Never "nearest body": an asteroid, a comet or a small moon may be nearer.
+        // Never "nearest body", nor "nearest asteroid": another asteroid, a comet or a small moon may be nearer.
         if (Nearest.Body is DwarfPlanet) rows.Add(("Nearest planet or dwarf planet", $"{Nearest.Body.Name}, a dwarf planet"));
         else rows.Add(("Nearest planet", Nearest.Body.Name));
         // Not "Distance to Earth", beside "Distance from Earth", which is from its center.
@@ -239,12 +255,18 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
             rows.Add(("Nearest main moon", Moon.Body.Id == MoonId ? "The Moon" : Moon.Body.Name)); // the planet also has small ones
             rows.Add(($"Distance to {(Moon.Body.Id == MoonId ? "the Moon" : Moon.Body.Name)}", Height(Moon)));
         }
+        if (Asteroid is not null)
+        {
+            rows.Add(("Asteroid nearby", Asteroid.Body.Name));
+            rows.Add(($"Distance to {Asteroid.Body.Name}", Height(Asteroid)));
+        }
         rows.Add(("Distance from the Sun", Distance(SunKm)));
         rows.Add(("Distance from Earth", EarthKm < CloseKm ? Near(EarthKm, false) + " from its center" : Distance(EarthKm)));
         rows.Add(("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)));
         rows.Add(("Speed relative to the Sun", Speed(SunSpeed)));
         rows.Add(($"Speed relative to {Nearest.Body.Name}", Speed(Nearest.Speed)));
         if (Moon is not null) rows.Add(($"Speed relative to {(Moon.Body.Id == MoonId ? "the Moon" : Moon.Body.Name)}", Speed(Moon.Speed)));
+        if (Asteroid is not null) rows.Add(($"Speed relative to {Asteroid.Body.Name}", Speed(Asteroid.Speed)));
         rows.Add(("Path", Label.Text()));
         rows.Add(("Accuracy", AccuracyText()));
         rows.Add(("Source", Source));
@@ -306,11 +328,12 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     }
 
     /// <summary>
-    /// The sentence for the label, with the mission's note after it. A path predicted from a Chinese radioed position is not one predicted from
-    /// the Voyagers' last tracking in 1992, which is what the label's own sentence says.
+    /// The sentence for the label, the craft's own if it has one, with the mission's note after it. A path predicted from a Chinese radioed position is
+    /// not one predicted from the Voyagers' last tracking in 1992, which is what the label's own sentence says.
     /// </summary>
     private string AccuracyText()
     {
+        if (AccuracyOf?.GetValueOrDefault(Label) is { } own) return AccuracyNote is null ? own : own + " " + AccuracyNote;
         if (Kind == MissionFactsKind.Descending && Label == PathLabel.Calculated) return CalculatedDescentText();
         if (Label == PathLabel.Calculated && Source != MissionCatalog.TianwenSource) return CalculatedStart;
         string sentence = IsTrackingInferred ? PathLabels.InferredTracking

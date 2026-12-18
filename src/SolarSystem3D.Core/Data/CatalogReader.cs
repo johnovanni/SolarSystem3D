@@ -117,9 +117,14 @@ public static class CatalogReader
     public static double EstimateDiameterKm(double h) => 1329.0 / Math.Sqrt(0.14) * Math.Pow(10, -h / 5);
 
     /// <summary>
-    /// Reads SBDB asteroid rows. Known dwarf planets are returned separately as <see cref="DwarfPlanet"/>s.
+    /// Reads SBDB asteroid rows. Known dwarf planets are returned separately as <see cref="DwarfPlanet"/>s. The asteroids that a spacecraft passes
+    /// (<see cref="MissionSmallBodies"/>) are where JPL has them. A downloaded catalog may leave out a faint one: then it is taken from the built-in catalog, so
+    /// that it is always there.
     /// </summary>
-    public static (List<Asteroid> Asteroids, List<DwarfPlanet> DwarfPlanets) ReadAsteroids(TextReader reader)
+    public static (List<Asteroid> Asteroids, List<DwarfPlanet> DwarfPlanets) ReadAsteroids(TextReader reader) => ReadAsteroids(reader, PathData.Default);
+
+    /// <param name="paths">Where the tracks of the asteroids that a spacecraft passes are.</param>
+    internal static (List<Asteroid> Asteroids, List<DwarfPlanet> DwarfPlanets) ReadAsteroids(TextReader reader, PathData paths)
     {
         var asteroids = new List<Asteroid>();
         var dwarfs = new List<DwarfPlanet>();
@@ -141,13 +146,32 @@ public static class CatalogReader
             }
 
             double h = Num(row, "H", 15);
+            if (MissionSmallBodies.Find(id) is { } passed)
+            {
+                asteroids.Add(new Asteroid(id, CleanAsteroidName(row["name"]), passed.RadiusKm, MissionSmallBodies.Orbit(passed, orbit, paths), h, cls, radiusIsEstimate: false));
+                continue;
+            }
             double d = Num(row, "diameter");
             bool estimate = double.IsNaN(d);
             if (estimate) d = EstimateDiameterKm(h);
             asteroids.Add(new Asteroid(id, CleanAsteroidName(row["name"]), d / 2, orbit, h, cls, estimate));
         }
+
+        var missing = MissionSmallBodies.All.Where(b => asteroids.All(a => a.Id != b.Id)).Select(b => b.Id).ToHashSet();
+        if (missing.Count > 0) asteroids.AddRange(ReadAsteroids(new StringReader(BuiltInPassedRows.Value), paths).Asteroids.Where(a => missing.Contains(a.Id)));
         return (asteroids, dwarfs);
     }
+
+    /// <summary>The header of the built-in asteroid catalog and its rows of the asteroids that a spacecraft passes.</summary>
+    private static readonly Lazy<string> BuiltInPassedRows = new(() =>
+    {
+        using var reader = CatalogStore.OpenEmbedded(CatalogStore.AsteroidsFile);
+        var rows = new List<string> { reader.ReadLine()! };
+        while (reader.ReadLine() is { } line)
+            if (MissionSmallBodies.Find(line.Split('\t', 2)[0]) is not null) rows.Add(line);
+        return rows.Count == 1 + MissionSmallBodies.All.Count ? string.Join('\n', rows)
+            : throw new InvalidDataException("The built-in asteroid catalog lacks an asteroid that a spacecraft passes.");
+    });
 
     // ---------------------------------------------------------------- comets
 

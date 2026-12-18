@@ -14,7 +14,7 @@ File format, little-endian:
     per track: int32 NAIF id (-31 Voyager 1, -32 Voyager 2, or a moon); int32 piece count; then per piece:
         float64 start JD; float64 end JD (TDB)
         int32 center id (10 Sun, 399 Earth, 599, 699, 799, 899; a planet's own center, not its system's)
-        int32 label (0 Tracked, 1 Approximate, 2 Predicted, 3 Calculated, 4 Tracked by volunteers); int32 degree
+        int32 label (0 Tracked, 1 Approximate, 2 Predicted, 3 Calculated, 4 Tracked by volunteers, 5 old NASA files); int32 degree
         x, y, z: degree+1 float64 Chebyshev coefficients each   (km, J2000 ecliptic)
     32 bytes: SHA-256 of everything before
 Within a piece, time runs from -1 at its start to +1 at its end. The pieces of a track are in time order. A spacecraft's

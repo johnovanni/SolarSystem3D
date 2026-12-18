@@ -59,7 +59,7 @@ public sealed class MissionLine
     private Part _part;
     private List<PathLines.Point> _dated = []; // in a long stay, the pieces of the last build in order of date, the craft's place among them
     private (double From, double To)? _orbit; // in a long stay, the orbit the craft was on at the last build: the line is only split again while it is on it
-    private List<StayLine>? _stays; // seen from the Sun, the pieces of each long stay in orbit, worked out once
+    private List<IStayPart>? _stays; // seen from the Sun, the solid and the dashed parts of each long stay in orbit, worked out once
 
     /// <summary>Where on its path the craft is.</summary>
     private enum Part { Flying, InOrbit, Landed }
@@ -95,7 +95,7 @@ public sealed class MissionLine
     internal int Builds { get; private set; }
 
     /// <summary>
-    /// Whether the kept pieces of a long stay seen from the Sun are drawn with fewer pieces where that does not show (<see cref="StayLine"/>). Without, the
+    /// Whether the kept pieces of a long stay seen from the Sun are drawn with fewer pieces where that does not show (<see cref="KeptPieces"/>). Without, the
     /// line is the same as one built from nothing.
     /// </summary>
     internal bool FewerPiecesFarOff { get; init; } = true;
@@ -198,15 +198,14 @@ public sealed class MissionLine
 
     /// <summary>
     /// Seen from the Sun, the pieces of each long stay in orbit between the dates drawn, made once (<see cref="StayLine"/>): Cassini's 13 years at Saturn are
-    /// some 66,000 pieces, which took 300 ms and more to work out at every build while riding along in the cruise. Only stays that are solid all through.
+    /// some 66,000 pieces, which took 300 ms and more to work out at every build while riding along in the cruise. A stay may end dashed, as Juno's does at
+    /// Jupiter: its dashed stretches are kept too (<see cref="StayDashes"/>).
     /// </summary>
-    /// <param name="clearance">Set to how near the camera is to any part drawn with fewer pieces: the line is built again when it has moved by a fiftieth of that.</param>
+    /// <param name="clearance">Set to how near the camera is to any dash or part drawn with fewer pieces: the line is built again when it has moved by a fiftieth of that.</param>
     private List<(double From, double To, List<PathLines.Point> Past, List<PathLines.Point> Future)>? Stays(double from, double to, double end, Vector3d? craft,
         PathView view, double shortest, ref double clearance)
     {
-        _stays ??= MissionPace.LongStays(_track)
-            .Where(s => _track.Stretches.Where(t => t.Start >= s.Start && t.End <= s.End).All(t => t.Label.IsSolid()))
-            .Select(s => new StayLine(_track, s.Start, s.End, _bodyPositionAt, shortest, FewerPiecesFarOff)).ToList();
+        _stays ??= MissionPace.LongStays(_track).SelectMany(s => Parts(s.Start, s.End, shortest)).ToList();
         if (_stays.Count == 0) return null;
         var stays = new List<(double, double, List<PathLines.Point>, List<PathLines.Point>)>();
         foreach (var stay in _stays)
@@ -217,6 +216,24 @@ public sealed class MissionLine
             clearance = Math.Min(clearance, away);
         }
         return stays;
+    }
+
+    /// <summary>The parts of a stay, in order: solid stretches that touch together, and each dashed one.</summary>
+    private IEnumerable<IStayPart> Parts(double start, double end, double shortest)
+    {
+        double? solidFrom = null;
+        foreach (var t in _track.Stretches.Where(t => t.Start >= start && t.End <= end))
+        {
+            if (t.Label.IsSolid())
+            {
+                solidFrom ??= t.Start;
+                continue;
+            }
+            if (solidFrom is { } from) yield return new StayLine(_track, from, t.Start, _bodyPositionAt, shortest, FewerPiecesFarOff);
+            solidFrom = null;
+            yield return new StayDashes(_track, t.Start, t.End, _bodyPositionAt, shortest, FewerPiecesFarOff);
+        }
+        if (solidFrom is { } last) yield return new StayLine(_track, last, end, _bodyPositionAt, shortest, FewerPiecesFarOff);
     }
 
     /// <summary>

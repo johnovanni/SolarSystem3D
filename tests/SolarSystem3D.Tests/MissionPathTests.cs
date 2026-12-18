@@ -236,7 +236,19 @@ public class MissionPathTests(ITestOutputHelper output)
         Assert.False(PathLabel.Approximate.IsSolid());
         Assert.False(PathLabel.Predicted.IsSolid());
         Assert.False(PathLabel.Calculated.IsSolid());
-        Assert.Equal(new[] { "Tracked", "Approximate (JPL design path)", "Predicted", "Calculated", "Tracked by volunteers, unofficial" }, Enum.GetValues<PathLabel>().Select(l => l.Text()));
+        Assert.Equal(new[] { "Tracked", "Approximate (JPL design path)", "Predicted", "Calculated", "Tracked by volunteers, unofficial", "Approximate (old NASA files)" }, Enum.GetValues<PathLabel>().Select(l => l.Text()));
+    }
+
+    /// <summary>The label for the Pioneers' old files: its number in a path file is 5, it is dashed, and its words are the plan's.</summary>
+    [Fact]
+    public void OldArchiveIsDashedAndSaysSo()
+    {
+        double start = Jd("1973-12-01"), end = Jd("1973-12-08");
+        var track = PathData.Load(new MemoryStream(PathFile((-23, [(start, end, 599, 5, new Vector3d(1, 2, 3))]))), "pioneer.paths").Track(-23);
+        Assert.Equal(PathLabel.OldArchive, track.LabelAt(start + 1));
+        Assert.False(PathLabel.OldArchive.IsSolid());
+        Assert.Equal("Approximate (old NASA files)", PathLabel.OldArchive.Text());
+        Assert.Equal("NASA rebuilt this path from old files for its archive, and says how they were made is not well known.", PathLabel.OldArchive.Accuracy());
     }
 
     [Theory]
@@ -483,6 +495,106 @@ public class MissionPathTests(ITestOutputHelper output)
         double worst = dates.Max(jd => JumpKm(moon.RelativePositionAt, jd));
         output.WriteLine($"{moon.Name}: worst {worst:N3} km");
         Assert.True(worst < 2, $"{moon.Name} jumps {worst:N1} km");
+    }
+
+    // ------------------------------------------------------------------ asteroids that a craft passes
+
+    private const string CatalogHeader = "spkid\tname\ta\te\ti\tom\tw\tma\tepoch\tH\tdiameter\tclass\n";
+
+    /// <summary>A track for an asteroid as Horizons would give it: here a circle around the Sun, from 1949 to 2051, as the planets' data.</summary>
+    private static PathData AsteroidPaths(int id) => PathData.Load(new MemoryStream(PathFile((id,
+        Enumerable.Range(0, 102).Select(k => (Jd($"{1949 + k}-01-01"), Jd($"{1950 + k}-01-01"), 10, 3, AsteroidKm(1949 + k))).ToArray()))), "asteroid.paths");
+
+    /// <summary>One place for each year: the track's pieces are of degree 0.</summary>
+    private static Vector3d AsteroidKm(int year) => new Vector3d(Math.Cos(year), Math.Sin(year), 0.1) * 3e8;
+
+    private static Asteroid AsteroidIn(PathData paths, string id)
+    {
+        using var catalog = CatalogStore.OpenEmbedded(CatalogStore.AsteroidsFile);
+        return CatalogReader.ReadAsteroids(catalog, paths).Asteroids.Single(a => a.Id == id);
+    }
+
+    public static TheoryData<string, int, string> SmallBodies => new()
+    {
+        { "20000951", 20000951, "951 Gaspra" }, { "20000243", 20000243, "243 Ida" }, { "20486958", 20486958, "486958 Arrokoth" },
+    };
+
+    /// <summary>
+    /// The asteroids that a craft passes are where their track has them from 1950 to 2050, with their orbit's figures as before. With no track, as before the
+    /// missions are there, they are on the app's own orbit. Their size is that of a published shape.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SmallBodies))]
+    public void ASmallBodyIsWhereItsTrackHasIt(string id, int trackId, string name)
+    {
+        var paths = AsteroidPaths(trackId);
+        var (with, without) = (AsteroidIn(paths, id), AsteroidIn(PathData.Load(new MemoryStream(PathFile((-1, [(1, 2, 10, 0, Vector3d.Zero)]))), "none.paths"), id));
+        Assert.Equal((name, trackId), (with.Name, MissionSmallBodies.All.Single(b => b.Id == id).TrackId));
+        foreach (string date in new[] { "1950-01-01 00:00:01", "1991-10-29 22:37", "2019-01-01 05:33", "2049-12-31 12:00" })
+            Assert.Equal(paths.Track(trackId).RelativeAt(Jd(date)), with.PositionAt(Jd(date)));
+        Assert.StartsWith("Position: JPL Horizons. ", with.Orbit!.Describe(Jd("1991-10-29")).Source);
+        Assert.IsType<KeplerOrbit>(without.Orbit);
+        Assert.Equal(without.Orbit.PeriodDays, with.Orbit.PeriodDays);
+
+        var body = MissionSmallBodies.All.Single(b => b.Id == id);
+        Assert.Contains("https://", body.RadiusSource);
+        Assert.All(new[] { with, without }, a => Assert.Equal((body.RadiusKm, false), (a.RadiusKm, a.RadiusIsEstimate)));
+    }
+
+    /// <summary>During 1949 and 2050 an asteroid glides between the track and the app's own orbit, with the planets' own weights, and before and after it is on its own orbit.</summary>
+    [Fact]
+    public void ItGlidesToItsOwnOrbitOutside1950To2050()
+    {
+        var paths = AsteroidPaths(20000951);
+        var track = paths.Track(20000951);
+        var asteroid = AsteroidIn(paths, "20000951");
+        var own = AsteroidIn(PathData.Default, "20000951") is { Orbit: KeplerOrbit k } ? k : throw new InvalidOperationException("The app has a track now: take the own orbit from the catalog.");
+        foreach (string date in new[] { "1900-01-01", "1948-12-31", "1949-01-01", "2051-01-01 00:01", "2100-01-01" })
+            Assert.Equal(own.PositionAt(Jd(date)), asteroid.PositionAt(Jd(date)));
+        foreach (string date in new[] { "1949-02-01", "1949-07-02 12:00", "1949-12-30", "2050-01-03", "2050-07-02 12:00", "2050-12-01" })
+        {
+            double jd = Jd(date), weight = AstroCore.Ephemeris.PlanetEphemeris.Weight(jd);
+            var expected = own.PositionAt(jd) + (track.RelativeAt(jd) - own.PositionAt(jd)) * weight;
+            Assert.InRange(weight, 0.00001, 0.99999);
+            Assert.True((asteroid.PositionAt(jd) - expected).Length * AuKm < 1, $"{date}: {(asteroid.PositionAt(jd) - expected).Length * AuKm:N3} km");
+        }
+    }
+
+    /// <summary>
+    /// A downloaded catalog may leave out faint Arrokoth, and even all three. The built-in rows take their place wherever a catalog is read: at the start, in the
+    /// factory's reload, and in the app's own after a download, which reads the file itself. One that has them is taken as it is.
+    /// </summary>
+    [Fact]
+    public void ADownloadedCatalogWithoutItStillHasIt()
+    {
+        const string vesta = "20000004\t4 Vesta (A807 FA)\t2.36\t0.09\t7.1\t103.7\t151.2\t26.8\t2461200.5\t3.25\t522.77\tMBA\n";
+        const string gaspra = "20000951\t951 Gaspra (A916 OJ)\t2.5\t0.1737\t4.10\t252.97\t130.00\t112.95\t2461200.5\t11.49\t12.2\tMBA\n"; // not its real orbit
+        const string badIda = "20000243\t243 Ida (A884 SB)\t\t0.0461\t1.13\t323.54\t113.26\t49.65\t2461200.5\t10.06\t32\tMBA\n"; // no size of its orbit
+        var paths = AsteroidPaths(20486958);
+        var (read, _) = CatalogReader.ReadAsteroids(new StringReader(CatalogHeader + vesta + gaspra + badIda), paths);
+        Assert.Equal(["20000004", "20000243", "20000951", "20486958"], read.Select(a => a.Id).Order());
+        Assert.Equal(paths.Track(20486958).RelativeAt(Jd("2019-01-01")), read.Single(a => a.Name == "486958 Arrokoth").PositionAt(Jd("2019-01-01")));
+        Assert.Equal(2.5, read.Single(a => a.Id == "20000951").Orbit!.Describe(Jd("2019-01-01")).SemiMajorAxisAu!.Value, 6);
+
+        string folder = Path.Combine(Path.GetTempPath(), "SolarSystem3D-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var store = new CatalogStore(folder);
+            File.WriteAllText(store.CachePath(CatalogStore.AsteroidsFile), CatalogHeader + vesta);
+            var system = new SolarSystemFactory(store).Create(out var report);
+            Assert.True(report.AsteroidsFromCache);
+            void HasAll() => Assert.All(MissionSmallBodies.All, b => Assert.Single(system.Asteroids, a => a.Id == b.Id));
+            HasAll();
+            new SolarSystemFactory(store).ReloadSmallBodies(system);
+            HasAll();
+            using var file = store.Open(CatalogStore.AsteroidsFile, out _);
+            Assert.Equal(4, CatalogReader.ReadAsteroids(file).Asteroids.Count);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     // ------------------------------------------------------------------ heights

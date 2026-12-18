@@ -6,6 +6,7 @@ using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
+using SolarSystem3D.Core.Orbits;
 
 namespace SolarSystem3D.Tests;
 
@@ -315,6 +316,46 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Contains("1992", PathLabel.Predicted.Accuracy());
         Assert.Equal("Approximate (JPL design path)", At(Voyager1, Utc(1978, 6, 1)).Rows.Single(r => r.Label == "Path").Value);
         Assert.Equal(PathLabel.Predicted.Accuracy(), At(Voyager1, Utc(2026, 12, 15)).Rows.Single(r => r.Label == "Accuracy").Value);
+    }
+
+    /// <summary>
+    /// A craft's own sentence for a label takes the place of the usual one, and its note still follows it. For the other labels the usual sentences stay. It
+    /// comes from the craft, or from a mission with one craft.
+    /// </summary>
+    [Fact]
+    public void ACraftsOwnSentenceReplacesTheUsualOne()
+    {
+        const string own = "Carried on from 1990 by calculation. The craft was heard until 2003.";
+        var sentences = new Dictionary<PathLabel, string> { [PathLabel.Predicted] = own };
+        var mission = Voyager1 with { AccuracyOf = sentences, AccuracyNote = "A note." };
+        Assert.Same(sentences, mission.Main.AccuracyOf);
+        string Accuracy(MissionCraft craft, DateTime utc) => Value(MissionFacts.At(Spacecraft.For(craft, System), System, utc)!.Rows, "Accuracy");
+        Assert.Equal(own + " A note.", Accuracy(mission.Main, Utc(2026, 12, 15)));
+        Assert.Equal(PathLabel.Approximate.Accuracy() + " A note.", Accuracy(mission.Main, Utc(1978, 6, 1)));
+        Assert.Equal(own, Accuracy(new MissionCraft("made-up", "Made up", -31) { AccuracyOf = sentences }, Utc(2026, 12, 15)));
+        Assert.Null(Voyager1.AccuracyOf);
+
+        // Before the sentences for special cases too: the inferred tracking at Jupiter, and Pathfinder's calculated start.
+        var tracked = new Dictionary<PathLabel, string> { [PathLabel.Tracked] = "Its own.", [PathLabel.Calculated] = "Also its own." };
+        Assert.Equal("Its own.", Accuracy(Voyager1.Main with { AccuracyOf = tracked }, Utc(1979, 3, 5)));
+        var pathfinder = Get("pathfinder").Main;
+        Assert.Equal("Also its own.", Accuracy(pathfinder with { AccuracyOf = tracked, AccuracyNote = null }, Utc(1997, 1, 15)));
+    }
+
+    /// <summary>The sentences that the Voyagers and the Mars missions had before a craft could have its own, word for word.</summary>
+    [Fact]
+    public void VoyagerAndMarsSentencesAreUnchanged()
+    {
+        foreach (var m in MissionCatalog.All) Assert.All(m.Craft, c => Assert.Null(c.AccuracyOf));
+        static string Accuracy(Mission m, DateTime utc) => Value(At(m, utc).Rows, "Accuracy");
+        Assert.Equal("Predicted from the last tracking used for this path, in 1992.", Accuracy(Voyager1, Utc(2026, 12, 15)));
+        Assert.Equal("This is JPL's design path: where it meets tracked parts it was mostly within 15,000 km of them, at worst about 65,000 km, and in between its error is not known.",
+            Accuracy(Voyager2, Utc(1978, 6, 1)));
+        Assert.Equal("Fitted to radio tracking of the spacecraft during the flight.", Accuracy(Voyager1, Event(Voyager1, "Saturn")));
+        Assert.StartsWith("Predicted from the last positions that the probe radioed. No official path from China was found. ", Accuracy(Get("tianwen-1"), Utc(2020, 12, 15)));
+        Assert.StartsWith("Volunteers fitted it to their own sightings until August 1, 2020, and then worked it out", Accuracy(Get("tianwen-1"), Utc(2020, 9, 1)));
+        Assert.StartsWith("Worked out from the known dates and the Sun's gravity, not tracked. ", Accuracy(Get("pathfinder"), Utc(1997, 1, 15)));
+        Assert.Equal("Fitted to radio tracking of the spacecraft during the flight. " + Get("curiosity").AccuracyNote, Accuracy(Get("curiosity"), Utc(2012, 3, 1)));
     }
 
     [Fact]
@@ -728,6 +769,51 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         var start = new DateTime(2005, 1, 20, 0, 0, 0, DateTimeKind.Utc);
         double later = MissionFacts.At(craft, System, start.AddSeconds(GroundFacts.For("606").SolarDaySeconds / 4))!.LocalHours;
         Assert.Equal(6, ((later - MissionFacts.At(craft, System, start)!.LocalHours) % 24 + 24) % 24, 0.05);
+    }
+
+    /// <summary>
+    /// Passing an asteroid that the missions go to, the facts name it and it is the nearest body: from a million km in, and only where JPL has it. The planets'
+    /// rows stay. With a moon beside it too, the nearest of them all counts. Made up: a craft that passes Gaspra's track at 1,600 km from its center.
+    /// </summary>
+    [Fact]
+    public void TheNearestBodyCanBeAnAsteroid()
+    {
+        double Jd(int year, int month, int day) => AstroTime.ToJulianDayUtc(Utc(year, month, day));
+        double start = Jd(1949, 1, 1), end = Jd(2051, 1, 1), pass = AstroTime.ToJulianDayTT(Utc(1991, 10, 29, 22)), day = 1;
+        var place = new Vector3d(2.2, 0.3, 0.1) * AuKm;
+        var gaspra = new PathTrack([new(start, end, PathLabel.Calculated, "10", [place.X, place.Y, place.Z])]);
+        // It goes by at 8 km/s: 691,200 km a day, 1,600 km to the side.
+        Vector3d Flight(double jd) => place + new Vector3d((jd - pass) * 691_200, 1_600, 0);
+        var track = new PathTrack([MadeUpTracks.Piece(pass - 5 * day, pass + 5 * day, PathLabel.Tracked, "10", Flight, degree: 2)]);
+
+        var system = MajorBodyCatalog.CreateSkeleton();
+        var own = KeplerOrbit.FromMeanAnomaly(2.21, 0.17, 4.1, 253, 130, 113, 2461200.5);
+        Asteroid Rock(string id, AstroCore.Orbits.IOrbitModel orbit) => new(id, "951 Gaspra", 6.1, orbit, 11.49, "MBA", false);
+        MissionFacts Facts(DateTime utc) => MissionFacts.At(new Spacecraft("-77", "Made up", track, system.PositionAt), system, utc)!;
+        system.ReplaceSmallBodies([Rock("20000951", new FlybyMoonOrbit(gaspra, own, 365))]);
+
+        var near = Facts(Utc(1991, 10, 29, 22));
+        Assert.Equal("951 Gaspra", near.NearestBody.Body.Name);
+        Assert.Equal((MissionFactsKind.Flying, "Earth"), (near.Kind, near.Nearest.Body.Name));
+        Assert.Equal(1_600 - 6.1, near.Asteroid!.HeightKm, 0.5);
+        Assert.Equal(8.0, near.Asteroid.Speed, 0.01);
+        Assert.Equal("951 Gaspra", Value(near.Rows, "Asteroid nearby"));
+        Assert.Equal("1,594 km above the surface", Value(near.Rows, "Distance to 951 Gaspra"));
+        Assert.Equal("8.0 km/s", Value(near.Rows, "Speed relative to 951 Gaspra"));
+        Assert.Equal("Earth", Value(near.Rows, "Nearest planet"));
+        Assert.Equal(near.Rows.Count, near.Rows.Select(r => r.Label).Distinct().Count());
+
+        Assert.NotNull(Facts(Utc(1991, 10, 28, 12)).Asteroid); // 980,000 km
+        var far = Facts(Utc(1991, 10, 28, 10)); // 1,040,000 km
+        Assert.Null(far.Asteroid);
+        Assert.Equal("Earth", far.NearestBody.Body.Name);
+        Assert.DoesNotContain(far.Rows, r => r.Label.Contains("steroid"));
+
+        // Not another asteroid, though it is at the same place, nor one that is only on the app's own orbit.
+        system.ReplaceSmallBodies([Rock("20000952", new FlybyMoonOrbit(gaspra, own, 365))]);
+        Assert.Null(Facts(Utc(1991, 10, 29, 22)).Asteroid);
+        system.ReplaceSmallBodies([Rock("20000951", own)]);
+        Assert.Null(Facts(Utc(1991, 10, 29, 22)).Asteroid);
     }
 
     /// <summary>The date on the way down at which Huygens is this high above Titan.</summary>

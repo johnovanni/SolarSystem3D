@@ -17,6 +17,8 @@ public enum PathLabel
     /// its plans, and worked out the path from them. Drawn solid.
     /// </summary>
     TrackedByVolunteers = 4,
+    /// <summary>The Pioneers' path from NASA's old files, which its archive rebuilt without knowing well how they were made.</summary>
+    OldArchive = 5,
 }
 
 public static class PathLabels
@@ -29,6 +31,7 @@ public static class PathLabels
         PathLabel.Predicted => "Predicted",
         PathLabel.Calculated => "Calculated",
         PathLabel.TrackedByVolunteers => "Tracked by volunteers, unofficial",
+        PathLabel.OldArchive => "Approximate (old NASA files)",
         _ => throw new ArgumentOutOfRangeException(nameof(l), l, null),
     };
 
@@ -50,6 +53,7 @@ public static class PathLabels
         PathLabel.Predicted => "Predicted from the last tracking used for this path, in 1992.",
         PathLabel.Calculated => "Worked out from the known dates and gravity, not tracked.",
         PathLabel.TrackedByVolunteers => "Volunteers fitted it to their own sightings until August 1, 2020, and then worked it out from positions the probe radioed, from China's own tracking or plans; no official path was found.",
+        PathLabel.OldArchive => "NASA rebuilt this path from old files for its archive, and says how they were made is not well known.",
         _ => throw new ArgumentOutOfRangeException(nameof(l), l, null),
     };
 

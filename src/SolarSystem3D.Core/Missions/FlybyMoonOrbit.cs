@@ -5,24 +5,29 @@ namespace SolarSystem3D.Core.Missions;
 
 /// <summary>
 /// A moon that a spacecraft passed: JPL's position during the flybys, and the moon's own model at every other date. Its track reaches
-/// <see cref="EaseDays"/> past each side of a flyby window, and over that day it glides from one to the other, so nothing jumps.
+/// a day past each side of a flyby window, and over that day it glides from one to the other, so nothing jumps. An asteroid is the same, with a track of a
+/// century and a year on each side (<see cref="MissionSmallBodies"/>).
 /// </summary>
 public sealed class FlybyMoonOrbit : IOrbitModel
 {
-    private const double EaseDays = 1;
-
     private readonly PathTrack _track;
     private readonly IOrbitModel _outside;
+    private readonly double _easeDays;
 
     /// <param name="track">JPL's positions, from the same planet as <paramref name="outside"/>.</param>
     /// <param name="outside">The moon's own model. It also gives the period and the orbit figures for every date.</param>
-    public FlybyMoonOrbit(PathTrack track, IOrbitModel outside)
+    /// <param name="easeDays">How long it glides at each end of a stretch of the track, in days.</param>
+    public FlybyMoonOrbit(PathTrack track, IOrbitModel outside, double easeDays = 1)
     {
         ArgumentNullException.ThrowIfNull(track);
         ArgumentNullException.ThrowIfNull(outside);
         _track = track;
         _outside = outside;
+        _easeDays = easeDays;
     }
+
+    /// <summary>Whether the position on a date is JPL's alone, with nothing of the own model in it.</summary>
+    public bool IsPreciseAt(double jdTT) => Weight(jdTT) >= 1;
 
     public Vector3d PositionAt(double jdTT)
     {
@@ -40,7 +45,7 @@ public sealed class FlybyMoonOrbit : IOrbitModel
         foreach (var (start, end, _, _) in _track.Stretches)
         {
             if (!(jdTT > start && jdTT < end)) continue;
-            double t = Math.Min(1, Math.Min(jdTT - start, end - jdTT) / EaseDays);
+            double t = Math.Min(1, Math.Min(jdTT - start, end - jdTT) / _easeDays);
             return t * t * (3 - 2 * t);
         }
         return 0;

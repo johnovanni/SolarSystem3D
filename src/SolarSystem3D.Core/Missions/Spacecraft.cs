@@ -42,7 +42,7 @@ public sealed class Spacecraft : CelestialBody
         ArgumentNullException.ThrowIfNull(craft);
         ArgumentNullException.ThrowIfNull(system);
         return new Spacecraft(craft.NaifId.ToString(CultureInfo.InvariantCulture), craft.Name, PathData.Default.Track(craft.NaifId), system.PositionAt,
-            craft.Landing, craft.EndUtc) { Source = craft.Source, AccuracyNote = craft.AccuracyNote };
+            craft.Landing, craft.EndUtc) { Source = craft.Source, AccuracyNote = craft.AccuracyNote, AccuracyOf = craft.AccuracyOf };
     }
 
     public override BodyKind Kind => BodyKind.Spacecraft;
@@ -57,6 +57,9 @@ public sealed class Spacecraft : CelestialBody
 
     /// <summary>What the mission adds about how far the path can be trusted (<see cref="MissionCraft.AccuracyNote"/>), or null.</summary>
     public string? AccuracyNote { get; init; }
+
+    /// <summary>The craft's own sentences for some labels (<see cref="MissionCraft.AccuracyOf"/>), or null.</summary>
+    public IReadOnlyDictionary<PathLabel, string>? AccuracyOf { get; init; }
 
     private readonly double _endJd;
 

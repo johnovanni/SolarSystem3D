@@ -986,6 +986,126 @@ public class MissionGeometryTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Made-up craft whose years at Jupiter end dashed, as Galileo's and Juno's do: the days predicted at the end, the days of an orbit and how long and thin it
+    /// is. They cruise from 2005 to 2010 and orbit to the end of 2021.
+    /// </summary>
+    private static PathTrack DashedStay(double predictedDays, double periodDays, double eccentricity) =>
+        MadeUpTracks.JupiterOrbiter(Planets, Jd("2005-01-01"), Jd("2010-01-01"), Jd("2022-01-01"), predictedDays, periodDays, eccentricity);
+
+    /// <summary>
+    /// A stay in orbit that ends dashed is kept as one that is solid all through: riding along in the cruise, years before it, neither its tracked years nor
+    /// its dashes are worked out again at every step, and the line holds about as many points as a Voyager's. The limits are those of Cassini's line above.
+    /// </summary>
+    [Theory]
+    [InlineData("2006-01-01", 600, 16, 0.7)]
+    [InlineData("2008-06-01", 600, 16, 0.7)]
+    [InlineData("2009-08-01", 600, 16, 0.7)]
+    [InlineData("2008-06-01", 650, 53, 0.98)] // as Juno
+    [InlineData("2008-06-01", 8, 60, 0.9)] // as Galileo
+    public void AStayThatEndsDashedIsNotWorkedOutAgain(string date, double predictedDays, double periodDays, double eccentricity)
+    {
+        var track = DashedStay(predictedDays, periodDays, eccentricity);
+        int asked = 0;
+        Vector3d Counted(string id, double jd)
+        {
+            asked++;
+            return Planets.PositionAt(id, jd);
+        }
+        var line = new MissionLine(track, Counted);
+        double now = Jd(date);
+        var view = new PathView(new Vector3d(0.6, -0.64, 0.48) * (5_000 / AuKm), PixelsPerRadian(1150));
+        line.Update(now, PathFrame.Flyby, HelioAt(track, now), view);
+        Assert.Equal(Sun, line.FrameBodyId);
+        (int builds, int first, asked) = (line.Builds, asked, 0);
+        const int steps = 30;
+        var watch = Stopwatch.StartNew();
+        for (int k = 0; k < steps; k++)
+        {
+            line.Update(now += 3, PathFrame.Flyby, HelioAt(track, now), view);
+            Assert.Equal(HelioAt(track, now), line.Past[^1]);
+            Assert.Equal(HelioAt(track, now), line.Future[0]);
+        }
+        double ms = watch.Elapsed.TotalMilliseconds / steps;
+        int points = line.Past.Count + line.Future.Count;
+        output.WriteLine($"{date}, the last {predictedDays} days dashed: {line.Builds - builds} builds in {steps} steps, {ms:F1} ms a step, Jupiter asked for {first:N0} times at first " +
+                         $"and {asked / (double)steps:F0} times a step, {points:N0} points");
+        Assert.True(line.Builds - builds >= steps / 2, $"{line.Builds - builds} builds");
+        Assert.True(asked <= 300 * steps, $"{asked / steps} a step");
+        Assert.True(points <= 20_000, $"{points:N0} points");
+    }
+
+    /// <summary>
+    /// The dashes of a stay that ends dashed, kept and with fewer points far off, look as those of a line built from nothing: nowhere a pixel apart, while the
+    /// clock runs and after the camera is moved far out, near Jupiter and back. Every gap still opens at least 4 pixels on screen.
+    /// </summary>
+    [Theory]
+    [InlineData("2006-01-01", 600, 16, 0.7)]
+    [InlineData("2009-08-01", 600, 16, 0.7)]
+    [InlineData("2008-06-01", 650, 53, 0.98)]
+    [InlineData("2008-06-01", 8, 60, 0.9)]
+    [InlineData("2021-06-01", 600, 16, 0.7)] // the craft among the dashes
+    public void TheDashedEndLooksAsBefore(string date, double predictedDays, double periodDays, double eccentricity)
+    {
+        var track = DashedStay(predictedDays, periodDays, eccentricity);
+        var line = new MissionLine(track, Planets.PositionAt);
+        double now = Jd(date);
+        var offset = new Vector3d(0.6, -0.64, 0.48) * (5_000 / AuKm);
+        var view = new PathView(offset, PixelsPerRadian(1150));
+        double worst = 0, smallest = double.PositiveInfinity;
+        void Compare(string when)
+        {
+            Assert.Equal(Sun, line.FrameBodyId);
+            var eye = view.Eye - line.CenterInScene;
+            double Pixels(Vector3d p, Vector3d q) => Math.Atan2(Vector3d.Cross(p - eye, q - eye).Length, Vector3d.Dot(p - eye, q - eye)) * view.PixelsPerRadian;
+            var (past, future, _) = PathLines.BuildDated(track, Sun, now, track.StartJd, track.EndJd, Planets.PositionAt, view with { Eye = eye });
+            var fresh = past.Concat(future).ToList();
+            List<Vector3d> drawn = [.. line.Past, .. line.Future];
+            var (fewer, more) = PixelsApart(fresh.ConvertAll(p => p.At), drawn, eye, view.PixelsPerRadian);
+            worst = Math.Max(worst, Math.Max(fewer, more));
+
+            var dated = new Dictionary<Vector3d, double>();
+            foreach (var p in fresh) dated.TryAdd(p.At, p.Jd);
+            var gaps = new List<double>();
+            for (int k = 1; k + 1 < drawn.Count; k += 2)
+            {
+                if (drawn[k] == drawn[k + 1]) continue;
+                double start = dated[drawn[k]], end = dated[drawn[k + 1]];
+                if (start <= now && now <= end || Pixels(drawn[k], HelioAt(track, now)) < 8) continue; // under the craft's marker
+                gaps.Add(Enumerable.Range(1, 16).Max(i => Pixels(drawn[k], HelioAt(track, start + (end - start) * i / 16))));
+            }
+            if (gaps.Count > 0) smallest = Math.Min(smallest, gaps.Min());
+            output.WriteLine($"{date}, {when}: {drawn.Count:N0} points drawn for {fresh.Count:N0}; apart by {fewer:F3} and {more:F3} pixels; {gaps.Count} gaps, " +
+                             $"the smallest {(gaps.Count == 0 ? 0 : gaps.Min()):F2}");
+
+            // So far off that an orbit is a few pixels, a day of the dashed part takes no more points than one of the solid part. (The dash the craft is on is not kept.)
+            var (_, solidEnd, _, _) = track.Stretches[^2];
+            bool few = new[] { solidEnd, track.EndJd - predictedDays / 2, track.EndJd }.Select(jd => Planets.PositionAt("599", jd)).All(at => 0.02 / (at - eye).Length * view.PixelsPerRadian < 10);
+            if (predictedDays < periodDays || now > solidEnd || !few) return;
+            double stayStart = track.Stretches[^2].Start, solid = drawn.Count(p => dated[p] >= stayStart && dated[p] < solidEnd) / (solidEnd - stayStart);
+            double dashed = drawn.Count(p => dated[p] > solidEnd) / predictedDays;
+            output.WriteLine($"    points a day: {solid:F2} solid, {dashed:F2} dashed");
+            Assert.True(dashed <= solid, $"{dashed:F2} points a day in the dashed part, {solid:F2} in the solid one");
+        }
+
+        line.Update(now, PathFrame.Sun, HelioAt(track, now), view);
+        Compare("at first");
+        for (int k = 0; k < 40; k++) line.Update(now += 1.5, PathFrame.Sun, HelioAt(track, now), view);
+        Compare("after 40 frames");
+        var jupiter = Planets.PositionAt("599", track.EndJd - predictedDays / 2);
+        foreach (var eye in new[] { offset + new Vector3d(-0.2, 0.9, 0.4) * 0.3, new Vector3d(0, -11, 7.5), new Vector3d(0, -44, 30), jupiter + new Vector3d(0.2, -0.3, 0.2) - HelioAt(track, now) })
+        {
+            view = view with { Eye = eye }; // the clock stopped, the camera moved
+            line.Update(now, PathFrame.Sun, HelioAt(track, now), view);
+            Compare($"the camera at {eye.X:F2}, {eye.Y:F2}, {eye.Z:F2} AU from the craft");
+        }
+        view = view with { Eye = offset };
+        line.Update(now, PathFrame.Sun, HelioAt(track, now), view);
+        Compare("and back");
+        Assert.True(worst < 1, $"{worst:F3} pixels");
+        Assert.True(smallest >= 3.99, $"a gap of {smallest:F2} pixels");
+    }
+
+    /// <summary>
     /// How far apart two lines are on screen at most, as pairs of points, where one is the other with points left out: from each point left out to the piece
     /// drawn in its place, and from points along that piece to the pieces it stands for. An angle as seen from the camera, in pixels in the middle of the view.
     /// </summary>
