@@ -358,12 +358,13 @@ internal sealed class MissionController : IMissionScene
 
     /// <summary>
     /// Draws the path around the planet being passed or around the Sun, whichever suits the body in the middle. In the whole path centered on a body that
-    /// the mission's craft orbits for years, it draws every orbit.
+    /// the mission's craft orbits for years, it draws every orbit. An asteroid that the mission passes shows around its event.
     /// </summary>
     public void ChooseFrame()
     {
         if (!Missions.IsOn || _renderer.Origin is not { } center) return;
         _renderer.MissionFrame = Missions.Session.FrameFor(center, _vm.Clock.Utc);
+        _renderer.MissionAsteroids = Missions.Session.AsteroidsToShow(_vm.Clock.Utc);
         _renderer.MissionOrbits = Missions.IsWholePath && Missions.MainCraft is { } main && WholeOrbits is { } orbits && orbits.BodyId == center.Id
             ? (main, orbits, Extent()) : null;
     }
@@ -522,7 +523,7 @@ internal sealed class MissionController : IMissionScene
         }
     }
 
-    private CelestialBody Body(string id) => _scene.System!.MajorBodies.First(b => b.Id == id);
+    private CelestialBody Body(string id) => _scene.System!.Body(id);
 
     /// <summary>
     /// The planet or moon to keep behind the craft (<see cref="MissionSession.BodyToWatch"/>). After the end of a path that ends at a planet without a landing,

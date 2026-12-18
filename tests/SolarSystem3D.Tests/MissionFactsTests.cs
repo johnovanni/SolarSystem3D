@@ -33,8 +33,8 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
             foreach (var e in m.Events.Where(e => e.LookAtBodyId is not null))
             {
                 var facts = At(m, e.Utc);
-                Assert.Contains(e.LookAtBodyId, new[] { facts.Nearest.Body.Id, facts.Moon?.Body.Id });
-                Assert.True(facts.Nearest.Body is Planet);
+                Assert.Contains(e.LookAtBodyId, new[] { facts.Nearest.Body.Id, facts.Moon?.Body.Id, facts.Asteroid?.Body.Id });
+                Assert.True(facts.Nearest.Body is Planet || m.Id == "new-horizons"); // Pluto, a dwarf planet, and it is the nearest one at Arrokoth too
                 // A planet without moons (Venus, passed twice by Cassini) has none to name (controller's ruling on Task 3). The app names a moon only
                 // where it has the moon's tracked position, so Cassini's Jupiter, 9.7 million km away, and its events in orbit around Saturn may name
                 // none: the moon is required for a flyby within 5 million km on a path with no long stay in orbit, the limits of the other two rulings.
@@ -388,6 +388,36 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         }
         Assert.Equal("NASA/JPL, old Pioneer files (JPL Horizons)", ten.Source);
         Assert.Equal("NASA/JPL, old Pioneer files (JPL Horizons); at Saturn, a JPL path fitted in 2010 (NAIF archive)", eleven.Source);
+    }
+
+    /// <summary>New Horizons' forecast has its own sentence, not the Voyagers' or Tianwen-1's. Its tracked part has the usual one.</summary>
+    [Fact]
+    public void NewHorizonsHasItsOwnSentenceForTheForecast()
+    {
+        var m = Get("new-horizons");
+        static string Row(Mission m, DateTime utc, string label) => Value(At(m, utc).Rows, label);
+        foreach (var utc in new[] { Utc(2006, 1, 20), Event(m, "Jupiter"), Event(m, "Pluto"), Event(m, "Arrokoth"), Utc(2026, 7, 20, 19) })
+            Assert.Equal(("Tracked", "Fitted to radio tracking of the spacecraft during the flight."), (Row(m, utc, "Path"), Row(m, utc, "Accuracy")));
+        foreach (var utc in new[] { Event(m, "Forecast begins"), Utc(2026, 12, 18), Utc(2049, 12, 31) })
+            Assert.Equal(("Predicted", "JPL's forecast, carried on from the last tracking used for this path, on July 20, 2026."), (Row(m, utc, "Path"), Row(m, utc, "Accuracy")));
+        Assert.Equal("NASA path files (Planetary Data System) to January 2024, then JPL Horizons", m.Source);
+    }
+
+    /// <summary>
+    /// At Pluto the main moon is Charon all the time. The other four are under 40 km across in the app: Nix is nearer for a while, but it is only a dot, and the rows
+    /// would go over to it and back.
+    /// </summary>
+    [Fact]
+    public void CharonIsPlutosMainMoon()
+    {
+        var m = Get("new-horizons");
+        for (var utc = Utc(2015, 7, 4); utc < Utc(2015, 7, 25); utc = utc.AddHours(1)) Assert.Equal(("Pluto", "Charon"), Near(m, utc));
+        var pluto = At(m, Event(m, "Pluto"));
+        Assert.Equal(("Pluto, a dwarf planet", "Charon"), (Value(pluto.Rows, "Nearest planet or dwarf planet"), Value(pluto.Rows, "Nearest main moon")));
+        Assert.InRange(pluto.Nearest.HeightKm, 12_480, 12_530);
+        var arrokoth = At(m, Event(m, "Arrokoth"));
+        Assert.Equal("486958 Arrokoth", arrokoth.NearestBody.Body.Name);
+        Assert.InRange(arrokoth.Asteroid!.HeightKm, 3_520, 3_550);
     }
 
     /// <summary>The sentences that the Voyagers and the Mars missions had before a craft could have its own, word for word.</summary>

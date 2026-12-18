@@ -15,7 +15,7 @@ public class RideCameraTests(ITestOutputHelper output)
     private static readonly SolarSystem Bodies =
         new SolarSystemFactory(new CatalogStore(Path.Combine(Path.GetTempPath(), "SolarSystem3D.no-such-folder"))).Create(out _);
 
-    private static double RadiusAu(string id) => Bodies.MajorBodies.Single(b => b.Id == id).RadiusKm / AuKm;
+    private static double RadiusAu(string id) => Bodies.Body(id).RadiusKm / AuKm; // an asteroid that a craft passes too
 
     private static Vector3d Direction(double longitude, double latitude)
     {
@@ -82,8 +82,8 @@ public class RideCameraTests(ITestOutputHelper output)
             double half = Math.Asin(radius / fromEye.Length) * 180 / Math.PI;
             output.WriteLine($"{mission.Name}, {e.Name}: camera {distance * AuKm:N0} km from the craft; the body is {2 * half:F1} degrees wide");
             // At least a degree wide for a flyby closer than 5 million km. A farther one (Cassini's Jupiter, 9.7 million km away) is only in view
-            // (controller's ruling on Task 3).
-            if (away * AuKm < 5e6) Assert.InRange(half, 0.5, 12.5);
+            // (controller's ruling on Task 3). An asteroid is too small for that: it shows as a dot with its name.
+            if (away * AuKm < 5e6 && MissionSmallBodies.Find(e.LookAtBodyId!) is null) Assert.InRange(half, 0.5, 12.5);
             else Assert.InRange(half, 0, 12.5);
             var up = RideCamera.Level(direction, North, 180);
             double above = Math.Abs(90 - Angle(fromEye, up)), aside = Math.Abs(90 - Angle(fromEye, Vector3d.Cross(direction, up)));

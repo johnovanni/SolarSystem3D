@@ -127,8 +127,16 @@ public sealed class SolarSystem
 
     public CelestialBody? Find(string name) => _byName.TryGetValue(name, out var b) ? b : null;
 
-    /// <summary>Where the Sun, a planet, a dwarf planet or a moon is from the Sun at any date, by its Horizons id ("599" is Jupiter).</summary>
-    public Vector3d PositionAt(string bodyId, double jdTT) => bodyId == Sun.Id ? Vector3d.Zero : MajorBody(bodyId).PositionAt(jdTT);
+    /// <summary>
+    /// Where the Sun, a planet, a dwarf planet, a moon or an asteroid that a spacecraft passes is from the Sun at any date, by its Horizons id ("599" is Jupiter).
+    /// </summary>
+    public Vector3d PositionAt(string bodyId, double jdTT) => bodyId == Sun.Id ? Vector3d.Zero : Body(bodyId).PositionAt(jdTT);
+
+    /// <summary>
+    /// Any body that a path can be centered on, or that an event can look at, by its Horizons id: a <see cref="MajorBody"/> or one of the
+    /// <see cref="PassedAsteroids"/>. Throws <see cref="ArgumentException"/> if there is none.
+    /// </summary>
+    public CelestialBody Body(string bodyId) => _passedAsteroids.Find(a => a.Id == bodyId) ?? MajorBody(bodyId);
 
     /// <summary>The Sun, a planet, a dwarf planet or a moon, by its Horizons id. Throws <see cref="ArgumentException"/> if there is none.</summary>
     public CelestialBody MajorBody(string bodyId)

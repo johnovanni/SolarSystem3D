@@ -637,6 +637,148 @@ public class MissionSceneTests(ITestOutputHelper output)
         Assert.Equal("699", s.Controller.PathSeenFrom);
     });
 
+    // ------------------------------------------------------------------ New Horizons
+
+    private static Mission NewHorizons => MissionCatalog.All.Single(m => m.Id == "new-horizons");
+
+    /// <summary>New Horizons at one of its events, with the clock stopped there and the names on the view.</summary>
+    private static TestScene NewHorizonsAt(string name)
+    {
+        var s = new TestScene(names: true);
+        s.Missions.StartCommand.Execute(NewHorizons);
+        s.Vm.Clock.IsRunning = false;
+        s.Missions.GoToEventCommand.Execute(Named(NewHorizons, name));
+        s.Seconds(2);
+        return s;
+    }
+
+    /// <summary>The first view of Pluto has Pluto behind the craft, and 14 minutes later Charon. On Auto the view turns from one to the other without a jump.</summary>
+    [Fact]
+    public void TheCameraSeesPlutoAndThenCharon() => TestApp.OnUiThread(() =>
+    {
+        var s = NewHorizonsAt("Pluto");
+        var (pluto, charon) = (s.System.Find("Pluto")!, s.System.Find("Charon")!);
+        output.WriteLine($"Pluto {FromMiddle(s, pluto.Position):F1} degrees from the middle, {DistanceKm(s):N0} km from the craft");
+        Assert.InRange(FromMiddle(s, pluto.Position), 0.2, 10);
+        Assert.Contains("Pluto", s.Controller.Labels);
+        Assert.Equal("999", s.Controller.PathSeenFrom);
+
+        s.Vm.Clock.IsRunning = true;
+        var last = View(s);
+        double fastest = 0;
+        while (s.Vm.Clock.Utc < Named(NewHorizons, "Charon").Utc)
+        {
+            s.Frame(0.1);
+            var now = View(s);
+            fastest = Math.Max(fastest, Vector3D.AngleBetween(last.Item2, now.Item2) * 10);
+            Assert.True(FromMiddle(s, s.Missions.Craft!.Position) < 1e-6);
+            last = now;
+        }
+        s.Vm.Clock.IsRunning = false;
+        s.Seconds(5);
+        output.WriteLine($"Charon {FromMiddle(s, charon.Position):F1} degrees from the middle; fastest turn {fastest:F0} degrees a second");
+        Assert.True(fastest < 40.01);
+        Assert.InRange(FromMiddle(s, charon.Position), 0.2, 10);
+        Assert.Contains("Charon", s.Controller.Labels);
+
+        s.Missions.GoToEventCommand.Execute(Named(NewHorizons, "Charon")); // the same when it is chosen
+        s.Seconds(2);
+        Assert.InRange(FromMiddle(s, charon.Position), 0.2, 10);
+    });
+
+    /// <summary>Arrokoth is behind the craft at its event, as a dot of several pixels at least, with its name in letters of size 14, and the marker is not on it.</summary>
+    [Fact]
+    public void ArrokothIsInViewAtItsEvent() => TestApp.OnUiThread(() =>
+    {
+        var s = NewHorizonsAt("Arrokoth");
+        var arrokoth = s.System.Body("20486958");
+        double km = (s.Camera.Position - s.ScenePoint(arrokoth)).Length * AuKm;
+        output.WriteLine($"Arrokoth {FromMiddle(s, arrokoth.Position):F1} degrees from the middle, {km:N0} km from the camera, {DistanceKm(s):N0} km from the craft");
+        Assert.InRange(FromMiddle(s, arrokoth.Position), 0.2, 10);
+        Assert.Equal((true, true), s.Controller.AsteroidShown(arrokoth));
+        Assert.Contains("486958 Arrokoth", s.Controller.Labels);
+        Assert.Equal("20486958", s.Controller.PathSeenFrom);
+        Assert.Equal("Path shown as seen from 486958 Arrokoth", s.Missions.PathNote);
+    });
+
+    /// <summary>
+    /// With "Asteroids" switched off, Arrokoth shows as a ball, a dot and a name within a day of its event while New Horizons is on, and can be clicked. Not before, not after, not at
+    /// another event, not after leaving, and not for another mission on that date.
+    /// </summary>
+    [Fact]
+    public void ArrokothShowsWithAsteroidsSwitchedOff() => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene(names: true);
+        s.Vm.Display.ShowAsteroids = s.Vm.Display.LabelAsteroids = false;
+        s.Missions.StartCommand.Execute(NewHorizons);
+        s.Vm.Clock.IsRunning = false;
+        var e = Named(NewHorizons, "Arrokoth");
+        var arrokoth = s.System.Body("20486958");
+        (bool Ball, bool Dot) At(DateTime utc)
+        {
+            s.Vm.Clock.Utc = utc;
+            s.Seconds(6); // long enough to turn to it from anywhere
+            var shown = s.Controller.AsteroidShown(arrokoth);
+            Assert.Equal(shown.Ball, s.Controller.Labels.Contains("486958 Arrokoth"));
+            return shown;
+        }
+        Assert.Equal((false, false), At(Named(NewHorizons, "Pluto").Utc));
+        Assert.Equal((false, false), At(e.Utc.AddHours(-25)));
+        Assert.Equal((true, true), At(e.Utc.AddHours(-23)));
+        Assert.Equal((true, true), At(e.Utc));
+        Assert.True(new Projector(s.Camera, 1150, 760).TryProject(s.ScenePoint(arrokoth), out var at));
+        Assert.Same(arrokoth, s.Controller.BodyAt(at));
+
+        // A new catalog has another Arrokoth in place of this one, and the view goes on with it.
+        TestApp.ViewModel(out var fresh);
+        s.Controller.ReplaceSmallBodies(fresh.SmallBodies.Where(b => MissionSmallBodies.Find(b.Id) is not null).ToList());
+        Assert.NotSame(arrokoth, s.System.Body("20486958"));
+        arrokoth = s.System.Body("20486958");
+        Assert.Equal((true, true), At(e.Utc.AddMinutes(1)));
+
+        Assert.Equal((true, true), At(e.Utc.AddHours(23)));
+        Assert.Equal((false, false), At(e.Utc.AddHours(25)));
+        Assert.Equal((true, true), At(e.Utc));
+        s.Missions.StartCommand.Execute(Voyager1);
+        Assert.Equal((false, false), At(e.Utc));
+        s.Missions.StartCommand.Execute(NewHorizons);
+        Assert.Equal((true, true), At(e.Utc));
+        s.Missions.LeaveCommand.Execute(null);
+        Assert.Equal((false, false), At(e.Utc));
+    });
+
+    /// <summary>On Auto the flight past Arrokoth is slow enough for the camera to keep it in view from half an hour before until half an hour after.</summary>
+    [Fact]
+    public void ArrokothStaysInViewAllTheWayPast() => TestApp.OnUiThread(() =>
+    {
+        var s = NewHorizonsAt("Arrokoth");
+        var e = Named(NewHorizons, "Arrokoth").Utc;
+        var arrokoth = s.System.Body("20486958");
+        s.Vm.Clock.Utc = e.AddMinutes(-30);
+        s.Missions.RideAlongCommand.Execute(null);
+        s.Seconds(2);
+        s.Vm.Clock.IsRunning = true;
+        double farthest = 0, seconds = 0;
+        for (; s.Vm.Clock.Utc < e.AddMinutes(30); seconds += 0.05)
+        {
+            s.Frame(0.05);
+            farthest = Math.Max(farthest, FromMiddle(s, arrokoth.Position));
+        }
+        output.WriteLine($"{seconds:F0} s; at most {farthest:F1} degrees from the middle");
+        Assert.InRange(farthest, 0, 20); // the view is 22.5 degrees from the middle to its side
+        Assert.InRange(seconds, 20, 40);
+    });
+
+    /// <summary>With "Asteroids" and their names on as well, the name shows once.</summary>
+    [Fact]
+    public void ArrokothsNameShowsOnce() => TestApp.OnUiThread(() =>
+    {
+        var s = NewHorizonsAt("Arrokoth");
+        s.Vm.Display.ShowAsteroids = s.Vm.Display.LabelAsteroids = true;
+        s.Seconds(1);
+        Assert.Single(s.Controller.Labels, t => t == "486958 Arrokoth");
+    });
+
     // ------------------------------------------------------------------ switching and leaving
 
     [Fact]

@@ -88,6 +88,12 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// <summary>From here in, a distance says what it is measured to: the surface or the center.</summary>
     private const double CloseKm = 10_000_000;
 
+    /// <summary>
+    /// Pluto's four small moons, under 40 km across here. They are where JPL has them too, but only Charon is named as a main moon: Nix is nearer for a
+    /// while during the flyby, and the rows would go over to it and back.
+    /// </summary>
+    private static readonly HashSet<string> TinyMoons = ["902", "903", "904", "905"];
+
     /// <summary>An asteroid is named from here in: farther off it is only a dot.</summary>
     private const double AsteroidKm = 1_000_000;
 
@@ -131,7 +137,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         }
 
         var nearest = NearestOf(system.MajorBodies.Where(b => b is Planet or DwarfPlanet { IsIauRecognized: true }))!;
-        var facts = new MissionFacts(nearest, nearest.HeightKm < MoonKm ? NearestOf(nearest.Body.Satellites.Where(m => IsWhereJplHasIt(m, jd))) : null,
+        var facts = new MissionFacts(nearest, nearest.HeightKm < MoonKm ? NearestOf(nearest.Body.Satellites.Where(m => !TinyMoons.Contains(m.Id) && IsWhereJplHasIt(m, jd))) : null,
             position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, SpeedRelativeTo(craft, system.Sun, utc), craft.Track.LabelAt(jd))
         {
             Source = craft.Source, AccuracyNote = craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, Utc = utc,

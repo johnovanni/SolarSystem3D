@@ -291,4 +291,28 @@ public class MissionSessionTests
         var voyager = On(Voyager1);
         Assert.Null(voyager.WindowEntered(Edge(Voyager1.Events[1], -1) - Second, Edge(Voyager1.Events[1], -1)));
     }
+
+    /// <summary>
+    /// An asteroid that the mission passes is shown within a day of its event, whichever it is: two made-up events of one mission, and New Horizons' own. Not a
+    /// planet, not at another time, and none with no mission.
+    /// </summary>
+    [Fact]
+    public void APassedAsteroidIsShownWithinADayOfItsEvent()
+    {
+        var newHorizons = MissionCatalog.All.Single(m => m.Id == "new-horizons");
+        var arrokoth = newHorizons.Events.Single(e => e.Name == "Arrokoth").Utc;
+        var day = TimeSpan.FromDays(1);
+        var session = On(newHorizons);
+        foreach (var utc in new[] { arrokoth - day, arrokoth, arrokoth + day }) Assert.Equal(["20486958"], session.AsteroidsToShow(utc));
+        foreach (var utc in new[] { arrokoth - day - Second, arrokoth + day + Second, newHorizons.Events.Single(e => e.Name == "Pluto").Utc }) Assert.Empty(session.AsteroidsToShow(utc));
+
+        MissionEvent Passing(string id, DateTime utc) => new("Passing", "", utc, "", TimeSpan.FromHours(3), null, id);
+        DateTime gaspra = new(1991, 10, 29, 22, 37, 0, DateTimeKind.Utc), ida = new(1993, 8, 28, 16, 52, 0, DateTimeKind.Utc);
+        session.Start(newHorizons with { Events = [Passing("20000951", gaspra), Passing("20000243", ida), Passing("399", ida)] }, () => throw new InvalidOperationException("captured again"));
+        Assert.Equal(["20000951"], session.AsteroidsToShow(gaspra.AddHours(-20)));
+        Assert.Equal(["20000243"], session.AsteroidsToShow(ida.AddHours(20)));
+        Assert.Empty(session.AsteroidsToShow(arrokoth));
+        session.Leave();
+        Assert.Empty(session.AsteroidsToShow(ida));
+    }
 }

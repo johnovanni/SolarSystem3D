@@ -6,8 +6,8 @@ namespace SolarSystem3D.Core.Missions;
 /// <summary>
 /// The paths of the spacecraft, and of the moons they passed, from NASA's files and JPL Horizons. The data files are made by
 /// tools/missions/build_paths.py (voyager.paths, which also describes the format), build_mars_paths.py (mars.paths), build_cassini_paths.py
-/// (cassini.paths) and build_pioneer_paths.py (pioneer.paths). Their sources are in Data/Embedded/Missions/CREDITS.md, MARS-CREDITS.md, CASSINI-CREDITS.md
-/// and PIONEER-CREDITS.md. Every embedded <c>*.paths</c>
+/// (cassini.paths), build_pioneer_paths.py (pioneer.paths) and build_newhorizons_paths.py (newhorizons.paths). Their sources are in
+/// Data/Embedded/Missions/CREDITS.md, MARS-CREDITS.md, CASSINI-CREDITS.md, PIONEER-CREDITS.md and NEWHORIZONS-CREDITS.md. Every embedded <c>*.paths</c>
 /// file is read. A spacecraft's track is in one file only; a moon's may come from several, for flybys on different dates.
 /// </summary>
 public sealed class PathData

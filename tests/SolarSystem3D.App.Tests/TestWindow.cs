@@ -160,7 +160,7 @@ internal sealed class TestWindow : IDisposable
     public TestWindow Load()
     {
         TestApp.ViewModel(out var loaded);
-        loaded.ReplaceSmallBodies(loaded.SmallBodies.Take(40).ToList());
+        loaded.ReplaceSmallBodies(loaded.SmallBodies.Where((b, k) => k < 40 || SolarSystem3D.Core.Missions.MissionSmallBodies.Find(b.Id) is not null).ToList());
         Controller.Attach(loaded, new CatalogLoadReport(0, 0, 0, 0, false, false, false));
         StopAnimations();
         Seconds(0.1);

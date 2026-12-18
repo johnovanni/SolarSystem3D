@@ -167,8 +167,19 @@ public sealed class MissionSession
             ? track.RelativeAt(jdTT).Normalized() : null;
     }
 
+    /// <summary>An asteroid that the mission passes is shown from this long before its event until this long after it.</summary>
+    private static readonly TimeSpan AsteroidShown = TimeSpan.FromDays(1);
+
     /// <summary>
-    /// The Horizons id of the planet or moon to keep in view while riding along: the one of the nearest event in whose slow window the clock is,
+    /// The ids of the asteroids (<see cref="MissionSmallBodies"/>) to show with their names now, also with all asteroids switched off: those that an event of the
+    /// mission passes, around that event. None with no mission.
+    /// </summary>
+    public IReadOnlyList<string> AsteroidsToShow(DateTime utc) => Current is null ? [] :
+        Current.Events.Where(e => e.LookAtBodyId is { } id && (utc - e.Utc).Duration() <= AsteroidShown && MissionSmallBodies.Find(id) is not null)
+            .Select(e => e.LookAtBodyId!).Distinct().ToList();
+
+    /// <summary>
+    /// The Horizons id of the planet, moon or asteroid to keep in view while riding along: the one of the nearest event in whose slow window the clock is,
     /// or else the planet whose flyby window it is in. Null between flybys, outside the path, and with no mission.
     /// </summary>
     public string? BodyToWatch(DateTime utc)

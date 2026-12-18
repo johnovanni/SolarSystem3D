@@ -32,6 +32,8 @@ public static class Palette
     public static readonly Color MoonLabel = Color.FromRgb(175, 180, 190);
     public static readonly Color FeatureLabel = Color.FromRgb(184, 196, 214);
     public static readonly Color Terminator = Color.FromRgb(230, 195, 106);
+    /// <summary>An asteroid that a mission passes, as a plain ball.</summary>
+    public static readonly Color RockBall = Color.FromRgb(176, 168, 158);
     public static readonly Color SmallBodyLabel = Color.FromRgb(200, 185, 150);
 
     public static Color FromArgb(uint argb) =>

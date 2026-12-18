@@ -1,7 +1,8 @@
 # Mission path tools
 
-Four tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
-`build_cassini_paths.py` Cassini and Huygens, and `build_pioneer_paths.py` Pioneer 10 and 11 (the last three at the end).
+Five tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
+`build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, and `build_newhorizons_paths.py` New Horizons (the last four
+at the end).
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
 planets they passed during the flybys. The app never runs it; only this tool uses the network.
@@ -202,3 +203,47 @@ days away from a closest approach. The list is in `PIONEER-CREDITS.md`.
 | Closest approaches, as heights | 131,633 and 42,256 km at Jupiter, 20,745 km at Saturn: within 1% of NASA's pages on the craft |
 
 The file is 418,608 bytes; about 290,000 of them are the moons.
+
+## New Horizons: `build_newhorizons_paths.py`
+
+It makes `newhorizons.paths`: New Horizons (-98) from 50 minutes after launch to 2050-01-01, the four big moons of Jupiter and the five moons of Pluto around
+the two passes, and Arrokoth (20486958) from 1949 to 2051. The path is solid to 2026-07-20, where the tracking ends that JPL used, and JPL's forecast after that.
+It has the same four commands and uses the same venv, and parts of `build_paths.py`, `build_cassini_paths.py` and `build_pioneer_paths.py`.
+
+```
+tools/missions/.cache/venv/Scripts/python tools/missions/build_newhorizons_paths.py fetch      # then build, reference, check
+```
+
+- **fetch** downloads seven path files from NASA's Planetary Data System (about 37 MB, into `.cache/newhorizons-kernels`; it stops if a file has changed), and
+  NAIF's leap seconds and planet shapes into Cassini's folder if they are not there. From JPL Horizons it asks for the craft after 2024-01-25 every 12 hours,
+  the moons every 15 minutes, Jupiter every 30 minutes in early 2007, and Arrokoth every 5 days, into `.cache/newhorizons-horizons`.
+- **build** first checks the passes of Pluto and Arrokoth, and stops if one is over 1% from the published distance. Then it joins, fits and writes the file, and
+  `NEWHORIZONS-CREDITS.md` down to "Event sources". It stops if a piece would have to move by over 1,000 km.
+- **reference** writes `newhorizons-reference.json` for the tests: 20 random dates for each label and center, and one more in every piece in cruise; 20 for each
+  moon and for Arrokoth, from the original files or asked from Horizons again; five places of Pluto; the corrections; and the four closest approaches.
+- **check** compares the written file with those and with the app's planets, and makes sure that no moon has the same dates in another `.paths` file.
+
+**Sources.** NASA's reconstructions, one after the other, then Horizons. Every file's own notes were read. The notes changed the plan in two places:
+`nh_plu047_od122.bsp` holds Pluto and its moons but not the craft, so `nh_recon_pluto_od122_v01.bsp` is used, and `nh_recon_od117_v01.bsp` has the craft from
+2012-05-01 and not only from 2013, so `nh_pred_od077.bsp` is not needed.
+
+**Centers.** Earth for as long as NASA's file counts from there (two days), Jupiter for two weeks, Pluto itself (999, not the center of mass of Pluto and Charon,
+which is 2,100 km away) for 25 days, and Arrokoth for two weeks. In the first months of 2007 NASA's files count from Jupiter and its moons together and hold no
+planets, so Horizons has Jupiter's place.
+
+**Arrokoth.** The New Horizons team's solution, which the craft's path goes with, lasts from the end of 1993 to the start of 2034. Outside that it is JPL's orbit
+from telescopes, moved to meet it. An asteroid's track must run from 1949-01-01 to 2051-01-01, as the app glides over a year at each end to its own orbit.
+
+### Result (2026-12-18)
+
+| | |
+|---|---|
+| Closest to Pluto's center | 13,674 km at 2015-07-14 11:48:28.8 UTC (the team: 13,674 km at 11:48:28.771; Stern et al. 2015: 13,691 km) |
+| Closest to Arrokoth | 3,537 km at 2019-01-01 05:33:22.4 UTC (Horizons' notes: 3,537.7 km) |
+| Corrections | 324 km at most, at Pluto; 162 km at most elsewhere |
+| Reference dates where no correction reaches | worst 5.2 km in cruise, 0.13 km near Earth, Jupiter, Pluto and Arrokoth |
+| Moons and Arrokoth | 0.93 km and 3.4 km at most from Horizons |
+| The app's own Pluto in July 2015 | 1.2 km at most from Horizons |
+| Step between pieces, with the app's planets and Arrokoth | 0.20 km at most |
+
+The file is 114,012 bytes; about 46,000 of them are Arrokoth.

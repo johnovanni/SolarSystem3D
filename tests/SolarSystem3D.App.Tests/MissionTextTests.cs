@@ -212,7 +212,7 @@ public class MissionTextTests
     {
         var missions = TestApp.ViewModel(out _).Missions;
         Assert.Equal(["Mars", "Outer planets"], missions.Groups.Select(g => g.Name));
-        Assert.Equal(["Pioneer 10", "Pioneer 11", "Voyager 1", "Voyager 2", "Cassini–Huygens"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Pioneer 10", "Pioneer 11", "Voyager 1", "Voyager 2", "Cassini–Huygens", "New Horizons"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
         Assert.Equal("NASA, launched 1972", missions.Groups[1].Missions[0].Mission.FlownBy);
         // Inside Mars, in order of launch, as the catalog has them.
         var mars = missions.Groups[0].Missions.Select(m => m.Mission).ToList();
@@ -235,7 +235,7 @@ public class MissionTextTests
         Assert.Empty(missions.Groups);
         Assert.Equal("No mission found for \"Apollo\".", missions.NothingFound);
         missions.FindText = "";
-        Assert.Equal([8, 5], missions.Groups.Select(g => g.Missions.Count));
+        Assert.Equal([8, 6], missions.Groups.Select(g => g.Missions.Count));
         Assert.Equal("", missions.NothingFound);
     }
 

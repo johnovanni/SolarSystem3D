@@ -169,6 +169,30 @@ public class MissionPaceTests(ITestOutputHelper output)
         }
     }
 
+    // ------------------------------------------------------------------ New Horizons
+
+    /// <summary>On Auto from the launch to Arrokoth takes 2 to 6 minutes, with no jump in the speed, going on or back.</summary>
+    [Fact]
+    public void LaunchToArrokothTakesTwoToSixMinutes()
+    {
+        var m = Get("new-horizons");
+        int half = (int)(0.5 / Step);
+        var arrokoth = m.Events.Single(e => e.Name == "Arrokoth").Utc;
+        foreach (bool backwards in new[] { false, true })
+        {
+            var flown = Fly(m, backwards);
+            var worst = flown.Skip(half).Zip(flown, (b, a) => (a.Utc, Factor: Math.Max(a.Rate / b.Rate, b.Rate / a.Rate))).MaxBy(p => p.Factor);
+            double seconds = flown.Count(f => f.Utc < arrokoth) * Step;
+            output.WriteLine($"{(backwards ? "Backwards" : "Forward")}: {seconds / 60:F1} minutes from launch to Arrokoth, {flown.Count * Step / 60:F1} to 2050; " +
+                             $"largest change in half a second {worst.Factor:F2} times, at {worst.Utc:u}");
+            foreach (var (a, b) in m.Events.Zip(m.Events.Skip(1)))
+                output.WriteLine($"  {a.Name} to {b.Name}: {flown.Count(f => f.Utc >= a.Utc && f.Utc < b.Utc) * Step:F1} s");
+            Assert.InRange(seconds, 120, 360);
+            Assert.True(worst.Factor <= 3, $"{worst.Factor:F2} times at {worst.Utc:u}");
+        }
+        Assert.Empty(MissionPace.LongStays(PathData.Default.Track(m.NaifId)));
+    }
+
     // ------------------------------------------------------------------ the Pioneers
 
     /// <summary>On Auto a few minutes from the launch to the last event, and no jump in the speed, going on or back.</summary>

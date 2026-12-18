@@ -277,7 +277,7 @@ public class MissionPathTests(ITestOutputHelper output)
     public void AMoonsTrackHasAGapBetweenTheFlybys()
     {
         var io = PathData.Default.Track(501);
-        Assert.Equal(4, io.Stretches.Count); // the Pioneers, one each, and the Voyagers
+        Assert.Equal(5, io.Stretches.Count); // the Pioneers, the Voyagers and New Horizons, one each
         Assert.True(io.Covers(Jd("1979-03-05")));
         Assert.False(io.Covers(Jd("1979-05-01")));
         Assert.True(io.Covers(Jd("1979-07-09")));
@@ -508,6 +508,96 @@ public class MissionPathTests(ITestOutputHelper output)
         Assert.All(new[] { -23, -24 }, id => Assert.Equal(id == -24, PathData.Default.Track(id).Stretches.Any(s => s.Label.IsSolid())));
     }
 
+    private static readonly Lazy<JsonElement> NewHorizonsReference = new(() =>
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", "newhorizons-reference.json"))).RootElement);
+
+    /// <summary>
+    /// New Horizons' path, the moons it passed and Arrokoth against their sources (tools/missions/build_newhorizons_paths.py reference): as NASA's files have it
+    /// near Earth, Jupiter, Pluto and Arrokoth, and in cruise beyond the recorded moves that join the files.
+    /// </summary>
+    [Fact]
+    public void NewHorizonsPathMatchesItsSources()
+    {
+        var doc = NewHorizonsReference.Value;
+        var worst = new SortedDictionary<string, (int Count, double Km)>();
+        void Note(string group, double km) => worst[group] = (worst.GetValueOrDefault(group).Count + 1, Math.Max(worst.GetValueOrDefault(group).Km, km));
+        var track = PathData.Default.Track(-98);
+        foreach (var r in doc.GetProperty("rows").EnumerateArray())
+        {
+            var (_, jd, km) = Row(r);
+            string center = r.GetProperty("center").GetInt32().ToString(CultureInfo.InvariantCulture), label = r.GetProperty("label").GetString()!;
+            Assert.Equal((center, label), (track.CenterIdAt(jd), track.LabelAt(jd).Text()));
+            double off = (track.RelativeAt(jd) * AuKm - km).Length, moved = r.GetProperty("movedKm").GetDouble();
+            Assert.True(Math.Abs(off - moved) < (center != "10" ? 2 : 15), $"{jd}: {off:N1} km off, moved {moved:N1} km");
+            if (center != "10") Assert.Equal(0, moved);
+            Note($"{label}, from {center}{(moved > 0 ? ", where moved" : "")}", off);
+        }
+        foreach (var (id, jd, km) in doc.GetProperty("moons").EnumerateArray().Select(Row))
+        {
+            double off = (PathData.Default.Track(id).RelativeAt(jd) * AuKm - km).Length;
+            Assert.True(off < (id == 20486958 ? 15 : 2), $"{id} at {jd}: {off:N3} km off");
+            Note($"{id}", off);
+        }
+        foreach (var (group, (count, km)) in worst) output.WriteLine($"{group}: {count} dates, worst {km:N2} km");
+        Assert.Equal(["10", "20486958", "399", "599", "999"], track.Stretches.Select(s => s.CenterId).Distinct().Order(StringComparer.Ordinal));
+        Assert.Equal((136, 200), (doc.GetProperty("rows").GetArrayLength(), doc.GetProperty("moons").GetArrayLength()));
+        Assert.All(doc.GetProperty("corrections").EnumerateArray(), c => Assert.InRange(c.GetProperty("km").GetDouble(), 0, 1_000));
+    }
+
+    /// <summary>Solid from launch to the end of the tracking that JPL used, July 20, 2026 at 19:11:55 TDB, and a forecast from there.</summary>
+    [Fact]
+    public void NewHorizonsIsSolidUntilItsTrackingEnds()
+    {
+        var track = PathData.Default.Track(-98);
+        double start = Jd("2006-01-19 19:51:18.330"), cut = Jd("2026-07-20 19:11:55"), end = Jd("2050-01-01");
+        Assert.Equal((Math.Round(start, 6), end), (Math.Round(track.StartJd, 6), track.EndJd));
+        Assert.All(track.Stretches, s => Assert.Equal(s.Start < cut - Second ? PathLabel.Tracked : PathLabel.Predicted, s.Label));
+        Assert.Equal((PathLabel.Tracked, PathLabel.Predicted), (track.LabelAt(cut - 2 * Second), track.LabelAt(cut + 2 * Second)));
+        Assert.All(track.Stretches.Zip(track.Stretches.Skip(1)), p => Assert.Equal(p.First.End, p.Second.Start));
+        // It starts as the tracking ends: the forecast comes from the same solution.
+        Assert.True((track.RelativeAt(cut + Second) - track.RelativeAt(cut - Second)).Length * AuKm < 40);
+    }
+
+    /// <summary>Each step from one center to another is small with the planets and Arrokoth where the app has them.</summary>
+    [Fact]
+    public void NewHorizonsDoesNotJumpWhereTheCenterChanges()
+    {
+        var track = PathData.Default.Track(-98);
+        foreach (var (a, b) in track.Stretches.Zip(track.Stretches.Skip(1)).Where(p => p.First.CenterId != p.Second.CenterId))
+        {
+            double jump = JumpKm(jd => track.HeliocentricAt(jd, id => LazySystem.Value.PositionAt(id, jd)), a.End);
+            output.WriteLine($"{a.CenterId} to {b.CenterId}: {jump:N2} km");
+            Assert.True(jump < 50, $"{a.CenterId} to {b.CenterId}: {jump:N1} km");
+        }
+    }
+
+    /// <summary>
+    /// Pluto, from the app's own planets, and Charon are where Horizons has them during the flyby, within 100 km: the craft's path is stored from Pluto itself, not
+    /// from the center of mass of Pluto and Charon, which is 2,100 km away.
+    /// </summary>
+    [Fact]
+    public void PlutoAndCharonAreInPlaceIn2015()
+    {
+        var doc = NewHorizonsReference.Value;
+        double worst = 0;
+        foreach (var r in doc.GetProperty("pluto").EnumerateArray())
+        {
+            double jd = r.GetProperty("jdTdb").GetDouble();
+            var km = new Vector3d(r.GetProperty("xKm").GetDouble(), r.GetProperty("yKm").GetDouble(), r.GetProperty("zKm").GetDouble());
+            worst = Math.Max(worst, (PositionOf(Body(999), jd) * AuKm - km).Length);
+        }
+        output.WriteLine($"Pluto: worst {worst:N2} km");
+        Assert.True(worst < 100, $"Pluto is {worst:N0} km off");
+        (double start, double end) = (Jd("2015-07-02"), Jd("2015-07-27")); // a day inside the track
+        foreach (int moon in new[] { 901, 902, 903, 904, 905 })
+            foreach (var (_, jd, km) in doc.GetProperty("moons").EnumerateArray().Select(Row).Where(r => r.Id == moon && r.Jd > start && r.Jd < end))
+            {
+                double off = ((PositionOf(Body(moon), jd) - PositionOf(Body(999), jd)) * AuKm - km).Length;
+                Assert.True(off < 100, $"{Body(moon).Name} at {jd} is {off:N0} km off");
+            }
+        Assert.Equal(19_600, (PositionOf(Body(901), Jd("2015-07-14")) - PositionOf(Body(999), Jd("2015-07-14"))).Length * AuKm, 50.0);
+    }
+
     // ------------------------------------------------------------------ moons
 
     /// <summary>Positions (AU, from the planet) the app gave before it had this data, on 1990-01-01 and 2026-11-10.</summary>
@@ -563,6 +653,42 @@ public class MissionPathTests(ITestOutputHelper output)
     }
 
     // ------------------------------------------------------------------ asteroids that a craft passes
+
+    /// <summary>
+    /// An asteroid glides between its track and the app's own orbit over the first and last year of the track, so every track in the app runs from 1949 to 2051
+    /// without a gap. Then it is in JPL's place all the time from 1950 to 2050.
+    /// </summary>
+    [Fact]
+    public void EveryAsteroidTrackCovers1949To2051()
+    {
+        var tracks = MissionSmallBodies.All.Where(b => PathData.Default.Contains(b.TrackId)).ToList();
+        Assert.Contains(tracks, b => b.Id == "20486958");
+        foreach (var body in tracks)
+        {
+            var track = PathData.Default.Track(body.TrackId);
+            Assert.True(track.StartJd <= Jd("1949-01-01") && track.EndJd >= Jd("2051-01-01"), $"{body.Id}: {track.StartJd} to {track.EndJd}");
+            Assert.All(track.Stretches.Zip(track.Stretches.Skip(1)), p => Assert.Equal(p.First.End, p.Second.Start));
+            Assert.All(track.Stretches, s => Assert.Equal("10", s.CenterId));
+            var orbit = Assert.IsType<FlybyMoonOrbit>(AsteroidIn(PathData.Default, body.Id).Orbit);
+            Assert.All(new[] { "1950-01-01", "2019-01-01", "2050-01-01" }, d => Assert.True(orbit.IsPreciseAt(Jd(d))));
+        }
+    }
+
+    /// <summary>A path can be centered on an asteroid that a craft passes, so the app can say where that is, as for the planets. Not for any other asteroid.</summary>
+    [Fact]
+    public void ThePlaceOfAPassedAsteroidCanBeAskedFor()
+    {
+        var system = LazySystem.Value;
+        double jd = Jd("2019-01-01 05:33");
+        var arrokoth = system.PassedAsteroids.Single(a => a.Id == "20486958");
+        Assert.Same(arrokoth, system.Body("20486958"));
+        Assert.Equal(arrokoth.PositionAt(jd), system.PositionAt("20486958", jd));
+        Assert.Same(system.MajorBody("999"), system.Body("999"));
+        Assert.Same(system.Sun, system.Body(system.Sun.Id));
+        string other = system.Asteroids.First(a => MissionSmallBodies.Find(a.Id) is null).Id;
+        Assert.Throws<ArgumentException>(() => system.Body(other));
+        Assert.Throws<ArgumentException>(() => system.MajorBody("20486958"));
+    }
 
     private const string CatalogHeader = "spkid\tname\ta\te\ti\tom\tw\tma\tepoch\tH\tdiameter\tclass\n";
 

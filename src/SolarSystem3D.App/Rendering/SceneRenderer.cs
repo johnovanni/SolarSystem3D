@@ -52,6 +52,7 @@ public sealed class SceneRenderer
     private readonly QuickPoints _dwarfMarkers = new() { Color = DwarfMarker, Size = 4.5 };
     private readonly QuickPoints _moonMarkers = new() { Color = MoonMarker, Size = 3.5 };
     private readonly QuickPoints _cometMarkers = new() { Color = CometMarker, Size = 2.5 };
+    private readonly QuickPoints _passedMarkers = new() { Color = SmallBodyLabel, Size = PassedMarkerSize };
     private readonly Dictionary<Planet, QuickPoints> _planetMarkers = new();
     private readonly Dictionary<AsteroidGroup, QuickPoints> _asteroidMarkers = new();
 
@@ -108,7 +109,7 @@ public sealed class SceneRenderer
             _asteroidGroups[g] = new List<Asteroid>();
             _viewport.Children.Add(pv);
         }
-        foreach (var v in new Visual3D[] { _cometMarkers, _moonMarkers, _dwarfMarkers, _sunMarker })
+        foreach (var v in new Visual3D[] { _cometMarkers, _moonMarkers, _passedMarkers, _dwarfMarkers, _sunMarker })
             _viewport.Children.Add(v);
         _mission = new MissionRenderer(viewport); // before the Sun's disk, which UpdateSun keeps last
     }
@@ -173,11 +174,27 @@ public sealed class SceneRenderer
     /// <summary>Whether a part of the path that was still being worked out is ready, so that <see cref="UpdateView"/> draws it.</summary>
     public bool MissionHasMoreToDraw => _mission.HasMoreToDraw;
 
+    /// <summary>
+    /// The ids of the asteroids that the mission passes about now (<see cref="MissionSession.AsteroidsToShow"/>). Each is a small plain ball, with a dot that can be
+    /// seen from far off and its name, whatever the switches for asteroids say. Takes effect at the next <see cref="UpdateWorld"/>.
+    /// </summary>
+    public IReadOnlyList<string> MissionAsteroids { get; set; } = [];
+
+    /// <summary>Those of them that are drawn now. A catalog that is loaded again has new ones.</summary>
+    private IReadOnlyList<Asteroid> _shownAsteroids = [];
+
+    /// <summary>As a dwarf planet's dot: several times the size of the other asteroids', 2.</summary>
+    private const double PassedMarkerSize = 4.5;
+
+    internal (bool Ball, bool Dot) AsteroidShown(CelestialBody asteroid) =>
+        (_spheres.TryGetValue(asteroid, out var ball) && _majorSpheres.Children.Contains(ball), _passedMarkers.Points.Contains(ToScene(asteroid)));
+
     /// <summary>Takes the spacecraft and its path away. If it is the origin or selected, choose another origin and selection first.</summary>
     public void HideMission()
     {
         if (_system is not null) (_system.Craft, _system.OtherCraft) = (null, []);
         _landing = null;
+        MissionAsteroids = [];
         _mission.Hide();
     }
 
@@ -377,6 +394,11 @@ public sealed class SceneRenderer
             }
         }
 
+        // The asteroids that a mission passes: a gray ball each, put into the scene around its event (UpdatePassedAsteroids).
+        var rock = new MaterialGroup { Children = { new DiffuseMaterial(new SolidColorBrush(RockBall)), new EmissiveMaterial(new SolidColorBrush(Dim(RockBall, 0.06))) } };
+        rock.Freeze();
+        foreach (var asteroid in system.PassedAsteroids) _spheres[asteroid] = new GeometryModel3D(_sphereHi, rock);
+
         // Saturn's rings.
         if (_rings != null) _majorSpheres.Children.Remove(_rings);
         _ringedPlanet = system.Planets.FirstOrDefault(p => p.Rings.HasValue);
@@ -420,6 +442,7 @@ public sealed class SceneRenderer
         _globes.UpdateWorld(SimulationUtc, _options.BodyScale, ToScene, _system.Sun.Position);
         SetChildPresent(_sceneGroup, _moonSpheres, _options.ShowMoons);
         UpdateDwarfSpheres();
+        UpdatePassedAsteroids(markerScale);
         if (_rings != null && _ringedPlanet?.Rings is { } rings)
         {
             double outer = rings.Outer / AuKm * _options.BodyScale;
@@ -551,6 +574,16 @@ public sealed class SceneRenderer
         foreach (var d in _system.DwarfPlanets)
             if (_spheres.TryGetValue(d, out var model))
                 SetChildPresent(_majorSpheres, model, _options.ShowDwarfPlanets, insertAt: 0);
+    }
+
+    private void UpdatePassedAsteroids(double markerScale)
+    {
+        _shownAsteroids = MissionAsteroids.Count == 0 ? [] : _system!.PassedAsteroids.Where(a => MissionAsteroids.Contains(a.Id)).ToList();
+        foreach (var asteroid in _system!.PassedAsteroids)
+            if (_spheres.TryGetValue(asteroid, out var ball))
+                SetChildPresent(_majorSpheres, ball, _shownAsteroids.Contains(asteroid), insertAt: 0);
+        _passedMarkers.Size = PassedMarkerSize * markerScale;
+        if (_shownAsteroids.Count > 0 || _passedMarkers.Points.Count > 0) _passedMarkers.Points = new Point3DCollection(_shownAsteroids.Select(ToScene));
     }
 
     /// <param name="insertAt">Where to insert a child that is not there yet; -1 adds it at the end.</param>
@@ -705,6 +738,8 @@ public sealed class SceneRenderer
             if (proj.TryProject(p, out var s) && proj.IsOnScreen(s) && !Hidden(p)) _labels.TryAdd(b.Name, s, c, force, size);
         }
 
+        foreach (var asteroid in _shownAsteroids) Label(asteroid, SmallBodyLabel, true, 14); // it is what the craft passes, so its name comes first
+
         if (_options.LabelPlanets)
         {
             Label(sys.Sun, PlanetLabel, true, 13);
@@ -729,6 +764,7 @@ public sealed class SceneRenderer
             int placed = 0;
             foreach (var a in _asteroidsByBrightness.Take(5000))
             {
+                if (_shownAsteroids.Contains(a)) continue; // named already
                 var p = ToScene(a);
                 if (proj.TryProject(p, out var s) && proj.IsOnScreen(s) && !Hidden(p) && _labels.TryAdd(a.Name, s, SmallBodyLabel, false, 11))
                     if (++placed >= 40) break;
@@ -770,7 +806,7 @@ public sealed class SceneRenderer
         var list = new List<(CelestialBody, Sphere)>();
         foreach (var body in _spheres.Keys)
         {
-            if (!GlobeLayers.IsShown(body, _options.ShowMoons, _options.ShowDwarfPlanets)) continue;
+            if (!GlobeLayers.IsShown(body, _options.ShowMoons, _options.ShowDwarfPlanets) || (body is Asteroid asteroid && !_shownAsteroids.Contains(asteroid))) continue;
             double scale = GlobeRenderer.DrawScale(body, _options.BodyScale); // as drawn in UpdateWorld
             double km = _globes.Contains(body) && GlobeCatalog.TryGet(body.Id, out var spec) ? spec.EquatorialKm : body.RadiusKm;
             double r = km / AuKm * scale;
@@ -823,6 +859,7 @@ public sealed class SceneRenderer
         foreach (var p in _system.Planets) Consider(p, 14, 0);
         if (_options.ShowDwarfPlanets) foreach (var d in _system.DwarfPlanets) Consider(d, 12, 1);
         foreach (var m in _visibleMoons) Consider(m, 10, 2);
+        foreach (var a in _shownAsteroids) Consider(a, 10, 2);
         if (_options.ShowComets)
             foreach (var c in _system.Comets)
                 if (c.Position.LengthSquared < 100 * 100 && c.IsPlausiblyPresent(_system.JulianDateTT))

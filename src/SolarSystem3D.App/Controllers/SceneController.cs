@@ -115,11 +115,17 @@ public sealed class SceneController
             return (ast, CatalogReader.ReadComets(rc));
         });
         if (_vm.SelectedBody is Asteroid or Comet) _vm.SelectedBody = null;
-        _system.ReplaceSmallBodies(asteroids.Cast<CelestialBody>().Concat(comets));
-        _renderer.Rebuild(_system);
+        ReplaceSmallBodies(asteroids.Cast<CelestialBody>().Concat(comets));
         _vm.CatalogStatus = $"{_system.Moons.Count():N0} moons, {_system.DwarfPlanets.Count()} dwarf planets, " +
                             $"{asteroids.Count:N0} asteroids, {comets.Count:N0} comets" +
                             (store.HasDownloadedCopy(CatalogStore.AsteroidsFile) ? "  (downloaded from JPL)" : "  (built-in snapshot)");
+    }
+
+    /// <summary>Puts other asteroids and comets in place of those there are.</summary>
+    internal void ReplaceSmallBodies(IEnumerable<CelestialBody> bodies)
+    {
+        _system!.ReplaceSmallBodies(bodies);
+        _renderer.Rebuild(_system);
         _worldDirty = true;
     }
 
@@ -282,6 +288,9 @@ public sealed class SceneController
 
     /// <summary>The names on the view now.</summary>
     internal IEnumerable<string> Labels => _renderer.LabelTexts;
+
+    /// <summary>Whether an asteroid that the mission passes is shown as a ball, and as a dot (<see cref="SceneRenderer.MissionAsteroids"/>).</summary>
+    internal (bool Ball, bool Dot) AsteroidShown(CelestialBody asteroid) => _renderer.AsteroidShown(asteroid);
 
     /// <summary>What a click at a point of the view would select.</summary>
     internal CelestialBody? BodyAt(Point screen) => _renderer.Pick(screen);

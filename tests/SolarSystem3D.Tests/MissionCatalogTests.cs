@@ -19,7 +19,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     private static DateTime Utc(string date) =>
         DateTime.Parse(date, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
 
-    private static CelestialBody Body(string id) => LazySystem.Value.MajorBodies.Single(b => b.Id == id);
+    private static CelestialBody Body(string id) => LazySystem.Value.Body(id); // an asteroid that a craft passes too
 
     private static Vector3d PositionOf(CelestialBody body, double jd) =>
         body.RelativePositionAt(jd) + (body.Parent is null ? Vector3d.Zero : PositionOf(body.Parent, jd));
@@ -130,6 +130,9 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Venus" or "Venus again" or "Earth" or "Arrival at Saturn" or "First dive inside the rings" => TimeSpan.FromDays(1.5), // Cassini's planets
                 "Io" or "Ganymede" or "Titan" or "Triton" => TimeSpan.FromHours(3),
                 "Phoebe" or "Enceladus" or "Lakes on Titan" or "Through the plume" or "Last Titan pass" => TimeSpan.FromHours(3), // Cassini's moons
+                "Pluto" => TimeSpan.FromDays(1.5), // New Horizons
+                "Charon" => TimeSpan.FromHours(3),
+                "Arrokoth" => TimeSpan.FromMinutes(30), // an asteroid, passed much nearer than a moon
                 "Launch" => TimeSpan.FromHours(6), // Earth falls away in the first hours
                 "Entering the atmosphere" or "Parachute" => TimeSpan.FromMinutes(5),
                 "Landing" or "Last data" => TimeSpan.FromMinutes(10),
@@ -219,11 +222,14 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("saturn", "pioneer-11 voyager-1 voyager-2 cassini-huygens")]
     [InlineData("pale blue", "voyager-1")]
     [InlineData("pioneer", "pioneer-10 pioneer-11")]
-    [InlineData("belt", "pioneer-10")]
-    [InlineData("first", "pioneer-10 pioneer-11 cassini-huygens perseverance")]
+    [InlineData("belt", "pioneer-10 new-horizons")]
+    [InlineData("first", "pioneer-10 pioneer-11 cassini-huygens new-horizons perseverance")]
+    [InlineData("pluto", "new-horizons")]
+    [InlineData("arrokoth", "new-horizons")]
+    [InlineData("ultima thule", "new-horizons")]
     [InlineData(" uranus ", "voyager-2")]
-    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 cassini-huygens pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
-    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 cassini-huygens pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 cassini-huygens new-horizons pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 cassini-huygens new-horizons pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("Apollo", "")]
     [InlineData("mars", "pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("China", "tianwen-1")]
@@ -325,6 +331,67 @@ public class MissionCatalogTests(ITestOutputHelper output)
         Assert.Contains($"{Math.Round(km / 1e9, 1).ToString(CultureInfo.InvariantCulture)} billion km", contact.Message);
     }
 
+    // ------------------------------------------------------------------ New Horizons
+
+    private static Mission NewHorizons => Get("new-horizons");
+
+    /// <summary>The dates are from NASA's pages and JPL's notes, and the times of the closest approaches are the path's, to the minute (NEWHORIZONS-CREDITS.md, Event sources).</summary>
+    [Fact]
+    public void NewHorizonsHasItsEventsOnTheRightDates()
+    {
+        var m = NewHorizons;
+        Assert.Equal(("New Horizons", "Outer planets", "NASA", Utc("2006-01-19 19:00"), -98), (m.Name, m.Group, m.Operator, m.LaunchUtc, m.NaifId));
+        Assert.Equal(MissionCatalog.All.ToList().IndexOf(Cassini) + 1, MissionCatalog.All.ToList().IndexOf(m)); // by launch date, after Cassini–Huygens
+        Assert.Equal([
+            "Launch | 2006-01-19 19:51 | January 19, 2006 UTC | 399 | launch",
+            "Jupiter | 2007-02-28 05:44 | February 28, 2007 UTC | 599 | Jupiter",
+            "Pluto | 2015-07-14 11:48 | July 14, 2015 UTC | 999 | Pluto",
+            "Charon | 2015-07-14 12:02 | July 14, 2015 UTC | 901 | Charon",
+            "Arrokoth | 2019-01-01 05:33 | January 1, 2019 UTC | 20486958 | Arrokoth",
+            "Forecast begins | 2026-07-20 19:11 | July 20, 2026 UTC | - | the start of the forecast"],
+            m.Events.Select(e => $"{e.Name} | {e.Utc:yyyy-MM-dd HH:mm} | {e.DateText} | {e.LookAtBodyId ?? "-"} | {e.SlowedFor}"));
+    }
+
+    /// <summary>
+    /// The closest approach of the app's own path is the source's within 2 km and 5 seconds, and within 1% of the figures published by the New Horizons team and JPL. The event
+    /// is at the minute nearest to it. The message has the distance to three figures at most. The credits list every published figure, those that differ too.
+    /// </summary>
+    [Theory]
+    [InlineData("Jupiter", 2_304_500, "about 2.3 million km from its center")]
+    [InlineData("Pluto", 13_691, "about 12,500 km above the surface")]
+    [InlineData("Charon", 29_428, "about 28,800 km above the surface")]
+    [InlineData("Arrokoth", 3_537.7, "about 3,540 km")]
+    public void NewHorizonsClosestApproachesMatchThePublished(string name, double publishedKm, string text)
+    {
+        var m = NewHorizons;
+        var e = Event("new-horizons", name);
+        var r = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "Missions", "newhorizons-reference.json")))
+            .RootElement.GetProperty("events").EnumerateArray().Single(x => x.GetProperty("name").GetString() == name);
+        var closest = Closest(m, e.LookAtBodyId!, e.Utc);
+        double km = DistanceKm(m, e.LookAtBodyId!, closest), height = SurfaceHeight.Km(Body(e.LookAtBodyId!), CraftAt(m, closest), closest);
+        output.WriteLine($"{name}: {km:N1} km from the center, {height:N0} km up, at {closest:u}; published {publishedKm:N1} km, {(km / publishedKm - 1) * 100:+0.00;-0.00} %");
+        Assert.Equal(r.GetProperty("centerKm").GetDouble(), km, 2.0);
+        Assert.InRange((closest - Utc(r.GetProperty("utc").GetString()!)).TotalSeconds, -5, 5);
+        Assert.InRange(km / publishedKm, 0.99, 1.01);
+        Assert.InRange((e.Utc - closest).TotalSeconds, -31, 31);
+        Assert.Contains(text, e.Message);
+        double said = name switch { "Jupiter" => 2_300_000, "Pluto" => 12_500, "Charon" => 28_800, _ => 3_540 }, measured = name is "Pluto" or "Charon" ? height : km;
+        Assert.InRange(said / measured, 0.995, 1.005);
+    }
+
+    /// <summary>The forecast starts at the end of the tracking, and the distance there is the path's.</summary>
+    [Fact]
+    public void TheForecastStartsWhereTheMessageSays()
+    {
+        var e = Event("new-horizons", "Forecast begins");
+        var track = PathData.Default.Track(-98);
+        double jd = AstroTime.ToJulianDayTT(e.Utc);
+        Assert.Equal((PathLabel.Tracked, PathLabel.Predicted), (track.LabelAt(jd - 1 / 1440.0), track.LabelAt(jd)));
+        double km = CraftAt(NewHorizons, e.Utc).Length * AuKm;
+        output.WriteLine($"{km / 1e9:F3} billion km from the Sun");
+        Assert.Contains($"{(km / 1e9).ToString("F1", CultureInfo.InvariantCulture)} billion km from the Sun", e.Message);
+    }
+
     // ------------------------------------------------------------------ the Mars missions
 
     private static readonly string[] MarsIds = ["pathfinder", "spirit", "opportunity", "phoenix", "curiosity", "insight", "tianwen-1", "perseverance"];
@@ -339,7 +406,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     public void TheEightMarsMissionsAreListedWithTheirEvents()
     {
         Assert.Equal(MarsIds, MissionCatalog.All.Where(m => m.Group == "Mars").Select(m => m.Id));
-        Assert.Equal(MarsIds.Length + 5, MissionCatalog.All.Count); // and the Pioneers, the Voyagers and Cassini–Huygens
+        Assert.Equal(MarsIds.Length + 6, MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Cassini–Huygens and New Horizons
         Assert.All(MarsIds.Select(Get), m => Assert.Equal(m.Id == "tianwen-1" ? "China (CNSA)" : "NASA", m.Operator));
         (string Id, string Name, DateTime Launch, int Naif)[] missions =
         [
@@ -632,7 +699,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     public void CassiniHuygensHasTwoCraft()
     {
         var m = Cassini;
-        Assert.Equal(new[] { "pioneer-10", "pioneer-11", "voyager-1", "voyager-2", "cassini-huygens" }, MissionCatalog.All.Where(x => x.Group == "Outer planets").Select(x => x.Id));
+        Assert.Equal(new[] { "pioneer-10", "pioneer-11", "voyager-1", "voyager-2", "cassini-huygens", "new-horizons" }, MissionCatalog.All.Where(x => x.Group == "Outer planets").Select(x => x.Id));
         Assert.Equal(4, MissionCatalog.All.ToList().IndexOf(m)); // after the Pioneers and the Voyagers
         Assert.Equal(("Cassini–Huygens", "Outer planets", "NASA, ESA and Italy (ASI)", -82), (m.Name, m.Group, m.Operator, m.NaifId));
         Assert.Equal("titan probe lander saturn enceladus rings esa europe italy", m.SearchWords);

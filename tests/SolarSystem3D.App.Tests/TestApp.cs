@@ -10,6 +10,7 @@ using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core;
 using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Missions;
 
 namespace SolarSystem3D.App.Tests;
 
@@ -48,7 +49,8 @@ internal sealed class TestScene
     private const double FrameSeconds = 1 / 30.0;
     private TimeSpan _now = TimeSpan.FromSeconds(1);
 
-    public TestScene()
+    /// <param name="names">Whether the names on the view have room: without a size of their own, as in most tests, only the spacecraft's are placed.</param>
+    public TestScene(bool names = false)
     {
         Vm = TestApp.EmptyViewModel();
         Vm.Clock.Utc = new DateTime(2026, 12, 15, 18, 30, 0, DateTimeKind.Utc);
@@ -58,10 +60,17 @@ internal sealed class TestScene
         };
         Viewport.Measure(new Size(1150, 760));
         Viewport.Arrange(new Rect(0, 0, 1150, 760));
-        Controller = new SceneController(Viewport, new LabelOverlay(new Canvas()), Vm, drawGlobes: false);
+        var canvas = new Canvas();
+        if (names)
+        {
+            canvas.Measure(new Size(1150, 760));
+            canvas.Arrange(new Rect(0, 0, 1150, 760));
+        }
+        Controller = new SceneController(Viewport, new LabelOverlay(canvas), Vm, drawGlobes: false);
         TestApp.MakeFramesByHand(Controller);
         TestApp.ViewModel(out var loaded);
-        loaded.ReplaceSmallBodies(loaded.SmallBodies.Take(40).ToList()); // the missions do not need thousands of asteroids, and the tests are quicker
+        // The missions do not need thousands of asteroids, and the tests are quicker. They need those that a craft passes.
+        loaded.ReplaceSmallBodies(loaded.SmallBodies.Where((b, k) => k < 40 || MissionSmallBodies.Find(b.Id) is not null).ToList());
         System = loaded;
         Controller.Attach(loaded, new CatalogLoadReport(0, 0, 0, 0, false, false, false));
         Settle();

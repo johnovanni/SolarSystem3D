@@ -6,8 +6,8 @@ namespace SolarSystem3D.Core.Missions;
 /// The missions the app knows. The Voyagers' dates are from NASA; the Mars missions' are from NASA, JPL, NASA's Planetary Data System, NSSDCA, a
 /// Chinese news agency, Springer articles, Spaceflight Now, Universe Today and Wikipedia, each page opened and listed in the credits. The sources
 /// are in Data/Embedded/Missions/CREDITS.md (the Voyagers), MARS-CREDITS.md (the Mars missions, under "Event sources"), CASSINI-CREDITS.md
-/// (Cassini and Huygens, from NASA, JPL and ESA pages and the path files, under "Event sources") and PIONEER-CREDITS.md (the Pioneers, from NASA
-/// pages and the path files, under "Event sources"). The heights in the Voyagers'
+/// (Cassini and Huygens, from NASA, JPL and ESA pages and the path files, under "Event sources"), PIONEER-CREDITS.md (the Pioneers, from NASA
+/// pages and the path files, under "Event sources") and NEWHORIZONS-CREDITS.md (the same for New Horizons). The heights in the Voyagers'
 /// messages are above the flattened planet (<see cref="SurfaceHeight"/>), rounded to 1,000 km, or to 100 km below 100,000 km. Tests work them out again.
 /// </summary>
 public static class MissionCatalog
@@ -34,6 +34,11 @@ public static class MissionCatalog
     private static readonly TimeSpan LaunchSlow = TimeSpan.FromHours(6);
 
     private static readonly TimeSpan PlanetSlow = TimeSpan.FromDays(1.5), MoonSlow = TimeSpan.FromHours(3), OtherSlow = TimeSpan.FromDays(10);
+
+    /// <summary>
+    /// An asteroid is passed much nearer than most moons, and is out of sight soon. So slow, 2 minutes a second, the camera can keep it in view all the way past.
+    /// </summary>
+    private static readonly TimeSpan AsteroidSlow = TimeSpan.FromMinutes(30);
 
     /// <summary>The descent is slow from five minutes before entry to five minutes after it, and around the touchdown for ten minutes either way.</summary>
     private static readonly TimeSpan EntrySlow = TimeSpan.FromMinutes(5), LandingSlow = TimeSpan.FromMinutes(10);
@@ -174,6 +179,30 @@ public static class MissionCatalog
                       AccuracyNote = "The coast is fitted to Cassini's radio tracking and to pictures of the probe. The descent is the Huygens team's 2007 " +
                                      "reconstruction; its own notes say its heights do not quite match the probe's radar. The landing place, on today's map of Titan (2011), is known to about 10 km." },
               ] },
+
+        // New Horizons. Every date and fact is from a page that was read, listed in NEWHORIZONS-CREDITS.md under "Event sources". A closest approach is at the
+        // minute nearest the least distance of the path from the body's center, and its distance is the path's, to three figures at most (tests work them out again).
+        new Mission("new-horizons", "New Horizons", "Outer planets", "NASA", Utc("2006-01-19 19:00"), -98, Array.AsReadOnly(new[]
+        {
+            Launch("2006-01-19 19:51",
+                "New Horizons lifted off from Cape Canaveral, Florida, at 19:00 UTC. No craft had left Earth so fast. The path shown here starts 50 minutes later."),
+            Planet("Jupiter", "2007-02-28 05:44", "599",
+                "New Horizons passes Jupiter, about 2.3 million km from its center. Jupiter's gravity speeds it up and saves three years on the way to Pluto."),
+            Planet("Pluto", "2015-07-14 11:48", "999",
+                "New Horizons, the first spacecraft at Pluto, passes about 12,500 km above the surface. Half of Pluto's bright heart is a plain of nitrogen ice."),
+            Moon("Charon", "2015-07-14 12:02", "901",
+                "New Horizons passes Pluto's big moon Charon, about 28,800 km above the surface. Charon is half as wide as Pluto, with a reddish north pole."),
+            Event("Arrokoth", "2019-01-01 05:33",
+                "New Horizons passes Arrokoth, the farthest world ever explored up close, at about 3,540 km. It is really two lobes joined together, not a ball.",
+                AsteroidSlow, "Arrokoth", "20486958"),
+            // The first whole minute after the last tracking that JPL used for this path, 19:10:46 UTC.
+            Other("Forecast begins", "2026-07-20 19:11", "the start of the forecast",
+                "The tracking used for this path ends here, 9.7 billion km from the Sun. New Horizons flies on, and from now on the path is JPL's forecast."),
+        })) { SearchWords = "first kuiper belt ultima thule", Source = "NASA path files (Planetary Data System) to January 2024, then JPL Horizons",
+              AccuracyOf = new Dictionary<PathLabel, string>
+              {
+                  [PathLabel.Predicted] = "JPL's forecast, carried on from the last tracking used for this path, on July 20, 2026.",
+              } },
 
         // The Mars missions. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at
         // the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second;
