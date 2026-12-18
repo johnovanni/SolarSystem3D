@@ -66,6 +66,31 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         Assert.False(missions.HasCloseUp);
     }
 
+    /// <summary>Io is near enough for a close-up while Galileo's probe flies in. From the probe's entry into Jupiter's air there is none: its fall is what there is to see.</summary>
+    [Fact]
+    public void WhileTheProbeFallsThroughJupitersAirThereIsNoCloseUp()
+    {
+        var (vm, missions, _, scene) = Open();
+        var galileo = MissionCatalog.All.Single(m => m.Id == "galileo");
+        missions.StartCommand.Execute(galileo);
+        vm.Clock.IsRunning = false;
+        var (entry, last) = (Named(galileo, "Entering the atmosphere").Utc, Named(galileo, "Last data").Utc);
+        missions.GoToEventCommand.Execute(Named(galileo, "Entering the atmosphere"));
+        Assert.Equal("Galileo probe", missions.Craft!.Name);
+        Assert.False(missions.HasCloseUp);
+        vm.Clock.Utc = entry.AddMinutes(-10);
+        Assert.Equal("Close-up of Io", missions.CloseUpText);
+        Assert.True(missions.HasCloseUp);
+        foreach (var utc in new[] { entry, entry.AddMinutes(3), entry.AddMinutes(30), last, last.AddMinutes(10) })
+        {
+            vm.Clock.Utc = utc;
+            Assert.False(missions.HasCloseUp, $"a close-up of {missions.CloseUpBody?.Name} at {utc:HH:mm:ss}");
+            scene.Asked.Clear();
+            missions.CloseUpCommand.Execute(null);
+            Assert.Empty(scene.Asked);
+        }
+    }
+
     private static MissionEvent Named(Mission m, string name) => m.Events.Single(e => e.Name == name);
 
     private static DateTime Utc(int year, int month = 1, int day = 1) => new(year, month, day, 0, 0, 0, DateTimeKind.Utc);
@@ -251,6 +276,25 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         Assert.True(missions.IsAuto);
         missions.StartCommand.Execute(Voyager2);
         Assert.True(missions.IsAuto);
+    }
+
+    /// <summary>In orbit the bar names an event only while that slows the clock: with Juno today, and a month after an event of Cassini's and of Galileo's, it names none.</summary>
+    [Fact]
+    public void InOrbitTheBarDoesNotBlameAnEventThatIsOver()
+    {
+        var (vm, missions, _, _) = Open();
+        foreach (var (id, utc, text) in new[]
+        {
+            ("juno", Utc(2026, 11, 15), "Speed: auto, slowed for the latest pass"), ("juno", Utc(2026, 12, 18), "Speed: auto"), ("juno", Utc(2027, 6, 1), "Speed: auto"),
+            ("cassini-huygens", Utc(2009, 8, 13), "Speed: auto, slowed for the equinox"), ("cassini-huygens", Utc(2009, 9, 10), "Speed: auto"),
+            ("galileo", Utc(2000, 1, 5), "Speed: auto, slowed for Europa"), ("galileo", Utc(2000, 2, 1), "Speed: auto"),
+        })
+        {
+            missions.StartCommand.Execute(MissionCatalog.All.Single(m => m.Id == id));
+            vm.Clock.IsRunning = false;
+            vm.Clock.Utc = utc;
+            Assert.Equal((id, utc, text), (id, utc, missions.SpeedText));
+        }
     }
 
     [Fact]

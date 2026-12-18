@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media.Media3D;
 using AstroCore.Astronomy;
@@ -252,6 +251,60 @@ public class GalileoSceneTests(ITestOutputHelper output)
         }
     });
 
+    /// <summary>
+    /// With the clock stopped the camera comes to rest at every event, and on the dates at which a snapshot once waited for it in vain. It comes ever closer to its place, by less and less, and on some
+    /// dates the last digits go on changing for good, as each view is worked out from the one before. But nothing moves that could be seen: within 20 seconds it is less than a billionth of the view in each of
+    /// ten frames, which a snapshot counts as standing still, and then at most 20 billionths, under a 20,000th of a pixel, in the next two seconds.
+    /// </summary>
+    [Fact]
+    public void WithTheClockStoppedTheCameraComesToRest() => TestApp.OnUiThread(() =>
+    {
+        var s = At("Launch");
+        double longest = 0, drift = 0;
+        int moving = 0, dates = 0;
+        void Rests(string what)
+        {
+            (Point3D Position, Vector3D Look, Vector3D Up) View() => (s.Camera.Position, s.Camera.LookDirection, s.Camera.UpDirection);
+            double Off((Point3D Position, Vector3D Look, Vector3D Up) a, (Point3D Position, Vector3D Look, Vector3D Up) b) =>
+                Math.Max((a.Position - b.Position).Length / a.Look.Length, Math.Max((a.Look - b.Look).Length / a.Look.Length, (a.Up - b.Up).Length));
+            double Step()
+            {
+                var before = View();
+                s.Frame();
+                return Off(View(), before);
+            }
+            int frames = 0;
+            for (int still = 0; still < 10 && frames < 600; frames++) still = Step() < 1e-9 && !s.Controller.Missions.IsFlying ? still + 1 : 0;
+            var rest = View();
+            double most = Enumerable.Range(0, 60).Max(_ => Step()), off = Off(rest, View());
+            (longest, drift) = (Math.Max(longest, frames / 30.0), Math.Max(drift, off));
+            dates++;
+            if (most > 0) moving++;
+            if (most > 0) output.WriteLine($"{what}: at rest after {frames / 30.0:F1} s, then {most:E1} of the view in a frame, {off:E1} in 60");
+            Assert.True(frames < 600 && most < 1e-9 && off < 2e-8, $"{what}: after {frames / 30.0:F1} s the camera moves by {most:E1} of the view in a frame, and {off:E1} in 60");
+        }
+        foreach (var m in MissionCatalog.All)
+        {
+            s.Missions.StartCommand.Execute(m);
+            s.Vm.Clock.IsRunning = false;
+            foreach (var e in m.Events)
+            {
+                s.Missions.GoToEventCommand.Execute(e);
+                Rests($"{m.Name}, {e.Name}");
+            }
+        }
+        s.Missions.StartCommand.Execute(Galileo);
+        s.Vm.Clock.IsRunning = false;
+        foreach (var (utc, craft) in new[] { (Utc(1995, 10), Probe), (Utc(1999, 3), Probe), (Utc(2001, 5, 25, 11, 24), Orbiter) })
+        {
+            s.Vm.Clock.Utc = utc;
+            s.Missions.FollowCraftCommand.Execute(craft);
+            s.Missions.RideAlongCommand.Execute(null);
+            Rests($"{craft.Name}, {utc:u}");
+        }
+        output.WriteLine($"{moving} of {dates} dates where the last digits change; at rest after at most {longest:F1} s, then at most {drift:E1} of the view in 60 frames");
+    });
+
     // ------------------------------------------------------------------ the last days, and the speed
 
     /// <summary>In its last eight days Galileo's line is dashed, with its own sentence in the facts. At the end its marker goes, and Jupiter stays in view.</summary>
@@ -291,33 +344,12 @@ public class GalileoSceneTests(ITestOutputHelper output)
     [Fact]
     public void GalileosCruiseIsAsQuickAsVoyagers() => TestApp.OnUiThread(() =>
     {
-        (double Median, double Slowest) Measure(Mission m, DateTime at)
-        {
-            var s = new TestScene(names: true);
-            s.Missions.StartCommand.Execute(m);
-            Assert.True(SpinWait.SpinUntil(() => s.Controller.Missions.OrbitsFound.IsCompleted, TimeSpan.FromSeconds(60)));
-            double Frame()
-            {
-                var watch = Stopwatch.StartNew();
-                s.Frame();
-                return watch.Elapsed.TotalMilliseconds;
-            }
-            s.Vm.Clock.Utc = at;
-            double slowest = Enumerable.Range(0, 60).Max(_ => Frame()); // the date is new, and the years in orbit are drawn for the first time
-            s.Vm.Clock.IsRunning = true;
-            s.Frames(20);
-            var times = Enumerable.Range(0, 150).Select(_ => Frame()).Order().ToList();
-            return (times[times.Count / 2], slowest);
-        }
-        var voyager2 = MissionCatalog.All.Single(m => m.Id == "voyager-2");
         foreach (var at in new[] { Utc(1990, 6), Utc(1991, 4), Utc(1992, 7), Utc(1994, 2), Utc(1995, 3) })
         {
-            // The two right after each other, as the computer's own speed can double from one minute to the next with what else it does; and the middle one of three such pairs.
-            var pairs = new[] { 0, 1, 2 }.Select(_ => (Usual: Measure(voyager2, Utc(1983, 6)).Median, Galileo: Measure(Galileo, at))).OrderBy(p => p.Galileo.Median / p.Usual).ToList();
-            double usual = pairs[1].Usual, ms = pairs[1].Galileo.Median, slowest = pairs.Min(p => p.Galileo.Slowest);
-            output.WriteLine($"{at:yyyy-MM}: {ms:F2} ms, Voyager 2 {usual:F2} ms; the slowest of the first frames {slowest:F1} ms");
-            Assert.True(slowest < 100, $"{at:yyyy-MM}: one of the first frames took {slowest:F0} ms");
-            Assert.True(ms <= 1.5 * usual + 1, $"{at:yyyy-MM}: {ms:F2} ms against {usual:F2} ms for Voyager 2");
+            var r = BesideVoyager.Of(Galileo, at);
+            output.WriteLine($"{at:yyyy-MM}: {r.Ms:F2} ms, Voyager 2 {r.VoyagerMs:F2} ms, {r.Times:F2} times; the slowest of the first frames {r.Slowest:F1} ms");
+            Assert.True(r.Slowest < 100, $"{at:yyyy-MM}: one of the first frames took {r.Slowest:F0} ms");
+            Assert.True(r.Times <= BesideVoyager.Most, $"{at:yyyy-MM}: {r.Ms:F2} ms against {r.VoyagerMs:F2} ms for Voyager 2");
         }
     });
 }

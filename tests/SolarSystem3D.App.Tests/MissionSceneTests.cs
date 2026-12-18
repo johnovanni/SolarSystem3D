@@ -804,6 +804,24 @@ public class MissionSceneTests(ITestOutputHelper output)
         Assert.True(s.Controller.ZoomToward is null || s.System.Current(s.Controller.ZoomToward) == s.Controller.ZoomToward);
     });
 
+    /// <summary>JPL gives an asteroid a name long after its number. A catalog that is loaded again with a new name for the asteroid in the middle shows that one everywhere.</summary>
+    [Fact]
+    public void AReloadThatRenamesTheAsteroidInTheMiddleShowsItsNewName() => TestApp.OnUiThread(() =>
+    {
+        const string renamed = "486958 Another name";
+        var s = new TestScene();
+        s.Vm.GoToCommand.Execute("486958 Arrokoth");
+        s.Settle();
+        s.Frames(2);
+        Assert.Equal("486958 Arrokoth", s.Vm.FocusName);
+        TestApp.ViewModel(out var fresh);
+        s.Controller.ReplaceSmallBodies(fresh.SmallBodies.Where(b => MissionSmallBodies.Find(b.Id) is not null)
+            .Select(b => b is Asteroid a && a.Id == "20486958" ? new Asteroid(a.Id, renamed, a.RadiusKm, a.Orbit!, a.AbsoluteMagnitude, a.OrbitClass, a.RadiusIsEstimate) : b).ToList());
+        s.Frames(2);
+        Assert.Equal((renamed, renamed), (s.Controller.Center!.Name, s.Vm.FocusName));
+        Assert.StartsWith($"Centered on {renamed}", s.Vm.StatusText);
+    });
+
     /// <summary>With "Asteroids" and their names on as well, the name shows once.</summary>
     [Fact]
     public void ArrokothsNameShowsOnce() => TestApp.OnUiThread(() =>

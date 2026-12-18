@@ -191,29 +191,11 @@ public class JunoSceneTests(ITestOutputHelper output)
     [Fact]
     public void JunosCruiseIsAsQuickAsVoyagers() => TestApp.OnUiThread(() =>
     {
-        double Median(Mission m, DateTime at)
-        {
-            var s = Started(m);
-            Set(s, at);
-            s.Vm.Clock.IsRunning = true;
-            s.Frames(20);
-            var times = new List<double>();
-            for (int k = 0; k < 150; k++)
-            {
-                var watch = Stopwatch.StartNew();
-                s.Frame();
-                times.Add(watch.Elapsed.TotalMilliseconds);
-            }
-            times.Sort();
-            return times[times.Count / 2];
-        }
-        var voyager2 = MissionCatalog.All.Single(m => m.Id == "voyager-2");
-        double usual = new[] { 0, 1, 2 }.Min(_ => Median(voyager2, Utc(1983, 6))); // the least of three: whatever else the computer does only adds to it
         foreach (var at in new[] { Utc(2012, 3), Utc(2014, 6), Utc(2016, 2), Utc(2019, 6), Utc(2025, 5), Utc(2026, 12, 18), Utc(2028, 3) })
         {
-            double ms = new[] { 0, 1, 2 }.Min(_ => Median(Juno, at));
-            output.WriteLine($"{at:yyyy-MM}: {ms:F2} ms, Voyager 2 {usual:F2} ms");
-            Assert.True(ms <= 1.5 * usual + 1, $"{at:yyyy-MM}: {ms:F2} ms against {usual:F2} ms for Voyager 2");
+            var r = BesideVoyager.Of(Juno, at);
+            output.WriteLine($"{at:yyyy-MM}: {r.Ms:F2} ms, Voyager 2 {r.VoyagerMs:F2} ms, {r.Times:F2} times; the slowest of the first frames {r.Slowest:F1} ms");
+            Assert.True(r.Times <= BesideVoyager.Most, $"{at:yyyy-MM}: {r.Ms:F2} ms against {r.VoyagerMs:F2} ms for Voyager 2");
         }
     });
 }

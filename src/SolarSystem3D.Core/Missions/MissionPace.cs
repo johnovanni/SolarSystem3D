@@ -42,8 +42,8 @@ public static class MissionPace
     /// path ends, the speed levels off at the cruise speed of the stretch next to it. On the ground of the followed craft's landing place it is also
     /// limited to <see cref="GroundFacts.GroundRate"/> (the event named is then the nearest one, or none far from all of them), and in orbit, where its
     /// path stays centered on one planet for more than <see cref="OrbitStayDays"/>, to <see cref="OrbitRate"/>, allowing more the farther off that
-    /// stay, as for a stretch. While the followed craft is carried, and after its path has ended in a planet, its carrier's path counts for that. It
-    /// depends only on the date, so it is the same running backwards.
+    /// stay, as for a stretch. Where that sets the speed, no event is named, as none is the reason. While the followed craft is carried, and after its path
+    /// has ended in a planet, its carrier's path counts for that. The speed depends only on the date, so it is the same running backwards.
     /// </summary>
     /// <param name="following">The craft the view follows: its landing and its path count.</param>
     public static (double Rate, MissionEvent? SlowedFor) At(Mission m, MissionCraft following, DateTime utc)
@@ -57,7 +57,8 @@ public static class MissionPace
         foreach (var (start, end) in OrbitStays(PacedBy(m, following, utc).NaifId))
         {
             double jd = AstroTime.ToJulianDayTT(utc), outside = Math.Max(0, Math.Max(start - jd, jd - end)) * 86_400;
-            rate = Math.Min(rate, OrbitRate + outside / EaseSeconds);
+            double most = OrbitRate + outside / EaseSeconds;
+            if (most < rate) (rate, slowedFor) = (most, null);
         }
         return (rate, slowedFor);
     }

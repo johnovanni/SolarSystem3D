@@ -130,7 +130,11 @@ public sealed class SceneController
         _system!.ReplaceSmallBodies(bodies);
         if (_zoomToward is Asteroid or Comet) _zoomToward = _system.Current(_zoomToward);
         var center = _renderer.Origin is Asteroid or Comet ? _system.Current(_renderer.Origin) : _renderer.Origin;
-        if (center is not null) _renderer.SetOrigin(center); // the camera keeps its place beside it
+        if (center is not null)
+        {
+            _renderer.SetOrigin(center); // the camera keeps its place beside it
+            _vm.FocusName = center.Name; // the new catalog can have another name for it
+        }
         _renderer.Rebuild(_system);
         if (center is null) ResetView();
         _worldDirty = true;

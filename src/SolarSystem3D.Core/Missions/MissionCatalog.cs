@@ -88,7 +88,7 @@ public static class MissionCatalog
             Planet("Jupiter", "1974-12-03 05:21", "599",
                 "Pioneer 11 passes Jupiter, about 42,300 km above the cloud tops. Jupiter's gravity swings it back across the solar system, toward Saturn."),
             Planet("Saturn", "1979-09-01 16:31", "699",
-                "Pioneer 11 is the first spacecraft to visit Saturn. It passes about 20,700 km above the cloud tops, and finds a narrow new ring, the F ring."),
+                "Pioneer 11 is the first spacecraft to visit Saturn. It passes about 20,700 km above the cloud tops, and discovers a narrow ring, the F ring."),
             Other("Last contact", "1995-09-30 12:00", "the last contact",
                 "NASA has its last regular contact with Pioneer 11, from 6.6 billion km away. A few more minutes of data come in November, and then no more."),
         })) { SearchWords = "first", Source = PioneerSource + "; at Saturn, a JPL path fitted in 2010 (NAIF archive)", AccuracyOf = PioneerAccuracy("459,000", 1995) },
@@ -299,8 +299,8 @@ public static class MissionCatalog
             Event("Arrival at Jupiter", "2016-07-05 02:30",
                 "Juno fires its main engine for 35 minutes and goes into orbit over Jupiter's poles. Earth hears of it 48 minutes later.", SeparationSlow, "the burn into orbit", "599"),
             // Juno goes from pole to pole in two hours, so its passes are slow for as long as those of a moon.
-            Event("First close pass", "2016-08-27 12:50:44",
-                "Juno passes about 4,160 km above Jupiter's cloud tops, for the first time with all of its science instruments on.", MoonSlow, "the first close pass", "599"),
+            Event("First science pass", "2016-08-27 12:50:44",
+                "Juno passes about 4,160 km above Jupiter's cloud tops, for the first time with all of its science instruments on.", MoonSlow, "the first science pass", "599"),
             Moon("Ganymede", "2021-06-07 16:56:09", "503",
                 "Juno passes Ganymede, about 1,050 km above the surface: the closest look at Jupiter's largest moon since Galileo's in 2000."),
             Moon("Europa", "2022-09-29 09:36:29", "502",
@@ -310,14 +310,14 @@ public static class MissionCatalog
             Event("Io again", "2024-02-03 17:48:35",
                 "Juno passes Io again, about 1,510 km above the surface. Io's gravity shortens each orbit of Jupiter from 35 days to 33.", MoonSlow, "Io", "501"),
             Event("Latest pass in the tracking", "2026-11-13 14:51:17",
-                "Pass 89, about 12,900 km above the cloud tops, is the last in the tracking used here. In December 2026 Juno was still flying.", MoonSlow, "the latest pass", "599"),
+                "Pass 89, about 12,900 km above the cloud tops, is the last one in the tracking. Juno flies on: JPL updated its path on December 8, 2026.", MoonSlow, "the latest pass", "599"),
         })) { SearchWords = "orbiter poles junocam", Source = JunoSource, EndUtc = JunoEnd,
               Craft = [
                   new MissionCraft("juno", "Juno", -61) { Source = JunoSource, EndUtc = JunoEnd,
                       EndNote = "JPL's plan for Juno ends here, on September 2, 2028. The app has no path for it after that.",
                       AccuracyOf = new Dictionary<PathLabel, string>
                       {
-                          [PathLabel.Predicted] = "JPL's forecast from the last tracking, November 30, 2026, and after February 2027 its plan for the mission.",
+                          [PathLabel.Predicted] = "JPL's forecast of November 23, 2026, and after February 2027 its plan for the mission.",
                       } },
               ] },
 

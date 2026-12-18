@@ -174,7 +174,7 @@ public class JunoTests(ITestOutputHelper output)
             "Launch | 2011-08-05 17:19:00 | August 5, 2011 UTC | 399 | launch",
             "Earth | 2013-10-09 19:21:25 | October 9, 2013 UTC | 399 | Earth",
             "Arrival at Jupiter | 2016-07-05 02:30:00 | July 5, 2016 UTC | 599 | the burn into orbit",
-            "First close pass | 2016-08-27 12:50:44 | August 27, 2016 UTC | 599 | the first close pass",
+            "First science pass | 2016-08-27 12:50:44 | August 27, 2016 UTC | 599 | the first science pass",
             "Ganymede | 2021-06-07 16:56:09 | June 7, 2021 UTC | 503 | Ganymede",
             "Europa | 2022-09-29 09:36:29 | September 29, 2022 UTC | 502 | Europa",
             "Io | 2023-12-30 08:36:01 | December 30, 2023 UTC | 501 | Io",
@@ -229,7 +229,7 @@ public class JunoTests(ITestOutputHelper output)
         Assert.Equal(53, (UtcOf(Track.StartJd) - M.LaunchUtc).TotalMinutes, 0.5);
         foreach (var (name, km, unit) in new[]
         {
-            ("Earth", 561, 1), ("First close pass", 4_160, 10), ("Ganymede", 1_050, 10), ("Europa", 354, 1), ("Io", 1_500, 10), ("Io again", 1_510, 10), ("Latest pass in the tracking", 12_900, 100),
+            ("Earth", 561, 1), ("First science pass", 4_160, 10), ("Ganymede", 1_050, 10), ("Europa", 354, 1), ("Io", 1_500, 10), ("Io again", 1_510, 10), ("Latest pass in the tracking", 12_900, 100),
         })
         {
             var e = E(name);
@@ -253,7 +253,8 @@ public class JunoTests(ITestOutputHelper output)
         Says("Latest pass in the tracking", "Pass 89");
         Assert.Equal(passes[89], Tt(E("Latest pass in the tracking").Utc), Second);
         Assert.True(passes[89] < Track.Stretches[^1].Start && passes[90] > Track.Stretches[^1].Start); // and it is the last one tracked
-        Says("Latest pass in the tracking", "December 2026");
+        Says("Latest pass in the tracking", "JPL updated its path on December 8, 2026"); // the date of the last file (JUNO-CREDITS.md)
+        Assert.True(HeightKm("599", Enumerable.Range(0, 480).Select(k => E("Arrival at Jupiter").Utc.AddSeconds(30 * k)).MinBy(t => HeightKm("599", t))) is > 4_160 and < 5_000); // so no "first close pass" in August
 
         foreach (var e in M.Events)
             foreach (Match n in Regex.Matches(e.Message, @"\d[\d,.:]*\d|\d"))
@@ -297,7 +298,7 @@ public class JunoTests(ITestOutputHelper output)
     [Theory]
     [InlineData("juno")]
     [InlineData("JunoCam")]
-    [InlineData("first close pass")]
+    [InlineData("first science pass")]
     public void SearchFindsJuno(string text) => Assert.Equal("juno", Assert.Single(MissionCatalog.Search(text)).Id);
 
     // ------------------------------------------------------------------ today, and after the end
@@ -322,7 +323,7 @@ public class JunoTests(ITestOutputHelper output)
         Assert.Equal("Jupiter", facts.Nearest.Body.Name);
         Assert.Contains(("Path", label), facts.Rows);
         Assert.Contains(("Accuracy", label == "Tracked" ? "Fitted to radio tracking of the spacecraft during the flight."
-            : "JPL's forecast from the last tracking, November 30, 2026, and after February 2027 its plan for the mission."), facts.Rows);
+            : "JPL's forecast of November 23, 2026, and after February 2027 its plan for the mission."), facts.Rows);
     }
 
     /// <summary>After JPL's plan ends Juno is not shown, and the message says why, at once and years later.</summary>
@@ -375,7 +376,7 @@ public class JunoTests(ITestOutputHelper output)
     public void TheOrbitsAreSeenFromTheSide()
     {
         PathExtent Extent(int id) => new(PathData.Default.Track(id), Bodies.PositionAt);
-        double FromTheirPlane(Vector3d look) => Enumerable.Range(0, 100).Select(k => Tt(E("First close pass").Utc) + 40 * k).Max(jd =>
+        double FromTheirPlane(Vector3d look) => Enumerable.Range(0, 100).Select(k => Tt(E("First science pass").Utc) + 40 * k).Max(jd =>
             Math.Abs(90 - Math.Acos(Math.Abs(Vector3d.Dot(look, Vector3d.Cross(Track.RelativeAt(jd), Track.RelativeAt(jd + 0.01)).Normalized()))) * 180 / Math.PI));
         var juno = Extent(-61);
         double now = Tt(Utc("2026-12-18Z"));

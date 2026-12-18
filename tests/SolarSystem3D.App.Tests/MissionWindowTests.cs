@@ -1181,9 +1181,12 @@ public class MissionWindowTests
         return (ScrollViewer)at;
     }
 
-    /// <summary>Ten missions in the smallest window: the list scrolls, the search box is at the top, the key at the bottom, and the keyboard reaches every mission.</summary>
+    /// <summary>
+    /// Every mission in the smallest window: the list scrolls, the search box is at the top, the key at the bottom, the keyboard reaches every mission, and no word of the
+    /// list is cut off.
+    /// </summary>
     [Fact]
-    public void TheListOfTenScrollsAndEverythingInItCanBeReached() => TestWindow.Run(() =>
+    public void TheListScrollsAndEverythingInItCanBeReached() => TestWindow.Run(() =>
     {
         foreach (var (width, height, maximized) in new[] { (1000, 640, false), (1536, 816, true) })
         {
@@ -1197,9 +1200,11 @@ public class MissionWindowTests
             Assert.Equal(MissionCatalog.All.Count, buttons.Count);
             string at = $"{width}x{height}";
             Assert.True(w.Bounds((TextBox)panel.FindName("FindBox")).Top >= port.Top - 0.5, at);
-            if (width == 1000) Assert.True(scroll.ScrollableHeight > 0, at); // all ten do not fit
+            Assert.Equal(Visibility.Collapsed, scroll.ComputedHorizontalScrollBarVisibility);
+            if (width == 1000) Assert.True(scroll.ScrollableHeight > 0, at); // they do not all fit
 
-            // The names, in the order of the list: Mars first, in order of launch, then the Voyagers.
+            // The names, in the order of the list: Mars first, then the outer planets, each in order of launch. (Voyager 1 comes before Voyager 2, as is usual,
+            // though it left 16 days later.)
             Assert.Equal(["Mars Pathfinder, NASA, launched 1996", "Spirit, NASA, launched 2003", "Opportunity, NASA, launched 2003", "Phoenix, NASA, launched 2007",
                 "Curiosity, NASA, launched 2011", "InSight, NASA, launched 2018", "Tianwen-1, China (CNSA), launched 2020", "Perseverance, NASA, launched 2020",
                 "Pioneer 10, NASA, launched 1972", "Pioneer 11, NASA, launched 1973", "Voyager 1, NASA, launched 1977", "Voyager 2, NASA, launched 1977",
@@ -1216,7 +1221,12 @@ public class MissionWindowTests
                 var focused = (Button)Keyboard.FocusedElement;
                 visited.Add(TestWindow.NameOf(focused));
                 var bounds = w.Bounds(focused);
-                Assert.True(bounds.Top >= port.Top - 0.5 && bounds.Bottom <= port.Bottom + 0.5, $"{at}: {visited[^1]} is at {bounds}, the list shows {port}");
+                Assert.True(port.Contains(Rect.Inflate(bounds, -0.5, -0.5)), $"{at}: {visited[^1]} is at {bounds}, the list shows {port}");
+                foreach (var text in TestWindow.Visible<TextBlock>(focused))
+                {
+                    AssertWhole(text, $"{at}: {text.Text}");
+                    Assert.True(port.Contains(Rect.Inflate(w.Bounds(text), -0.5, -0.5)), $"{at}: \"{text.Text}\" is at {w.Bounds(text)}, the list shows {port}");
+                }
             }
             Assert.Equal(buttons.Select(TestWindow.NameOf), visited);
 

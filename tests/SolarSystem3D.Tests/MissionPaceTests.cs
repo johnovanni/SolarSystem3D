@@ -468,6 +468,52 @@ public class MissionPaceTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// In orbit an event is named as the reason for the speed only while it is what slows the clock. Once the most that a craft goes in orbit does, none is: not a month after the event, and not years
+    /// after the last one of Juno's, which was named until September 2027.
+    /// </summary>
+    [Theory]
+    [InlineData("juno", "2026-11-13T14:51Z", "Latest pass in the tracking")]
+    [InlineData("juno", "2026-11-15T15:00Z", "Latest pass in the tracking")]
+    [InlineData("juno", "2026-11-22T00:00Z", null)]
+    [InlineData("juno", "2026-12-18T12:00Z", null)]
+    [InlineData("juno", "2027-06-01T00:00Z", null)]
+    [InlineData("juno", "2028-09-01T00:00Z", null)]
+    [InlineData("cassini-huygens", "2009-08-14T12:00Z", "Equinox")]
+    [InlineData("cassini-huygens", "2009-09-10T12:00Z", null)]
+    [InlineData("galileo", "2000-01-06T18:00Z", "Europa")]
+    [InlineData("galileo", "2000-02-01T00:00Z", null)]
+    public void InOrbitAnEventIsNamedOnlyWhileItSlowsTheClock(string id, string date, string? named)
+    {
+        var m = Get(id);
+        var utc = DateTimeOffset.Parse(date, System.Globalization.CultureInfo.InvariantCulture).UtcDateTime;
+        var (rate, slowedFor) = MissionPace.At(m, m.Main, utc);
+        Assert.Equal(named, slowedFor?.Name);
+        Assert.True(named is null ? rate == MissionPace.OrbitRate : rate < MissionPace.OrbitRate, $"{rate / 86400:F2} days a second");
+    }
+
+    /// <summary>The same on every day of the three stays, and on the way in: no event is named where the speed is the most that the stay allows on that date, and in the slow window of an event one always is.</summary>
+    [Fact]
+    public void InOrbitTheReasonIsTheOneThatSetsTheSpeed()
+    {
+        foreach (var m in new[] { "galileo", "cassini-huygens", "juno" }.Select(Get))
+        {
+            var (start, end, _) = Assert.Single(MissionPace.LongStays(PathData.Default.Track(m.NaifId)));
+            int events = 0, none = 0;
+            for (double jd = start - 20; jd < end; jd += 0.37)
+            {
+                var utc = AstroCore.Astronomy.AstroTime.FromJulianDayUtc(jd);
+                var (rate, slowedFor) = MissionPace.At(m, m.Main, utc);
+                double most = MissionPace.OrbitRate + Math.Max(0, start - AstroCore.Astronomy.AstroTime.ToJulianDayTT(utc)) * 86_400 / MissionPace.EaseSeconds;
+                Assert.True(rate <= most && !(rate == most && slowedFor is not null) && !(slowedFor is null && m.Events.Any(e => (utc - e.Utc).Duration() <= e.SlowHalfWidth)), $"{m.Name} at {utc:u}: {rate / 86400:F2} of {most / 86400:F2} days a second, {slowedFor?.Name ?? "nothing"}");
+                if (slowedFor is null) none++;
+                else events++;
+            }
+            output.WriteLine($"{m.Name}: an event named on {events} dates, none on {none}");
+            Assert.True(events > 50 && none > 1_000);
+        }
+    }
+
+    /// <summary>
     /// A craft followed while it is still carried is where its carrier is, so it gets its carrier's pace in orbit: Huygens, followed from Saturn
     /// arrival to its separation, runs at most 5 days a second, as Cassini does. The view can be on Huygens then if the clock runs back over the separation.
     /// </summary>

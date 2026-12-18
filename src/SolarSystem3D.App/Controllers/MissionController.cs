@@ -227,7 +227,8 @@ internal sealed class MissionController : IMissionScene
         if (!_guided || _pressed) return;
         // The direction stays, but for orbits that are seen from another one, as Juno's are.
         var extent = Extent();
-        var (look, up) = (ToPose(Read(Camera)).Look.Normalized(), ToPose(Read(Camera)).Up);
+        var now = ToPose(Read(Camera));
+        var (look, up) = (now.Look.Normalized(), now.Up);
         if (extent.TurnsForOrbits)
         {
             look = extent.ViewDirectionAt(_vm.Clock.JulianDateTT);

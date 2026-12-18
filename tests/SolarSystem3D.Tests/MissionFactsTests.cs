@@ -421,6 +421,41 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.InRange(arrokoth.Asteroid!.HeightKm, 3_520, 3_550);
     }
 
+    /// <summary>
+    /// No mission shows words about another. The usual sentences for every label but Tracked were written for the missions named here, as the first that had such a part: Predicted names the
+    /// Voyagers' last tracking, or China's. So each craft of any other mission has a sentence of its own for each such label on its path, and shows it there.
+    /// </summary>
+    [Fact]
+    public void NoMissionShowsAnothersWordsAboutAccuracy()
+    {
+        var writtenFor = new Dictionary<string, PathLabel[]>
+        {
+            ["voyager-1"] = [PathLabel.Approximate, PathLabel.Predicted], ["voyager-2"] = [PathLabel.Approximate, PathLabel.Predicted],
+            ["tianwen-1"] = [PathLabel.TrackedByVolunteers, PathLabel.Predicted, PathLabel.Calculated], ["pathfinder"] = [PathLabel.Calculated],
+        };
+        var wrong = new List<string>();
+        var shown = new Dictionary<string, string>(); // each sentence, and the mission that shows it
+        foreach (var m in MissionCatalog.All)
+            foreach (var craft in m.Craft)
+            {
+                var spacecraft = Spacecraft.For(craft, System);
+                foreach (var t in spacecraft.Track.Stretches.Where(t => t.Label != PathLabel.Tracked))
+                {
+                    string where = $"{craft.Name}, {t.Label} from {AstroTime.FromJulianDayUtc(t.Start):yyyy-MM-dd}";
+                    bool isWrittenFor = writtenFor.TryGetValue(m.Id, out var labels) && labels.Contains(t.Label);
+                    string? own = craft.AccuracyOf?.GetValueOrDefault(t.Label);
+                    if (own is null && !isWrittenFor) wrong.Add($"{where}: no sentence of its own");
+                    if (MissionFacts.At(spacecraft, System, AstroTime.FromJulianDayUtc((t.Start + t.End) / 2)) is not { } facts) continue;
+                    string text = Value(facts.Rows, "Accuracy");
+                    if (own is not null && !text.StartsWith(own, StringComparison.Ordinal)) wrong.Add($"{where}: shows \"{text}\"");
+                    if (!isWrittenFor && shown.TryGetValue(text, out var other) && other != m.Id) wrong.Add($"{where}: shows the words of {other}");
+                    shown.TryAdd(text, m.Id);
+                }
+            }
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+        Assert.True(shown.Count >= 8, string.Join("\n", shown.Keys));
+    }
+
     /// <summary>The sentences that the Voyagers and the Mars missions had before a craft could have its own, word for word.</summary>
     [Fact]
     public void VoyagerAndMarsSentencesAreUnchanged()
