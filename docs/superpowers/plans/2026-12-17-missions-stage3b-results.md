@@ -1,6 +1,6 @@
 # Missions stage 3B results: Cassini and Huygens
 
-**Date:** 2026-12-17. **Branch:** `missions-cassini`, on this computer only. Nothing is pushed. You try it first.
+**Date:** 2026-12-17. **Branch:** `missions-cassini`, on this computer only. Nothing is pushed. You tried it on 2026-12-17: "Looks good."
 
 ## What's new
 
@@ -43,8 +43,8 @@
    from the Sun, so the flight between the planets runs smoothly.
 
 **Fixed after your first try (2026-12-17):** during the flight between the planets every frame took about 300 ms in the test build, because
-Cassini's whole path, with its 294 orbits around Saturn, was drawn again at every frame. Now that part is made once: a frame takes about 6 ms, as
-for Voyager 2, and the line is the same to within a third of a pixel. Your first try closed by itself because the app had been started from
+Cassini's whole path, with its 294 orbits around Saturn, was drawn again at every frame. Now that part is made once: a frame takes 6 to 11 ms
+(Voyager 2: 6), and the line is the same to within a third of a pixel. Your first try closed by itself because the app had been started from
 Claude's terminal and Claude restarted at 5:04 PM; it was not a crash.
 
 ## What is solid, and what is dashed
@@ -79,7 +79,11 @@ Both craft are **solid**: their paths are fitted to tracking.
 | Whole path at Saturn, 2012 | 10.9 | 18.1 | holds |
 | Riding along with Cassini, 2012 | 13.6 | 12.2: +11% over three runs; −4% leaving out the first, cold run | about at the limit |
 
-The "without" views use another camera, so these are rough. Measured the fair way (the same view with the mission's lines shown and hidden), riding along in
+**In the flight between the planets the 10% limit is not met.** In the test build a frame takes 5.9 ms in 1998, 10.7 in 2002 and 6.2 in
+May 2004, against 2.8 to 4.2 for the same view with the mission's lines hidden. That is 1.8 to 2.5 times as much. Voyager 2 is over the limit too. The
+pictures are still ready before a screen needs them (every 13.3 ms), but drawing in the real window was not timed.
+
+The "without" views in the table use another camera, so these are rough. Measured the fair way (the same view with the mission's lines shown and hidden), riding along in
 2012 costs between −4% and +10%. Before the fix it cost +30%, because Cassini's two orbits were drawn again at every picture.
 
 ## Choices to check
@@ -124,7 +128,7 @@ My own research notes had one error: the entry table ends at 09:28:04.999, not 0
 ## Not checked
 
 - **A real mouse and keyboard on a real screen.** Clicks, drags, the wheel and keys were tested with made-up input in a hidden window, and the pictures were
-  looked at one by one. Nobody has watched the mission run.
+  looked at one by one. You have since run it yourself.
 - **Speed in the real window with drawing,** on another computer, or in a larger window. The measurements time the app's own work only.
 - **Whether riding along stays under 10%** on every run: the three-run average was +11%, because of the first, cold run.
 - **Huygens' local time at touchdown** (09:46 by the Sun) against a published value. I found none.
