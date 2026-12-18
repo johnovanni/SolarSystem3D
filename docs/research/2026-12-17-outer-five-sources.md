@@ -352,3 +352,35 @@ Solid/dashed verdict, Juno:
 - Official NASA announcement of Juno's second extended mission; whether PJ90 happened normally.
 - NAIF NEWHORIZONS/kernels/spk listing (did not load in my script).
 - Dactyl discovery date conflict (Feb 17 vs a 1994 release saying March) — release not read.
+
+---------------------------------------------------------------------------------------------------
+
+## 7. Added while planning B2 (2026-12-17): these replace what is said above
+
+**Pioneer 11 at Saturn is fitted to tracking: SOLID, 1979-08-20 12:00 to 1979-09-05 00:00 ET.** The notes inside `p11_sat336.bsp` were read with
+spiceypy. In the file's own words: "Smoothed Pioneer 11 trajectory for the Saturn encounter", "created from a fit to Doppler data" (R. A. Jacobson,
+2010-07-21). The old file (`p11-a.bsp`, which Horizons uses) is 900 to 1,700 km from it on the six dates compared, August 21 to September 4.
+
+**The other Pioneer files.** NAIF's own labels inside `p10-a.bsp` and `p11-a.bsp`: "Reconstruction for archival purposes, but with uncertain pedigree."
+Still DASHED.
+
+**The Galileo probe's entry and descent were measured: SOLID to its last data.** PDS Atmospheres volume
+https://atmos.nmsu.edu/PDS/data/gp_0001/data/ :
+
+| File | What it holds |
+|---|---|
+| `dwe/probetrj.tab` | Position and velocity every second from the entry (450.3 km) for 90 minutes. Label: "trajectory data for the Galileo Probe during its descent", "OD126 with 53 sec late parachute", made 1996-11-08. It runs on past the last data. Axes: Jupiter-centered EME50 (B1950), not J2000. |
+| `asi/upperatm.tab` | Entry, from the accelerometers: time, height, speed, flight path angle, latitude, longitude; 1,029 km down to 23 km |
+| `asi/descent.tab` | Descent: time, height, pressure, temperature; 17 km above the 1-bar level down to 132.5 km below it, 22 bar. Its label: "not a list of measured points", but a profile that fits the data (Seiff et al. 1998) |
+
+- The two `asi` tables count from "minor frame 0". The entry table passes 450 km 166 s before it, so minor frame 0 is 166 s after the entry of
+  22:04:43.8 UTC. (The label's START_TIME, 22:01:44Z, does not fit that: it would put the entry a minute and 46 seconds earlier.)
+- The last row is then 3,690 s after the entry, about 23:06:14 UTC. There `probetrj` is at -139.9 km and `asi` at -132.5 km, 7 km apart.
+
+**The app's own asteroid orbits are far off on the flyby dates,** because they carry one 2026 orbit back with no pull from the planets: Gaspra 1.7 million km, Ida
+11.4 million km, Arrokoth 3.3 million km (against Horizons).
+
+**New Horizons, 2012-05-01 to 2012-12-31 and 2019 to 2024.** PDS `spkinfo.txt`: `nh_pred_od077.bsp` is "based on tracking data through August,
+2013", which covers the gap of 2012. `nh_pred_alleph_od161.bsp` is "reconstructed" before 2024-01-25. Horizons' tracking cut-off is 2026-07-20.
+
+**Juno, checked again today:** Horizons still has tracking to 2026-11-30 23:05 TDB, then JPL's forecast to 2027-02-22 and its plan to 2028-09-02 01:37 TDB.
