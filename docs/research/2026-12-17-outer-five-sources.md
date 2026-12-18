@@ -1,5 +1,7 @@
 # Outer-five missions: data sources and facts (researched 2026-12-17)
 
+**Corrected on 2026-12-18, after building:** section 8 at the end replaces what the rest says about the points it lists.
+
 Rule used throughout: SOLID only where the source says the path was fitted to real tracking
 (reconstructed); everything else DASHED.
 
@@ -364,7 +366,7 @@ spiceypy. In the file's own words: "Smoothed Pioneer 11 trajectory for the Satur
 **The other Pioneer files.** NAIF's own labels inside `p10-a.bsp` and `p11-a.bsp`: "Reconstruction for archival purposes, but with uncertain pedigree."
 Still DASHED.
 
-**The Galileo probe's entry and descent were measured: SOLID to its last data.** PDS Atmospheres volume
+**The Galileo probe's entry and descent were measured: SOLID to its last data.** (Corrected in section 8: the table `probetrj.tab` is a calculation.) PDS Atmospheres volume
 https://atmos.nmsu.edu/PDS/data/gp_0001/data/ :
 
 | File | What it holds |
@@ -381,6 +383,27 @@ https://atmos.nmsu.edu/PDS/data/gp_0001/data/ :
 11.4 million km, Arrokoth 3.3 million km (against Horizons).
 
 **New Horizons, 2012-05-01 to 2012-12-31 and 2019 to 2024.** PDS `spkinfo.txt`: `nh_pred_od077.bsp` is "based on tracking data through August,
-2013", which covers the gap of 2012. `nh_pred_alleph_od161.bsp` is "reconstructed" before 2024-01-25. Horizons' tracking cut-off is 2026-07-20.
+2013", which covers the gap of 2012 (not needed there, see section 8). `nh_pred_alleph_od161.bsp` is "reconstructed" before 2024-01-25. Horizons' tracking cut-off is 2026-07-20.
 
 **Juno, checked again today:** Horizons still has tracking to 2026-11-30 23:05 TDB, then JPL's forecast to 2027-02-22 and its plan to 2028-09-02 01:37 TDB.
+
+---------------------------------------------------------------------------------------------------
+
+## 8. Corrections after building (2026-12-18): these replace what is said above
+
+- **The Galileo probe's table is calculated, not measured.** The label of `dwe/probetrj.tab` says so: a program worked it out from the tracked entry, with a model of
+  Jupiter's air made before the flight. At the last data it is 7.3 km too low, and it leaves out the wind. The app has the height from the probe's own sensors
+  (`asi/upperatm.tab`, `asi/descent.tab`) and the place from `probetrj.tab`, carried east by the wind measured from the probe's signal (`dwe/wind.tab`, about 575 km
+  in all). Still solid. The end of its data, not found before, is 23:06:09 UTC (PDS, `DWEDS.CAT`).
+- **New Horizons, March 19 to September 7, 2007,** comes from `nh_pred_od077.bsp`: its notes say it was fitted to tracking to August 20, 2013. Those of
+  `nh_recon_j2sep07_prelimv1.bsp` say "preliminary reconstructed" and do not speak of tracking, so it is not used. For 2012 `nh_pred_od077.bsp` is not needed:
+  `nh_recon_od117_v01.bsp` has the craft from 2012-05-01, not only from 2012-12-31.
+- **`nh_plu047_od122.bsp` does not hold the craft,** only Pluto and its moons. `nh_recon_pluto_od122_v01.bsp`, the same solution, has it.
+- **The old Pioneer files jump.** They are 7 and 10 pieces that do not meet: by up to 126,512 km for Pioneer 10 (1983-06-12) and 458,951 km for Pioneer 11
+  (1976-05-26). The app moves the end of the earlier piece onto the later one; most likely that end is what has drifted. The old files end on 1990-01-02, and from there the
+  path is Predicted. At Saturn the old path is 562 to 1,516 km from the fitted one, with the Saturn the app has; the 900 to 1,700 km in section 7 were measured with the old
+  file's own Saturn.
+- **Juno's moons.** Horizons gives Juno from Ganymede with the navigation team's Ganymede, but Ganymede itself from JPL's usual set of moons, 11 to 12 km away. So the app has the
+  team's moons: Juno from Jupiter less Juno from the moon. With the usual moon the pass of 2021 would be at 1,037 km and not 1,046.
+- **Juno's forecast was made on November 23, 2026** (`spk_pre_261012_270222_261123_jm0910.bsp`), a week before the solid part ends. It does not rest on the tracking of that week. Only its
+  start is moved, by 2.29 km, onto the end of the solid part.

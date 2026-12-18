@@ -11,8 +11,8 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
   forward and reverse play, and speeds from real time to 10 years per second.
 - **A 3D view you can explore.** Left-drag rotates, right-drag pans and the mouse wheel zooms.
   Click an object to select it. Double-click to center on it: the camera then follows that object while time runs.
-- **Spacecraft missions.** Pick one of eleven on the Missions tab: Voyager 1 and 2, Cassini–Huygens, and eight that landed on Mars (Pathfinder, Spirit,
-  Opportunity, Phoenix, Curiosity, InSight, Perseverance, and China's Tianwen-1 with its Zhurong rover). Ride along with the spacecraft or see its whole path,
+- **Spacecraft missions.** Pick one of sixteen on the Missions tab: eight to the outer planets (Pioneer 10 and 11, Voyager 1 and 2, Galileo, Cassini–Huygens, New Horizons
+  and Juno), and eight that landed on Mars (Pathfinder, Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance, and China's Tianwen-1 with its Zhurong rover). Ride along with the spacecraft or see its whole path,
   step through its launch, flybys and later events, and read what happened at each in a message on the screen. The automatic speed slows
   down for the events. The path is solid where it was fitted to radio tracking and dashed where it was not, and the panel says which.
   Watch a Mars landing from the side; the marker then stays at the landing place as Mars turns. Near a moon with a map, a button shows it close by. Leaving the mission brings back the date, speed, selection and view from before.
@@ -20,6 +20,9 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
   Huygens probe from its separation down to the ground of Titan, then follow Cassini through 13 years of orbits around Saturn to its end in 2017.
   An event belongs to one craft, and choosing it, or the clock reaching it, follows that craft. Around Saturn the line shows the orbit Cassini is on
   and the one before; Whole path shows all 294.
+  Galileo and its probe work the same way: fly with Galileo past Venus, Earth twice and the asteroids Gaspra and Ida to its eight years around Jupiter, or ride the
+  probe into Jupiter's clouds, where it sends data for an hour. The Pioneers were first at Jupiter and Saturn, New Horizons flies past Pluto and little Arrokoth, and
+  Juno still circles over Jupiter's poles: for today's date you see where JPL's forecast has it.
 - **Orbits for every kind of body**, each switchable on or off: planets, dwarf planets, moons
   (shown when you zoom in), comets near perihelion or all periodic comets, the brightest N asteroids,
   and the selected object (highlighted).
@@ -77,6 +80,7 @@ dotnet test
 | 19 moons of Jupiter, Saturn, Uranus and Neptune, during the Voyager flybys | JPL Horizons positions, stored as short polynomial pieces; eased into the row above over a day on either side | within 1 km on the dates checked |
 | Voyager 1 and 2, 1977–2050 | NASA/JPL path files, stored as short polynomial pieces | the copy is within 1 km near planets and 10 km in cruise on the dates checked, except in October 1989: two of the files disagree by 280 km where they meet, and the correction for that fades out over 30 days. How good the path itself is depends on the part: see below |
 | Cassini, 1997–2017, and Huygens, 2004–2005, with its landing place on Titan | NASA's Navigation and Ancillary Information Facility, JPL Horizons, and the Huygens team's reconstruction of the descent in NASA's Planetary Data System | the copy is within 1 km near planets and moons, 10 km in cruise and 0.1 km within 1,500 km of Titan's ground; where two files meet, the join moves the path by at most 32 km, faded out over minutes to days. The marker is within 1 km of the published landing place. How good the path itself is: see below |
+| Pioneer 10 and 11, 1972–2050; Galileo, 1989–2003, and its probe, 1995; New Horizons, 2006–2050; Juno, 2011–2028; and the moons and the asteroids (Gaspra, Ida, Arrokoth) they passed | NASA/JPL path files, JPL Horizons, and the probe's own data in NASA's Planetary Data System | the copy is within 1 km near planets, moons and asteroids and 10 km in cruise on the dates checked where no join moves it. Joins move Juno by at most 40 km, New Horizons 324 km and Galileo 659 km, faded out over days. The Pioneers' old files jump by up to 459,000 km. How good the path itself is: see below |
 | Eight Mars missions, 1996–2021, and their landing places | NASA/JPL path files, JPL Horizons, NASA's Planetary Data System, positions that Tianwen-1 radioed home, and China's published flight data | the copy is within 1 km near planets and 10 km in cruise on the dates checked; each marker is within 1 km of the published landing place. How good the path itself is: see below |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
 | Dwarf planets, asteroids | JPL SBDB osculating elements, two-body propagation | Ceres 0.014°, Eris 0.01° |
@@ -117,6 +121,15 @@ uses NASA's reconstruction from the archive instead. Huygens' coast to Titan is 
 entry and descent are the Huygens team's 2007 reconstruction, whose own notes say its heights do not quite match the probe's radar. The landing place,
 10.573° S, 167.665° E on today's map of Titan (2011), is known to about 10 km. Cassini's path ends at its last signal, 10:32 UTC on September 15, 2017.
 Details are in [`CASSINI-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/CASSINI-CREDITS.md).
+
+**The Pioneers** are dashed almost all the way: NASA's old files are of unknown origin, and the label is "Approximate (old NASA files)". From 1990 on the path is Predicted. Only
+Pioneer 11's pass of Saturn (August 20 to September 5, 1979) is **Tracked**. **Galileo** is Tracked to September 13, 2003; its last eight days are a forecast. **Its probe** is
+Tracked to its last data: in the fall, the height is from its own sensors, and the place is worked out from its tracked entry and the wind measured there. **New Horizons** is Tracked to
+July 20, 2026, and **Juno** to November 30, 2026. After that both are Predicted: New Horizons by JPL's forecast, Juno by a forecast of November 23, 2026 and then JPL's plan, to
+September 2, 2028. Details are in [`PIONEER-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/PIONEER-CREDITS.md),
+[`GALILEO-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/GALILEO-CREDITS.md),
+[`NEWHORIZONS-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/NEWHORIZONS-CREDITS.md) and
+[`JUNO-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/JUNO-CREDITS.md).
 
 Orbital elements are two-body approximations. Expect asteroid and comet positions to drift slowly
 as you move away from their element epochs, mostly because of Jupiter's pull. Planet accuracy drops outside 1950–2050
@@ -162,7 +175,8 @@ tools/missions/.cache/venv/Scripts/python tools/missions/build_paths.py fetch
 ```
 
 Then run it again with `build`, `reference` and `check`. `tools/missions/build_mars_paths.py` does the same for the Mars missions, in `mars.paths`, and
-`tools/missions/build_cassini_paths.py` for Cassini and Huygens, in `cassini.paths`.
+`tools/missions/build_cassini_paths.py` for Cassini and Huygens, in `cassini.paths`. `build_pioneer_paths.py`, `build_galileo_paths.py`, `build_newhorizons_paths.py` and
+`build_juno_paths.py`, in the same folder, make the files of those missions.
 [`tools/missions/README.md`](tools/missions/README.md) explains each step.
 
 ## Data sources
@@ -182,6 +196,8 @@ Tianwen-1's flight (CC BY 4.0 where his data has a license); and the published p
 Cassini and Huygens have theirs, [`CASSINI-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/CASSINI-CREDITS.md): NASA/JPL-Caltech, ESA;
 Cassini's path from NAIF and JPL Horizons; Huygens' entry and descent from the Huygens Descent Trajectory Working Group (B. Kazeminejad and others), in
 NASA's Planetary Data System (Atmospheres node); the landing place from Atkinson, Kazeminejad and Lebreton (2011).
+The Pioneers, Galileo, New Horizons and Juno have theirs too (the four pages named above): NASA/JPL-Caltech, NAIF and JPL Horizons; for New Horizons also the Johns Hopkins University
+Applied Physics Laboratory, the Southwest Research Institute and the navigation team at KinetX; for the probe's fall NASA's Planetary Data System (Atmospheres node).
 Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
 
 ## Map credits
@@ -229,9 +245,9 @@ Details, terms and how each picture is processed are in the same `CREDITS.md`.
 - **Snapshots.** `SolarSystem3D.App.exe --snapshot <body> <utcIso> <out.png>` renders one view to a PNG and exits. It waits for the globe maps and
   for the Sun picture (or its failure). The window is placed off the screen, never takes the keyboard, and is not in the taskbar.
   - `--from-earth` or `--from-sun`: look from there. `--names`: feature names. `--no-globes`: plain balls. `--select`: show the body in the right panel.
-  - `--mission voyager-1` (or `voyager-2`, `cassini-huygens`, `pathfinder`, `spirit`, `opportunity`, `phoenix`, `curiosity`, `insight`, `perseverance`, `tianwen-1`): the mission's own view, Ride along, or its whole path with `--whole-path`. The body is then only used
+  - `--mission voyager-1` (or `voyager-2`, `pioneer-10`, `pioneer-11`, `galileo`, `cassini-huygens`, `new-horizons`, `juno`, `pathfinder`, `spirit`, `opportunity`, `phoenix`, `curiosity`, `insight`, `perseverance`, `tianwen-1`): the mission's own view, Ride along, or its whole path with `--whole-path`. The body is then only used
     by `--select`.
-  - `--craft huygens` (with `--mission cassini-huygens`): follow that craft of the mission, as its button does, instead of the main one. It must be one that
+  - `--craft huygens` (with `--mission cassini-huygens`) or `--craft galileo-probe` (with `--mission galileo`): follow that craft of the mission, as its button does, instead of the main one. It must be one that
     can be followed on the date.
   - `--body-size 50`: "Body size" on the Explore tab, from 1 to 1000.
   - `--size 1536x816`: the size of the window with its frame, at least 1000x640. Without it, the window is as large as a maximized one.

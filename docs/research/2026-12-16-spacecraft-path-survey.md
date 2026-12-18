@@ -47,22 +47,22 @@ That is the largest error as a part of the path's length: 33,000 to 133,000 km. 
 
 **Settled on 2026-12-17.** The open questions below are answered, each with its source, in `2026-12-17-cassini-huygens-sources.md` and
 `2026-12-17-outer-five-sources.md`. In short: Cassini and Huygens can be solid throughout, from NASA's reconstructed files and the European descent
-reconstruction (Horizons has forecasts for both). Pioneer 10 and 11 stay dashed. Galileo is solid until six days before its end. New Horizons is
+reconstruction (Horizons has forecasts for both). Pioneer 10 and 11 stay dashed, but for Pioneer 11 at Saturn. Galileo is solid until eight days before its end. New Horizons is
 mostly solid from NASA's files. Juno is still flying, tracked to 2026-11-30.
 
 **Group B is split in two (owner, 2026-12-17).** B1, Cassini and Huygens, is **built** and on GitHub
 (2026-12-17): both craft solid from launch to the end, as the "Built" column says. B2 (Pioneer 10 and 11, Galileo with its probe, New Horizons, Juno)
-comes next.
+is **built** on a local branch (2026-12-18), not yet tried by the owner and not pushed.
 
 | Mission | Horizons | Dates | What JPL says | Open | Built |
 |---|---|---|---|---|---|
-| Pioneer 10 | -23 | 1972-03-03 to 2050 | Made from old files whose origin is "not well known". "Suitable for general historical purposes" | Not stated to be tracked, so dashed unless a better source turns up. Needs a label of its own, because "JPL design path" would be a guess | B2, not yet |
-| Pioneer 11 | -24 | 1973-04-06 to 2050 | As Pioneer 10. NAIF also has `p11_sat336.bsp` (R. Jacobson, 2010) for Saturn, 1979-08-20 to 09-05 | Read that file's notes: is it fitted to tracking? | B2, not yet |
-| Galileo | -77, probe -344 | 1989-10-19 to 2003-09-30 | "Data fit: 1989 to Aug 12, 2002, baseline predicts thereafter". The probe's path is "reconstructed" | NAIF has a newer orbit file (2021); compare the two | B2, not yet |
+| Pioneer 10 | -23 | 1972-03-03 to 2050 | Made from old files whose origin is "not well known". "Suitable for general historical purposes" | Not stated to be tracked, so dashed unless a better source turns up. Needs a label of its own, because "JPL design path" would be a guess | **B2, built 2026-12-18.** All dashed: "Approximate (old NASA files)", and Predicted from 1990-01-02. New: the old files are pieces that do not meet, by up to 126,512 km; the joins are eased |
+| Pioneer 11 | -24 | 1973-04-06 to 2050 | As Pioneer 10. NAIF also has `p11_sat336.bsp` (R. Jacobson, 2010) for Saturn, 1979-08-20 to 09-05 | Settled: yes, "created from a fit to Doppler data" | **B2, built 2026-12-18.** Solid at Saturn, 1979-08-20 to 09-05; the rest as Pioneer 10, with jumps of up to 458,951 km |
+| Galileo | -77, probe -344 | 1989-10-19 to 2003-09-30 | "Data fit: 1989 to Aug 12, 2002, baseline predicts thereafter". The probe's path is "reconstructed" | Settled: the file of 2021 is used at Jupiter, as it fits the moons as known now. The navigation team's last file is a reconstruction to 2003-09-13 | **B2, built 2026-12-18.** Galileo solid to 2003-09-13 13:58:56 UTC, then dashed to its end on 2003-09-21. The probe solid to its last data: in the fall, the height from its own sensors, the place worked out from its tracked entry and the measured wind |
 | Cassini | -82 | 1997-10-15 to 2017-09-15 | Final reconstruction from 2004-07-01 | Settled: the pieces from 2001-03-07 to Saturn are forecasts in Horizons; NASA's archive has reconstructions for all of them | **B1, built 2026-12-17.** Solid from launch to its last signal, 10:32 UTC on 2017-09-15: NAIF's reconstructed files to 2004-07-01 14:00, then Horizons |
 | Huygens | -150 | 2004-12-25 to 2005-01-14 | "Currently still the PREDICTED descent trajectory, not the actual descent" | Settled: the coast is reconstructed in NAIF's `050214R` file, and the descent is published by the Huygens team (NASA's Planetary Data System, 2007) | **B1, built 2026-12-17.** Solid from the separation to the ground; lands at 10.573° S, 167.665° E (2011) |
-| New Horizons | -98 | 2006-01-19 to 2050 | Tracking up to 2026-07-20 | Some pieces are named "pred" though they are in the past | B2, not yet |
-| Juno | -61 | 2011-08-05 to 2028-09 | Reconstructed to 2026-11-23, "planning prediction" after | | B2, not yet |
+| New Horizons | -98 | 2006-01-19 to 2050 | Tracking up to 2026-07-20 | Settled: a "pred" file is fitted to tracking up to a date in its notes. NASA's archive has reconstructions for most years | **B2, built 2026-12-18.** Solid from launch to 2026-07-20: NASA's files to January 2024, then Horizons. Dashed after that |
+| Juno | -61 | 2011-08-05 to 2028-09 | Reconstructed to 2026-11-23, "planning prediction" after | Settled: the last reconstructed file runs to 2026-11-30 | **B2, built 2026-12-18.** Solid to 2026-11-30. Then dashed: JPL's forecast of November 23, 2026, then its plan to 2028-09-02 |
 
 ## Group C: Venus, Mercury, comets and asteroids
 
@@ -107,7 +107,7 @@ comes next.
 | Artemis II | Moon | 2026-04-06 23:01 | 8,282 km |
 
 Cassini's and Huygens' events are compared with published distances in `CASSINI-CREDITS.md` ("Event sources"); the disagreements are items 23 to 37 of
-`scientific-inconsistencies.md`. None of the B2 missions is compared yet.
+`scientific-inconsistencies.md`. Those of the B2 missions are in their own credits pages, and the disagreements are items 38 to 66.
 
 ## Size
 
@@ -117,7 +117,8 @@ Measured by fitting a stretch of each mission's orbits and scaling it up. Every 
 |---|---|
 | MESSENGER, 4 years around Mercury | 3.8 MB |
 | Cassini, 13 years around Saturn | 0.7 MB (built: all of `cassini.paths`, both craft and Saturn's moons during the close passes, is 1.5 MB) |
-| Juno and Galileo | 0.5 MB each |
+| Juno and Galileo | 0.5 MB each (built: 0.9 MB and 0.6 MB, with the moons and asteroids they passed) |
+| Pioneer 10 and 11; New Horizons | (not estimated; built: 0.4 MB and 0.1 MB) |
 | OSIRIS-REx, Rosetta | 0.2, 0.1 MB |
 | Artemis I, Artemis II, Chandrayaan-3 | 0.1 MB or less each |
 
