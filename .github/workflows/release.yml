@@ -74,6 +74,8 @@ jobs:
             ${{ github.workspace }}\publish\SolarSystem3D.Core.dll
             ${{ github.workspace }}\publish\AstroCore.dll
             ${{ github.workspace }}\publish\AstroCore.Ephemeris.dll
+            ${{ github.workspace }}\publish\GlobeCore.dll
+            ${{ github.workspace }}\publish\GlobeCore.Wpf.dll
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
@@ -82,7 +84,7 @@ jobs:
         if: env.SIGN == 'true'
         shell: pwsh
         run: |
-          $bad = 'SolarSystem3D.App.exe', 'SolarSystem3D.App.dll', 'SolarSystem3D.Core.dll', 'AstroCore.dll', 'AstroCore.Ephemeris.dll' |
+          $bad = 'SolarSystem3D.App.exe', 'SolarSystem3D.App.dll', 'SolarSystem3D.Core.dll', 'AstroCore.dll', 'AstroCore.Ephemeris.dll', 'GlobeCore.dll', 'GlobeCore.Wpf.dll' |
             ForEach-Object { Get-AuthenticodeSignature "publish\$_" } |
             Where-Object Status -ne 'Valid'
           if ($bad) { $bad | Format-Table Path, Status, StatusMessage; throw 'Signature check failed.' }
@@ -124,6 +126,27 @@ jobs:
           $sig = Get-AuthenticodeSignature "out\$env:SETUP"
           if ($sig.Status -ne 'Valid') { $sig | Format-Table Path, Status, StatusMessage; throw 'Installer signature check failed.' }
           $sig.SignerCertificate.Subject
+
+      # Installs the latest release, upgrades it, runs the installed app and uninstalls it. Nothing is published if this fails.
+      - name: Test installer
+        shell: pwsh
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern $env:SETUP --dir old
+          if ($LASTEXITCODE -ne 0) { throw 'Could not download the latest release.' }
+          $version = '0.0.0'
+          if ('${{ github.ref_type }}' -eq 'tag') { $version = '${{ github.ref_name }}'.TrimStart('v') }
+          ./packaging/installer/Test-Installer.ps1 -Setup "out\$env:SETUP" -OldSetup "old\$env:SETUP" -PublishDir publish -Version $version -PictureDir test-pictures
+
+      - name: Upload test pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-test-pictures
+          path: test-pictures
+          if-no-files-found: ignore
 
       - name: Zip and checksums
         shell: pwsh
