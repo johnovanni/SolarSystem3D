@@ -29,6 +29,7 @@ internal interface IStayPart
 /// chosen again at each build, as for any dashed path: it takes a few points for each dash. What a dash looks like does not, and far off it can hold several
 /// orbits of hundreds of pieces each. So the path is worked out once, and each dash is kept and drawn with fewer pieces where that does not show
 /// (<see cref="KeptPieces"/>). Its ends stay, so the gaps are those of a line built from nothing.
+/// <para>It is drawn as seen from the Sun in the line of the whole path, and as seen from the body orbited among all of its orbits (<see cref="DashedOrbits"/>).</para>
 /// </summary>
 internal sealed class StayDashes : IStayPart
 {
@@ -39,6 +40,7 @@ internal sealed class StayDashes : IStayPart
     private const int MostDashes = 5_000;
 
     private readonly PathTrack _track;
+    private readonly string _frame;
     private readonly Func<string, double, Vector3d> _bodyPositionAt;
     private readonly double _shortest;
     private readonly Dictionary<double, PathLines.Point> _path = []; // the points of the whole stretch, as if it were one dash
@@ -47,10 +49,11 @@ internal sealed class StayDashes : IStayPart
 
     /// <param name="from">The first date of the stretch.</param>
     /// <param name="to">Its last date.</param>
-    public StayDashes(PathTrack track, double from, double to, Func<string, double, Vector3d> bodyPositionAt, double shortestAu)
+    /// <param name="frameBodyId">Where it is seen from: the Sun ("10"), or the planet that the stretch is centered on.</param>
+    public StayDashes(PathTrack track, double from, double to, Func<string, double, Vector3d> bodyPositionAt, double shortestAu, string frameBodyId = PathLines.SunId)
     {
-        (_track, _bodyPositionAt, _shortest, From, To) = (track, bodyPositionAt, shortestAu, from, to);
-        PathLines.DashPieces(track, from, to, bodyPositionAt, _path, shortestAu);
+        (_track, _frame, _bodyPositionAt, _shortest, From, To) = (track, frameBodyId, bodyPositionAt, shortestAu, from, to);
+        PathLines.DashPieces(track, frameBodyId, from, to, bodyPositionAt, _path, shortestAu);
         _known = new(_path);
     }
 
@@ -62,13 +65,13 @@ internal sealed class StayDashes : IStayPart
     {
         if (_known.Count > _path.Count + MostOthers) _known = new(_path);
         if (_dashes.Count > MostDashes) _dashes.Clear();
-        return PathLines.BuildDashes(_track, jdNow, From, To, _bodyPositionAt, view, _known, _shortest, (start, end) => Dash(start, end, view, fewer));
+        return PathLines.BuildDashes(_track, _frame, jdNow, From, To, _bodyPositionAt, view, _known, _shortest, (start, end) => Dash(start, end, view, fewer));
     }
 
     private (IReadOnlyList<PathLines.Point> Pieces, double Away) Dash(PathLines.Point start, PathLines.Point end, PathView view, bool fewer)
     {
         if (!_dashes.TryGetValue((start.Jd, end.Jd), out var dash))
-            _dashes[(start.Jd, end.Jd)] = dash = new([.. PathLines.DashPieces(_track, start.Jd, end.Jd, _bodyPositionAt, _known, _shortest)], []);
+            _dashes[(start.Jd, end.Jd)] = dash = new([.. PathLines.DashPieces(_track, _frame, start.Jd, end.Jd, _bodyPositionAt, _known, _shortest)], []);
         if (!fewer || dash.Pieces.Length <= 2) return (dash.Pieces, double.PositiveInfinity);
         int before = dash.Thinned;
         var drawn = dash.Drawn(view, out double away);

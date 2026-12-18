@@ -150,7 +150,7 @@ public static class PathLines
     /// where the path turns by 2 degrees, so they look round from any distance (a piece is off by under a 400th of its distance from the body, near a
     /// close pass of Saturn a pixel when Saturn fills the view), and Cassini's 294 orbits take some 40,000 pieces. The track must be centered on the body between the dates.
     /// <para>
-    /// Only tracked stretches are drawn. Dashes are sized for the camera, and these lines are not built again when it moves. (All of Cassini's are tracked.)
+    /// Only tracked stretches are drawn. Dashes are sized for the camera, and these lines are not built again when it moves: <see cref="DashedOrbits"/> draws the others.
     /// </para>
     /// </summary>
     public static IReadOnlyList<Vector3d> Orbits(PathTrack track, string bodyId, double jdFrom, double jdTo, Func<string, double, Vector3d> bodyPositionAt) =>
@@ -255,24 +255,24 @@ public static class PathLines
     }
 
     /// <summary>
-    /// A dashed stretch as seen from the Sun, as a build of the whole line draws it, with each dash that the craft is not on taken from <paramref name="kept"/>
+    /// A dashed stretch as seen from the frame's center, as a build of the whole line draws it, with each dash that the craft is not on taken from <paramref name="kept"/>
     /// (<see cref="StayDashes"/>). Where the dashes lie is chosen again for the camera each time, from the points in <paramref name="known"/>.
     /// </summary>
     /// <param name="kept">The pieces of a dash between two points, and how near the camera is to it if it is drawn with fewer pieces (infinite if it is not).</param>
-    internal static (List<Point> Past, List<Point> Future, double Clearance) BuildDashes(PathTrack track, double jdNow, double jdFrom, double jdTo,
+    internal static (List<Point> Past, List<Point> Future, double Clearance) BuildDashes(PathTrack track, string frameBodyId, double jdNow, double jdFrom, double jdTo,
         Func<string, double, Vector3d> bodyPositionAt, PathView view, Dictionary<double, Point> known, double shortestAu,
         Func<Point, Point, (IReadOnlyList<Point> Pieces, double Away)> kept)
     {
-        var builder = new Builder(track, SunId, jdNow, bodyPositionAt, view, known, shortestAu, null) { KeptDash = kept };
+        var builder = new Builder(track, frameBodyId, jdNow, bodyPositionAt, view, known, shortestAu, null) { KeptDash = kept };
         builder.Add(jdFrom, jdTo, solid: false);
         return (builder.Past, builder.Future, builder.Clearance);
     }
 
-    /// <summary>The pieces of one dash between two dates as seen from the Sun, with no craft on it. They depend on the path alone, and not on the camera.</summary>
-    internal static List<Point> DashPieces(PathTrack track, double jdFrom, double jdTo, Func<string, double, Vector3d> bodyPositionAt,
+    /// <summary>The pieces of one dash between two dates as seen from the frame's center, with no craft on it. They depend on the path alone, and not on the camera.</summary>
+    internal static List<Point> DashPieces(PathTrack track, string frameBodyId, double jdFrom, double jdTo, Func<string, double, Vector3d> bodyPositionAt,
         Dictionary<double, Point> known, double shortestAu)
     {
-        var builder = new Builder(track, SunId, double.NegativeInfinity, bodyPositionAt, new PathView(), known, shortestAu, null);
+        var builder = new Builder(track, frameBodyId, double.NegativeInfinity, bodyPositionAt, new PathView(), known, shortestAu, null);
         builder.AddDash(jdFrom, jdTo);
         return builder.Future;
     }
