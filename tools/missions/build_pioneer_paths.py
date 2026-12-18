@@ -27,6 +27,7 @@ REFERENCE = os.path.join(os.path.dirname(base.REFERENCE), "pioneer-reference.jso
 P10, P11 = -23, -24
 JUPITER, SATURN = 599, 699
 CRAFT = {P10: "Pioneer 10", P11: "Pioneer 11"}
+LAUNCH = {P10: "1972-03-03T01:49", P11: "1973-04-06T02:11"}     # UTC: Horizons' notes on each craft
 OLD_ARCHIVE = 5
 LABELS = base.LABELS + ["Tracked by volunteers, unofficial", "Approximate (old NASA files)"]
 NAMES = base.NAMES | cassini.NAMES
@@ -156,7 +157,7 @@ def stretches(craft):
 
 def join(path):
     """Moves stretches so that they meet. A dashed one bends to the solid one, a Sun-centered one to a planet-centered one, and otherwise the earlier
-    one to the later one: each piece of the archive starts anew, so the end of the one before it is what has drifted.
+    one to the later one: each piece of the archive starts anew, so it is most likely the end of the one before that has drifted (see drift_after_saturn).
     Returns what was corrected. Stops if the solid part would have to move."""
     found = []
     for a, b in zip(path, path[1:]):
@@ -239,20 +240,43 @@ def saturn_pass():
     return when, km
 
 
-def old_at_saturn():
-    """How far the archive's path is from the solid one, every six hours while that lasts: the least and the most, km."""
+def old_at_saturn(closest_time):
+    """The archive's path against the solid one: the least and the most it is away, km, every six hours while that lasts, and how many seconds earlier it is closest."""
     first, last = saturn_span()
     t = np.arange(first + 60, last - 60, 21_600)
     rows, _ = cassini.horizons(P11, SATURN, t[0], t[-1], len(t) - 1, False)
     apart = np.linalg.norm(rows[:, 1:4] - tracked(t), axis=1)
-    return float(apart.min()), float(apart.max())
+    around = utc(SATURN_PASS)
+    rows, _ = cassini.horizons(P11, SATURN, around - 3600, around + 3600, 720, False)
+    when, _ = base.closest(lambda t: np.linalg.norm(cassini.Samples(rows).at(t), axis=1), around)
+    return float(apart.min()), float(apart.max()), closest_time - when
+
+
+def drift_after_saturn(path):
+    """A check on which side of a join is off, at the one after Saturn. Where the solid part ends, it is some way from the old piece, in place and in speed. Carried
+    on in a straight line to the next join, does that difference point to where the next piece starts? Returns that join, the difference, the jump (km), and the
+    angle between them (degrees). All before any move."""
+    k = next(i for i, s in enumerate(path) if s.label == TRACKED)
+    solid, old, last, following = path[k], path[k + 1], path[k + 2], path[k + 3]
+    if not old.origin == last.origin != following.origin:
+        raise SystemExit("The pieces after Saturn are not those this check was written for.")
+    t, h = solid.end, 600.0
+    raw = lambda s, *times: s.source(np.array(times))
+    (a, b, c), (d, e, f) = raw(solid, t - 2 * h, t - h, t), raw(old, t, t + h, t + 2 * h)
+    speed = (3 * c - 4 * b + a) / (2 * h) - (4 * e - 3 * d - f) / (2 * h)        # to second order, as each is known on one side only
+    carried = c - d + speed * (last.end - t)
+    jump = (raw(following, last.end) - raw(last, last.end))[0]                  # both from the Sun
+    angle = np.degrees(np.arccos(carried @ jump / np.linalg.norm(carried) / np.linalg.norm(jump)))
+    return last.end, float(np.linalg.norm(carried)), float(np.linalg.norm(jump)), float(angle)
 
 
 def build():
     closest = saturn_pass()
-    old = old_at_saturn()
-    print(f"The archive's path at Saturn is {old[0]:,.0f} to {old[1]:,.0f} km from the solid one")
+    old = old_at_saturn(closest[0])
+    print(f"The archive's path at Saturn is {old[0]:,.0f} to {old[1]:,.0f} km from the solid one, and closest {old[2]:.0f} s earlier")
     every, corrections = paths()
+    drift = drift_after_saturn(every[P11])
+    print(f"The solid path's lead on the old piece, carried on to {text_of(drift[0])}: {drift[1]:,.0f} km, {drift[2]:,.0f} km needed, {drift[3]:.1f} degrees apart")
     tracks = []
     for craft, path in every.items():
         pieces = []
@@ -282,7 +306,7 @@ def build():
         raise SystemExit(f"{len(content):,} bytes is over the limit; nothing written.")
     with open(PATHS, "wb") as f:
         f.write(content)
-    write_credits(every, corrections, closest, old)
+    write_credits(every, corrections, closest, old, drift)
     print(f"wrote {PATHS}: {len(content):,} bytes")
 
 
@@ -291,7 +315,7 @@ def correction_text(c):
             f"{', from ' + NAMES[c['ontoCenter']] if c['ontoCenter'] != SUN else ''}, fading over the {c['days']:.1f} days {'after' if c['after'] else 'before'}")
 
 
-def write_credits(every, corrections, closest, old):
+def write_credits(every, corrections, closest, old, drift):
     """Rewrites everything above the event sources, which are kept by hand."""
     events = EVENT_HEADING + "\n\nTo be added with the mission events.\n"
     if os.path.exists(CREDITS):
@@ -300,6 +324,10 @@ def write_credits(every, corrections, closest, old):
             raise SystemExit(f"PIONEER-CREDITS.md has lost its '{EVENT_HEADING}' heading; nothing written there.")
         events = content[content.index(EVENT_HEADING):]
     sources = sorted({open(os.path.join(HORIZONS, f), encoding="utf-8").read() for f in os.listdir(HORIZONS) if f.endswith(".source.txt")})
+    largest = {craft: max((c for c in corrections if c["craft"] == craft), key=lambda c: c["km"]) for craft in CRAFT}
+    top, late = largest[P11], {craft: (path[0].start - utc(LAUNCH[craft])) / 60 for craft, path in every.items()}
+    if top["date"][:10] != "1976-05-26":
+        raise SystemExit("The largest gap is another one now: the words about it below do not fit.")
     lines = ["# Paths of Pioneer 10 and 11: sources and credits", "",
              "`pioneer.paths` is made by `tools/missions/build_pioneer_paths.py`, which also writes this page down to the event sources.",
              "Dates are TDB, about a minute ahead of UTC, unless marked UTC.", "",
@@ -309,7 +337,7 @@ def write_credits(every, corrections, closest, old):
              "## Sources", "", "| Craft | From | Label | Piece | From the center of |", "|---|---|---|---|---|"]
     for craft, path in every.items():
         lines += [f"| {CRAFT[craft]} | {text_of(s.start)} | {LABELS[s.label]} | {s.origin} | {NAMES[s.center]} |" for s in path]
-    lines += ["", f"Both paths end on {END}. They start 15 and 14 minutes after the launch, where NASA's files do.", "",
+    lines += ["", f"Both paths end on {END}. They start {late[P10]:.0f} and {late[P11]:.0f} minutes after the launch, where NASA's files do.", "",
               "**NASA's old files (\"PN10...\", \"PN11...\").** The positions are JPL Horizons' (https://ssd.jpl.nasa.gov/horizons/), geometric, J2000 ecliptic.",
               "Horizons' notes on both craft say that the circumstances of the regeneration of these files \"are not well known\", and that the path \"is suitable",
               "for general historical purposes\". NAIF has the same merges to 1990 (`p10-a.bsp`, `p11-a.bsp`), with the note \"Reconstruction for archival",
@@ -319,13 +347,15 @@ def write_credits(every, corrections, closest, old):
               f"**Pioneer 11 at Saturn:** `{SATURN_FILE}`, {SATURN_URL}", f"SHA-256 `{SATURN_SHA}`.",
               "Its own notes (R. A. Jacobson, JPL, 2010-07-21): \"Smoothed Pioneer 11 trajectory for the Saturn encounter\", \"created from a fit to Doppler data\".",
               f"It is used as it is, moved by nothing. Closest to Saturn's center at {utc_text(closest[0], 1)[:-1].replace('T', ' ')} UTC, {closest[1]:,.0f} km; NAIF's notes have",
-              f"{SATURN_PASS.replace('T', ' ')} UTC. The old path is {old[0]:,.0f} to {old[1]:,.0f} km from it there, and a minute early.", "",
+              f"{SATURN_PASS.replace('T', ' ')} UTC. The old path is {old[0]:,.0f} to {old[1]:,.0f} km from it there, and passes {old[2]:.0f} seconds earlier.", "",
               "## The old pieces do not meet", "",
-              "Each piece starts anew, often at a course correction or near a planet, and where it does the one before it has drifted away. The largest gap is",
-              "Pioneer 11's on 1976-05-26, 458,951 km. NASA says it changed course then (https://science.nasa.gov/mission/pioneer-11/), and also in 1975",
-              "(\"Additional maneuvers were executed in 1975",
-              "and 1976\", Pioneer Saturn Encounter, https://www.gutenberg.org/files/55695/55695-0.txt). The old piece has no change of speed in 1975,",
-              "so it seems to leave that correction out. JPL does not say so; that is worked out here from the file.", "",
+              "Each piece starts anew, often at a course correction or near a planet, and the one before it ends somewhere else. The largest gap is",
+              f"Pioneer 11's on {top['date'][:10]}, {top['km']:,.0f} km. NASA says it changed course then (https://science.nasa.gov/mission/pioneer-11/), and also in 1975:",
+              "\"Additional maneuvers were executed in 1975 and 1976\" (Pioneer Saturn Encounter, https://www.gutenberg.org/files/55695/55695-0.txt). The old piece has",
+              "no change of speed in 1975, so it seems to leave that correction out. JPL does not say so; that is worked out here from the file.", "",
+              "Most likely it is the end of the earlier piece that has drifted. Nobody says so, but one join can be checked: the one of " + text_of(drift[0])[:10] + ", eight weeks after",
+              f"the solid part ends. At that end the solid path and the old piece differ, in place and in speed. Carried on in a straight line to the join, that",
+              f"difference comes to about {round(drift[1], -3):,.0f} km, {drift[3]:.0f} degrees from the direction of the jump, which is {drift[2]:,.0f} km. So there it is the earlier piece that is off.", "",
               "So the end of the earlier piece is moved onto the start of the later one, and the move fades to nothing going back in time. The other moves are of",
               f"a Sun-centered piece onto a planet-centered one, using the planets the app has, and of the dashed pieces onto the solid one. A move fades over {EASE_DAYS}",
               f"days, or longer if it would change the speed by more than {1000 * MAX_PUSH_KMS:.0f} m/s, but over half the piece at most. It leaves {QUIET_DAYS} days on each side of a closest",
@@ -333,8 +363,8 @@ def write_credits(every, corrections, closest, old):
               "| Craft | Join | Piece that was moved | Moved onto | Size | Fades over |", "|---|---|---|---|---|---|"]
     lines += [f"| {CRAFT[c['craft']]} | {c['date']} | {c['file']} | {c['ontoFile']}{', from ' + NAMES[c['ontoCenter']] if c['ontoCenter'] != SUN else ''} | {c['km']:,.{0 if c['km'] >= 100 else 1}f} km | "
               f"{c['days']:.1f} days {'after' if c['after'] else 'before'} |" for c in corrections]
-    lines += ["", "The sizes also show how good the old files are: tens of thousands of km in cruise at their worst, and more between 1975 and 1984. In between, the",
-              "error is not known. Storing the path as polynomials moves it by up to 1 km near planets and 10 km in cruise.", "",
+    lines += ["", f"The sizes also show how good the old files are. Where one piece meets the next, they differ by up to {largest[P10]['km']:,.0f} km for Pioneer 10 and {top['km']:,.0f} km for",
+              "Pioneer 11. In between, the error is not known. Storing the path as polynomials moves it by up to 1 km near planets and 10 km in cruise.", "",
               "## Moons", "", "From JPL Horizons, every 15 minutes, from the planet's center: " + "; ".join(
                   f"{', '.join(NAMES[m] for m in MOONS if MOONS[m] == planet)} from " + " and ".join(f"{a} to {b}" for a, b in spans) for planet, spans in MOON_SPANS.items())
               + ". Over the first and last day of each span the app glides between them and its own orbit of the moon.", "", "Horizons named these sources:", ""]

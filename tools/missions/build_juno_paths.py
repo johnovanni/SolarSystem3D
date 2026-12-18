@@ -10,8 +10,12 @@ build      checks every pass of Jupiter against NASA's list, joins the pieces, f
 reference  writes the reference positions for the tests, from new Horizons requests
 check      compares the written file with those references and with the app's own planets
 
-Juno still flies. When JPL has new tracking, fetch stops and says so: then NOTES, the end of SOLUTIONS, TRACKING_END and the hashes below need the new values, and
-the folder .cache/juno-horizons goes.
+Juno still flies. When JPL has new tracking, fetch stops and says so. Then these need the new values:
+- here: NOTES, PREDICTION_NOTE, NOTES_REVISED, ASKED, FORECAST_FILE, PLAN_FILE, the hashes in FILES, LISTS_OF, the end of SOLUTIONS, LABELS_SHA, TRACKING_END,
+  PLAN_START, END, and the last two rows of EVENTS. The dates and the name of the last solution in JUNO-CREDITS.md are read from the labels. Read what
+  write_credits says about Horizons' notes and the last label again: it may not hold for the new ones. The folder .cache/juno-horizons goes
+- in MissionCatalog.cs: the last event, the sentence for Predicted, JunoEnd and the end note; and their tests
+- by hand: the rows of the last event and the notes under them in JUNO-CREDITS.md, and the Juno parts of tools/missions/README.md and the main README.md
 
 The file format is described in build_paths.py. Its parts and those of the other tools are used here. All times inside are seconds past J2000 TDB.
 Heights are above the shapes that AstroCore has, as in the app; for Jupiter that is the level where the pressure is 1 bar.
@@ -40,16 +44,18 @@ NAMES = base.NAMES | {THEBE: "Thebe"}
 # What Horizons' notes say about the parts of its path, with every run of spaces made one. If that has changed, fetch stops.
 NOTES = ("spk_rec_110805_*_261208 2011-Aug-05 17:19 2026-Nov-30 23:05", "juno_pred_orbit 2026-Nov-30 23:05 2027-Feb-22 15:15",
          "spk_ref_260808_280902_260926 2027-Feb-22 15:15 2028-Sep-02 01:37")
+PREDICTION_NOTE = "The trajectory after 2026-Nov-23 is a planning prediction."
 NOTES_REVISED, ASKED = "Dec 08, 2026", "2026-12-18"
 
 SPK = NAIF + "JUNO/kernels/spk/"
 PASSES, FORECAST_PASSES = "juno_rec_orbit.orb", "juno_pred_orbit.orb"
 FORECAST_FILE, PLAN_FILE = "spk_pre_261012_270222_261123_jm0910.bsp", "spk_ref_260808_280902_260926.bsp"
 FILES = {                                    # NASA writes the two lists anew after every pass: a copy with another hash is another list
-    PASSES: "86e7dc7fa7a708909b9996379a3af09d1f22eaeec6e09ad7303b9252987db8bd",          # of 2026-12-08
-    FORECAST_PASSES: "6d5d4e42c19c1471aadce7ccff2dadd548975f7875face008f1b6a2c033f5129",   # of 2026-11-23
+    PASSES: "86e7dc7fa7a708909b9996379a3af09d1f22eaeec6e09ad7303b9252987db8bd",
+    FORECAST_PASSES: "6d5d4e42c19c1471aadce7ccff2dadd548975f7875face008f1b6a2c033f5129",
     FORECAST_FILE + ".lbl": "bce85d972c58bcc29aea3f07cc40f25aae2ff830786f331cb9709edc436bbe02",
     PLAN_FILE + ".lbl": "d73886a4573ec556f302da81711e0d0d9b4950f8f3daba340dee1df5825f4824"}
+LISTS_OF = {PASSES: "2026-12-08", FORECAST_PASSES: "2026-11-23"}     # when NASA put the two lists there
 GENERIC = [cassini.LEAPS, cassini.SHAPES]    # kept with Cassini's files, where its functions look for them
 
 # The navigation team's solutions that Horizons' path is made of: NAIF's files, spk_rec_<these>.bsp. Each starts where its label says, and the one before it
@@ -126,6 +132,15 @@ def cached(name):
 
 def label_of(solution):
     return f"spk_rec_{solution}.bsp.lbl"
+
+
+def made(label):
+    """The day a file was made, by its label."""
+    return datetime.date.fromisoformat(re.search(r"PRODUCT_CREATION_TIME=(\S{10})", open(kernel(label), encoding="utf-8").read()).group(1))
+
+
+def in_words(day, year=True):
+    return f"{day:%B} {day.day}" + (f", {day.year}" if year else "")
 
 
 @functools.lru_cache
@@ -394,7 +409,7 @@ def ask():
     with open(cached("notes.txt"), "w", encoding="utf-8") as f:
         f.write(text)
     plain = re.sub(r"\s+", " ", text)
-    if f"Revised: {NOTES_REVISED}" not in plain or any(n not in plain for n in NOTES):
+    if f"Revised: {NOTES_REVISED}" not in plain or any(n not in plain for n in (*NOTES, PREDICTION_NOTE)):
         raise SystemExit("JPL Horizons' notes on Juno have changed: there may be new tracking. Read what this file says about that at its top.\n"
                          + text[text.find("SPACECRAFT TRAJECTORY"):])
     print(f"Horizons' notes on Juno, revised {NOTES_REVISED}: " + "; ".join(NOTES))
@@ -501,12 +516,15 @@ def write_credits(parts, corrections, rows, near):
     biggest = max(inner, key=lambda c: c["km"])
     when, theirs = next((when, height) for body, when, _, height, *_ in near if body == GANYMEDE)
     usual = closest(lambda t: from_jupiter(t) - got(moon_series(GANYMEDE)).at(t), GANYMEDE, when)[2]
+    last, forecast_day = label_of(SOLUTIONS[-1]), made(FORECAST_FILE + ".lbl")
+    run = re.search(r"/reconstruction/(RECON_OD\d+)", open(kernel(last), encoding="utf-8").read()).group(1)
+    solid_to, onto_tracking = datetime.date.fromisoformat(TRACKING_END[:10]), next(c for c in corrections if c["file"] == FORECAST)
     lines = ["# Path of Juno: sources and credits", "",
              "`juno.paths` is made by `tools/missions/build_juno_paths.py`, which also writes this page down to the event sources.",
              "Dates are TDB, about a minute ahead of UTC, unless marked UTC.", "",
              "Credit: NASA/JPL-Caltech. The path, Jupiter's moons and the planets are from JPL Horizons; the lists of passes and the notes on each solution are from NASA's",
              "Navigation and Ancillary Information Facility (NAIF).", "",
-             f"**Solid from launch to {plain(seconds(TRACKING_END))} UTC, the end of the tracking that JPL had used on {ASKED}. After that it is JPL's forecast, then its plan, and dashed.**", "",
+             f"**Solid from launch to {plain(seconds(TRACKING_END))} UTC, the end of the tracking that JPL had used on {ASKED}. After that it is dashed: JPL's forecast of {in_words(forecast_day)}, then its plan.**", "",
              "Juno still flies. Each new version of the app can carry the solid part further.", "",
              "## Sources", "", "| From | Label | Part of JPL Horizons' path | From the center of |", "|---|---|---|---|"]
     shown = lambda s: ("solutions of the navigation team, one after the other" if s.label == TRACKED else f"`juno_pred_orbit`, JPL's {FORECAST}" if s.origin == FORECAST
@@ -518,17 +536,18 @@ def write_credits(parts, corrections, rows, near):
               "## What JPL's notes say", "",
               f"- Horizons' notes on Juno (https://ssd.jpl.nasa.gov/horizons/, -61, revised {NOTES_REVISED}, asked on {ASKED}) list three parts, with start and stop:", ""]
     lines += [f"  - `{n}`" for n in NOTES]
-    lines += ["", "- The same notes say: \"The trajectory after 2026-Nov-23 is a planning prediction.\" That does not fit their own list, where the files called \"rec\" run to November 30. The",
-              f"  label of the last of these, `{label_of(SOLUTIONS[-1])}`, says that it was made on December 8, 2026, in the navigation team's folder \"reconstruction\", as",
-              "  `RECON_OD101`. November 23 is the day the forecast was made. So the label is followed here, and the last week of November is solid.",
+    lines += ["", f"- The same notes say: \"{PREDICTION_NOTE}\" That does not fit their own list, where the files called \"rec\" run to {in_words(solid_to, False)}. The",
+              f"  label of the last of these, `{last}`, says that it was made on {in_words(made(last))}, in the navigation team's folder \"reconstruction\", as",
+              f"  `{run}`. {in_words(forecast_day, False)} is the day the forecast was made. So the label is followed here, and the path is solid to {in_words(solid_to, False)}.",
               f"- All {len(SOLUTIONS)} files before the forecast are from that folder, \"reconstruction\". NAIF calls them \"reconstructed\" and, at Jupiter, made for one orbit at a time, after it was",
-              f"  flown ({SPK}aareadme.txt). Their labels do not say what they were fitted to. The first 7.7 hours after the launch are from a solution of August 9,",
+              f"  flown ({SPK}aareadme.txt). Their labels do not say what they were fitted to. The first 7.7 hours of the path are from a solution of August 9,",
               "  2011, which is part of the first of these files.",
-              f"- The forecast, `{FORECAST_FILE}`, is of November 23, 2026. The plan is the \"Juno extended mission trajectory\" of September 2026, by its label.", "",
+              f"- The forecast, `{FORECAST_FILE}`, was made on {in_words(forecast_day)}. So it does not rest on the tracking after that day: only its start is",
+              f"  moved here, by {onto_tracking['km']:.2f} km, onto the end of the tracked part. The plan is the \"Juno extended mission trajectory\" of {made(PLAN_FILE + '.lbl'):%B %Y}, by its label.", "",
               "## Every pass of Jupiter", "", "The path, before it is stored as polynomials, against NASA's own times for the closest point of every orbit:", "",
               "| Passes | NASA's list | Time off, at most | Height of the farthest point before, off at most |", "|---|---|---|---|",
-              f"| {listed[0][0]} to {listed[-1][0]} | `{PASSES}`, 2026-12-08 | {worst(listed, 4):.1f} s | {worst(listed, 5):.2f} km |",
-              f"| {forecast[0][0]} to {forecast[-1][0]} | `{FORECAST_PASSES}`, 2026-11-23 | {worst(forecast, 4):.1f} s | {worst(forecast, 5):.2f} km |",
+              f"| {listed[0][0]} to {listed[-1][0]} | `{PASSES}`, {LISTS_OF[PASSES]} | {worst(listed, 4):.1f} s | {worst(listed, 5):.2f} km |",
+              f"| {forecast[0][0]} to {forecast[-1][0]} | `{FORECAST_PASSES}`, {LISTS_OF[FORECAST_PASSES]} | {worst(forecast, 4):.1f} s | {worst(forecast, 5):.2f} km |",
               f"| {planned[0][0]} to {planned[-1][0]} | label of `{PLAN_FILE}` | {worst(planned, 4):.1f} s | |", "",
               "NASA's times are to the second. It writes its lists anew after every pass, so these are the hashes of the copies used. All are from", SPK + " :", ""]
     lines += [f"- `{file}` `{sha}`" for file, sha in FILES.items()]
@@ -558,7 +577,7 @@ def write_credits(parts, corrections, rows, near):
               "The moons are where the navigation team had them when it worked out Juno's path, so that the distance of a pass is the measured one. Asked for Juno from a moon, Horizons takes",
               "the moon from the team's own files. Asked for the moon itself, it has JPL's usual one, a little way off. With that one Juno would pass Ganymede at " + f"{usual:,.0f} km and not {theirs:,.0f} km.", "",
               "| Moon | From JPL's usual one, during the passes |", "|---|---|"]
-    lines += [f"| {NAMES[body]} | {least:.1f} to {most:.1f} km |" for body, (least, most) in moon_shifts().items()]
+    lines += [f"| {NAMES[body]} | {f'{least:.1f} to {most:.1f} km' if most >= 0.05 else 'under 0.1 km'} |" for body, (least, most) in moon_shifts().items()]
     lines += ["", "Juno never comes nearer to Callisto than about " + f"{round(callisto(), -4):,.0f} km.", "", "Horizons named these sources:", ""]
     lines += [f"- {s}" for s in named]
     with open(CREDITS, "w", encoding="utf-8", newline="\n") as f:

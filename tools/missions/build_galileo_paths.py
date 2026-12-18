@@ -123,7 +123,7 @@ EVENTS = [(VENUS, "1990-02-10T05:58:48", [(16_123.2, 6051.8, NAV.format(CRUISE))
           (EARTH, "1992-12-08T15:09:25", [(303.10, "", NAV.format(CRUISE)), (303, "", NASA_PAGE)]),
           (IDA, "1993-08-28T16:52:05", [(2_391.94, None, NAV.format(CRUISE)), (2_400, None, "https://science.nasa.gov/solar-system/asteroids/243-ida")]),
           (IO, "1995-12-07T17:45:58", [(897.33, 1821.3, NAV.format(TOUR)), (900, "", NASA_PAGE)]),
-          (GANYMEDE, "1996-06-27T06:29:07", [(835.022, 2634.0, NAV.format(TOUR)), (838, "", "Kivelson et al. (1996), Nature 384, 537, https://www.nature.com/nature/journal/v384/n6609/abs/384537a0.html; "
+          (GANYMEDE, "1996-06-27T06:29:07", [(835.022, 2634.0, NAV.format(TOUR)), (838, "", "Kivelson et al. (1996), Nature 384, 537, https://www.nature.com/nature/journal/v384/n6609/abs/384537a0.html ; "
                                                                                                          + CATALOG)]),
           (EUROPA, "2000-01-03T17:59:43", [(351.077, 1565.0, NAV.format("s000131a.bsp")), (351, "", JPL + "galileo-findings-boost-idea-of-other-worldly-ocean/"), (360, "", CATALOG)]),
           (CALLISTO, "2001-05-25T11:23:58", [(137.90, 2403.0, NAV.format(LAST)), (138, "", JPL + "galileo-succeeds-in-its-closest-flyby-of-a-jovian-moon/")]),
@@ -668,7 +668,7 @@ def write_credits(every, corrections, found, checks, near, end_rows):
              "forecast, and dashed. The probe's path is solid from the release to its last data.**", "",
              "## Sources", "", "| Craft | From | Label | File | Solution | From the center of |", "|---|---|---|---|---|---|"]
     for craft, path in every.items():
-        kept = [s for k, s in enumerate(path) if k == 0 or (s.file, s.center, s.label) != (path[k - 1].file, path[k - 1].center, path[k - 1].label) or s.file == CRUISE]
+        kept = [s for k, s in enumerate(path) if k == 0 or (s.file, s.center, s.label) != (path[k - 1].file, path[k - 1].center, path[k - 1].label) or (s.file in (CRUISE, LAST) and s.origin != path[k - 1].origin)]
         lines += [f"| {CRAFT[craft]} | {text_of(s.start)} | {LABELS[s.label]} | `{s.file}` | {s.origin if s.origin != s.file else ''} | {NAMES[s.center]} |" for s in kept]
     lines += ["", f"Galileo's path starts at {plain(every[GALILEO][0].start)} UTC, where NASA's file does: at the end of the upper stage's burns, 8.6 hours after the Space",
               f"Shuttle lifted off. It ends at {END_UTC.replace('T', ' ')} UTC, in Jupiter. The probe's starts at the release, {plain(every[PROBE][0].start, 1)} UTC, and ends with its last",

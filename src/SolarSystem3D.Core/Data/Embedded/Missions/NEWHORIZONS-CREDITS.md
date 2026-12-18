@@ -165,4 +165,6 @@ Pages read on 2026-12-18. Times are UTC. This part is kept by hand.
 - NASA's mission page has the pass of Pluto "about 4,800 miles (7,800 kilometers) above the surface". That does not fit the team's own figures, nor the same page's
   "7,800 miles (12,500 kilometers)" beside a picture: 7,800 is the number of miles, not of kilometers.
 - The message about Arrokoth has 3,540 km and not NASA's round 3,500 km, which is 1% less than the path's distance.
+- Arrokoth is drawn as a ball of the same volume as the real one, 9.95 km in radius: Porter et al. (2026), table 2, a preprint, https://arxiv.org/abs/2605.30069 . Spencer et al. (2020),
+  https://arxiv.org/abs/2004.00727 , had 18.3 km across, give or take 1.2, which is 9.15 km in radius.
 - Not in the app: asteroid 132524 APL (2002 JF56), passed at 102,000 km on 2006-06-13 (Horizons' notes).

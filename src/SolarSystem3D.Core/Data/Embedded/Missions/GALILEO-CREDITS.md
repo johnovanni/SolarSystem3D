@@ -56,6 +56,7 @@ forecast, and dashed. The probe's path is solid from the release to its last dat
 | Galileo | 1995-07-01 00:00 | Tracked | `s980326a.bsp` | OD126 | Sun |
 | Galileo | 1995-11-21 00:00 | Tracked | `gll_951120_021126_raj2021.bsp` | 2021 | Jupiter |
 | Galileo | 2002-11-26 08:00 | Tracked | `s030916a.bsp` | OD331 | Jupiter |
+| Galileo | 2003-01-28 01:00 | Tracked | `s030916a.bsp` | OD333 | Jupiter |
 | Galileo | 2003-09-13 14:00 | Predicted | `s030916a.bsp` | OD333 | Jupiter |
 | Galileo probe | 1995-07-13 05:31 | Tracked | `s960730a.bsp` | OD126 | Sun |
 | Galileo probe | 1995-11-21 00:00 | Tracked | `s960730a.bsp` | OD126 | Jupiter |
@@ -250,7 +251,7 @@ The navigation team counted heights from radii of their own, so their figures ar
 | Io | 1995-12-07 17:45:58.4 | 2,718.5 km from the center | 2,718.6 km (897.33 km above 1,821.3 km) | -0.01% | navigation team, label of s980326a.bsp |
 | Io | 1995-12-07 17:45:58.4 | 894.3 km up | 900 km | -0.63% | https://science.nasa.gov/mission/galileo/ |
 | Ganymede | 1996-06-27 06:29:06.7 | 3,468.9 km from the center | 3,469.0 km (835.022 km above 2,634.0 km) | +0.00% | navigation team, label of s980326a.bsp |
-| Ganymede | 1996-06-27 06:29:06.7 | 837.7 km up | 838 km | -0.03% | Kivelson et al. (1996), Nature 384, 537, https://www.nature.com/nature/journal/v384/n6609/abs/384537a0.html; mission catalog in NASA's Planetary Data System, https://pds-ppi.igpp.ucla.edu/volume/GOMW_5002/EXTRAS/CATALOG_FILES/GALILEO_MISSION_DESC_MSN.TXT |
+| Ganymede | 1996-06-27 06:29:06.7 | 837.7 km up | 838 km | -0.03% | Kivelson et al. (1996), Nature 384, 537, https://www.nature.com/nature/journal/v384/n6609/abs/384537a0.html ; mission catalog in NASA's Planetary Data System, https://pds-ppi.igpp.ucla.edu/volume/GOMW_5002/EXTRAS/CATALOG_FILES/GALILEO_MISSION_DESC_MSN.TXT |
 | Europa | 2000-01-03 17:59:42.6 | 1,916.1 km from the center | 1,916.1 km (351.077 km above 1,565.0 km) | +0.00% | navigation team, label of s000131a.bsp |
 | Europa | 2000-01-03 17:59:42.6 | 355.7 km up | 351 km | **+1.35%** | https://www.jpl.nasa.gov/news/galileo-findings-boost-idea-of-other-worldly-ocean/ |
 | Europa | 2000-01-03 17:59:42.6 | 355.7 km up | 360 km | **-1.19%** | mission catalog in NASA's Planetary Data System, https://pds-ppi.igpp.ucla.edu/volume/GOMW_5002/EXTRAS/CATALOG_FILES/GALILEO_MISSION_DESC_MSN.TXT |
@@ -331,4 +332,6 @@ Pages read on 2026-12-18. Times are UTC, at the spacecraft unless it says otherw
 - **The release of the probe.** July 13 in UTC; July 12 in California, as on some of NASA's pages.
 - **The size of Gaspra.** "about 20 by 12 by 11 kilometers" (https://science.nasa.gov/mission/galileo/), and 18.2 by 10.5 by 8.9 km (the Planetary Society's page above), as in Veverka et al. (1994),
   https://ui.adsabs.harvard.edu/abs/1994Icar..107....2V (seen in a search result only). The message says about 18 km.
+- **Gaspra and Ida are drawn as balls** of the same volume as the real ones, 6.1 and 15.7 km in radius, worked out from the shape models of Thomas et al. (1994 and 1996):
+  https://sbnarchive.psi.edu/pds4/non_mission/ast-sat.thomas.shape-models_V1_0/data/951gaspra.tab and `243ida.tab` beside it.
 - **Gaspra and Ida in JPL Horizons:** 1,652 and 2,596 km, see "Gaspra and Ida" above.

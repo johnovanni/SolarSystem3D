@@ -55,15 +55,18 @@ two agree within 2 cm.
 SHA-256 `e7687cfd0bf04088cfd2e692cfe6330535e922555d6de9733cb1723ab55ed9d5`.
 Its own notes (R. A. Jacobson, JPL, 2010-07-21): "Smoothed Pioneer 11 trajectory for the Saturn encounter", "created from a fit to Doppler data".
 It is used as it is, moved by nothing. Closest to Saturn's center at 1979-09-01 16:30:33.9 UTC, 80,930 km; NAIF's notes have
-1979-09-01 16:30:33.4 UTC. The old path is 562 to 1,516 km from it there, and a minute early.
+1979-09-01 16:30:33.4 UTC. The old path is 562 to 1,516 km from it there, and passes 60 seconds earlier.
 
 ## The old pieces do not meet
 
-Each piece starts anew, often at a course correction or near a planet, and where it does the one before it has drifted away. The largest gap is
-Pioneer 11's on 1976-05-26, 458,951 km. NASA says it changed course then (https://science.nasa.gov/mission/pioneer-11/), and also in 1975
-("Additional maneuvers were executed in 1975
-and 1976", Pioneer Saturn Encounter, https://www.gutenberg.org/files/55695/55695-0.txt). The old piece has no change of speed in 1975,
-so it seems to leave that correction out. JPL does not say so; that is worked out here from the file.
+Each piece starts anew, often at a course correction or near a planet, and the one before it ends somewhere else. The largest gap is
+Pioneer 11's on 1976-05-26, 458,951 km. NASA says it changed course then (https://science.nasa.gov/mission/pioneer-11/), and also in 1975:
+"Additional maneuvers were executed in 1975 and 1976" (Pioneer Saturn Encounter, https://www.gutenberg.org/files/55695/55695-0.txt). The old piece has
+no change of speed in 1975, so it seems to leave that correction out. JPL does not say so; that is worked out here from the file.
+
+Most likely it is the end of the earlier piece that has drifted. Nobody says so, but one join can be checked: the one of 1979-11-01, eight weeks after
+the solid part ends. At that end the solid path and the old piece differ, in place and in speed. Carried on in a straight line to the join, that
+difference comes to about 25,000 km, 26 degrees from the direction of the jump, which is 32,277 km. So there it is the earlier piece that is off.
 
 So the end of the earlier piece is moved onto the start of the later one, and the move fades to nothing going back in time. The other moves are of
 a Sun-centered piece onto a planet-centered one, using the planets the app has, and of the dashed pieces onto the solid one. A move fades over 30
@@ -99,8 +102,8 @@ approach as the source has it.
 | Pioneer 11 | 1984-12-31 00:00 | PN11I | PN11J | 376,083 km | 130.6 days before |
 | Pioneer 11 | 1990-01-02 00:00 | PN11J | extension to 2050 | 9,469 km | 30.0 days before |
 
-The sizes also show how good the old files are: tens of thousands of km in cruise at their worst, and more between 1975 and 1984. In between, the
-error is not known. Storing the path as polynomials moves it by up to 1 km near planets and 10 km in cruise.
+The sizes also show how good the old files are. Where one piece meets the next, they differ by up to 126,512 km for Pioneer 10 and 458,951 km for
+Pioneer 11. In between, the error is not known. Storing the path as polynomials moves it by up to 1 km near planets and 10 km in cruise.
 
 ## Moons
 
@@ -153,14 +156,14 @@ Heights are the least above the planet's flattened shape at 1 bar of pressure, w
 
 | Pass | App | Published | Difference |
 |---|---|---|---|
-| Pioneer 10, Jupiter | 131,633 km; 203,122 km from the center | 130,354 km (NASA's Pioneer 10 page, which does not say from where); 82,178 miles, 132,253 km (https://www.nasa.gov/history/45-years-ago-pioneer-10-first-to-explore-jupiter/); "about 200,000 km", 2.8 Jupiter radii (NSSDCA) | +1.0%; -0.5%; +1.6% |
+| Pioneer 10, Jupiter | 131,633 km; 203,122 km from the center | 130,354 km (NASA's Pioneer 10 page, which does not say from where); 82,178 miles, 132,253 km ( https://www.nasa.gov/history/45-years-ago-pioneer-10-first-to-explore-jupiter/ ); "about 200,000 km", 2.8 Jupiter radii (NSSDCA) | +1.0%; -0.5%; +1.6% |
 | Pioneer 11, Jupiter | 42,256 km; 113,513 km from the center | 42,500 km (NASA's Pioneer 11 page); 42,000 km (Horizons); **43,000 km** (NSSDCA); **42,760 km** (Pioneer Saturn Encounter, NASA 1979, https://www.gutenberg.org/files/55695/55695-0.txt) | -0.6%; +0.6%; **-1.7%; -1.2%** |
-| Pioneer 11, Saturn | 20,745 km; 80,930 km from the center | 20,900 km (NASA's Pioneer 11 page, which does not say from where); **21,000 km** (Horizons, NSSDCA) | -0.7%; **-1.2%** |
+| Pioneer 11, Saturn | 20,745 km; 80,930 km from the center | 20,900 km (NASA's Pioneer 11 page, which does not say from where); **21,000 km** (Horizons, NSSDCA); **13,300 miles, 21,400 km** (Pioneer Saturn Encounter, the same page) | -0.7%; **-1.2%; -3.1%** |
 
 ### The Pioneer anomaly
 
 Both craft slowed by about 0.9 nanometers per second squared more than gravity explains. NASA says heat from the craft itself did it
 (https://science.nasa.gov/missions/pioneer/study-finds-heat-is-source-of-pioneer-anomaly/, read on 2026-12-17). That page does not say how far it moved them, and
 two others disagree: about 5,000 km each year (Planetary Society, https://www.planetary.org/sci-tech/the-pioneer-anomaly) and 8,000 miles each year (Scientific
-American, https://www.scientificamerican.com/article/a-force-to-reckon-with/); the first was seen only as quoted in a search. So the app gives no distance.
+American, https://www.scientificamerican.com/article/a-force-to-reckon-with/ ); the first was seen only as quoted in a search. So the app gives no distance.
 The notes on the path do not say whether the slowing is in it.

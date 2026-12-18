@@ -187,9 +187,10 @@ tools/missions/.cache/venv/Scripts/python tools/missions/build_pioneer_paths.py 
   `cassini.paths`.
 
 **The old pieces do not meet.** Horizons' paths are merges of 7 and 10 pieces from old files, and an extension from 1990-01-02 on. Where one piece ends and the
-next begins there is a jump: 15 of them are over 1,000 km, with the two at the ends of the solid part, and three over 100,000 km. The end of the earlier piece is moved onto the later one, as it is the
-end that has drifted. The move fades over 30 days, or longer if it would change the speed by over 50 m/s, but over half the piece at most, and it stays 1.5
-days away from a closest approach. The list is in `PIONEER-CREDITS.md`.
+next begins there is a jump: 15 of them are over 1,000 km, with the two at the ends of the solid part, and three over 100,000 km. The end of the earlier piece is moved onto the later one, as it
+is most likely the end that has drifted. One join can be checked, that of 1979-11-01: where the solid part ends, its difference from the old piece, carried on to the join, comes
+to about 25,000 km, 26 degrees from the direction of the 32,277 km jump. So moving the earlier piece is right there. `build` works that out again. The move fades over 30 days, or
+longer if it would change the speed by over 50 m/s, but over half the piece at most, and it stays 1.5 days away from a closest approach. The list is in `PIONEER-CREDITS.md`.
 
 ### Result (2026-12-17)
 
@@ -200,7 +201,7 @@ days away from a closest approach. The list is in `PIONEER-CREDITS.md`.
 | Largest moves | Pioneer 10: 126,512 km (1983-06-12). Pioneer 11: 458,951 km (1976-05-26) and 376,083 km (1984-12-31) |
 | Reference dates where no correction reaches | worst 8.0 km in cruise, 0.75 km near planets |
 | Moons | 0.90 km at most from Horizons |
-| Closest approaches, as heights | 131,633 and 42,256 km at Jupiter, 20,745 km at Saturn: within 1% of NASA's pages on the craft |
+| Closest approaches, as heights | 131,633 and 42,256 km at Jupiter, 20,745 km at Saturn: within 1% of NASA's pages on the craft. Other NASA figures are up to 1.7% more at Jupiter and 3.2% more at Saturn |
 
 The file is 418,608 bytes; about 290,000 of them are the moons.
 
@@ -307,8 +308,8 @@ parts of `build_paths.py`, `build_cassini_paths.py`, `build_pioneer_paths.py` an
 tools/missions/.cache/venv/Scripts/python tools/missions/build_juno_paths.py fetch      # then build, reference, check
 ```
 
-**Juno still flies,** and JPL adds an orbit to its path about every 33 days. `fetch` asks Horizons how far the tracking reaches, and stops when that has changed: the top of the script says
-what to change then. The last event, the sentence for "Predicted" and the end note in `MissionCatalog.cs`, and their tests, go with it.
+**Juno still flies,** and JPL adds an orbit to its path about every 33 days. `fetch` asks Horizons how far the tracking reaches, and stops when that has changed: the top of the script lists
+everything to change then, in the tool, in `MissionCatalog.cs` and in the documents.
 
 - **fetch** also downloads NASA's two lists of Juno's passes and the labels of the solutions (105 small text files, into `.cache/juno-kernels`; it stops if one is not the one this tool was written
   for). From JPL Horizons it asks for each solution by itself: every hour in cruise, 5 minutes near Earth, 10 minutes at Jupiter, and 20 seconds where that is not enough. The moons come every
@@ -323,7 +324,7 @@ To try something out, set the environment variable `JUNO_OUT` to a folder: the t
 
 **Solutions.** Horizons' path is made of 101 reconstructions by the navigation team, at Jupiter one for each orbit, then a forecast and a plan. Where one ends and the next begins there is a small
 step. The times are in the labels of NAIF's files. The earlier solution is eased onto the later one, over a day at Jupiter, where they meet far from the planet. The forecast is moved onto the
-tracking, never the other way round.
+tracking, never the other way round. It was made on November 23, 2026, a week before the tracked part ends, so it does not rest on the tracking of that week.
 
 **Moons.** Asked for Juno from Ganymede, Horizons has Ganymede where the navigation team had it, 11 km from where it has Ganymede itself. The team's moons are used, as the distance of a pass is
 measured from them: each is Juno from Jupiter less Juno from the moon.
