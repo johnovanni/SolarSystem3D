@@ -28,7 +28,7 @@ public static class PathLines
     private const double AuKm = 149_597_870.7;
 
     /// <summary>The most a solid piece's length may be, as a part of its distance from what it is near.</summary>
-    private const double SolidStep = 0.3;
+    internal const double SolidStep = 0.3;
 
     /// <summary>The least that is left open on each side of a dash, in pixels on screen.</summary>
     private const double SmallestGapPixels = 4;
@@ -204,13 +204,17 @@ public static class PathLines
     /// </param>
     /// <param name="shortestAu">Pieces are not cut shorter than this.</param>
     /// <param name="placed">Where to draw a place on the path of a date, if not where it was.</param>
+    /// <param name="kept">
+    /// Runs of whole stretches, inside the dates drawn, whose pieces are already made (<see cref="StayLine"/>): they are put in their place, in the past and
+    /// the future as given, and not built.
+    /// </param>
     /// <returns>
     /// The line, and how near the camera is to any dashed stretch. The dashes keep nearly the same size on screen until the camera has moved by
     /// a fair part of that distance. Infinite if nothing is dashed.
     /// </returns>
     internal static (List<Point> Past, List<Point> Future, double Clearance) BuildDated(PathTrack track, string frameBodyId, double jdNow, double jdFrom, double jdTo,
         Func<string, double, Vector3d> bodyPositionAt, PathView view, Dictionary<double, Point>? known = null, double shortestAu = ShortestAu,
-        Func<double, Vector3d, Vector3d>? placed = null)
+        Func<double, Vector3d, Vector3d>? placed = null, IReadOnlyList<(double From, double To, List<Point> Past, List<Point> Future)>? kept = null)
     {
         ArgumentNullException.ThrowIfNull(track);
         ArgumentNullException.ThrowIfNull(frameBodyId);
@@ -218,11 +222,40 @@ public static class PathLines
         var builder = new Builder(track, frameBodyId, jdNow, bodyPositionAt, view, known ?? [], shortestAu, placed);
         foreach (var (start, end, label, center) in track.Stretches)
         {
+            if (kept is not null && Kept(kept, start, end) is { } run)
+            {
+                if (start == run.From) builder.Insert(run.Past, run.Future);
+                continue;
+            }
             double from = Math.Max(start, jdFrom), to = Math.Min(end, jdTo);
             if (from < to && (frameBodyId == SunId || center == frameBodyId)) builder.Add(from, to, label.IsSolid());
         }
         return (builder.Past, builder.Future, builder.Clearance);
     }
+
+    private static (double From, double To, List<Point> Past, List<Point> Future)? Kept(
+        IReadOnlyList<(double From, double To, List<Point> Past, List<Point> Future)> kept, double start, double end)
+    {
+        foreach (var run in kept)
+            if (run.From <= start && end <= run.To) return run;
+        return null;
+    }
+
+    /// <summary>
+    /// Pieces of a line built with no craft (a <see cref="BuildDated"/> with the date at minus infinity), cut again as a build with the craft would cut them:
+    /// near the craft they are shorter, and the one it is on is cut at it. A build with the craft cuts wherever one without it does, so this is the same as
+    /// that build. The pieces are pairs; each is given with the point halfway along it, in <paramref name="known"/> or worked out.
+    /// </summary>
+    internal static (List<Point> Past, List<Point> Future) Refine(PathTrack track, string frameBodyId, double jdNow, Func<string, double, Vector3d> bodyPositionAt,
+        Dictionary<double, Point> known, double shortestAu, IReadOnlyList<Point> pieces)
+    {
+        var builder = new Builder(track, frameBodyId, jdNow, bodyPositionAt, new PathView(), known, shortestAu, null);
+        for (int k = 0; k + 1 < pieces.Count; k += 2) builder.Refine(pieces[k], pieces[k + 1]);
+        return (builder.Past, builder.Future);
+    }
+
+    /// <summary>The date halfway along a piece, as a build cuts it.</summary>
+    internal static double MiddleJd(Point a, Point b) => a.Jd + (b.Jd - a.Jd) / 2;
 
     private sealed class Builder
     {
@@ -251,6 +284,16 @@ public static class PathLines
 
         public double Clearance { get; private set; } = double.PositiveInfinity;
 
+        /// <summary>Pieces made before, in their place.</summary>
+        public void Insert(List<Point> past, List<Point> future)
+        {
+            Past.AddRange(past);
+            Future.AddRange(future);
+        }
+
+        /// <summary>A solid piece that a build with no craft did not cut, cut as this build would.</summary>
+        public void Refine(Point a, Point b) => Solid(a, b);
+
         public void Add(double from, double to, bool solid)
         {
             Point a = At(from), b = At(to);
@@ -268,7 +311,7 @@ public static class PathLines
             return _known[jd] = new Point(jd, at, fromCenter);
         }
 
-        private Point Middle(Point a, Point b) => At(a.Jd + (b.Jd - a.Jd) / 2);
+        private Point Middle(Point a, Point b) => At(MiddleJd(a, b));
 
         private bool HasCraft(Point a, Point b) => _craft is not null && a.Jd <= _now && _now <= b.Jd;
 

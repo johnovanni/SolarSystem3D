@@ -59,6 +59,7 @@ public sealed class MissionLine
     private Part _part;
     private List<PathLines.Point> _dated = []; // in a long stay, the pieces of the last build in order of date, the craft's place among them
     private (double From, double To)? _orbit; // in a long stay, the orbit the craft was on at the last build: the line is only split again while it is on it
+    private List<StayLine>? _stays; // seen from the Sun, the pieces of each long stay in orbit, worked out once
 
     /// <summary>Where on its path the craft is.</summary>
     private enum Part { Flying, InOrbit, Landed }
@@ -92,6 +93,15 @@ public sealed class MissionLine
 
     /// <summary>How many times the line was built.</summary>
     internal int Builds { get; private set; }
+
+    /// <summary>
+    /// Whether the kept pieces of a long stay seen from the Sun are drawn with fewer pieces where that does not show (<see cref="StayLine"/>). Without, the
+    /// line is the same as one built from nothing.
+    /// </summary>
+    internal bool FewerPiecesFarOff { get; init; } = true;
+
+    /// <summary>How many times fewer pieces were made for a part of a long stay seen from the Sun.</summary>
+    internal int StaysThinned => _stays?.Sum(s => s.Thinned) ?? 0;
 
     /// <summary>The first and last dates drawn, as TT Julian dates, since the last build. The paths of the other craft are drawn for the same dates.</summary>
     public (double From, double To) Span { get; private set; }
@@ -162,8 +172,10 @@ public sealed class MissionLine
             if (frame != FrameBodyId || _known.Count > MostKnown) _known.Clear();
             var (from, to) = PathLines.Span(_track, frame, part == Part.InOrbit ? jdNow : end);
             if (part == Part.Landed) to = end; // the file can end a millisecond later
-            var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known,
-                _landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu, placed);
+            double shortest = _landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu, kept = double.PositiveInfinity;
+            var stays = frame == PathLines.SunId && placed is null ? Stays(from, to, end, _track.Covers(end) ? craft : null, view, shortest, ref kept) : null;
+            var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known, shortest, placed, stays);
+            clearance = Math.Min(clearance, kept);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
             (FrameBodyId, _part, _builtAt, _end, _builtFor, _clearance, Span) = (frame, part, craft, craft, view, clearance, (from, to));
             // Only a plain path of one kind can be split again anywhere: no dashes (their sizes depend on where the craft is), and not over a turning ground.
@@ -182,6 +194,29 @@ public sealed class MissionLine
         if (_past.Count > 0) _past[^1] = craft;
         if (_future.Count > 0) _future[0] = craft;
         return true;
+    }
+
+    /// <summary>
+    /// Seen from the Sun, the pieces of each long stay in orbit between the dates drawn, made once (<see cref="StayLine"/>): Cassini's 13 years at Saturn are
+    /// some 66,000 pieces, which took 300 ms and more to work out at every build while riding along in the cruise. Only stays that are solid all through.
+    /// </summary>
+    /// <param name="clearance">Set to how near the camera is to any part drawn with fewer pieces: the line is built again when it has moved by a fiftieth of that.</param>
+    private List<(double From, double To, List<PathLines.Point> Past, List<PathLines.Point> Future)>? Stays(double from, double to, double end, Vector3d? craft,
+        PathView view, double shortest, ref double clearance)
+    {
+        _stays ??= MissionPace.LongStays(_track)
+            .Where(s => _track.Stretches.Where(t => t.Start >= s.Start && t.End <= s.End).All(t => t.Label.IsSolid()))
+            .Select(s => new StayLine(_track, s.Start, s.End, _bodyPositionAt, shortest, FewerPiecesFarOff)).ToList();
+        if (_stays.Count == 0) return null;
+        var stays = new List<(double, double, List<PathLines.Point>, List<PathLines.Point>)>();
+        foreach (var stay in _stays)
+        {
+            if (stay.From < from || stay.To > to) continue;
+            var (past, future, away) = stay.Pieces(end, craft, view);
+            stays.Add((stay.From, stay.To, past, future));
+            clearance = Math.Min(clearance, away);
+        }
+        return stays;
     }
 
     /// <summary>

@@ -851,6 +851,186 @@ public class MissionGeometryTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Riding along with Cassini in its cruise, the line is seen from the Sun and runs on to the end of the path, through the 13 years of orbits at Saturn
+    /// (some 66,000 pieces). They were worked out again at every step, as the craft moved: 300 to 450 ms a frame, against 10 to 20 for Voyager 2. Now a step
+    /// asks where Saturn is a few hundred times at most (it asked some 150,000 times), and the line holds about as many points as a Voyager's, while it is
+    /// built again as often as before. The clock runs at the mission's own Auto pace, 30 frames a second, and the camera rides beside the craft.
+    /// </summary>
+    [Theory]
+    [InlineData("1998-01-01")]
+    [InlineData("2002-06-01")]
+    [InlineData("2004-05-01")]
+    public void RidingAlongInCruiseTheOrbitsAtSaturnAreNotWorkedOutAgain(string date)
+    {
+        var mission = MissionCatalog.All.Single(m => m.Id == "cassini-huygens");
+        var track = Track(Cassini);
+        int asked = 0;
+        Vector3d Counted(string id, double jd)
+        {
+            asked++;
+            return Planets.PositionAt(id, jd);
+        }
+        var line = new MissionLine(track, Counted);
+        double now = Jd(date);
+        var view = new PathView(new Vector3d(0.6, -0.64, 0.48) * (5_000 / AuKm), PixelsPerRadian(1150)); // the camera keeps its place beside the craft
+        line.Update(now, PathFrame.Flyby, HelioAt(track, now), view);
+        Assert.Equal(Sun, line.FrameBodyId);
+        (int builds, asked) = (line.Builds, 0);
+        const int steps = 30;
+        var watch = Stopwatch.StartNew();
+        for (int k = 0; k < steps; k++)
+        {
+            double rate = MissionPace.At(mission, mission.Main, AstroTime.FromJulianDayUtc(now)).Rate;
+            line.Update(now += rate / 30 / 86_400, PathFrame.Flyby, HelioAt(track, now), view);
+            Assert.Equal(HelioAt(track, now), line.Past[^1]);
+            Assert.Equal(HelioAt(track, now), line.Future[0]);
+        }
+        double ms = watch.Elapsed.TotalMilliseconds / steps;
+        int points = line.Past.Count + line.Future.Count;
+        output.WriteLine($"{date}: {line.Builds - builds} builds in {steps} steps, {ms:F1} ms a step, Saturn asked for {asked / (double)steps:F0} times a step, {points:N0} points");
+        Assert.True(line.Builds - builds >= steps / 2, $"{line.Builds - builds} builds"); // the work of a build is what is measured
+        Assert.True(asked <= 300 * steps, $"{asked / steps} a step");
+        Assert.True(points <= 20_000, $"{points:N0} points");
+    }
+
+    /// <summary>
+    /// Seen from the Sun, the pieces of the orbits at Saturn are worked out once and kept, and cut again near the craft as a build would cut them: without
+    /// fewer pieces far off, a running line is exactly the same as one built from nothing, in the cruise, in the last days before the stay (where the pieces
+    /// near the craft are cut again), and with the craft in the stay.
+    /// </summary>
+    [Theory]
+    [InlineData("1998-01-01", PathFrame.Flyby, false)]
+    [InlineData("2004-05-01", PathFrame.Flyby, false)]
+    [InlineData("2004-05-29", PathFrame.Flyby, true)]
+    [InlineData("2004-05-31 12:00", PathFrame.Flyby, true)]
+    [InlineData("2010-01-01", PathFrame.Sun, true)]
+    [InlineData("2017-09-14", PathFrame.Sun, true)]
+    public void TheKeptOrbitsAtSaturnAreThoseOfALineBuiltFromNothing(string date, PathFrame seenFrom, bool cutAgain)
+    {
+        var track = Track(Cassini);
+        var line = new MissionLine(track, Planets.PositionAt) { FewerPiecesFarOff = false };
+        double now = Jd(date);
+        var view = new PathView(new Vector3d(0.6, -0.64, 0.48) * (5_000 / AuKm), PixelsPerRadian(1150));
+        line.Update(now, seenFrom, HelioAt(track, now), view);
+        for (int k = 0; k < 5; k++) line.Update(now += 0.02, seenFrom, HelioAt(track, now), view);
+        Assert.Equal(Sun, line.FrameBodyId);
+        var (from, to) = PathLines.Span(track, Sun, now);
+        var (past, future, _) = PathLines.BuildDated(track, Sun, now, from, to, Planets.PositionAt, view with { Eye = view.Eye - line.CenterInScene });
+        Assert.Equal(past.ConvertAll(p => p.At), line.Past);
+        Assert.Equal(future.ConvertAll(p => p.At), line.Future);
+
+        // Near the craft, the pieces of the stay are cut again, as a build with the craft cuts them.
+        var stay = AtSaturn();
+        var (_, alone, _) = PathLines.BuildDated(track, Sun, double.NegativeInfinity, stay.Start, stay.End, Planets.PositionAt, view);
+        var all = past.Concat(future).ToList();
+        int inStay = Enumerable.Range(0, all.Count / 2).Count(k => all[2 * k].Jd >= stay.Start) * 2;
+        output.WriteLine($"{date}: {inStay - alone.Count} more points in the stay than in one built with no craft");
+        Assert.Equal(cutAgain, inStay != alone.Count);
+    }
+
+    /// <summary>
+    /// Seen from the cruise, the orbits at Saturn are drawn with fewer pieces where that does not show, and look as before: the line drawn is nowhere more
+    /// than half a pixel from the one built from nothing, either way, while the clock runs at Auto pace with the camera riding beside the craft, and after
+    /// the camera is moved far out and back with the clock stopped. Elsewhere the two are the same.
+    /// </summary>
+    [Theory]
+    [InlineData("1998-01-01", 5_000)]
+    [InlineData("2002-06-01", 5_000)]
+    [InlineData("2004-05-01", 5_000)]
+    [InlineData("2004-05-29", 5_000)]
+    [InlineData("2002-06-01", 585_000)]
+    [InlineData("2002-06-01", 150_000_000)]
+    [InlineData("1998-01-01", 3_000_000_000)] // 20 AU: the whole path
+    public void TheOrbitsAtSaturnSeenFromTheCruiseLookAsBefore(string date, double cameraKm)
+    {
+        var mission = MissionCatalog.All.Single(m => m.Id == "cassini-huygens");
+        var track = Track(Cassini);
+        var line = new MissionLine(track, Planets.PositionAt);
+        double now = Jd(date);
+        var offset = new Vector3d(0.6, -0.64, 0.48) * (cameraKm / AuKm);
+        var view = new PathView(offset, PixelsPerRadian(1150));
+        double worst = 0;
+        void Compare(string when)
+        {
+            Assert.Equal(Sun, line.FrameBodyId);
+            var (from, to) = PathLines.Span(track, Sun, now);
+            var eye = view.Eye - line.CenterInScene;
+            var (past, future) = PathLines.Build(track, Sun, now, from, to, Planets.PositionAt, view with { Eye = eye });
+            var (fewer, more) = PixelsApart([.. past, .. future], [.. line.Past, .. line.Future], eye, view.PixelsPerRadian);
+            output.WriteLine($"{date}, camera {cameraKm:N0} km, {when}: {line.Past.Count + line.Future.Count:N0} points drawn for {past.Count + future.Count:N0}; " +
+                             $"apart by at most {fewer:F3} pixels (a point left out from the line drawn) and {more:F3} (the line drawn from the one built)");
+            worst = Math.Max(worst, Math.Max(fewer, more));
+        }
+
+        line.Update(now, PathFrame.Flyby, HelioAt(track, now), view);
+        Compare("at first");
+        int frames = 0;
+        for (; frames < 60; frames++)
+        {
+            double step = MissionPace.At(mission, mission.Main, AstroTime.FromJulianDayUtc(now)).Rate / 30 / 86_400;
+            if (now + step > AtSaturn().Start - 0.1) break; // still in the cruise, seen from the Sun
+            line.Update(now += step, PathFrame.Flyby, HelioAt(track, now), view);
+        }
+        Compare($"after {frames} frames at Auto pace");
+        foreach (double au in new[] { 0.3, 2, 30 })
+        {
+            view = new PathView(offset + new Vector3d(-0.2, 0.9, 0.4) * au, PixelsPerRadian(1150)); // the clock stopped, the camera moved
+            line.Update(now, PathFrame.Flyby, HelioAt(track, now), view);
+            Compare($"the camera moved {au} AU");
+        }
+        view = new PathView(offset, PixelsPerRadian(1150));
+        line.Update(now, PathFrame.Flyby, HelioAt(track, now), view);
+        Compare("and back");
+        Assert.True(worst < 0.5, $"{worst:F3} pixels");
+        Assert.True(line.StaysThinned > 0);
+    }
+
+    /// <summary>
+    /// How far apart two lines are on screen at most, as pairs of points, where one is the other with points left out: from each point left out to the piece
+    /// drawn in its place, and from points along that piece to the pieces it stands for. An angle as seen from the camera, in pixels in the middle of the view.
+    /// </summary>
+    private static (double Fewer, double More) PixelsApart(List<Vector3d> all, List<Vector3d> drawn, Vector3d eye, double pixelsPerRadian)
+    {
+        double Pixels(Vector3d p, Vector3d a, Vector3d b)
+        {
+            var along = b - a;
+            double t = along.LengthSquared > 0 ? Math.Clamp(Vector3d.Dot(p - a, along) / along.LengthSquared, 0, 1) : 0;
+            Vector3d first = p - eye, second = a + along * t - eye;
+            return Math.Atan2(Vector3d.Cross(first, second).Length, Vector3d.Dot(first, second)) * pixelsPerRadian;
+        }
+        double fewer = 0, more = 0;
+        int i = 0;
+        for (int j = 0; j + 1 < drawn.Count; j += 2)
+        {
+            var (p, q) = (drawn[j], drawn[j + 1]);
+            Assert.True(i + 1 < all.Count, "the line drawn is longer");
+            if (all[i] == p && all[i + 1] == q)
+            {
+                i += 2;
+                continue;
+            }
+            Assert.Equal(all[i], p); // pieces left out start where the piece drawn does
+            var points = new List<Vector3d> { p };
+            do
+            {
+                Assert.True(i + 1 < all.Count, "the piece drawn ends nowhere on the line");
+                points.Add(all[i + 1]);
+                i += 2;
+            } while (points[^1] != q);
+            foreach (var point in points) fewer = Math.Max(fewer, Pixels(point, p, q));
+            for (int k = 1; k < 32; k++)
+            {
+                var on = p + (q - p) * (k / 32.0);
+                double nearest = double.PositiveInfinity;
+                for (int m = 0; m + 1 < points.Count; m++) nearest = Math.Min(nearest, Pixels(on, points[m], points[m + 1]));
+                more = Math.Max(more, nearest);
+            }
+        }
+        Assert.Equal(all.Count, i);
+        return (fewer, more);
+    }
+
+    /// <summary>
     /// The whole path at Saturn: every orbit, from the arrival to the end, without a break, each point on the path. They are built once, so they are made of
     /// few pieces that still look round from any distance.
     /// </summary>
