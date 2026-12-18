@@ -17,8 +17,8 @@ The files are from NASA's Planetary Data System, at NAIF; planets, moons and Arr
 | 2007-01-28 13:12 | Tracked | `nh_recon_e2j_v1.bsp` | Sun |
 | 2007-02-21 00:00 | Tracked | `nh_recon_e2j_v1.bsp` | Jupiter |
 | 2007-03-07 00:00 | Tracked | `nh_recon_e2j_v1.bsp` | Sun |
-| 2007-03-19 20:00 | Tracked | `nh_recon_j2sep07_prelimv1.bsp` | Sun |
-| 2007-03-30 22:19 | Tracked | `nh_recon_j2sep07_prelimv1.bsp` | Sun |
+| 2007-03-19 00:00 | Tracked | `nh_pred_od077.bsp` | Sun |
+| 2007-03-30 22:19 | Tracked | `nh_pred_od077.bsp` | Sun |
 | 2007-09-07 05:00 | Tracked | `nh_recon_od077_v01.bsp` | Sun |
 | 2012-05-01 13:47 | Tracked | `nh_recon_od117_v01.bsp` | Sun |
 | 2014-12-08 05:13 | Tracked | `nh_recon_pluto_od122_v01.bsp` | Sun |
@@ -41,17 +41,21 @@ From https://naif.jpl.nasa.gov/pub/naif/pds/data/nh-j_p_ss-spice-6-v1.0/nhsp_100
 
 | File | What its own notes say |
 |---|---|
-| `nh_recon_e2j_v1.bsp` | "generated from a navigation solution using radio metric tracking data over the span of the trajectory". Uncertainty from Earth to Jupiter: "200 km 3-D 1-sigma". |
-| `nh_recon_j2sep07_prelimv1.bsp` | "preliminary reconstructed trajectory"; "The 1-sigma, 3-dimensional position uncertainty for this trajectory is 150 km". See the note below the table. |
+| `nh_recon_e2j_v1.bsp` | "generated from a navigation solution using radio metric tracking data over the span of the trajectory". Uncertainty, 3-D and 1 sigma: 200 km for "Cruise 1", from Earth to Jupiter, and 10,000 km for "Cruise 2", from Jupiter on. See the note below the table. |
+| `nh_pred_od077.bsp` | Navigation solution 77: "reconstructed before DCO; predict after DCO", with "a tracking DCO of August 20, 2013 15:26 UTC". See the note below the table. |
 | `nh_recon_od077_v01.bsp` | Cut from navigation solution 77 before the end of its tracking, August 20, 2013: "a de facto reconstructed SPK". |
 | `nh_recon_od117_v01.bsp` | Cut from navigation solution 117 before the end of its tracking, July 19, 2015: "a de facto reconstructed SPK". |
 | `nh_recon_pluto_od122_v01.bsp` | Navigation solution 122, with tracking to September 27, 2015, where the file ends. Its pass of Pluto is uncertain by 3 to 4 km across and 0.6 seconds along (1 sigma). |
 | `nh_recon_arrokoth_od147_v01.bsp` | Navigation solution 147, "Pluto to Ulitma Thule Reconstruction" (their spelling), with tracking to February 14, 2019, where the file ends. Its pass of Arrokoth is uncertain by 0.1 to 0.2 km across and 0.02 seconds along (1 sigma). |
 | `nh_pred_alleph_od161.bsp` | To 2021-10-01 navigation solution 157, with tracking to June 1, 2022; then solution 161, with tracking to January 25, 2024, 02:47:53. |
 
-**`nh_recon_j2sep07_prelimv1.bsp`** says "reconstructed", but its notes do not use the word tracking. It is labeled Tracked because
-`nh_pred_od077.bsp`, in the same folder, covers the same months and says it is reconstructed from tracking to August 20, 2013, and the two have the craft
-0.2 to 15 km apart on the five dates compared (2026-12-18).
+**`nh_recon_e2j_v1.bsp`** is used to 2007-03-19, so 10,000 km is its own figure for the last 19 days. But where the next file takes over, with six more
+years of tracking behind it, the two have the craft 11 km apart.
+
+**`nh_pred_od077.bsp`** has "pred" in its name because it runs on past its tracking, to 2015. It is used for 2007-03-19 to 2007-09-07 only, long before
+that ended. `nh_recon_od077_v01.bsp` is the same solution without the part after its tracking, and starts where this ends. NASA's folder also has
+`nh_recon_j2sep07_prelimv1.bsp` for these months, a "preliminary reconstructed trajectory" good to 150 km (1 sigma). Its notes do not say that it is fitted to
+tracking, so it is not used. It has the craft 0.2 to 15 km from where this file does, on the five dates compared (2026-12-18).
 
 **`nh_pred_alleph_od161.bsp`** has "pred" in its name because it runs on past its tracking. Only the part before that is used.
 
@@ -62,7 +66,7 @@ July 20, 2026 19:11:55 TDB". It goes over from solution 165 to 166 on 2024-06-05
 SHA-256 of each file:
 
 - `nh_recon_e2j_v1.bsp` `cf8e3713785f04f62380eda1c44c706420c6d39314d86e9e709451b9c458b4ab`
-- `nh_recon_j2sep07_prelimv1.bsp` `56f843180d4e60e5c398ab383bedff4ea484ca7bb23b5936619befa9d6117187`
+- `nh_pred_od077.bsp` `28a68c63c443d4b6d285aa2465326624e08cc389f81aacdd3af3fdbc02ffad0c`
 - `nh_recon_od077_v01.bsp` `a7304b7c7e6f6e5179cf3fb834b9390cca1934f5274db7761c8d23b7e9fe3da5`
 - `nh_recon_od117_v01.bsp` `add442ff6bb4b043b518e0ef1249aab65f70a10f91cd33994e241190b8dbcd4e`
 - `nh_recon_pluto_od122_v01.bsp` `9c4186d6e444a55ebad769569ebe3640fc8bf5e1eb3f1766c249ae0379ecc434`
@@ -81,10 +85,9 @@ has Jupiter's place there.
 | 2006-01-22 02:40 | nh_recon_e2j_v1.bsp | nh_recon_e2j_v1.bsp, from Earth | 1.8 km | 30.0 days after |
 | 2007-01-28 13:12 | nh_recon_e2j_v1.bsp | nh_recon_e2j_v1.bsp | 53.7 km | 30.0 days before |
 | 2007-02-21 00:00 | nh_recon_e2j_v1.bsp | nh_recon_e2j_v1.bsp, from Jupiter | 1.2 km | 11.7 days before |
-| 2007-03-07 00:00 | nh_recon_e2j_v1.bsp | nh_recon_e2j_v1.bsp, from Jupiter | 0.6 km | 6.4 days after |
-| 2007-03-19 20:00 | nh_recon_e2j_v1.bsp | nh_recon_j2sep07_prelimv1.bsp | 2.2 km | 6.4 days before |
-| 2007-03-30 22:19 | nh_recon_j2sep07_prelimv1.bsp | nh_recon_j2sep07_prelimv1.bsp | 55.1 km | 5.5 days before |
-| 2007-09-07 05:00 | nh_recon_j2sep07_prelimv1.bsp | nh_recon_od077_v01.bsp | 4.6 km | 30.0 days before |
+| 2007-03-07 00:00 | nh_recon_e2j_v1.bsp | nh_recon_e2j_v1.bsp, from Jupiter | 0.6 km | 6.0 days after |
+| 2007-03-19 00:00 | nh_recon_e2j_v1.bsp | nh_pred_od077.bsp | 10.6 km | 6.0 days before |
+| 2007-03-30 22:19 | nh_pred_od077.bsp | nh_pred_od077.bsp | 49.6 km | 6.0 days before |
 | 2012-05-01 13:47 | nh_recon_od077_v01.bsp | nh_recon_od117_v01.bsp | 16.0 km | 30.0 days before |
 | 2014-12-08 05:13 | nh_recon_od117_v01.bsp | nh_recon_pluto_od122_v01.bsp | 8.5 km | 30.0 days before |
 | 2015-07-02 00:00 | nh_recon_pluto_od122_v01.bsp | nh_recon_pluto_od122_v01.bsp, from Pluto | 322 km | 30.0 days before |

@@ -360,7 +360,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("Jupiter", 2_304_500, "about 2.3 million km from its center")]
     [InlineData("Pluto", 13_691, "about 12,500 km above the surface")]
     [InlineData("Charon", 29_428, "about 28,800 km above the surface")]
-    [InlineData("Arrokoth", 3_537.7, "about 3,540 km")]
+    [InlineData("Arrokoth", 3_537.7, "about 3,540 km from the center")]
     public void NewHorizonsClosestApproachesMatchThePublished(string name, double publishedKm, string text)
     {
         var m = NewHorizons;

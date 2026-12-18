@@ -175,8 +175,8 @@ public sealed class SceneRenderer
     public bool MissionHasMoreToDraw => _mission.HasMoreToDraw;
 
     /// <summary>
-    /// The ids of the asteroids that the mission passes about now (<see cref="MissionSession.AsteroidsToShow"/>). Each is a small plain ball, with a dot that can be
-    /// seen from far off and its name, whatever the switches for asteroids say. Takes effect at the next <see cref="UpdateWorld"/>.
+    /// The ids of the asteroids that the mission passes about now (<see cref="MissionSession.AsteroidsToShow"/>). Each shows with its name, whatever the switches for
+    /// asteroids say: as a small plain ball, or where that would be smaller than a dot, as a dot. Takes effect at the next <see cref="UpdateWorld"/>.
     /// </summary>
     public IReadOnlyList<string> MissionAsteroids { get; set; } = [];
 
@@ -394,7 +394,7 @@ public sealed class SceneRenderer
             }
         }
 
-        // The asteroids that a mission passes: a gray ball each, put into the scene around its event (UpdatePassedAsteroids).
+        // The asteroids that a mission passes: a gray ball each, put into the scene where it is large enough to see (UpdatePassedAsteroids).
         var rock = new MaterialGroup { Children = { new DiffuseMaterial(new SolidColorBrush(RockBall)), new EmissiveMaterial(new SolidColorBrush(Dim(RockBall, 0.06))) } };
         rock.Freeze();
         foreach (var asteroid in system.PassedAsteroids) _spheres[asteroid] = new GeometryModel3D(_sphereHi, rock);
@@ -442,7 +442,7 @@ public sealed class SceneRenderer
         _globes.UpdateWorld(SimulationUtc, _options.BodyScale, ToScene, _system.Sun.Position);
         SetChildPresent(_sceneGroup, _moonSpheres, _options.ShowMoons);
         UpdateDwarfSpheres();
-        UpdatePassedAsteroids(markerScale);
+        _shownAsteroids = MissionAsteroids.Count == 0 ? [] : _system.PassedAsteroids.Where(a => MissionAsteroids.Contains(a.Id)).ToList();
         if (_rings != null && _ringedPlanet?.Rings is { } rings)
         {
             double outer = rings.Outer / AuKm * _options.BodyScale;
@@ -576,14 +576,22 @@ public sealed class SceneRenderer
                 SetChildPresent(_majorSpheres, model, _options.ShowDwarfPlanets, insertAt: 0);
     }
 
-    private void UpdatePassedAsteroids(double markerScale)
+    /// <summary>
+    /// Each asteroid that the mission passes is a ball or a dot, never both: a ball about as large as the square dot covers its middle, and the rest looks broken.
+    /// </summary>
+    private void UpdatePassedAsteroids(Projector proj)
     {
-        _shownAsteroids = MissionAsteroids.Count == 0 ? [] : _system!.PassedAsteroids.Where(a => MissionAsteroids.Contains(a.Id)).ToList();
+        double dotPx = PassedMarkerSize * _options.MarkerSize;
+        bool IsBall(Asteroid a) => _shownAsteroids.Contains(a) && proj.PixelSize(2 * a.RadiusKm / AuKm * GlobeRenderer.DrawScale(a, _options.BodyScale), ToScene(a)) >= dotPx;
+        var dots = new List<Point3D>();
         foreach (var asteroid in _system!.PassedAsteroids)
-            if (_spheres.TryGetValue(asteroid, out var ball))
-                SetChildPresent(_majorSpheres, ball, _shownAsteroids.Contains(asteroid), insertAt: 0);
-        _passedMarkers.Size = PassedMarkerSize * markerScale;
-        if (_shownAsteroids.Count > 0 || _passedMarkers.Points.Count > 0) _passedMarkers.Points = new Point3DCollection(_shownAsteroids.Select(ToScene));
+        {
+            bool ball = IsBall(asteroid);
+            if (_spheres.TryGetValue(asteroid, out var model)) SetChildPresent(_majorSpheres, model, ball, insertAt: 0);
+            if (!ball && _shownAsteroids.Contains(asteroid)) dots.Add(ToScene(asteroid));
+        }
+        _passedMarkers.Size = dotPx;
+        if (!dots.SequenceEqual(_passedMarkers.Points)) _passedMarkers.Points = new Point3DCollection(dots);
     }
 
     /// <param name="insertAt">Where to insert a child that is not there yet; -1 adds it at the end.</param>
@@ -609,6 +617,7 @@ public sealed class SceneRenderer
         double jd = _system.JulianDateTT;
         _globes.UpdateView(proj, _options.ShowMoons, _options.ShowDwarfPlanets, _options.LabelFeatures);
         UpdateSun(proj, camera);
+        UpdatePassedAsteroids(proj);
         UpdateMission(); // the dashes are chosen for what the camera sees
 
         // Moons: show a moon only once its orbit is big enough on screen to separate it from its planet.

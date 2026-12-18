@@ -214,7 +214,7 @@ It has the same four commands and uses the same venv, and parts of `build_paths.
 tools/missions/.cache/venv/Scripts/python tools/missions/build_newhorizons_paths.py fetch      # then build, reference, check
 ```
 
-- **fetch** downloads seven path files from NASA's Planetary Data System (about 37 MB, into `.cache/newhorizons-kernels`; it stops if a file has changed), and
+- **fetch** downloads seven path files from NASA's Planetary Data System (about 42 MB, into `.cache/newhorizons-kernels`; it stops if a file has changed), and
   NAIF's leap seconds and planet shapes into Cassini's folder if they are not there. From JPL Horizons it asks for the craft after 2024-01-25 every 12 hours,
   the moons every 15 minutes, Jupiter every 30 minutes in early 2007, and Arrokoth every 5 days, into `.cache/newhorizons-horizons`.
 - **build** first checks the passes of Pluto and Arrokoth, and stops if one is over 1% from the published distance. Then it joins, fits and writes the file, and
@@ -223,9 +223,10 @@ tools/missions/.cache/venv/Scripts/python tools/missions/build_newhorizons_paths
   moon and for Arrokoth, from the original files or asked from Horizons again; five places of Pluto; the corrections; and the four closest approaches.
 - **check** compares the written file with those and with the app's planets, and makes sure that no moon has the same dates in another `.paths` file.
 
-**Sources.** NASA's reconstructions, one after the other, then Horizons. Every file's own notes were read. The notes changed the plan in two places:
-`nh_plu047_od122.bsp` holds Pluto and its moons but not the craft, so `nh_recon_pluto_od122_v01.bsp` is used, and `nh_recon_od117_v01.bsp` has the craft from
-2012-05-01 and not only from 2013, so `nh_pred_od077.bsp` is not needed.
+**Sources.** NASA's reconstructions, one after the other, then Horizons. Every file's own notes were read. The notes changed the plan in three places:
+`nh_plu047_od122.bsp` holds Pluto and its moons but not the craft, so `nh_recon_pluto_od122_v01.bsp` is used. `nh_recon_od117_v01.bsp` has the craft from
+2012-05-01 and not only from 2013, so `nh_pred_od077.bsp` is not needed in 2012. It is used from March 19 to September 7, 2007 instead, as the notes of
+`nh_recon_j2sep07_prelimv1.bsp` do not say that it is fitted to tracking, and those of `nh_pred_od077.bsp` do.
 
 **Centers.** Earth for as long as NASA's file counts from there (two days), Jupiter for two weeks, Pluto itself (999, not the center of mass of Pluto and Charon,
 which is 2,100 km away) for 25 days, and Arrokoth for two weeks. In the first months of 2007 NASA's files count from Jupiter and its moons together and hold no

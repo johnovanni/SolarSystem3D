@@ -544,6 +544,23 @@ public class MissionPathTests(ITestOutputHelper output)
         Assert.All(doc.GetProperty("corrections").EnumerateArray(), c => Assert.InRange(c.GetProperty("km").GetDouble(), 0, 1_000));
     }
 
+    /// <summary>
+    /// The months after Jupiter come from the file whose notes say they are fitted to tracking (solution 77), as do the years after them. It takes over on March 19, 2007, and
+    /// the piece before it moves by 11 km to meet it. Nothing comes from the "preliminary" file, whose notes do not say so.
+    /// </summary>
+    [Fact]
+    public void TheMonthsAfterJupiterAreFromATrackedFile()
+    {
+        var doc = NewHorizonsReference.Value;
+        double start = Jd("2007-03-19"), end = Jd("2007-09-07 05:00");
+        var sources = doc.GetProperty("rows").EnumerateArray().Where(r => r.GetProperty("jdTdb").GetDouble() is var jd && jd > start && jd < end).Select(r => r.GetProperty("source").GetString()).ToList();
+        Assert.NotEmpty(sources);
+        Assert.All(sources, s => Assert.Equal("nh_pred_od077.bsp", s));
+        var join = doc.GetProperty("corrections").EnumerateArray().Single(c => Math.Abs(c.GetProperty("jdTdb").GetDouble() - start) < Second);
+        Assert.Equal(11, join.GetProperty("km").GetDouble(), 0.5);
+        Assert.DoesNotContain("prelim", doc.GetRawText());
+    }
+
     /// <summary>Solid from launch to the end of the tracking that JPL used, July 20, 2026 at 19:11:55 TDB, and a forecast from there.</summary>
     [Fact]
     public void NewHorizonsIsSolidUntilItsTrackingEnds()

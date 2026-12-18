@@ -686,7 +686,7 @@ public class MissionSceneTests(ITestOutputHelper output)
         Assert.InRange(FromMiddle(s, charon.Position), 0.2, 10);
     });
 
-    /// <summary>Arrokoth is behind the craft at its event, as a dot of several pixels at least, with its name in letters of size 14, and the marker is not on it.</summary>
+    /// <summary>Arrokoth is behind the craft at its event, with its name. It is a ball of about 5 pixels there, so it has no dot, which would stick out from behind it.</summary>
     [Fact]
     public void ArrokothIsInViewAtItsEvent() => TestApp.OnUiThread(() =>
     {
@@ -695,15 +695,18 @@ public class MissionSceneTests(ITestOutputHelper output)
         double km = (s.Camera.Position - s.ScenePoint(arrokoth)).Length * AuKm;
         output.WriteLine($"Arrokoth {FromMiddle(s, arrokoth.Position):F1} degrees from the middle, {km:N0} km from the camera, {DistanceKm(s):N0} km from the craft");
         Assert.InRange(FromMiddle(s, arrokoth.Position), 0.2, 10);
-        Assert.Equal((true, true), s.Controller.AsteroidShown(arrokoth));
+        Assert.Equal((true, false), s.Controller.AsteroidShown(arrokoth));
+        s.Vm.Display.MarkerSize = 2; // the dot is then larger than the ball, and takes its place
+        s.Frames(3);
+        Assert.Equal((false, true), s.Controller.AsteroidShown(arrokoth));
         Assert.Contains("486958 Arrokoth", s.Controller.Labels);
         Assert.Equal("20486958", s.Controller.PathSeenFrom);
         Assert.Equal("Path shown as seen from 486958 Arrokoth", s.Missions.PathNote);
     });
 
     /// <summary>
-    /// With "Asteroids" switched off, Arrokoth shows as a ball, a dot and a name within a day of its event while New Horizons is on, and can be clicked. Not before, not after, not at
-    /// another event, not after leaving, and not for another mission on that date.
+    /// With "Asteroids" switched off, Arrokoth shows with its name around its event while New Horizons is on, and can be clicked: as a ball when that is large enough to see, and
+    /// otherwise as a dot. It shows for as long as the path is seen from it. Not before, not after, not at another event, not after leaving, and not for another mission on that date.
     /// </summary>
     [Fact]
     public void ArrokothShowsWithAsteroidsSwitchedOff() => TestApp.OnUiThread(() =>
@@ -719,13 +722,15 @@ public class MissionSceneTests(ITestOutputHelper output)
             s.Vm.Clock.Utc = utc;
             s.Seconds(6); // long enough to turn to it from anywhere
             var shown = s.Controller.AsteroidShown(arrokoth);
-            Assert.Equal(shown.Ball, s.Controller.Labels.Contains("486958 Arrokoth"));
+            Assert.Equal(shown.Ball || shown.Dot, s.Controller.Labels.Contains("486958 Arrokoth"));
+            if (s.Controller.PathSeenFrom == "20486958") Assert.True(shown.Ball || shown.Dot);
             return shown;
         }
         Assert.Equal((false, false), At(Named(NewHorizons, "Pluto").Utc));
-        Assert.Equal((false, false), At(e.Utc.AddHours(-25)));
-        Assert.Equal((true, true), At(e.Utc.AddHours(-23)));
-        Assert.Equal((true, true), At(e.Utc));
+        Assert.Equal((false, false), At(e.Utc.AddDays(-8)));
+        Assert.Equal((false, true), At(e.Utc.AddDays(-6)));
+        Assert.Equal((false, true), At(e.Utc.AddHours(-23)));
+        Assert.Equal((true, false), At(e.Utc));
         Assert.True(new Projector(s.Camera, 1150, 760).TryProject(s.ScenePoint(arrokoth), out var at));
         Assert.Same(arrokoth, s.Controller.BodyAt(at));
 
@@ -734,15 +739,15 @@ public class MissionSceneTests(ITestOutputHelper output)
         s.Controller.ReplaceSmallBodies(fresh.SmallBodies.Where(b => MissionSmallBodies.Find(b.Id) is not null).ToList());
         Assert.NotSame(arrokoth, s.System.Body("20486958"));
         arrokoth = s.System.Body("20486958");
-        Assert.Equal((true, true), At(e.Utc.AddMinutes(1)));
+        Assert.Equal((true, false), At(e.Utc.AddMinutes(1)));
 
-        Assert.Equal((true, true), At(e.Utc.AddHours(23)));
-        Assert.Equal((false, false), At(e.Utc.AddHours(25)));
-        Assert.Equal((true, true), At(e.Utc));
+        Assert.Equal((false, true), At(e.Utc.AddDays(6)));
+        Assert.Equal((false, false), At(e.Utc.AddDays(8)));
+        Assert.Equal((true, false), At(e.Utc));
         s.Missions.StartCommand.Execute(Voyager1);
         Assert.Equal((false, false), At(e.Utc));
         s.Missions.StartCommand.Execute(NewHorizons);
-        Assert.Equal((true, true), At(e.Utc));
+        Assert.NotEqual((false, false), At(e.Utc)); // the camera is still coming closer, from the view of the launch
         s.Missions.LeaveCommand.Execute(null);
         Assert.Equal((false, false), At(e.Utc));
     });
@@ -767,6 +772,36 @@ public class MissionSceneTests(ITestOutputHelper output)
         output.WriteLine($"{seconds:F0} s; at most {farthest:F1} degrees from the middle");
         Assert.InRange(farthest, 0, 20); // the view is 22.5 degrees from the middle to its side
         Assert.InRange(seconds, 20, 40);
+    });
+
+    /// <summary>
+    /// After a download the view stays centered on the same asteroid, now the new one in its place, and goes on with it as the clock runs. If the new catalog does not have it, the
+    /// view goes to the Sun, as it was when the app opened. A planet in the middle stays there.
+    /// </summary>
+    [Theory]
+    [InlineData("486958 Arrokoth", true, "486958 Arrokoth")]
+    [InlineData("486958 Arrokoth", false, "Sun")]
+    [InlineData("Saturn", false, "Saturn")]
+    public void AReloadKeepsTheViewOnItsAsteroid(string name, bool stillThere, string then) => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene();
+        s.Vm.GoToCommand.Execute(name);
+        s.Settle();
+        s.Frames(2);
+        var (old, view) = (s.Controller.Center!, View(s));
+        Assert.Equal(name, old.Name);
+        TestApp.ViewModel(out var fresh);
+        s.Controller.ReplaceSmallBodies(fresh.SmallBodies.Where(b => MissionSmallBodies.Find(b.Id) is not null && (stillThere || b.Name != name)).ToList());
+        s.Settle();
+        s.Frames(2);
+        Assert.Equal((then, then), (s.Controller.Center!.Name, s.Vm.FocusName));
+        if (then == name) Assert.Equal(view, View(s));
+
+        s.Vm.Clock.Utc = s.Vm.Clock.Utc.AddYears(1);
+        s.Frames(3);
+        Assert.Same(s.System.Find(then), s.Controller.Center);
+        Assert.Equal(s.System.PositionAt(s.Controller.Center!.Id, s.System.JulianDateTT), s.Controller.Center.Position); // it moves with the clock
+        Assert.True(s.Controller.ZoomToward is null || s.System.Current(s.Controller.ZoomToward) == s.Controller.ZoomToward);
     });
 
     /// <summary>With "Asteroids" and their names on as well, the name shows once.</summary>

@@ -172,11 +172,15 @@ public sealed class MissionSession
 
     /// <summary>
     /// The ids of the asteroids (<see cref="MissionSmallBodies"/>) to show with their names now, also with all asteroids switched off: those that an event of the
-    /// mission passes, around that event. None with no mission.
+    /// mission passes, around that event, and the one that the followed craft's path is seen from. None with no mission.
     /// </summary>
-    public IReadOnlyList<string> AsteroidsToShow(DateTime utc) => Current is null ? [] :
-        Current.Events.Where(e => e.LookAtBodyId is { } id && (utc - e.Utc).Duration() <= AsteroidShown && MissionSmallBodies.Find(id) is not null)
-            .Select(e => e.LookAtBodyId!).Distinct().ToList();
+    public IReadOnlyList<string> AsteroidsToShow(DateTime utc)
+    {
+        if (Current is null) return [];
+        var ids = Current.Events.Where(e => (utc - e.Utc).Duration() <= AsteroidShown).Select(e => e.LookAtBodyId);
+        if (StateAt(utc) == MissionState.Flying) ids = ids.Append(PathData.Default.Track(Following!.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc)));
+        return ids.OfType<string>().Where(id => MissionSmallBodies.Find(id) is not null).Distinct().ToList();
+    }
 
     /// <summary>
     /// The Horizons id of the planet, moon or asteroid to keep in view while riding along: the one of the nearest event in whose slow window the clock is,

@@ -358,7 +358,8 @@ internal sealed class MissionController : IMissionScene
 
     /// <summary>
     /// Draws the path around the planet being passed or around the Sun, whichever suits the body in the middle. In the whole path centered on a body that
-    /// the mission's craft orbits for years, it draws every orbit. An asteroid that the mission passes shows around its event.
+    /// the mission's craft orbits for years, it draws every orbit. An asteroid that the mission passes shows around its event, and while the path is
+    /// drawn around it.
     /// </summary>
     public void ChooseFrame()
     {

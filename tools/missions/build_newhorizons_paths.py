@@ -35,16 +35,16 @@ MOONS = {JUPITER: [501, 502, 503, 504], PLUTO: [901, 902, 903, 904, 905]}
 MOON_SPANS = {JUPITER: ("2007-02-20", "2007-03-08"), PLUTO: ("2015-07-01", "2015-07-28")}
 
 SPK = NAIF + "pds/data/nh-j_p_ss-spice-6-v1.0/nhsp_1000/data/spk/"
-E2J, J2SEP07, OD077, OD117 = "nh_recon_e2j_v1.bsp", "nh_recon_j2sep07_prelimv1.bsp", "nh_recon_od077_v01.bsp", "nh_recon_od117_v01.bsp"
+E2J, AFTER_JUPITER, OD077, OD117 = "nh_recon_e2j_v1.bsp", "nh_pred_od077.bsp", "nh_recon_od077_v01.bsp", "nh_recon_od117_v01.bsp"
 OD122, OD147, OD161 = "nh_recon_pluto_od122_v01.bsp", "nh_recon_arrokoth_od147_v01.bsp", "nh_pred_alleph_od161.bsp"
 ARCHIVE = "JPL Horizons"
 FILES = {                                    # SHA-256, and what the file's own notes say
     E2J: ("cf8e3713785f04f62380eda1c44c706420c6d39314d86e9e709451b9c458b4ab",
-          '"generated from a navigation solution using radio metric tracking data over the span of the trajectory". Uncertainty from Earth to Jupiter: '
-          '"200 km 3-D 1-sigma".'),
-    J2SEP07: ("56f843180d4e60e5c398ab383bedff4ea484ca7bb23b5936619befa9d6117187",
-              '"preliminary reconstructed trajectory"; "The 1-sigma, 3-dimensional position uncertainty for this trajectory is 150 km". See the note below '
-              'the table.'),
+          '"generated from a navigation solution using radio metric tracking data over the span of the trajectory". Uncertainty, 3-D and 1 sigma: '
+          '200 km for "Cruise 1", from Earth to Jupiter, and 10,000 km for "Cruise 2", from Jupiter on. See the note below the table.'),
+    AFTER_JUPITER: ("28a68c63c443d4b6d285aa2465326624e08cc389f81aacdd3af3fdbc02ffad0c",
+                    'Navigation solution 77: "reconstructed before DCO; predict after DCO", with "a tracking DCO of August 20, 2013 15:26 UTC". See the note '
+                    'below the table.'),
     OD077: ("a7304b7c7e6f6e5179cf3fb834b9390cca1934f5274db7761c8d23b7e9fe3da5",
             'Cut from navigation solution 77 before the end of its tracking, August 20, 2013: "a de facto reconstructed SPK".'),
     OD117: ("add442ff6bb4b043b518e0ef1249aab65f70a10f91cd33994e241190b8dbcd4e",
@@ -64,13 +64,13 @@ TRACKING_END = "2026-07-20T19:11:55"         # "tracking data cut-off July 20, 2
 TO_HORIZONS = "2024-01-25T00:00:00"          # just before the tracking in NASA's last file ends
 WITHIN_OD161 = "2021-10-01T00:01:09"         # where NASA's last file goes over from solution 157 to 161
 NEW_SOLUTION = "2024-06-05T06:00:00"         # where Horizons goes over from solution 165 to 166, found from its positions (its notes: 05:58)
-SOURCES = [("2006-01-19T19:51:18", E2J, TRACKED), ("2007-03-19T20:00:00", J2SEP07, TRACKED), ("2007-09-07T05:00:00", OD077, TRACKED),
+SOURCES = [("2006-01-19T19:51:18", E2J, TRACKED), ("2007-03-19T00:00:00", AFTER_JUPITER, TRACKED), ("2007-09-07T05:00:00", OD077, TRACKED),
            ("2012-05-01T13:47:11", OD117, TRACKED), ("2014-12-08T05:13:17", OD122, TRACKED), ("2015-09-27T06:13:44", OD147, TRACKED),
            ("2019-02-07T00:00:00", OD161, TRACKED), (WITHIN_OD161, OD161, TRACKED), (TO_HORIZONS, ARCHIVE, TRACKED), (NEW_SOLUTION, ARCHIVE, TRACKED), (TRACKING_END, ARCHIVE, PREDICTED)]
 ORIGINS = {"2019-02-07T00:00:00": "solution 157", WITHIN_OD161: "solution 161", TO_HORIZONS: "solution 165", NEW_SOLUTION: "solution 166",
            TRACKING_END: "solution 166"}         # where one file holds two
 HORIZONS_PIECES = [(TO_HORIZONS, NEW_SOLUTION), (NEW_SOLUTION, END)]      # each is one solution, and gets its own samples
-NO_PLANETS = [E2J, J2SEP07]                  # these hold the craft alone, from whatever center it was near
+NO_PLANETS = [E2J, AFTER_JUPITER]                 # these hold the craft alone, from whatever center it was near
 # Where the path is stored from a planet's, or Arrokoth's, center (TDB). It is also stored from Earth for as long as NASA's file counts from there.
 WINDOWS = [(JUPITER, "2007-02-21", "2007-03-07"), (PLUTO, "2015-07-02", "2015-07-27"), (ARROKOTH, "2018-12-25", "2019-01-08")]
 SYSTEM_SPAN = ("2007-01-28", "2007-03-31")   # while those two files count from the center of Jupiter and its moons together
@@ -174,7 +174,7 @@ def system_start():
 
 
 def system_end():
-    return edges(J2SEP07)[1]                 # where its first one, from there too, ends
+    return edges(AFTER_JUPITER)[1]                # where its first one, from there too, ends
 
 
 def from_file(file, center, start, end, t, exact=False):
@@ -350,9 +350,13 @@ def write_credits(path, corrections, found, moves):
     lines += ["", f"The path starts at {utc_text(path[0].start)[:-1].replace('T', ' ')} UTC, where NASA's file does, and ends on {END}.", "",
               "## NASA's path files", "", f"From {SPK}", "", "| File | What its own notes say |", "|---|---|"]
     lines += [f"| `{file}` | {words} |" for file, (_, words) in FILES.items()]
-    lines += ["", f"**`{J2SEP07}`** says \"reconstructed\", but its notes do not use the word tracking. It is labeled Tracked because",
-              "`nh_pred_od077.bsp`, in the same folder, covers the same months and says it is reconstructed from tracking to August 20, 2013, and the two have the craft",
-              "0.2 to 15 km apart on the five dates compared (2026-12-18).", "",
+    after_jupiter = next(c["km"] for c in corrections if c["ontoFile"] == AFTER_JUPITER and c["file"] == E2J)
+    lines += ["", f"**`{E2J}`** is used to {text_of(source_starts()[1])[:10]}, so 10,000 km is its own figure for the last 19 days. But where the next file takes over, with six more",
+              f"years of tracking behind it, the two have the craft {after_jupiter:.0f} km apart.", "",
+              f"**`{AFTER_JUPITER}`** has \"pred\" in its name because it runs on past its tracking, to 2015. It is used for {text_of(source_starts()[1])[:10]} to {text_of(source_starts()[2])[:10]} only, long before",
+              f"that ended. `{OD077}` is the same solution without the part after its tracking, and starts where this ends. NASA's folder also has",
+              "`nh_recon_j2sep07_prelimv1.bsp` for these months, a \"preliminary reconstructed trajectory\" good to 150 km (1 sigma). Its notes do not say that it is fitted to",
+              "tracking, so it is not used. It has the craft 0.2 to 15 km from where this file does, on the five dates compared (2026-12-18).", "",
               f"**`{OD161}`** has \"pred\" in its name because it runs on past its tracking. Only the part before that is used.", "",
               "**JPL Horizons** (https://ssd.jpl.nasa.gov/horizons/, notes on -98 revised 2026-09-01) joins navigation solutions too, with \"tracking data cut-off",
               "July 20, 2026 19:11:55 TDB\". It goes over from solution 165 to 166 on 2024-06-05. Its notes do not say when the tracking of 165 ended. Solution 164",

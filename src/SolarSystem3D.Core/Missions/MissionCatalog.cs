@@ -193,7 +193,7 @@ public static class MissionCatalog
             Moon("Charon", "2015-07-14 12:02", "901",
                 "New Horizons passes Pluto's big moon Charon, about 28,800 km above the surface. Charon is half as wide as Pluto, with a reddish north pole."),
             Event("Arrokoth", "2019-01-01 05:33",
-                "New Horizons passes Arrokoth, the farthest world ever explored up close, at about 3,540 km. It is really two lobes joined together, not a ball.",
+                "New Horizons passes about 3,540 km from the center of Arrokoth, the farthest world seen up close. It is really two joined lobes, not a ball.",
                 AsteroidSlow, "Arrokoth", "20486958"),
             // The first whole minute after the last tracking that JPL used for this path, 19:10:46 UTC.
             Other("Forecast begins", "2026-07-20 19:11", "the start of the forecast",

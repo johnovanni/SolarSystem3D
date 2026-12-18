@@ -121,11 +121,18 @@ public sealed class SceneController
                             (store.HasDownloadedCopy(CatalogStore.AsteroidsFile) ? "  (downloaded from JPL)" : "  (built-in snapshot)");
     }
 
-    /// <summary>Puts other asteroids and comets in place of those there are.</summary>
+    /// <summary>
+    /// Puts other asteroids and comets in place of those there are. A view centered on one of them goes on with the new one in its place, as the old one no longer
+    /// moves with the clock, or goes back to the Sun if there is none.
+    /// </summary>
     internal void ReplaceSmallBodies(IEnumerable<CelestialBody> bodies)
     {
         _system!.ReplaceSmallBodies(bodies);
+        if (_zoomToward is Asteroid or Comet) _zoomToward = _system.Current(_zoomToward);
+        var center = _renderer.Origin is Asteroid or Comet ? _system.Current(_renderer.Origin) : _renderer.Origin;
+        if (center is not null) _renderer.SetOrigin(center); // the camera keeps its place beside it
         _renderer.Rebuild(_system);
+        if (center is null) ResetView();
         _worldDirty = true;
     }
 
