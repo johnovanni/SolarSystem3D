@@ -50,9 +50,9 @@ That is the largest error as a part of the path's length: 33,000 to 133,000 km. 
 reconstruction (Horizons has forecasts for both). Pioneer 10 and 11 stay dashed. Galileo is solid until six days before its end. New Horizons is
 mostly solid from NASA's files. Juno is still flying, tracked to 2026-11-30.
 
-**Group B is split in two (owner, 2026-12-17).** B1, Cassini and Huygens, is **built** on the local branch `missions-cassini` (2026-12-17, not yet
-on GitHub): both craft solid from launch to the end, as the "Built" column says. B2 (Pioneer 10 and 11, Galileo with its probe, New Horizons, Juno)
-comes after the owner has tried B1.
+**Group B is split in two (owner, 2026-12-17).** B1, Cassini and Huygens, is **built** and on GitHub
+(2026-12-17): both craft solid from launch to the end, as the "Built" column says. B2 (Pioneer 10 and 11, Galileo with its probe, New Horizons, Juno)
+comes next.
 
 | Mission | Horizons | Dates | What JPL says | Open | Built |
 |---|---|---|---|---|---|

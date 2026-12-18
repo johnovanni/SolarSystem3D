@@ -1,6 +1,6 @@
 # Missions stage 3B results: Cassini and Huygens
 
-**Date:** 2026-12-17. **Branch:** `missions-cassini`, on this computer only. Nothing is pushed. You tried it on 2026-12-17: "Looks good."
+**Date:** 2026-12-17. **Branch:** `missions-cassini`, merged and pushed to GitHub on 2026-12-17, after you tried it: "Looks good."
 
 ## What's new
 
