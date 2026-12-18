@@ -30,8 +30,8 @@ public static class MissionPace
     {
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(following);
-        if (following.Landing is not { HasGround: true } site) return null;
-        var stop = site.TouchdownUtc.AddSeconds(GroundFacts.For(site.BodyId).SolarDaySeconds);
+        if (!following.Lands) return null;
+        var stop = following.Landing.TouchdownUtc.AddSeconds(GroundFacts.For(following.Landing.BodyId).SolarDaySeconds);
         return utc < stop ? stop : null;
     }
 
@@ -42,7 +42,8 @@ public static class MissionPace
     /// path ends, the speed levels off at the cruise speed of the stretch next to it. On the ground of the followed craft's landing place it is also
     /// limited to <see cref="GroundFacts.GroundRate"/> (the event named is then the nearest one, or none far from all of them), and in orbit, where its
     /// path stays centered on one planet for more than <see cref="OrbitStayDays"/>, to <see cref="OrbitRate"/>, allowing more the farther off that
-    /// stay, as for a stretch. While the followed craft is carried, and after its path has ended in a planet, its carrier's path counts for that. It depends only on the date, so it is the same running backwards.
+    /// stay, as for a stretch. While the followed craft is carried, and after its path has ended in a planet, its carrier's path counts for that. It
+    /// depends only on the date, so it is the same running backwards.
     /// </summary>
     /// <param name="following">The craft the view follows: its landing and its path count.</param>
     public static (double Rate, MissionEvent? SlowedFor) At(Mission m, MissionCraft following, DateTime utc)
@@ -52,7 +53,7 @@ public static class MissionPace
         var (rate, slowedFor) = Uncapped(m, utc);
         // From the touchdown on, never more than a local day in about 25 real seconds, so that day and night do not flicker. The speed is much lower
         // than this at the touchdown, whatever the next event is, so the limit makes no step. It depends only on the date.
-        if (following.Landing is { HasGround: true } site && utc >= site.TouchdownUtc) rate = Math.Min(rate, GroundFacts.For(site.BodyId).GroundRate);
+        if (following.Lands && utc >= following.Landing.TouchdownUtc) rate = Math.Min(rate, GroundFacts.For(following.Landing.BodyId).GroundRate);
         foreach (var (start, end) in OrbitStays(PacedBy(m, following, utc).NaifId))
         {
             double jd = AstroTime.ToJulianDayTT(utc), outside = Math.Max(0, Math.Max(start - jd, jd - end)) * 86_400;

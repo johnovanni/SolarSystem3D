@@ -305,7 +305,7 @@ public sealed class SceneRenderer
     /// <summary>Where to mark the place that the craft will land on, or null: only while it comes in, not where its planet looks small, and not on a planet with no ground.</summary>
     private Point? LandingPlaceOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders)
     {
-        if (_landing is null || !_landing.IsComingDown(_system!.JulianDateTT) || _system.Craft?.Landing is not { HasGround: true } site) return null;
+        if (_landing is null || !_landing.IsComingDown(_system!.JulianDateTT) || _system.Craft is not { Lands: true, Landing: { } site }) return null;
         return occluders.Any(o => o.Body.Id == site.BodyId && proj.PixelSize(2 * o.Ball.Radius, new Point3D(o.Ball.Centre.X, o.Ball.Centre.Y, o.Ball.Centre.Z)) >= GlobeThresholds.NamesPx)
             ? GroundOnScreen(proj, occluders, site) : null;
     }

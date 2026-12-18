@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace SolarSystem3D.Core.Missions;
 
 /// <summary>One spacecraft of a mission. Most missions have one; Cassini–Huygens and Galileo have two.</summary>
@@ -13,6 +15,10 @@ public sealed record MissionCraft(string Id, string Name, int NaifId)
 
     /// <summary>Where it came down, or null if it did not.</summary>
     public LandingSite? Landing { get; init; }
+
+    /// <summary>Whether it landed: not if it has no <see cref="Landing"/>, nor if it sank into a planet with no ground.</summary>
+    [MemberNotNullWhen(true, nameof(Landing))]
+    public bool Lands => LandingSite.IsOnTheGround(Landing);
 
     /// <summary>Where its path comes from, in a few words, for the facts shown with it.</summary>
     public string Source { get; init; } = "";

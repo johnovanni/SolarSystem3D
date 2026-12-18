@@ -223,7 +223,7 @@ public class GalileoTests(ITestOutputHelper output)
             "galileo | Gaspra | 1991-10-29 22:36:46.0 | October 29, 1991 UTC | 20000951 | Gaspra",
             "galileo | Earth again | 1992-12-08 15:09:25.0 | December 8, 1992 UTC | 399 | Earth",
             "galileo | Ida | 1993-08-28 16:52:05.0 | August 28, 1993 UTC | 20000243 | Ida",
-            "galileo | Comet hits Jupiter | 1994-07-22 08:06:00.0 | July 22, 1994 UTC | 599 | the comet",
+            "galileo | Comet hits Jupiter | 1994-07-22 07:36:00.0 | July 22, 1994 UTC | 599 | the comet",
             "galileo-probe | Release | 1995-07-13 05:30:01.4 | July 13, 1995 UTC | 599 | the release",
             "galileo-probe | Entering the atmosphere | 1995-12-07 22:04:44.0 | December 7, 1995 UTC | 599 | entry into the atmosphere",
             "galileo-probe | Parachute | 1995-12-07 22:07:30.0 | December 7, 1995 UTC | 599 | the parachute",
@@ -296,13 +296,13 @@ public class GalileoTests(ITestOutputHelper output)
             Assert.Equal(km, Math.Round(height / unit) * unit); // three figures of the path's own height
             Assert.Equal(km, HeightKm(Galileo, e.LookAtBodyId!, e.Utc), Math.Max(1, 0.005 * km)); // and the facts beside the message have it too, at the event itself
         }
-        Measures("Gaspra", "at about 1,600 km", DistanceKm(Galileo, Gaspra, E("Gaspra").Utc));
+        Measures("Gaspra", "about 1,600 km from the center", DistanceKm(Galileo, Gaspra, E("Gaspra").Utc));
         Says("Gaspra", "18 km long");
-        Measures("Ida", "2,390 km", DistanceKm(Galileo, Ida, E("Ida").Utc));
+        Measures("Ida", "about 2,390 km from the center", DistanceKm(Galileo, Ida, E("Ida").Utc));
         Measures("Comet hits Jupiter", "238 million km", DistanceKm(Galileo, Jupiter, E("Comet hits Jupiter").Utc));
         Says("Comet hits Jupiter", "Shoemaker–Levy 9");
-        Measures("Release", "82 million km", DistanceKm(Probe, Jupiter, E("Release").Utc));
-        Assert.Contains("five months", E("Release").Message);
+        Measures("Release", "81.5 million km", DistanceKm(Probe, Jupiter, E("Release").Utc), 0.0007);
+        Assert.Contains("coasts to Jupiter for five months", E("Release").Message);
         Assert.Equal(5, (E("Entering the atmosphere").Utc - E("Release").Utc).TotalDays / 30.4, 0.5);
 
         var (entry, opens, last) = (E("Entering the atmosphere").Utc, E("Parachute").Utc, E("Last data").Utc);
@@ -323,6 +323,47 @@ public class GalileoTests(ITestOutputHelper output)
         foreach (var e in M.Events)
             foreach (Match n in Regex.Matches(e.Message, @"\d[\d,.:]*\d|\d"))
                 Assert.True(said.TryGetValue(e.Name, out var texts) && texts.Any(t => t.Contains(n.Value, StringComparison.Ordinal)), $"{e.Name}: \"{n.Value}\" is not checked");
+    }
+
+    /// <summary>
+    /// The comet's event is at Galileo's own time. NASA has 08:06:10 for the first picture, as seen from Earth. Light from Jupiter took longer to Earth than to Galileo, by the
+    /// distances in the app, and the event is at the minute nearest the difference.
+    /// </summary>
+    [Fact]
+    public void TheCometIsOnGalileosClock()
+    {
+        double Minutes(Vector3d a, Vector3d b) => (a - b).Length * AuKm / 299_792.458 / 60;
+        var seenFromEarth = Utc("1994-07-22 08:06:10Z");
+        var left = seenFromEarth; // when the light left Jupiter
+        for (int k = 0; k < 5; k++) left = seenFromEarth.AddMinutes(-Minutes(Bodies.PositionAt("399", Tt(seenFromEarth)), Bodies.PositionAt(Jupiter, Tt(left))));
+        var at = left;
+        for (int k = 0; k < 5; k++) at = left.AddMinutes(Minutes(At(Galileo, at), Bodies.PositionAt(Jupiter, Tt(left))));
+        output.WriteLine($"The light left Jupiter at {left:HH:mm:ss}, came to Galileo at {at:HH:mm:ss} after {(at - left).TotalMinutes:F2} minutes, and to Earth after {(seenFromEarth - left).TotalMinutes:F2}");
+        Assert.Equal(43.4, (seenFromEarth - left).TotalMinutes, 0.05);
+        Assert.Equal(13.2, (at - left).TotalMinutes, 0.05);
+        Assert.True((E("Comet hits Jupiter").Utc - at).Duration() <= TimeSpan.FromSeconds(30), $"{at:HH:mm:ss}");
+    }
+
+    /// <summary>The probe comes in by day, and it is night where it is at its last data, as the message says: the Sun is far below the horizon.</summary>
+    [Fact]
+    public void ItIsNightAtTheProbesLastData()
+    {
+        double SunHeight(DateTime utc) // in degrees, above the plane of the 1-bar level there
+        {
+            var (probe, jupiter) = (At(Probe, utc), Bodies.PositionAt(Jupiter, Tt(utc)));
+            double h = HeightKm(Probe, Jupiter, utc), step = 10 / AuKm;
+            double Slope(Vector3d along) => (SurfaceHeight.Km(Bodies.Body(Jupiter), probe + along * step, utc) - h) / 10;
+            var up = new Vector3d(Slope(new(1, 0, 0)), Slope(new(0, 1, 0)), Slope(new(0, 0, 1))).Normalized();
+            Assert.True(Vector3d.Dot(up, (probe - jupiter).Normalized()) > 0.99);
+            return Math.Asin(Vector3d.Dot(up, (Bodies.PositionAt("10", Tt(utc)) - probe).Normalized())) * 180 / Math.PI;
+        }
+        var (entry, last) = (E("Entering the atmosphere").Utc, E("Last data").Utc);
+        var sunset = Enumerable.Range(0, 3_680).Select(k => entry.AddSeconds(k)).First(t => SunHeight(t) < 0);
+        output.WriteLine($"The Sun is {SunHeight(entry):F1} degrees up at the entry, sets at {sunset:HH:mm:ss}, and is {SunHeight(last):F1} degrees up at the last data");
+        Assert.True(SunHeight(entry) > 5);
+        Assert.InRange(sunset, last.AddMinutes(-25), last.AddMinutes(-15));
+        Assert.True(SunHeight(last) < -5);
+        Assert.Contains("It is night there by now.", E("Last data").Message);
     }
 
     /// <summary>
@@ -384,7 +425,7 @@ public class GalileoTests(ITestOutputHelper output)
             }
         Assert.Equal("The probe rides on Galileo until July 13, 1995.", MissionMessages.Hidden(M, Probe, MissionState.Carried).Text);
         Assert.Equal("Carried by Galileo", MissionMessages.Hidden(M, Probe, MissionState.Carried).Title);
-        Assert.Equal("The Galileo probe sent data for about an hour as it sank into Jupiter. Heat and pressure then destroyed it.",
+        Assert.Equal("The Galileo probe sent data for about an hour as it sank into Jupiter, until heat and pressure silenced it.",
             MissionMessages.Hidden(M, Probe, MissionState.AfterEnd).Text);
         Assert.StartsWith("Galileo burned up in Jupiter on September 21, 2003", MissionMessages.Hidden(M, Galileo, MissionState.AfterEnd).Text);
         Assert.EndsWith("at 01:29 UTC, 8.6 hours after launch.", MissionMessages.Hidden(M, Galileo, MissionState.BeforeLaunch).Text);

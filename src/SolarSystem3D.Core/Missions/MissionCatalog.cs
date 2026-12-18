@@ -132,9 +132,10 @@ public static class MissionCatalog
                 "Voyager 2 becomes the second spacecraft to reach interstellar space, about 18 billion km from the Sun."),
         })) { Source = VoyagerSource },
 
-        // Galileo and its probe. Every date and fact is from a page that was read, listed in GALILEO-CREDITS.md under "Event sources". A closest approach is at the
-        // second nearest (not the minute, as these passes are so low that the facts beside the message would then have quite another height) the least distance of the path from the body's center, and the height in its message is the path's, to three figures (tests work them out
-        // again). It can differ from a published one by some km, as the moons' radii are newer here: the credits say where.
+        // Galileo and its probe. Every date and fact is from a page that was read, listed in GALILEO-CREDITS.md under "Event sources". A closest approach is
+        // at the second when the path is nearest the body's center. The minute would not do: the passes are so low and fast that the height in the facts
+        // would not be the one in the message. That height is the path's own, to three figures (tests work it out again). It can differ from a published
+        // one by some km, as the moons' radii are newer here: the credits say where.
         new Mission("galileo", "Galileo", "Outer planets", "NASA", Utc("1989-10-18 16:53"), -77, Array.AsReadOnly(new[]
         {
             Launch("1989-10-19 01:29",
@@ -144,18 +145,19 @@ public static class MissionCatalog
             Planet("Earth", "1990-12-08 20:34:34", "399",
                 "Galileo swings past Earth, about 960 km up, and gains speed. It will be back in two years."),
             Event("Gaspra", "1991-10-29 22:36:46",
-                "Galileo is the first spacecraft to visit an asteroid. It passes Gaspra, an uneven rock about 18 km long, at about 1,600 km.", AsteroidSlow, "Gaspra", "20000951"),
+                "Galileo is the first spacecraft to visit an asteroid. It passes about 1,600 km from the center of Gaspra, an uneven rock about 18 km long.", AsteroidSlow, "Gaspra", "20000951"),
             Event("Earth again", "1992-12-08 15:09:25",
                 "Galileo passes Earth a second time, about 303 km up. Now it is fast enough to reach Jupiter.", PlanetSlow, "Earth", "399"),
             Event("Ida", "1993-08-28 16:52:05",
-                "Galileo passes the asteroid Ida at about 2,390 km. Its pictures show a tiny moon, Dactyl, the first known of an asteroid (not drawn here).",
+                "Galileo passes about 2,390 km from the center of Ida. Its pictures show a tiny moon, Dactyl, the first known of an asteroid (not drawn here).",
                 AsteroidSlow, "Ida", "20000243"),
-            // NASA's time for the first of the pictures, as seen from Earth. At Galileo, which was nearer, it was half an hour earlier.
-            Event("Comet hits Jupiter", "1994-07-22 08:06",
+            // By Galileo's clock, as every event. NASA's time for its first picture, 08:06:10, is as seen from Earth: the light took 43.4 minutes from Jupiter
+            // to Earth, and 13.2 to Galileo.
+            Event("Comet hits Jupiter", "1994-07-22 07:36",
                 "From 238 million km away, Galileo sees the last piece of Comet Shoemaker–Levy 9 hit Jupiter, on the side turned away from Earth.", DaySlow, "the comet", "599"),
             // The first tenth of a second on the probe's own path.
             Probe(Event("Release", "1995-07-13 05:30:01.4",
-                "The probe separates from Galileo, about 82 million km from Jupiter. It coasts there for five months.", SeparationSlow, "the release", "599")),
+                "The probe separates from Galileo, about 81.5 million km from Jupiter. It coasts to Jupiter for five months.", SeparationSlow, "the release", "599")),
             Probe(Event("Entering the atmosphere", "1995-12-07 22:04:44",
                 "The probe hits Jupiter's air about 450 km above the cloud tops, at 47 km/s. Its heat shield slows it, at up to 228 times the pull of gravity on Earth.",
                 EntrySlow, "entry into the atmosphere", "599")),
@@ -163,7 +165,7 @@ public static class MissionCatalog
                 "The probe's parachute opens, 53 seconds late, about 23 km above the cloud tops. It sinks into Jupiter and radios what it measures to Galileo.",
                 EntrySlow, "the parachute", "599")),
             Probe(Event("Last data", "1995-12-07 23:06:09",
-                "The probe falls silent about 132 km below the cloud tops, where the pressure is 22 times that of the air on Earth's ground.", LandingSlow, "the last data", "599")),
+                "The probe falls silent about 132 km below the cloud tops, at 22 times the pressure of the air on Earth's ground. It is night there by now.", LandingSlow, "the last data", "599")),
             Event("Arrival at Jupiter", "1995-12-08 00:27",
                 "Galileo fires its main engine for 49 minutes, nearly 7 hours after passing Io. It is the first spacecraft to go into orbit around Jupiter.",
                 SeparationSlow, "the burn into orbit", "599"),
@@ -174,7 +176,7 @@ public static class MissionCatalog
             Moon("Callisto", "2001-05-25 11:23:58", "504",
                 "Galileo passes Callisto, about 131 km above the surface, its closest pass of this moon. Callisto's gravity turns it toward Io."),
             Moon("Io", "2002-01-17 14:08:28", "501",
-                "Galileo passes Io, about 103 km above the surface, its closest pass of this moon. It had just switched to standby, so it took no pictures."),
+                "Galileo passes Io about 103 km above the surface, its closest pass. It had just gone into standby and missed its planned observations."),
             Moon("Amalthea", "2002-11-05 06:18:40", "505",
                 "Galileo passes little Amalthea, about 169 km above the surface. The moon's weak pull on it suggests that Amalthea is a loose pile of rubble."),
             Event("The end", "2003-09-21 18:56",
@@ -190,7 +192,7 @@ public static class MissionCatalog
                       } },
                   new MissionCraft("galileo-probe", "Galileo probe", -344) { Landing = LandingSites.GalileoProbe, CarriedById = "galileo", InSentence = "The probe", InTimeline = "Probe",
                       Source = GalileoProbeSource, EndUtc = LandingSites.GalileoProbe.TouchdownUtc,
-                      EndNote = "The Galileo probe sent data for about an hour as it sank into Jupiter. Heat and pressure then destroyed it.",
+                      EndNote = "The Galileo probe sent data for about an hour as it sank into Jupiter, until heat and pressure silenced it.",
                       AccuracyOf = new Dictionary<PathLabel, string>
                       {
                           [PathLabel.Tracked] = "Fitted to radio tracking until the entry. In the fall, the height is from the probe's own sensors, and the place over Jupiter is " +

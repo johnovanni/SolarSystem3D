@@ -286,35 +286,37 @@ public class GalileoSceneTests(ITestOutputHelper output)
 
     /// <summary>
     /// Riding along between the planets, with eight years at Jupiter ahead in the line: the app's own work for a frame is at most 1.5 times Voyager 2's cruise in the same scene, as for Cassini.
-    /// And none of the first frames after the years in orbit are ready takes over a tenth of a second.
+    /// And once the years in orbit are ready, none of the first frames at a new date takes over a tenth of a second.
     /// </summary>
     [Fact]
     public void GalileosCruiseIsAsQuickAsVoyagers() => TestApp.OnUiThread(() =>
     {
-        double Median(Mission m, DateTime at)
+        (double Median, double Slowest) Measure(Mission m, DateTime at)
         {
             var s = new TestScene(names: true);
             s.Missions.StartCommand.Execute(m);
             Assert.True(SpinWait.SpinUntil(() => s.Controller.Missions.OrbitsFound.IsCompleted, TimeSpan.FromSeconds(60)));
-            Set(s, at);
-            s.Vm.Clock.IsRunning = true;
-            s.Frames(20);
-            var times = new List<double>();
-            for (int k = 0; k < 150; k++)
+            double Frame()
             {
                 var watch = Stopwatch.StartNew();
                 s.Frame();
-                times.Add(watch.Elapsed.TotalMilliseconds);
+                return watch.Elapsed.TotalMilliseconds;
             }
-            times.Sort();
-            return times[times.Count / 2];
+            s.Vm.Clock.Utc = at;
+            double slowest = Enumerable.Range(0, 60).Max(_ => Frame()); // the date is new, and the years in orbit are drawn for the first time
+            s.Vm.Clock.IsRunning = true;
+            s.Frames(20);
+            var times = Enumerable.Range(0, 150).Select(_ => Frame()).Order().ToList();
+            return (times[times.Count / 2], slowest);
         }
         var voyager2 = MissionCatalog.All.Single(m => m.Id == "voyager-2");
-        double usual = new[] { 0, 1, 2 }.Min(_ => Median(voyager2, Utc(1983, 6))); // the least of three: whatever else the computer does only adds to it
         foreach (var at in new[] { Utc(1990, 6), Utc(1991, 4), Utc(1992, 7), Utc(1994, 2), Utc(1995, 3) })
         {
-            double ms = new[] { 0, 1, 2 }.Min(_ => Median(Galileo, at));
-            output.WriteLine($"{at:yyyy-MM}: {ms:F2} ms, Voyager 2 {usual:F2} ms");
+            // The two right after each other, as the computer's own speed can double from one minute to the next with what else it does; and the middle one of three such pairs.
+            var pairs = new[] { 0, 1, 2 }.Select(_ => (Usual: Measure(voyager2, Utc(1983, 6)).Median, Galileo: Measure(Galileo, at))).OrderBy(p => p.Galileo.Median / p.Usual).ToList();
+            double usual = pairs[1].Usual, ms = pairs[1].Galileo.Median, slowest = pairs.Min(p => p.Galileo.Slowest);
+            output.WriteLine($"{at:yyyy-MM}: {ms:F2} ms, Voyager 2 {usual:F2} ms; the slowest of the first frames {slowest:F1} ms");
+            Assert.True(slowest < 100, $"{at:yyyy-MM}: one of the first frames took {slowest:F0} ms");
             Assert.True(ms <= 1.5 * usual + 1, $"{at:yyyy-MM}: {ms:F2} ms against {usual:F2} ms for Voyager 2");
         }
     });

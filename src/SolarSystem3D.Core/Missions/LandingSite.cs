@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using AstroCore.Astronomy;
 using AstroCore.Earth;
 using SolarSystem3D.Core.Globes;
@@ -24,6 +25,9 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// like any descent, but it does not land: nothing marks the place, the clock does not stop, and there is no time on the ground. Its path just ends.
     /// </summary>
     public bool HasGround { get; init; } = true;
+
+    /// <summary>Whether a path with this site (null for a craft with none) ends on the ground, where the craft then stays.</summary>
+    public static bool IsOnTheGround([NotNullWhen(true)] LandingSite? site) => site is { HasGround: true };
 
     /// <summary>The place from the body's center, in AU, J2000 ecliptic, on the body's IAU ellipsoid.</summary>
     /// <param name="jdTT">A TT Julian date. The rotation of the body counts it as UTC, so it is turned back to UTC first.</param>

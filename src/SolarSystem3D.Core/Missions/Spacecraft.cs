@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
@@ -54,7 +55,8 @@ public sealed class Spacecraft : CelestialBody
     public LandingSite? Landing { get; }
 
     /// <summary>Whether the path ends on the ground, where the craft then stays.</summary>
-    public bool Lands => Landing is { HasGround: true };
+    [MemberNotNullWhen(true, nameof(Landing))]
+    public bool Lands => LandingSite.IsOnTheGround(Landing);
 
     /// <summary>The craft's long stays in orbit, for every line of its whole path (<see cref="MissionLine"/>).</summary>
     internal LongStays LongStays { get; }
@@ -102,7 +104,7 @@ public sealed class Spacecraft : CelestialBody
     /// Whether the craft is on the ground at a TT Julian date: from the touchdown (<see cref="LandingSite.LandedFromJd"/>, the one rule for it) to
     /// the end of the mission.
     /// </summary>
-    public bool IsLandedAt(double jdTT) => Lands && jdTT >= Landing!.LandedFromJd(Track) && jdTT <= _endJd;
+    public bool IsLandedAt(double jdTT) => Lands && jdTT >= Landing.LandedFromJd(Track) && jdTT <= _endJd;
 
     /// <summary>
     /// Position from the Sun. Outside the path's dates, where the path starts or ends; in a gap, the center of the body orbited. After a landing
@@ -112,7 +114,7 @@ public sealed class Spacecraft : CelestialBody
     public override Vector3d RelativePositionAt(double jdTT)
     {
         if (Landing is { HasGround: false } last && jdTT > Track.EndJd) return BodyPositionAt(last.BodyId, jdTT) + Track.RelativeAt(Track.EndJd);
-        if (Lands && jdTT >= Landing!.LandedFromJd(Track))
+        if (Lands && jdTT >= Landing.LandedFromJd(Track))
         {
             double jd = Math.Min(jdTT, _endJd);
             return BodyPositionAt(Landing.BodyId, jd) + Landing.FromCenterAt(jd);
