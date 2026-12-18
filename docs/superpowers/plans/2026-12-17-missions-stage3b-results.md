@@ -39,6 +39,13 @@
    turning ground. All flyby lines are drawn that way. It shows only in the orbit or two around the landing.
 4. **During the descent, Cassini's thin path turns with Titan's ground,** like Huygens' own line. Before I fixed it, it swept across the view.
 5. **The "Landing place" label sits partly under the note at the bottom left** at the entry. It is still readable.
+6. **A short pause, up to about half a second, soon after the mission starts.** The app then prepares Cassini's 13 years at Saturn once, as seen
+   from the Sun, so the flight between the planets runs smoothly.
+
+**Fixed after your first try (2026-12-17):** during the flight between the planets every frame took about 300 ms in the test build, because
+Cassini's whole path, with its 294 orbits around Saturn, was drawn again at every frame. Now that part is made once: a frame takes about 6 ms, as
+for Voyager 2, and the line is the same to within a third of a pixel. Your first try closed by itself because the app had been started from
+Claude's terminal and Claude restarted at 5:04 PM; it was not a crash.
 
 ## What is solid, and what is dashed
 
@@ -59,7 +66,7 @@ Both craft are **solid**: their paths are fitted to tracking.
 | Fastest speed in orbit on Auto | 5 days a second | 5 days a second |
 | A Titan day on the ground on Auto | 24.7 seconds | at least 24 |
 | Mission data | 1.5 MB | 3 MB |
-| Tests | 922 core and 342 app tests pass | |
+| Tests | 938 core and 342 app tests pass | |
 
 **Three published heights don't match the tracked path:** the arrival at Saturn (2.8%), the first Grand Finale dive (1.7%) and Enceladus E2
 (5.3%). The panel uses the path's own value. All three are in `docs/research/scientific-inconsistencies.md`.
