@@ -54,6 +54,9 @@ public sealed class MissionRenderer
     /// <summary>Whether the path is drawn over the turning ground of the planet that the craft lands on.</summary>
     public bool TurnsWithTheGround => Orbits is null && _line is { TurnsWithTheGround: true };
 
+    /// <summary>Whether a part of the path that was not ready is ready now (<see cref="MissionLine.HasMoreToDraw"/>), so that <see cref="Update"/> draws it.</summary>
+    public bool HasMoreToDraw => Orbits is null && _line is { HasMoreToDraw: true };
+
     /// <param name="landing">The landing of the craft, or null if it does not land.</param>
     /// <param name="others">The mission's other craft, shown but not followed.</param>
     public void Show(Spacecraft craft, PathFrame frame, LandingView? landing, IReadOnlyList<Spacecraft>? others = null)

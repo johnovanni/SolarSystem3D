@@ -32,7 +32,6 @@ internal sealed class StayLine : IStayPart
     private readonly PathTrack _track;
     private readonly Func<string, double, Vector3d> _bodyPositionAt;
     private readonly double _shortest;
-    private readonly bool _fewer;
     private readonly Run[] _runs;
     private readonly Dictionary<double, PathLines.Point> _known = [];
 
@@ -45,10 +44,9 @@ internal sealed class StayLine : IStayPart
 
     /// <param name="from">The first date of the stay, or of a solid part of it: the start of a stretch.</param>
     /// <param name="to">The last date of it: the end of a stretch. Every stretch between is solid.</param>
-    /// <param name="fewer">Whether kept runs are drawn with fewer pieces where that does not show.</param>
-    public StayLine(PathTrack track, double from, double to, Func<string, double, Vector3d> bodyPositionAt, double shortestAu, bool fewer)
+    public StayLine(PathTrack track, double from, double to, Func<string, double, Vector3d> bodyPositionAt, double shortestAu)
     {
-        (_track, _bodyPositionAt, _shortest, _fewer, From, To) = (track, bodyPositionAt, shortestAu, fewer, from, to);
+        (_track, _bodyPositionAt, _shortest, From, To) = (track, bodyPositionAt, shortestAu, from, to);
         var known = new Dictionary<double, PathLines.Point>();
         var (_, pieces, _) = PathLines.BuildDated(track, PathLines.SunId, double.NegativeInfinity, from, to, bodyPositionAt, new PathView(), known, shortestAu);
         var runs = new List<Run>();
@@ -73,7 +71,7 @@ internal sealed class StayLine : IStayPart
     public double To { get; }
     public int Thinned => _runs.Sum(r => r.Thinned);
 
-    public (List<PathLines.Point> Past, List<PathLines.Point> Future, double Clearance) Pieces(double jdNow, Vector3d? craft, PathView view)
+    public (List<PathLines.Point> Past, List<PathLines.Point> Future, double Clearance) Pieces(double jdNow, Vector3d? craft, PathView view, bool fewer)
     {
         var (past, future, clearance) = (new List<PathLines.Point>(), new List<PathLines.Point>(), double.PositiveInfinity);
         foreach (var run in _runs)
@@ -97,7 +95,7 @@ internal sealed class StayLine : IStayPart
                 continue;
             }
             var side = run.Last <= jdNow ? past : future;
-            if (_fewer && run.Drawn(view, out double away) is { } drawn)
+            if (fewer && run.Drawn(view, out double away) is { } drawn)
             {
                 side.AddRange(drawn);
                 clearance = Math.Min(clearance, away);

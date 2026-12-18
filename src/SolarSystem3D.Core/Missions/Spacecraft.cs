@@ -33,6 +33,7 @@ public sealed class Spacecraft : CelestialBody
         Track = track;
         BodyPositionAt = bodyPositionAt;
         Landing = landing;
+        LongStays = new LongStays(track, bodyPositionAt, landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu);
         _endJd = endUtc is { } end ? AstroTime.ToJulianDayTT(end) : double.PositiveInfinity;
     }
 
@@ -51,6 +52,16 @@ public sealed class Spacecraft : CelestialBody
 
     /// <summary>Where the path ends on the ground, or null for a craft that does not land.</summary>
     public LandingSite? Landing { get; }
+
+    /// <summary>The craft's long stays in orbit, for every line of its whole path (<see cref="MissionLine"/>).</summary>
+    internal LongStays LongStays { get; }
+
+    /// <summary>
+    /// Works out the craft's long stays in orbit for the line of its whole path on another thread, once: up to a second and more for Cassini's 13 years at Saturn.
+    /// Until that has finished the line is drawn without them (<see cref="MissionLine.HasMoreToDraw"/>). If it is never started, the first line that needs them
+    /// waits for them. Call it on the thread that draws.
+    /// </summary>
+    public Task FindStays() => LongStays.Find();
 
     /// <summary>Where the path comes from, from <see cref="MissionCraft.Source"/>, for the facts.</summary>
     public string Source { get; init; } = "";

@@ -79,7 +79,10 @@ internal sealed class MissionController : IMissionScene
     /// <summary>The camera is on its way to a view.</summary>
     public bool IsFlying => _flight is not null;
 
-    /// <summary>The work started in the background when a mission's craft were first shown (<see cref="PathExtent.FindOrbits(PathTrack)"/>). For tests.</summary>
+    /// <summary>
+    /// The work started in the background when a mission's craft were first shown (<see cref="PathExtent.FindOrbits(PathTrack)"/>,
+    /// <see cref="Spacecraft.FindStays"/>). For a snapshot, which waits for it, and for tests.
+    /// </summary>
     internal Task OrbitsFound { get; private set; } = Task.CompletedTask;
 
     private PerspectiveCamera? Camera => _viewport.Camera as PerspectiveCamera;
@@ -145,13 +148,14 @@ internal sealed class MissionController : IMissionScene
         if (!fromOther && Missions.MainCraft is { } main)
         {
             // A date typed in Cassini's 13 years at Saturn then draws its line at once, and the first view of the whole path there shows all of its
-            // orbits without a pause.
+            // orbits without a pause. The line seen from the Sun, from three days after launch, has those years in it too.
             var (track, mainTrack) = (craft.Track, main.Track);
-            OrbitsFound = Task.Run(() =>
+            var orbits = Task.Run(() =>
             {
                 track.FindOrbits();
                 PathExtent.FindOrbits(mainTrack);
             });
+            OrbitsFound = Task.WhenAll([orbits, .. Missions.OtherCraft.Prepend(craft).Select(c => c.FindStays())]);
         }
         _turnedTo = Now;
         if (fromOther) _vm.FocusName = craft.Name;

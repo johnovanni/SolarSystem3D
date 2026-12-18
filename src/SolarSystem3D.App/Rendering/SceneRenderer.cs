@@ -170,6 +170,9 @@ public sealed class SceneRenderer
     /// <summary>Whether the path is drawn over the turning ground of the planet that the craft lands on.</summary>
     public bool MissionTurnsWithTheGround => _mission.TurnsWithTheGround;
 
+    /// <summary>Whether a part of the path that was still being worked out is ready, so that <see cref="UpdateView"/> draws it.</summary>
+    public bool MissionHasMoreToDraw => _mission.HasMoreToDraw;
+
     /// <summary>Takes the spacecraft and its path away. If it is the origin or selected, choose another origin and selection first.</summary>
     public void HideMission()
     {

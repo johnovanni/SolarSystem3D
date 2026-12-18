@@ -346,7 +346,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void VoyagerAndMarsSentencesAreUnchanged()
     {
-        foreach (var m in MissionCatalog.All) Assert.All(m.Craft, c => Assert.Null(c.AccuracyOf));
+        foreach (string id in new[] { "voyager-1", "voyager-2", "cassini-huygens" }.Concat(MarsIds)) Assert.All(Get(id).Craft, c => Assert.Null(c.AccuracyOf));
         static string Accuracy(Mission m, DateTime utc) => Value(At(m, utc).Rows, "Accuracy");
         Assert.Equal("Predicted from the last tracking used for this path, in 1992.", Accuracy(Voyager1, Utc(2026, 12, 15)));
         Assert.Equal("This is JPL's design path: where it meets tracked parts it was mostly within 15,000 km of them, at worst about 65,000 km, and in between its error is not known.",

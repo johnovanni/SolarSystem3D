@@ -20,7 +20,8 @@ internal interface IStayPart
     /// <param name="jdNow">Where the craft is: the date that the line is built for.</param>
     /// <param name="craft">Where the craft is from the Sun, or null if the path does not cover the date.</param>
     /// <param name="view">The camera, from the Sun.</param>
-    (List<PathLines.Point> Past, List<PathLines.Point> Future, double Clearance) Pieces(double jdNow, Vector3d? craft, PathView view);
+    /// <param name="fewer">Whether to draw fewer pieces where that does not show.</param>
+    (List<PathLines.Point> Past, List<PathLines.Point> Future, double Clearance) Pieces(double jdNow, Vector3d? craft, PathView view, bool fewer);
 }
 
 /// <summary>
@@ -40,17 +41,15 @@ internal sealed class StayDashes : IStayPart
     private readonly PathTrack _track;
     private readonly Func<string, double, Vector3d> _bodyPositionAt;
     private readonly double _shortest;
-    private readonly bool _fewer;
     private readonly Dictionary<double, PathLines.Point> _path = []; // the points of the whole stretch, as if it were one dash
     private Dictionary<double, PathLines.Point> _known;
     private readonly Dictionary<(double From, double To), KeptPieces> _dashes = [];
 
     /// <param name="from">The first date of the stretch.</param>
     /// <param name="to">Its last date.</param>
-    /// <param name="fewer">Whether dashes are drawn with fewer pieces where that does not show.</param>
-    public StayDashes(PathTrack track, double from, double to, Func<string, double, Vector3d> bodyPositionAt, double shortestAu, bool fewer)
+    public StayDashes(PathTrack track, double from, double to, Func<string, double, Vector3d> bodyPositionAt, double shortestAu)
     {
-        (_track, _bodyPositionAt, _shortest, _fewer, From, To) = (track, bodyPositionAt, shortestAu, fewer, from, to);
+        (_track, _bodyPositionAt, _shortest, From, To) = (track, bodyPositionAt, shortestAu, from, to);
         PathLines.DashPieces(track, from, to, bodyPositionAt, _path, shortestAu);
         _known = new(_path);
     }
@@ -59,18 +58,18 @@ internal sealed class StayDashes : IStayPart
     public double To { get; }
     public int Thinned { get; private set; }
 
-    public (List<PathLines.Point> Past, List<PathLines.Point> Future, double Clearance) Pieces(double jdNow, Vector3d? craft, PathView view)
+    public (List<PathLines.Point> Past, List<PathLines.Point> Future, double Clearance) Pieces(double jdNow, Vector3d? craft, PathView view, bool fewer)
     {
         if (_known.Count > _path.Count + MostOthers) _known = new(_path);
         if (_dashes.Count > MostDashes) _dashes.Clear();
-        return PathLines.BuildDashes(_track, jdNow, From, To, _bodyPositionAt, view, _known, _shortest, (start, end) => Dash(start, end, view));
+        return PathLines.BuildDashes(_track, jdNow, From, To, _bodyPositionAt, view, _known, _shortest, (start, end) => Dash(start, end, view, fewer));
     }
 
-    private (IReadOnlyList<PathLines.Point> Pieces, double Away) Dash(PathLines.Point start, PathLines.Point end, PathView view)
+    private (IReadOnlyList<PathLines.Point> Pieces, double Away) Dash(PathLines.Point start, PathLines.Point end, PathView view, bool fewer)
     {
         if (!_dashes.TryGetValue((start.Jd, end.Jd), out var dash))
             _dashes[(start.Jd, end.Jd)] = dash = new([.. PathLines.DashPieces(_track, start.Jd, end.Jd, _bodyPositionAt, _known, _shortest)], []);
-        if (!_fewer || dash.Pieces.Length <= 2) return (dash.Pieces, double.PositiveInfinity);
+        if (!fewer || dash.Pieces.Length <= 2) return (dash.Pieces, double.PositiveInfinity);
         int before = dash.Thinned;
         var drawn = dash.Drawn(view, out double away);
         Thinned += dash.Thinned - before;

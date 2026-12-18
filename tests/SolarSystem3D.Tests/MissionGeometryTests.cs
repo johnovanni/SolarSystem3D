@@ -1105,6 +1105,118 @@ public class MissionGeometryTests(ITestOutputHelper output)
         Assert.True(smallest >= 3.99, $"a gap of {smallest:F2} pixels");
     }
 
+    /// <summary>The long stays worked out on another thread: Cassini's, which is solid all through, and one that ends dashed.</summary>
+    public static TheoryData<bool> SolidAndDashed => new() { false, true };
+
+    private static PathTrack LongStay(bool dashed) => dashed ? DashedStay(600, 16, 0.7) : Track(Cassini);
+
+    /// <summary>A camera beside the craft, as the app has it riding along.</summary>
+    private static readonly PathView Beside = new(new Vector3d(0.6, -0.64, 0.48) * (5_000 / AuKm), PixelsPerRadian(1150));
+
+    /// <summary>Waits without ever doing the work on this thread, as Task.Wait may.</summary>
+    private static void UntilDone(Func<bool> done) => Assert.True(SpinWait.SpinUntil(done, TimeSpan.FromSeconds(60)), "the background work did not finish");
+
+    /// <summary>
+    /// The first line seen from the Sun, days after launch, finds the years in orbit ready: another thread has worked them out since the mission started, and this
+    /// one asks for few positions, as it does for a line made later for the same craft, after the view has followed another one. The line is the same as without.
+    /// </summary>
+    [Theory, MemberData(nameof(SolidAndDashed))]
+    public void TheYearsInOrbitAreWorkedOutOnAnotherThread(bool dashed)
+    {
+        var track = LongStay(dashed);
+        int here = Environment.CurrentManagedThreadId, asked = 0, elsewhere = 0;
+        var craft = new Spacecraft("-1", "Made up", track, (id, jd) =>
+        {
+            if (Environment.CurrentManagedThreadId == here) asked++;
+            else Interlocked.Increment(ref elsewhere);
+            return Planets.PositionAt(id, jd);
+        });
+        var found = craft.FindStays();
+        Assert.Same(found, craft.FindStays()); // once
+        UntilDone(() => found.IsCompleted);
+        Assert.Equal(0, asked);
+
+        double now = track.StartJd + 5;
+        var alone = new MissionLine(track, Planets.PositionAt);
+        alone.Update(now, PathFrame.Flyby, HelioAt(track, now), Beside);
+        foreach (string which in new[] { "first", "second" })
+        {
+            (asked, var watch) = (0, Stopwatch.StartNew());
+            var line = new MissionLine(craft, null);
+            Assert.True(line.Update(now, PathFrame.Flyby, HelioAt(track, now), Beside));
+            output.WriteLine($"the {which} line: {watch.Elapsed.TotalMilliseconds:F0} ms, {asked} positions asked for here and {elsewhere:N0} on another thread");
+            Assert.Equal(Sun, line.FrameBodyId);
+            Assert.True(asked <= 3_000, $"{asked} positions"); // for the flybys on the way
+            Assert.False(line.HasMoreToDraw);
+            Assert.Equal(alone.Past, line.Past);
+            Assert.Equal(alone.Future, line.Future);
+        }
+        Assert.True(elsewhere > 10_000);
+    }
+
+    /// <summary>
+    /// A date typed at once, before the years in orbit are ready: the line is drawn without them and nothing waits. It still ends at the craft while that moves in
+    /// the cruise, and in the missing years it ends where they begin, and is not drawn on to the craft. Once they are ready the same line has them, though
+    /// neither the clock nor the camera has moved.
+    /// </summary>
+    [Theory, MemberData(nameof(SolidAndDashed))]
+    public void UntilTheYearsInOrbitAreReadyTheLineLeavesThemOut(bool dashed)
+    {
+        var track = LongStay(dashed);
+        var stay = MissionPace.LongStays(track).Single();
+        int here = Environment.CurrentManagedThreadId, asked = 0;
+        using var mayGoOn = new ManualResetEventSlim();
+        var craft = new Spacecraft("-1", "Made up", track, (id, jd) =>
+        {
+            if (Environment.CurrentManagedThreadId == here) asked++;
+            else mayGoOn.Wait();
+            return Planets.PositionAt(id, jd);
+        });
+        var found = craft.FindStays();
+        var line = new MissionLine(craft, null);
+        double now = track.StartJd + 400;
+        bool Update() => line.Update(now, PathFrame.Sun, HelioAt(track, now), Beside);
+
+        // In the cruise: every piece of the whole line but those of the stay.
+        for (int step = 0; step < 3; step++, now += step * 1e-9) // a build, and moves too small for one
+        {
+            Assert.True(Update());
+            Assert.Equal(HelioAt(track, now), line.Past[^1]);
+            Assert.Equal(HelioAt(track, now), line.Future[0]);
+        }
+        now = track.StartJd + 500;
+        Update();
+        var (past, future, _) = PathLines.BuildDated(track, Sun, now, track.StartJd, track.EndJd, Planets.PositionAt, Beside with { Eye = Beside.Eye - line.CenterInScene });
+        List<Vector3d> Outside(List<PathLines.Point> all) => Enumerable.Range(0, all.Count / 2)
+            .Where(k => all[2 * k + 1].Jd <= stay.Start || all[2 * k].Jd >= stay.End).SelectMany(k => new[] { all[2 * k].At, all[2 * k + 1].At }).ToList();
+        Assert.Equal(Outside(past), line.Past);
+        Assert.Equal(Outside(future), line.Future);
+
+        // In the stay, also after a move that is too small for a new build.
+        now = (stay.Start + stay.End) / 2;
+        Assert.True(Update());
+        Assert.Equal(HelioAt(track, stay.Start), line.Past[^1]);
+        now += 1e-9;
+        Update();
+        Assert.Equal(HelioAt(track, stay.Start), line.Past[^1]);
+        Assert.Empty(line.Future);
+        Assert.True(asked <= 5_000, $"{asked} positions"); // three builds, with the flybys on the way
+        Assert.False(found.IsCompleted);
+        Assert.False(line.HasMoreToDraw);
+
+        mayGoOn.Set();
+        UntilDone(() => found.IsCompleted);
+        Assert.True(line.HasMoreToDraw);
+        Assert.True(Update());
+        Assert.False(line.HasMoreToDraw);
+        var alone = new MissionLine(track, Planets.PositionAt);
+        alone.Update(now, PathFrame.Sun, HelioAt(track, now), Beside);
+        Assert.Equal(alone.Past, line.Past);
+        Assert.Equal(alone.Future, line.Future);
+        Assert.Equal(HelioAt(track, now), line.Past[^1]);
+        Assert.False(Update());
+    }
+
     /// <summary>
     /// How far apart two lines are on screen at most, as pairs of points, where one is the other with points left out: from each point left out to the piece
     /// drawn in its place, and from points along that piece to the pieces it stands for. An angle as seen from the camera, in pixels in the middle of the view.

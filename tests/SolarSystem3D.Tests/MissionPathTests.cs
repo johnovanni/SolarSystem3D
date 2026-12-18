@@ -508,6 +508,9 @@ public class MissionPathTests(ITestOutputHelper output)
     /// <summary>One place for each year: the track's pieces are of degree 0.</summary>
     private static Vector3d AsteroidKm(int year) => new Vector3d(Math.Cos(year), Math.Sin(year), 0.1) * 3e8;
 
+    /// <summary>Paths with no asteroid in them, whatever the app's own files hold.</summary>
+    private static PathData NoAsteroidPaths() => PathData.Load(new MemoryStream(PathFile((-1, [(1, 2, 10, 0, Vector3d.Zero)]))), "none.paths");
+
     private static Asteroid AsteroidIn(PathData paths, string id)
     {
         using var catalog = CatalogStore.OpenEmbedded(CatalogStore.AsteroidsFile);
@@ -528,7 +531,7 @@ public class MissionPathTests(ITestOutputHelper output)
     public void ASmallBodyIsWhereItsTrackHasIt(string id, int trackId, string name)
     {
         var paths = AsteroidPaths(trackId);
-        var (with, without) = (AsteroidIn(paths, id), AsteroidIn(PathData.Load(new MemoryStream(PathFile((-1, [(1, 2, 10, 0, Vector3d.Zero)]))), "none.paths"), id));
+        var (with, without) = (AsteroidIn(paths, id), AsteroidIn(NoAsteroidPaths(), id));
         Assert.Equal((name, trackId), (with.Name, MissionSmallBodies.All.Single(b => b.Id == id).TrackId));
         foreach (string date in new[] { "1950-01-01 00:00:01", "1991-10-29 22:37", "2019-01-01 05:33", "2049-12-31 12:00" })
             Assert.Equal(paths.Track(trackId).RelativeAt(Jd(date)), with.PositionAt(Jd(date)));
@@ -548,7 +551,7 @@ public class MissionPathTests(ITestOutputHelper output)
         var paths = AsteroidPaths(20000951);
         var track = paths.Track(20000951);
         var asteroid = AsteroidIn(paths, "20000951");
-        var own = AsteroidIn(PathData.Default, "20000951") is { Orbit: KeplerOrbit k } ? k : throw new InvalidOperationException("The app has a track now: take the own orbit from the catalog.");
+        var own = Assert.IsType<KeplerOrbit>(AsteroidIn(NoAsteroidPaths(), "20000951").Orbit);
         foreach (string date in new[] { "1900-01-01", "1948-12-31", "1949-01-01", "2051-01-01 00:01", "2100-01-01" })
             Assert.Equal(own.PositionAt(Jd(date)), asteroid.PositionAt(Jd(date)));
         foreach (string date in new[] { "1949-02-01", "1949-07-02 12:00", "1949-12-30", "2050-01-03", "2050-07-02 12:00", "2050-12-01" })
@@ -595,6 +598,16 @@ public class MissionPathTests(ITestOutputHelper output)
         {
             Directory.Delete(folder, recursive: true);
         }
+    }
+
+    /// <summary>If the built-in row cannot be read either, the asteroid is missing, and reading still ends.</summary>
+    [Fact]
+    public void AnUnreadableBuiltInRowIsLeftOut()
+    {
+        const string bad = "20000951\t951 Gaspra (A916 OJ)\t\t0.1737\t4.10\t252.97\t130.00\t112.95\t2461200.5\t11.49\t12.2\tMBA\n"; // no size of its orbit
+        const string ida = "20000243\t243 Ida (A884 SB)\t2.863\t0.0461\t1.13\t323.54\t113.26\t49.65\t2461200.5\t10.06\t32\tMBA\n";
+        var (read, _) = CatalogReader.ReadAsteroids(new StringReader(CatalogHeader), NoAsteroidPaths(), builtIn: CatalogHeader + bad + ida);
+        Assert.Equal(["20000243"], read.Select(a => a.Id));
     }
 
     // ------------------------------------------------------------------ heights

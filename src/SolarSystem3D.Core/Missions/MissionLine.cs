@@ -22,6 +22,11 @@ public enum PathFrame
 /// the path is above the ground that it was above at its time. So the line ends at the landing place at any date, while the craft comes down and while
 /// the planet turns afterwards. Drawn as it was among the stars, it would run some 100 km past the landing place, as that is still on its way.
 /// </para>
+/// <para>
+/// The years of a long stay in orbit, seen from the Sun, take long to work out, so the app does that on another thread (<see cref="Spacecraft.FindStays"/>).
+/// Until it is done the line leaves them out: it ends where the stay begins, and goes on where it ends. Then <see cref="HasMoreToDraw"/> is true, and the next
+/// <see cref="Update"/> draws the line whole.
+/// </para>
 /// </summary>
 public sealed class MissionLine
 {
@@ -59,21 +64,25 @@ public sealed class MissionLine
     private Part _part;
     private List<PathLines.Point> _dated = []; // in a long stay, the pieces of the last build in order of date, the craft's place among them
     private (double From, double To)? _orbit; // in a long stay, the orbit the craft was on at the last build: the line is only split again while it is on it
-    private List<IStayPart>? _stays; // seen from the Sun, the solid and the dashed parts of each long stay in orbit, worked out once
+    private readonly LongStays _stays; // seen from the Sun, the solid and the dashed parts of each long stay in orbit, worked out once
+    private bool _waits; // the line was built without them, as they were not ready
 
     /// <summary>Where on its path the craft is.</summary>
     private enum Part { Flying, InOrbit, Landed }
 
     /// <param name="landing">The landing of this craft, or null if it does not land.</param>
-    public MissionLine(Spacecraft craft, LandingView? landing) : this(craft.Track, craft.BodyPositionAt) => (_landing, _endJd) = (landing, craft.EndJd);
+    public MissionLine(Spacecraft craft, LandingView? landing) : this(craft.Track, craft.BodyPositionAt, craft.LongStays) => (_landing, _endJd) = (landing, craft.EndJd);
 
     /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date.</param>
-    public MissionLine(PathTrack track, Func<string, double, Vector3d> bodyPositionAt)
+    public MissionLine(PathTrack track, Func<string, double, Vector3d> bodyPositionAt) : this(track, bodyPositionAt, new LongStays(track, bodyPositionAt, PathLines.ShortestAu)) { }
+
+    private MissionLine(PathTrack track, Func<string, double, Vector3d> bodyPositionAt, LongStays stays)
     {
         ArgumentNullException.ThrowIfNull(track);
         ArgumentNullException.ThrowIfNull(bodyPositionAt);
         _track = track;
         _bodyPositionAt = bodyPositionAt;
+        _stays = stays;
     }
 
     /// <summary>The body the line is drawn around: "10" for the Sun, or the planet being passed. Null while there is no line.</summary>
@@ -101,7 +110,10 @@ public sealed class MissionLine
     internal bool FewerPiecesFarOff { get; init; } = true;
 
     /// <summary>How many times fewer pieces were made for a part of a long stay seen from the Sun.</summary>
-    internal int StaysThinned => _stays?.Sum(s => s.Thinned) ?? 0;
+    internal int StaysThinned => _stays.Ready()?.Sum(s => s.Thinned) ?? 0;
+
+    /// <summary>Whether the line was drawn without its long stays in orbit and they are ready now, so that <see cref="Update"/> draws them, though nothing has moved.</summary>
+    public bool HasMoreToDraw => _waits && !_stays.IsPending;
 
     /// <summary>The first and last dates drawn, as TT Julian dates, since the last build. The paths of the other craft are drawn for the same dates.</summary>
     public (double From, double To) Span { get; private set; }
@@ -134,7 +146,7 @@ public sealed class MissionLine
         if (part == Part.Flying && !_track.Covers(jdNow))
         {
             if (FrameBodyId is null) return false;
-            (FrameBodyId, _past, _future, _ground, Placed, _orbit, _dated) = (null, [], [], null, null, null, []);
+            (FrameBodyId, _past, _future, _ground, Placed, _orbit, _dated, _waits) = (null, [], [], null, null, null, [], false);
             return true;
         }
 
@@ -167,13 +179,14 @@ public sealed class MissionLine
         // the line is split again at the craft, and built again only when the pieces near it would show their corners.
         bool split = _orbit is { } orbit && orbit.From <= jdNow && jdNow < orbit.To && frame == FrameBodyId && part == _part && !viewChanged &&
                      moved <= SplitFor * away;
-        if (!split && (frame != FrameBodyId || part != _part || craftShows || viewChanged))
+        if (!split && (frame != FrameBodyId || part != _part || craftShows || viewChanged || HasMoreToDraw))
         {
+            _waits = false;
             if (frame != FrameBodyId || _known.Count > MostKnown) _known.Clear();
             var (from, to) = PathLines.Span(_track, frame, part == Part.InOrbit ? jdNow : end);
             if (part == Part.Landed) to = end; // the file can end a millisecond later
             double shortest = _landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu, kept = double.PositiveInfinity;
-            var stays = frame == PathLines.SunId && placed is null ? Stays(from, to, end, _track.Covers(end) ? craft : null, view, shortest, ref kept) : null;
+            var stays = frame == PathLines.SunId && placed is null ? Stays(from, to, end, _track.Covers(end) ? craft : null, view, ref kept) : null;
             var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known, shortest, placed, stays);
             clearance = Math.Min(clearance, kept);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
@@ -190,6 +203,7 @@ public sealed class MissionLine
             SplitAt(jdNow, craft);
             return true;
         }
+        if (_waits && MissionPace.LongStays(_track).Any(s => s.Start <= end && end <= s.End)) return changed; // the line does not reach the craft yet
         _end = craft;
         if (_past.Count > 0) _past[^1] = craft;
         if (_future.Count > 0) _future[0] = craft;
@@ -199,41 +213,28 @@ public sealed class MissionLine
     /// <summary>
     /// Seen from the Sun, the pieces of each long stay in orbit between the dates drawn, made once (<see cref="StayLine"/>): Cassini's 13 years at Saturn are
     /// some 66,000 pieces, which took 300 ms and more to work out at every build while riding along in the cruise. A stay may end dashed, as Juno's does at
-    /// Jupiter: its dashed stretches are kept too (<see cref="StayDashes"/>).
+    /// Jupiter: its dashed stretches are kept too (<see cref="StayDashes"/>). While another thread still works them out, the stays have no pieces.
     /// </summary>
     /// <param name="clearance">Set to how near the camera is to any dash or part drawn with fewer pieces: the line is built again when it has moved by a fiftieth of that.</param>
     private List<(double From, double To, List<PathLines.Point> Past, List<PathLines.Point> Future)>? Stays(double from, double to, double end, Vector3d? craft,
-        PathView view, double shortest, ref double clearance)
+        PathView view, ref double clearance)
     {
-        _stays ??= MissionPace.LongStays(_track).SelectMany(s => Parts(s.Start, s.End, shortest)).ToList();
-        if (_stays.Count == 0) return null;
         var stays = new List<(double, double, List<PathLines.Point>, List<PathLines.Point>)>();
-        foreach (var stay in _stays)
+        if (_stays.Ready() is not { } parts)
+        {
+            _waits = true;
+            foreach (var (start, stop, _) in MissionPace.LongStays(_track)) stays.Add((start, stop, [], []));
+            return stays;
+        }
+        if (parts.Count == 0) return null;
+        foreach (var stay in parts)
         {
             if (stay.From < from || stay.To > to) continue;
-            var (past, future, away) = stay.Pieces(end, craft, view);
+            var (past, future, away) = stay.Pieces(end, craft, view, FewerPiecesFarOff);
             stays.Add((stay.From, stay.To, past, future));
             clearance = Math.Min(clearance, away);
         }
         return stays;
-    }
-
-    /// <summary>The parts of a stay, in order: solid stretches that touch together, and each dashed one.</summary>
-    private IEnumerable<IStayPart> Parts(double start, double end, double shortest)
-    {
-        double? solidFrom = null;
-        foreach (var t in _track.Stretches.Where(t => t.Start >= start && t.End <= end))
-        {
-            if (t.Label.IsSolid())
-            {
-                solidFrom ??= t.Start;
-                continue;
-            }
-            if (solidFrom is { } from) yield return new StayLine(_track, from, t.Start, _bodyPositionAt, shortest, FewerPiecesFarOff);
-            solidFrom = null;
-            yield return new StayDashes(_track, t.Start, t.End, _bodyPositionAt, shortest, FewerPiecesFarOff);
-        }
-        if (solidFrom is { } last) yield return new StayLine(_track, last, end, _bodyPositionAt, shortest, FewerPiecesFarOff);
     }
 
     /// <summary>

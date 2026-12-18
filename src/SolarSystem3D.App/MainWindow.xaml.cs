@@ -217,6 +217,7 @@ public partial class MainWindow : Window
             _vm.Missions.FollowCraftCommand.Execute(craft);
         }
         (wholePath ? _vm.Missions.WholePathCommand : _vm.Missions.RideAlongCommand).Execute(null);
+        await _controller.Missions.OrbitsFound; // the picture is to have the whole line
 
         if (Viewport.Camera is not { } camera) return;
         var deadline = DateTime.UtcNow + SnapshotMapTimeout;

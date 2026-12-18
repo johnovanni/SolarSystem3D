@@ -124,7 +124,18 @@ public static class CatalogReader
     public static (List<Asteroid> Asteroids, List<DwarfPlanet> DwarfPlanets) ReadAsteroids(TextReader reader) => ReadAsteroids(reader, PathData.Default);
 
     /// <param name="paths">Where the tracks of the asteroids that a spacecraft passes are.</param>
-    internal static (List<Asteroid> Asteroids, List<DwarfPlanet> DwarfPlanets) ReadAsteroids(TextReader reader, PathData paths)
+    /// <param name="builtIn">A catalog to take from what the first one lacks of them: the built-in one, unless given.</param>
+    internal static (List<Asteroid> Asteroids, List<DwarfPlanet> DwarfPlanets) ReadAsteroids(TextReader reader, PathData paths, string? builtIn = null)
+    {
+        var (asteroids, dwarfs) = ReadAsteroidRows(reader, paths);
+        var missing = MissionSmallBodies.All.Where(b => asteroids.All(a => a.Id != b.Id)).Select(b => b.Id).ToHashSet();
+        if (missing.Count > 0)
+            asteroids.AddRange(ReadAsteroidRows(new StringReader(builtIn ?? BuiltInPassedRows.Value), paths).Asteroids.Where(a => missing.Contains(a.Id)));
+        return (asteroids, dwarfs);
+    }
+
+    /// <summary>The rows of one catalog, and nothing else.</summary>
+    private static (List<Asteroid> Asteroids, List<DwarfPlanet> DwarfPlanets) ReadAsteroidRows(TextReader reader, PathData paths)
     {
         var asteroids = new List<Asteroid>();
         var dwarfs = new List<DwarfPlanet>();
@@ -156,9 +167,6 @@ public static class CatalogReader
             if (estimate) d = EstimateDiameterKm(h);
             asteroids.Add(new Asteroid(id, CleanAsteroidName(row["name"]), d / 2, orbit, h, cls, estimate));
         }
-
-        var missing = MissionSmallBodies.All.Where(b => asteroids.All(a => a.Id != b.Id)).Select(b => b.Id).ToHashSet();
-        if (missing.Count > 0) asteroids.AddRange(ReadAsteroids(new StringReader(BuiltInPassedRows.Value), paths).Asteroids.Where(a => missing.Contains(a.Id)));
         return (asteroids, dwarfs);
     }
 

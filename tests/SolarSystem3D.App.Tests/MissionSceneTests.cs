@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media.Media3D;
 using AstroCore.Astronomy;
+using AstroCore.Orbits;
 using HelixToolkit.Wpf;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.ViewModels;
@@ -1551,6 +1552,149 @@ public class MissionSceneTests(ITestOutputHelper output)
         Assert.Same(lines, s.Controller.MissionLines.OrbitLines); // not made again on this thread
         Assert.Equal(lines.Count, s.Controller.MissionLines.OrbitPoints.Count);
         Assert.True(ms < 50, $"{ms:F0} ms");
+    });
+
+    /// <summary>Saturn's own orbit, which any thread but the one that made this waits for until it may go on.</summary>
+    private sealed class HeldOrbit(IOrbitModel own) : IOrbitModel, IDisposable
+    {
+        private readonly int _here = Environment.CurrentManagedThreadId;
+        private readonly ManualResetEventSlim _mayGoOn = new();
+
+        /// <summary>Puts it in the place of Saturn's orbit in a scene.</summary>
+        public static HeldOrbit In(TestScene s)
+        {
+            var saturn = s.System.Find("Saturn")!;
+            var held = new HeldOrbit(saturn.Orbit!);
+            typeof(CelestialBody).GetField("<Orbit>k__BackingField", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(saturn, held);
+            return held;
+        }
+
+        public void GoOn() => _mayGoOn.Set();
+
+        /// <summary>How often the thread that made this has asked where Saturn is.</summary>
+        public int AskedHere { get; private set; }
+
+        public Vector3d PositionAt(double jdTT)
+        {
+            if (Environment.CurrentManagedThreadId == _here) AskedHere++;
+            else _mayGoOn.Wait();
+            return own.PositionAt(jdTT);
+        }
+
+        public double? PeriodDays => own.PeriodDays;
+        public IReadOnlyList<Vector3d> SamplePath(double jdTT, int segments, double maxRadiusAu) => own.SamplePath(jdTT, segments, maxRadiusAu);
+        public OrbitSummary Describe(double jdTT) => own.Describe(jdTT);
+        public void Dispose() => _mayGoOn.Set(); // whatever happened, the other thread ends
+    }
+
+    /// <summary>The points of the path ahead that are near Saturn's orbit, farther from the Sun than Jupiter ever is: the years in orbit, and the last of the way there.</summary>
+    private static int PointsAtSaturn(TestScene s)
+    {
+        var sun = s.ScenePoint(s.System.Sun);
+        return s.Controller.MissionLines.FuturePoints.Count(p => (p - sun).Length > 8.9);
+    }
+
+    private static void UntilFound(TestScene s) =>
+        Assert.True(SpinWait.SpinUntil(() => s.Controller.Missions.OrbitsFound.IsCompleted, TimeSpan.FromSeconds(60)), "the background work did not finish");
+
+    /// <summary>
+    /// When the mission starts, and from three days after launch, the line is seen from the Sun, with the 13 years at Saturn in it. They are worked out in the
+    /// background, so the window does not stall (it did for 0.3 to 1.4 s, to ask some 150,000 times where Saturn is).
+    /// </summary>
+    [Fact]
+    public void TheFirstLineSeenFromTheSunDoesNotStall() => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene();
+        using var saturn = HeldOrbit.In(s);
+        saturn.GoOn();
+        s.Missions.StartCommand.Execute(CassiniHuygens);
+        s.Vm.Clock.IsRunning = false;
+        s.Seconds(2);
+        Assert.Equal("399", s.Controller.PathSeenFrom);
+        UntilFound(s);
+        s.Vm.Clock.Utc = CassiniHuygens.Events[0].Utc.AddDays(5);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        s.Frame();
+        double ms = watch.Elapsed.TotalMilliseconds;
+        output.WriteLine($"the frame took {ms:F0} ms; {PointsAtSaturn(s):N0} points at Saturn; asked {saturn.AskedHere} times where Saturn is since the start");
+        Assert.True(saturn.AskedHere < 3_000, $"{saturn.AskedHere}");
+        Assert.Equal(PathLines.SunId, s.Controller.PathSeenFrom);
+        Assert.True(PointsAtSaturn(s) > 1_000);
+        Assert.True(ms < 100, $"{ms:F0} ms");
+    });
+
+    /// <summary>
+    /// A date typed at once, before the years at Saturn are ready: the line is drawn without them, no frame waits, and they come by themselves as soon as they
+    /// are ready, with the clock stopped and the camera still.
+    /// </summary>
+    [Fact]
+    public void YearsInOrbitThatAreNotReadyComeByThemselves() => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene();
+        using var saturn = HeldOrbit.In(s);
+        s.Missions.StartCommand.Execute(CassiniHuygens);
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = Utc(1998, 10, 1);
+        s.Seconds(8); // the camera has arrived
+        Assert.Equal(PathLines.SunId, s.Controller.PathSeenFrom);
+        Assert.False(s.Controller.Missions.OrbitsFound.IsCompleted);
+        int before = PointsAtSaturn(s);
+        var (ahead, camera) = (s.Controller.MissionLines.FuturePoints, s.Camera.Position);
+        Assert.True(ahead.Count > 0);
+        s.Frames(3);
+        Assert.Same(ahead, s.Controller.MissionLines.FuturePoints); // nothing is drawn again for nothing
+
+        saturn.GoOn();
+        UntilFound(s);
+        s.Frame();
+        output.WriteLine($"{before:N0} points at Saturn before, {PointsAtSaturn(s):N0} after");
+        Assert.Equal(camera, s.Camera.Position);
+        Assert.True(before < 200 && PointsAtSaturn(s) > 1_000);
+        ahead = s.Controller.MissionLines.FuturePoints;
+        s.Frames(3);
+        Assert.Same(ahead, s.Controller.MissionLines.FuturePoints);
+    });
+
+    /// <summary>
+    /// Leaving the mission while the years at Saturn are being worked out, for another one or for none, and coming back: what is ready late for the mission that was
+    /// left draws nothing. Following Huygens and then Cassini again keeps what was started.
+    /// </summary>
+    [Fact]
+    public void LeavingWhileTheYearsInOrbitAreWorkedOut() => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene();
+        using var saturn = HeldOrbit.In(s);
+        s.Missions.StartCommand.Execute(CassiniHuygens);
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = Utc(1998, 10, 1);
+        s.Frames(3);
+        var left = s.Controller.Missions.OrbitsFound;
+        s.Missions.LeaveCommand.Execute(null);
+        s.Frames(3);
+        Assert.Empty(s.Controller.MissionLines.FuturePoints);
+        s.Missions.StartCommand.Execute(CassiniHuygens);
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = Utc(2005, 1, 10); // Huygens flies by itself
+        s.Frames(3);
+        var started = s.Controller.Missions.OrbitsFound;
+        Assert.NotSame(left, started);
+        s.Missions.FollowCraftCommand.Execute(CassiniHuygens.Craft[1]);
+        s.Frames(3);
+        s.Missions.FollowCraftCommand.Execute(CassiniHuygens.Craft[0]);
+        s.Vm.Clock.Utc = Utc(1998, 10, 1);
+        s.Seconds(3);
+        Assert.Same(started, s.Controller.Missions.OrbitsFound);
+        Assert.False(started.IsCompleted || left.IsCompleted);
+
+        saturn.GoOn();
+        UntilFound(s);
+        s.Frame();
+        Assert.True(PointsAtSaturn(s) > 1_000);
+        s.Missions.LeaveCommand.Execute(null);
+        Assert.True(SpinWait.SpinUntil(() => left.IsCompletedSuccessfully, TimeSpan.FromSeconds(60)));
+        s.Seconds(1);
+        Assert.Empty(s.Controller.MissionLines.PastPoints);
+        Assert.Empty(s.Controller.MissionLines.FuturePoints);
     });
 
     /// <summary>At 10:32 UTC Cassini's marker goes, and Saturn stays in view, also on a later date.</summary>
