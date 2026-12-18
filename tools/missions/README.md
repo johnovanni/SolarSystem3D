@@ -176,7 +176,7 @@ tools/missions/.cache/venv/Scripts/python tools/missions/build_pioneer_paths.py 
 
 - **fetch** downloads `p11_sat336.bsp` from NAIF (80 KB, into `.cache/pioneer-kernels`; it stops if the file has changed), and NAIF's leap seconds and
   planet shapes into Cassini's folder if they are not there. From JPL Horizons it asks for each piece of the paths by itself (every 12 hours in cruise, 30
-  minutes at Jupiter, and 20 seconds to an hour near Earth and the closest approaches) and the moons every 15 minutes, into `.cache/pioneer-horizons`. It
+  minutes near Jupiter and Saturn, and 20 seconds to an hour near Earth and the closest approaches) and the moons every 15 minutes, into `.cache/pioneer-horizons`. It
   stops if the samples miss Horizons' own speed by over 0.02 m/s.
 - **build** first checks that the solid part passes Saturn within 5 seconds of NAIF's time. Then it joins, fits and writes the file, and
   `PIONEER-CREDITS.md` down to "Event sources". It stops if the solid part would have to move at all, or a dashed one by over 500,000 km.
