@@ -168,7 +168,7 @@ public class GalileoSceneTests(ITestOutputHelper output)
             look = s.Camera.LookDirection;
             if (s.Missions.Craft!.Name != "Galileo probe" || s.Vm.Clock.Utc <= Probe.EndUtc) continue;
             ended = true;
-            Assert.Equal((MissionState.AfterEnd, Probe.EndNote), (s.Missions.State, s.Missions.Message!.Text));
+            Assert.Equal((MissionState.AfterEnd, Named("Last data").Message), (s.Missions.State, s.Missions.Message!.Text)); // it stays, to be read
             Assert.Null(s.Controller.CraftMarker);
             Assert.Equal("", s.Missions.DepthNote);
             Assert.True(FromMiddle(s, jupiter.Position) < 90, $"Jupiter is behind the camera at {s.Vm.Clock.Utc:u}");

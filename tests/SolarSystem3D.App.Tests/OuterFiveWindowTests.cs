@@ -227,7 +227,7 @@ public class OuterFiveWindowTests(ITestOutputHelper output)
             var leave = w.Vm.SelectedBody is Spacecraft ? w.Button("Leave mission") : null;
             if (leave is null)
             {
-                w.Click(w.Button("Back to Galileo"));
+                w.Click(w.Button(missions.BackText));
                 leave = w.Button("Leave mission");
             }
             if (number++ % 2 == 0) w.Click(leave);

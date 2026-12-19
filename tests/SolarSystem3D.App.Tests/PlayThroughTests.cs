@@ -21,19 +21,17 @@ namespace SolarSystem3D.App.Tests;
 /// "Next event" to each event there is, and at last to the end.
 /// </para>
 /// <para>
-/// That takes some 15 minutes, and the times mean something only in a Release build with nothing else running. So it carries the category that the usual run
-/// leaves out ("Category!=Network") beside its own, though it needs no network. To run it:
-/// <c>dotnet test tests/SolarSystem3D.App.Tests -c Release --filter "Category=PlayThrough"</c>. The tables go to the folder in the environment variable
-/// SOLARSYSTEM3D_PLAY_OUT, or else to SolarSystem3D.play in the temporary folder.
+/// That takes some 30 minutes, and the times mean something only in a Release build with nothing else running. So it runs only when the environment variable
+/// SOLARSYSTEM3D_PLAY_OUT names a folder for its tables, best one mission at a time:
+/// <c>dotnet test tests/SolarSystem3D.App.Tests -c Release --filter "Category=PlayThrough&amp;DisplayName~galileo"</c>.
 /// </para>
 /// </summary>
 [Trait("Category", "PlayThrough")]
-[Trait("Category", "Network")]
 public class PlayThroughTests(ITestOutputHelper output)
 {
     private const double FrameSeconds = 1 / 30.0;
 
-    /// <summary>The limits: the middle frame of a phase beside Voyager 2's cruise, and the longest the window may stall after the first second.</summary>
+    /// <summary>The limits: the middle frame of a phase beside Voyager 2's cruise, the time that 95 of its 100 frames keep to, and the longest the window may stall after the first second.</summary>
     private const double MostTimesVoyager = 1.5, MostMs = 13, MostStallMs = 100;
 
     public static TheoryData<string> Ids
@@ -46,7 +44,7 @@ public class PlayThroughTests(ITestOutputHelper output)
         }
     }
 
-    private static readonly string Folder = Environment.GetEnvironmentVariable("SOLARSYSTEM3D_PLAY_OUT") ?? Path.Combine(Path.GetTempPath(), "SolarSystem3D.play");
+    private static readonly string Folder = Environment.GetEnvironmentVariable(PlayTheoryAttribute.Variable) ?? "";
     private static readonly bool EveryAsteroid = Environment.GetEnvironmentVariable("SOLARSYSTEM3D_PLAY_ASTEROIDS") == "all";
 
     /// <summary>One frame: what the app itself did, what WPF did after it, and how much of that was the garbage collector's, or not this thread's at all.</summary>
@@ -153,7 +151,7 @@ public class PlayThroughTests(ITestOutputHelper output)
         public override void WriteLine(string? message) { if (message is not null) All.Add(message); }
     }
 
-    [Theory]
+    [PlayTheory]
     [MemberData(nameof(Ids))]
     public void PlayedToItsEnd(string id) => TestWindow.Run(() =>
     {
@@ -168,6 +166,7 @@ public class PlayThroughTests(ITestOutputHelper output)
         var frames = new List<Timed>();
         var reached = new HashSet<MissionEvent>();
         int plays = 0, hidden = 0;
+        var unseen = new SortedSet<string>(StringComparer.Ordinal); // when there is no marker, to the minute
         double voyager = reference.Now(), at = 0, goOnAt = double.PositiveInfinity, untilStop = 0;
 
         var start = Stopwatch.StartNew();
@@ -193,7 +192,11 @@ public class PlayThroughTests(ITestOutputHelper output)
             at += FrameSeconds;
             frames.Add(Frame(w, at, Phase(m, missions.Session, clock.Utc), voyager));
             if (missions.EventIndex >= 0) reached.Add(m.Events[missions.EventIndex]);
-            if (missions.State is MissionState.Flying or MissionState.Landed && w.Controller.CraftMarker is null) hidden++;
+            if (missions.State is MissionState.Flying or MissionState.Landed && w.Controller.CraftMarker is null)
+            {
+                hidden++;
+                unseen.Add($"{missions.Craft!.Name} {clock.Utc:yyyy-MM-dd HH:mm}");
+            }
         }
         for (int k = 0; k < 90; k++) frames.Add(Frame(w, at += FrameSeconds, "after the end", voyager));
         PresentationTraceSources.DataBindingSource.Listeners.Remove(errors);
@@ -203,6 +206,7 @@ public class PlayThroughTests(ITestOutputHelper output)
         double minutes = at / 60;
         table.Insert(0, string.Create(CultureInfo.InvariantCulture,
             $"{m.Name}: {minutes:F1} minutes on Auto{(m.Landing is null ? "" : $", {untilStop / 60:F1} of them to the stop after the landing and the rest by Next event")}, {plays} times Play after a stop, {frames.Count:N0} frames; the command to start {started:F0} ms; {hidden} frames without the craft's marker while it flies"));
+        if (unseen.Count > 0) table.Add($"no marker: {string.Join(", ", unseen)}");
         File.WriteAllLines(Path.Combine(Folder, $"{id}.txt"), table);
         foreach (string line in table) output.WriteLine(line);
 
@@ -213,13 +217,13 @@ public class PlayThroughTests(ITestOutputHelper output)
         Assert.True(stalls.Count == 0, $"the window stalls: {string.Join("; ", stalls.Select(f => $"{f.Utc:u} {f.App:F0} + {f.Wpf:F0} ms"))}");
 #if !DEBUG
         foreach (var phase in frames.GroupBy(f => f.Phase).Where(g => g.Count() >= 30))
-            Assert.True(Middle(phase.Select(f => f.App / f.Voyager)) <= MostTimesVoyager && Middle(phase.Select(f => f.App)) <= MostMs,
-                $"{m.Name}, {phase.Key}: {Middle(phase.Select(f => f.App)):F1} ms, {Middle(phase.Select(f => f.App / f.Voyager)):F2} times Voyager 2");
+            Assert.True(Middle(phase.Select(f => f.App / f.Voyager)) <= MostTimesVoyager && Part(phase.Select(f => f.App), 0.95) <= MostMs,
+                $"{m.Name}, {phase.Key}: {Part(phase.Select(f => f.App), 0.95):F1} ms for 95 in 100, {Middle(phase.Select(f => f.App / f.Voyager)):F2} times Voyager 2");
 #endif
     });
 
     /// <summary>The same at a speed that the user has chosen, in the cruise: near the Sun the craft and its line move most beside each other.</summary>
-    [Theory]
+    [PlayTheory]
     [MemberData(nameof(Ids))]
     public void RidingAtSpeedsChosenByHand(string id) => TestWindow.Run(() =>
     {

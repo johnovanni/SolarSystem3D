@@ -111,7 +111,9 @@ public sealed partial class MissionsViewModel : ObservableObject
     public IReadOnlyList<MissionEventItem> Timeline { get; private set; } = [];
 
     /// <summary>The spacecraft followed, or null with no mission. It is hidden unless <see cref="State"/> is Flying or Landed.</summary>
-    [ObservableProperty] private Spacecraft? _craft;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BackText))]
+    private Spacecraft? _craft;
 
     /// <summary>Every craft of the mission, in its order (the main one first), made once when it starts. Empty with no mission.</summary>
     private IReadOnlyList<Spacecraft> _allCraft = [];
@@ -289,7 +291,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         bool turned = Scene?.CloseUp(moon) ?? false;
         View = MissionView.Elsewhere;
         _main.SelectedBody = moon;
-        CloseUpNote = turned ? $"{moon.Name} is shown from its sunlit side. The side toward {Current!.Name} is mostly dark" : "";
+        CloseUpNote = turned ? $"{moon.Name} is shown from its sunlit side. The side toward {FollowedName} is mostly dark" : "";
     }
 
     /// <summary>Says that a close-up does not show what the craft sees. It goes when another view is asked for, and the scene takes it away when it is no longer true.</summary>
@@ -302,7 +304,13 @@ public sealed partial class MissionsViewModel : ObservableObject
     /// <summary>Whether something else than the craft is selected, so that the panel needs a way back to it.</summary>
     public bool CanGoBack => IsOn && _main.SelectedBody != Craft;
 
-    public string BackText => Current is { } mission ? $"Back to {mission.Name}" : "";
+    public string BackText => Current is null ? "" : $"Back to {FollowedName}";
+
+    /// <summary>
+    /// What the texts call the craft that is followed: the mission's name, which fits both craft of Cassini–Huygens. The mission Galileo has the name of one of
+    /// its craft, so there the probe has its own.
+    /// </summary>
+    private string FollowedName => Session.Following is { } craft && craft != Current!.Main && Current.Main.Name == Current.Name ? craft.Name : Current!.Name;
 
     /// <summary>Selects the craft again. If the view is centered on another body, it rides along too; a mission view stays as the user has it.</summary>
     [RelayCommand]
@@ -480,9 +488,15 @@ public sealed partial class MissionsViewModel : ObservableObject
             else if (State != was)
             {
                 // Running into the orbit from the event that is the latest, as Next event then Play does, keeps that event's message.
-                bool keep = Clock.IsMovingOn && State == MissionState.InOrbit && Message is not null && EventIndex >= 0 && _messageEvent == Events[EventIndex];
+                // So does a craft that falls silent in the air, as Galileo's probe does: its path ends seconds after its last data, and nobody could read the message.
+                var latest = EventIndex >= 0 ? Events[EventIndex] : null;
+                if (EndedInTheAir && reached is not null && reached == latest) Show(reached);
+                bool keep = Clock.IsMovingOn && (State == MissionState.InOrbit || EndedInTheAir) && Message is not null && latest is not null && _messageEvent == latest;
                 if (!keep) (Message, _messageEvent) = (MissionMessages.Hidden(Current, Session.Following!, State), null);
             }
+            // With a later date set by hand, the message says why the craft is not shown.
+            else if (EndedInTheAir && !Clock.IsMovingOn && _messageEvent is not null && Message is not null)
+                (Message, _messageEvent) = (MissionMessages.Hidden(Current, Session.Following!, State), null);
         }
         else if (Clock.IsMovingOn)
         {
@@ -505,6 +519,9 @@ public sealed partial class MissionsViewModel : ObservableObject
         if (reached is not null) Scene?.EventReached();
         if (!Clock.IsMovingOn) Scene?.DateSet();
     }
+
+    /// <summary>The craft that is followed has sent its last data while it fell, into a planet with no ground.</summary>
+    private bool EndedInTheAir => State == MissionState.AfterEnd && Session.Following?.Landing is { HasGround: false };
 
     /// <summary>Shows the message of an event, or none for null.</summary>
     private void Show(MissionEvent? e)

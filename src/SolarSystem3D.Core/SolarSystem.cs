@@ -35,7 +35,8 @@ public sealed class SolarSystem
 
     /// <summary>The asteroids that a spacecraft passes (<see cref="MissionSmallBodies"/>). Kept apart, as there can be 200,000 others to look through.</summary>
     public IReadOnlyList<Asteroid> PassedAsteroids => _passedAsteroids;
-    private readonly List<Asteroid> _passedAsteroids = [];
+    /// <summary>Never changed in place, always put there anew: the work in the background that finds a long stay may be reading it.</summary>
+    private volatile Asteroid[] _passedAsteroids = [];
 
     /// <summary>
     /// The spacecraft of the mission that is on, or null. It moves with the clock, but it is in none of the lists above and not in the search.
@@ -102,12 +103,12 @@ public sealed class SolarSystem
     {
         foreach (var b in _smallBodies) _byName.Remove(b.Name);
         _smallBodies.Clear();
-        _passedAsteroids.Clear();
         foreach (var b in bodies)
         {
             _smallBodies.Add(b);
-            Register(b);
+            _byName.TryAdd(b.Name, b);
         }
+        _passedAsteroids = _smallBodies.OfType<Asteroid>().Where(IsPassed).ToArray();
         if (!double.IsNaN(JulianDateTT)) Update(JulianDateTT);
         BodiesChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -122,8 +123,10 @@ public sealed class SolarSystem
     private void Register(CelestialBody body)
     {
         _byName.TryAdd(body.Name, body);
-        if (body is Asteroid asteroid && MissionSmallBodies.Find(body.Id) is not null) _passedAsteroids.Add(asteroid);
+        if (body is Asteroid asteroid && IsPassed(asteroid)) _passedAsteroids = [.. _passedAsteroids, asteroid];
     }
+
+    private static bool IsPassed(Asteroid asteroid) => MissionSmallBodies.Find(asteroid.Id) is not null;
 
     public CelestialBody? Find(string name) => _byName.TryGetValue(name, out var b) ? b : null;
 
@@ -136,7 +139,7 @@ public sealed class SolarSystem
     /// Any body that a path can be centered on, or that an event can look at, by its Horizons id: a <see cref="MajorBody"/> or one of the
     /// <see cref="PassedAsteroids"/>. Throws <see cref="ArgumentException"/> if there is none.
     /// </summary>
-    public CelestialBody Body(string bodyId) => _passedAsteroids.Find(a => a.Id == bodyId) ?? MajorBody(bodyId);
+    public CelestialBody Body(string bodyId) => Array.Find(_passedAsteroids, a => a.Id == bodyId) ?? MajorBody(bodyId);
 
     /// <summary>The Sun, a planet, a dwarf planet or a moon, by its Horizons id. Throws <see cref="ArgumentException"/> if there is none.</summary>
     public CelestialBody MajorBody(string bodyId)

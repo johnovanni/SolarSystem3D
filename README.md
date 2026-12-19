@@ -66,6 +66,7 @@ dotnet test
 ```
 
 `DownloadTests` needs an internet connection. To skip it, run `dotnet test --filter Category!=Network`.
+`PlayThroughTests` plays every mission from launch to end and times it, in about 30 minutes. It is skipped unless the environment variable `SOLARSYSTEM3D_PLAY_OUT` names a folder for its tables.
 
 > If the solution sits in a very deep folder, `Directory.Build.props` puts `bin`/`obj` under
 > `%TEMP%\SolarSystem3D.build` instead, to stay under Windows' 260-character path limit.

@@ -91,6 +91,53 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>
+    /// The probe's path ends seconds after its last data. With the clock running the message of the last data stays all the same, so that it can be read. A later
+    /// date set by hand says why the probe is not shown.
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(30)]
+    public void TheMessageOfTheProbesLastDataStaysToBeRead(double secondsBefore)
+    {
+        var (vm, missions, _, _) = Open();
+        var galileo = MissionCatalog.All.Single(m => m.Id == "galileo");
+        var last = Named(galileo, "Last data");
+        missions.StartCommand.Execute(galileo);
+        vm.Clock.IsRunning = false;
+        missions.GoToEventCommand.Execute(last);
+        vm.Clock.Utc = last.Utc.AddSeconds(-secondsBefore);
+        vm.Clock.IsRunning = true;
+        while (vm.Clock.Utc < last.Utc.AddMinutes(5)) vm.Clock.Advance(Frame);
+        Assert.Equal((MissionState.AfterEnd, MissionMessages.For(last)), (missions.State, missions.Message));
+
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = Utc(1999);
+        Assert.Equal("Galileo probe", missions.Craft!.Name);
+        Assert.Equal(galileo.Craft[1].EndNote, missions.Message!.Text);
+    }
+
+    /// <summary>The mission Galileo has the name of one of its two craft, so the way back to the other one names that one.</summary>
+    [Fact]
+    public void TheWayBackNamesTheCraftThatIsFollowed()
+    {
+        var (vm, missions, _, _) = Open();
+        var galileo = MissionCatalog.All.Single(m => m.Id == "galileo");
+        missions.StartCommand.Execute(galileo);
+        vm.Clock.IsRunning = false;
+        Assert.Equal("Back to Galileo", missions.BackText);
+        var told = new List<string?>();
+        missions.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+        missions.GoToEventCommand.Execute(Named(galileo, "Parachute"));
+        Assert.Equal("Back to Galileo probe", missions.BackText);
+        Assert.Contains(nameof(missions.BackText), told);
+
+        missions.StartCommand.Execute(CassiniHuygens);
+        vm.Clock.IsRunning = false;
+        missions.GoToEventCommand.Execute(Named(CassiniHuygens, "Parachute"));
+        Assert.Equal(("Huygens", "Back to Cassini–Huygens"), (missions.Craft!.Name, missions.BackText));
+    }
+
     private static MissionEvent Named(Mission m, string name) => m.Events.Single(e => e.Name == name);
 
     private static DateTime Utc(int year, int month = 1, int day = 1) => new(year, month, day, 0, 0, 0, DateTimeKind.Utc);
