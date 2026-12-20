@@ -31,6 +31,7 @@ public static class MissionCatalog
     private const string JunoSource = "JPL's Juno navigation team (JPL Horizons)";
 
     /// <summary>The last whole second of JPL's plan for Juno, where its path ends (JUNO-CREDITS.md).</summary>
+    private static readonly DateTime Hayabusa2End = new(2027, 3, 2, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime JunoEnd = new(2028, 9, 2, 1, 35, 50, DateTimeKind.Utc);
 
     /// <summary>Galileo's end in Jupiter, where its path ends (GALILEO-CREDITS.md).</summary>
@@ -59,6 +60,7 @@ public static class MissionCatalog
     private static readonly TimeSpan EntrySlow = TimeSpan.FromMinutes(5), LandingSlow = TimeSpan.FromMinutes(10);
 
     /// <summary>The heading of the craft that went to asteroids and comets.</summary>
+    private const string JaxaSource = "JAXA, Hayabusa2 path files (NAIF archive); from September 2023 JPL Horizons", Ryugu = "20162173";
     private const string EsaSource = "ESA, Rosetta path files (ESA's SPICE archive at NAIF)";
     private const string SmallWorldsGroup = "Asteroids and comets";
 
@@ -69,7 +71,7 @@ public static class MissionCatalog
     private static readonly TimeSpan ReleaseSlow = TimeSpan.FromMinutes(20), BounceSlow = TimeSpan.FromMinutes(5);
 
     /// <summary>Declared before <see cref="All"/>, which uses it as it is made.</summary>
-    private static readonly string[] Formats = ["yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss.f"];
+    private static readonly string[] Formats = ["yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss.FFF"];
 
     private const string RoverDrives = "The rover's drives after the landing are not drawn.";
 
@@ -480,6 +482,40 @@ public static class MissionCatalog
                           [PathLabel.Tracked] = "Worked out between pictures of Philae and its shadow, a print on the ground and the touches that it felt. Good to a few meters.",
                       } },
               ] },
+
+        // Hayabusa2 and MASCOT. Every date and fact is from a page that was read, listed in HAYABUSA2-CREDITS.md under "Event sources".
+        new Mission("hayabusa2", "Hayabusa2", SmallWorldsGroup, "Japan (JAXA)", Utc("2014-12-03 04:22:04"), -37, Array.AsReadOnly(new[]
+        {
+            Launch("2014-12-03 06:59",
+                "Hayabusa2 lifted off from Tanegashima, Japan, at 04:22 UTC. The path shown here starts two and a half hours later."),
+            Planet("Earth", "2015-12-03 10:08:07", "399", "Hayabusa2 swings past Earth, about 3,090 km up, west of Hawaii. Earth's pull sends it toward the asteroid Ryugu."),
+            Event("At Ryugu", "2018-06-27 00:35", "Hayabusa2 reaches the asteroid Ryugu, a pile of dark rocks only 900 m wide, and waits about 20 km away.", SmallOrbitSlow, "the arrival at Ryugu", Ryugu),
+            Mascot(Event("MASCOT is released", "2018-10-03 01:57:24", "Hayabusa2 comes down to about 40 m and lets go of MASCOT, a small German and French lander.", BounceSlow, "the release", Ryugu)),
+            Mascot(Event("MASCOT comes to rest", LandingSites.Mascot.TouchdownUtc, "After a few small bounces MASCOT lies still among the rocks. It works for 17 hours, and moves itself by three short hops.", BounceSlow, "the landing", Ryugu)),
+            Event("First touch", "2019-02-21 22:29:10", "Hayabusa2 touches Ryugu for a moment, shoots a bullet into the ground, catches what flies up, and climbs away.", BounceSlow, "the first touch", Ryugu),
+            Event("A new crater", "2019-04-05 02:36", "Hayabusa2 has dropped a charge that shoots a lump of copper into Ryugu, and is getting out of the way. The shot digs a crater 10 m wide.", ReleaseSlow, "the crater", Ryugu),
+            Event("Second touch", "2019-07-11 01:06:20", "Hayabusa2 touches Ryugu again, near the new crater, to catch some of what was dug up from below the ground.", BounceSlow, "the second touch", Ryugu),
+            Event("Leaving Ryugu", "2019-11-13 01:05", "Hayabusa2 leaves Ryugu after almost a year and a half, and sets out for Earth.", SmallOrbitSlow, "the departure", Ryugu),
+            Planet("Home", "2020-12-05 17:32", "399", "Hayabusa2's capsule lands in Australia with about 5 grams of Ryugu. The craft itself flies on past Earth, to more asteroids."),
+            Event("Torifune", "2026-07-05 09:30:00.31", "Hayabusa2 races past the asteroid Torifune at 5 km a second, only 744 m from its center. It measured the distance itself.", AsteroidSlow, "Torifune", "20098943"),
+            Later("Last tracking", "2026-12-01 00:00", "the last tracking", "The last tracking in this path. Hayabusa2 flies on: the dashed path is a forecast, to March 2027."),
+        })) { SearchWords = "asteroid ryugu sample return japan jaxa lander orbiter", Source = JaxaSource, EndUtc = Hayabusa2End,
+              Craft = [
+                  new MissionCraft("hayabusa2", "Hayabusa2", -37) { Source = JaxaSource, EndUtc = Hayabusa2End,
+                      EndNote = "The forecast of Hayabusa2's path ends here, in March 2027. It flies on.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "Fitted by JAXA to radio tracking, and at Ryugu to the craft's laser and pictures: good to a few meters near the ground, and to 1 or 2 km at 20 km.",
+                          [PathLabel.Calculated] = "Nothing was published for these hours or days, so the path is worked out between the known places before and after.",
+                          [PathLabel.Predicted] = "JAXA's forecast of December 2026, by way of JPL.",
+                      } },
+                  new MissionCraft("mascot", "MASCOT", -37700) { Landing = LandingSites.Mascot, CarriedById = "hayabusa2", Source = "DLR, MASCOT's descent and bouncing path (Scholten et al., 2019)",
+                      AccuracyNote = "Its later hops, about a meter in all, are not drawn.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "Measured by DLR in Hayabusa2's pictures of MASCOT and its shadow. Good to about 10 cm.",
+                      } },
+              ] },
     });
 
     /// <summary>
@@ -526,6 +562,7 @@ public static class MissionCatalog
         Event(name, utc, message, OtherSlow, slowedFor, null);
 
     /// <summary>An event of Huygens, not of the mission's main craft.</summary>
+    private static MissionEvent Mascot(MissionEvent e) => e with { CraftId = "mascot" };
     private static MissionEvent Philae(MissionEvent e) => e with { CraftId = "philae" };
     private static MissionEvent Huygens(MissionEvent e) => e with { CraftId = "huygens" };
 

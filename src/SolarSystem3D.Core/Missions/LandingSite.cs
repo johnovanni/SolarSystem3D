@@ -152,6 +152,12 @@ public static class LandingSites
     /// </summary>
     public static LandingSite Rosetta { get; } = new("1000012", 31.75, 12.26, Utc(2016, 9, 30, 10, 39, 34), "Sais, comet 67P") { BodyFixedKm = new(1.69142, 0.36750, 1.07108) };
 
+    /// <summary>
+    /// MASCOT on Ryugu: the point on the app's shape nearest to the end of DLR's measured path, 0.65 m below the shape. Its own hops later that day moved it by about a meter. tools/missions/build_hayabusa2_paths.py
+    /// ends the path there (hayabusa2-reference.json, "mascot").
+    /// </summary>
+    public static LandingSite Mascot { get; } = new("20162173", -22.22, 317.30, Utc(2018, 10, 3, 2, 14, 17, 100), "Ryugu") { BodyFixedKm = new(0.304035, -0.280559, -0.169007) };
+
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);
 }

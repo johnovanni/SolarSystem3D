@@ -109,6 +109,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
             for (var utc = m.Events[0].Utc.AddDays(5); utc.Year < 2050; utc = utc.AddDays(20))
             {
                 var facts = At(m, utc);
+                if (facts is null) break; // Hayabusa2's forecast ends in 2027
                 bool passing = PathData.Default.Track(m.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc)) == facts.Nearest.Body.Id;
                 if (passing) Assert.NotNull(facts.Moon);
                 else Assert.True(facts.Moon is null || facts.Moon.Body.Name == "Moon" || utc.Year is 1974 or 1979 or 1980 or 1981 or 1986 or 1989); // 1974: Pioneer 11 passes while Jupiter is still nearest to Pioneer 10

@@ -1,8 +1,8 @@
 # Mission path tools
 
-Nine tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
+Ten tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
 `build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, `build_newhorizons_paths.py` New Horizons,
-`build_galileo_paths.py` Galileo and its probe, `build_juno_paths.py` Juno, `build_near_paths.py` NEAR Shoemaker, and `build_rosetta_paths.py` Rosetta and Philae (the last eight at the end). What the tools of the
+`build_galileo_paths.py` Galileo and its probe, `build_juno_paths.py` Juno, `build_near_paths.py` NEAR Shoemaker, `build_rosetta_paths.py` Rosetta and Philae, and `build_hayabusa2_paths.py` Hayabusa2 and MASCOT (the last nine at the end). What the tools of the
 missions to small worlds share is in `small_worlds.py`.
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
@@ -394,3 +394,28 @@ where Steins, Lutetia and the comet are, the comet from 2012 to 2018.
 | Moves from the comet's center | 1.1 km at most, in September 2015 at 338 km; mostly a few meters |
 
 The file is 509,040 bytes.
+
+## Hayabusa2 and MASCOT: `build_hayabusa2_paths.py`
+
+It makes `hayabusa2.paths`: Hayabusa2 (-37) from 2 hours 37 minutes after the launch, 2014-12-03, to the end of the forecast, 2027-03-03; MASCOT (-37700) from its release to its resting place, 2018-10-03; and where
+Ryugu and Torifune are. The path is solid to 2026-12-01, but for some holes at Ryugu.
+
+**Hayabusa2 still flies.** Horizons adds its tracking, and its last day is in the notes on -37. To go on from there, change `TRACKED_TO` and `HORIZONS_TO`, remove `craft-after-2023` from the cache, and change the
+event "Last tracking", `Hayabusa2End` and the sentences in `MissionCatalog.cs`.
+
+- **At Ryugu** JAXA has five kinds of files, and none covers all of it. `stay` puts them together: the home file; the laser's, which is better near the ground and covers the descents; the optical navigation's; where
+  the craft was when it took its pictures, for the two touches; and the approach. Where the laser and the home file differ by 10 km and more, on a few days, the laser counts. Short parts are left out, and the steps
+  between files are spread out so that they add no more than 0.5 m/s. The holes that are left are closed by a curve with the place and the velocity of both sides, and drawn dashed.
+- **Torifune:** JAXA measured the pass. Horizons has it 4.2 km away, so the path is moved by 5.8 km there.
+
+### Result (2026-12-20)
+
+| | |
+|---|---|
+| Earth, 2015 | 3,090 km, as published |
+| The touches | the pictures of the climb, run back, start 0.9 m above and 3.4 m below the app's shape; the path touches it |
+| MASCOT | 39 m up at the release; its resting place is 0.65 m below the shape |
+| Moves at Ryugu | 3.3 km at most (2018-08-28), between two parts of the home file |
+| Moves from the Sun | 145 km at the departure, 387 km where JAXA's last final file ends in 2023 |
+
+The file is 873,156 bytes.

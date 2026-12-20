@@ -217,6 +217,7 @@ class Stretch(base.Stretch):
     def __init__(self, place, craft, start, end, source, origin, label, center):
         super().__init__(craft, start, end, source.file, label, center)
         self.place, self.origin, self.reader = place, origin, source
+        self.rank = getattr(source, "rank", 0)              # of two neighbors with the same label the one with the lower rank is moved
 
     def source(self, t):
         return self.reader.at(t, self.center, self.start, self.end)
@@ -252,6 +253,8 @@ def join(path, most_km):
             bent, kept = (a, b) if a.center == SUN else (b, a)
         elif solid(a) != solid(b):
             bent, kept = (b, a) if solid(a) else (a, b)
+        elif a.rank != b.rank:
+            bent, kept = (b, a) if a.rank > b.rank else (a, b)
         else:
             bent, kept = a, b
         km = (kept.from_sun(t) - bent.from_sun(t))[0]
