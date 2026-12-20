@@ -49,7 +49,8 @@ public sealed class RideGuide
 
     /// <summary>The same toward any view of the craft.</summary>
     /// <param name="north">What to roll upright, as a unit vector: the craft's own up during a landing, for example. Null for the north of the ecliptic.</param>
-    public CameraPose Next(CameraPose now, (Vector3d Direction, double Distance) aim, double realSeconds, Vector3d? north = null)
+    /// <param name="levelsSoon">Looking almost straight north or south, the last degree of the roll goes as quickly as elsewhere. At small worlds, which are seen from any side for months.</param>
+    public CameraPose Next(CameraPose now, (Vector3d Direction, double Distance) aim, double realSeconds, Vector3d? north = null, bool levelsSoon = false)
     {
         double distance = now.Look.Length;
         if (!(realSeconds > 0) || !(distance > 0)) return now;
@@ -64,7 +65,7 @@ public sealed class RideGuide
         double along = north is { } n ? Vector3d.Dot(turned, n) : turned.Z, level = Math.Sqrt(Math.Max(0, 1 - along * along));
         // But not the last of it, which is hardly seen: the view would go on creeping for half a minute.
         double off = Math.Abs(RideCamera.RollToNorth(turned, up, north));
-        level = Math.Max(level, 1 - off / SmallRoll);
+        if (levelsSoon) level = Math.Max(level, 1 - off / SmallRoll);
         up = RideCamera.Level(turned, up, level * Step(ref _roll, off, FastestRoll, realSeconds), north);
 
         distance *= ZoomFactor(distance, aim.Distance, realSeconds);

@@ -512,7 +512,7 @@ internal sealed class MissionController : IMissionScene
                 return;
             }
             var (direction, distance, north) = RideAim();
-            next = _guide.Next(now, (direction, distance), seconds, north);
+            next = _guide.Next(now, (direction, distance), seconds, north, levelsSoon: Missions.Craft is { } craftHere && SmallWorldAt(craftHere) is not null);
             if (north is not null && IsSame(now, next)) return; // it has arrived, and only the last digits still change
         }
         else
