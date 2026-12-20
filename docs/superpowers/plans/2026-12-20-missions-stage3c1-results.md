@@ -78,7 +78,24 @@ Tell me if you want any of these another way.
 
 ## Measured
 
-@MEASURED@
+| | Result | Limit |
+|---|---|---|
+| Tests | all 1,661 pass: 1,202 core and 459 app | |
+| Paths against their sources, within 100 km of a small world | within 10 m, where no join moves them (Philae and MASCOT 2 m) | 10 m (2 m) |
+| Resting craft against the drawn ground | within 5 m | 5 m |
+| Mission data added | 5.2 MB | 6 MB |
+| Shapes added | 1.6 MB | 2 MB |
+| Maps of Vesta and Ceres | 2.4 MB | 2.4 MB |
+| Anything going round at a small world, on Auto or by hand | at most once in 4 seconds | once in 4 seconds |
+
+**Speed.** All 21 missions were played from launch to end, with every frame timed (the app's own work, in the release build):
+
+- The usual frame takes 1.2 to 5.1 ms, at most 1.33 times Voyager 2's flight. The limit was 1.5 times.
+- 95 of 100 frames take under 10 ms. The limit was 13.
+- Single frames now and then take longer, up to 55 ms, in the old missions too.
+- After a mission's first second, nothing stops the window for over a tenth of a second.
+
+The first try missed the speed limit with Hayabusa2 and OSIRIS-REx. One cause was old: the mission's line was made twice for each picture. Now it is made once, for every mission.
 
 ## Sources that disagree
 

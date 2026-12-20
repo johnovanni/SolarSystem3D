@@ -184,10 +184,11 @@ public class PlayThroughTests(ITestOutputHelper output)
             }
             if (at > goOnAt)
             {
-                if (missions.NextEventCommand.CanExecute(null)) missions.NextEventCommand.Execute(null);
-                else clock.Utc = m.EndUtc.AddHours(-10);
+                bool more = missions.NextEventCommand.CanExecute(null);
+                if (more) missions.NextEventCommand.Execute(null);
+                else clock.Utc = m.EndUtc.AddHours(-10); // once: on Eros those ten hours take 47 seconds
                 // To an event of a craft that flies on (OSIRIS-REx, after its capsule is in Utah): then it plays on by itself.
-                goOnAt = missions.State == MissionState.Landed ? at + 40 : double.PositiveInfinity;
+                goOnAt = more && missions.State == MissionState.Landed ? at + 40 : double.PositiveInfinity;
             }
             if (frames.Count % 900 == 899) voyager = reference.Now();
             at += FrameSeconds;
