@@ -47,12 +47,12 @@ public class DawnTests(ITestOutputHelper output)
         Assert.True(SmallWorldCatalog.TryGet(Vesta, out var vesta) && SmallWorldCatalog.TryGet(Ceres, out _));
         SmallWorldCatalog.TryGet(Ceres, out var ceres);
         Assert.True(ceres!.IsSmooth && !vesta.IsSmooth);
-        Assert.Equal(483.1, ceres.Shape!.GreatestRadiusKm, 0.01);
+        Assert.Equal(482.10, ceres.Shape!.GreatestRadiusKm, 0.01);
         double volume = 0;
         for (int k = 0; k < ceres.Shape.Triangles.Count; k += 3)
             volume += Vector3d.Dot(ceres.Shape.CornersKm[ceres.Shape.Triangles[k]], Vector3d.Cross(ceres.Shape.CornersKm[ceres.Shape.Triangles[k + 1]], ceres.Shape.CornersKm[ceres.Shape.Triangles[k + 2]])) / 6;
         Assert.Equal(469.7, Math.Cbrt(3 * volume / (4 * Math.PI)), 0.3); // and the triangles are wound outward, or it would be negative
-        Assert.Equal(1, ceres.Shape.HeightKm(new(0, 0, 446.9)), 0.05);
+        Assert.Equal(1, ceres.Shape.HeightKm(new(0, 0, 446.94)), 0.05);
         foreach (var world in new[] { vesta, ceres })
         {
             var names = FeatureNames.Load(world.Map!.FeatureFile);

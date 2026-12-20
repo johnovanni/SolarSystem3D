@@ -33,10 +33,10 @@ public static class SmallWorldCatalog
     private static readonly Lazy<IReadOnlyList<SmallWorld>> LazyAll = new(() =>
     [
         Visited(20000001, "Ceres", Steady(291.42763, 66.76033, 170.309, 952.1532635), 469.7,
-            "Park et al. (2016), doi:10.1038/nature18955; spin: NAIF's dawn_ceres_v06.tpc") with
+            "the Dawn team's \"Ceres Coordinate System Description\" (2018), in NAIF's dawn_ceres_v06.tpc") with
         {
-            // The radii are those of the same paper. Its hills are 8 km high at most, and the orbits of Dawn were never lower than 35 km.
-            Shape = BodyShape.Ellipsoid(483.1, 481.0, 445.9, 180), IsSmooth = true,
+            // Round at the equator, as in that file. The measured shape is 4.4 km longer one way than the other, but that way is not at longitude 0, and no page that was read says where. Its hills are 8 km high at most, and the orbits of Dawn were never lower than 35 km.
+            Shape = BodyShape.Ellipsoid(482.10, 482.10, 445.94, 180), IsSmooth = true,
             Map = new WorldMap("ceres.jpg", "Black-and-white pictures by Dawn, 2015. The bright spots in the crater Occator are salt. The last 8° around the south pole were in darkness (black).",
                 "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA; Roatsch et al. (2016); USGS Astrogeology", "ceres.tsv"),
         },

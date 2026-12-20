@@ -65,5 +65,5 @@ Right ascension and declination of the pole, and the angle W of the prime meridi
 
 ## Ceres
 
-Ceres is nearly round, and has no measured shape in the app: it is a smooth ball with three radii, 483.1 x 481.0 x 445.9 km (Park et al., 2016, doi:10.1038/nature18955), made when the app starts.
+Ceres is nearly round, and has no measured shape in the app: it is a smooth flattened ball, 482.10 km at the equator and 445.94 km to the poles, made when the app starts. The figures are the Dawn team's ("Ceres Coordinate System Description", 2018), as given in NAIF's `dawn_ceres_v06.tpc`.
 It has the volume of a ball of 469.7 km.
