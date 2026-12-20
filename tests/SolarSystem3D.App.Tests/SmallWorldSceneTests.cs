@@ -158,6 +158,42 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
     });
 
     /// <summary>
+    /// A screen shows 60 pictures a second, and the world must move in each of them. If the bodies moved only in every other one while the camera moved in all, Vesta would stand still and then jump,
+    /// and sometimes jump back: at the speed of Dawn's lowest orbit, by 5 to 16 pixels, which looks like shaking.
+    /// </summary>
+    [Theory]
+    [InlineData("Low over Vesta", "2011-12-12 13:12:24", "20000004")]
+    [InlineData("Low over Ceres", "2015-12-13 13:58:34", "20000001")]
+    public void AtSixtyPicturesASecondTheWorldMovesInEach(string eventName, string utc, string id) => TestApp.OnUiThread(() =>
+    {
+        var m = Get("dawn");
+        var s = Started(m);
+        s.Missions.GoToEventCommand.Execute(m.Events.Single(e => e.Name == eventName));
+        s.Seconds(8);
+        Set(s, utc);
+        s.Vm.Clock.IsRunning = true;
+        var world = s.System.Body(id);
+        System.Windows.Point? last = null;
+        System.Windows.Vector? lastStep = null;
+        int still = 0, back = 0;
+        for (int k = 0; k < 120; k++)
+        {
+            s.Frame(1 / 60.0);
+            new Projector(s.Camera, 1150, 760).TryProject(s.ScenePoint(world), out var at);
+            if (last is { } was)
+            {
+                var step = at - was;
+                if (step.Length < 0.05) still++;
+                else if (lastStep is { } before && step * before < 0) back++;
+                if (step.Length >= 0.05) lastStep = step;
+            }
+            last = at;
+        }
+        output.WriteLine($"{s.Vm.Clock.Utc:u}: the world stands still in {still} of 119 pictures and turns back in {back}");
+        Assert.Equal((0, 0), (still, back));
+    });
+
+    /// <summary>
     /// While the time lapse rests the marker, the view does not shake. Each new orbit has the resting place a few km from where the last one had it, this way or that, and the camera follows the marker:
     /// so the world in the view would jump to and fro by some pixels in every picture.
     /// </summary>

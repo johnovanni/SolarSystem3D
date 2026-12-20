@@ -1298,7 +1298,7 @@ public class MissionSceneTests(ITestOutputHelper output)
     });
 
     /// <summary>
-    /// The bodies move about 33 times a second, and every change of the camera has all the lines made again. So while the view turns slowly the camera
+    /// The bodies move in every picture, up to a hundred a second, and every change of the camera has all the lines made again. So while the view turns slowly the camera
     /// moves together with the bodies. A fast turn, and the last of a turn with the clock stopped, go on in every frame.
     /// </summary>
     [Fact]
@@ -1323,7 +1323,7 @@ public class MissionSceneTests(ITestOutputHelper output)
         Run(3);
         output.WriteLine($"slowly: {together} times with the bodies, {alone} times alone");
         Assert.Equal(0, alone);
-        Assert.InRange(together, 60, 110);
+        Assert.InRange(together, 200, 225); // in every one of the 225 pictures
 
         while (s.Vm.Clock.Utc < Named(Voyager1, "Io").Utc.AddMinutes(-90)) s.Frame(frame);
         Run(1); // turning to Io
@@ -1401,7 +1401,7 @@ public class MissionSceneTests(ITestOutputHelper output)
         output.WriteLine($"{zoom:P1} a second: {together} with the bodies, {alone} alone, at most {biggest:F1} pixels at the edge");
         Assert.InRange(zoom, 0.05, 0.25);
         Assert.Equal(0, alone);
-        Assert.InRange(together, 15, 30);
+        Assert.InRange(together, 55, 60); // the bodies move in every picture, up to a hundred a second (until 2026-12-20 about 33 times a second, which made Vesta shake)
         Assert.True(biggest < 4);
     });
 

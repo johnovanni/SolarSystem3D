@@ -26,7 +26,8 @@ namespace SolarSystem3D.App.Controllers;
 public sealed class SceneController
 {
     private const double AuKm = 149_597_870.7;
-    private static readonly TimeSpan MinWorldInterval = TimeSpan.FromMilliseconds(30);
+    /// <summary>The bodies are moved at most this often: in every picture of a screen that shows up to a hundred a second. (At 30 ms, on a screen of 60 they moved in every other picture and jumped.)</summary>
+    private static readonly TimeSpan MinWorldInterval = TimeSpan.FromMilliseconds(9);
 
     private readonly HelixViewport3D _viewport;
     private readonly MainViewModel _vm;
