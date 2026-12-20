@@ -56,8 +56,9 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         var s = Started(m);
         foreach (var e in m.Events.Skip(1))
         {
+            var craft = s.Missions.Craft;
             s.Missions.GoToEventCommand.Execute(e);
-            s.Seconds(3);
+            s.Seconds(s.Missions.Craft == craft ? 3 : 8); // to another craft the view turns in two parts
             Assert.NotNull(s.Controller.CraftMarker);
             Assert.Equal(e.Message, s.Missions.Message!.Text);
             if (e.LookAtBodyId is not { } look) continue;

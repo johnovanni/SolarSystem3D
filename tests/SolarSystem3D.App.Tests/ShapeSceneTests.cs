@@ -204,6 +204,10 @@ public class ShapeSceneTests(ITestOutputHelper output)
     [InlineData("galileo", "-77", "20000951", "1991-10-29T22:26:15Z")]
     [InlineData("galileo", "-77", "20000243", "1993-08-28T16:48:00Z")]
     [InlineData("new-horizons", "-98", "20486958", "2019-01-01T05:26:54Z")]
+    [InlineData("rosetta", "-226", "1000012", "2014-08-03T00:30:00Z")] // the hour is found by eye: ESA's photo of that day looks like this turned to the right
+    [InlineData("rosetta", "-226", "20000021", "2010-07-10T15:44:00Z")]
+    [InlineData("rosetta", "-226", "20002867", "2008-09-05T18:38:00Z")]
+    [InlineData("near", "-93", "20000253", "1997-06-27T12:57:00Z")]
     public void PicturesToCompareWithPhotos(string missionId, string craftId, string id, string utc)
     {
         string? folder = Environment.GetEnvironmentVariable("SOLARSYSTEM3D_PHOTOS_OUT");
@@ -225,7 +229,7 @@ public class ShapeSceneTests(ITestOutputHelper output)
             double far = 5 * world!.Shape!.GreatestRadiusKm / AuKm;
             (Camera(s).Position, Camera(s).LookDirection, Camera(s).UpDirection) = ((Point3D)(way * far), -way * far, new Vector3D(0, 0, 1));
             s.Seconds(0.1);
-            s.SavePng(System.IO.Path.Combine(folder, $"{world.Name}-{missionId}.png"));
+            s.SavePng(System.IO.Path.Combine(folder, $"{world.Name}-{missionId}.png".Replace(' ', '-')));
             var place = world.Spin!.ToBodyFixed(from, s.Vm.Clock.Utc);
             var sun = world.Spin.ToBodyFixed(-body.Position, s.Vm.Clock.Utc);
             output.WriteLine($"{world.Name} from {km:N0} km over {place.LatitudeDeg:F1}, {place.LongitudeDeg:F1}; the Sun over {sun.LatitudeDeg:F1}, {sun.LongitudeDeg:F1}");

@@ -380,7 +380,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     }
 
     /// <summary>The name of the planet or moon the craft followed lands on, for one that does: Mars, or Titan for Huygens.</summary>
-    private string LandedOn => Session.Following?.Landing is { } site ? _main.System?.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId)?.Name ?? "planet" : "planet";
+    private string LandedOn => Session.Following?.Landing is { } site ? _main.System is { } system ? MissionFacts.Called(system.Body(site.BodyId)) : "planet" : "planet";
 
     /// <summary>The small world that the craft followed is at, for a mission that goes to one: Eros for NEAR's year there. Set by the scene.</summary>
     public string? SmallWorldNear

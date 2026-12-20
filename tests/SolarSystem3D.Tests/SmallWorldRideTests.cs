@@ -62,50 +62,14 @@ public class SmallWorldRideTests(ITestOutputHelper output)
 
     /// <summary>The path in the file is that of NASA's files: 10 m within 100 km of Eros, and as for the other missions elsewhere.</summary>
     [Fact]
-    public void NearMatchesItsSource()
-    {
-        var track = PathData.Default.Track(-93);
-        var worst = new Dictionary<string, double>();
-        foreach (var r in Reference.Value.GetProperty("rows").EnumerateArray())
-        {
-            double jd = r.GetProperty("jdTdb").GetDouble(), moved = r.GetProperty("movedKm").GetDouble();
-            var source = new Vector3d(r.GetProperty("xKm").GetDouble(), r.GetProperty("yKm").GetDouble(), r.GetProperty("zKm").GetDouble());
-            string center = r.GetProperty("center").GetInt32().ToString(CultureInfo.InvariantCulture);
-            Assert.Equal((center, PathLabel.Tracked), (track.CenterIdAt(jd), track.LabelAt(jd)));
-            double off = Math.Abs((track.RelativeAt(jd) * AuKm - source).Length - moved);
-            worst[center] = Math.Max(worst.GetValueOrDefault(center), off);
-            Assert.InRange(off, 0, center == "10" ? 100 : source.Length < 100 ? 0.01 : 1.5);
-        }
-        output.WriteLine(string.Join("; ", worst.Select(w => $"from {w.Key}: {1000 * w.Value:F1} m")));
-        foreach (var r in Reference.Value.GetProperty("worlds").EnumerateArray())
-        {
-            double jd = r.GetProperty("jdTdb").GetDouble();
-            var there = new Vector3d(r.GetProperty("xKm").GetDouble(), r.GetProperty("yKm").GetDouble(), r.GetProperty("zKm").GetDouble());
-            var body = System.Value.Body(r.GetProperty("id").GetInt32().ToString(CultureInfo.InvariantCulture));
-            Assert.InRange((body.PositionAt(jd) * AuKm - there).Length, 0, 20);
-        }
-    }
+    public void NearMatchesItsSource() => SmallWorldReference.PathsMatch("near", output);
 
     [Theory]
-    [InlineData("Mathilde", "20000253", 1_212, false)]
-    [InlineData("Earth", "399", 540, true)]
-    [InlineData("Past Eros", "20000433", 3_827, false)]
-    public void ClosestApproachesMatchThePublished(string name, string bodyId, double publishedKm, bool surface)
-    {
-        var e = Near.Events.Single(x => x.Name == name);
-        var (craft, body) = (Craft, System.Value.Body(bodyId));
-        double Km(DateTime utc)
-        {
-            double jd = AstroTime.ToJulianDayTT(utc);
-            return surface ? SurfaceHeight.Km(body, craft.PositionAt(jd), utc) : (craft.PositionAt(jd) - body.PositionAt(jd)).Length * AuKm;
-        }
-        double km = Km(e.Utc);
-        output.WriteLine($"{name}: {km:F1} km");
-        Assert.InRange(km / publishedKm, 0.99, 1.01);
-        Assert.True(km <= Km(e.Utc.AddMinutes(-1)) && km <= Km(e.Utc.AddMinutes(1)));
-        string said = string.Create(CultureInfo.InvariantCulture, $"{Math.Round(km / 10) * 10:N0} km");
-        Assert.Contains(said, e.Message);
-    }
+    [InlineData("Mathilde", 1_212, false)]
+    [InlineData("Earth", 540, true)]
+    [InlineData("Past Eros", 3_827, false)]
+    public void ClosestApproachesMatchThePublished(string name, double publishedKm, bool surface) =>
+        output.WriteLine($"{name}: {SmallWorldReference.ClosestApproach(Near, name, publishedKm, surface):F1} km");
 
     /// <summary>The path comes down to the ground of the app's own Eros, never below it, at a walking pace, and the craft stays there as Eros turns.</summary>
     [Fact]

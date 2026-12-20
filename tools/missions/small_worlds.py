@@ -29,6 +29,7 @@ TRACK_SPAN, TRACK_STEP = ("1949-01-01", "2051-01-01"), 5 * DAY        # the app 
 
 FIT_CRUISE_KM, FIT_PLANET_KM = 10.0, 1.0
 NEAR_PART, NEAR_LEAST_KM = 1e-4, 0.005       # near a small world the fit is this part of the distance, and no finer than that
+LEAST_KM = {}                                # craft: finer than that, for one that touches the ground and goes on
 EASE_SUN_DAYS, EASE_NEAR_DAYS = 30, 1        # a move fades over this
 CHECK_PUBLISHED = 0.01
 
@@ -37,6 +38,7 @@ class Place:
     """One mission's folders and files."""
     def __init__(self, key, max_bytes):
         self.key, self.max_bytes = key, max_bytes
+        self.labels = list(LABELS)           # as the credits name them: the second one says that it is JPL's
         self.kernels = os.path.join(base.CACHE, f"{key}-kernels")
         self.horizons = os.path.join(base.CACHE, f"{key}-horizons")
         self.paths = os.path.join(base.OUT, f"{key}.paths")
@@ -268,11 +270,11 @@ def join(path, most_km):
 
 # ---- fitting
 
-def limit_at(center, km):
+def limit_at(center, km, craft=0):
     """How closely to fit a piece whose nearest point is this far from its center."""
     if center == SUN:
         return FIT_CRUISE_KM
-    return min(FIT_PLANET_KM, max(NEAR_LEAST_KM, NEAR_PART * km)) if center in WORLDS else FIT_PLANET_KM
+    return min(FIT_PLANET_KM, max(LEAST_KM.get(craft, NEAR_LEAST_KM), NEAR_PART * km)) if center in WORLDS else FIT_PLANET_KM
 
 
 def fit(position, start, end, limit, shortest=0.5):
@@ -299,7 +301,7 @@ def fit(position, start, end, limit, shortest=0.5):
 def fitted(path):
     pieces = []
     for s in path:
-        got, worst = fit(s.at, s.start, s.end, functools.partial(limit_at, s.center))
+        got, worst = fit(s.at, s.start, s.end, functools.partial(limit_at, s.center, craft=s.craft))
         pieces += [(a, b, s.center, s.label, c) for a, b, c in got]
         print(f"{text_of(s.start)} to {text_of(s.end)}  {s.origin:42} {LABELS[s.label]:10} from {NAMES[s.center]:9} {len(got):5} pieces, max error {1000 * worst:8.1f} m", flush=True)
     return pieces
@@ -369,7 +371,7 @@ def credits(place, title, intro, path, files, corrections, approaches, after=())
     for s in path:
         now = (s.craft, s.label, s.origin, s.center)
         if now != last:
-            lines.append(f"| {s.craft} | {text_of(s.start)} | {LABELS[s.label]} | {s.origin} | {NAMES[s.center]} |")
+            lines.append(f"| {s.craft} | {text_of(s.start)} | {place.labels[s.label]} | {s.origin} | {NAMES[s.center]} |")
         last = now
     lines += ["", "## Files", "", "| File | SHA-256 | What its own notes say |", "|---|---|---|"]
     lines += [f"| {folder}{name} | `{sha or sha_of(os.path.join(place.kernels, name))}` | {words} |" for name, (folder, sha, words) in files.items() if words]
@@ -448,7 +450,7 @@ def check(place):
         piece = next(p for p in tracks[r["id"]] if p[0] <= r["jdTdb"] <= p[1] and p[2] == r["center"] and LABELS[p[3]] == r["label"])
         want = np.array([r["xKm"], r["yKm"], r["zKm"]])
         error = float(np.linalg.norm(piece_at(piece, r["jdTdb"]) - want))
-        groups.setdefault((r["id"], r["label"], NAMES[r["center"]]), []).append((error, r["movedKm"], abs(error - r["movedKm"]) <= 1.5 * limit_at(r["center"], float(np.linalg.norm(want)))))
+        groups.setdefault((r["id"], r["label"], NAMES[r["center"]]), []).append((error, r["movedKm"], abs(error - r["movedKm"]) <= 1.5 * limit_at(r["center"], float(np.linalg.norm(want)), r["id"])))
     for key, errors in groups.items():
         kept = [e for e, moved, _ in errors if moved < 1e-4]
         judge(all(ok for *_, ok in errors), f"{key[0]}, {key[1]}, from {key[2]}: {len(errors)} dates, worst {max(errors)[0]:,.4f} km from the source"

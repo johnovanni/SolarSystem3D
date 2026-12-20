@@ -1,8 +1,8 @@
 # Mission path tools
 
-Eight tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
+Nine tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
 `build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, `build_newhorizons_paths.py` New Horizons,
-`build_galileo_paths.py` Galileo and its probe, `build_juno_paths.py` Juno, and `build_near_paths.py` NEAR Shoemaker (the last seven at the end). What the tools of the
+`build_galileo_paths.py` Galileo and its probe, `build_juno_paths.py` Juno, `build_near_paths.py` NEAR Shoemaker, and `build_rosetta_paths.py` Rosetta and Philae (the last eight at the end). What the tools of the
 missions to small worlds share is in `small_worlds.py`.
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
@@ -372,3 +372,25 @@ It makes `near.paths`: NEAR (-93) from 1996-02-19 03:00, 30 hours after the laun
 | The landing place | 75 m below the app's shape, so the craft stands above it, on the shape; the last hour is moved by 299 m at most |
 
 The file is 572,388 bytes.
+
+## Rosetta and Philae: `build_rosetta_paths.py`
+
+It makes `rosetta.paths`: Rosetta (-226) from two hours after the launch, 2004-03-02, to its end on comet 67P, 2016-09-30 10:39:34 UTC; Philae (-226800) from its release to its resting place, 2014-11-12; and
+where Steins, Lutetia and the comet are, the comet from 2012 to 2018.
+
+- ESA's files are made of thousands of parts, and of batches inside them. `build` looks at every place where one ends, and cuts the path only where the next begins somewhere else (0.5 km in cruise, 1 m from the
+  comet's center). The earlier part is eased onto the later one.
+- **What is solid** is what ESA calls reconstructed: Earth in 2005, Mars in 2007 as far as the day the file was made, and all from 2014 on. After February 2011 the cruise file is a forecast.
+- Philae's bounces come in the axes that turn with the comet, and are turned with ESA's own attitude of it. `build` stops if a bounce goes more than 5 m into the app's shape, or if a resting place is more than 20 m from it.
+
+### Result (2026-12-20)
+
+| | |
+|---|---|
+| Closest approaches | six, within 0.6% of the published |
+| The touches, from the app's shape | 2 m above, 4 m under, 2 m above, 2 m under |
+| The resting places, from the app's shape | Philae 1.7 m under, Rosetta 11 m under; both stand on it |
+| The forecast of 2011, in 2014 | 902 km off |
+| Moves from the comet's center | 1.1 km at most, in September 2015 at 338 km; mostly a few meters |
+
+The file is 509,040 bytes.

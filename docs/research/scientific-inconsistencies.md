@@ -103,6 +103,8 @@ is 1 bar. Left out, as they are explained: dates one day apart only because it w
 | 70 | **How big Mathilde is.** The shape in the archive is a ball of 25.6 km radius by volume, and 25.1 km in the app, where the unseen half is filled in smoothly. Veverka and others (1999) have 26.4 km, 11% and 18% more volume. | NEAR saw one side only. Their error is 14% either way. | Explained; disclosed in the credits |
 | 71 | **How big Deimos is.** 1,014 km³ by the shape of 1993, 1,033 ± 19 by Ernst and others (2023). | The old shape is from Viking's pictures alone. | Explained; disclosed in the credits |
 | 72 | **How big comet 67P is.** 18.8 ± 0.3 km³ (Jorda and others 2016) or 18.56 ± 0.02 (Preusker and others 2017). | Two ways of making a shape from the same camera's pictures. | Explained; the app has the first shape, 18.73 km³, disclosed in the credits |
+| 73 | **When Philae touched comet 67P for the second time.** 17:25:26 UTC in the path that ESA publishes (Grieger and others, 2019), and 17:23:48 by ESA in 2020, after marks were found on a ridge ("skull-top"). | The path of 2019 rests on one bright print on the ground; the marks of 2020 are another place. No path has been published with them. | Open; the app shows the path of 2019 and gives no time for that touch |
+| 74 | **ESA's forecast for Rosetta's sleep.** The cruise file of February 2011 is 902 km from the tracking of January 2014. | Three years without one measurement, over 2 billion km: the push of sunlight and the last burn were known that well. | Explained; disclosed in the credits |
 
 ## Moons
 

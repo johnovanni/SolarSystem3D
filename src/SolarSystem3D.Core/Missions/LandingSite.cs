@@ -141,6 +141,17 @@ public static class LandingSites
     /// </summary>
     public static LandingSite Near { get; } = new("20000433", -39.80, 80.50, Utc(2001, 2, 12, 19, 44, 15, 815), "Eros") { BodyFixedKm = new(0.82665, 4.93843, -4.17233) };
 
+    /// <summary>
+    /// Philae on comet 67P: the point on the app's shape nearest to the final place in ESA's file, 1.7 m below the shape. It is the end of the last hop. tools/missions/build_rosetta_paths.py ends the path
+    /// there (rosetta-reference.json, "sites").
+    /// </summary>
+    public static LandingSite Philae { get; } = new("1000012", -8.12, 358.52, Utc(2014, 11, 12, 17, 31, 17), "Abydos, comet 67P") { BodyFixedKm = new(2.44869, -0.06310, -0.34955) };
+
+    /// <summary>
+    /// Rosetta on comet 67P, at the time of ESA's reconstruction: the point on the app's shape nearest to the end of ESA's file, 11 m below the shape. Its path ends there as Philae's does.
+    /// </summary>
+    public static LandingSite Rosetta { get; } = new("1000012", 31.75, 12.26, Utc(2016, 9, 30, 10, 39, 34), "Sais, comet 67P") { BodyFixedKm = new(1.69142, 0.36750, 1.07108) };
+
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);
 }

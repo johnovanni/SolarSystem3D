@@ -384,7 +384,7 @@ internal sealed class MissionController : IMissionScene
     public void NotePath()
     {
         Missions.PathTurnsWithTheGround = _renderer.MissionTurnsWithTheGround;
-        Missions.PathSeenFrom = _renderer.MissionFrameBodyId is { } id && id != PathLines.SunId ? Body(id).Name : null;
+        Missions.PathSeenFrom = _renderer.MissionFrameBodyId is { } id && id != PathLines.SunId ? MissionFacts.Called(Body(id)) : null;
         Missions.MapNote = Missions.IsOn ? _renderer.MapNote : "";
         Missions.SmallWorldNear = Missions is { IsOn: true, Craft: { } near } && SmallWorldAt(near) is { } small ? small.Name : null;
         Missions.DepthNote = IsBelowTheCloudTops ? $"{Missions.Session.Following!.InSentence} is below the cloud tops" : "";

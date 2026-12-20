@@ -58,6 +58,21 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// <summary>What the mission adds to the sentence on accuracy, from <see cref="Mission.AccuracyNote"/>, or null.</summary>
     public string? AccuracyNote { get; init; }
 
+    /// <summary>The craft's own names for some labels, from <see cref="MissionCraft.NameOf"/>, or null.</summary>
+    public IReadOnlyDictionary<PathLabel, string>? NameOf { get; init; }
+
+    /// <summary>What a body is called in a sentence: its name, but "comet 67P" for 67P/Churyumov-Gerasimenko, which is too long for a line of the facts.</summary>
+    /// <param name="first">As the first word.</param>
+    public static string Called(CelestialBody body, bool first = false)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        if (body is not Comet || !SmallWorlds.SmallWorldCatalog.TryGet(body.Id, out var world)) return body.Name;
+        return first ? world.Name : TimeLapse.InText(world);
+    }
+
+    /// <summary>The label as the user reads it.</summary>
+    private string LabelText => NameOf?.GetValueOrDefault(Label) ?? Label.Text();
+
     /// <summary>The craft's own sentences on accuracy for some labels, from <see cref="MissionCraft.AccuracyOf"/>, or null.</summary>
     public IReadOnlyDictionary<PathLabel, string>? AccuracyOf { get; init; }
 
@@ -141,7 +156,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
             position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, SpeedRelativeTo(craft, system.Sun, utc), craft.Track.LabelAt(jd))
         {
             // A note about the ground of a small world waits until the craft comes down on it.
-            Source = craft.Source, AccuracyNote = craft.Landing is { BodyFixedKm: not null } ? null : craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, Utc = utc,
+            Source = craft.Source, AccuracyNote = craft.Landing is { BodyFixedKm: not null } ? null : craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, NameOf = craft.NameOf, Utc = utc,
             Asteroid = NearestOf(system.PassedSmallBodies.Where(a => a.Orbit is FlybyMoonOrbit orbit && orbit.IsPreciseAt(jd))) is { HeightKm: < AsteroidKm } asteroid ? asteroid : null,
         };
         // Coming down when low above the body it lands on, a planet or a moon, and only if the unbroken run of the path that holds the date ends at the
@@ -259,10 +274,10 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     {
         var rows = new List<(string, string)>();
         // Never "nearest body", nor "nearest asteroid": another asteroid, a comet or a small moon may be nearer.
-        if (Nearest.Body is DwarfPlanet) rows.Add(("Nearest planet or dwarf planet", $"{Nearest.Body.Name}, a dwarf planet"));
+        if (Nearest.Body is DwarfPlanet) rows.Add(("Nearest planet or dwarf planet", $"{Called(Nearest.Body)}, a dwarf planet"));
         else rows.Add(("Nearest planet", Nearest.Body.Name));
         // Not "Distance to Earth", beside "Distance from Earth", which is from its center.
-        rows.Add((Nearest.Body.Id == EarthId ? "Height above Earth" : $"Distance to {Nearest.Body.Name}", Height(Nearest)));
+        rows.Add((Nearest.Body.Id == EarthId ? "Height above Earth" : $"Distance to {Called(Nearest.Body)}", Height(Nearest)));
         if (Moon is not null)
         {
             rows.Add(("Nearest main moon", Moon.Body.Id == MoonId ? "The Moon" : Moon.Body.Name)); // the planet also has small ones
@@ -270,17 +285,17 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         }
         if (Asteroid is not null)
         {
-            rows.Add((Asteroid.Body is Comet ? "Comet nearby" : "Asteroid nearby", Asteroid.Body.Name));
-            rows.Add(($"Distance to {Asteroid.Body.Name}", IsAtASmallWorld ? Low(Asteroid.HeightKm) + " above the surface" : Height(Asteroid)));
+            rows.Add((Asteroid.Body is Comet ? "Comet nearby" : "Asteroid nearby", Called(Asteroid.Body, true)));
+            rows.Add(($"Distance to {Called(Asteroid.Body)}", IsAtASmallWorld ? Low(Asteroid.HeightKm) + " above the surface" : Height(Asteroid)));
         }
         rows.Add(("Distance from the Sun", Distance(SunKm)));
         rows.Add(("Distance from Earth", EarthKm < CloseKm ? Near(EarthKm, false) + " from its center" : Distance(EarthKm)));
         rows.Add(("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)));
         rows.Add(("Speed relative to the Sun", Speed(SunSpeed)));
-        rows.Add(($"Speed relative to {Nearest.Body.Name}", Speed(Nearest.Speed)));
+        rows.Add(($"Speed relative to {Called(Nearest.Body)}", Speed(Nearest.Speed)));
         if (Moon is not null) rows.Add(($"Speed relative to {(Moon.Body.Id == MoonId ? "the Moon" : Moon.Body.Name)}", Speed(Moon.Speed)));
-        if (Asteroid is not null) rows.Add(($"Speed relative to {Asteroid.Body.Name}", IsAtASmallWorld ? SlowSpeed(Asteroid.Speed) : Speed(Asteroid.Speed)));
-        rows.Add(("Path", Label.Text()));
+        if (Asteroid is not null) rows.Add(($"Speed relative to {Called(Asteroid.Body)}", IsAtASmallWorld ? SlowSpeed(Asteroid.Speed) : Speed(Asteroid.Speed)));
+        rows.Add(("Path", LabelText));
         rows.Add(("Accuracy", AccuracyText()));
         rows.Add(("Source", Source));
         return rows;
@@ -293,14 +308,14 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// </summary>
     private List<(string, string)> DescentRows() => Site is { HasGround: false } ? FallRows() :
     [
-        Nearest.Body is NaturalSatellite { Parent: { } planet } ? ("Nearest moon", $"{Nearest.Body.Name}, a moon of {planet.Name}")
-            : Nearest.Body is Bodies.Asteroid or Comet ? ("Coming down on", Nearest.Body.Name) : ("Nearest planet", Nearest.Body.Name),
+        Nearest.Body is NaturalSatellite { Parent: { } planet } ? ("Nearest moon", $"{Called(Nearest.Body)}, a moon of {planet.Name}")
+            : Nearest.Body is Bodies.Asteroid or Comet ? ("Coming down on", Called(Nearest.Body, true)) : ("Nearest planet", Nearest.Body.Name),
         (Nearest.Body is Bodies.Asteroid or Comet ? "Height above the ground" : "Height above the landing place", Low(Nearest.HeightKm)),
         ("Distance to the landing place", Low(SiteKm)),
         ("Speed over the ground", GroundSpeedText(GroundSpeed)),
         ("Distance from Earth", Distance(EarthKm)),
         ("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)),
-        ("Path", Label.Text()),
+        ("Path", LabelText),
         ("Accuracy", AccuracyText()),
         ("Source", Source),
     ];
@@ -313,18 +328,18 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         ("Speed over the turning planet", GroundSpeedText(GroundSpeed)),
         ("Distance from Earth", Distance(EarthKm)),
         ("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)),
-        ("Path", Label.Text()),
+        ("Path", LabelText),
         ("Accuracy", AccuracyText()),
         ("Source", Source),
     ];
 
     private List<(string, string)> OrbitRows() =>
     [
-        ("Where", $"In orbit around {Nearest.Body.Name} (orbit not drawn)"),
+        ("Where", $"In orbit around {Called(Nearest.Body)} (orbit not drawn)"),
         ("Distance from the Sun", Distance(SunKm)),
         ("Distance from Earth", Distance(EarthKm)),
         ("Light time from Earth", LightTime(EarthKm / LightKmPerSecond)),
-        ("Accuracy", $"The orbit is not drawn, so these are the exact distances of {Nearest.Body.Name} itself, which the craft stays near."),
+        ("Accuracy", $"The orbit is not drawn, so these are the exact distances of {Called(Nearest.Body)} itself, which the craft stays near."),
         ("Source", Source),
     ];
 
@@ -337,12 +352,12 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         var site = Site!;
         var ground = GroundFacts.For(site);
         int minutes = (int)Math.Floor(LocalHours * 60);
-        string accuracy = ground.IsSmallWorld ? "It turns with " + Nearest.Body.Name + "."
-            : "The marker is within 1 km of the published landing place, and it turns with " + Nearest.Body.Name + ".";
+        string accuracy = ground.IsSmallWorld ? "It turns with " + Called(Nearest.Body) + "."
+            : "The marker is within 1 km of the published landing place, and it turns with " + Called(Nearest.Body) + ".";
         string Degrees(double deg) => deg.ToString("F" + site.ShownDecimals.ToString(Inv), Inv) + "°";
         var rows = new List<(string, string)>();
-        if (Nearest.Body is NaturalSatellite { Parent: { } planet }) rows.Add(("Where", $"Landed on {Nearest.Body.Name}, a moon of {planet.Name}"));
-        if (ground.IsSmallWorld) rows.Add(("Where", $"On {Nearest.Body.Name}"));
+        if (Nearest.Body is NaturalSatellite { Parent: { } planet }) rows.Add(("Where", $"Landed on {Called(Nearest.Body)}, a moon of {planet.Name}"));
+        if (ground.IsSmallWorld) rows.Add(("Where", $"On {Called(Nearest.Body)}"));
         rows.AddRange(
         [
             ("Landing place", $"{site.Place}, {Degrees(Math.Abs(site.LatitudeDeg))} {(site.LatitudeDeg < 0 ? "S" : "N")}, {Degrees(site.EastLongitudeDeg)} E"),
@@ -366,7 +381,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         if (Kind == MissionFactsKind.Descending && Label == PathLabel.Calculated) return CalculatedDescentText();
         if (Label == PathLabel.Calculated && Source != MissionCatalog.TianwenSource) return CalculatedStart;
         string sentence = IsTrackingInferred ? PathLabels.InferredTracking
-            : Kind == MissionFactsKind.Descending && Label == PathLabel.Tracked && Site is { BodyFixedKm: null } ? $"Radio tracking as far as {Nearest.Body.Name}, then a descent worked out from the craft's own sensors."
+            : Kind == MissionFactsKind.Descending && Label == PathLabel.Tracked && Site is { BodyFixedKm: null } ? $"Radio tracking as far as {Called(Nearest.Body)}, then a descent worked out from the craft's own sensors."
             : Label == PathLabel.Predicted && Source != MissionCatalog.VoyagerSource ? "Predicted from the last positions that the probe radioed. No official path from China was found."
             : Label == PathLabel.Calculated && Source == MissionCatalog.TianwenSource ? Coasting
             : Label.Accuracy();

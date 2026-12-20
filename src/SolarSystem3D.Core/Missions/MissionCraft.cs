@@ -32,6 +32,12 @@ public sealed record MissionCraft(string Id, string Name, int NaifId)
     /// </summary>
     public IReadOnlyDictionary<PathLabel, string>? AccuracyOf { get; init; }
 
+    /// <summary>
+    /// A craft's own name for some of the labels, such as "Approximate (ESA's mission file)": the usual one for <see cref="PathLabel.Approximate"/> says that it is JPL's. Null: the usual ones
+    /// (<see cref="PathLabels.Text"/>).
+    /// </summary>
+    public IReadOnlyDictionary<PathLabel, string>? NameOf { get; init; }
+
     /// <summary>Until when it is shown: on its path, and then at its landing place.</summary>
     public DateTime EndUtc { get; init; } = MissionPace.PathEnd;
 

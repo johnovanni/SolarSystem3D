@@ -74,7 +74,8 @@ public class RideCameraTests(ITestOutputHelper output)
         foreach (var (mission, e) in MissionCatalog.All.SelectMany(m => m.Events.Where(e => e.LookAtBodyId != null).Select(e => (m, e))))
         {
             double jd = AstroTime.ToJulianDayTT(e.Utc), radius = RadiusAu(e.LookAtBodyId!);
-            var craft = CraftAt(mission, jd);
+            if (e.Utc == mission.CraftFor(e.CraftId).Landing?.TouchdownUtc) continue; // on the ground: the path is over
+            var craft = PathData.Default.Track(mission.CraftFor(e.CraftId).NaifId).HeliocentricAt(jd, id => Bodies.PositionAt(id, jd));
             var body = Bodies.PositionAt(e.LookAtBodyId!, jd);
             double away = (craft - body).Length, distance = RideCamera.Distance(away, radius);
             var direction = RideCamera.DirectionToward(craft, body);
@@ -84,7 +85,7 @@ public class RideCameraTests(ITestOutputHelper output)
             // At least a degree wide for a flyby closer than 5 million km. A farther one (Cassini's Jupiter, 9.7 million km away) is only in view
             // (controller's ruling on Task 3). An asteroid is too small for that: it shows as a dot with its name.
             if (away * AuKm < 5e6 && MissionSmallBodies.Find(e.LookAtBodyId!) is null) Assert.InRange(half, mission.Id == "near" ? 0.49 : 0.5, 12.5); // NEAR's path starts a million km from Earth
-            else if (mission.Landing?.BodyFixedKm is not null && e.Utc == mission.Landing.TouchdownUtc) continue; // seen from the side: SmallWorldRideTests
+            else if (mission.CraftFor(e.CraftId).Landing is { BodyFixedKm: not null } site && (e.Utc - site.TouchdownUtc).Duration() < TimeSpan.FromHours(9)) continue; // seen from the side: SmallWorldRideTests
             else Assert.InRange(half, 0, 12.5);
             var up = RideCamera.Level(direction, North, 180);
             double above = Math.Abs(90 - Angle(fromEye, up)), aside = Math.Abs(90 - Angle(fromEye, Vector3d.Cross(direction, up)));

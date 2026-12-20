@@ -59,10 +59,14 @@ public static class MissionCatalog
     private static readonly TimeSpan EntrySlow = TimeSpan.FromMinutes(5), LandingSlow = TimeSpan.FromMinutes(10);
 
     /// <summary>The heading of the craft that went to asteroids and comets.</summary>
+    private const string EsaSource = "ESA, Rosetta path files (ESA's SPICE archive at NAIF)";
     private const string SmallWorldsGroup = "Asteroids and comets";
 
     /// <summary>An asteroid passed at thousands of km and slowly, as NEAR passed Eros, is seen for hours. A craft that comes into orbit around one does so at a walking pace.</summary>
     private static readonly TimeSpan FarAsteroidSlow = TimeSpan.FromHours(2), SmallOrbitSlow = TimeSpan.FromHours(12);
+
+    /// <summary>Philae's fall takes seven hours and its bounces two: with these each is seen well, and the touches are not over at once.</summary>
+    private static readonly TimeSpan ReleaseSlow = TimeSpan.FromMinutes(20), BounceSlow = TimeSpan.FromMinutes(5);
 
     /// <summary>Declared before <see cref="All"/>, which uses it as it is made.</summary>
     private static readonly string[] Formats = ["yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss.f"];
@@ -435,6 +439,47 @@ public static class MissionCatalog
             Later("Last signal", "2001-02-28 12:00", "the last signal", "NEAR is heard for the last time, after two weeks on the ground. It still stands on Eros."),
         })) { SearchWords = "asteroid lander orbiter", Landing = LandingSites.Near, Source = "NASA/JPL, NEAR path files (NAIF archive); its first months from JPL Horizons",
               AccuracyNote = "NASA's landing place is 75 m below the app's shape of Eros, so the marker stands above it, on the ground, and the last hour of the path is moved to end there." },
+
+        // Rosetta and Philae. Every date and fact is from a page that was read, listed in ROSETTA-CREDITS.md under "Event sources".
+        new Mission("rosetta", "Rosetta and Philae", SmallWorldsGroup, "ESA", Utc("2004-03-02 07:17:51"), -226, Array.AsReadOnly(new[]
+        {
+            Launch("2004-03-02 09:26",
+                "Rosetta, carrying the lander Philae, lifted off from Kourou, French Guiana, at 07:17 UTC. The path shown here starts two hours later."),
+            Planet("Earth", "2005-03-04 22:09:14", "399", "Rosetta swings past Earth, about 1,960 km up. It needs the pull of Earth three times, and of Mars once, to reach the comet's orbit."),
+            Planet("Mars", "2007-02-25 01:57:59", "499", "Rosetta passes Mars, only about 260 km up. The pull of Mars turns its path back toward Earth."),
+            Planet("Earth again", "2007-11-13 20:57:23", "399", "Rosetta swings past Earth a second time, about 5,310 km up, and gains speed for the asteroid belt."),
+            Event("Steins", "2008-09-05 18:38:20", "Rosetta passes the asteroid Steins at about 800 km. Steins is about 5 km wide, and is shaped like a cut diamond.", AsteroidSlow, "Steins", "20002867"),
+            Planet("Earth, the third time", "2009-11-13 07:45:40", "399", "Rosetta swings past Earth for the last time, about 2,480 km up, and sets out for the comet."),
+            Event("Lutetia", "2010-07-10 15:44:55", "Rosetta passes the asteroid Lutetia at about 3,170 km. Lutetia's longest side is about 130 km.", AsteroidSlow, "Lutetia", "20000021"),
+            Later("Rosetta wakes up", "2014-01-20 18:18", "the waking up", "Too far from the Sun for its solar panels, Rosetta slept for 31 months. Now it calls Earth again, 9 million km from the comet."),
+            Event("At the comet", "2014-08-06 12:00", "After ten years Rosetta reaches comet 67P, and stays about 100 km above it. It is the first craft to meet a comet and go along with it.", SmallOrbitSlow, "the arrival at the comet", "1000012"),
+            Philae(Event("Philae is released", "2014-11-12 08:35:01", "Rosetta lets go of Philae, 22.5 km from the comet's center. Philae has no engine: it falls for seven hours.", ReleaseSlow, "the release", "1000012")),
+            Philae(Event("First touch", "2014-11-12 15:34:04", "Philae touches the comet, but its harpoons do not fire and it bounces. It flies on for two hours, slower than a walk.", BounceSlow, "the first touch", "1000012")),
+            Philae(Event("Against a cliff", "2014-11-12 16:20", "Philae strikes the edge of a cliff and tumbles on, a little slower than before.", BounceSlow, "the cliff", "1000012")),
+            Philae(Event("Philae comes to rest", LandingSites.Philae.TouchdownUtc, "After one more touch Philae comes to rest, in the shade of a cliff at the place called Abydos. It is the first landing on a comet.", BounceSlow, "the landing", "1000012")),
+            Philae(Event("Philae falls silent", "2014-11-15 00:36", "Philae has worked for nearly 57 hours on the comet. In the shade its solar panels give too little, and its battery is empty.", SmallOrbitSlow, "the last of Philae's battery", null)),
+            Later("Closest to the Sun", "2015-08-13 02:03", "the pass of the Sun", "The comet, with Rosetta beside it, is closest to the Sun: 186 million km. Rosetta watches from 330 km away as its ice turns to gas."),
+            Later("Philae is found", "2016-09-02 20:00", "the pictures of Philae", "From 2.7 km away Rosetta's camera sees Philae at last, with its body and two of its legs, in a dark crack."),
+            Event("Rosetta comes down", LandingSites.Rosetta.TouchdownUtc, "Rosetta ends its mission on the comet, at the place called Sais. It comes down at a walking pace, taking pictures to the last.", LandingSlow, "the end of Rosetta", "1000012"),
+        })) { SearchWords = "comet 67p churyumov gerasimenko lander landing orbiter esa europe asteroid bounce", Landing = LandingSites.Rosetta, Source = EsaSource,
+              Craft = [
+                  new MissionCraft("rosetta", "Rosetta", -226) { Landing = LandingSites.Rosetta, Source = EsaSource,
+                      AccuracyNote = "ESA's last place for Rosetta is 11 m below the app's shape of the comet, so the last hour of the path is moved to end on the ground.",
+                      NameOf = new Dictionary<PathLabel, string> { [PathLabel.Approximate] = "Approximate (ESA's mission file)" },
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "Fitted by ESA to radio tracking, and at the comet to pictures of it too. There it is good to a few tens of meters.",
+                          [PathLabel.Approximate] = "ESA's file holds both tracked and forecast parts, and does not say which is which. Where its parts meet, they are up to 570 km apart.",
+                          [PathLabel.Predicted] = "ESA's forecast of February 2011 for the years in which Rosetta slept. In 2014 it was 900 km off.",
+                      } },
+                  new MissionCraft("philae", "Philae", -226800) { Landing = LandingSites.Philae, CarriedById = "rosetta", Source = "ESA, CNES and the 7Dwarfs group, Philae path files (ESA's SPICE archive at NAIF)",
+                      AccuracyNote = "ESA's place for Philae, known from pictures of it, is 2 m below the app's shape of the comet. The marker stands on the ground there.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Calculated] = "Worked out from the release and the comet's gravity. By itself it would end 10 seconds late and 7 m from the first touch.",
+                          [PathLabel.Tracked] = "Worked out between pictures of Philae and its shadow, a print on the ground and the touches that it felt. Good to a few meters.",
+                      } },
+              ] },
     });
 
     /// <summary>
@@ -481,6 +526,7 @@ public static class MissionCatalog
         Event(name, utc, message, OtherSlow, slowedFor, null);
 
     /// <summary>An event of Huygens, not of the mission's main craft.</summary>
+    private static MissionEvent Philae(MissionEvent e) => e with { CraftId = "philae" };
     private static MissionEvent Huygens(MissionEvent e) => e with { CraftId = "huygens" };
 
     /// <summary>An event of Galileo's probe.</summary>
