@@ -25,6 +25,7 @@
     <EmbeddedResource Include="Data\Embedded\Features\*.tsv" />
     <!-- Spacecraft paths and the moons they passed (tools/missions/build_paths.py). -->
     <EmbeddedResource Include="Data\Embedded\Missions\*.paths" />
+    <EmbeddedResource Include="Data\Embedded\Shapes\*.bin" />
   </ItemGroup>
 
 </Project>

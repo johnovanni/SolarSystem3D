@@ -1,0 +1,84 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using AstroCore.Bodies;
+
+namespace SolarSystem3D.Core.SmallWorlds;
+
+/// <summary>
+/// The small worlds: how each turns, in the IAU's form, and its measured shape (<see cref="ShapeData"/>). The figures of a spin are those that its shape was made
+/// with, or those of the mission that went there, which can differ by a degree from the IAU's. Data/Embedded/Shapes/SHAPES-CREDITS.md has every source.
+/// </summary>
+public static class SmallWorldCatalog
+{
+    private const double Century = 36525;
+
+    private static readonly PeriodicTerm[] PhobosTerms =
+    [   // M1 to M5 of NAIF's pck00011.tpc, whose rates are for a century
+        new(-1.78428399, -1.07516537, 1.42421769, 190.72646643, 15917.10818695 / Century, 0),
+        new(0.02212824, 0.00668626, -0.02273783, 21.46892470, 31834.27934054 / Century, 0),
+        new(-0.01028251, -0.00648740, 0.00410711, 332.86082793, 19139.89694742 / Century, 0),
+        new(-0.00475595, 0.00281576, 0.00631964, 394.93256437, 38280.79631835 / Century, 0),
+        new(0, 0, -1.143, 189.63271560, 41215158.18420050 / Century, 12.711923222 / Century / Century),
+    ];
+
+    private static readonly PeriodicTerm[] DeimosTerms =
+    [   // M6 to M10
+        new(3.09217726, 1.83936004, -2.73954829, 121.46893664, 660.22803474 / Century, 0),
+        new(0.22980637, 0.14325320, -0.39968606, 231.05028581, 660.99123540 / Century, 0),
+        new(0.06418655, 0.01911409, -0.06563259, 251.37314025, 1320.50145245 / Century, 0),
+        new(0.02533537, -0.01482590, -0.02912940, 217.98635955, 38279.96125550 / Century, 0),
+        new(0.00778695, 0.00192430, 0.01699160, 196.19729402, 19139.83628608 / Century, 0),
+    ];
+
+    private static readonly Lazy<IReadOnlyList<SmallWorld>> LazyAll = new(() =>
+    [
+        Visited(20000001, "Ceres", Steady(291.42763, 66.76033, 170.309, 952.1532635), 469.7,
+            "Park et al. (2016), doi:10.1038/nature18955; spin: NAIF's dawn_ceres_v06.tpc"),
+        Visited(20000004, "Vesta", new IauRotationModel(new(new(309.06109533038847, -0.2252128522309539, 0.0002980197183368481),
+                new(42.23238610238792, -0.0521838177833105, 0.0001118346176992791), new(284.643097580454, 1617.333129223909, 5.2334553e-12), [])), 261.46,
+            "Park et al. (2025), doi:10.1038/s41550-025-02533-7"),
+        Visited(20000021, "Lutetia", Steady(51.80, 10.83, 94.2 - 164.7, 1057.751519), 49.17, // its shape counts longitude from 164.7° east of the spin figures
+            "Farnham (2013), NASA Planetary Data System, RO-A-OSINAC/OSIWAC-5-LUTETIA-SHAPE-V1.0"),
+        Visited(20000243, "Ida", Steady(348.76, 87.12, 265.95, -1864.6280070), 15.67, // its shape has its north where the IAU now has the south
+            "Thomas et al. (1996), doi:10.1006/icar.1996.0033; https://sbnarchive.psi.edu/pds4/non_mission/ast-sat.thomas.shape-models_V1_0/data/243ida.tab"),
+        Visited(20000253, "Mathilde", Steady(91.217, 89.655, 84.541, 360 / 17.406), 25.60,
+            "Thomas et al. (1999), doi:10.1006/icar.1999.6121"),
+        Visited(20000433, "Eros", Steady(11.3503, 17.2146, 325.87361, 1639.38582933), 8.427,
+            "Gaskell (2021), NASA Planetary Data System, gaskell.ast-eros.shape-model V1.1; spin: NEAR's navigation team"),
+        Visited(20000951, "Gaspra", Steady(9.47, 26.70, 83.67, 1226.9114850), 6.10,
+            "Thomas et al. (1994), doi:10.1006/icar.1994.1004; https://sbnarchive.psi.edu/pds4/non_mission/ast-sat.thomas.shape-models_V1_0/data/951gaspra.tab"),
+        Visited(20002867, "Steins", Steady(90.7317, -62.14, 321.76, 1428.099174), 2.631,
+            "Farnham and Jorda (2013), NASA Planetary Data System, RO-A-OSINAC/OSIWAC-5-STEINS-SHAPE-V1.0"),
+        Visited(20098943, "Torifune", null, 0.2325,
+            "A diameter of 465 m: https://www.aanda.org/articles/aa/full_html/2024/08/aa50447-24/aa50447-24.html"),
+        Visited(20099942, "Apophis", null, 0.17,
+            "A diameter of 340 m: JPL's Small-Body Database, https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=99942"),
+        Visited(20101955, "Bennu", new IauRotationModel(new(new(85.45864, 0, 0), new(-60.36468, 0, 0), new(150.48977, 2011.143058731885, 2.0e-6), [])), 0.2446,
+            "Daly et al. (2020), doi:10.1126/sciadv.abd3649"),
+        Visited(20162173, "Ryugu", Steady(96.43112, -66.38741, 274.16225, 1131.98280286), 0.4491,
+            "Watanabe et al. (2019), doi:10.1126/science.aav8032"),
+        Visited(20486958, "Arrokoth", Steady(319.3685820, -25.5875063, 71.9541475, 559.3936173188264), 9.95,
+            "Porter et al. (2026), https://arxiv.org/abs/2605.30069"),
+        Visited(1000012, "Comet 67P", ShapeData.Default.Spins[1000012], 1.647,
+            "Jorda et al. (2016), doi:10.1016/j.icarus.2016.05.002"),
+        new("401", "Phobos", new IauRotationModel(new(new(317.67071657, -0.10844326, 0), new(52.88627266, -0.06134706, 0),
+                new(35.18774440, 1128.84475928, 9.536137031212154e-09), PhobosTerms)), ShapeData.Default.Shapes[401], null, 11.12,
+            "Gaskell (2020), NASA Planetary Data System, gaskell.phobos.shape-model V1.0"),
+        new("402", "Deimos", new IauRotationModel(new(new(316.65705808, -0.10518014, 0), new(53.50992033, -0.05979094, 0),
+                new(79.39932954, 285.16188899, 0), DeimosTerms)), ShapeData.Default.Shapes[402], null, 6.23,
+            "Thomas (1993), doi:10.1006/icar.1993.1130"),
+    ]);
+
+    private static readonly Lazy<Dictionary<string, SmallWorld>> ById = new(() => All.ToDictionary(w => w.Id));
+
+    public static IReadOnlyList<SmallWorld> All => LazyAll.Value;
+
+    public static bool TryGet(string bodyId, [NotNullWhen(true)] out SmallWorld? world) => ById.Value.TryGetValue(bodyId, out world);
+
+    /// <summary>One that a spacecraft visits: its track has the same number as its id.</summary>
+    private static SmallWorld Visited(int id, string name, IBodyRotation? spin, double meanRadiusKm, string source) =>
+        new(id.ToString(CultureInfo.InvariantCulture), name, spin, ShapeData.Default.Shapes.GetValueOrDefault(id), id, meanRadiusKm, source);
+
+    /// <summary>A spin with a fixed pole and an even rate: right ascension and declination of the pole, the angle of the prime meridian at J2000, and degrees a day.</summary>
+    private static IauRotationModel Steady(double ra, double dec, double w, double rate) => new(new(new(ra, 0, 0), new(dec, 0, 0), new(w, rate, 0), []));
+}

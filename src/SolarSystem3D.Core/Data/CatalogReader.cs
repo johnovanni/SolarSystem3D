@@ -4,6 +4,7 @@ using AstroCore.Orbits;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Orbits;
+using SolarSystem3D.Core.SmallWorlds;
 
 namespace SolarSystem3D.Core.Data;
 
@@ -128,7 +129,7 @@ public static class CatalogReader
     internal static (List<Asteroid> Asteroids, List<DwarfPlanet> DwarfPlanets) ReadAsteroids(TextReader reader, PathData paths, string? builtIn = null)
     {
         var (asteroids, dwarfs) = ReadAsteroidRows(reader, paths);
-        var missing = MissionSmallBodies.All.Where(b => asteroids.All(a => a.Id != b.Id)).Select(b => b.Id).ToHashSet();
+        var missing = MissionSmallBodies.Asteroids.Where(b => asteroids.All(a => a.Id != b.Id)).Select(b => b.Id).ToHashSet();
         if (missing.Count > 0)
             asteroids.AddRange(ReadAsteroidRows(new StringReader(builtIn ?? BuiltInPassedRows.Value), paths).Asteroids.Where(a => missing.Contains(a.Id)));
         return (asteroids, dwarfs);
@@ -152,14 +153,15 @@ public static class CatalogReader
 
             if (MajorBodyCatalog.DwarfPlanets.TryGetValue(id, out var dp))
             {
-                dwarfs.Add(new DwarfPlanet(id, dp.Name, dp.RadiusKm, orbit, dp.Iau, cls) { ColorArgb = dp.Color });
+                var place = MissionSmallBodies.Find(id) is { } visited ? MissionSmallBodies.Orbit(visited, orbit, paths) : orbit;
+                dwarfs.Add(new DwarfPlanet(id, dp.Name, dp.RadiusKm, place, dp.Iau, cls) { ColorArgb = dp.Color });
                 continue;
             }
 
             double h = Num(row, "H", 15);
             if (MissionSmallBodies.Find(id) is { } passed)
             {
-                asteroids.Add(new Asteroid(id, CleanAsteroidName(row["name"]), passed.RadiusKm, MissionSmallBodies.Orbit(passed, orbit, paths), h, cls, radiusIsEstimate: false));
+                asteroids.Add(new Asteroid(id, CleanAsteroidName(row["name"]), passed.MeanRadiusKm, MissionSmallBodies.Orbit(passed, orbit, paths), h, cls, radiusIsEstimate: false));
                 continue;
             }
             double d = Num(row, "diameter");
@@ -171,19 +173,37 @@ public static class CatalogReader
     }
 
     /// <summary>The header of the built-in asteroid catalog and its rows of the asteroids that a spacecraft passes.</summary>
-    private static readonly Lazy<string> BuiltInPassedRows = new(() =>
+    private static readonly Lazy<string> BuiltInPassedRows = new(() => RowsOf(CatalogStore.AsteroidsFile, MissionSmallBodies.Asteroids));
+
+    private static readonly Lazy<string> BuiltInPassedComets = new(() => RowsOf(CatalogStore.CometsFile, MissionSmallBodies.Comets));
+
+    private static string RowsOf(string file, IReadOnlyList<SmallWorld> worlds)
     {
-        using var reader = CatalogStore.OpenEmbedded(CatalogStore.AsteroidsFile);
+        using var reader = CatalogStore.OpenEmbedded(file);
         var rows = new List<string> { reader.ReadLine()! };
         while (reader.ReadLine() is { } line)
-            if (MissionSmallBodies.Find(line.Split('\t', 2)[0]) is not null) rows.Add(line);
-        return rows.Count == 1 + MissionSmallBodies.All.Count ? string.Join('\n', rows)
-            : throw new InvalidDataException("The built-in asteroid catalog lacks an asteroid that a spacecraft passes.");
-    });
+            if (line.Split('\t', 2)[0] is var id && worlds.Any(w => w.Id == id)) rows.Add(line);
+        return rows.Count == 1 + worlds.Count ? string.Join('\n', rows) : throw new InvalidDataException($"The built-in {file} lacks a world that a spacecraft passes.");
+    }
 
     // ---------------------------------------------------------------- comets
 
-    public static List<Comet> ReadComets(TextReader reader)
+    /// <summary>
+    /// Reads SBDB comet rows. A comet that a spacecraft visits (<see cref="MissionSmallBodies"/>) is where JPL has it in the years of the mission. If the catalog
+    /// leaves it out, it is taken from the built-in one.
+    /// </summary>
+    public static List<Comet> ReadComets(TextReader reader) => ReadComets(reader, PathData.Default);
+
+    /// <param name="paths">Where the tracks of the comets that a spacecraft visits are.</param>
+    internal static List<Comet> ReadComets(TextReader reader, PathData paths)
+    {
+        var comets = ReadCometRows(reader, paths);
+        if (MissionSmallBodies.Comets.Any(w => comets.All(c => c.Id != w.Id)))
+            comets.AddRange(ReadCometRows(new StringReader(BuiltInPassedComets.Value), paths).Where(c => comets.All(x => x.Id != c.Id)).ToList());
+        return comets;
+    }
+
+    private static List<Comet> ReadCometRows(TextReader reader, PathData paths)
     {
         var list = new List<Comet>();
         var seen = new HashSet<string>();
@@ -196,7 +216,9 @@ public static class CatalogReader
             var orbit = KeplerOrbit.FromPerihelion(q, e, Num(row, "i"), Num(row, "om"), Num(row, "w"), tp);
             double d = Num(row, "diameter");
             double radius = double.IsNaN(d) ? 2.0 : d / 2;
-            list.Add(new Comet(id, row["name"].Trim(), radius, orbit, row.GetValueOrDefault("class", "COM")) { ColorArgb = 0xFF7FE8FF });
+            IOrbitModel place = orbit;
+            if (MissionSmallBodies.Find(id) is { } visited) (radius, place) = (visited.MeanRadiusKm, MissionSmallBodies.Orbit(visited, orbit, paths));
+            list.Add(new Comet(id, row["name"].Trim(), radius, place, row.GetValueOrDefault("class", "COM"), orbit) { ColorArgb = 0xFF7FE8FF });
         }
         return list;
     }

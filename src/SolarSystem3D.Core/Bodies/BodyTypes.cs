@@ -94,11 +94,19 @@ public sealed class Asteroid : CelestialBody
 /// <summary>A comet from the JPL Small-Body Database.</summary>
 public sealed class Comet : CelestialBody
 {
-    public Comet(string id, string name, double radiusKm, KeplerOrbit orbit, string orbitClass)
+    private readonly double _perihelionAu;
+
+    public Comet(string id, string name, double radiusKm, KeplerOrbit orbit, string orbitClass) : this(id, name, radiusKm, orbit, orbitClass, orbit) { }
+
+    /// <param name="orbit">Where the comet is: its own orbit, or JPL's places for the years of a mission.</param>
+    /// <param name="own">Its own orbit, from the catalog.</param>
+    public Comet(string id, string name, double radiusKm, IOrbitModel orbit, string orbitClass, KeplerOrbit own)
         : base(id, name, radiusKm, null, orbit)
     {
+        ArgumentNullException.ThrowIfNull(own);
         OrbitClass = orbitClass;
-        PerihelionJd = orbit.Epoch;
+        PerihelionJd = own.Epoch;
+        _perihelionAu = own.PeriapsisDistance;
     }
 
     public override BodyKind Kind => BodyKind.Comet;
@@ -109,7 +117,7 @@ public sealed class Comet : CelestialBody
     /// Sun-grazing comets on parabolic orbits (mostly SOHO discoveries of the Kreutz group) almost never
     /// survive perihelion, so they are only meaningful near their perihelion date.
     /// </summary>
-    public bool IsSungrazer => ((KeplerOrbit)Orbit!).PeriapsisDistance < 0.05 && OrbitClass is "PAR" or "HYP";
+    public bool IsSungrazer => _perihelionAu < 0.05 && OrbitClass is "PAR" or "HYP";
 
     /// <summary>"D/" comets are defunct — disintegrated or lost (e.g. the Shoemaker–Levy 9 fragments).</summary>
     public bool IsDefunct => Name.StartsWith("D/", StringComparison.Ordinal) || Name.Contains(" D/", StringComparison.Ordinal);

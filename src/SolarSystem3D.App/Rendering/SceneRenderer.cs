@@ -38,6 +38,7 @@ public sealed class SceneRenderer
     private readonly Model3DGroup _moonSpheres = new();
     private readonly Dictionary<CelestialBody, GeometryModel3D> _spheres = new();
     private readonly GlobeRenderer _globes;
+    private readonly ShapeRenderer _shapes = new();
     private readonly SunGlobe _sun;
     private readonly MissionRenderer _mission;
     /// <summary>Holds the Sun's edge-darkening disk; kept the last visual of the viewport (see <see cref="UpdateSun"/>).</summary>
@@ -181,8 +182,8 @@ public sealed class SceneRenderer
     /// </summary>
     public IReadOnlyList<string> MissionAsteroids { get; set; } = [];
 
-    /// <summary>Those of them that are drawn now. A catalog that is loaded again has new ones.</summary>
-    private IReadOnlyList<Asteroid> _shownAsteroids = [];
+    /// <summary>Those of them that are drawn now, and one with a measured shape in the middle of the view, also without a mission. A catalog that is loaded again has new ones.</summary>
+    private IReadOnlyList<CelestialBody> _shownAsteroids = [];
 
     /// <summary>
     /// The asteroids and comets that the camera can be near: those passed, and the one in the middle of the view. They are left out of the layers of all of them. Those are drawn
@@ -386,6 +387,7 @@ public sealed class SceneRenderer
         _moonSpheres.Children.Clear();
         _spheres.Clear();
         _globes.Clear();
+        _shapes.Clear();
         foreach (var pm in _planetMarkers.Values) _viewport.Children.Remove(pm);
         foreach (var po in _planetOrbits.Values) _viewport.Children.Remove(po);
         _planetMarkers.Clear();
@@ -410,6 +412,7 @@ public sealed class SceneRenderer
                 _globes.Attach(body, model, globe);
                 if (body == system.Sun) _sun.Color = color;
             }
+            else _shapes.Attach(body, model); // Phobos and Deimos
 
             if (body is Planet planet)
             {
@@ -422,10 +425,12 @@ public sealed class SceneRenderer
             }
         }
 
-        // The asteroids that a mission passes: a gray ball each, put into the scene where it is large enough to see (UpdatePassedAsteroids).
-        var rock = new MaterialGroup { Children = { new DiffuseMaterial(new SolidColorBrush(RockBall)), new EmissiveMaterial(new SolidColorBrush(Dim(RockBall, 0.06))) } };
-        rock.Freeze();
-        foreach (var asteroid in system.PassedAsteroids) _spheres[asteroid] = new GeometryModel3D(_sphereHi, rock);
+        // The asteroids and the comet that a mission passes: its shape each, or a gray ball, put into the scene where it is large enough to see (UpdatePassedAsteroids).
+        foreach (var body in system.PassedSmallBodies)
+        {
+            _spheres[body] = new GeometryModel3D(_sphereHi, ShapeRenderer.Rock);
+            _shapes.Attach(body, _spheres[body]);
+        }
 
         // Saturn's rings.
         if (_rings != null) _majorSpheres.Children.Remove(_rings);
@@ -463,6 +468,11 @@ public sealed class SceneRenderer
         foreach (var (body, model) in _spheres)
         {
             if (_globes.Contains(body)) continue; // oriented and shaped below
+            if (_shapes.Contains(body))
+            {
+                PlaceShape(body);
+                continue;
+            }
             double r = body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale);
             var p = ToScene(body);
             model.Transform = new MatrixTransform3D(new Matrix3D(r, 0, 0, 0, 0, r, 0, 0, 0, 0, r, 0, p.X, p.Y, p.Z, 1));
@@ -470,7 +480,8 @@ public sealed class SceneRenderer
         _globes.UpdateWorld(SimulationUtc, _options.BodyScale, ToScene, _system.Sun.Position);
         SetChildPresent(_sceneGroup, _moonSpheres, _options.ShowMoons);
         UpdateDwarfSpheres();
-        _shownAsteroids = MissionAsteroids.Count == 0 ? [] : _system.PassedAsteroids.Where(a => MissionAsteroids.Contains(a.Id)).ToList();
+        _shownAsteroids = MissionAsteroids.Count == 0 && Origin is not (Asteroid or Comet) ? []
+            : _system.PassedSmallBodies.Where(a => MissionAsteroids.Contains(a.Id) || (a == Origin && _shapes.Contains(a))).ToList();
         if (_rings != null && _ringedPlanet?.Rings is { } rings)
         {
             double outer = rings.Outer / AuKm * _options.BodyScale;
@@ -587,7 +598,7 @@ public sealed class SceneRenderer
         bool dot = middle switch
         {
             Asteroid a => _options.ShowAsteroids && !_shownAsteroids.Contains(a), // one that is passed has its own ball or dot
-            Comet c => _options.ShowComets && HasDot(c, _system!.JulianDateTT),
+            Comet c => _options.ShowComets && !_shownAsteroids.Contains(c) && HasDot(c, _system!.JulianDateTT),
             _ => false,
         };
         _originMarker.Color = middle is Asteroid asteroid ? ColorOf(GroupOf(asteroid)) : CometMarker;
@@ -626,17 +637,34 @@ public sealed class SceneRenderer
                 SetChildPresent(_majorSpheres, model, _options.ShowDwarfPlanets, insertAt: 0);
     }
 
+    private void PlaceShape(CelestialBody body) => _shapes.Place(body, SimulationUtc, GlobeRenderer.DrawScale(body, _options.BodyScale), ToScene(body));
+
+    /// <summary>As large as a moon's dot: below that nothing can be seen of a shape.</summary>
+    private bool IsLargeEnoughForItsShape(Projector proj, CelestialBody body) =>
+        proj.PixelSize(2 * body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale), ToScene(body)) >= 3.5 * _options.MarkerSize && IsInView(proj, body);
+
+    /// <summary>Whether a body is in the scene now with its measured shape, and not as a ball or a dot.</summary>
+    internal bool IsDrawnAsShape(CelestialBody body) =>
+        _shapes.HasItsShape(body) && _spheres.TryGetValue(body, out var model) && (_majorSpheres.Children.Contains(model) || (_options.ShowMoons && _moonSpheres.Children.Contains(model)));
+
+    /// <summary>The axes that turn with a world, as it is drawn now.</summary>
+    internal Matrix3d? ShapeAxes(CelestialBody body) => _shapes.AxesOf(body);
+
+    /// <summary>How far the farthest point of a body is from its center, in km.</summary>
+    internal double GreatestKm(CelestialBody body) => _shapes.GreatestKm(body);
+
     /// <summary>
     /// Each asteroid that the mission passes is a ball or a dot, never both: a ball about as large as the square dot covers its middle, and the rest looks broken.
     /// </summary>
     private void UpdatePassedAsteroids(Projector proj)
     {
         double dotPx = PassedMarkerSize * _options.MarkerSize;
-        bool IsBall(Asteroid a) => _shownAsteroids.Contains(a) && proj.PixelSize(2 * a.RadiusKm / AuKm * GlobeRenderer.DrawScale(a, _options.BodyScale), ToScene(a)) >= dotPx;
+        bool IsBall(CelestialBody a) => _shownAsteroids.Contains(a) && proj.PixelSize(2 * a.RadiusKm / AuKm * GlobeRenderer.DrawScale(a, _options.BodyScale), ToScene(a)) >= dotPx;
         var dots = new List<Point3D>();
-        foreach (var asteroid in _system!.PassedAsteroids)
+        foreach (var asteroid in _system!.PassedSmallBodies)
         {
             bool ball = IsBall(asteroid);
+            if (ball && _shapes.ShowShape(asteroid)) PlaceShape(asteroid);
             if (_spheres.TryGetValue(asteroid, out var model)) SetChildPresent(_majorSpheres, model, ball, insertAt: 0);
             if (!ball && _shownAsteroids.Contains(asteroid)) dots.Add(ToScene(asteroid));
         }
@@ -722,6 +750,11 @@ public sealed class SceneRenderer
         foreach (var (body, model) in _spheres)
         {
             if (body is not NaturalSatellite || _globes.Contains(body)) continue;
+            if (_shapes.Contains(body))
+            {
+                if (IsLargeEnoughForItsShape(proj, body) && _shapes.ShowShape(body)) PlaceShape(body);
+                continue;
+            }
             var mesh = LooksLarge(proj, body) ? _sphereFine : _sphereLo;
             if (!ReferenceEquals(model.Geometry, mesh)) model.Geometry = mesh;
         }
@@ -865,9 +898,9 @@ public sealed class SceneRenderer
         var list = new List<(CelestialBody, Sphere)>();
         foreach (var body in _spheres.Keys)
         {
-            if (!GlobeLayers.IsShown(body, _options.ShowMoons, _options.ShowDwarfPlanets) || (body is Asteroid asteroid && !_shownAsteroids.Contains(asteroid))) continue;
+            if (!GlobeLayers.IsShown(body, _options.ShowMoons, _options.ShowDwarfPlanets) || (body is Asteroid or Comet && !_shownAsteroids.Contains(body))) continue;
             double scale = GlobeRenderer.DrawScale(body, _options.BodyScale); // as drawn in UpdateWorld
-            double km = _globes.Contains(body) && GlobeCatalog.TryGet(body.Id, out var spec) ? spec.EquatorialKm : body.RadiusKm;
+            double km = _globes.Contains(body) && GlobeCatalog.TryGet(body.Id, out var spec) ? spec.EquatorialKm : _shapes.InnerKm(body);
             double r = km / AuKm * scale;
             var p = ToScene(body);
             if (proj.PixelSize(2 * r, p) < MinOccluderPx) continue;

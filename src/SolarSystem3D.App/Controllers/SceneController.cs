@@ -14,6 +14,7 @@ using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Diagnostics;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Sun;
+using SolarSystem3D.Core.SmallWorlds;
 using SolarSystem3D.Core.Viewing;
 
 namespace SolarSystem3D.App.Controllers;
@@ -305,6 +306,8 @@ public sealed class SceneController
 
     /// <summary>Whether an asteroid or a comet has a dot in the layers of all of them, which are drawn from the Sun.</summary>
     internal bool IsAmongTheSmallDots(CelestialBody body) => _renderer.IsAmongTheSmallDots(body);
+    internal bool IsDrawnAsShape(CelestialBody body) => _renderer.IsDrawnAsShape(body);
+    internal AstroCore.Astronomy.Matrix3d? ShapeAxes(CelestialBody body) => _renderer.ShapeAxes(body);
 
     /// <summary>What a click at a point of the view would select.</summary>
     internal CelestialBody? BodyAt(Point screen) => _renderer.Pick(screen);
@@ -432,7 +435,7 @@ public sealed class SceneController
         if (body is null) return 0;
         if (body is Spacecraft craft) return ClosestToCraft(craft); // it has no surface to stop at
         double scale = GlobeRenderer.DrawScale(body, _vm.Display.BodyScale); // as SceneRenderer draws it
-        return body.RadiusKm / AuKm * scale * WheelZoom.SurfaceMargin;
+        return _renderer.GreatestKm(body) / AuKm * scale * WheelZoom.SurfaceMargin;
     }
 
     /// <summary>A craft that is landing, or has landed, may be looked at from nearer by, as there is ground to see. With its planet drawn too large, from as near above that.</summary>
@@ -488,11 +491,15 @@ public sealed class SceneController
     /// <summary>The cosine of 3 degrees.</summary>
     private const double StraightNorth = 0.99863;
 
+    /// <summary>How many greatest radii away a world with a measured shape is looked at from.</summary>
+    private const double ShapeDistance = 6;
+
     /// <summary>A comfortable camera distance for looking at a body (and its main moons).</summary>
     private double ViewingDistance(CelestialBody body)
     {
         if (body is Star) return 4.0;
         if (body is Spacecraft) return 2 * Spacecraft.ClosestViewKm / AuKm;
+        if (SmallWorldCatalog.TryGet(body.Id, out var world) && world.Shape is { } shape) return ShapeDistance * shape.GreatestRadiusKm / AuKm * Math.Max(1, _vm.Display.BodyScale);
         double radiusAu = body.RadiusKm / AuKm * Math.Max(1, _vm.Display.BodyScale);
         var bigMoons = body.Satellites.Where(m => m.RadiusKm >= 200).ToList();
         if (bigMoons.Count > 0)
@@ -556,7 +563,7 @@ public sealed class SceneController
         if (dir.LengthSquared == 0) throw new InvalidOperationException($"No view direction for {body.Name} ({view}).");
         dir.Normalize();
 
-        double radiusAu = body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _vm.Display.BodyScale);
+        double radiusAu = _renderer.GreatestKm(body) / AuKm * GlobeRenderer.DrawScale(body, _vm.Display.BodyScale);
         double width = Math.Max(1, _viewport.ActualWidth), height = Math.Max(1, _viewport.ActualHeight);
         double focal = width / 2 / Math.Tan(fieldOfViewDeg * Math.PI / 360); // WPF's FieldOfView is horizontal
         double distance = 2 * radiusAu * focal / (heightFraction * height);

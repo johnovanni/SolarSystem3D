@@ -678,11 +678,11 @@ public class MissionPathTests(ITestOutputHelper output)
     [Fact]
     public void EveryAsteroidTrackCovers1949To2051()
     {
-        var tracks = MissionSmallBodies.All.Where(b => PathData.Default.Contains(b.TrackId)).ToList();
+        var tracks = MissionSmallBodies.Asteroids.Where(b => PathData.Default.Contains(b.TrackId!.Value)).ToList();
         Assert.Contains(tracks, b => b.Id == "20486958");
         foreach (var body in tracks)
         {
-            var track = PathData.Default.Track(body.TrackId);
+            var track = PathData.Default.Track(body.TrackId!.Value);
             Assert.True(track.StartJd <= Jd("1949-01-01") && track.EndJd >= Jd("2051-01-01"), $"{body.Id}: {track.StartJd} to {track.EndJd}");
             Assert.All(track.Stretches.Zip(track.Stretches.Skip(1)), p => Assert.Equal(p.First.End, p.Second.Start));
             Assert.All(track.Stretches, s => Assert.Equal("10", s.CenterId));
@@ -697,7 +697,7 @@ public class MissionPathTests(ITestOutputHelper output)
     {
         var system = LazySystem.Value;
         double jd = Jd("2019-01-01 05:33");
-        var arrokoth = system.PassedAsteroids.Single(a => a.Id == "20486958");
+        var arrokoth = system.PassedSmallBodies.Single(a => a.Id == "20486958");
         Assert.Same(arrokoth, system.Body("20486958"));
         Assert.Equal(arrokoth.PositionAt(jd), system.PositionAt("20486958", jd));
         Assert.Same(system.MajorBody("999"), system.Body("999"));
@@ -740,7 +740,7 @@ public class MissionPathTests(ITestOutputHelper output)
     {
         var paths = AsteroidPaths(trackId);
         var (with, without) = (AsteroidIn(paths, id), AsteroidIn(NoAsteroidPaths(), id));
-        Assert.Equal((name, trackId), (with.Name, MissionSmallBodies.All.Single(b => b.Id == id).TrackId));
+        Assert.Equal((name, trackId), (with.Name, MissionSmallBodies.All.Single(b => b.Id == id).TrackId!.Value));
         foreach (string date in new[] { "1950-01-01 00:00:01", "1991-10-29 22:37", "2019-01-01 05:33", "2049-12-31 12:00" })
             Assert.Equal(paths.Track(trackId).RelativeAt(Jd(date)), with.PositionAt(Jd(date)));
         Assert.StartsWith("Position: JPL Horizons. ", with.Orbit!.Describe(Jd("1991-10-29")).Source);
@@ -748,8 +748,8 @@ public class MissionPathTests(ITestOutputHelper output)
         Assert.Equal(without.Orbit.PeriodDays, with.Orbit.PeriodDays);
 
         var body = MissionSmallBodies.All.Single(b => b.Id == id);
-        Assert.Contains("https://", body.RadiusSource);
-        Assert.All(new[] { with, without }, a => Assert.Equal((body.RadiusKm, false), (a.RadiusKm, a.RadiusIsEstimate)));
+        Assert.Contains("https://", body.Source);
+        Assert.All(new[] { with, without }, a => Assert.Equal((body.MeanRadiusKm, false), (a.RadiusKm, a.RadiusIsEstimate)));
     }
 
     /// <summary>During 1949 and 2050 an asteroid glides between the track and the app's own orbit, with the planets' own weights, and before and after it is on its own orbit.</summary>
@@ -783,7 +783,7 @@ public class MissionPathTests(ITestOutputHelper output)
         const string badIda = "20000243\t243 Ida (A884 SB)\t\t0.0461\t1.13\t323.54\t113.26\t49.65\t2461200.5\t10.06\t32\tMBA\n"; // no size of its orbit
         var paths = AsteroidPaths(20486958);
         var (read, _) = CatalogReader.ReadAsteroids(new StringReader(CatalogHeader + vesta + gaspra + badIda), paths);
-        Assert.Equal(["20000004", "20000243", "20000951", "20486958"], read.Select(a => a.Id).Order());
+        Assert.Equal(MissionSmallBodies.Asteroids.Select(a => a.Id).Order(), read.Select(a => a.Id).Order());
         Assert.Equal(paths.Track(20486958).RelativeAt(Jd("2019-01-01")), read.Single(a => a.Name == "486958 Arrokoth").PositionAt(Jd("2019-01-01")));
         Assert.Equal(2.5, read.Single(a => a.Id == "20000951").Orbit!.Describe(Jd("2019-01-01")).SemiMajorAxisAu!.Value, 6);
 
@@ -795,12 +795,12 @@ public class MissionPathTests(ITestOutputHelper output)
             File.WriteAllText(store.CachePath(CatalogStore.AsteroidsFile), CatalogHeader + vesta);
             var system = new SolarSystemFactory(store).Create(out var report);
             Assert.True(report.AsteroidsFromCache);
-            void HasAll() => Assert.All(MissionSmallBodies.All, b => Assert.Single(system.Asteroids, a => a.Id == b.Id));
+            void HasAll() => Assert.All(MissionSmallBodies.Asteroids, b => Assert.Single(system.Asteroids, a => a.Id == b.Id));
             HasAll();
             new SolarSystemFactory(store).ReloadSmallBodies(system);
             HasAll();
             using var file = store.Open(CatalogStore.AsteroidsFile, out _);
-            Assert.Equal(4, CatalogReader.ReadAsteroids(file).Asteroids.Count);
+            Assert.Equal(MissionSmallBodies.Asteroids.Count, CatalogReader.ReadAsteroids(file).Asteroids.Count);
         }
         finally
         {
