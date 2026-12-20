@@ -1,6 +1,6 @@
 # Group C: asteroids, a comet, Mercury and Venus
 
-**Status: an outline, for the owner to choose the order. The plan itself comes after that.**
+**Status:** the owner chose C1 first on 2026-12-19. Its plan: `2026-12-19-missions-stage3c1-small-worlds.md`. C2 comes later.
 
 Group C has eight missions. They fall into two parts.
 
