@@ -1,6 +1,6 @@
 # Missions Stage 3C2: Mercury and Venus Implementation Plan
 
-**Status:** written 2026-12-20, waiting for the owner's approval.
+**Status:** approved by the owner on 2026-12-20 ("Build as planned").
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (recommended here) or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
