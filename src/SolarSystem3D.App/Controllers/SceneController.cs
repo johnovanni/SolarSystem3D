@@ -303,6 +303,9 @@ public sealed class SceneController
     /// <summary>Whether an asteroid that the mission passes is shown as a ball, and as a dot (<see cref="SceneRenderer.MissionAsteroids"/>).</summary>
     internal (bool Ball, bool Dot) AsteroidShown(CelestialBody asteroid) => _renderer.AsteroidShown(asteroid);
 
+    /// <summary>Whether an asteroid or a comet has a dot in the layers of all of them, which are drawn from the Sun.</summary>
+    internal bool IsAmongTheSmallDots(CelestialBody body) => _renderer.IsAmongTheSmallDots(body);
+
     /// <summary>What a click at a point of the view would select.</summary>
     internal CelestialBody? BodyAt(Point screen) => _renderer.Pick(screen);
 

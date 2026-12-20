@@ -53,6 +53,7 @@ public sealed class SceneRenderer
     private readonly QuickPoints _moonMarkers = new() { Color = MoonMarker, Size = 3.5 };
     private readonly QuickPoints _cometMarkers = new() { Color = CometMarker, Size = 2.5 };
     private readonly QuickPoints _passedMarkers = new() { Color = SmallBodyLabel, Size = PassedMarkerSize };
+    private readonly QuickPoints _originMarker = new(); // an asteroid or a comet in the middle of the view
     private readonly Dictionary<Planet, QuickPoints> _planetMarkers = new();
     private readonly Dictionary<AsteroidGroup, QuickPoints> _asteroidMarkers = new();
 
@@ -109,7 +110,7 @@ public sealed class SceneRenderer
             _asteroidGroups[g] = new List<Asteroid>();
             _viewport.Children.Add(pv);
         }
-        foreach (var v in new Visual3D[] { _cometMarkers, _moonMarkers, _passedMarkers, _dwarfMarkers, _sunMarker })
+        foreach (var v in new Visual3D[] { _cometMarkers, _moonMarkers, _passedMarkers, _originMarker, _dwarfMarkers, _sunMarker })
             _viewport.Children.Add(v);
         _mission = new MissionRenderer(viewport); // before the Sun's disk, which UpdateSun keeps last
     }
@@ -183,11 +184,19 @@ public sealed class SceneRenderer
     /// <summary>Those of them that are drawn now. A catalog that is loaded again has new ones.</summary>
     private IReadOnlyList<Asteroid> _shownAsteroids = [];
 
+    /// <summary>
+    /// The asteroids and comets that the camera can be near: those passed, and the one in the middle of the view. They are left out of the layers of all of them. Those are drawn
+    /// from the Sun, and WPF rounds every corner to single precision, some 36 km in the asteroid belt: from nearby, a dot there is torn into triangles that jump about.
+    /// </summary>
+    private IReadOnlyList<CelestialBody> _drawnApart = [];
+
     /// <summary>As a dwarf planet's dot: several times the size of the other asteroids', 2.</summary>
     private const double PassedMarkerSize = 4.5;
 
     internal (bool Ball, bool Dot) AsteroidShown(CelestialBody asteroid) =>
         (_spheres.TryGetValue(asteroid, out var ball) && _majorSpheres.Children.Contains(ball), _passedMarkers.Points.Contains(ToScene(asteroid)));
+
+    internal bool IsAmongTheSmallDots(CelestialBody body) => _asteroidMarkers.Values.Append(_cometMarkers).Any(m => m.Points.Contains(HelioPoint(body)));
 
     /// <summary>Takes the spacecraft and its path away. If it is the origin or selected, choose another origin and selection first.</summary>
     public void HideMission()
@@ -493,7 +502,7 @@ public sealed class SceneRenderer
         // While time runs, the ~10,000 small-body markers are refreshed at most 10 times a second;
         // the controller calls again until the final state has been drawn.
         bool timeChanged = jd != _layersJd;
-        bool smallBodiesDue = _layersDirty || (timeChanged && _sinceSmallBodies.ElapsedMilliseconds >= 100);
+        bool smallBodiesDue = UpdateDrawnApart() || _layersDirty || (timeChanged && _sinceSmallBodies.ElapsedMilliseconds >= 100);
         bool pending = timeChanged && !smallBodiesDue;
         if (smallBodiesDue)
         {
@@ -502,12 +511,12 @@ public sealed class SceneRenderer
             {
                 marker.Size = 2 * markerScale;
                 marker.Points = _options.ShowAsteroids
-                    ? new Point3DCollection(_asteroidGroups[group].Select(HelioPoint))
+                    ? new Point3DCollection(_asteroidGroups[group].Where(a => !_drawnApart.Contains(a)).Select(HelioPoint))
                     : new Point3DCollection();
             }
             _cometMarkers.Size = 2.5 * markerScale;
             _cometMarkers.Points = _options.ShowComets
-                ? new Point3DCollection(_system.Comets.Where(c => c.Position.LengthSquared < 100 * 100 && c.IsPlausiblyPresent(jd)).Select(HelioPoint))
+                ? new Point3DCollection(_system.Comets.Where(c => HasDot(c, jd) && !_drawnApart.Contains(c)).Select(HelioPoint))
                 : new Point3DCollection();
 
             var orbitComets = _options.ShowComets
@@ -563,6 +572,28 @@ public sealed class SceneRenderer
         else _selectedOrbit.Points = new Point3DCollection();
         UpdateMission();
         return pending;
+    }
+
+    private static bool HasDot(Comet comet, double jd) => comet.Position.LengthSquared < 100 * 100 && comet.IsPlausiblyPresent(jd);
+
+    /// <summary>Finds the asteroids and comets to draw apart, and draws the one in the middle of the view. True if they are others than before.</summary>
+    private bool UpdateDrawnApart()
+    {
+        var middle = Origin is Asteroid or Comet ? Origin : null;
+        var apart = _shownAsteroids.Where(a => a != middle).Concat(middle is null ? [] : new[] { middle }).ToList<CelestialBody>();
+        bool changed = !apart.SequenceEqual(_drawnApart);
+        _drawnApart = apart;
+
+        bool dot = middle switch
+        {
+            Asteroid a => _options.ShowAsteroids && !_shownAsteroids.Contains(a), // one that is passed has its own ball or dot
+            Comet c => _options.ShowComets && HasDot(c, _system!.JulianDateTT),
+            _ => false,
+        };
+        _originMarker.Color = middle is Asteroid asteroid ? ColorOf(GroupOf(asteroid)) : CometMarker;
+        _originMarker.Size = (middle is Asteroid ? 2 : 2.5) * _options.MarkerSize;
+        if (dot != _originMarker.Points is { Count: > 0 }) _originMarker.Points = dot ? [new Point3D()] : []; // always at the scene's center
+        return changed;
     }
 
     /// <summary>True (and records the time) when a body's orbit line should be resampled.</summary>
