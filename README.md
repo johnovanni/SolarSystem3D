@@ -11,8 +11,8 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
   forward and reverse play, and speeds from real time to 10 years per second.
 - **A 3D view you can explore.** Left-drag rotates, right-drag pans and the mouse wheel zooms.
   Click an object to select it. Double-click to center on it: the camera then follows that object while time runs.
-- **Spacecraft missions.** Pick one of sixteen on the Missions tab: eight to the outer planets (Pioneer 10 and 11, Voyager 1 and 2, Galileo, Cassini–Huygens, New Horizons
-  and Juno), and eight that landed on Mars (Pathfinder, Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance, and China's Tianwen-1 with its Zhurong rover). Ride along with the spacecraft or see its whole path,
+- **Spacecraft missions.** Pick one of twenty-one on the Missions tab: eight to the outer planets (Pioneer 10 and 11, Voyager 1 and 2, Galileo, Cassini–Huygens, New Horizons
+  and Juno), five to asteroids and a comet (NEAR Shoemaker, Rosetta with Philae, Dawn, Japan's Hayabusa2 with MASCOT, and OSIRIS-REx), and eight that landed on Mars (Pathfinder, Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance, and China's Tianwen-1 with its Zhurong rover). Ride along with the spacecraft or see its whole path,
   step through its launch, flybys and later events, and read what happened at each in a message on the screen. The automatic speed slows
   down for the events. The path is solid where it was fitted to radio tracking and dashed where it was not, and the panel says which.
   Watch a Mars landing from the side; the marker then stays at the landing place as Mars turns. Near a moon with a map, a button shows it close by. Leaving the mission brings back the date, speed, selection and view from before.
@@ -23,6 +23,11 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
   Galileo and its probe work the same way: fly with Galileo past Venus, Earth twice and the asteroids Gaspra and Ida to its eight years around Jupiter, or ride the
   probe into Jupiter's clouds, where it sends data for an hour. The Pioneers were first at Jupiter and Saturn, New Horizons flies past Pluto and little Arrokoth, and
   Juno still circles over Jupiter's poles: for today's date you see where JPL's forecast has it.
+  At the asteroids and the comet you see their measured shapes. Come down on Eros with NEAR, bounce over comet 67P with Philae, touch Ryugu and Bennu, and bring the samples home to Earth.
+  These small worlds turn in hours while the craft stays for months, so at high speed they would only flicker. There the app shows a time lapse: the world holds still or turns slowly, the date
+  goes on, and a note on the screen says so.
+- **Real shapes.** Thirteen small worlds have the shape that spacecraft measured: Eros, Mathilde, Gaspra, Ida, Lutetia, Steins, Ryugu, Bennu, Vesta, Arrokoth, comet 67P, and Mars's moons Phobos
+  and Deimos. Find one by its name and center on it to see it turn. Vesta and Ceres also have a map from Dawn's pictures, with the names of their places.
 - **Orbits for every kind of body**, each switchable on or off: planets, dwarf planets, moons
   (shown when you zoom in), comets near perihelion or all periodic comets, the brightest N asteroids,
   and the selected object (highlighted).
@@ -82,6 +87,8 @@ dotnet test
 | Voyager 1 and 2, 1977–2050 | NASA/JPL path files, stored as short polynomial pieces | the copy is within 1 km near planets and 10 km in cruise on the dates checked, except in October 1989: two of the files disagree by 280 km where they meet, and the correction for that fades out over 30 days. How good the path itself is depends on the part: see below |
 | Cassini, 1997–2017, and Huygens, 2004–2005, with its landing place on Titan | NASA's Navigation and Ancillary Information Facility, JPL Horizons, and the Huygens team's reconstruction of the descent in NASA's Planetary Data System | the copy is within 1 km near planets and moons, 10 km in cruise and 0.1 km within 1,500 km of Titan's ground; where two files meet, the join moves the path by at most 32 km, faded out over minutes to days. The marker is within 1 km of the published landing place. How good the path itself is: see below |
 | Pioneer 10 and 11, 1972–2050; Galileo, 1989–2003, and its probe, 1995; New Horizons, 2006–2050; Juno, 2011–2028; and the moons and the asteroids (Gaspra, Ida, Arrokoth) they passed | NASA/JPL path files, JPL Horizons, and the probe's own data in NASA's Planetary Data System | the copy is within 1 km near planets, moons and asteroids and 10 km in cruise on the dates checked where no join moves it. Joins move Juno by at most 40 km, New Horizons 324 km and Galileo 659 km, faded out over days. The Pioneers' old files jump by up to 459,000 km. How good the path itself is: see below |
+| NEAR Shoemaker, 1996–2001; Rosetta, 2004–2016, and Philae; Dawn, 2007–2043; Hayabusa2, 2014–2027, and MASCOT; OSIRIS-REx, 2016–2030, and its capsule; and the worlds they visited | NASA/JPL path files, JPL Horizons, the archives of ESA and JAXA and the laser measurements of Hayabusa2 | the copy is within 10 m of its source within 100 km of a small world (2 m for Philae and MASCOT), on the dates checked where no join moves it. A craft at rest is within 5 m of the drawn ground. How good the path itself is: see below |
+| Shapes of thirteen small worlds | The missions' own shape models, made simpler | within 0.2 km for Vesta and a few meters for the smallest; how well half-seen worlds (Mathilde, Arrokoth, Steins, Lutetia) are known is in [`SHAPES-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Shapes/SHAPES-CREDITS.md) |
 | Eight Mars missions, 1996–2021, and their landing places | NASA/JPL path files, JPL Horizons, NASA's Planetary Data System, positions that Tianwen-1 radioed home, and China's published flight data | the copy is within 1 km near planets and 10 km in cruise on the dates checked; each marker is within 1 km of the published landing place. How good the path itself is: see below |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
 | Dwarf planets, asteroids | JPL SBDB osculating elements, two-body propagation | Ceres 0.014°, Eris 0.01° |
@@ -132,6 +139,15 @@ September 2, 2028. Details are in [`PIONEER-CREDITS.md`](src/SolarSystem3D.Core/
 [`NEWHORIZONS-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/NEWHORIZONS-CREDITS.md) and
 [`JUNO-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/JUNO-CREDITS.md).
 
+**At the asteroids and the comet** the paths are Tracked, except where the line is dashed. **NEAR** is Tracked from start to landing. **Rosetta** is Tracked past Earth in 2005, past Mars in 2007 and from January 2014 on, so all the time at the comet. The rest of its cruise
+is dashed: ESA's mission file does not say how it was made, and for the sleep of 2011 to 2014 it is a forecast. Philae's fall is Calculated; its bounces are the science team's reconstruction. **Hayabusa2**'s time at Ryugu is pieced together from five kinds of files, with dashed lines over
+the holes; after the copper shot of April 2019 the way back is only a guess. **OSIRIS-REx** is Tracked to October 16, 2023, just after it dropped its capsule. From then on it changes between
+Tracked and Predicted, as far as each of NASA's files was fitted to tracking; after October 19, 2026 it is Predicted. The fall of the capsule is NASA's simulation and lands
+3.5 minutes later than the real one. **Dawn** is Tracked, every orbit, to its last signal on October 31, 2018. It is still in orbit around Ceres; the app says so and draws no orbit after December 2018, except
+JPL's last forecast for October 2043. Details are in [`NEAR-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/NEAR-CREDITS.md), [`ROSETTA-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/ROSETTA-CREDITS.md),
+[`HAYABUSA2-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/HAYABUSA2-CREDITS.md), [`OSIRISREX-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/OSIRISREX-CREDITS.md) and
+[`DAWN-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/DAWN-CREDITS.md).
+
 Orbital elements are two-body approximations. Expect asteroid and comet positions to drift slowly
 as you move away from their element epochs, mostly because of Jupiter's pull. Planet accuracy drops outside 1950–2050
 (see the table) and again outside 1800–2050, where the status bar warns you.
@@ -161,7 +177,7 @@ src/SolarSystem3D.App      WPF application (MVVM)
                            KeyboardShortcuts
 tests/SolarSystem3D.Tests  Accuracy tests against JPL Horizons, maths and live-download tests
 tests/SolarSystem3D.App.Tests  The app's clock, view models, camera and window, tested without showing anything
-tools/                     Python scripts that build and calibrate the embedded catalogs, the globe maps (maps/) and the missions' paths (missions/)
+tools/                     Python scripts that build and calibrate the embedded catalogs, the globe maps (maps/), the small worlds' shapes (shapes/) and the missions' paths (missions/)
 ```
 
 ### Making the mission paths
@@ -177,7 +193,8 @@ tools/missions/.cache/venv/Scripts/python tools/missions/build_paths.py fetch
 
 Then run it again with `build`, `reference` and `check`. `tools/missions/build_mars_paths.py` does the same for the Mars missions, in `mars.paths`, and
 `tools/missions/build_cassini_paths.py` for Cassini and Huygens, in `cassini.paths`. `build_pioneer_paths.py`, `build_galileo_paths.py`, `build_newhorizons_paths.py` and
-`build_juno_paths.py`, in the same folder, make the files of those missions.
+`build_juno_paths.py`, in the same folder, make the files of those missions, and so do `build_near_paths.py`, `build_rosetta_paths.py`, `build_hayabusa2_paths.py`, `build_osirisrex_paths.py` and
+`build_dawn_paths.py`. `tools/shapes/build_shapes.py` makes the shapes.
 [`tools/missions/README.md`](tools/missions/README.md) explains each step.
 
 ## Data sources
@@ -199,11 +216,13 @@ Cassini's path from NAIF and JPL Horizons; Huygens' entry and descent from the H
 NASA's Planetary Data System (Atmospheres node); the landing place from Atkinson, Kazeminejad and Lebreton (2011).
 The Pioneers, Galileo, New Horizons and Juno have theirs too (the four pages named above): NASA/JPL-Caltech, NAIF and JPL Horizons; for New Horizons also the Johns Hopkins University
 Applied Physics Laboratory, the Southwest Research Institute and the navigation team at KinetX; for the probe's fall NASA's Planetary Data System (Atmospheres node).
+The missions to asteroids and the comet have the five pages named above: NASA/JPL-Caltech, NAIF and JPL Horizons; for NEAR also the Johns Hopkins University Applied Physics Laboratory; for Rosetta and Philae ESA
+and its Planetary Science Archive; for Hayabusa2 and MASCOT JAXA, DLR and CNES; for OSIRIS-REx the University of Arizona and KinetX. The makers of each shape are in `SHAPES-CREDITS.md`.
 Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
 
 ## Map credits
 
-The globe maps (the planets, the Moon, Pluto, and the moons Io, Europa, Ganymede, Callisto, Titan and Triton) and the feature names are credited in full
+The globe maps (the planets, the Moon, Pluto, Ceres, Vesta, and the moons Io, Europa, Ganymede, Callisto, Titan and Triton) and the feature names are credited in full
 (sources, licenses and conversions) in [`src/SolarSystem3D.App/Assets/Maps/CREDITS.md`](src/SolarSystem3D.App/Assets/Maps/CREDITS.md).
 
 - Earth: NASA Earth Observatory (Blue Marble Next Generation)
@@ -216,6 +235,7 @@ The globe maps (the planets, the Moon, Pluto, and the moons Io, Europa, Ganymede
 - Saturn's far north and the band behind its rings are from Hubble's map of 2022, around Uranus's equator from 2015
 - Uranus's far south: NASA/JPL (Voyager 2, 1986), PDS Ring-Moon Systems Node. Neptune's far north is a plain color, not a picture
 - Pluto: New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology
+- Ceres and Vesta: NASA/JPL-Caltech/UCLA/MPS/DLR/IDA (Dawn); Roatsch and others (2012, 2016); USGS Astrogeology
 - Io, Europa, Ganymede and Callisto: USGS Astrogeology Science Center; NASA/JPL (Voyager, Galileo)
 - Titan (infrared, shown with Feature names on): NASA/JPL-Caltech/SSI (Cassini ISS); USGS Astrogeology Science Center
 - Triton: NASA/JPL (Voyager 2); Paul Schenk (Lunar and Planetary Institute); USGS Astrogeology Science Center. Much of its north is a plain color, not a picture
@@ -247,9 +267,9 @@ Details, terms and how each picture is processed are in the same `CREDITS.md`.
 - **Snapshots.** `SolarSystem3D.App.exe --snapshot <body> <utcIso> <out.png>` renders one view to a PNG and exits. It waits for the globe maps and
   for the Sun picture (or its failure). The window is placed off the screen, never takes the keyboard, and is not in the taskbar.
   - `--from-earth` or `--from-sun`: look from there. `--names`: feature names. `--no-globes`: plain balls. `--select`: show the body in the right panel.
-  - `--mission voyager-1` (or `voyager-2`, `pioneer-10`, `pioneer-11`, `galileo`, `cassini-huygens`, `new-horizons`, `juno`, `pathfinder`, `spirit`, `opportunity`, `phoenix`, `curiosity`, `insight`, `perseverance`, `tianwen-1`): the mission's own view, Ride along, or its whole path with `--whole-path`. The body is then only used
+  - `--mission voyager-1` (or `voyager-2`, `pioneer-10`, `pioneer-11`, `galileo`, `cassini-huygens`, `new-horizons`, `juno`, `near`, `rosetta`, `dawn`, `hayabusa2`, `osiris-rex`, `pathfinder`, `spirit`, `opportunity`, `phoenix`, `curiosity`, `insight`, `perseverance`, `tianwen-1`): the mission's own view, Ride along, or its whole path with `--whole-path`. The body is then only used
     by `--select`.
-  - `--craft huygens` (with `--mission cassini-huygens`) or `--craft galileo-probe` (with `--mission galileo`): follow that craft of the mission, as its button does, instead of the main one. It must be one that
+  - `--craft huygens` (with `--mission cassini-huygens`) `--craft galileo-probe` (with `--mission galileo`), `--craft philae` (with `--mission rosetta`), `--craft mascot` (with `--mission hayabusa2`) or `--craft capsule` (with `--mission osiris-rex`): follow that craft of the mission, as its button does, instead of the main one. It must be one that
     can be followed on the date.
   - `--body-size 50`: "Body size" on the Explore tab, from 1 to 1000.
   - `--size 1536x816`: the size of the window with its frame, at least 1000x640. Without it, the window is as large as a maximized one.

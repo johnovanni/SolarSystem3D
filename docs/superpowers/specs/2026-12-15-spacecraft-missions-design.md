@@ -1,7 +1,7 @@
 # SolarSystem3D spacecraft missions: design
 
 **Date:** 2026-12-15
-**Status:** approved by the owner 2026-12-15. Stages 1 and 2 are built and on GitHub (2026-12-16). Stage 3 is split into four groups; the first, Mars, is built and on GitHub (2026-12-16). The second, the outer planets, is split in two (owner, 2026-12-17): B1, Cassini and Huygens, is built, tried by the owner and on GitHub (2026-12-17); B2, Pioneer 10 and 11, Galileo with its probe, New Horizons and Juno, is built on a local branch (2026-12-18), not yet tried by the owner and not pushed.
+**Status:** approved by the owner 2026-12-15. Stages 1 and 2 are built and on GitHub (2026-12-16). Stage 3 is split into four groups; the first, Mars, is built and on GitHub (2026-12-16). The second, the outer planets, is split in two (owner, 2026-12-17): B1, Cassini and Huygens, is built, tried by the owner and on GitHub (2026-12-17); B2, Pioneer 10 and 11, Galileo with its probe, New Horizons and Juno, is built, tried by the owner and on GitHub (2026-12-19). The third, asteroids, a comet, Mercury and Venus, is split in two (owner, 2026-12-19): C1, NEAR Shoemaker, Rosetta, Hayabusa2, OSIRIS-REx and Dawn, with real shapes, is built on a local branch (2026-12-20), not yet tried by the owner and not pushed.
 **Repos:** C:\repos\SolarSystem3D (main f5914a9) and C:\repos\AstroCore (main 92b461c)
 
 Choices marked **(my call)** were made by Claude, not by the owner. Change any of them.
