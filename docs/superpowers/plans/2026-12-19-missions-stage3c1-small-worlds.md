@@ -1,6 +1,6 @@
 # Missions Stage 3C1: Asteroids and a Comet Implementation Plan
 
-**Status:** waiting for the owner's approval.
+**Status:** approved by the owner on 2026-12-20 ("Build as planned").
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (recommended here) or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
