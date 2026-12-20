@@ -17,8 +17,8 @@ namespace SolarSystem3D.App.Tests;
 /// Every mission played from its launch to its end on Auto, riding along in the app's whole window (never shown), 30 frames to a second of the clock on the wall, with
 /// WPF's own work after each frame. It finds errors, and times every frame, phase by phase: near each event, and between two events.
 /// <para>
-/// On the ground of Mars the clock runs at most an hour a second, so a rover's years there would take days. So after the stop, a Mars day after the landing, it plays on for half a minute, then goes on with
-/// "Next event" to each event there is, and at last to the end.
+/// On the ground of Mars the clock runs at most an hour a second, so a rover's years there would take days. So after the stop, a day after a landing, it plays on for half a minute, then goes on with
+/// "Next event" to each event while the craft followed is on the ground, and at last to the end.
 /// </para>
 /// <para>
 /// That takes some 30 minutes, and the times mean something only in a Release build with nothing else running. So it runs only when the environment variable
@@ -180,13 +180,14 @@ public class PlayThroughTests(ITestOutputHelper output)
                 // A Mars day after a landing the clock stops by itself: the user presses Play.
                 clock.IsRunning = true;
                 plays++;
-                if (m.Landing is not null) (untilStop, goOnAt) = (at, at + 30);
+                if (missions.State == MissionState.Landed) (untilStop, goOnAt) = (untilStop == 0 ? at : untilStop, at + 30);
             }
             if (at > goOnAt)
             {
-                goOnAt = missions.Session.Next(clock.Utc) is null ? double.PositiveInfinity : at + 40;
                 if (missions.NextEventCommand.CanExecute(null)) missions.NextEventCommand.Execute(null);
                 else clock.Utc = m.EndUtc.AddHours(-10);
+                // To an event of a craft that flies on (OSIRIS-REx, after its capsule is in Utah): then it plays on by itself.
+                goOnAt = missions.State == MissionState.Landed ? at + 40 : double.PositiveInfinity;
             }
             if (frames.Count % 900 == 899) voyager = reference.Now();
             at += FrameSeconds;
@@ -205,7 +206,7 @@ public class PlayThroughTests(ITestOutputHelper output)
         var table = Table(frames);
         double minutes = at / 60;
         table.Insert(0, string.Create(CultureInfo.InvariantCulture,
-            $"{m.Name}: {minutes:F1} minutes on Auto{(m.Landing is null ? "" : $", {untilStop / 60:F1} of them to the stop after the landing and the rest by Next event")}, {plays} times Play after a stop, {frames.Count:N0} frames; the command to start {started:F0} ms; {hidden} frames without the craft's marker while it flies"));
+            $"{m.Name}: {minutes:F1} minutes on Auto{(untilStop == 0 ? "" : $", {untilStop / 60:F1} of them to the first stop after a landing, and then by Next event while it is on the ground")}, {plays} times Play after a stop, {frames.Count:N0} frames; the command to start {started:F0} ms; {hidden} frames without the craft's marker while it flies"));
         if (unseen.Count > 0) table.Add($"no marker: {string.Join(", ", unseen)}");
         File.WriteAllLines(Path.Combine(Folder, $"{id}.txt"), table);
         foreach (string line in table) output.WriteLine(line);

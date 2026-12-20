@@ -64,6 +64,15 @@ public static class PathLines
     /// <summary>The most the path may turn between the two halves of a piece: 0.75 degrees.</summary>
     private static readonly double MaxTurnTangent = Math.Tan(0.75 * Math.PI / 180);
 
+    /// <summary>
+    /// The same for a craft that stays at a small world, as seen from the Sun, away from the craft: 1.5 degrees from <see cref="NearInSunDistances"/> on, and 2 degrees from the Sun's own distance on.
+    /// Those craft go round the Sun up to nine times, and the line is made again in nearly every frame of a cruise. The path is still nowhere a pixel off.
+    /// </summary>
+    private static readonly double AwayTurnTangent = Math.Tan(1.5 * Math.PI / 180), FarTurnTangent = Math.Tan(2.0 * Math.PI / 180);
+
+    /// <summary>Nearer to the craft than this part of its distance from the Sun, the path is cut as finely as every other.</summary>
+    private const double NearInSunDistances = 0.5;
+
     /// <summary>A point of the line, its date (TT Julian date), and its distance from the frame's center or the body being passed, whichever is nearer.</summary>
     internal readonly record struct Point(double Jd, Vector3d At, double FromCenter);
 
@@ -305,13 +314,9 @@ public static class PathLines
         /// <summary>
         /// In a stay at a small world, seen from the Sun, the path is that of the world: the craft goes round it by some km while both go a billion. Cut for the distance between
         /// the two, the line would have millions of pieces.
+        /// <para>The same goes for such a craft's passes of other small worlds: the path hardly bends there.</para>
         /// </summary>
-        private bool IsInASmallStay(double jd)
-        {
-            foreach (var (start, end, _) in _smallStays)
-                if (start <= jd && jd <= end) return true;
-            return false;
-        }
+        private bool IsAtASmallWorld(double jd) => _smallStays.Count > 0 && ViewLimits.IsSmall(_track.CenterIdAt(jd), out _);
 
         public Builder(PathTrack track, string frame, double now, Func<string, double, Vector3d> bodies, PathView view, Dictionary<double, Point> known, double shortestAu,
             Func<double, Vector3d, Vector3d>? placed, double? maxTurnTangent = null)
@@ -355,7 +360,7 @@ public static class PathLines
             var at = PositionIn(_track, _frame, jd, _bodies);
             if (_placed is not null) at = _placed(jd, at);
             double fromCenter = at.Length;
-            if (_frame == SunId && _track.CenterIdAt(jd) != SunId && !IsInASmallStay(jd)) fromCenter = Math.Min(fromCenter, _track.RelativeAt(jd).Length);
+            if (_frame == SunId && _track.CenterIdAt(jd) != SunId && !IsAtASmallWorld(jd)) fromCenter = Math.Min(fromCenter, _track.RelativeAt(jd).Length);
             return _known[jd] = new Point(jd, at, fromCenter);
         }
 
@@ -475,7 +480,13 @@ public static class PathLines
         private bool Turns(Point a, Point middle, Point b)
         {
             Vector3d first = middle.At - a.At, second = b.At - middle.At;
-            return !(Vector3d.Cross(first, second).Length <= _maxTurn * Vector3d.Dot(first, second));
+            double most = _maxTurn;
+            if (_smallStays.Count > 0)
+            {
+                double away = _craft is { } craft ? (middle.At - craft.At).Length / middle.At.Length : double.PositiveInfinity;
+                most = away < NearInSunDistances ? _maxTurn : away < 1 ? AwayTurnTangent : FarTurnTangent;
+            }
+            return !(Vector3d.Cross(first, second).Length <= most * Vector3d.Dot(first, second));
         }
     }
 }

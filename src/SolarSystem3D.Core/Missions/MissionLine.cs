@@ -39,8 +39,8 @@ public sealed class MissionLine
     /// </summary>
     private const double ViewChange = 0.02;
 
-    /// <summary>Forget the known points beyond this many. A build uses about 2,000 and adds about 100.</summary>
-    private const int MostKnown = 20_000;
+    /// <summary>Forget the known points beyond this many. A build uses about 2,000 and adds about 100; that of a craft that goes round the Sun nine times uses 10,000.</summary>
+    private const int MostKnown = 60_000;
 
     /// <summary>
     /// In a long stay in orbit the line is only split again at the craft until the craft has moved by this part of the camera's distance from it. A build

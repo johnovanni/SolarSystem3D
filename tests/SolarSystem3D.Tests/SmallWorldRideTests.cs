@@ -158,6 +158,36 @@ public class SmallWorldRideTests(ITestOutputHelper output)
         Assert.Equal(craft.PositionAt(Jd("2000-07-25 12:00")), line.Past[^1]);
     }
 
+    /// <summary>
+    /// In the cruise the line is made again in nearly every frame. These craft go round the Sun up to nine times, so it must not have too many pieces, and still no corner that shows: as seen from the
+    /// camera beside the craft, the path is nowhere a pixel off the line.
+    /// </summary>
+    [Theory]
+    [InlineData("hayabusa2", "2016-10-01")]
+    [InlineData("hayabusa2", "2022-06-01")]
+    [InlineData("osiris-rex", "2022-01-01")]
+    [InlineData("near", "1998-06-01")]
+    [InlineData("dawn", "2013-10-01")]
+    public void TheCruiseHasFewPiecesAndNoCorners(string mission, string utc)
+    {
+        var craft = Spacecraft.For(MissionCatalog.All.Single(m => m.Id == mission).Main, SmallWorldReference.Sky);
+        double now = SmallWorldReference.Jd(utc);
+        var eye = craft.PositionAt(now) * 1.25;
+        var (past, future, _) = PathLines.BuildDated(craft.Track, PathLines.SunId, now, craft.Track.StartJd, craft.Track.EndJd, craft.BodyPositionAt, new PathView(eye, 900));
+        double most = 0;
+        foreach (var side in new[] { past, future })
+            for (int k = 0; k < side.Count; k += 2)
+            {
+                var (a, b) = (side[k], side[k + 1]);
+                Vector3d way = b.At - a.At, middle = PathLines.PositionIn(craft.Track, PathLines.SunId, (a.Jd + b.Jd) / 2, craft.BodyPositionAt);
+                double off = Vector3d.Cross(middle - a.At, way).Length / way.Length;
+                most = Math.Max(most, off / (middle - eye).Length * 900);
+            }
+        output.WriteLine($"{past.Count + future.Count} points, at most {most:F2} pixels off");
+        Assert.InRange(past.Count + future.Count, 500, 6_500);
+        Assert.InRange(most, 0, 1);
+    }
+
     /// <summary>On Auto, NEAR's year at Eros passes at no more than 5 days a second, and around the landing and after it slowly enough to see Eros turn.</summary>
     [Fact]
     public void ThePaceAtEros()
