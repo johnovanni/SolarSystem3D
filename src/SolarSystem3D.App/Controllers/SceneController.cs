@@ -486,6 +486,7 @@ public sealed class SceneController
         if (!update) return;
         UpdateBodies();
         _renderer.UpdateWorld();
+        _viewDirty = true; // the mission's line can wait for that
     }
 
     /// <summary>The closest the camera may come to the centre of the body at the scene origin (AU).</summary>

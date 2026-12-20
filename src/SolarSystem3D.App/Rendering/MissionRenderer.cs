@@ -80,6 +80,9 @@ public sealed class MissionRenderer
         foreach (var lines in new[] { _past, _future, _others, _orbits, _orbitDashes }) lines.Points = new Point3DCollection();
     }
 
+    /// <summary>Whether <see cref="Update"/> can wait until the camera has moved to its place of this picture.</summary>
+    public bool CanWait(double jdTT) => _line is null || (Orbits is null && !_orbitsShown && _line.CanWait(jdTT, Frame));
+
     /// <summary>Brings the lines up to date. Does nothing if the clock, the origin and the frame are the same and the camera has hardly moved.</summary>
     /// <param name="origin">What is at the scene's (0,0,0), from the Sun.</param>
     /// <param name="view">The camera, in scene coordinates.</param>

@@ -71,7 +71,13 @@ public static class PathLines
     private static readonly double AwayTurnTangent = Math.Tan(1.5 * Math.PI / 180), FarTurnTangent = Math.Tan(2.0 * Math.PI / 180);
 
     /// <summary>Nearer to the craft than this part of its distance from the Sun, the path is cut as finely as every other.</summary>
-    private const double NearInSunDistances = 0.5;
+    private const double NearInSunDistances = 0.75;
+
+    /// <summary>
+    /// For those craft, as seen from the Sun, a piece near a planet that is passed need not be shorter than for this distance from it, in AU. The line is seen so only days from the pass, and where the path
+    /// bends it is cut for that.
+    /// </summary>
+    private const double PassedAu = 0.003;
 
     /// <summary>A point of the line, its date (TT Julian date), and its distance from the frame's center or the body being passed, whichever is nearer.</summary>
     internal readonly record struct Point(double Jd, Vector3d At, double FromCenter);
@@ -360,7 +366,7 @@ public static class PathLines
             var at = PositionIn(_track, _frame, jd, _bodies);
             if (_placed is not null) at = _placed(jd, at);
             double fromCenter = at.Length;
-            if (_frame == SunId && _track.CenterIdAt(jd) != SunId && !IsAtASmallWorld(jd)) fromCenter = Math.Min(fromCenter, _track.RelativeAt(jd).Length);
+            if (_frame == SunId && _track.CenterIdAt(jd) != SunId && !IsAtASmallWorld(jd)) fromCenter = Math.Min(fromCenter, Math.Max(_track.RelativeAt(jd).Length, _smallStays.Count > 0 ? PassedAu : 0));
             return _known[jd] = new Point(jd, at, fromCenter);
         }
 

@@ -137,6 +137,18 @@ public sealed class MissionLine
         return _ground is { } ground ? points.Select(p => center + ground * p) : points.Select(p => center + p);
     }
 
+    /// <summary>
+    /// Whether the line stays as it is at a date but for its end at the craft: around the same body, on the same part of the path, and not over turning ground. Then <see cref="Update"/> can wait until
+    /// the camera has moved too, so that the line is made once for a picture and not twice.
+    /// </summary>
+    public bool CanWait(double jdNow, PathFrame seenFrom) =>
+        FrameBodyId is { } body && PartAt(jdNow) is var part && part == _part && (part != Part.Flying || _track.Covers(jdNow)) && body != _landing?.BodyId &&
+        body == (seenFrom == PathFrame.Flyby ? NearAt(part, jdNow) : PathLines.SunId);
+
+    private Part PartAt(double jdNow) => _landing is not null && jdNow >= _landing.LandedJd && jdNow <= _endJd ? Part.Landed : _track.IsInGap(jdNow) ? Part.InOrbit : Part.Flying;
+
+    private string NearAt(Part part, double jdNow) => part switch { Part.Landed => _landing!.BodyId, Part.InOrbit => _track.GapCenterIdAt(jdNow), _ => _track.CenterIdAt(jdNow) };
+
     /// <summary>Brings the line up to date. Returns whether anything changed: the points, the frame, <see cref="CenterInScene"/>, or how far a planet has turned.</summary>
     /// <param name="origin">What is at the scene's (0,0,0), in AU from the Sun.</param>
     /// <param name="view">The camera, relative to the scene's origin.</param>
@@ -145,7 +157,7 @@ public sealed class MissionLine
     {
         double jdClock = jdNow;
         jdNow = onPathJd ?? jdNow;
-        var part = _landing is not null && jdNow >= _landing.LandedJd && jdNow <= _endJd ? Part.Landed : _track.IsInGap(jdNow) ? Part.InOrbit : Part.Flying;
+        var part = PartAt(jdNow);
         if (part == Part.Flying && !_track.Covers(jdNow))
         {
             if (FrameBodyId is null) return false;
@@ -154,7 +166,7 @@ public sealed class MissionLine
         }
 
         // Where the line ends: at the craft, at the landing place, or where the craft went into orbit.
-        string near = part switch { Part.Landed => _landing!.BodyId, Part.InOrbit => _track.GapCenterIdAt(jdNow), _ => _track.CenterIdAt(jdNow) };
+        string near = NearAt(part, jdNow);
         double end = part switch { Part.Landed => _landing!.LandedJd, Part.InOrbit => PathLines.Span(_track, near, jdNow).To, _ => jdNow };
         string frame = seenFrom == PathFrame.Flyby ? near : PathLines.SunId;
         var center = (frame == PathLines.SunId ? Vector3d.Zero : _bodyPositionAt(frame, jdClock)) - origin;

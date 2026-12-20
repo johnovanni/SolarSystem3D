@@ -592,7 +592,7 @@ public sealed class SceneRenderer
             _selectedOrbit.Points = Segments(DensePath(Selected, jd, 720), parentP);
         }
         else _selectedOrbit.Points = new Point3DCollection();
-        UpdateMission();
+        if (!_mission.CanWait(jd)) UpdateMission(); // otherwise UpdateView does it, which always follows
         return pending;
     }
 

@@ -53,6 +53,8 @@ The Missions tab now has twenty-one missions. The five new ones are under "Aster
 6. **Gaspra, Ida and Arrokoth now have their real shapes** in the missions you already had. The camera there stays as far away as before. I can bring it closer if you like.
 7. **Phobos and Deimos are not held by the time lapse.** At 1 day a second they turn about three and one times a second, as before.
 8. **After a landing on a small world, Auto waits a day there and then hurries on** to the next event. On Mars it stays slow, as before.
+9. **After OSIRIS-REx's capsule lands in Utah, press "Next event".** On the ground of Earth Auto stays slow, so that day and night do not flicker, and the next event is two years away: about five hours
+   if you only press Play. Huygens on Titan has always worked the same way.
 
 ## Where the app moved a path, or a source fell short
 
