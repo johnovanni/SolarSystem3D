@@ -41,3 +41,64 @@ The Missions tab now has twenty-one missions. The five new ones are under "Aster
 | MASCOT | All of it | Nothing |
 | OSIRIS-REx | Launch to October 16, 2023, and some parts after it | The other parts, and everything after October 19, 2026 |
 | Its capsule | Release to the air | The fall: NASA's simulation |
+
+## What you will notice
+
+1. **The time lapse.** At a high speed beside a small world, the world holds still and the marker rests on its orbit, while the date runs. The note on the screen says why. Slow down, and both
+   run on to where they belong.
+2. **There are no shadows of one part on another.** The app's graphics cannot draw them. So Philae lies in the light, though its cliff shaded it. The message and the panel say so.
+3. **The comet has no haze and no tail.**
+4. **Torifune and Apophis are plain balls.** No measured shape of them is in the app, and the panel says so.
+5. **Parts of the maps of Vesta and Ceres are black.** It was dark there while Dawn took its pictures. A note says so when much of that is in view.
+6. **Gaspra, Ida and Arrokoth now have their real shapes** in the missions you already had. The camera there stays as far away as before. I can bring it closer if you like.
+7. **Phobos and Deimos are not held by the time lapse.** At 1 day a second they turn about three and one times a second, as before.
+8. **After a landing on a small world, Auto waits a day there and then hurries on** to the next event. On Mars it stays slow, as before.
+
+## Where the app moved a path, or a source fell short
+
+1. **NEAR's last hour** is eased by up to 299 m, and its landing place by 75 m, to end on the drawn ground.
+2. **Rosetta's and Philae's last places** were 11 m and 1.7 m under the drawn comet. Both are put on its ground.
+3. **Half of Mathilde** was never seen. That side is filled in smoothly.
+4. **Hayabusa2 at Ryugu** is pieced together from five kinds of files. Where they leave a hole the line is dashed. After the copper shot of April 2019 the way back is only a guess.
+5. **Hayabusa2 at Torifune:** the path is moved 5.8 km, so that it passes when and as near as Japan's space agency measured it, 744 m from the center. On which side it passed is not published.
+6. **The capsule in Utah** lands at 14:55:35 in NASA's simulation, and 14:52 in truth. The app keeps the simulation and says so.
+7. **Dawn after 2018:** JPL's forecast goes on to 2043. Drawing 8,000 more orbits would have doubled the size of all the new data, so the app draws the first two months and the last four weeks.
+8. **Ceres is a smooth flattened ball,** round at its equator. In truth it is about 4 km longer one way than the other.
+
+## Choices to check
+
+Tell me if you want any of these another way.
+
+1. **"Dwarf planets" switched off hides Ceres** during Dawn's stay too, as it has always hidden Pluto during New Horizons' pass.
+2. **The comet is "comet 67P"** in the texts. Its full name, Churyumov-Gerasimenko, is on the label and in Explore.
+3. **After its last event a mission on a small world** stays at the slow pace of the ground.
+4. **Not shown:** Hayabusa2's hopping robots, its capsule over Australia, and the crater it shot. I found no paths for them.
+
+## Measured
+
+@MEASURED@
+
+## Sources that disagree
+
+Twelve new entries are in `docs/research/scientific-inconsistencies.md` (68 to 79). Two you may like:
+
+- **When Philae touched down the second time:** 17:25 in the path that the European Space Agency publishes, and 17:23:48 in the same agency's later study of the marks in the ice.
+- **How near Hayabusa2 came to Torifune:** 744 m by the craft's own measurement, and 4.2 km by the best paths from Earth.
+
+## Not checked
+
+- **A real mouse and keyboard on a real screen.** Both were tried, but with made-up input in a hidden window.
+- **The fixes after the final review** were tested, but not reviewed a second time, to save your plan usage.
+- **The shapes against photos taken at the same moment:** done for 67P, Lutetia, Steins, Gaspra, Ida and Arrokoth. For Ryugu, Bennu, Vesta and Mathilde only the general form was compared. Deimos was not compared.
+  For Ryugu, Bennu and Eros the touchdowns meet the drawn ground within a few meters, which they would not if a shape were turned or mirrored.
+- **Where the long axis of Ceres lies,** and the paper with its three radii: only a page that quotes it was read.
+- **The 2028 and later parts** of OSIRIS-REx's and Hayabusa2's paths are forecasts, and their plans may change.
+- **Speed in the real window,** or with the full asteroid catalog.
+- **A real download of asteroids from JPL** during one of these missions.
+- **The installer.** There is no new version yet.
+- Touch screens and screen readers.
+
+## Pictures and records
+
+- Pictures: `C:\repos\SolarSystem3D\private\snapshots\` (folders `shapes`, `rosetta`, `hayabusa2`, `osirisrex` and `dawn`; the app drew them itself).
+- Every decision made while building: `C:\repos\SolarSystem3D\private\build-records\2026-12-19-missions-stage3c1-small-worlds\progress.md`.

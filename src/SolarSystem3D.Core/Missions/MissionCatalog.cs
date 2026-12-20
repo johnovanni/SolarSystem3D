@@ -516,7 +516,7 @@ public static class MissionCatalog
                 "Hayabusa2 lifted off from Tanegashima, Japan, at 04:22 UTC. The path shown here starts two and a half hours later."),
             Planet("Earth", "2015-12-03 10:08:07", "399", "Hayabusa2 swings past Earth, about 3,090 km up, west of Hawaii. Earth's pull sends it toward the asteroid Ryugu."),
             Event("At Ryugu", "2018-06-27 00:35", "Hayabusa2 reaches the asteroid Ryugu, a pile of dark rocks only 900 m wide, and waits about 20 km away.", SmallOrbitSlow, "the arrival at Ryugu", Ryugu),
-            Mascot(Event("MASCOT is released", "2018-10-03 01:57:24", "Hayabusa2 comes down to about 40 m and lets go of MASCOT, a small German and French lander. Its hopping robots, dropped before, are not shown.", BounceSlow, "the release", Ryugu)),
+            Mascot(Event("MASCOT is released", "2018-10-03 01:57:24", "About 40 m up, Hayabusa2 lets go of MASCOT, a German and French lander. Its little hopping robots, dropped before, are not shown.", BounceSlow, "the release", Ryugu)),
             Mascot(Event("MASCOT comes to rest", LandingSites.Mascot.TouchdownUtc, "After a few small bounces MASCOT lies still among the rocks. It works for 17 hours, and moves itself by three short hops.", BounceSlow, "the landing", Ryugu)),
             Event("First touch", "2019-02-21 22:29:10", "Hayabusa2 touches Ryugu for a moment, shoots a bullet into the ground, catches what flies up, and climbs away.", BounceSlow, "the first touch", Ryugu),
             Event("A new crater", "2019-04-05 02:36", "Hayabusa2 has dropped a charge that shoots a lump of copper into Ryugu, and is getting out of the way. The shot digs a crater 10 m wide.", ReleaseSlow, "the crater", Ryugu),
