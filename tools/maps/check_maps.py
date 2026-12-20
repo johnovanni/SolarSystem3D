@@ -92,6 +92,9 @@ STAGE2_PAIRS.update({
         ("Great Red Spot (19.45S 38E, redness) redder than 19.45S 38W", (-19.45, 38.0), (-19.45, -38.0), 1.15, "redness"),
         ("Great Red Spot redder than 19.45N 38E", (-19.45, 38.0), (19.45, 38.0), 1.15, "redness"),
         ("Great Red Spot redder than 19.45S 142W", (-19.45, 38.0), (-19.45, -142.0), 1.15, "redness"),
+        # The poles, from JunoCam's maps. The places were read off the source maps with their own scales (see jupiter_poles.py): x and y from the pole, then west longitude.
+        ("White cloud near the south pole (78S 135E, 2019) brighter than 78S 135W", (-78.0, 135.0), (-78.0, -135.0), 1.03),
+        ("Cyclone near the north pole (81.2N 70E, 2024) brighter than 81.2N 70W", (81.2, 70.0), (81.2, -70.0), 1.03),
     ],
     "saturn.jpg": [
         ("Far north (82N, 2022) redder than 70N", (82.0, 0.0), (70.0, 0.0), 1.2, "redness"),

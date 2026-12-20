@@ -37,7 +37,7 @@ Hubble OPAL (Outer Planet Atmospheres Legacy, MAST HLSP, CC BY 4.0), the 2025 Ju
 global maps, rotation A of each. Jupiter uses OPAL's own color preview (395/502/631 nm). OPAL's previews of the other three stretch
 each filter on its own (teal Neptune, gray-green Saturn), so they are rebuilt from the FITS mosaics: FITS value x the README's I/F
 factor, README filters as R,G,B (Saturn 631/502/395 nm, Uranus and Neptune 657/547/467 nm), one gain for all channels, no gamma.
-Every map gets an edge mask (MASK_DEG, max_emission) that blacks out the colored limb streaks. Saturn, Uranus and Neptune have no black areas left:
+Every map gets an edge mask (MASK_DEG, max_emission) that blacks out the colored limb streaks. No black areas are left: Jupiter's poles come from JunoCam's maps (jupiter_poles.py),
 Saturn's far north and the band behind the rings come from Hubble's 2022 map (complete_saturn), Uranus's south comes from Hubble's 2015 map and Voyager 2's photos (complete_uranus), Neptune's far north is a plain color (complete_neptune). The grids: Jupiter 3600x1800 (0.1 deg per pixel), Saturn 1800x900 (0.2), Uranus
 and Neptune 721x361 (0.5 deg, nodes at 0 and 360 both included). Latitude is planetographic (README: "between -90 and +90 deg
 planetographic latitude"; Jupiter "between 0 and +90"), with the README's equatorial and polar radii, so the rows are converted
@@ -819,6 +819,10 @@ def prepare_opal(verify):
         if spec.get("system_2009"):
             roll = neptune_roll(cdir / f"hlsp_opal_hst_wfc3-uvis_{spec['stem']}{OPAL_ROTATION}_{spec['fits']}_v1_globalmap.fits")
         out = opal_to_app_frame(rgb, spec, roll, valid)
+        if name == "Jupiter":
+            sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves this folder off the path
+            from jupiter_poles import fill
+            out = fill(out, download, CACHE, sha256)
         zero = float((out.max(axis=2) < 1).mean())
         print(f"  output pixels below 1 in every band: {zero * 100:.2f}%")
         save_jpeg(out, spec["out"])

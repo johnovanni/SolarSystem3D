@@ -139,7 +139,7 @@ README's phrase "pixels/deg" is taken as uniform in planetographic latitude. 4. 
 grid is 3600×1800, 0.1° per pixel, a 1.14× upsampling; Saturn's 1800×900, 0.2°; Uranus's and Neptune's 721×361, 0.5°, whose
 360° column repeats the 0° one and whose samples sit on the degree nodes; Jupiter's and Saturn's samples are taken at pixel
 centers: a half-pixel, at most 0.1°, is the uncertainty). 5. Color (above) and the edge mask (below), applied before the interpolation, which weights color by the mask so the edge has no dark halo. 5b. JPEG quality 85. 6. Edge mask (see below). 7. Neptune only: the longitudes are then rolled by +154.7° (from its own System III to the IAU 2015 model AstroCore uses; see the Neptune section). 8. Areas the mosaic does not cover are black (0 in
-every band) in the source and stay black here with no fill (Jupiter), and the caption says so; Saturn, Uranus and Neptune are filled, see their sections. A black line of one source pixel borders them and
+every band) in the source and are filled, see each planet's section. A black line of one source pixel borders them and
 some edges have colored fringes (the sources' own).
 
 **Edge mask.** The mosaics' edges are the planet's limb as seen on each visit. There the three filters cover slightly different areas (their
@@ -148,7 +148,7 @@ shows as red, green and blue streaks. A pixel is kept only if (1) every channel 
 (map degrees, in any direction, longitude wrapping; the poles are not edges) from any pixel where some channel has none (all four maps); and
 (2) for Saturn, Uranus and Neptune, its **emission angle** (0° looking straight down, 90° at the limb; sphere approximation from the visits'
 sub-Earth longitudes and latitude, as in the longitude checks) from the nearest visit's meridian is at most **80°** (Saturn) or
-**75°** (Uranus, Neptune, whose streaks reach deeper). Everything else is black (unmapped), with a clean edge (Saturn, Uranus and Neptune: filled, with a soft edge). The limits were set by looking at
+**75°** (Uranus, Neptune, whose streaks reach deeper). Everything else is filled, with a soft edge. The limits were set by looking at
 the result: smaller emission limits (Neptune 80°, Uranus 80° and 84°) left streaks at the cusps where two visits meet and along the edge; Jupiter (an RGB preview, 3°
 only) has no streak problem beyond its outer 2° to 3°. The mask removes 3.6% (Jupiter), 7.7% (Saturn), 9.5% (Uranus) and 9.5% (Neptune) of the map's pixels beyond the pixels where some channel had no data.
 
@@ -177,8 +177,29 @@ and relies on the drift test.
 | Longitude system | **System III (1965), west longitude**, the system of the IAU 2015 rotation model for Jupiter that AstroCore uses (W = 284.95° + 870.536°/day; AstroCore's `BodyRotations.Jupiter`). Left edge 0° W = 360° W, west longitude decreasing to the right, so east longitude E = 360° − W increases to the right and the column angle x equals E. No conversion beyond that. The model's rate was not checked against the OPAL pipeline's directly; the Great Red Spot check below does that to about 1° over the 6.5 years since the anchor measurements |
 | East-west check | The Great Red Spot is at x = 38.9° from the left edge, i.e. System III W = 321.1° in the map (found by `verify_opal_longitude.py`, the reddest 1.5° patch between 10°S and 35°S). Expected from published measurements independent of the map: the BAA Jupiter Section's Report no. 7 of 2019 (https://britastro.org/?p=219143) gives the Spot's longitude about 2019-07-21 as L2 = 313.8° and L3 = 295.0° (System III) from eight images; JUPOS (via the table at https://mail.projectpluto.com/grs_lon.txt, System II longitudes) puts it at L2 = 79° on 2025-12-01, +0.6° a month; Systems II and III differ by 870.536 − 870.270 = 0.266°/day, so on 2025-12-11 it is at L3 = 321.5° (uncertainty about 5°). Map minus expected: −0.4°. A mirrored map would put it 77° off, and a 180° shift 180° off. (Also: at the time of the first visit, 2025-12-11 07:24 UT, the sub-Earth point was at W = 321.0°, from the IAU model and ephemeris, so the Spot was near the center of the first strip.) `check_maps.py` repeats this with the Spot's redness (mean red / mean blue about 3.5 to 4.1 times that of the mirror, flipped and shifted positions) |
 | North-south check | The Spot is in the southern hemisphere, planetographic 22°S (the literature value, e.g. Wong et al. 2021 use planetographic latitude and System III longitude; the map has the Spot's center at about 22° to 23°S), planetocentric about 19.5°S in the converted map. The flipped map is rejected. This also supports the README's statement that the rows are planetographic: as planetocentric they would put the Spot at 19.5°S before conversion |
-| Coverage | 6.35% of the source is black (not mapped), near the poles; with the 3° edge mask the map is black north of about 82°N and south of about 78°S (1.7% of the globe's area; 11.4% of the map's pixels); the source's jagged edges and colored fringes are masked |
-| Output | 578,849 bytes, SHA-256 `14cee9fe48ff10ad89e36e7664e7cb195d8ca3534b0390d78b7342fbb4c7cd8d` |
+| Coverage | 6.35% of the source is black (not mapped), near the poles; with the 3° edge mask Hubble's map ends at about 80° to 82°N and 76° to 79°S (1.7% of the globe's area; 11.4% of the map's pixels lie beyond); the source's jagged edges and colored fringes are masked. The poles are filled from JunoCam's pictures, see below |
+| Output | 703,964 bytes, SHA-256 `2519114d4fe5518ea8eff9d2a0853df029af84275cf250cbd886068e81c2645a` |
+
+### Jupiter's poles, from Juno
+
+Added 2026-12-19, by `tools/maps/jupiter_poles.py`. Read 2026-12-19.
+
+| | |
+|---|---|
+| Product | Polar projection maps of JunoCam's color pictures, one for each pass (perijove, "PJ") of Juno, by Gerald Eichstädt and John Rogers |
+| Pages | https://missionjuno.swri.edu/junocam/think-tank/maps-archive ; https://www.missionjuno.swri.edu/junocam/think-tank?id=68 (north) and ?id=50 (south); the same at https://britastro.org/?p=611936 and https://britastro.org/node/25715 |
+| Files, north | `PJ62-PJ72_N-polar-CPCs-maps_75N.zip` (34,015,261 bytes, SHA-256 `8decbddded23110b1792daa8cc892f1a0a963d7d1a508f894be499c501d91720`), from https://junodownloads.s3.amazonaws.com/junocam_maps/ : PJ72 (`PJ72C0028&29_polN-map-merged_75N-&hipass_final.jpg`, dated 2025 May 7 on the map) and PJ68 (`PJ68C041&42_polN-map_75N_merged&hipass.jpg`, 2024 Dec. 27), 120 pixels per degree, down to 75°N |
+| Files, south | `S-polar-maps_JunoCam-RGB_PJ1-PJ26.zip` (46,335,925 bytes, SHA-256 `25ba64fa39e06215362b44ff3c42ee4a00f112fab4b1396b4570587ba3c7ebaf`), same place: PJ18 (`PJ18_polS-60deg-map.jpg`, 2019 Feb. 12) and PJ19 (`PJ19_polS-maps-60deg.jpg`, 2019 Apr. 6; dates from https://www.missionjuno.swri.edu/mission-perijoves ), 30 pixels per degree, down to 60°S. Later southern maps are coarser, and the pole has turned away from the Sun |
+| License | "The maps are provided under a CC-BY license" (no version given), and "should always be credited as indicated (NASA / JPL / SwRI / MSSS / Gerald Eichstädt / John Rogers)". The pages of the two sets add: "we ask that anyone wishing to use them for research or commercial purposes would contact us first." This app is free and is not a research project. This file records the changes made |
+| Credit line | For the whole map: NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL); NASA/JPL/SwRI/MSSS/Gerald Eichstädt/John Rogers (Juno) |
+| Conventions | "polar azimuthal equidistant projection with planetocentric latitude", "longitude (System 3, L3)", "L3=0 to the left for the south, L3=0 to the right for the north". The direction was read off the numbers on two of their labeled maps: in the north (`PJ63&PJ65_N-polar-maps-combined-labeld.jpg`) 270 is at the top and 180 to the left, in the south (`PJ1_S-polar-maps_60S-&grid.jpg`) 270 is at the top and 80 to 100 at the bottom. So both are as seen from above their pole, not mirrored. East longitude is E = −L3 |
+| Accuracy | "small uncertainties in navigation so positions may be uncertain by a few pixels"; "Intensities and color balance are arbitrary, and have been adjusted to reduce visible seams between images and to enhance regional contrast" |
+| Two passes for each pole | On a pass only one side of the pole is in sunlight. Two passes are joined along a line where both show the same cyclones (those of PJ18 and PJ19 sit within about half a degree of each other). The authors joined PJ68 and PJ72 themselves (`PJ68&PJ72_polN-maps_75N_merged_labeld.jpg`) |
+| Brightness and color | Each channel is divided by its mean over about 2.5° around, which takes away the shadow at the edge of the sunlight. What is left is put on Hubble's median color at 70° to 74°N, or 66° to 70°S, with somewhat less contrast (power 0.8) and 0.4 of the differences in color. So the clouds are real, and **their contrast and color are a choice**, made to fit Hubble's map. To the camera the poles look bluer than the rest of the planet, which is lost here |
+| Join with Hubble | Hubble's map gives way gradually, from 75.2° to 80.0°N and from 68.5° to 76.0°S (planetocentric). It gets brighter and streaky toward its edge, where the planet was seen at a low angle |
+| Dates | Hubble's map is from December 2025, so the north is 7 and 12 months older and the south nearly 7 years. The cyclones round the poles last for years and move slowly; the clouds between them do not last |
+| Checks | `check_maps.py`: a white cloud at 78°S 135°E and a cyclone at 81.2°N 70°E, read off the source maps with their own scales, are in their places, and a mirrored, shifted or flipped map is refused |
+| Not used | Björn Jónsson's composite maps (https://www.planetary.org/space-images/merged-cassini-and-juno and the polar mosaics): the Planetary Society's pages give CC BY-NC-ND 3.0, which allows no changed versions, and the middle of his northern one is colored infrared data |
 
 ## saturn.jpg
 

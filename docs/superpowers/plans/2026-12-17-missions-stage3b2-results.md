@@ -116,3 +116,9 @@ Twenty-nine new entries are in `docs/research/scientific-inconsistencies.md` (38
 
 - Pictures: `C:\repos\SolarSystem3D\private\snapshots\outer-five\` (the app drew them itself).
 - Every decision made while building, and the small things left for later: `C:\repos\SolarSystem3D\private\build-records\2026-12-17-missions-stage3b2-outer-five\progress.md`.
+
+## Added on December 19, after the owner tried it
+
+- **Flashing dots and triangles beside the asteroids (SS-022), fixed.** Each passed asteroid was drawn a second time among the small dots, and that one was torn up close. The same
+  fault in Explore, with any asteroid or comet in the middle of the view, is older and fixed too. The owner tried the fix: "it works".
+- **Jupiter's poles are filled in** with Juno's pictures (Gerald Eichstädt and John Rogers, CC BY). They were black. The map's credits have the details.

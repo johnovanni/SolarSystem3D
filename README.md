@@ -212,6 +212,7 @@ The globe maps (the planets, the Moon, Pluto, and the moons Io, Europa, Ganymede
 - Mercury: Applied Coherent Technology Corp.; NASA/JHU APL/ASU/Carnegie Science (MESSENGER MDIS); USGS Astrogeology
 - Venus (radar, shown with Feature names on): PDS Geosciences Node (NASA Magellan); USGS Astrogeology
 - Jupiter, Saturn, Uranus and Neptune: NASA, ESA, A. A. Simon, M. H. Wong (Hubble OPAL), licensed CC BY 4.0
+- Jupiter's poles: NASA/JPL/SwRI/MSSS/Gerald Eichstädt/John Rogers (Juno, 2019, 2024 and 2025), licensed CC BY, changed to fit Hubble's map
 - Saturn's far north and the band behind its rings are from Hubble's map of 2022, around Uranus's equator from 2015
 - Uranus's far south: NASA/JPL (Voyager 2, 1986), PDS Ring-Moon Systems Node. Neptune's far north is a plain color, not a picture
 - Pluto: New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology

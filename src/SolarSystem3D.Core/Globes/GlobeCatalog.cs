@@ -25,7 +25,9 @@ public static class GlobeCatalog
         MakeVenus(),
         Make("599", "Jupiter", "jupiter", BodyRotations.Jupiter,
             CloudCaption("2025", "color stretched for display; not as the eye sees",
-                "The poles (beyond about 78°) were out of view or too near the limb and are unmapped (black)."), OpalCredit, featureFile: null, hasBlackAreas: true),
+                "Hubble cannot see the poles. They come from pictures by Juno: from about 78°N on from December 2024 and May 2025, and from about 72°S on from February and April 2019. " +
+                "Their color is matched to Hubble's map."),
+            OpalCredit + "; NASA/JPL/SwRI/MSSS/Gerald Eichstädt/John Rogers (Juno)", featureFile: null),
         Make("699", "Saturn", "saturn", BodyRotations.Saturn,
             CloudCaption("2026", "one brightness scale for all three filters, so the relative colors are kept; its blue filter is violet, so it looks more orange than to the eye",
                 "The far north (out of view in 2026) and a band just north of the equator (hidden by the rings) come from Hubble's map from 2022, matched in color. " +

@@ -507,7 +507,7 @@ public class MissionWindowTests
                 }
             }
             Assert.True((spec.HasBlackAreas && spec.FilledNorthOf is null && spec.PlainColor is null) == black / all > 0.01, $"{spec.Name}: {black / all:P2} is black");
-            if (spec.BodyId is "699" or "799" or "899" or "801") Assert.Equal(0, black);
+            if (spec.BodyId is "599" or "699" or "799" or "899" or "801") Assert.Equal(0, black);
             if (spec.PlainColor is null) continue;
             // The plain color in the catalog is the one in the picture: a third of Triton, all of it in the north.
             var filled = new Core.Globes.BlackAreas(pixels, wide, high, plainColor: spec.PlainColor);

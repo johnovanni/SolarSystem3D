@@ -87,9 +87,9 @@ public class BlackAreasTests
     [Fact]
     public void TheNoteSaysWhatIsMissing()
     {
-        GlobeCatalog.TryGet("599", out var jupiter);
+        GlobeCatalog.TryGet("999", out var pluto);
         GlobeCatalog.TryGet("899", out var neptune);
-        Assert.Equal("Parts of Jupiter are missing from the map and show as black", jupiter.MissingNote);
+        Assert.Equal("Parts of Pluto are missing from the map and show as black", pluto.MissingNote);
         Assert.Equal("There is no good picture of Neptune's far north, so a plain color is shown there", neptune.MissingNote);
         GlobeCatalog.TryGet("801", out var triton);
         Assert.Equal("There is no good picture of much of Triton's north, so a plain color is shown there", triton.MissingNote);
