@@ -541,7 +541,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         }
         if (stopped)
         {
-            (Message, _messageEvent, _stopShown) = (MissionMessages.StoppedAfterLanding(GroundFacts.For(Session.Following!.Landing!.BodyId), Events.Any(e => e.Utc > Clock.Utc)), null, true);
+            (Message, _messageEvent, _stopShown) = (MissionMessages.StoppedAfterLanding(GroundFacts.For(Session.Following!.Landing!), Events.Any(e => e.Utc > Clock.Utc)), null, true);
             ClockStoppedForLanding?.Invoke(this, EventArgs.Empty);
         }
         if (reached is not null) Scene?.EventReached();
@@ -630,7 +630,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     /// What the automatic speed is doing: "Auto", "Auto, slowed for Saturn", or on the ground, "Auto, one hour a second on the ground" (Mars) or
     /// "Auto, 15.5 hours a second on the ground" (Titan) (<see cref="GroundFacts.GroundRateWords"/>).
     /// </summary>
-    public string AutoText => AtGroundLimit && Session.Following?.Landing is { } site ? $"{TimeRate.Auto.Name}, {GroundFacts.For(site.BodyId).GroundRateWords} on the ground"
+    public string AutoText => AtGroundLimit && Session.Following?.Landing is { } site ? $"{TimeRate.Auto.Name}, {GroundFacts.For(site).GroundRateWords} on the ground"
         : SlowedFor is { SlowedFor: { } what } ? $"{TimeRate.Auto.Name}, slowed for {what}" : TimeRate.Auto.Name;
 
     /// <summary>The speed in words, for the bar under the view: "Speed: auto, slowed for Saturn", "Speed: 1 week per second".</summary>
@@ -658,7 +658,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private void SetPace()
     {
         var (rate, slowedFor) = MissionPace.At(Current!, Session.Following!, Clock.Utc);
-        double? groundRate = State == MissionState.Landed && Session.Following?.Landing is { } site ? GroundFacts.For(site.BodyId).GroundRate : null;
+        double? groundRate = State == MissionState.Landed && Session.Following?.Landing is { } site ? GroundFacts.For(site).GroundRate : null;
         if (_easeFrom is { } from) rate = Eased(from, rate, groundRate);
         Clock.AutoSecondsPerSecond = rate;
         SlowedFor = slowedFor;

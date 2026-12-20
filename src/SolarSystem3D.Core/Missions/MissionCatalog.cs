@@ -422,7 +422,7 @@ public static class MissionCatalog
         new Mission("near", "NEAR Shoemaker", SmallWorldsGroup, "NASA", Utc("1996-02-17 20:43"), -93, Array.AsReadOnly(new[]
         {
             Launch("1996-02-19 02:59",
-                "NEAR lifted off from Cape Canaveral, Florida, at 20:43 UTC on February 17, 1996. No file has its first two days, so the path starts here."),
+                "NEAR lifted off from Cape Canaveral, Florida, at 20:43 UTC on February 17, 1996. No file has its first 30 hours, so the path starts here."),
             Event("Mathilde", "1997-06-27 12:55:55", "NEAR passes the asteroid Mathilde at about 1,210 km. Mathilde is about 50 km wide, as dark as coal, and turns only once in 17 days.",
                 AsteroidSlow, "Mathilde", "20000253"),
             Planet("Earth", "1998-01-23 07:22:56", "399", "NEAR swings past Earth, about 540 km up. Earth's pull bends its path toward the asteroid Eros."),

@@ -108,7 +108,7 @@ public sealed class LandingView
     /// </summary>
     private static MissionEvent Entry(Mission mission, MissionCraft lander, Spacecraft craft, LandingSite site)
     {
-        double top = GroundFacts.For(site.BodyId).AtmosphereTopKm;
+        double top = GroundFacts.For(site).AtmosphereTopKm;
         var (start, _) = craft.Track.RunAt(site.LandedFromJd(craft.Track));
         foreach (var e in mission.Events)
         {

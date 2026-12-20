@@ -34,6 +34,9 @@ public sealed class BodyShape
     /// <summary>Sorts the triangles now. It may run on any thread, away from the one that draws.</summary>
     public void Prepare() => _ = _boxes.Value;
 
+    /// <summary>Whether that has been done.</summary>
+    public bool IsPrepared => _boxes.IsValueCreated;
+
     /// <summary>How far a point is from the nearest point of the surface, in km; negative inside.</summary>
     public double HeightKm(Vector3d bodyFixedKm)
     {

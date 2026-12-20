@@ -148,7 +148,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         // touchdown: Tianwen-1 is just as near Mars, and low, in the minutes before its gap, three months before it lands. The body landed on takes the
         // place of the nearest planet; for a moon, its planet is its parent.
         if (craft.Landing is { } landing && system.Body(landing.BodyId) is var body && craft.Track.RunAt(jd).End >= landing.LandedFromJd(craft.Track)
-            && (landing.ComingDownFromJd(craft.Track) is { } from ? jd >= from : SurfaceHeight.Km(body, position, utc) < GroundFacts.For(landing.BodyId).NearGroundKm))
+            && (landing.ComingDownFromJd(craft.Track) is { } from ? jd >= from : SurfaceHeight.Km(body, position, utc) < GroundFacts.For(landing).NearGroundKm))
         {
             double siteKm = (position - (craft.BodyPositionAt(landing.BodyId, jd) + landing.FromCenterAt(jd))).Length * AuKm;
             return facts with
@@ -174,7 +174,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
             craft.Track.LabelAt(Math.Min(jd, craft.Track.EndJd)))
         {
             Kind = MissionFactsKind.OnTheGround, Source = craft.Source, AccuracyNote = craft.AccuracyNote, Site = site, Utc = utc,
-            LocalHours = GroundFacts.For(site.BodyId).LocalHours(site, ground.PositionAt(jd), jd),
+            LocalHours = GroundFacts.For(site).LocalHours(site, ground.PositionAt(jd), jd),
         };
     }
 
@@ -335,7 +335,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     private List<(string, string)> GroundRows()
     {
         var site = Site!;
-        var ground = GroundFacts.For(site.BodyId);
+        var ground = GroundFacts.For(site);
         int minutes = (int)Math.Floor(LocalHours * 60);
         string accuracy = ground.IsSmallWorld ? "It turns with " + Nearest.Body.Name + "."
             : "The marker is within 1 km of the published landing place, and it turns with " + Nearest.Body.Name + ".";
@@ -386,7 +386,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// (MARS-CREDITS.md). It stands without the mission's note, which would say the same again. Any other calculated descent gets the label's own sentence.
     /// </summary>
     private string CalculatedDescentText() =>
-        Nearest.HeightKm > GroundFacts.For(Site!.BodyId).AtmosphereTopKm ? Coasting
+        Nearest.HeightKm > GroundFacts.For(Site!).AtmosphereTopKm ? Coasting
         : Site == LandingSites.Tianwen1 ? "Height and speed are read from China's published flight data; the positions are worked out from them, not tracked."
         : Site == LandingSites.Pathfinder ? "A straight line to the landing place from where its sensors' record ends, slowing down as under a parachute; not measured."
         : Label.Accuracy();

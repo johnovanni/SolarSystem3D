@@ -21,7 +21,7 @@ public sealed class Spacecraft : CelestialBody
     public const double ClosestNearGroundKm = 300;
 
     /// <summary>How near the ground that it lands on a craft must be for that, in km (<see cref="GroundFacts.NearGroundKm"/>). Zero for a craft that does not land.</summary>
-    public double NearGroundKm => Landing is { } site ? GroundFacts.For(site.BodyId).NearGroundKm : 0;
+    public double NearGroundKm => Landing is { } site ? GroundFacts.For(site).NearGroundKm : 0;
 
     /// <param name="bodyPositionAt">Where a body is from the Sun, by its Horizons id and TT Julian date.</param>
     /// <param name="landing">Where the path ends on the ground, or null if it does not.</param>

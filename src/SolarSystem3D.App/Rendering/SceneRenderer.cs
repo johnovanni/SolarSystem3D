@@ -646,10 +646,10 @@ public sealed class SceneRenderer
                 SetChildPresent(_majorSpheres, model, _options.ShowDwarfPlanets, insertAt: 0);
     }
 
-    /// <summary>A small world that is not shown turned as it is now, and the date whose turn it shows: held by a time lapse, or catching up after one (<see cref="TimeLapse"/>). Null: none.</summary>
-    public (string Id, DateTime Utc)? HeldWorld { get; set; }
+    /// <summary>The small worlds that are not shown turned as they are now, and the dates whose turns they show: held by a time lapse, or catching up after one (<see cref="TimeLapse"/>). Two at most.</summary>
+    public IReadOnlyList<(string Id, DateTime Utc)> HeldWorlds { get; set; } = [];
 
-    private void PlaceShape(CelestialBody body) => _shapes.Place(body, HeldWorld is { } held && held.Id == body.Id ? held.Utc : SimulationUtc, GlobeRenderer.DrawScale(body, _options.BodyScale), ToScene(body));
+    private void PlaceShape(CelestialBody body) => _shapes.Place(body, HeldWorlds.FirstOrDefault(h => h.Id == body.Id) is { Id: not null } held ? held.Utc : SimulationUtc, GlobeRenderer.DrawScale(body, _options.BodyScale), ToScene(body));
 
     /// <summary>As large as a moon's dot: below that nothing can be seen of a shape.</summary>
     private bool IsLargeEnoughForItsShape(Projector proj, CelestialBody body) =>

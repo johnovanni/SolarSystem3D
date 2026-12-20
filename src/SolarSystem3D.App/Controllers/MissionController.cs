@@ -61,7 +61,7 @@ internal sealed class MissionController : IMissionScene
 
     /// <param name="Finish">Exactly where it ends, for a view to be restored to the last bit.</param>
     /// <param name="StartJd">When it began. On the ground of a planet the whole flight turns on with it from there.</param>
-    private sealed record Flight(CameraFlight Path, double Seconds, bool ClockWaits, (Point3D, Vector3D, Vector3D)? Finish, double StartJd)
+    private sealed record Flight(CameraFlight Path, double Seconds, bool ClockWaits, (Point3D, Vector3D, Vector3D)? Finish, double StartJd, double StartWorldJd)
     {
         public double Elapsed { get; set; }
     }
@@ -158,7 +158,7 @@ internal sealed class MissionController : IMissionScene
             });
             OrbitsFound = Task.WhenAll([orbits, .. Missions.OtherCraft.Prepend(craft).Select(c => c.FindStays())]);
         }
-        (_turnedTo, _turnedWorldTo) = (Now, _landing?.WorldJd(Now) ?? Now);
+        (_turnedTo, _turnedWorldTo) = (Now, ShownWorldJd);
         if (fromOther) _vm.FocusName = craft.Name;
         return fromOther;
     }
@@ -183,7 +183,7 @@ internal sealed class MissionController : IMissionScene
         var direction = RideCamera.Turn(look, aim.Look.Normalized(), OtherCraftTurnDegrees);
         double distance = aim.Look.Length;
         var end = new CameraPose(-direction * distance, direction * distance, RideCamera.Carry(from.Up, look, direction));
-        _flight = new Flight(new CameraFlight(from, end, FlightSeconds), FlightSeconds, clockWaits, null, Now);
+        _flight = new Flight(new CameraFlight(from, end, FlightSeconds), FlightSeconds, clockWaits, null, Now, ShownWorldJd);
         _scene.Redraw();
     }
 
@@ -253,6 +253,7 @@ internal sealed class MissionController : IMissionScene
 
     public void DateSet()
     {
+        _scene.ResetLapse(); // before the bodies are moved and the camera is aimed at them
         if (!Missions.IsRideAlong || Camera is null) return;
         var toward = _scene.ZoomToward; // nobody asked for anything else than the date to change
         Ride(waitForCamera: false, atOnce: IsInALongStay());
@@ -319,11 +320,11 @@ internal sealed class MissionController : IMissionScene
     {
         if (Camera is not { } cam || (_flight is null && !IsOnTheGround)) return false;
         if (_flight is null) Take(cam);
-        var end = _flight is { } flying ? Turned(flying.Path.End, flying.StartJd) : ToPose(Read(cam));
+        var end = _flight is { } flying ? Turned(flying.Path.End, flying) : ToPose(Read(cam));
         double factor = WheelZoom.NewDistance(end.Look.Length, delta, closest) / end.Look.Length;
         end = end with { Position = end.Position * factor, Look = end.Look * factor };
         double seconds = Math.Max(0.4, _flight is null ? 0 : _flight.Seconds - _flight.Elapsed);
-        _flight = new Flight(new CameraFlight(ToPose(Read(cam)), end, seconds), seconds, ClockWaits, _flight?.Finish is null ? null : FromPose(end), Now);
+        _flight = new Flight(new CameraFlight(ToPose(Read(cam)), end, seconds), seconds, ClockWaits, _flight?.Finish is null ? null : FromPose(end), Now, ShownWorldJd);
         _guided = false;
         return true;
     }
@@ -455,7 +456,7 @@ internal sealed class MissionController : IMissionScene
                 return;
             }
             flight.Elapsed += seconds;
-            var pose = Turned(flight.Path.Advance(seconds), flight.StartJd);
+            var pose = Turned(flight.Path.Advance(seconds), flight);
             bool done = flight.Path.IsDone;
             Write(cam, done && flight.Finish is { } exact ? exact : FromPose(pose));
             if (done) _flight = null;
@@ -628,7 +629,7 @@ internal sealed class MissionController : IMissionScene
     /// </summary>
     private void TurnWithTheGround()
     {
-        double world = _landing?.WorldJd(Now) ?? Now;
+        double world = ShownWorldJd;
         var turn = _landing?.GroundTurn(_turnedTo, Now, _turnedWorldTo, world);
         (_turnedTo, _turnedWorldTo) = (Now, world);
         // An animation of WPF's, such as a click on the view cube, goes where it was told to.
@@ -639,9 +640,12 @@ internal sealed class MissionController : IMissionScene
         _left = touched ? left : Read(cam);
     }
 
-    /// <summary>A view of a flight that started at a date, turned with the planet since then if the craft is on the ground.</summary>
-    private CameraPose Turned(CameraPose view, double sinceJd) =>
-        _scene.Center == Missions.Craft && _landing?.GroundTurn(sinceJd, Now, null, _landing.WorldJd(Now)) is { } turn ? view.Turned(turn) : view;
+    /// <summary>The date whose turn of the ground is on the screen: the clock's, but for a small world that a time lapse holds.</summary>
+    private double ShownWorldJd => _landing?.WorldJd(Now) ?? Now;
+
+    /// <summary>A view of a flight, turned with the planet since it started, as that is shown, if the craft is on the ground.</summary>
+    private CameraPose Turned(CameraPose view, Flight flight) =>
+        _scene.Center == Missions.Craft && _landing?.GroundTurn(flight.StartJd, Now, flight.StartWorldJd, ShownWorldJd) is { } turn ? view.Turned(turn) : view;
 
     /// <summary>How far the mission's main craft's path reaches, which frames the whole path also while the view follows another one.</summary>
     private PathExtent Extent()
@@ -697,7 +701,7 @@ internal sealed class MissionController : IMissionScene
             // An animation of WPF's cannot be raised on its way. A flight of our own goes there instead, or to just above the ground.
             Take(cam);
             _guided = false;
-            _flight = new Flight(new CameraFlight(ToPose(Read(cam)), Kept(end), ReplacedSeconds), ReplacedSeconds, false, null, Now);
+            _flight = new Flight(new CameraFlight(ToPose(Read(cam)), Kept(end), ReplacedSeconds), ReplacedSeconds, false, null, Now, ShownWorldJd);
         }
         var (seen, view) = (Read(cam), ToPose(Read(cam)));
         var kept = Kept(view);
@@ -715,11 +719,23 @@ internal sealed class MissionController : IMissionScene
     /// </summary>
     private void KeepOutOfASmallWorld(PerspectiveCamera cam, CelestialBody world)
     {
-        if (_renderer.AboveShape(world, cam.Position, Math.Min(ClearOfTheGroundRadii, ClearOfTheGroundKm / _renderer.GreatestKm(world))) is not { } raised) return;
-        if (cam.HasAnimatedProperties) Take(cam);
+        double clear = Math.Min(ClearOfTheGroundRadii, ClearOfTheGroundKm / _renderer.GreatestKm(world));
+        if (cam.HasAnimatedProperties)
+        {
+            // An animation of WPF's goes straight to its end and cannot be raised on its way. If the ground is there, a flight of our own goes instead, which is raised below, and ends above the ground.
+            var (from, to, look) = (cam.Position, (Point3D)cam.GetAnimationBaseValue(ProjectionCamera.PositionProperty), (Vector3D)cam.GetAnimationBaseValue(ProjectionCamera.LookDirectionProperty));
+            const int steps = 40;
+            if (!Enumerable.Range(0, steps + 1).Any(k => _renderer.AboveShape(world, from + (double)k / steps * (to - from), clear) is not null)) return;
+            var up = (Vector3D)cam.GetAnimationBaseValue(ProjectionCamera.UpDirectionProperty);
+            if (_renderer.AboveShape(world, to, clear) is { } above) (to, look) = (above, (Vector3D)to + look - (Vector3D)above);
+            Take(cam);
+            _guided = false;
+            _flight = new Flight(new CameraFlight(ToPose(Read(cam)), ToPose((to, look, up)), ReplacedSeconds), ReplacedSeconds, false, null, Now, ShownWorldJd);
+        }
+        if (_renderer.AboveShape(world, cam.Position, clear) is not { } raised) return;
         bool ours = Read(cam) == _left;
-        var look = (Vector3D)cam.Position + cam.LookDirection - (Vector3D)raised;
-        (cam.Position, cam.LookDirection) = (raised, look);
+        var toCraft = (Vector3D)cam.Position + cam.LookDirection - (Vector3D)raised;
+        (cam.Position, cam.LookDirection) = (raised, toCraft);
         if (ours) _left = Read(cam);
     }
 
@@ -733,7 +749,7 @@ internal sealed class MissionController : IMissionScene
         Take(cam);
         var from = ToPose(Read(cam));
         double seconds = gently ? CameraFlight.GentleSeconds(from, end, FlightSeconds) : FlightSeconds;
-        _flight = new Flight(new CameraFlight(from, end, seconds), seconds, clockWaits, finish, Now);
+        _flight = new Flight(new CameraFlight(from, end, seconds), seconds, clockWaits, finish, Now, ShownWorldJd);
         _scene.Redraw();
     }
 

@@ -73,7 +73,7 @@ public static class MissionMessages
                     : string.Create(Inv, $"{name} is not shown on this date. The app shows it until {craft.EndUtc:MMMM d, yyyy} UTC."));
             case MissionState.InOrbit:
                 // Why no marker, where the craft is, and when the marker is back: the gap in the path ends on the day of the landing.
-                string? body = craft.Landing is { } landing ? GroundFacts.For(landing.BodyId).Name : null;
+                string? body = craft.Landing is { } landing ? GroundFacts.For(landing).Name : null;
                 string back = craft.Landing is { } site ? string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, the day its lander touches down") : "the path continues";
                 return new MissionMessage(body is null ? "In orbit" : $"In orbit around {body}", "",
                     $"{Of(m, craft)} is {(body is null ? "in orbit" : $"circling {body}")}. The app has no tracked orbit for it, so no marker shows until {back}.");

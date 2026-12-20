@@ -389,7 +389,7 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         w.Controller.Missions.KeepAboveGround(); // as after every frame of HelixToolkit's
     }
 
-    private static TestWindow Landing(Mission m, DateTime utc, double bodyScale = 1)
+    internal static TestWindow Landing(Mission m, DateTime utc, double bodyScale = 1)
     {
         var w = new TestWindow().Load();
         w.Vm.Missions.StartCommand.Execute(m);

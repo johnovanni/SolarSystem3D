@@ -117,11 +117,11 @@ public class TimeLapseTests(ITestOutputHelper output)
         lapse.Advance(Start + 5, 600, Frame, craft, World);
         Assert.Equal(("", false, false), (lapse.Note, lapse.HoldsCraft, lapse.HoldsWorld));
         lapse.Advance(Start + 5, 5000, Frame, craft, World); // 3.6 s an orbit, 8.9 s a turn of the comet
-        Assert.Equal(("Testcraft circles comet 67P every 5 hours: too fast to show", true, false), (lapse.Note, lapse.HoldsCraft, lapse.HoldsWorld));
+        Assert.Equal(("Testcraft circles comet 67P about every 5 hours: too fast to show", true, false), (lapse.Note, lapse.HoldsCraft, lapse.HoldsWorld));
         Assert.Equal(5, lapse.TripHours!.Value, 0.02);
         lapse.Advance(Start + 5, 86_400, Frame, craft, World);
         Assert.Equal((true, true), (lapse.HoldsCraft, lapse.HoldsWorld));
-        Assert.Equal("Testcraft circles comet 67P every 5 hours: too fast to show", lapse.Note);
+        Assert.Equal("Testcraft circles comet 67P about every 5 hours: too fast to show", lapse.Note);
 
         var alone = new TimeLapse();
         alone.Advance(Start + 5, 86_400, Frame, null, World);
@@ -132,6 +132,55 @@ public class TimeLapseTests(ITestOutputHelper output)
         Assert.Equal(Start + 5, hovers.CraftJd(Start + 5)); // it keeps moving
         lapse.Advance(Start + 5, 0, Frame, craft, World); // the clock was stopped
         Assert.Equal("", lapse.Note);
+    }
+
+    /// <summary>The way of the clock is turned round in the middle of a time lapse, held or catching up: nothing is seen to jump.</summary>
+    [Theory]
+    [InlineData(86_400, 60)] // held
+    [InlineData(1_000, 5)] // on its way back to its place
+    public void TurningTheClockRoundMovesNothing(double rate, int frames)
+    {
+        var craft = Circling();
+        var lapse = new TimeLapse();
+        double jd = Start + 10;
+        void Go(double speed)
+        {
+            jd += speed * Frame / 86_400;
+            lapse.Advance(jd, speed, Frame, craft, World);
+        }
+        for (int k = 0; k < 20; k++) Go(1_000);
+        for (int k = 0; k < 60; k++) Go(86_400);
+        for (int k = 0; k < frames; k++) Go(rate);
+        foreach (int way in new[] { -1, 1, -1 })
+        {
+            Vector3d marker = craft.Track.RelativeAt(lapse.CraftJd(jd)), face = Face(lapse.WorldJd(jd));
+            Go(way * rate);
+            output.WriteLine($"way {way}: the marker moves {Angle(marker, craft.Track.RelativeAt(lapse.CraftJd(jd))):F2} degrees, the comet {Angle(face, Face(lapse.WorldJd(jd))):F2}");
+            Assert.InRange(Angle(marker, craft.Track.RelativeAt(lapse.CraftJd(jd))), 0, 90 * Frame * 1.02 + 0.05);
+            Assert.InRange(Angle(face, Face(lapse.WorldJd(jd))), 0, 90 * Frame * 1.02 + 0.05);
+        }
+    }
+
+    /// <summary>NEAR's orbits of July 2000 took from 17 to 30 hours, at 5 days a second six of them in a second. The note can still be read.</summary>
+    [Fact]
+    public void TheNoteCanBeRead()
+    {
+        var near = MissionCatalog.All.Single(m => m.Id == "near");
+        var craft = new Spacecraft("-93", near.Name, PathData.Default.Track(-93), (_, _) => Vector3d.Zero);
+        Assert.True(SmallWorldCatalog.TryGet("20000433", out var eros));
+        var lapse = new TimeLapse();
+        var seen = new List<(int Frame, string Note)>();
+        double jd = AstroTime.ToJulianDayTT(new DateTime(2000, 5, 1, 0, 0, 0, DateTimeKind.Utc));
+        for (int k = 0; k < 40 / Frame; k++)
+        {
+            jd += MissionPace.OrbitRate * Frame / 86_400;
+            lapse.Advance(jd, MissionPace.OrbitRate, Frame, craft, eros);
+            if (seen.Count == 0 || seen[^1].Note != lapse.Note) seen.Add((k, lapse.Note));
+        }
+        foreach (var (frame, note) in seen) output.WriteLine($"{frame * Frame:F1} s: {note}");
+        Assert.All(seen, s => Assert.StartsWith("NEAR Shoemaker circles Eros about every ", s.Note));
+        Assert.All(seen.Zip(seen.Skip(1)), p => Assert.True((p.Second.Frame - p.First.Frame) * Frame > 2.9, $"a note for {(p.Second.Frame - p.First.Frame) * Frame:F1} s"));
+        Assert.True(seen.Count > 2); // it does change: the orbits did
     }
 
     [Fact]

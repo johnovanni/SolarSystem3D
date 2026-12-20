@@ -5,7 +5,7 @@ Dates are TDB, about a minute ahead of UTC, unless marked UTC.
 
 Credit: NASA/JPL-Caltech, Johns Hopkins University Applied Physics Laboratory, and the NEAR navigation team at JPL. The files are from NASA's Planetary Data System, at NAIF.
 
-**Solid all the way:** every file is fitted to tracking, and from Eros on to pictures too. The first two days after the launch are missing in all of them.
+**Solid all the way:** every file is fitted to tracking, and from Eros on to pictures too. The first 30 hours after the launch are missing in all of them.
 
 ## Sources
 
@@ -112,7 +112,7 @@ catalog of spacecraft, https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action
 
 | Event | In the app | Page |
 |---|---|---|
-| Launch | 1996-02-19 02:59 | Liftoff on 1996-02-17 at 20:43:27: NASA. No file has the first two days, so the clock goes to where the app's path starts. |
+| Launch | 1996-02-19 02:59 | Liftoff on 1996-02-17 at 20:43:27: NASA. No file has the first 30 hours, so the clock goes to where the app's path starts. |
 | Mathilde | 1997-06-27 12:55:55 | 12:56, 1,212 km: NASA, NSSDC. The path is closest at 12:55:55.1, 1,211 km from the center. |
 | Earth | 1998-01-23 07:22:56 | 07:23, 540 km: NASA. The path is closest at 07:22:55.6. |
 | Past Eros | 1998-12-23 18:40:28 | 18:41:23, 3,827 km, after the burn of December 20, 22:00, was cut short: NASA. The path is closest at 18:40:28.4, 55 seconds earlier than the page has it. |

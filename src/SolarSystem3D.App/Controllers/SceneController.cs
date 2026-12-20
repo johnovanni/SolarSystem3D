@@ -62,9 +62,8 @@ public sealed class SceneController
 
         vm.Clock.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName != nameof(vm.Clock.Utc)) return;
-            _worldDirty = true;
-            if (!vm.Clock.IsMovingOn) ResetLapse(); // a date was set: everything is shown where it was then
+            _worldDirty = true; // also for another speed, or none: a time lapse may begin or end
+            if (e.PropertyName == nameof(vm.Clock.Utc) && !vm.Clock.IsMovingOn) ResetLapse(); // a date was set: everything is shown where it was then
         };
         vm.Display.PropertyChanged += (_, _) => _worldDirty = true;
         vm.PropertyChanged += OnViewModelChanged;
@@ -100,6 +99,7 @@ public sealed class SceneController
     /// <summary>Builds the scene of a loaded solar system.</summary>
     internal void Attach(SolarSystem system, CatalogLoadReport report)
     {
+        _ = SmallWorldCatalog.PrepareShapes(); // so that no height keeps the picture waiting later
         _system = system;
         _system.Update(_vm.Clock.JulianDateTT);
         _renderer.SimulationUtc = _vm.Clock.Utc;
@@ -183,7 +183,7 @@ public sealed class SceneController
             if (_vm.Missions.State != state) _missions.StateChangedByItself();
         }
 
-        _lapseSeconds += elapsed.TotalSeconds;
+        _lapseSeconds = Math.Min(0.25, _lapseSeconds + elapsed.TotalSeconds);
         bool bodiesMoved = _worldDirty && now - _lastWorldUpdate >= MinWorldInterval;
         if (bodiesMoved)
         {
@@ -223,17 +223,18 @@ public sealed class SceneController
 
     // ------------------------------------------------------------------ time lapse at a small world
 
-    /// <summary>For a small world in the middle of the view without a mission. A spacecraft has its own.</summary>
+    /// <summary>For a small world in the middle of the view that the mission's craft is not at, or without a mission. A spacecraft has its own.</summary>
     private readonly TimeLapse _lapse = new();
     private double _lapseSeconds; // of real time since it was brought up to date
 
-    private void ResetLapse()
+    /// <summary>A date was set: everything is shown where it was then, with nothing to make up for.</summary>
+    internal void ResetLapse()
     {
         _lapse.Reset();
         if (_system is null) return;
         _system.Craft?.Lapse.Reset();
         foreach (var other in _system.OtherCraft) other.Lapse.Reset();
-        _renderer.HeldWorld = null;
+        _renderer.HeldWorlds = [];
     }
 
     /// <summary>
@@ -246,15 +247,20 @@ public sealed class SceneController
         _lapseSeconds = 0;
         double rate = _vm.Clock.IsRunning && !_missions.ClockWaits ? (_vm.Clock.AutoSecondsPerSecond ?? _vm.Clock.Rate.SecondsPerSecond) * (_vm.Clock.IsReversed ? -1 : 1) : 0;
         var craft = _system!.Craft;
-        string? id = craft is null ? null : craft.IsLandedAt(jd) ? craft.Landing!.BodyId : craft.Track.Covers(jd) ? craft.Track.CenterIdAt(jd) : null;
-        if (id is null || !IsHeldWorld(id, out var world)) IsHeldWorld(_renderer.Origin?.Id ?? "", out world);
-        var lapse = craft?.Lapse ?? _lapse;
-        lapse.Advance(jd, rate, seconds, craft, world);
+        string? id = craft is null ? null : craft.IsLandedAt(jd) ? craft.Landing!.BodyId : craft.Track.Covers(jd) ? craft.Track.CenterIdAt(jd) : null, inTheMiddle = _renderer.Origin?.Id;
+        IsHeldWorld(id ?? "", out var world);
+        IsHeldWorld(inTheMiddle ?? "", out var middle);
+        if (middle == world) middle = null;
+        craft?.Lapse.Advance(jd, rate, seconds, craft, world);
         foreach (var other in _system.OtherCraft) other.Lapse.Advance(jd, rate, seconds, other, world);
-        double shown = lapse.WorldJd(jd);
-        _renderer.HeldWorld = world is not null && shown != jd ? (world.Id, LandingSite.UtcOf(shown)) : null;
-        _vm.Missions.LapseNote = lapse.Note;
-        if (lapse.IsCatchingUp || _system.OtherCraft.Any(c => c.Lapse.IsCatchingUp)) _worldDirty = true; // also with the clock stopped
+        _lapse.Advance(jd, rate, seconds, null, middle);
+        var held = new List<(string, DateTime)>();
+        foreach (var lapse in new[] { craft?.Lapse, _lapse })
+            if (lapse?.WorldId is { } shownId && lapse.WorldJd(jd) is var shown && shown != jd) held.Add((shownId, LandingSite.UtcOf(shown)));
+        _renderer.HeldWorlds = held;
+        // Of what is in view: the craft and the world that it is at, or the other world in the middle.
+        _vm.Missions.LapseNote = middle is not null ? _lapse.Note : craft is not null && (inTheMiddle == craft.Id || (inTheMiddle == id && world is not null)) ? craft.Lapse.Note : "";
+        if (_lapse.IsCatchingUp || craft is { Lapse.IsCatchingUp: true } || _system.OtherCraft.Any(c => c.Lapse.IsCatchingUp)) _worldDirty = true; // also with the clock stopped
     }
 
     /// <summary>Whether a body is a small world that can be held: not a moon, which keeps one face to its planet while it goes round.</summary>
@@ -264,7 +270,8 @@ public sealed class SceneController
     {
         if (_viewport.Camera is not ProjectionCamera cam || _system is null) return;
         double dist = cam.LookDirection.Length;
-        string d = dist < 0.01 ? $"{dist * AuKm:N0} km" : $"{dist:F3} AU";
+        double km = dist * AuKm;
+        string d = km < 1 ? $"{1000 * km:N0} m" : km < 10 ? $"{km:F1} km" : dist < 0.01 ? $"{km:N0} km" : $"{dist:F3} AU";
         int moons = _renderer.VisibleMoons.Count;
         _vm.StatusText = $"Centered on {_renderer.Origin?.Name}   ·   camera distance {d}   ·   {moons} {(moons == 1 ? "moon" : "moons")} in view";
     }

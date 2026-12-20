@@ -75,6 +75,17 @@ public static class SmallWorldCatalog
 
     public static bool TryGet(string bodyId, [NotNullWhen(true)] out SmallWorld? world) => ById.Value.TryGetValue(bodyId, out world);
 
+    /// <summary>
+    /// Makes every shape ready for its heights (<see cref="BodyShape.Prepare"/>) on another thread, once: a tenth of a second and more for some. The moons of Mars, which are drawn without a mission,
+    /// come first.
+    /// </summary>
+    public static Task PrepareShapes() => Prepared.Value;
+
+    private static readonly Lazy<Task> Prepared = new(() => Task.Run(() =>
+    {
+        foreach (var world in All.OrderByDescending(w => w.TrackId is null)) world.Shape?.Prepare();
+    }));
+
     /// <summary>One that a spacecraft visits: its track has the same number as its id.</summary>
     private static SmallWorld Visited(int id, string name, IBodyRotation? spin, double meanRadiusKm, string source) =>
         new(id.ToString(CultureInfo.InvariantCulture), name, spin, ShapeData.Default.Shapes.GetValueOrDefault(id), id, meanRadiusKm, source);

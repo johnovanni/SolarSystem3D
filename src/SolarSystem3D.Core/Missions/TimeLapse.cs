@@ -53,7 +53,7 @@ public sealed class TimeLapse
     public void Reset()
     {
         (_craftLag, _worldLag, _craftWay, _worldTurns, _craftSeen, _worldSeen) = (0, 0, null, null, null, null);
-        Note = "";
+        (Note, _saidFor) = ("", double.PositiveInfinity);
     }
 
     /// <summary>Brings it up to date. Call once a frame, when the clock has moved.</summary>
@@ -62,15 +62,36 @@ public sealed class TimeLapse
     /// <param name="world">The small world in or near the middle of the view, or null.</param>
     public void Advance(double jdTT, double clockRate, double realSeconds, Spacecraft? craft, SmallWorld? world)
     {
-        if (craft != _craft || world != _world || (clockRate != 0 && clockRate < 0 != _backward)) Reset();
+        if (craft != _craft || world != _world) Reset();
         (_craft, _world) = (craft, world);
-        if (clockRate != 0) _backward = clockRate < 0;
+        if (clockRate != 0 && clockRate < 0 != _backward) TurnRound(jdTT);
         double speed = Math.Abs(clockRate) / 86_400; // simulated days a real second
 
         AdvanceCraft(jdTT, speed, realSeconds);
         AdvanceWorld(jdTT, speed, realSeconds);
-        Note = HoldsCraft ? $"{craft!.Name} circles {InText(world)} every {Hours(TripHours!.Value)}: too fast to show"
+        Note = HoldsCraft ? $"{craft!.Name} circles {InText(world)} about every {Hours(SaidHours(TripHours!.Value, realSeconds))}: too fast to show"
             : HoldsWorld ? $"{world!.Name} turns once in {Hours(24 * TurnDays(world.Spin!, jdTT))}: too fast to show" : "";
+    }
+
+    /// <summary>The clock runs the other way now. What is shown stays, and what was behind by a part of a turn is now behind by the rest of it.</summary>
+    private void TurnRound(double jdTT)
+    {
+        _backward = !_backward;
+        _worldLag = _worldLag > 0 ? 1 - _worldLag : 0;
+        _craftLag = _craftLag > 0 && _craft!.Track.TripAt(jdTT) is { Trip: { GoesRound: true } trip } ? Math.Max(0, trip.TurnDays - _craftLag) : 0;
+    }
+
+    private double _saidHours, _saidFor = double.PositiveInfinity; // the length of a trip in the note, and for how many real seconds it has been there
+
+    /// <summary>
+    /// The length of a trip to say: the orbits change all the time, and several pass in a second, so a figure stays while it is right to a tenth, and for three seconds at least.
+    /// </summary>
+    private double SaidHours(double hours, double realSeconds)
+    {
+        const double leastSeconds = 3, rightTo = 0.1;
+        _saidFor += Math.Max(0, realSeconds);
+        if (_saidFor >= leastSeconds && Math.Abs(_saidHours / hours - 1) > rightTo) (_saidHours, _saidFor) = (hours >= 10 ? Math.Round(hours) : hours, 0);
+        return _saidHours;
     }
 
     private void AdvanceCraft(double jdTT, double speed, double realSeconds)

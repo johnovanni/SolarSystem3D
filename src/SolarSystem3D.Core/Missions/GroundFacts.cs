@@ -40,20 +40,29 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     /// <summary>The facts of a body a craft can come down on: Mars ("499"), Titan ("606"), Jupiter ("599") or a small world. Throws <see cref="ArgumentException"/> for any other.</summary>
     public static GroundFacts For(string bodyId) => TryFor(bodyId) ?? throw new ArgumentException($"No craft in the app lands on {bodyId}.", nameof(bodyId));
 
+    /// <summary>The same for a landing: how long a comet takes to turn changes over the years, so it is the turn about the time of the touchdown that counts.</summary>
+    public static GroundFacts For(LandingSite site)
+    {
+        ArgumentNullException.ThrowIfNull(site);
+        return site.BodyFixedKm is null ? For(site.BodyId) : Landed.GetOrAdd(site, s => OfSmallWorld(s.BodyId, AstroTime.ToJulianDayTT(s.TouchdownUtc)) ?? For(s.BodyId));
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<LandingSite, GroundFacts> Landed = new();
+
     /// <summary>The same, or null for a body that no craft comes down on.</summary>
     internal static GroundFacts? TryFor(string bodyId) => bodyId switch
     {
         MarsId => Mars,
         TitanId => Titan,
         JupiterId => Jupiter,
-        _ => Small.GetOrAdd(bodyId, OfSmallWorld),
+        _ => Small.GetOrAdd(bodyId, id => OfSmallWorld(id, AstroTime.J2000)),
     };
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, GroundFacts?> Small = new();
 
     /// <summary>A small world that turns. Its day is a turn: it takes years to go around the Sun and hours to turn, so the two differ by seconds. It has no air.</summary>
-    private static GroundFacts? OfSmallWorld(string bodyId) => ViewLimits.IsSmall(bodyId, out var world) && world.Spin is { } spin
-        ? new(bodyId, world.Name, 86_400 * TimeLapse.TurnDays(spin, AstroTime.J2000), 0, ViewLimits.For(bodyId, 0).NearGroundKm) { IsSmallWorld = true } : null;
+    private static GroundFacts? OfSmallWorld(string bodyId, double jdTT) => ViewLimits.IsSmall(bodyId, out var world) && world.Spin is { } spin
+        ? new(bodyId, world.Name, 86_400 * TimeLapse.TurnDays(spin, jdTT), 0, ViewLimits.For(bodyId, 0).NearGroundKm) { IsSmallWorld = true } : null;
 
     /// <summary>Whether this is a small world with a measured shape, and not a planet or a large moon.</summary>
     internal bool IsSmallWorld { get; private init; }

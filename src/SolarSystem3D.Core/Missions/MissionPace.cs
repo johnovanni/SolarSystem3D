@@ -31,7 +31,7 @@ public static class MissionPace
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(following);
         if (!following.Lands) return null;
-        var stop = following.Landing.TouchdownUtc.AddSeconds(GroundFacts.For(following.Landing.BodyId).SolarDaySeconds);
+        var stop = following.Landing.TouchdownUtc.AddSeconds(GroundFacts.For(following.Landing).SolarDaySeconds);
         return utc < stop ? stop : null;
     }
 
@@ -53,7 +53,7 @@ public static class MissionPace
         var (rate, slowedFor) = Uncapped(m, utc);
         // From the touchdown on, never more than a local day in about 25 real seconds, so that day and night do not flicker. The speed is much lower
         // than this at the touchdown, whatever the next event is, so the limit makes no step. It depends only on the date.
-        if (following.Lands && utc >= following.Landing.TouchdownUtc) rate = Math.Min(rate, GroundFacts.For(following.Landing.BodyId).GroundRate);
+        if (following.Lands && utc >= following.Landing.TouchdownUtc) rate = Math.Min(rate, GroundFacts.For(following.Landing).GroundRate);
         foreach (var (start, end) in OrbitStays(PacedBy(m, following, utc).NaifId))
         {
             double jd = AstroTime.ToJulianDayTT(utc), outside = Math.Max(0, Math.Max(start - jd, jd - end)) * 86_400;
@@ -63,7 +63,7 @@ public static class MissionPace
         // Coming down on a small world the ground must not be held by a time lapse, nor still catch up after one: the craft is shown over the ground.
         if (following.Landing is { BodyFixedKm: not null } site && PathData.Default.Contains(following.NaifId) && site.ComingDownFromJd(PathData.Default.Track(following.NaifId)) is { } from)
         {
-            double turn = GroundFacts.For(site.BodyId).SolarDaySeconds, jd = AstroTime.ToJulianDayTT(utc);
+            double turn = GroundFacts.For(site).SolarDaySeconds, jd = AstroTime.ToJulianDayTT(utc);
             double outside = Math.Max(0, Math.Max((from - jd) * 86_400 - SmallDescentLeadTurns * turn, (jd - AstroTime.ToJulianDayTT(site.TouchdownUtc)) * 86_400));
             double most = turn / SmallDescentTurnSeconds + outside / EaseSeconds;
             if (most < rate) (rate, slowedFor) = (most, m.Events.FirstOrDefault(e => e.Utc == site.TouchdownUtc));

@@ -1,4 +1,4 @@
-"""Makes src/SolarSystem3D.Core/Data/Embedded/Missions/near.paths: NEAR Shoemaker from two days after launch to its landing on Eros, and where Mathilde and Eros are.
+"""Makes src/SolarSystem3D.Core/Data/Embedded/Missions/near.paths: NEAR Shoemaker from 30 hours after launch to its landing on Eros, and where Mathilde and Eros are.
 
 Run from the repository root, in the venv described in README.md:
     python tools/missions/build_near_paths.py fetch|build|reference|check
@@ -163,7 +163,7 @@ def build():
     sw.write(place, [(NEAR, sw.fitted(stretches)), sw.world_track(place, MATHILDE), sw.world_track(place, EROS)])
     sw.credits(place, "Path of NEAR Shoemaker",
                ["Credit: NASA/JPL-Caltech, Johns Hopkins University Applied Physics Laboratory, and the NEAR navigation team at JPL. The files are from NASA's Planetary Data System, at NAIF.", "",
-                "**Solid all the way:** every file is fitted to tracking, and from Eros on to pictures too. The first two days after the launch are missing in all of them."],
+                "**Solid all the way:** every file is fitted to tracking, and from Eros on to pictures too. The first 30 hours after the launch are missing in all of them."],
                stretches, FILES, corrections, approaches,
                ["## The burn of July 3, 1997", "", "NASA's file runs on for 13 hours as if this burn of the engine had not been, and then jumps by 13,025 km onto the next solution. So has JPL Horizons, which",
                 "is made from it. Here the next solution is run back by the Sun's gravity alone. It meets the one before, within 132 km, at 10:38 UTC on July 3, with a change of speed of 269 m/s:",

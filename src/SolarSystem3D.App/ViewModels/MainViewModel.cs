@@ -293,7 +293,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             var known = MissionFacts.At(craft, _system, Clock.Utc);
             // Not our own Moon, which is only near because the craft has just left Earth, and no moon while Galileo's probe falls through Jupiter's air.
-            bool falls = known is { Kind: MissionFactsKind.Descending, Site: { HasGround: false } site } && known.Nearest.HeightKm < GroundFacts.For(site.BodyId).AtmosphereTopKm;
+            bool falls = known is { Kind: MissionFactsKind.Descending, Site: { HasGround: false } site } && known.Nearest.HeightKm < GroundFacts.For(site).AtmosphereTopKm;
             Missions.CloseUpBody = !falls && known?.Moon is { HeightKm: < MissionsViewModel.CloseUpKm, Body.Id: not MissionFacts.MoonId } moon && GlobeCatalog.TryGet(moon.Body.Id, out _) ? moon.Body : null;
             return known is { } facts ? [.. facts.Rows] : [("Position", "None on this date")];
         }

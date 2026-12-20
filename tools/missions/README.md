@@ -358,7 +358,7 @@ The file is 933,908 bytes: 844,000 of them are Juno.
 
 ## NEAR Shoemaker: `build_near_paths.py`
 
-It makes `near.paths`: NEAR (-93) from 1996-02-19 03:00, two days after the launch, to its landing on Eros, 2001-02-12 19:44:15.8 UTC, and where Mathilde and Eros are. All of it is solid.
+It makes `near.paths`: NEAR (-93) from 1996-02-19 03:00, 30 hours after the launch, to its landing on Eros, 2001-02-12 19:44:15.8 UTC, and where Mathilde and Eros are. All of it is solid.
 
 - NASA's file runs on for 13 hours as if the burn of July 3, 1997 had not been. The tool runs the next solution back to the burn by the Sun's gravity, and stops if the two do not meet within 150 km.
 - The landing place of the navigation team must be within 100 m of the app's shape. The last hour of the flight is moved to end on the shape. Both are in `NEAR-CREDITS.md`.

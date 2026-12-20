@@ -150,7 +150,7 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         s.Vm.Clock.IsRunning = true;
         s.Seconds(1);
         output.WriteLine(s.Missions.LapseNote);
-        Assert.StartsWith("NEAR Shoemaker circles Eros every ", s.Missions.LapseNote);
+        Assert.StartsWith("NEAR Shoemaker circles Eros about every ", s.Missions.LapseNote);
         Assert.EndsWith("hours: too fast to show", s.Missions.LapseNote);
         Assert.True(s.Missions.HasNotes);
         var (eros, craft) = (s.System.Body("20000433"), s.Missions.Craft!);
@@ -174,6 +174,199 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         Assert.Equal(craft.PositionAt(jd), craft.Position);
         SmallWorldCatalog.TryGet("20000433", out var world);
         Assert.Equal(world!.Spin!.BodyFixedToEcliptic(s.Vm.Clock.Utc), s.Controller.ShapeAxes(eros)!.Value);
+    });
+
+    private static double Angle(Vector3d a, Vector3d b) => Math.Atan2(Vector3d.Cross(a, b).Length, Vector3d.Dot(a, b)) * 180 / Math.PI;
+
+    /// <summary>The way the camera looks, in the axes that turn with a world as it is drawn.</summary>
+    private static Vector3d LookOver(TestScene s, string id) =>
+        s.Controller.ShapeAxes(s.System.Body(id))!.Value.Transpose() * new Vector3d(s.Camera.LookDirection.X, s.Camera.LookDirection.Y, s.Camera.LookDirection.Z).Normalized();
+
+    /// <summary>On the ground while Eros is held by a time lapse, a notch of the wheel comes closer and does not turn the view over the ground.</summary>
+    [Theory]
+    [InlineData("6 hours / s")]
+    [InlineData("1 day / s")]
+    public void TheWheelDoesNotTurnTheViewInATimeLapse(string speed) => TestApp.OnUiThread(() =>
+    {
+        var s = Started(Get("near"));
+        Set(s, "2001-02-16");
+        s.Missions.IsAuto = false;
+        s.Vm.Clock.Rate = TimeRate.All.Single(r => r.Name == speed);
+        s.Vm.Clock.IsRunning = true;
+        s.Seconds(2);
+        for (int notch = 0; notch < 8; notch++)
+        {
+            Assert.StartsWith("Eros turns once in", s.Missions.LapseNote);
+            var look = LookOver(s, "20000433");
+            s.Controller.Wheel(notch < 4 ? 120 : -120);
+            for (int k = 0; k < 14; k++)
+            {
+                s.Frame();
+                Assert.True(Angle(look, LookOver(s, "20000433")) < 3, $"notch {notch}, frame {k}: turned by {Angle(look, LookOver(s, "20000433")):F0} degrees");
+            }
+        }
+    });
+
+    /// <summary>Reverse is pressed while NEAR's orbits are a time lapse: Eros and the marker stay where they are on the screen.</summary>
+    [Fact]
+    public void TurningTheClockRoundMovesNothing() => TestApp.OnUiThread(() =>
+    {
+        var s = Started(Get("near"));
+        Set(s, "2000-07-25 12:00");
+        s.Vm.Clock.IsRunning = true;
+        s.Seconds(2);
+        var eros = s.System.Body("20000433");
+        for (int k = 0; k < 4; k++)
+        {
+            var (place, face) = (s.Missions.Craft!.Position - eros.Position, s.Controller.ShapeAxes(eros)!.Value * new Vector3d(1, 0, 0));
+            s.Vm.Clock.IsReversed = !s.Vm.Clock.IsReversed;
+            s.Frame();
+            output.WriteLine($"the marker {Angle(place, s.Missions.Craft.Position - eros.Position):F1} degrees, Eros {Angle(face, s.Controller.ShapeAxes(eros)!.Value * new Vector3d(1, 0, 0)):F1}");
+            Assert.InRange(Angle(place, s.Missions.Craft.Position - eros.Position), 0, 12); // its orbit changes a little in 4 hours
+            Assert.InRange(Angle(face, s.Controller.ShapeAxes(eros)!.Value * new Vector3d(1, 0, 0)), 0, 4);
+            for (int n = 0; n < 7 + 5 * k; n++) s.Frame();
+        }
+    });
+
+    /// <summary>A step of an hour out of a time lapse: the view is the usual one for that date at once, with Eros in it.</summary>
+    [Fact]
+    public void AStepOutOfATimeLapseKeepsTheWorldInView() => TestApp.OnUiThread(() =>
+    {
+        var s = Started(Get("near"));
+        Set(s, "2000-07-25 12:00");
+        for (int k = 0; k < 6; k++)
+        {
+            s.Vm.Clock.IsRunning = true;
+            for (int n = 0; n < 40 + k; n++) s.Frame();
+            Assert.NotEqual("", s.Missions.LapseNote);
+            s.Vm.Clock.IsRunning = k % 2 == 0;
+            s.Vm.StepCommand.Execute(k % 3 == 0 ? "-1h" : "+1h");
+            s.Frame();
+            s.Frame();
+            double off = FromMiddle(s, s.System.Body("20000433").Position);
+            output.WriteLine($"step {k}: Eros is {off:F1} degrees from the middle");
+            Assert.InRange(off, 0, 22);
+        }
+    });
+
+    /// <summary>With the clock stopped, in whichever frame, the time lapse ends: the note goes, and everything comes to its true place.</summary>
+    [Fact]
+    public void AStoppedClockEndsTheTimeLapse() => TestApp.OnUiThread(() =>
+    {
+        var s = Started(Get("near"));
+        var eros = s.System.Body("20000433");
+        Set(s, "2000-07-25 12:00");
+        for (int k = 0; k < 12; k++)
+        {
+            s.Vm.Clock.IsRunning = true;
+            for (int n = 0; n < 30 + k; n++) s.Frame(1 / 50.0);
+            if (k % 2 == 0) s.Frame(0.12); // slow enough for everything to be drawn in this frame, with nothing left for the next
+            s.Vm.Clock.IsRunning = false;
+            Vector3d? face = null;
+            for (int n = 0; n < 300; n++)
+            {
+                s.Frame(1 / 50.0);
+                if (n == 60) s.Vm.SelectedBody = n % 2 == 0 ? eros : s.Missions.Craft;
+                var now = s.Controller.ShapeAxes(eros)!.Value * new Vector3d(1, 0, 0);
+                if (face is { } was) Assert.True(Angle(was, now) < 90 * 0.25, $"stop {k}, frame {n}: Eros snapped round by {Angle(was, now):F0} degrees");
+                face = now;
+            }
+            Assert.Equal("", s.Missions.LapseNote);
+            Assert.Equal(s.Missions.Craft!.PositionAt(s.System.JulianDateTT), s.Missions.Craft.Position);
+        }
+    });
+
+    /// <summary>During NEAR's orbits the user goes to look at Bennu: that is held too, and the note is about Bennu.</summary>
+    [Fact]
+    public void AnotherSmallWorldInTheMiddleIsHeldToo() => TestApp.OnUiThread(() =>
+    {
+        var s = Started(Get("near"));
+        Set(s, "2000-07-25 12:00");
+        s.Vm.Clock.IsRunning = true;
+        s.Seconds(2);
+        var bennu = s.System.Body("20101955");
+        s.Vm.SelectedBody = bennu;
+        s.Vm.CenterOnSelectedCommand.Execute(null);
+        s.Settle();
+        s.Seconds(1);
+        Assert.Equal("Bennu turns once in 4.3 hours: too fast to show", s.Missions.LapseNote);
+        var face = s.Controller.ShapeAxes(bennu)!.Value * new Vector3d(1, 0, 0);
+        s.Seconds(1);
+        Assert.InRange(Angle(face, s.Controller.ShapeAxes(bennu)!.Value * new Vector3d(1, 0, 0)), 0, 1);
+        s.Vm.SelectedBody = s.System.Body("599");
+        s.Vm.CenterOnSelectedCommand.Execute(null);
+        s.Settle();
+        s.Seconds(1);
+        Assert.Equal("", s.Missions.LapseNote); // nothing of that is in view
+    });
+
+    /// <summary>The sides of the view cube, on the ground of Eros: the camera goes to each, over the ground where that is in the way, and stays there.</summary>
+    [Fact]
+    public void TheViewCubeWorksOnASmallWorld() => TestWindow.Run(() =>
+    {
+        using var w = MissionSceneLandingTests.Landing(Get("near"), LandingSites.Near.TouchdownUtc.AddHours(30));
+        var eros = w.Vm.System!.Find("433 Eros")!;
+        Assert.True(SmallWorldCatalog.TryGet("20000433", out var world));
+        double Height(Point3D? point = null)
+        {
+            var p = point ?? w.Camera().Position;
+            var at = new Vector3d(p.X, p.Y, p.Z) + w.Vm.Missions.Craft!.Position - eros.Position;
+            return world!.Shape!.HeightKm(w.Controller.ShapeAxes(eros)!.Value.Transpose() * at * AuKm);
+        }
+        int blocked = 0;
+        foreach (var look in new[] { new Vector3D(1, 0, 0), new Vector3D(-1, 0, 0), new Vector3D(0, 1, 0), new Vector3D(0, -1, 0), new Vector3D(0, 0, 1), new Vector3D(0, 0, -1) })
+        {
+            var from = w.Camera().Position;
+            w.Controller.Missions.Press();
+            w.Viewport.CameraController!.ChangeDirection(look, Math.Abs(look.Z) > 0.5 ? new Vector3D(0, 1, 0) : new Vector3D(0, 0, 1), 500);
+            w.Controller.Missions.Release();
+            // HelixToolkit's own move goes straight there, and here that stands still. If Eros is in the way, the app's own flight takes its place, around it.
+            var to = w.Camera().Position;
+            var clock = new System.Windows.Media.Animation.Point3DAnimation(from, to, TimeSpan.FromSeconds(0.5), System.Windows.Media.Animation.FillBehavior.Stop).CreateClock();
+            w.Camera().ApplyAnimationClock(ProjectionCamera.PositionProperty, clock); // at its start, as in the first frame
+            clock.Controller!.SeekAlignedToLastTick(TimeSpan.Zero, System.Windows.Media.Animation.TimeSeekOrigin.BeginTime);
+            Assert.True((w.Camera().Position - from).Length < 1e-12);
+            bool through = Enumerable.Range(1, 40).Any(k => Height(from + k / 40.0 * (to - from)) < 0.02);
+            output.WriteLine($"{look}: from {Height(from):F1} km up to {Height(to):F1}, {w.Camera().LookDirection.Length * AuKm:F1} km from the craft, at the lowest {Enumerable.Range(0, 41).Min(k => Height(from + k / 40.0 * (to - from))):F1}; {Vector3D.AngleBetween(w.Camera().LookDirection, look):F0} degrees");
+            w.Controller.Frame(w.Now(1 / 30.0));
+            Assert.Equal(through, !w.Camera().HasAnimatedProperties);
+            blocked += through ? 1 : 0;
+            bool under = Height(to) < 0.03;
+            for (int k = 0; k < 60; k++)
+            {
+                w.Controller.Frame(w.Now(1 / 30.0));
+                Assert.True(Height() > 0.02, $"{look}: {Height():F3} km above the ground");
+            }
+            w.StopAnimations();
+            w.Seconds(0.5);
+            var there = w.Camera().LookDirection;
+            w.Seconds(3);
+            double off = Vector3D.AngleBetween(look, w.Camera().LookDirection);
+            output.WriteLine($"{look}: {off:F0} degrees off, {Height():F2} km up");
+            Assert.True(Vector3D.AngleBetween(there, w.Camera().LookDirection) < 1, $"{look}: the view is taken back");
+            Assert.True(under || off < 1, $"{look}: {off:F0} degrees off"); // it got there, unless that is under the ground
+        }
+        Assert.InRange(blocked, 1, 5);
+    });
+
+    /// <summary>The first height above a shape takes a tenth of a second and more, so every shape is made ready off the drawing thread, soon after the start.</summary>
+    [Fact]
+    public void TheShapesAreMadeReadyInTheBackground() => TestApp.OnUiThread(() =>
+    {
+        _ = new TestScene();
+        var shapes = SmallWorldCatalog.All.Where(w => w.Shape is not null).ToList();
+        Assert.Equal(13, shapes.Count);
+        Assert.True(SmallWorldCatalog.PrepareShapes().Wait(TimeSpan.FromSeconds(30)));
+        Assert.All(shapes, w => Assert.True(w.Shape!.IsPrepared));
+    });
+
+    /// <summary>On the ground of Eros the status line counts in meters.</summary>
+    [Fact]
+    public void TheStatusLineSaysHowNearTheCameraIs() => TestApp.OnUiThread(() =>
+    {
+        var s = Started(Get("near"));
+        Set(s, "2001-02-12 19:44:10");
+        Assert.Matches(@"camera distance \d{3} m", s.Vm.StatusText);
     });
 
     /// <summary>Without a mission too: Bennu turns in 4.3 hours, and the speed that the app starts with is a day a second.</summary>
