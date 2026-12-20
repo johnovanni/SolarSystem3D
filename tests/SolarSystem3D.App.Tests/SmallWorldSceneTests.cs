@@ -2,6 +2,7 @@ using System.Windows.Media.Media3D;
 using AstroCore.Astronomy;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.Simulation;
+using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.SmallWorlds;
 using Xunit.Abstractions;
@@ -137,6 +138,58 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         output.WriteLine($"by hand, to {s.Vm.Clock.Utc:u}: the marker {marker:F0} degrees in four seconds at most, Eros {world:F0}");
         Assert.InRange(marker, 10, 375);
         Assert.InRange(world, 10, 375);
+    });
+
+    /// <summary>Dawn's lowest orbits took 4.4 and 5.4 hours, at 5 days a second 27 and 22 of them in a second. That is what the time lapse was made for.</summary>
+    [Theory]
+    [InlineData("2012-02-01", "20000004", "Vesta")]
+    [InlineData("2016-03-01", "20000001", "Ceres")]
+    public void NothingFlickersInTheLowestOrbit(string utc, string id, string name) => TestApp.OnUiThread(() =>
+    {
+        var s = Started(Get("dawn"));
+        Set(s, utc);
+        Assert.True(s.Controller.IsDrawnAsShape(s.System.Body(id)));
+        s.Vm.Clock.IsRunning = true;
+        var (marker, world) = Fastest(s, id, 300);
+        output.WriteLine($"to {s.Vm.Clock.Utc:u}: the marker {marker:F0} degrees in four seconds at most, {name} {world:F0}; {s.Missions.LapseNote}");
+        Assert.InRange(marker, 0, 375);
+        Assert.InRange(world, 0, 375);
+        Assert.StartsWith($"Dawn circles {name} about every ", s.Missions.LapseNote);
+    });
+
+    /// <summary>The map lies on its world where the names are: the bright spots of Ceres in the crater Occator. Seen from right above, the middle of the picture is much brighter than around it.</summary>
+    [Fact]
+    public void TheBrightSpotsAreInOccator() => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow().Load();
+        w.Vm.Clock.IsRunning = false;
+        w.Vm.Clock.Utc = Utc("2016-03-01");
+        var ceres = w.Vm.System!.Body("20000001");
+        w.Vm.SelectedBody = ceres;
+        w.Vm.CenterOnSelectedCommand.Execute(null);
+        w.StopAnimations();
+        w.Vm.Display.ShowEclipticGrid = w.Vm.Display.ShowSelectedOrbit = w.Vm.Display.LabelDwarfPlanets = false;
+        SmallWorldCatalog.TryGet("20000001", out var world);
+        // At the hour when the Sun stands highest over Occator, from right above it.
+        double latitude = 19.82 * Math.PI / 180, longitude = -120.67 * Math.PI / 180;
+        var place = new Vector3d(Math.Cos(latitude) * Math.Cos(longitude), Math.Cos(latitude) * Math.Sin(longitude), Math.Sin(latitude));
+        var noon = Enumerable.Range(0, 110).Select(k => Utc("2016-03-01").AddMinutes(5 * k)).MaxBy(t => Vector3d.Dot(world!.Spin!.BodyFixedToEcliptic(t) * place, -ceres.PositionAt(AstroTime.ToJulianDayTT(t)).Normalized()));
+        w.Vm.Clock.Utc = noon;
+        w.Seconds(0.5);
+        Assert.True(SpinWait.SpinUntil(() => { TestWindow.Pump(System.Windows.Threading.DispatcherPriority.Background); return w.Controller.WhenGlobesIdle().IsCompleted; }, TimeSpan.FromSeconds(30)));
+        var up = w.Controller.ShapeAxes(ceres)!.Value * place;
+        var way = new Vector3D(up.X, up.Y, up.Z) * (1_200 / AuKm);
+        (w.Camera().Position, w.Camera().LookDirection, w.Camera().UpDirection) = ((Point3D)way, -way, new Vector3D(0, 0, 1));
+        w.Seconds(0.2);
+        double middle = w.Brightness(0, 0, 10), around = new[] { (120, 0), (-120, 0), (0, 120), (0, -120) }.Average(p => w.Brightness(p.Item1, p.Item2, 10));
+        output.WriteLine($"{middle:F0} in the middle, {around:F0} around it");
+        Assert.True(middle > 1.2 * around);
+        w.Vm.Display.LabelFeatures = true;
+        w.Seconds(0.2);
+        var names = FeatureNames.Load("ceres.tsv").Select(f => f.Name).Intersect(TestWindow.Texts(w.Root)).ToList();
+        output.WriteLine(string.Join(", ", names));
+        Assert.True(names.Count > 5); // not Occator itself: the name of Ceres stands there, as it is selected
+        Assert.Contains(TestWindow.Texts(w.Root), t => t.Contains("Occator are salt") || t.Contains("pictures by Dawn"));
     });
 
     /// <summary>At a day a second Eros holds still, the orbit stands as a ring and the marker rests on it, the note says why, and the date goes on. With the clock stopped, all is at its true place soon.</summary>
@@ -356,7 +409,7 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
     {
         _ = new TestScene();
         var shapes = SmallWorldCatalog.All.Where(w => w.Shape is not null).ToList();
-        Assert.Equal(13, shapes.Count);
+        Assert.Equal(14, shapes.Count); // 13 measured ones, and the smooth one of Ceres
         Assert.True(SmallWorldCatalog.PrepareShapes().Wait(TimeSpan.FromSeconds(30)));
         Assert.All(shapes, w => Assert.True(w.Shape!.IsPrepared));
     });

@@ -1,4 +1,4 @@
-"""Prepare the feature-name tables for the Earth, Moon, Mars, Mercury, Venus, Pluto, Io, Europa, Ganymede, Callisto, Titan and Triton globes.
+"""Prepare the feature-name tables for the Earth, Moon, Mars, Mercury, Venus, Pluto, Io, Europa, Ganymede, Callisto, Titan and Triton globes, and for Vesta and Ceres.
 
 Output: src/SolarSystem3D.Core/Data/Embedded/Features/<body>.tsv, UTF-8, tab-separated, header
     name  lat  lon_east  diameter_km  type  key
@@ -57,6 +57,11 @@ MOON_OF_PLANET_KEYS = {
     "callisto": ["Valhalla", "Asgard", "Adlinda", "Burr"],
     "titan": ["Xanadu", "Shangri-La", "Kraken Mare", "Ligeia Mare", "Adiri"],
     "triton": ["Bubembe Regio", "Cipango Planum", "Slidr Sulci", "Leviathan Patera", "Mazomba"],
+}
+# Vesta has had two zeros of longitude. The Gazetteer has the IAU's ("Claudia Double Prime", east longitude), as the app's map and shape have.
+WORLD_KEYS = {
+    "vesta": ["Rheasilvia", "Veneneia", "Marcia", "Claudia", "Divalia Fossae"],
+    "ceres": ["Occator", "Ahuna Mons", "Kerwan", "Haulani", "Dantu", "Cerealia Facula"],
 }
 APOLLO_11_GAZETTEER = "Statio Tranquillitatis"
 # NASA NSSDCA, "Apollo Landing Site Coordinates" (last updated 06 March 2017), lunar module positions from LRO
@@ -185,7 +190,7 @@ def prepare_pluto():
 
 
 def prepare_moons_of_planets():
-    for body, keys in MOON_OF_PLANET_KEYS.items():
+    for body, keys in (MOON_OF_PLANET_KEYS | WORLD_KEYS).items():
         print(f"== {body.capitalize()}")
         write_tsv(body, gazetteer_rows(gazetteer(body.upper()), keys), keys)
 

@@ -27,7 +27,7 @@ there is no global composite, and the cloud-top rotation period is "roughly 4 to
 
 ## Scripts
 
-1. **`prepare_maps.py [stage1|stage2|opal|all]`** writes `earth.jpg`, `moon.jpg` and `mars.jpg` (Stage 1), and `mercury.jpg`,
+1. **`prepare_maps.py [stage1|stage2|moons|worlds|opal|all]`** writes `earth.jpg`, `moon.jpg` and `mars.jpg` (Stage 1), and `mercury.jpg`,
    `venus-radar.jpg` and `pluto.jpg` (Stage 2: USGS GeoTIFFs with no overviews, downloaded whole, 0.2 to 0.8 GB, plus the
    product pages' small JPEGs; each result is compared with that JPEG, best shift must be 0, 0; Pluto's columns are rolled
    because its GeoTIFF is centered on 180°). `jupiter.jpg`, `saturn.jpg`, `uranus.jpg` and `neptune.jpg` come from Hubble OPAL (Jupiter: its color preview, 19 MB; Saturn, Uranus, Neptune: a composite of the three FITS mosaics

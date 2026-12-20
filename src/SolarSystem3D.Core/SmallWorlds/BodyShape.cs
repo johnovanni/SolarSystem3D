@@ -24,6 +24,30 @@ public sealed class BodyShape
         _boxes = new Lazy<Boxes>(() => new Boxes(_corners, _triangles));
     }
 
+    /// <summary>A smooth shape with three radii, in km, along the axes that turn with the world; the last is the one to the poles.</summary>
+    /// <param name="around">How many corners around the equator; half as many steps from pole to pole.</param>
+    public static BodyShape Ellipsoid(double aKm, double bKm, double cKm, int around)
+    {
+        int rows = around / 2;
+        var corners = new List<Vector3d> { new(0, 0, cKm) };
+        for (int row = 1; row < rows; row++)
+            for (int k = 0; k < around; k++)
+            {
+                double polar = Math.PI * row / rows, longitude = 2 * Math.PI * k / around;
+                corners.Add(new(aKm * Math.Sin(polar) * Math.Cos(longitude), bKm * Math.Sin(polar) * Math.Sin(longitude), cKm * Math.Cos(polar)));
+            }
+        corners.Add(new(0, 0, -cKm));
+        int At(int row, int k) => 1 + (row - 1) * around + k % around;
+        var triangles = new List<int>();
+        for (int k = 0; k < around; k++)
+        {
+            triangles.AddRange([0, At(1, k), At(1, k + 1)]);
+            for (int row = 1; row < rows - 1; row++) triangles.AddRange([At(row, k), At(row + 1, k), At(row + 1, k + 1), At(row, k), At(row + 1, k + 1), At(row, k + 1)]);
+            triangles.AddRange([corners.Count - 1, At(rows - 1, k + 1), At(rows - 1, k)]);
+        }
+        return new BodyShape(corners, triangles);
+    }
+
     public IReadOnlyList<Vector3d> CornersKm => _corners;
 
     /// <summary>Corner numbers, three to a triangle, counterclockwise seen from outside.</summary>

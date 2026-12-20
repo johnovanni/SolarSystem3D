@@ -141,7 +141,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Arrokoth" => TimeSpan.FromMinutes(30), // an asteroid, passed much nearer than a moon
                 "Mathilde" => TimeSpan.FromMinutes(30), // NEAR
                 "Past Eros" => TimeSpan.FromHours(2), // slowly, and at thousands of km
-                "Into orbit" or "At the comet" or "Philae falls silent" or "At Ryugu" or "Leaving Ryugu" or "At Bennu" or "Leaving Bennu" or "Apophis passes Earth" or "At Apophis" => TimeSpan.FromHours(12), // at a walking pace
+                "Into orbit" or "At the comet" or "Philae falls silent" or "At Ryugu" or "Leaving Ryugu" or "At Bennu" or "Leaving Bennu" or "Apophis passes Earth" or "At Apophis" or "At Vesta" or "Low over Vesta" or "Leaving Vesta" or "At Ceres" or "Low over Ceres" or "The last orbits" or "Dawn falls silent" => TimeSpan.FromHours(12), // at a walking pace
                 "Steins" or "Lutetia" or "Torifune" => TimeSpan.FromMinutes(30), // Rosetta and Hayabusa2
                 "Home" => TimeSpan.FromDays(1.5), // Earth
                 "Philae is released" or "A new crater" or "The capsule is released" => TimeSpan.FromMinutes(20),
@@ -277,12 +277,15 @@ public class MissionCatalogTests(ITestOutputHelper output)
 
     /// <summary>The same for the missions to asteroids and comets, which come after the others.</summary>
     [Theory]
-    [InlineData("", "near rosetta hayabusa2 osiris-rex")]
-    [InlineData("asteroid", "near rosetta hayabusa2 osiris-rex")]
-    [InlineData("comet", "near rosetta hayabusa2 osiris-rex")] // by the name of the group
+    [InlineData("", "near rosetta dawn hayabusa2 osiris-rex")]
+    [InlineData("asteroid", "near rosetta dawn hayabusa2 osiris-rex")]
+    [InlineData("comet", "near rosetta dawn hayabusa2 osiris-rex")] // by the name of the group
     [InlineData("lander", "near rosetta hayabusa2")]
     [InlineData("landing", "near rosetta osiris-rex")]
     [InlineData("eros", "near")]
+    [InlineData("vesta", "dawn")]
+    [InlineData("ceres", "dawn")]
+    [InlineData("ion", "dawn")]
     [InlineData("67p", "rosetta")]
     [InlineData("philae", "rosetta")]
     [InlineData("abydos", "rosetta")]

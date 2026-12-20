@@ -50,7 +50,7 @@ tools/maps/verify_opal_longitude.py and CREDITS.md). The output's -180 edge is a
 bilinearly (the sources are coarser than the output except Jupiter's, which is 1.14 times coarser).
 
 Downloads go to tools/maps/.cache/downloads/ (git-ignored). Run with the venv in tools/maps/.cache/venv:
-    python -I tools/maps/prepare_maps.py [stage1|stage2|moons|opal|all] [--no-verify]
+    python -I tools/maps/prepare_maps.py [stage1|stage2|moons|worlds|opal|all] [--no-verify]
 """
 import hashlib
 import math
@@ -112,6 +112,15 @@ MOONS = {
     "Triton": dict(tif=USGS_MOSAIC + "Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif", size=(14138, 7069, 3), radius=1350000.0, lon0=0.0, out="triton.jpg",
                    sharp=USGS_MOSAIC + "Triton_Voyager2_Orthographic_RGB_Mosaic_600m.tif"),
 }
+
+# The two large worlds that Dawn went to. USGS copies of DLR's mosaics from the camera's pictures, black and white, simple cylindrical, planetocentric latitude on a sphere, east-positive, center 0.
+# Vesta has had two zeros of longitude: USGS has turned this mosaic by 150 degrees to the one that the IAU approved (the crater Claudia at 146 degrees east), which the app's spin of Vesta has too.
+# The Ceres mosaic is listed on its page only for "Map a Planet"; the file itself is in the same store as the others.
+WORLDS = {
+    "Vesta": dict(tif=USGS_MOSAIC + "Vesta_Dawn_FC_HAMO_Mosaic_Global_74ppd.tif", size=(26704, 13352, 1), radius=255000.0, lon0=0.0, out="vesta.jpg", quality=75),
+    "Ceres": dict(tif="https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Ceres_Dawn_FC_DLR_global_59ppd_Feb2016.cub", size=(21093, 10546, 1), radius=470000.0, lon0=0.0, out="ceres.jpg", quality=56),
+}
+# The qualities keep the two together within 2.4 MB. Ceres is grainy, and needs more bytes than Vesta.
 
 TRITON_PLAIN = (115, 112, 107)  # also GlobeCatalog.cs, PlainColor
 
@@ -235,12 +244,14 @@ def report_shift(name, table):
         raise SystemExit(f"{name}: the best alignment is not (0, 0); stop and investigate")
 
 
-def save_jpeg(rgb, name):
+def save_jpeg(rgb, name, quality=JPEG_QUALITY, gray=False):
     img = Image.fromarray(np.clip(np.rint(rgb), 0, 255).astype(np.uint8), "RGB")
+    if gray:
+        img = img.convert("L")
     assert img.size == (WIDTH, HEIGHT), img.size
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / name
-    img.save(path, "JPEG", quality=JPEG_QUALITY, optimize=True)
+    img.save(path, "JPEG", quality=quality, optimize=True)
     print(f"  wrote {path.relative_to(ROOT)} ({path.stat().st_size:,} bytes, sha256 {sha256(path)})")
 
 
@@ -448,6 +459,19 @@ def prepare_moons():
         black = (rgb.max(axis=2) <= 8).mean(axis=1)
         print(f"  black: {100 * (black * area).sum() / area.sum():.2f}% of the globe")
         save_jpeg(rgb, spec["out"])
+
+
+def prepare_worlds():
+    for name, spec in WORLDS.items():
+        print(f"== {name}")
+        path = download(spec["tif"], CACHE / name.lower() / spec["tif"].rsplit("/", 1)[1])
+        print(f"  source sha256 {sha256(path)}")
+        out = resample_global_geotiff(path, spec["radius"], spec["lon0"], spec["size"])
+        rgb = np.repeat(out, 3, axis=2)
+        area = np.cos(np.radians(90 - (np.arange(HEIGHT) + 0.5) * 180 / HEIGHT))
+        black = (rgb.max(axis=2) <= 8).mean(axis=1)
+        print(f"  black: {100 * (black * area).sum() / area.sum():.2f}% of the globe, all of it at latitudes {[round(90 - (r + 0.5) * 180 / HEIGHT, 1) for r in np.flatnonzero(black > 0.5)[[0, -1]]] if (black > 0.5).any() else 'nowhere'}")
+        save_jpeg(rgb, spec["out"], spec["quality"], gray=True)
 
 
 def close_holes(valid, deg, pitch):
@@ -831,7 +855,7 @@ def prepare_opal(verify):
 def main():
     args = sys.argv[1:]
     verify = "--no-verify" not in args
-    which = next((a for a in args if a in ("stage1", "stage2", "moons", "opal", "all")), "all")
+    which = next((a for a in args if a in ("stage1", "stage2", "moons", "worlds", "opal", "all")), "all")
     if which in ("stage1", "all"):
         prepare_earth(verify)
         prepare_moon()
@@ -840,6 +864,8 @@ def main():
         prepare_stage2(verify)
     if which in ("moons", "all"):
         prepare_moons()
+    if which in ("worlds", "all"):
+        prepare_worlds()
     if which in ("stage2", "opal", "all"):
         prepare_opal(verify)
     return 0

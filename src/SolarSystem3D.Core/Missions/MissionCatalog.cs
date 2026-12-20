@@ -31,6 +31,7 @@ public static class MissionCatalog
     private const string JunoSource = "JPL's Juno navigation team (JPL Horizons)";
 
     /// <summary>The last whole second of JPL's plan for Juno, where its path ends (JUNO-CREDITS.md).</summary>
+    private static readonly DateTime DawnEnd = new(2043, 10, 27, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime OsirisEnd = new(2030, 3, 19, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime Hayabusa2End = new(2027, 3, 2, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime JunoEnd = new(2028, 9, 2, 1, 35, 50, DateTimeKind.Utc);
@@ -61,7 +62,7 @@ public static class MissionCatalog
     private static readonly TimeSpan EntrySlow = TimeSpan.FromMinutes(5), LandingSlow = TimeSpan.FromMinutes(10);
 
     /// <summary>The heading of the craft that went to asteroids and comets.</summary>
-    private const string JaxaSource = "JAXA, Hayabusa2 path files (NAIF archive); from September 2023 JPL Horizons", Ryugu = "20162173", Bennu = "20101955";
+    private const string JaxaSource = "JAXA, Hayabusa2 path files (NAIF archive); from September 2023 JPL Horizons", Ryugu = "20162173", Bennu = "20101955", Vesta = "20000004", Ceres = "20000001", DawnSource = "NASA/JPL, Dawn's final reconstruction (JPL Horizons)";
     private const string OsirisSource = "NASA and KinetX, OSIRIS-REx path files (NAIF archive); the plan after March 2027 from JPL Horizons";
     private const string EsaSource = "ESA, Rosetta path files (ESA's SPICE archive at NAIF)";
     private const string SmallWorldsGroup = "Asteroids and comets";
@@ -482,6 +483,29 @@ public static class MissionCatalog
                       {
                           [PathLabel.Calculated] = "Worked out from the release and the comet's gravity. By itself it would end 10 seconds late and 7 m from the first touch.",
                           [PathLabel.Tracked] = "Worked out between pictures of Philae and its shadow, a print on the ground and the touches that it felt. Good to a few meters.",
+                      } },
+              ] },
+
+        // Dawn. Every date and fact is from a page that was read, listed in DAWN-CREDITS.md under "Event sources".
+        new Mission("dawn", "Dawn", SmallWorldsGroup, "NASA", Utc("2007-09-27 11:34"), -203, Array.AsReadOnly(new[]
+        {
+            Launch("2007-09-27 12:40", "Dawn lifted off from Cape Canaveral, Florida, at 11:34 UTC. The path starts an hour later. Its ion engines push weakly, but for years."),
+            Planet("Mars", "2009-02-18 00:27:58", "499", "Dawn swings past Mars, about 550 km up. The pull of Mars sends it on toward the asteroid belt."),
+            Event("At Vesta", "2011-07-16 04:47", "Vesta's gravity catches Dawn. Vesta is about 520 km wide, and has a huge old crater around its south pole.", SmallOrbitSlow, "the arrival at Vesta", Vesta),
+            Event("Low over Vesta", "2011-12-12 12:00", "Dawn circles Vesta every 4.4 hours, about 210 km up, and takes pictures for nearly five months.", SmallOrbitSlow, "the lowest orbit", Vesta),
+            Event("Leaving Vesta", "2012-09-05 06:26", "Dawn leaves Vesta for Ceres. No craft had gone into orbit around one world beyond Earth and then set out for another.", SmallOrbitSlow, "the departure", Vesta),
+            Event("At Ceres", "2015-03-06 12:39", "Ceres catches Dawn, 61,000 km away. Ceres is the nearest dwarf planet, 940 km wide, and no craft had been to any before.", SmallOrbitSlow, "the arrival at Ceres", Ceres),
+            Event("Low over Ceres", "2015-12-13 12:00", "Dawn circles Ceres every 5.4 hours, 385 km up. Turn on \"Feature names\" to find Occator: its bright spots are salt, left by water from below.", SmallOrbitSlow, "the low orbit", Ceres),
+            Event("The last orbits", "2018-06-09 12:00", "Dawn's last orbits are long and narrow. Once in 27 hours it passes only some 35 km above the ground.", SmallOrbitSlow, "the last orbits", Ceres),
+            Event("Dawn falls silent", "2018-10-31 12:00", "Out of fuel for turning, Dawn can no longer point at Earth. It stays in orbit around Ceres for decades.", SmallOrbitSlow, "the last signal", Ceres),
+        })) { SearchWords = "asteroid vesta ceres ion dwarf planet orbiter", Source = DawnSource, EndUtc = DawnEnd,
+              Craft = [
+                  new MissionCraft("dawn", "Dawn", -203) { Source = DawnSource, EndUtc = DawnEnd,
+                      EndNote = "JPL's prediction for Dawn ends here, in October 2043. It may stay in orbit around Ceres much longer.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "JPL's final reconstruction from radio tracking. The app keeps every orbit, within about 100 m of it.",
+                          [PathLabel.Predicted] = "JPL's prediction from the last tracking. What the craft did to itself after its last signal is not known.",
                       } },
               ] },
 

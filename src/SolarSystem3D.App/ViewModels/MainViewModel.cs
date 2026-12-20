@@ -340,7 +340,13 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (Core.SmallWorlds.SmallWorldCatalog.TryGet(b.Id, out var world) && world.Shape is not null)
         {
-            rows.Add(("Shape", "As measured from pictures or by laser. Plain gray: not its real color."));
+            if (world.Map is { } map)
+            {
+                rows.Add(("Surface map", map.Caption));
+                rows.Add(("Map credit", map.Credit));
+            }
+            rows.Add(("Shape", world.IsSmooth ? "A smooth ball, flattened by its turning, with the measured radii."
+                : world.Map is not null ? "As measured from pictures." : "As measured from pictures or by laser. Plain gray: not its real color."));
             rows.Add(("Shape credit", world.Source));
         }
 

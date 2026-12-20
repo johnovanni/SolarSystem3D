@@ -33,10 +33,20 @@ public static class SmallWorldCatalog
     private static readonly Lazy<IReadOnlyList<SmallWorld>> LazyAll = new(() =>
     [
         Visited(20000001, "Ceres", Steady(291.42763, 66.76033, 170.309, 952.1532635), 469.7,
-            "Park et al. (2016), doi:10.1038/nature18955; spin: NAIF's dawn_ceres_v06.tpc"),
+            "Park et al. (2016), doi:10.1038/nature18955; spin: NAIF's dawn_ceres_v06.tpc") with
+        {
+            // The radii are those of the same paper. Its hills are 8 km high at most, and the orbits of Dawn were never lower than 35 km.
+            Shape = BodyShape.Ellipsoid(483.1, 481.0, 445.9, 180), IsSmooth = true,
+            Map = new WorldMap("ceres.jpg", "Black-and-white pictures by Dawn, 2015. The bright spots in the crater Occator are salt. The last 8° around the south pole were in darkness (black).",
+                "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA; Roatsch et al. (2016); USGS Astrogeology", "ceres.tsv"),
+        },
         Visited(20000004, "Vesta", new IauRotationModel(new(new(309.06109533038847, -0.2252128522309539, 0.0002980197183368481),
                 new(42.23238610238792, -0.0521838177833105, 0.0001118346176992791), new(284.643097580454, 1617.333129223909, 5.2334553e-12), [])), 261.46,
-            "Park et al. (2025), doi:10.1038/s41550-025-02533-7"),
+            "Park et al. (2025), doi:10.1038/s41550-025-02533-7") with
+        {
+            Map = new WorldMap("vesta.jpg", "Black-and-white pictures by Dawn, 2011 and 2012. The last 14° around the north pole were in darkness (black).",
+                "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA; Roatsch et al. (2012); USGS Astrogeology", "vesta.tsv"),
+        },
         Visited(20000021, "Lutetia", Steady(51.80, 10.83, 94.2 - 164.7, 1057.751519), 49.17, // its shape counts longitude from 164.7° east of the spin figures
             "Farnham (2013), NASA Planetary Data System, RO-A-OSINAC/OSIWAC-5-LUTETIA-SHAPE-V1.0"),
         Visited(20000243, "Ida", Steady(348.76, 87.12, 265.95, -1864.6280070), 15.67, // its shape has its north where the IAU now has the south

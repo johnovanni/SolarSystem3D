@@ -42,7 +42,7 @@ public class SmallWorldRideTests(ITestOutputHelper output)
     [InlineData("1000012", 2.64)]
     [InlineData("20101955", 0.289)]
     [InlineData("20000433", 17.6)]
-    [InlineData("20000001", 469.7)]
+    [InlineData("20000001", 483.1)]
     public void TheCameraComesAsCloseAsTheWorldIsSmall(string id, double radius)
     {
         var near = ViewLimits.For(id, 5 * radius);

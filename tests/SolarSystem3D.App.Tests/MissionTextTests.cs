@@ -212,7 +212,7 @@ public class MissionTextTests
     {
         var missions = TestApp.ViewModel(out _).Missions;
         Assert.Equal(["Mars", "Outer planets", "Asteroids and comets"], missions.Groups.Select(g => g.Name));
-        Assert.Equal(["NEAR Shoemaker", "Rosetta and Philae", "Hayabusa2", "OSIRIS-REx"], missions.Groups[2].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["NEAR Shoemaker", "Rosetta and Philae", "Dawn", "Hayabusa2", "OSIRIS-REx"], missions.Groups[2].Missions.Select(m => m.Mission.Name));
         Assert.Equal(["Pioneer 10", "Pioneer 11", "Voyager 1", "Voyager 2", "Galileo", "Cassini–Huygens", "New Horizons", "Juno"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
         Assert.Equal("NASA, launched 1972", missions.Groups[1].Missions[0].Mission.FlownBy);
         // Inside Mars, in order of launch, as the catalog has them.

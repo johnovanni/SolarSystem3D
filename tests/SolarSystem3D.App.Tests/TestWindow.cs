@@ -265,6 +265,23 @@ internal sealed class TestWindow : IDisposable
         Layout();
     }
 
+    /// <summary>How bright the 3D view is around a point, from 0 to 255: the mean of a square, with the point counted from the middle of the view, in pixels to the right and down.</summary>
+    public double Brightness(int right, int down, int half)
+    {
+        Layout();
+        var view = Viewport;
+        var picture = new System.Windows.Media.Imaging.RenderTargetBitmap((int)view.ActualWidth, (int)view.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        picture.Render(view);
+        int side = 2 * half + 1;
+        var pixels = new byte[4 * side * side];
+        // The view may stand somewhere inside its parent, which Render counts in.
+        var offset = VisualTreeHelper.GetOffset(view);
+        picture.CopyPixels(new Int32Rect((int)(view.ActualWidth / 2 + offset.X) + right - half, (int)(view.ActualHeight / 2 + offset.Y) + down - half, side, side), pixels, 4 * side, 0);
+        double sum = 0;
+        for (int k = 0; k < pixels.Length; k += 4) sum += (pixels[k] + pixels[k + 1] + pixels[k + 2]) / 3.0;
+        return sum / (side * side);
+    }
+
     public void SavePng(string path)
     {
         Layout();

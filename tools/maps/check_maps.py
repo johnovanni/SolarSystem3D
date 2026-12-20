@@ -143,6 +143,22 @@ STAGE2_PAIRS.update({
     ],
 })
 
+# Vesta and Ceres (Dawn). Named features of the Gazetteer, far from 0 and 180 degrees, against their mirror images: a map in Vesta's other system of longitudes, 150 degrees off, fails too.
+WORLD_PAIRS = {
+    "vesta.jpg": [
+        ("Albalonga Catena (7S 73E) brighter than 7S 73W", (-7.2, 72.6), (-7.2, -72.6), 1.25),
+        ("13N 48E brighter than Aricia Tholus (13N 48W), the darkest hill", (13.4, 48.5), (13.4, -48.5), 1.3),
+        ("Robigalia Catena (14S 20E) brighter than 38N 162W", (-14.0, 19.8), (37.7, -162.2), 1.3),
+        ("10S 80E brighter than Neptunalia Dorsa (45S 81E)", (-10.0, 80.7), (-45.1, 80.7), 1.2),
+    ],
+    "ceres.jpg": [
+        ("Cerealia Facula in Occator (20N 120W) brighter than 20N 120E", (19.7, -120.4), (19.7, 120.4), 1.25),
+        ("Haulani (6N 11E) brighter than 6N 11W", (5.8, 10.8), (5.8, -10.8), 1.15),
+        ("Occator brighter than 20S 121W", (19.8, -120.7), (-19.8, -120.7), 1.25),
+    ],
+}
+WORLDS_BUDGET_BYTES = int(2.4 * 1024 * 1024)
+
 # Maps whose east-west direction no luminance pair can test (no persistent asymmetric feature): wrong orientation -> reason.
 EAST_WEST_NOT_CHECKABLE = {
     name: "no persistent east-west feature; direction established by the rotation A -> B drift test in verify_opal_longitude.py (CREDITS.md)"
@@ -233,7 +249,7 @@ def main():
     maps_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parents[2] / "src" / "SolarSystem3D.App" / "Assets" / "Maps")
     ok = True
-    for stage, table, budget in (("Stage 1", PAIRS, BUDGET_BYTES), ("Stage 2", STAGE2_PAIRS, STAGE2_BUDGET_BYTES)):
+    for stage, table, budget in (("Stage 1", PAIRS, BUDGET_BYTES), ("Stage 2", STAGE2_PAIRS, STAGE2_BUDGET_BYTES), ("Vesta and Ceres", WORLD_PAIRS, WORLDS_BUDGET_BYTES)):
         total = 0
         for name, pairs in table.items():
             map_ok, nbytes = check_map(maps_dir, name, pairs)

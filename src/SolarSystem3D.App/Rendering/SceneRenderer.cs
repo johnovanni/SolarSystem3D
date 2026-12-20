@@ -92,6 +92,7 @@ public sealed class SceneRenderer
         _options.PropertyChanged += (_, _) => _layersDirty = true;
         _globes = new GlobeRenderer(viewport);
         _globes.MapApplied += (_, _) => GlobeMapApplied?.Invoke(this, EventArgs.Empty);
+        _shapes.MapApplied += (_, _) => GlobeMapApplied?.Invoke(this, EventArgs.Empty);
         _sun = new SunGlobe(sunPictures, viewport.Dispatcher, m => { if (_system?.Sun is { } s) _globes.SetPicture(s, m); });
         _sun.Changed += (_, _) => SunPictureChanged?.Invoke(this, EventArgs.Empty);
 
@@ -347,7 +348,7 @@ public sealed class SceneRenderer
     public DateTime SimulationUtc { get; set; }
 
     /// <summary>Completes when no globe map is being decoded. UI thread only.</summary>
-    public Task WhenGlobesIdle() => _globes.WhenIdle();
+    public Task WhenGlobesIdle() => Task.WhenAll(_globes.WhenIdle(), _shapes.WhenIdle());
 
     /// <summary>Raised when a globe's map has been applied, so the view can be refreshed (a larger map may now be due).</summary>
     public event EventHandler? GlobeMapApplied;
@@ -421,7 +422,7 @@ public sealed class SceneRenderer
                 _globes.Attach(body, model, globe);
                 if (body == system.Sun) _sun.Color = color;
             }
-            else _shapes.Attach(body, model); // Phobos and Deimos
+            else _shapes.Attach(body, model); // Phobos, Deimos and Ceres
 
             if (body is Planet planet)
             {
@@ -761,6 +762,9 @@ public sealed class SceneRenderer
     /// <summary>A moon that looks large gets a finer ball, while the corners of the simple one are still too small to see. There are hundreds of moons, so the others keep it.</summary>
     private void UseFineBalls(Projector proj)
     {
+        if (_options.ShowDwarfPlanets)
+            foreach (var dwarf in _system!.DwarfPlanets)
+                if (_shapes.Contains(dwarf) && IsLargeEnoughForItsShape(proj, dwarf) && _shapes.ShowShape(dwarf)) PlaceShape(dwarf); // Ceres, with its map
         if (!_options.ShowMoons) return;
         foreach (var (body, model) in _spheres)
         {
@@ -865,7 +869,7 @@ public sealed class SceneRenderer
                          .OrderBy(m => m.IsIrregular).ThenByDescending(m => m.RadiusKm))
                 Label(m, MoonLabel, LooksLarge(proj2, m), 11); // a moon that is passed keeps its name, below that of the spacecraft if need be
         }
-        _globes.PlaceFeatureLabels(proj, _labels, _options.LabelFeatures, _options.ShowMoons, _options.ShowDwarfPlanets, Hidden);
+        _globes.PlaceFeatureLabels(proj, _labels, _options.LabelFeatures, _options.ShowMoons, _options.ShowDwarfPlanets, Hidden, () => _shapes.PlaceFeatureLabels(proj, _labels, Hidden));
         if (_options.LabelAsteroids && _options.ShowAsteroids)
         {
             int placed = 0;

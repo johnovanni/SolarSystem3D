@@ -67,7 +67,7 @@ public class ShapeSceneTests(ITestOutputHelper output)
         s.Vm.ResetViewCommand.Execute(null);
         s.StopAnimations();
         s.Seconds(0.2);
-        if (body is not NaturalSatellite) Assert.False(s.Controller.IsDrawnAsShape(body));
+        if (body is not (NaturalSatellite or DwarfPlanet)) Assert.False(s.Controller.IsDrawnAsShape(body)); // those are in the scene all the time
     });
 
     /// <summary>Eros, Bennu, the comet and Phobos fill a quarter to two thirds of the view's height.</summary>
@@ -208,6 +208,9 @@ public class ShapeSceneTests(ITestOutputHelper output)
     [InlineData("rosetta", "-226", "20000021", "2010-07-10T15:44:00Z")]
     [InlineData("rosetta", "-226", "20002867", "2008-09-05T18:38:00Z")]
     [InlineData("near", "-93", "20000253", "1997-06-27T12:57:00Z")]
+    [InlineData("hayabusa2", "-37", "20162173", "2018-06-30T14:13:00Z")]
+    [InlineData("osiris-rex", "-64", "20101955", "2018-12-02T12:00:00Z")]
+    [InlineData("dawn", "-203", "20000004", "2011-07-24T12:00:00Z")]
     public void PicturesToCompareWithPhotos(string missionId, string craftId, string id, string utc)
     {
         string? folder = Environment.GetEnvironmentVariable("SOLARSYSTEM3D_PHOTOS_OUT");

@@ -1,9 +1,9 @@
 # Mission path tools
 
-Eleven tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
+Twelve tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
 `build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, `build_newhorizons_paths.py` New Horizons,
-`build_galileo_paths.py` Galileo and its probe, `build_juno_paths.py` Juno, `build_near_paths.py` NEAR Shoemaker, `build_rosetta_paths.py` Rosetta and Philae, `build_hayabusa2_paths.py` Hayabusa2 and MASCOT, and `build_osirisrex_paths.py` OSIRIS-REx and its capsule (the last ten at
-the end). What the tools of the
+`build_galileo_paths.py` Galileo and its probe, `build_juno_paths.py` Juno, `build_near_paths.py` NEAR Shoemaker, `build_rosetta_paths.py` Rosetta and Philae, `build_hayabusa2_paths.py` Hayabusa2 and MASCOT, `build_osirisrex_paths.py` OSIRIS-REx and its capsule, and `build_dawn_paths.py` Dawn
+(the last eleven at the end). What the tools of the
 missions to small worlds share is in `small_worlds.py`.
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
@@ -442,3 +442,23 @@ and Apophis are. `fetch` downloads 1.1 GB. The files' checksums are in `osirisre
 | Forecasts | up to 962 km off when the next tracking began |
 
 The file is 772,708 bytes.
+
+## Dawn: `build_dawn_paths.py`
+
+It makes `dawn.paths`: Dawn (-203) from an hour after the launch, 2007-09-27, with every orbit of Vesta and Ceres, to the end of JPL's prediction, 2043-10-28; and where the two are. `fetch` asks Horizons for half a
+million positions, every 2 minutes to 6 hours.
+
+- **JPL's path is a chain of solutions,** and where one ends and the next begins somewhere else, samples on both sides must not be mixed. `slices` finds those places by Horizons' own speeds: a step that misses what the
+  speeds at its ends make of it, though its neighbors do not. There the path is cut, and the earlier side eased onto the later one.
+- **After the last signal** JPL has a prediction for 25 years, 8,000 orbits of 27 hours. Two months of it are kept, and its last four weeks. In between the app says that Dawn is in orbit, and draws none.
+
+### Result (2026-12-20)
+
+| | |
+|---|---|
+| Mars | 542 km, as published |
+| The lowest orbit of Vesta | 4.41 hours (published 4.35), 173 to 254 km above a ball of 261 km (published about 210) |
+| The lowest of Ceres | 5.47 hours (5.4), 365 to 393 km up (385); in the last orbits about 30 km at the lowest (35), 27.4 hours (27) |
+| Moves | 541 km at most from the Sun, in years of ion drive; 243 km from Vesta, a week after leaving; 39 km from Ceres, before the arrival |
+
+The file is 2,519,444 bytes, the largest of all.

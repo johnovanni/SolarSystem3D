@@ -62,3 +62,8 @@ Right ascension and declination of the pole, and the angle W of the prime meridi
 | Arrokoth | The New Horizons team's `nh_arrokoth_002.tpc`, made with the shape |
 | Mathilde | Worked out here. The archive's table (`253mathimg.tab`) says over which place of Mathilde the craft and the Sun stood for each of 25 pictures, and NEAR's path says where they were. Pole: right ascension 91.2, declination 89.7 degrees. One turn takes 17.406 days (Mottola et al. 1995, as given at https://en.wikipedia.org/wiki/253_Mathilde) |
 | Torifune, Apophis | Not used: they are balls. Apophis tumbles |
+
+## Ceres
+
+Ceres is nearly round, and has no measured shape in the app: it is a smooth ball with three radii, 483.1 x 481.0 x 445.9 km (Park et al., 2016, doi:10.1038/nature18955), made when the app starts.
+It has the volume of a ball of 469.7 km.

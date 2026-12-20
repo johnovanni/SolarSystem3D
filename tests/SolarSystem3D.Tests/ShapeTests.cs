@@ -14,7 +14,7 @@ public class ShapeTests(ITestOutputHelper output)
 
     internal static Vector3d Vector(JsonElement e) => new(e[0].GetDouble(), e[1].GetDouble(), e[2].GetDouble());
 
-    private static IEnumerable<SmallWorld> Shaped => SmallWorldCatalog.All.Where(w => w.Shape is not null);
+    private static IEnumerable<SmallWorld> Shaped => SmallWorldCatalog.All.Where(w => w.Shape is not null && !w.IsSmooth);
 
     private static SmallWorld World(string id) => SmallWorldCatalog.TryGet(id, out var w) ? w : throw new InvalidOperationException(id);
 

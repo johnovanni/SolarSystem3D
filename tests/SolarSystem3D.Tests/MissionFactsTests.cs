@@ -36,7 +36,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
                 Assert.True(facts is not null, $"{m.Name}, {e.Name}: no facts");
                 Assert.Contains(e.LookAtBodyId, new[] { facts.Nearest.Body.Id, facts.Moon?.Body.Id, facts.Asteroid?.Body.Id });
                 // Pluto, a dwarf planet, and it is the nearest one at Arrokoth too. In the asteroid belt Ceres can be nearest, as at Gaspra.
-                Assert.True(facts.Nearest.Body is Planet || m.Id == "new-horizons" || facts.Asteroid is not null || facts.Kind is MissionFactsKind.OnTheGround or MissionFactsKind.Descending);
+                Assert.True(facts.Nearest.Body is Planet || m.Id is "new-horizons" or "dawn" || facts.Asteroid is not null || facts.Kind is MissionFactsKind.OnTheGround or MissionFactsKind.Descending);
                 // A planet without moons (Venus, passed twice by Cassini) has none to name (controller's ruling on Task 3). The app names a moon only
                 // where it has the moon's tracked position, so Cassini's Jupiter, 9.7 million km away, and its events in orbit around Saturn may name
                 // none: the moon is required for a flyby within 5 million km on a path with no long stay in orbit, the limits of the other two rulings.
@@ -110,7 +110,9 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
             {
                 var facts = At(m, utc);
                 if (facts is null) break; // Hayabusa2's forecast ends in 2027
+                if (facts.Kind == MissionFactsKind.InOrbit) continue; // Dawn, silent around Ceres: that is all that is said
                 bool passing = PathData.Default.Track(m.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc)) == facts.Nearest.Body.Id;
+                if (passing && facts.Nearest.Body.Id is "499" or "20000001") continue; // Dawn: the app has no tracked places of the two moons of Mars, and Ceres has none
                 if (passing) Assert.NotNull(facts.Moon);
                 else Assert.True(facts.Moon is null || facts.Moon.Body.Name == "Moon" || utc.Year is 1974 or 1979 or 1980 or 1981 or 1986 or 1989); // 1974: Pioneer 11 passes while Jupiter is still nearest to Pioneer 10
             }

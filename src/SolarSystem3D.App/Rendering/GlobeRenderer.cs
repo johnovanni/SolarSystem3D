@@ -233,11 +233,13 @@ public sealed class GlobeRenderer
     /// Call after planet and moon labels so those keep priority. With <paramref name="enabled"/> false it only clears the dots.
     /// </summary>
     /// <param name="hidden">True for a scene point hidden behind another ball (a globe's own face is handled by the horizon test).</param>
-    public void PlaceFeatureLabels(Projector proj, LabelOverlay labels, bool enabled, bool showMoons, bool showDwarfPlanets, Func<Point3D, bool> hidden)
+    /// <param name="others">Places the names of the small worlds that have a map, and says where (<see cref="ShapeRenderer.PlaceFeatureLabels"/>).</param>
+    public void PlaceFeatureLabels(Projector proj, LabelOverlay labels, bool enabled, bool showMoons, bool showDwarfPlanets, Func<Point3D, bool> hidden, Func<IEnumerable<Point3D>>? others = null)
     {
         var dots = new Point3DCollection();
         if (enabled)
         {
+            foreach (var at in others?.Invoke() ?? []) dots.Add(at);
             foreach (var g in _globes.Values)
             {
                 if (g.Orientation is not { } orientation || !GlobeLayers.IsShown(g.Body, showMoons, showDwarfPlanets)) continue;
@@ -306,7 +308,7 @@ public sealed class GlobeRenderer
         return new BlackAreas(pixels, plain.PixelWidth, plain.PixelHeight, spec.FilledNorthOf, spec.PlainColor);
     }
 
-    private static BitmapSource Decode(string file, int width)
+    internal static BitmapSource Decode(string file, int width)
     {
         var bitmap = new BitmapImage();
         bitmap.BeginInit();
