@@ -1,6 +1,6 @@
 # Missions Stage 3B2: Pioneer 10 and 11, Galileo, New Horizons and Juno Implementation Plan
 
-**Status:** approved by the owner on 2026-12-17 ("Build as planned"). Being built on the local branch `missions-outer-five`.
+**Status:** approved by the owner on 2026-12-17 ("Build as planned"). Built, tried by the owner, and merged into main on 2026-12-19 ("push it").
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
