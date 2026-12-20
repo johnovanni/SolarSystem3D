@@ -1,6 +1,6 @@
 # Mission path tools
 
-Twelve tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
+Thirteen tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
 `build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, `build_newhorizons_paths.py` New Horizons,
 `build_galileo_paths.py` Galileo and its probe, `build_juno_paths.py` Juno, `build_near_paths.py` NEAR Shoemaker, `build_rosetta_paths.py` Rosetta and Philae, `build_hayabusa2_paths.py` Hayabusa2 and MASCOT, `build_osirisrex_paths.py` OSIRIS-REx and its capsule, and `build_dawn_paths.py` Dawn
 (the last eleven at the end). What the tools of the
@@ -462,3 +462,19 @@ million positions, every 2 minutes to 6 hours.
 | Moves | 541 km at most from the Sun, in years of ion drive; 243 km from Vesta, a week after leaving; 39 km from Ceres, before the arrival |
 
 The file is 2,519,444 bytes, the largest of all.
+
+## Mercury and Venus: `build_inner_paths.py`
+
+One tool for the five missions to the inner planets, with the mission as its first word: `build_inner_paths.py mariner2 fetch` and so on. It writes `MISSION.paths` and `MISSION-CREDITS.md`
+for each, and uses the helpers of `small_worlds.py`; Venus and Mercury are where the app has them.
+
+### Mariner 2
+
+JPL Horizons, object -2: one path, John D. Anderson's fit to the Doppler tracking of the Venus encounter, integrated back to the course correction and on to Earth. The course correction is an
+instantaneous burn of 467.5 m/s at 1962-09-05 00:00 TDB, so no series is sampled across it. Solid over the eight days of the flyby, dashed (Calculated) before and after.
+
+| | |
+|---|---|
+| Venus | 34,897 km above a ball of 6,051.8 km at 19:54:37 UTC; NASA has 34,773 and 34,854 km at 19:59:28 UT |
+| The file | 5,308 bytes; within 0.2 km of Horizons near Venus and 5 km in the cruise |
+

@@ -30,8 +30,11 @@ public static class MissionCatalog
 
     private const string JunoSource = "JPL's Juno navigation team (JPL Horizons)";
 
+    private const string Mariner2Source = "John D. Anderson's path, fitted to the tracking at Venus (JPL Horizons)";
+
     /// <summary>The last whole second of JPL's plan for Juno, where its path ends (JUNO-CREDITS.md).</summary>
     private static readonly DateTime DawnEnd = new(2043, 10, 27, 23, 58, 0, DateTimeKind.Utc);
+    private static readonly DateTime Mariner2End = new(1962, 12, 31, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime OsirisEnd = new(2030, 3, 19, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime Hayabusa2End = new(2027, 3, 2, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime JunoEnd = new(2028, 9, 2, 1, 35, 50, DateTimeKind.Utc);
@@ -65,7 +68,7 @@ public static class MissionCatalog
     private const string JaxaSource = "JAXA, Hayabusa2 path files (NAIF archive); from September 2023 JPL Horizons", Ryugu = "20162173", Bennu = "20101955", Vesta = "20000004", Ceres = "20000001", DawnSource = "NASA/JPL, Dawn's final reconstruction (JPL Horizons)";
     private const string OsirisSource = "NASA and KinetX, OSIRIS-REx path files (NAIF archive); the plan after March 2027 from JPL Horizons";
     private const string EsaSource = "ESA, Rosetta path files (ESA's SPICE archive at NAIF)";
-    private const string SmallWorldsGroup = "Asteroids and comets";
+    private const string SmallWorldsGroup = "Asteroids and comets", InnerGroup = "Mercury and Venus";
 
     /// <summary>An asteroid passed at thousands of km and slowly, as NEAR passed Eros, is seen for hours. A craft that comes into orbit around one does so at a walking pace.</summary>
     private static readonly TimeSpan FarAsteroidSlow = TimeSpan.FromHours(2), SmallOrbitSlow = TimeSpan.FromHours(12);
@@ -576,6 +579,23 @@ public static class MissionCatalog
                       {
                           [PathLabel.Tracked] = "Worked out from the craft's radio tracking and its pictures of the capsule as it left.",
                           [PathLabel.Calculated] = "NASA's simulation of the fall, from the release as it was and the weather of the day. The real capsule landed 3.5 minutes sooner.",
+                      } },
+              ] },
+
+        // Mariner 2. Every date and fact is from a page that was read, listed in MARINER2-CREDITS.md under "Event sources".
+        new Mission("mariner-2", "Mariner 2", InnerGroup, "NASA", Utc("1962-08-27 06:53:14"), -2, Array.AsReadOnly(new[]
+        {
+            Launch("1962-08-27 07:20", "Mariner 2 lifted off from Cape Canaveral at 06:53 UTC. Its first days of tracking are lost, so the path is worked back from Venus."),
+            Other("Course correction", "1962-09-05 00:00", "the course correction", "Late on September 4, Mariner 2 fires its engine for about 34 minutes, to aim at Venus."),
+            Planet("Venus", "1962-12-14 19:54:37", "299", "Mariner 2 passes Venus at about 34,900 km, the first craft to reach another planet. It finds Venus far too hot for life."),
+        })) { SearchWords = "flyby first planet 1962", Source = Mariner2Source, EndUtc = Mariner2End,
+              Craft = [
+                  new MissionCraft("mariner-2", "Mariner 2", -2) { Source = Mariner2Source, EndUtc = Mariner2End,
+                      EndNote = "The path ends here, at the end of 1962. NASA heard Mariner 2 until January 3, 1963, 87 million km from Earth.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "Fitted to the Doppler tracking of the flyby, the only tracking that is left. Its distance from Venus agrees with NASA's figures of 1962.",
+                          [PathLabel.Calculated] = "Worked out from the fit to the flyby, with one burn for the course correction. The tracking of these weeks is lost.",
                       } },
               ] },
     });

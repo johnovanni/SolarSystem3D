@@ -112,6 +112,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
                 if (facts is null) break; // Hayabusa2's forecast ends in 2027
                 if (facts.Kind == MissionFactsKind.InOrbit) continue; // Dawn, silent around Ceres: that is all that is said
                 bool passing = PathData.Default.Track(m.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc)) == facts.Nearest.Body.Id;
+                if (passing && facts.Nearest.Body.Id is "299" or "199") continue; // Venus and Mercury have no moons
                 if (passing && facts.Nearest.Body.Id is "499" or "20000001") continue; // Dawn: the app has no tracked places of the two moons of Mars, and Ceres has none
                 if (passing) Assert.NotNull(facts.Moon);
                 else Assert.True(facts.Moon is null || facts.Moon.Body.Name == "Moon" || utc.Year is 1974 or 1979 or 1980 or 1981 or 1986 or 1989); // 1974: Pioneer 11 passes while Jupiter is still nearest to Pioneer 10
@@ -286,7 +287,8 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         foreach (var m in MissionCatalog.All)
             for (var utc = m.Events[0].Utc; utc.Year < 1990; utc = utc.AddDays(9))
             {
-                var labels = At(m, utc).Rows.Select(r => r.Label).ToList();
+                if (At(m, utc) is null) break; // Mariner 2's path ends in 1962
+                var labels = At(m, utc)!.Rows.Select(r => r.Label).ToList();
                 Assert.Equal(labels.Distinct(), labels);
             }
     }

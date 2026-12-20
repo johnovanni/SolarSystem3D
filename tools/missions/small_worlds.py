@@ -369,7 +369,7 @@ def credits(place, title, intro, path, files, corrections, approaches, after=())
             raise SystemExit(f"{place.credits} has lost its '{EVENT_HEADING}' heading; nothing written there.")
         events = content[content.index(EVENT_HEADING):]
     size = lambda km: f"{km:,.0f} km" if km >= 100 else f"{km:.1f} km" if km >= 1 else f"{1000 * km:.0f} m"
-    lines = [f"# {title}: sources and credits", "", f"`{place.key}.paths` is made by `tools/missions/build_{place.key}_paths.py`, which also writes this page down to the event sources.",
+    lines = [f"# {title}: sources and credits", "", f"`{place.key}.paths` is made by `tools/missions/{getattr(place, 'tool', f'build_{place.key}_paths.py')}`, which also writes this page down to the event sources.",
              "Dates are TDB, about a minute ahead of UTC, unless marked UTC.", "", *intro, "", "## Sources", "", "| Craft | From | Label | Source | From the center of |", "|---|---|---|---|---|"]
     last = None
     for s in path:

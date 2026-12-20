@@ -211,8 +211,9 @@ public class MissionTextTests
     public void TheListIsGroupedAndCanBeSearched()
     {
         var missions = TestApp.ViewModel(out _).Missions;
-        Assert.Equal(["Mars", "Outer planets", "Asteroids and comets"], missions.Groups.Select(g => g.Name));
+        Assert.Equal(["Mars", "Outer planets", "Asteroids and comets", "Mercury and Venus"], missions.Groups.Select(g => g.Name));
         Assert.Equal(["NEAR Shoemaker", "Rosetta and Philae", "Dawn", "Hayabusa2", "OSIRIS-REx"], missions.Groups[2].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Mariner 2"], missions.Groups[3].Missions.Select(m => m.Mission.Name));
         Assert.Equal(["Pioneer 10", "Pioneer 11", "Voyager 1", "Voyager 2", "Galileo", "Cassini–Huygens", "New Horizons", "Juno"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
         Assert.Equal("NASA, launched 1972", missions.Groups[1].Missions[0].Mission.FlownBy);
         // Inside Mars, in order of launch, as the catalog has them.
@@ -236,7 +237,7 @@ public class MissionTextTests
         Assert.Empty(missions.Groups);
         Assert.Equal("No mission found for \"Apollo\".", missions.NothingFound);
         missions.FindText = "";
-        Assert.Equal([8, 8, MissionCatalog.All.Count - 16], missions.Groups.Select(g => g.Missions.Count));
+        Assert.Equal([8, 8, MissionCatalog.All.Count(m => m.Group == "Asteroids and comets"), MissionCatalog.All.Count(m => m.Group == "Mercury and Venus")], missions.Groups.Select(g => g.Missions.Count));
         Assert.Equal("", missions.NothingFound);
     }
 

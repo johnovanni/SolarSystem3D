@@ -111,6 +111,15 @@ is 1 bar. Left out, as they are explained: dates one day apart only because it w
 | 78 | **How wide Ceres is at its equator.** 966.4 × 962.0 km (Park and others 2019, seen as quoted on Wikipedia) and 964.4 × 964.2 km (JPL's Small-Body Database, from the paper of 2016). | The second is a fit along the axes of the map, so a long axis that lies between them would be smeared out. That is our reading. | Explained in part; the app has Ceres round at the equator, 964.2 km, as in the Dawn team's own file |
 | 79 | **How long Dawn's low orbits took.** At Vesta 4.35 hours (JPL) and 4.41 in the path; at Ceres 5.4 hours and 5.47. | JPL's are averages or rounded, and these are measured over one turn against the stars. | Explained in part; the messages say 4.4 and 5.4 hours |
 
+
+## Mercury and Venus
+
+Added 2026-12-20 (stage 3C2). Sources and links are in the *-CREDITS.md pages of each mission, in `src/SolarSystem3D.Core/Data/Embedded/Missions/`.
+
+| # | What disagrees | Why it is interesting | Status |
+|---|---|---|---|
+| 80 | **When Mariner 2 passed Venus.** 19:59:28 UT by NASA (its catalog and its mission page), 19:54:37 UTC by the path that John D. Anderson fitted to the Doppler tracking (19:55:19 TDB in Horizons' notes). His distance agrees with NASA's within 0.4%. | Nearly five minutes, at 6.7 km/s about 1,900 km along the way. The figure of 1962 may be the time of the closest approach in the navigation of the day, or a time on Earth's clock. That is our guess. | Open; the app uses the path's time, disclosed in the credits |
+
 ## Moons
 
 | # | What disagrees | Why it is interesting | Status |

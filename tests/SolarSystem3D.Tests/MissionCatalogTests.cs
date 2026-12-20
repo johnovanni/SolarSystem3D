@@ -273,7 +273,15 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("Gusev", "spirit")]
     [InlineData("Utopia", "tianwen-1")]
     public void SearchFindsNamesAndEvents(string text, string ids) =>
-        Assert.Equal(ids, string.Join(' ', MissionCatalog.Search(text).Where(m => m.Group != "Asteroids and comets").Select(m => m.Id)));
+        Assert.Equal(ids, string.Join(' ', MissionCatalog.Search(text).Where(m => m.Group is not ("Asteroids and comets" or "Mercury and Venus")).Select(m => m.Id)));
+
+    /// <summary>The same for the missions to Mercury and Venus, which come last.</summary>
+    [Theory]
+    [InlineData("mariner", "mariner-2")]
+    [InlineData("1962", "mariner-2")]
+    [InlineData("first planet", "mariner-2")]
+    public void SearchFindsTheMissionsToMercuryAndVenus(string text, string ids) =>
+        Assert.Equal(ids, string.Join(' ', MissionCatalog.Search(text).Where(m => m.Group == "Mercury and Venus").Select(m => m.Id)));
 
     /// <summary>The same for the missions to asteroids and comets, which come after the others.</summary>
     [Theory]
@@ -304,7 +312,9 @@ public class MissionCatalogTests(ITestOutputHelper output)
     {
         var found = MissionCatalog.Search(text).ToList();
         Assert.Equal(ids, string.Join(' ', found.Where(m => m.Group == "Asteroids and comets").Select(m => m.Id)));
-        Assert.All(found.SkipWhile(m => m.Group != "Asteroids and comets"), m => Assert.Equal("Asteroids and comets", m.Group));
+        // They come together, after the others and before those to Mercury and Venus.
+        Assert.All(found.SkipWhile(m => m.Group != "Asteroids and comets"), m => Assert.Contains(m.Group, new[] { "Asteroids and comets", "Mercury and Venus" }));
+        Assert.All(found.SkipWhile(m => m.Group != "Mercury and Venus"), m => Assert.Equal("Mercury and Venus", m.Group));
     }
 
     // ------------------------------------------------------------------ the Pioneers
@@ -463,7 +473,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     public void TheEightMarsMissionsAreListedWithTheirEvents()
     {
         Assert.Equal(MarsIds, MissionCatalog.All.Where(m => m.Group == "Mars").Select(m => m.Id));
-        Assert.Equal(MarsIds.Length + 8 + MissionCatalog.All.Count(m => m.Group == "Asteroids and comets"), MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Galileo, Cassini–Huygens, New Horizons and Juno
+        Assert.Equal(MarsIds.Length + 8 + MissionCatalog.All.Count(m => m.Group is "Asteroids and comets" or "Mercury and Venus"), MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Galileo, Cassini–Huygens, New Horizons and Juno
         Assert.All(MarsIds.Select(Get), m => Assert.Equal(m.Id == "tianwen-1" ? "China (CNSA)" : "NASA", m.Operator));
         (string Id, string Name, DateTime Launch, int Naif)[] missions =
         [
