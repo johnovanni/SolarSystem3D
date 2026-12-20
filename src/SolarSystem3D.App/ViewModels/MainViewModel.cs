@@ -338,17 +338,19 @@ public sealed partial class MainViewModel : ObservableObject
             if (GlobeLayers.ShowSurfaceMap(globe, Display.LabelFeatures)) rows.Add(("Map credit", globe.Credit));
         }
 
-        if (Core.SmallWorlds.SmallWorldCatalog.TryGet(b.Id, out var world) && world.Shape is not null)
+        if (Core.SmallWorlds.SmallWorldCatalog.TryGet(b.Id, out var world) && world is { Shape: not null })
         {
             if (world.Map is { } map)
             {
                 rows.Add(("Surface map", map.Caption));
                 rows.Add(("Map credit", map.Credit));
             }
-            rows.Add(("Shape", world.IsSmooth ? "A smooth ball, flattened by its turning, with the measured radii."
-                : world.Map is not null ? "As measured from pictures." : "As measured from pictures or by laser. Plain gray: not its real color."));
+            rows.Add(("Shape", (world.IsSmooth ? "A smooth ball, flattened by its turning, with the measured radii."
+                : world.Map is not null ? "As measured from pictures." : "As measured from pictures or by laser. Plain gray: not its real color.")
+                + (world.IsSmooth ? "" : b is Comet ? " There are no shadows of one part on another, and no haze or tail." : " There are no shadows of one part on another.")));
             rows.Add(("Shape credit", world.Source));
         }
+        else if (world is not null) rows.Add(("Shape", "A plain ball of about the right size: the app has no measured shape of it."));
 
         rows.AddRange(b.GetDetails());
 

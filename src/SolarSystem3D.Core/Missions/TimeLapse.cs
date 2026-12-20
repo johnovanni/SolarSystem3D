@@ -26,6 +26,8 @@ public sealed class TimeLapse
     private Vector3d? _craftWay; // where the marker rests: its direction from the world
     private double? _worldTurns; // where the world rests: its angle in turns
     private Vector3d? _craftSeen;
+    private Vector3d? _craftPlace; // where the marker was shown last, from the world, in AU
+    private bool _isBeside; // the marker is beside the path, on its way to it
     private double? _worldSeen; // where each was shown last
     private bool _backward;
     private SmallWorld? _world;
@@ -38,7 +40,7 @@ public sealed class TimeLapse
     public bool HoldsWorld => _worldTurns is not null;
 
     /// <summary>Something is still on its way to its true place, though nothing is held: it goes on also while the clock stands still.</summary>
-    public bool IsCatchingUp => (_craftLag > 0 && !HoldsCraft) || (_worldLag > 0 && !HoldsWorld);
+    public bool IsCatchingUp => _isBeside || (_craftLag > 0 && !HoldsCraft) || (_worldLag > 0 && !HoldsWorld);
 
     /// <summary>How long a trip round the world takes now, in hours, or null for a craft that does not go round one.</summary>
     public double? TripHours { get; private set; }
@@ -54,6 +56,7 @@ public sealed class TimeLapse
     {
         (_craftLag, _worldLag, _craftWay, _worldTurns, _craftSeen, _worldSeen) = (0, 0, null, null, null, null);
         (Note, _saidFor) = ("", double.PositiveInfinity);
+        (_craftPlace, _isBeside) = (null, false);
     }
 
     /// <summary>Brings it up to date. Call once a frame, when the clock has moved.</summary>
@@ -68,6 +71,7 @@ public sealed class TimeLapse
         double speed = Math.Abs(clockRate) / 86_400; // simulated days a real second
 
         AdvanceCraft(jdTT, speed, realSeconds);
+        AdvanceMarker(jdTT, realSeconds);
         AdvanceWorld(jdTT, speed, realSeconds);
         Note = HoldsCraft ? $"{craft!.Name} circles {InText(world)} about every {Hours(SaidHours(TripHours!.Value, realSeconds))}: too fast to show"
             : HoldsWorld ? $"{world!.Name} turns once in {Hours(24 * TurnDays(world.Spin!, jdTT))}: too fast to show" : "";
@@ -121,12 +125,49 @@ public sealed class TimeLapse
             // As much as it can make up for in this time without going faster than once round in that time. The way there is not even: an orbit can be long, and the fall to the ground is steep.
             double less = Math.Max(0, realSeconds) * (goesRound ? days / FastestSeconds : now.All.Where(t => t.GoesRound).Select(t => t.TurnDays).DefaultIfEmpty(1).Min() / HoverSeconds);
             double most = Math.Cos(Math.Min(1, Math.Max(0, realSeconds) / FastestSeconds) * Math.Tau), target = Math.Max(0, _craftLag - less);
-            if (goesRound && _craftSeen is { } seen)
-                for (int k = 0; k < 12 && Vector3d.Dot(seen, Shown(target)) < most; k++) target = (target + _craftLag) / 2;
+            // It may even fall farther behind: just after the last orbit of a stay it still has the rest of that orbit to go, and the clock runs on by a good part of one in each frame.
+            double waits = _craftLag + speed * Math.Max(0, realSeconds);
+            if (_craftSeen is { } seen)
+                for (int k = 0; k < 12 && Vector3d.Dot(seen, Shown(target)) < most; k++) target = (target + waits) / 2;
             _craftLag = target;
         }
         _craftSeen = Shown(_craftLag);
     }
+
+    /// <summary>
+    /// A craft that hovers, or passes over the world now and then, has no orbit to rest on, and at a month a second it would hop from side to side. So would a marker at rest when the craft goes over to
+    /// another orbit. Then the marker goes toward its place on the path, round
+    /// the world no faster than once in <see cref="FastestSeconds"/>, until it is there.
+    /// </summary>
+    private void AdvanceMarker(double jdTT, double realSeconds)
+    {
+        if (_craft is null || _world is null || !_craft.Track.Covers(jdTT) || _craft.Track.CenterIdAt(jdTT) != _world.Id || _craft.Track.TripAt(jdTT) is not { } now)
+        {
+            (_craftPlace, _isBeside) = (null, false);
+            return;
+        }
+        var place = _craft.Track.RelativeAt(CraftJd(jdTT));
+        if (_craftPlace is { } was && (_isBeside || HoldsCraft || !now.Trip.GoesRound))
+        {
+            double seconds = Math.Max(0, realSeconds), turn = seconds / FastestSeconds * Math.Tau;
+            Vector3d from = was.Normalized(), to = place.Normalized();
+            double between = Math.Atan2(Vector3d.Cross(from, to).Length, Vector3d.Dot(from, to));
+            if (between > turn)
+            {
+                var axis = Vector3d.Cross(from, to);
+                if (axis.Length < 1e-9) axis = Vector3d.Cross(from, Math.Abs(from.Z) < 0.9 ? new(0, 0, 1) : new(1, 0, 0)); // straight across: any way round
+                var across = Vector3d.Cross(axis.Normalized(), from);
+                double nearer = was.Length * Math.Pow(place.Length / was.Length, turn / between);
+                (_craftPlace, _isBeside) = ((from * Math.Cos(turn) + across * Math.Sin(turn)) * nearer, true);
+                _craftSeen = _craftPlace.Value.Normalized();
+                return;
+            }
+        }
+        (_craftPlace, _isBeside) = (place, false);
+    }
+
+    /// <summary>Where the marker is shown while it is beside the path, from the center of the world in AU, or null while it is on it (<see cref="CraftJd"/>).</summary>
+    public Vector3d? BesideThePath => _isBeside ? _craftPlace : null;
 
     private static Vector3d Way(PathTrack track, double jdTT) => track.RelativeAt(jdTT).Normalized();
 

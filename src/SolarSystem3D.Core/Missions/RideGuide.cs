@@ -14,6 +14,9 @@ public sealed class RideGuide
     /// <summary>The fastest the view rolls, in degrees per real second.</summary>
     private const double FastestRoll = 20;
 
+    /// <summary>A roll of less than this, in degrees, is hardly seen.</summary>
+    private const double SmallRoll = 1;
+
     /// <summary>The fastest the distance changes: by a factor of e to this power in a real second.</summary>
     private const double FastestZoom = 1.5;
 
@@ -59,7 +62,10 @@ public sealed class RideGuide
         // Looking almost straight north or south, a small turn swings north far round, so roll more slowly there.
         var up = RideCamera.Carry(now.Up, direction, turned);
         double along = north is { } n ? Vector3d.Dot(turned, n) : turned.Z, level = Math.Sqrt(Math.Max(0, 1 - along * along));
-        up = RideCamera.Level(turned, up, level * Step(ref _roll, Math.Abs(RideCamera.RollToNorth(turned, up, north)), FastestRoll, realSeconds), north);
+        // But not the last of it, which is hardly seen: the view would go on creeping for half a minute.
+        double off = Math.Abs(RideCamera.RollToNorth(turned, up, north));
+        level = Math.Max(level, 1 - off / SmallRoll);
+        up = RideCamera.Level(turned, up, level * Step(ref _roll, off, FastestRoll, realSeconds), north);
 
         distance *= ZoomFactor(distance, aim.Distance, realSeconds);
         return new CameraPose(-turned * distance, turned * distance, up);

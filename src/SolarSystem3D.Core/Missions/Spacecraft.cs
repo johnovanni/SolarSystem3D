@@ -119,6 +119,7 @@ public sealed class Spacecraft : CelestialBody
             // Over the ground, as the world is shown turned.
             if (world != jdTT) Position = BodyPositionAt(site.BodyId, jdTT) + site.AxesAt(world) * (site.AxesAt(jdTT).Transpose() * (Position - BodyPositionAt(site.BodyId, jdTT)));
         }
+        else if (Lapse.BesideThePath is { } beside) Position = BodyPositionAt(Track.CenterIdAt(jdTT), jdTT) + beside;
         else if (craft != jdTT) Position = BodyPositionAt(Track.CenterIdAt(jdTT), jdTT) + Track.RelativeAt(craft);
     }
 

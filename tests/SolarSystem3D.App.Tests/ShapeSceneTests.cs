@@ -45,6 +45,22 @@ public class ShapeSceneTests(ITestOutputHelper output)
         return points;
     }
 
+    /// <summary>Torifune and Apophis are plain balls, and the panel says so. A world with a shape has no shadows on itself, and a comet no haze: it says that too.</summary>
+    [Fact]
+    public void ThePanelSaysWhatIsNotShown() => TestApp.OnUiThread(() =>
+    {
+        var vm = TestApp.ViewModel(out var system);
+        string Shape(string id)
+        {
+            vm.SelectedBody = system.AllBodies.Concat(system.PassedSmallBodies).First(b => b.Id == id);
+            return TestApp.Rows(vm).Single(r => r.Label == "Shape").Value;
+        }
+        foreach (string id in new[] { "20098943", "20099942" }) Assert.Contains("plain ball", Shape(id));
+        foreach (string id in new[] { "20000433", "20000004", "1000012" }) Assert.Contains("no shadows", Shape(id));
+        Assert.Contains("haze", Shape("1000012"));
+        Assert.DoesNotContain("haze", Shape("20000433"));
+    });
+
     public static IEnumerable<object[]> Shaped => SmallWorldCatalog.All.Where(w => w.Shape is not null).Select(w => new object[] { w.Id });
 
     [Theory]

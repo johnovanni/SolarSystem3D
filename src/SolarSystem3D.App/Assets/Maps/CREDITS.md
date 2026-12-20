@@ -346,7 +346,7 @@ The two large worlds that Dawn went to. They are not globes of the app's catalog
 | Conventions | Simple cylindrical, planetocentric latitude on a sphere (255 and 470 km), positive east, center 0 |
 | Vesta's longitudes | Vesta has had two zeros. The page: "shifted 150 degrees eastward (such that Claudia crater is located at 146E) to match the IAU-approved Claudia Double Prime system". The app's shape and spin of Vesta have the same one. Checked: the relief of the shape and the light and shade of the map agree best with no shift (correlation 0.40; at most 0.12 for any other shift over 4 degrees, or mirrored), and the crater Marcia is a hole 6 km deep in the shape where the map and the Gazetteer have it. |
 | Steps | Exact box average to 4096 x 2048. Black and white, as delivered, with no change of brightness. JPEG quality 75 and 56, to keep the two within 2.4 MB |
-| Black areas | Vesta north of about 76 degrees and Ceres south of about 82 degrees were in darkness: 3% of each globe |
+| Black areas | Vesta's far north (two thirds of the ground beyond 75 degrees) and the far south of Ceres (nearly all beyond 85 degrees) were in darkness, and so were single deep places nearer to the equator: 3% of each globe in all. During a mission the app says so when 5% of what is in view is black |
 
 ## Venus clouds: no cloud map is shipped
 

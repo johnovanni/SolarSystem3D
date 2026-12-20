@@ -101,7 +101,7 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
             each?.Invoke(k);
             s.Frame();
             if (!s.Missions.Craft!.HasPosition) continue;
-            Vector3d now = s.Missions.Craft.Position - body.Position, face = s.Controller.ShapeAxes(body)!.Value * new Vector3d(1, 0, 0);
+            Vector3d now = s.Missions.Craft.Position - body.Position, face = (s.Controller.ShapeAxes(body) ?? Matrix3d.Identity) * new Vector3d(1, 0, 0); // Apophis has no shape
             if (last is { } was)
             {
                 marker.Enqueue(Angle(was, now));
@@ -155,6 +155,159 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         Assert.InRange(marker, 0, 375);
         Assert.InRange(world, 0, 375);
         Assert.StartsWith($"Dawn circles {name} about every ", s.Missions.LapseNote);
+    });
+
+    /// <summary>The other stays, on Auto and at a month a second: also round Apophis, whose turning is not known, and Dawn's last weeks, which are less than a month.</summary>
+    [Theory]
+    [InlineData("osiris-rex", "2019-07-05", "20101955", "OSIRIS-REx circles Bennu about every ")]
+    [InlineData("osiris-rex", "2029-09-10", "20099942", "OSIRIS-REx circles Apophis about every ")]
+    [InlineData("dawn", "2043-10-05", "20000001", "Dawn circles Ceres about every ")]
+    public void NothingFlickersInTheOtherStays(string mission, string utc, string id, string note) => TestApp.OnUiThread(() =>
+    {
+        var s = Started(Get(mission));
+        foreach (bool auto in new[] { true, false })
+        {
+            s.Vm.Clock.Rate = TimeRate.All[7]; // this switches Auto off
+            s.Missions.IsAuto = auto;
+            s.Vm.Clock.IsRunning = false;
+            Set(s, utc);
+            s.Vm.Clock.IsRunning = true;
+            string said = "";
+            var (marker, world) = Fastest(s, id, auto ? 230 : 200, _ => said = s.Missions.LapseNote != "" ? s.Missions.LapseNote : said);
+            output.WriteLine($"{(auto ? "Auto" : s.Vm.Clock.Rate.Name)}, to {s.Vm.Clock.Utc:u}: the marker {marker:F0} degrees in four seconds at most, the world {world:F0}; {said}");
+            Assert.InRange(marker, 0, 375);
+            Assert.InRange(world, 0, 375);
+            Assert.StartsWith(note, said);
+        }
+    });
+
+    /// <summary>Backward from Philae at rest over its bounces to the release, and then forward again by the step button, an hour at a time: the marker is there, the comet stays in view, and nothing jumps round.</summary>
+    [Fact]
+    public void PhilaesBouncesBackwardAndByTheHour() => TestApp.OnUiThread(() =>
+    {
+        const string comet = "1000012";
+        var s = Started(Get("rosetta"));
+        s.Missions.GoToEventCommand.Execute(Get("rosetta").Events.Single(e => e.Name == "Philae comes to rest"));
+        s.Seconds(8);
+        s.Vm.Clock.Utc = Utc("2014-11-12 17:40");
+        s.Vm.Clock.IsReversed = true;
+        s.Vm.Clock.IsRunning = true;
+        int hidden = 0, frames = 0;
+        var (marker, world) = Fastest(s, comet, 30 * 300, _ =>
+        {
+            if (s.Vm.Clock.Utc < Utc("2014-11-12 08:40")) s.Vm.Clock.IsRunning = false;
+            else if (frames++ > 0 && s.Controller.CraftMarker is null) hidden++;
+        });
+        output.WriteLine($"back to {s.Vm.Clock.Utc:u} in {frames / 30.0:F0} s: the marker {marker:F0} degrees in four seconds at most, the comet {world:F0}; hidden in {hidden} frames");
+        Assert.True(s.Vm.Clock.Utc < Utc("2014-11-12 08:41"));
+        Assert.InRange(marker, 1, 375);
+        Assert.InRange(world, 1, 375);
+        Assert.True(hidden < 30, $"hidden in {hidden} of {frames} frames");
+        s.Vm.Clock.IsReversed = false;
+        for (var utc = Utc("2014-11-12 08:40"); utc < Utc("2014-11-12 20:00"); utc = utc.AddHours(1))
+        {
+            s.Vm.Clock.Utc = utc;
+            s.Seconds(4);
+            Assert.True(s.Controller.CraftMarker is not null, $"no marker at {utc:u}");
+            Assert.True(s.Controller.IsDrawnAsShape(s.System.Body(comet)), $"no comet at {utc:u}");
+        }
+    });
+
+    /// <summary>MASCOT lies on Ryugu for good. Years after Hayabusa2 has left, Ryugu in the middle is held by a time lapse, and MASCOT's marker stays where it lies on it.</summary>
+    [Fact]
+    public void MascotStaysOnRyuguAfterHayabusa2HasLeft() => TestApp.OnUiThread(() =>
+    {
+        var s = Started(Get("hayabusa2"));
+        Set(s, "2022-03-01");
+        var ryugu = s.System.Body("20162173");
+        s.Vm.SelectedBody = ryugu;
+        s.Vm.CenterOnSelectedCommand.Execute(null);
+        s.Settle();
+        s.Vm.Clock.IsRunning = true;
+        s.Seconds(1);
+        Assert.StartsWith("Ryugu turns once in ", s.Missions.LapseNote);
+        var mascot = s.System.OtherCraft.Single();
+        Vector3d OnTheGround() => s.Controller.ShapeAxes(ryugu)!.Value.Transpose() * (mascot.Position - ryugu.Position) * AuKm;
+        var site = mascot.Landing!.BodyFixedKm!.Value;
+        var seen = new List<System.Windows.Point>();
+        for (int k = 0; k < 60; k++)
+        {
+            s.Frame();
+            Assert.InRange((OnTheGround() - site).Length, 0, 0.005);
+            seen.AddRange(s.Controller.OtherCraftMarkers);
+        }
+        output.WriteLine($"in view in {seen.Count} of 60 frames");
+        Assert.True(seen.Count is 0 or 60 && seen.All(p => (p - seen[0]).Length < 1), $"in {seen.Count} of 60 frames");
+    });
+
+    /// <summary>The note about a world is there only while that world can be seen to hold still, and not for a dot.</summary>
+    [Theory]
+    [InlineData("galileo", "1991-10-29 21:30", "20000951")]
+    [InlineData("rosetta", "2008-09-05 17:00", "20002867")]
+    [InlineData("near", "1997-06-27 11:00", "20000253")]
+    public void ADotHasNoTimeLapse(string mission, string utc, string id) => TestApp.OnUiThread(() =>
+    {
+        var s = Started(Get(mission));
+        Set(s, utc);
+        var world = s.System.Body(id);
+        s.Missions.IsAuto = false;
+        s.Vm.Clock.Rate = TimeRate.All.First(r => r.SecondsPerSecond >= 86_400);
+        s.Vm.Clock.IsRunning = true;
+        int dots = 0;
+        for (int k = 0; k < 120; k++)
+        {
+            s.Frame();
+            if (s.Controller.IsDrawnAsShape(world)) continue;
+            dots++;
+            Assert.DoesNotContain("turns once", s.Missions.LapseNote);
+        }
+        Assert.True(dots > 30);
+    });
+
+    /// <summary>With "Dwarf planets" switched off Ceres goes, and the names of its places go with it.</summary>
+    [Fact]
+    public void NoNamesWithoutTheirWorld() => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene(names: true);
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.SelectedBody = s.System.Body("20000001");
+        s.Vm.CenterOnSelectedCommand.Execute(null);
+        s.Settle();
+        s.Vm.Display.LabelFeatures = true;
+        s.Seconds(0.3);
+        var names = FeatureNames.Load("ceres.tsv").Select(f => f.Name).ToList();
+        Assert.NotEmpty(s.Controller.Labels.Intersect(names));
+        s.Vm.Display.ShowDwarfPlanets = false;
+        s.Seconds(0.3);
+        Assert.Empty(s.Controller.Labels.Intersect(names));
+    });
+
+    /// <summary>The north of Vesta's map and the south of that of Ceres are black, as it was dark there. During a mission a note says so when that is in view, as for the planets.</summary>
+    [Theory]
+    [InlineData("2012-02-01", "20000004", 1, "Vesta")]
+    [InlineData("2016-03-01", "20000001", -1, "Ceres")]
+    public void TheBlackPartsOfTheMapsAreExplained(string utc, string id, int pole, string name) => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow().Load();
+        w.Vm.Missions.StartCommand.Execute(Get("dawn"));
+        w.Vm.Clock.IsRunning = false;
+        w.Vm.Clock.Utc = Utc(utc);
+        var world = w.Vm.System!.Body(id);
+        w.Vm.SelectedBody = world;
+        w.Vm.CenterOnSelectedCommand.Execute(null);
+        w.StopAnimations();
+        w.Seconds(0.5);
+        Assert.True(SpinWait.SpinUntil(() => { TestWindow.Pump(System.Windows.Threading.DispatcherPriority.Background); return w.Controller.WhenGlobesIdle().IsCompleted; }, TimeSpan.FromSeconds(30)));
+        string Seen(Vector3d from)
+        {
+            var at = w.Controller.ShapeAxes(world)!.Value * from;
+            var way = new Vector3D(at.X, at.Y, at.Z) * (1_500 / AuKm);
+            (w.Camera().Position, w.Camera().LookDirection, w.Camera().UpDirection) = ((Point3D)way, -way, new Vector3D(0.1, 1, 0.1));
+            w.Seconds(0.3);
+            return w.Vm.Missions.MapNote;
+        }
+        Assert.Equal($"Parts of {name} are missing from the map and show as black", Seen(new(0, 0, pole)));
+        Assert.Equal("", Seen(new(1, 0, 0))); // over the equator
     });
 
     /// <summary>The map lies on its world where the names are: the bright spots of Ceres in the crater Occator. Seen from right above, the middle of the picture is much brighter than around it.</summary>

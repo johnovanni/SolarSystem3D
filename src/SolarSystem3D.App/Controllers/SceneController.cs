@@ -247,24 +247,31 @@ public sealed class SceneController
         _lapseSeconds = 0;
         double rate = _vm.Clock.IsRunning && !_missions.ClockWaits ? (_vm.Clock.AutoSecondsPerSecond ?? _vm.Clock.Rate.SecondsPerSecond) * (_vm.Clock.IsReversed ? -1 : 1) : 0;
         var craft = _system!.Craft;
-        string? id = craft is null ? null : craft.IsLandedAt(jd) ? craft.Landing!.BodyId : craft.Track.Covers(jd) ? craft.Track.CenterIdAt(jd) : null, inTheMiddle = _renderer.Origin?.Id;
+        string? WorldOf(Spacecraft c) => c.IsLandedAt(jd) ? c.Landing!.BodyId : c.Track.Covers(jd) ? c.Track.CenterIdAt(jd) : null;
+        string? id = craft is null ? null : WorldOf(craft), inTheMiddle = _renderer.Origin?.Id;
         IsHeldWorld(id ?? "", out var world);
         IsHeldWorld(inTheMiddle ?? "", out var middle);
         if (middle == world) middle = null;
         craft?.Lapse.Advance(jd, rate, seconds, craft, world);
-        foreach (var other in _system.OtherCraft) other.Lapse.Advance(jd, rate, seconds, other, world);
+        foreach (var other in _system.OtherCraft) other.Lapse.Advance(jd, rate, seconds, other, middle is not null && WorldOf(other) == middle.Id ? middle : world); // MASCOT lies on Ryugu also when Hayabusa2 has left
         _lapse.Advance(jd, rate, seconds, null, middle);
         var held = new List<(string, DateTime)>();
         foreach (var lapse in new[] { craft?.Lapse, _lapse })
             if (lapse?.WorldId is { } shownId && lapse.WorldJd(jd) is var shown && shown != jd) held.Add((shownId, LandingSite.UtcOf(shown)));
         _renderer.HeldWorlds = held;
         // Of what is in view: the craft and the world that it is at, or the other world in the middle.
-        _vm.Missions.LapseNote = middle is not null ? _lapse.Note : craft is not null && (inTheMiddle == craft.Id || (inTheMiddle == id && world is not null)) ? craft.Lapse.Note : "";
+        _vm.Missions.LapseNote = middle is not null ? NoteOf(_lapse) : craft is not null && (inTheMiddle == craft.Id || (inTheMiddle == id && world is not null)) ? NoteOf(craft.Lapse) : "";
         if (_lapse.IsCatchingUp || craft is { Lapse.IsCatchingUp: true } || _system.OtherCraft.Any(c => c.Lapse.IsCatchingUp)) _worldDirty = true; // also with the clock stopped
     }
 
-    /// <summary>Whether a body is a small world that can be held: not a moon, which keeps one face to its planet while it goes round.</summary>
-    private static bool IsHeldWorld(string id, out SmallWorld? world) => SmallWorldCatalog.TryGet(id, out world) && world is { TrackId: not null, Spin: not null, Shape: not null } || (world = null) is not null;
+    /// <summary>What a time lapse says, if that can be seen: not about the turns of a world that is only a dot.</summary>
+    private string NoteOf(TimeLapse lapse) => lapse.HoldsCraft || (lapse.HoldsWorld && _system!.PassedSmallBodies.Concat(_system.DwarfPlanets).FirstOrDefault(b => b.Id == lapse.WorldId) is { } world && IsDrawnAsShape(world)) ? lapse.Note : "";
+
+    /// <summary>
+    /// Whether a body is a small world where a time lapse can be: not a moon, which keeps one face to its planet while it goes round. The craft's trips are held also round a world whose own
+    /// turning is not known (Apophis).
+    /// </summary>
+    private static bool IsHeldWorld(string id, out SmallWorld? world) => SmallWorldCatalog.TryGet(id, out world) && world.TrackId is not null || (world = null) is not null;
 
     private void UpdateStatus()
     {

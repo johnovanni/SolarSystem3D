@@ -1248,7 +1248,8 @@ public class MissionSceneTests(ITestOutputHelper output)
             double phase = Vector3D.AngleBetween(s.ScenePoint(s.System.Sun) - center, s.Camera.Position - center);
             output.WriteLine($"{m.Name}: {phase:F0} degrees from full, marker at {s.Controller.CraftMarker}");
             Assert.True(s.Controller.CraftMarker is not null, $"{m.Name} is hidden at its launch.");
-            Assert.InRange(phase, 65, 115);
+            // OSIRIS-REx's path starts eight hours after the liftoff, 167,000 km away on the sunlit side: Earth is nearly full there.
+            Assert.InRange(phase, (s.Camera.Position - center).Length * 149_597_870.7 > 100_000 ? 0 : 65, 115);
             s.Vm.Clock.IsRunning = true;
             for (int k = 0; k < 150; k++)
             {

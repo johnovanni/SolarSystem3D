@@ -130,12 +130,12 @@ public sealed class ShapeRenderer
     public bool ShowShape(CelestialBody body)
     {
         if (!_drawn.TryGetValue(body, out var d) || HasItsShape(body)) return false;
-        if (!_meshes.TryGetValue(d.World.Id, out var mesh)) _meshes[d.World.Id] = mesh = d.World.Map is null ? MeshOf(d.World.Shape!) : MappedMeshOf(d.World.Shape!);
+        if (!_meshes.TryGetValue(d.World.Id, out var mesh)) _meshes[d.World.Id] = mesh = MeshOf(d.World.Shape!);
         d.Model.Geometry = mesh;
         if (d.World.Map is { } map)
         {
             if (_maps.TryGetValue(d.World.Id, out var material)) d.Model.Material = material;
-            else if (_asked.Add(d.World.Id)) Decode(d.World.Id, map.File);
+            else if (_asked.Add(d.World.Id)) Decode(d.World, map.File); // until then it is plain gray
         }
         return true;
     }
@@ -152,12 +152,17 @@ public sealed class ShapeRenderer
     /// <summary>Completes when no map is being decoded.</summary>
     public Task WhenIdle() => _decoding;
 
-    private void Decode(string id, string file)
+    /// <summary>Reads the map of a world, finds its black parts and makes the mesh that it lies on, all on another thread, and then shows them.</summary>
+    private void Decode(SmallWorld world, string file)
     {
         var dispatcher = Dispatcher.CurrentDispatcher;
         var decoded = Task.Run(() =>
         {
-            try { return GlobeRenderer.Decode(file, MapWidth); }
+            try
+            {
+                var bitmap = GlobeRenderer.Decode(file, MapWidth);
+                return ((BitmapSource Bitmap, BlackAreas Black, MeshGeometry3D Mesh)?)(bitmap, GlobeRenderer.BlackAreasOf(bitmap), MappedMeshOf(world.Shape!));
+            }
             catch (Exception ex)
             {
                 Debug.WriteLine($"Map {file} failed to load: {ex}"); // the world stays plain gray
@@ -168,19 +173,52 @@ public sealed class ShapeRenderer
 
         async Task Laid()
         {
-            var bitmap = await decoded.ConfigureAwait(false);
-            if (bitmap is null) return;
+            if (await decoded.ConfigureAwait(false) is not { } map) return;
             await dispatcher.InvokeAsync(() =>
             {
-                _maps[id] = Mapped(bitmap);
+                string id = world.Id;
+                var plain = _meshes.GetValueOrDefault(id);
+                (_maps[id], _black[id], _meshes[id]) = (Mapped(map.Bitmap), map.Black, map.Mesh);
                 foreach (var d in _drawn.Values)
-                    if (d.World.Id == id && ReferenceEquals(d.Model.Geometry, _meshes.GetValueOrDefault(id))) d.Model.Material = _maps[id];
+                    if (d.World.Id == id && ReferenceEquals(d.Model.Geometry, plain)) (d.Model.Geometry, d.Model.Material) = (map.Mesh, _maps[id]);
                 MapApplied?.Invoke(this, EventArgs.Empty);
             });
         }
     }
 
     private const int MapWidth = 4096;
+
+    private readonly Dictionary<string, BlackAreas> _black = new();
+    private string? _blackShows; // the world of the note
+
+    /// <summary>What to say of a world in view of whose map a clear part is black, or nothing, as of the last <see cref="UpdateView"/>. As for the globes (<see cref="GlobeSpec.MissingNote"/>).</summary>
+    public string MissingNote { get; private set; } = "";
+
+    /// <param name="isDrawn">Whether a body is in the scene with its shape.</param>
+    public void UpdateView(Projector proj, Func<CelestialBody, bool> isDrawn)
+    {
+        string? shows = null;
+        MissingNote = "";
+        foreach (var (body, d) in _drawn)
+        {
+            if (shows is not null || d.KmPerUnit is 0 || !_black.TryGetValue(d.World.Id, out var black) || !isDrawn(body)) continue;
+            double greatest = d.World.Shape!.GreatestRadiusKm, wide = proj.PixelSize(2 * greatest / d.KmPerUnit, d.At);
+            if (wide < GlobeThresholds.TerminatorPx || proj.Depth(d.At) <= 0 || !proj.TryProject(d.At, out var at) || !proj.IsOnScreen(at, wide / 2)) continue;
+            var eye = d.Axes.Transpose() * new Vector3d(proj.Eye.X - d.At.X, proj.Eye.Y - d.At.Y, proj.Eye.Z - d.At.Z) * (d.KmPerUnit / greatest);
+            if (black.PartOfDisk(eye, PolarRatio(d.World)) < (_blackShows == d.World.Id ? BlackAreas.NoteUntil : BlackAreas.NoteFrom)) continue;
+            shows = d.World.Id;
+            MissingNote = $"Parts of {d.World.Name} are missing from the map and show as black";
+        }
+        _blackShows = shows;
+    }
+
+    private readonly Dictionary<string, double> _polarRatios = new();
+
+    private double PolarRatio(SmallWorld world)
+    {
+        if (!_polarRatios.TryGetValue(world.Id, out double ratio)) _polarRatios[world.Id] = ratio = world.Shape!.CornersKm.Max(c => Math.Abs(c.Z)) / world.Shape.GreatestRadiusKm;
+        return ratio;
+    }
 
     /// <summary>The map in place of the plain gray of <see cref="Rock"/>, lit in the same way. Around the edge of the map the next copy of it begins, for the triangles that lie across 180 degrees.</summary>
     private static Material Mapped(BitmapSource bitmap)
@@ -197,13 +235,14 @@ public sealed class ShapeRenderer
     private readonly Dictionary<string, IReadOnlyList<FeatureName>> _features = new();
 
     /// <summary>Places the names of the features of every world with a map that is large enough in the view, each where the ground is. Returns where, in the scene, for their dots.</summary>
+    /// <param name="isDrawn">Whether a body is in the scene with its shape.</param>
     /// <param name="hidden">True for a point of the scene that something hides, this world included.</param>
-    public IEnumerable<Point3D> PlaceFeatureLabels(Projector proj, LabelOverlay labels, Func<Point3D, bool> hidden)
+    public IEnumerable<Point3D> PlaceFeatureLabels(Projector proj, LabelOverlay labels, Func<CelestialBody, bool> isDrawn, Func<Point3D, bool> hidden)
     {
         var placed = new List<Point3D>();
         foreach (var (body, d) in _drawn)
         {
-            if (d.World.Map is not { } map || d.KmPerUnit is 0 || !HasItsShape(body)) continue;
+            if (d.World.Map is not { } map || d.KmPerUnit is 0 || !isDrawn(body)) continue;
             var shape = d.World.Shape!;
             if (proj.PixelSize(2 * shape.GreatestRadiusKm / d.KmPerUnit, d.At) < GlobeThresholds.NamesPx) continue;
             if (!_features.TryGetValue(d.World.Id, out var features)) _features[d.World.Id] = features = FeatureNames.Load(map.FeatureFile);

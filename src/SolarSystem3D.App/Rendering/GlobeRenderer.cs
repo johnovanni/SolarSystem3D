@@ -289,7 +289,7 @@ public sealed class GlobeRenderer
             try
             {
                 bitmap = Decode(file ?? throw new System.IO.FileNotFoundException("This globe has no map file."), width);
-                if (findBlack) black = BlackAreasOf(bitmap, globe.Spec);
+                if (findBlack) black = BlackAreasOf(bitmap, globe.Spec.FilledNorthOf, globe.Spec.PlainColor);
             }
             catch (Exception ex) { error = ex; }
             _dispatcher.InvokeAsync(() =>
@@ -300,12 +300,12 @@ public sealed class GlobeRenderer
         });
     }
 
-    private static BlackAreas BlackAreasOf(BitmapSource bitmap, GlobeSpec spec)
+    internal static BlackAreas BlackAreasOf(BitmapSource bitmap, double? filledNorthOf = null, int? plainColor = null)
     {
         var plain = new FormatConvertedBitmap(bitmap, PixelFormats.Bgr32, null, 0);
         var pixels = new byte[4 * plain.PixelWidth * plain.PixelHeight];
         plain.CopyPixels(pixels, 4 * plain.PixelWidth, 0);
-        return new BlackAreas(pixels, plain.PixelWidth, plain.PixelHeight, spec.FilledNorthOf, spec.PlainColor);
+        return new BlackAreas(pixels, plain.PixelWidth, plain.PixelHeight, filledNorthOf, plainColor);
     }
 
     internal static BitmapSource Decode(string file, int width)

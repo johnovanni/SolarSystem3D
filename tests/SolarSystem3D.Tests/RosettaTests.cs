@@ -29,6 +29,38 @@ public class RosettaTests(ITestOutputHelper output)
     public void ClosestApproachesMatchThePublished(string name, double publishedKm, bool fromSurface, double? aboveRadiusKm = null) =>
         output.WriteLine($"{name}: {ClosestApproach(Rosetta, name, publishedKm, fromSurface, aboveRadiusKm):F1} km");
 
+    /// <summary>What the pictures leave out is said where it matters: the cliff's shade over Philae, the comet's haze and tail, and Hayabusa2's hopping robots.</summary>
+    [Fact]
+    public void TheMessagesSayWhatIsNotShown()
+    {
+        string Message(string mission, string name) => MissionCatalog.All.Single(m => m.Id == mission).Events.Single(e => e.Name == name).Message;
+        Assert.Contains("no shadows", Message("rosetta", "Philae comes to rest"));
+        Assert.Contains("haze", Message("rosetta", "At the comet"));
+        Assert.Contains("robots", Message("hayabusa2", "MASCOT is released"));
+        Assert.DoesNotContain("no engine", Message("rosetta", "Philae is released")); // it had a small thruster to press it down, which failed
+    }
+
+    /// <summary>A day after a landing on a small world Auto may run on quickly, as the time lapse holds the ground. At the ground's own pace the way to the next event would take hours.</summary>
+    [Theory]
+    [InlineData("rosetta", "philae", "2015-08-01")]
+    [InlineData("hayabusa2", "mascot", "2019-02-20")]
+    public void AfterALandingItDoesNotTakeHoursToTheNextEvent(string mission, string craft, string until)
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == mission);
+        var following = m.CraftFor(craft);
+        var utc = following.Landing!.TouchdownUtc;
+        double seconds = 0, last = MissionPace.At(m, following, utc).Rate, steepest = 1;
+        for (; utc < Utc(until) && seconds < 3_600; seconds += 0.05)
+        {
+            double rate = MissionPace.At(m, following, utc).Rate;
+            steepest = Math.Max(steepest, Math.Max(rate / last, last / rate));
+            (last, utc) = (rate, utc.AddSeconds(0.05 * rate));
+        }
+        output.WriteLine($"{seconds:F0} s, the speed changes by a factor of {steepest:F2} in a twentieth of a second at most");
+        Assert.InRange(seconds, 20, 240);
+        Assert.InRange(steepest, 1, 1.25); // no step
+    }
+
     /// <summary>Solid only where ESA says that a file is made from tracking. The bounces are held to pictures; the fall is worked out from the release.</summary>
     [Fact]
     public void TheBouncesAreSolidAndTheFallIsDashed()

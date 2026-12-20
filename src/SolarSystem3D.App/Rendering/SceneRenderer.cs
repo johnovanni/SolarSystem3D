@@ -221,7 +221,7 @@ public sealed class SceneRenderer
     internal Point? LandingPlaceMarker { get; private set; }
 
     /// <summary>What to say about a globe in view that partly has no picture (<see cref="GlobeRenderer.BlackAreasInView"/>), or nothing.</summary>
-    public string MapNote => _globes.BlackAreasInView?.MissingNote ?? "";
+    public string MapNote => _shapes.MissingNote != "" ? _shapes.MissingNote : _globes.BlackAreasInView?.MissingNote ?? "";
 
     private LandingView? _landing;
 
@@ -315,7 +315,8 @@ public sealed class SceneRenderer
     {
         if (BodyOf(site) is not { } planet) return null;
         double scale = GlobeRenderer.DrawScale(planet, _options.BodyScale);
-        return OnScreen(proj, occluders, ToScene(planet.Position + site.FromCenterAt(_system!.Craft?.Lapse.WorldJd(_system.JulianDateTT) ?? _system.JulianDateTT, scale)), site);
+        double jd = HeldWorlds.FirstOrDefault(h => h.Id == site.BodyId) is { Id: not null } held ? AstroTime.ToJulianDayTT(held.Utc) : _system!.JulianDateTT; // as the world is shown turned
+        return OnScreen(proj, occluders, ToScene(planet.Position + site.FromCenterAt(jd, scale)), site);
     }
 
     /// <summary>The planet, moon or small world of a landing place.</summary>
@@ -733,6 +734,7 @@ public sealed class SceneRenderer
             }
         }
         UseFineBalls(proj);
+        _shapes.UpdateView(proj, IsDrawnAsShape);
         var shown = new HashCode();
         foreach (var moon in _visibleMoons) shown.Add(moon);
         string signature = $"{_worldVersion}:{shown.ToHashCode()}:{orbitMoons.Count}:{orbitMoons.FirstOrDefault()?.Id}:{orbitMoons.LastOrDefault()?.Id}";
@@ -869,7 +871,7 @@ public sealed class SceneRenderer
                          .OrderBy(m => m.IsIrregular).ThenByDescending(m => m.RadiusKm))
                 Label(m, MoonLabel, LooksLarge(proj2, m), 11); // a moon that is passed keeps its name, below that of the spacecraft if need be
         }
-        _globes.PlaceFeatureLabels(proj, _labels, _options.LabelFeatures, _options.ShowMoons, _options.ShowDwarfPlanets, Hidden, () => _shapes.PlaceFeatureLabels(proj, _labels, Hidden));
+        _globes.PlaceFeatureLabels(proj, _labels, _options.LabelFeatures, _options.ShowMoons, _options.ShowDwarfPlanets, Hidden, () => _shapes.PlaceFeatureLabels(proj, _labels, IsDrawnAsShape, Hidden));
         if (_options.LabelAsteroids && _options.ShowAsteroids)
         {
             int placed = 0;
@@ -919,10 +921,11 @@ public sealed class SceneRenderer
         {
             if (!GlobeLayers.IsShown(body, _options.ShowMoons, _options.ShowDwarfPlanets) || (body is Asteroid or Comet && !_shownAsteroids.Contains(body))) continue;
             double scale = GlobeRenderer.DrawScale(body, _options.BodyScale); // as drawn in UpdateWorld
-            double km = _globes.Contains(body) && GlobeCatalog.TryGet(body.Id, out var spec) ? spec.EquatorialKm : _shapes.InnerKm(body);
-            double r = km / AuKm * scale;
+            double? globeKm = _globes.Contains(body) && GlobeCatalog.TryGet(body.Id, out var spec) ? spec.EquatorialKm : null;
             var p = ToScene(body);
-            if (proj.PixelSize(_shapes.Contains(body) ? 2 * _shapes.GreatestKm(body) / AuKm * scale : 2 * r, p) < MinOccluderPx) continue;
+            // The size first: the ball inside a shape takes a tenth of a second to find while the shape is not ready yet (SmallWorldCatalog.PrepareShapes).
+            if (proj.PixelSize(2 * (globeKm ?? _shapes.GreatestKm(body)) / AuKm * scale, p) < MinOccluderPx) continue;
+            double r = (globeKm ?? _shapes.InnerKm(body)) / AuKm * scale;
             list.Add((body, new Sphere(new Vector3d(p.X, p.Y, p.Z), r)));
         }
         return list;

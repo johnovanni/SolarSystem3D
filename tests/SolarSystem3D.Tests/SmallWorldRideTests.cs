@@ -170,7 +170,8 @@ public class SmallWorldRideTests(ITestOutputHelper output)
         Assert.InRange(turn / Rate("2000-02-14 15:33"), TimeLapse.SlowAgainSeconds, 30);
         // On the way down, and for a turn before it, Eros is not held, and can make up for having been.
         foreach (string utc in new[] { "2001-02-12 09:00", "2001-02-12 14:44", "2001-02-12 17:00" }) Assert.InRange(turn / Rate(utc), 7.9, 60);
-        Assert.InRange(turn / Rate("2001-02-13 12:00"), TimeLapse.SlowAgainSeconds, 60);
+        Assert.InRange(turn / Rate("2001-02-13 00:30"), TimeLapse.SlowAgainSeconds, 60); // for the first day on the ground
+        Assert.InRange(turn / Rate("2001-03-02"), TimeLapse.SlowAgainSeconds, 60); // and after the last event
         Assert.Equal(LandingSites.Near.TouchdownUtc.AddSeconds(GroundFacts.For("20000433").SolarDaySeconds), MissionPace.StopAfter(Near, Near.Main, Utc("2001-02-12 20:00")));
     }
 }

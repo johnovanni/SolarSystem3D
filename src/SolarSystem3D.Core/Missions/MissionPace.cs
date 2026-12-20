@@ -53,7 +53,13 @@ public static class MissionPace
         var (rate, slowedFor) = Uncapped(m, utc);
         // From the touchdown on, never more than a local day in about 25 real seconds, so that day and night do not flicker. The speed is much lower
         // than this at the touchdown, whatever the next event is, so the limit makes no step. It depends only on the date.
-        if (following.Lands && utc >= following.Landing.TouchdownUtc) rate = Math.Min(rate, GroundFacts.For(following.Landing).GroundRate);
+        // On a small world that holds for the first day only. Then it may run on, quicker and quicker, as the time lapse holds the ground: the next event can be months away. After the last one it keeps to the pace of the ground.
+        if (following.Lands && utc >= following.Landing.TouchdownUtc)
+        {
+            var ground = GroundFacts.For(following.Landing);
+            double afterADay = (utc - following.Landing.TouchdownUtc).TotalSeconds - ground.SolarDaySeconds, toTheLast = (m.Events[^1].Utc - utc).TotalSeconds;
+            rate = Math.Min(rate, ground.GroundRate + (following.Landing.BodyFixedKm is null ? 0 : Math.Max(0, Math.Min(afterADay, toTheLast)) / EaseSeconds));
+        }
         foreach (var (start, end) in OrbitStays(PacedBy(m, following, utc).NaifId))
         {
             double jd = AstroTime.ToJulianDayTT(utc), outside = Math.Max(0, Math.Max(start - jd, jd - end)) * 86_400;
@@ -114,8 +120,8 @@ public static class MissionPace
         return stays;
     }
 
-    /// <summary>How long a path must stay centered on a small world to count as a stay there, in days. The flybys of asteroids are centered on them for a few days.</summary>
-    internal const double SmallStayDays = 30;
+    /// <summary>How long a path must stay centered on a small world to count as a stay there, in days. The flybys of asteroids are centered on them for 6 days at most, and the last piece of Dawn's path has 27.</summary>
+    internal const double SmallStayDays = 20;
 
     /// <summary>
     /// The stretches of a path, as TT Julian dates, that stay centered on one small world (<see cref="SmallWorlds.SmallWorldCatalog"/>) for more than <see cref="SmallStayDays"/>, with
