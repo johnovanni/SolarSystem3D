@@ -147,7 +147,14 @@ public sealed class TimeLapse
             return;
         }
         var place = _craft.Track.RelativeAt(CraftJd(jdTT));
-        if (_craftPlace is { } was && (_isBeside || HoldsCraft || !now.Trip.GoesRound))
+        if (_craftPlace is { } resting && HoldsCraft)
+        {
+            // Each new orbit has the resting place a few km from where the last one had it, this way or that. The camera follows the marker, so the world would shake: the marker goes there calmly.
+            var calm = resting + (place - resting) * (1 - Math.Exp(-Math.Max(0, realSeconds) / RestSeconds));
+            (_craftPlace, _isBeside, _craftSeen) = (calm, (calm - place).Length > 1e-6 * place.Length, calm.Normalized());
+            return;
+        }
+        if (_craftPlace is { } was && (_isBeside || !now.Trip.GoesRound))
         {
             double seconds = Math.Max(0, realSeconds), turn = seconds / FastestSeconds * Math.Tau;
             Vector3d from = was.Normalized(), to = place.Normalized();
@@ -165,6 +172,9 @@ public sealed class TimeLapse
         }
         (_craftPlace, _isBeside) = (place, false);
     }
+
+    /// <summary>How long a resting marker takes to go most of the way to where the orbit of now has its resting place, in real seconds.</summary>
+    private const double RestSeconds = 1;
 
     /// <summary>Where the marker is shown while it is beside the path, from the center of the world in AU, or null while it is on it (<see cref="CraftJd"/>).</summary>
     public Vector3d? BesideThePath => _isBeside ? _craftPlace : null;

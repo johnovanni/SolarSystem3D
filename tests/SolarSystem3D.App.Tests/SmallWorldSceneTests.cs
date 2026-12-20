@@ -157,6 +157,47 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         Assert.StartsWith($"Dawn circles {name} about every ", s.Missions.LapseNote);
     });
 
+    /// <summary>
+    /// While the time lapse rests the marker, the view does not shake. Each new orbit has the resting place a few km from where the last one had it, this way or that, and the camera follows the marker:
+    /// so the world in the view would jump to and fro by some pixels in every picture.
+    /// </summary>
+    [Theory]
+    [InlineData("dawn", "2012-02-01", "20000004", "auto")]
+    [InlineData("dawn", "2012-02-01", "20000004", "1 day / s")]
+    [InlineData("dawn", "2016-03-01", "20000001", "auto")]
+    [InlineData("near", "2000-07-25", "20000433", "1 day / s")]
+    public void TheViewDoesNotShakeInATimeLapse(string mission, string utc, string id, string speed) => TestApp.OnUiThread(() =>
+    {
+        var s = Started(Get(mission));
+        Set(s, utc);
+        if (speed != "auto") s.Vm.Clock.Rate = TimeRate.All.Single(r => r.Name == speed);
+        s.Vm.Clock.IsRunning = true;
+        s.Seconds(2);
+        Assert.True(s.Missions.Craft!.Lapse.HoldsCraft);
+        var world = s.System.Body(id);
+        System.Windows.Point? last = null;
+        System.Windows.Vector? lastStep = null;
+        int back = 0;
+        var steps = new List<double>();
+        for (int k = 0; k < 200; k++)
+        {
+            s.Frame();
+            new Projector(s.Camera, 1150, 760).TryProject(s.ScenePoint(world), out var at);
+            if (last is { } was)
+            {
+                var step = at - was;
+                steps.Add(step.Length);
+                if (step.Length > 0.3 && lastStep is { } before && step * before < 0) back++;
+                if (step.Length > 0.3) lastStep = step;
+            }
+            last = at;
+        }
+        steps.Sort();
+        output.WriteLine($"{s.Missions.LapseNote}: the world moves {steps[steps.Count / 2]:F2} pixels in the middle picture, {steps[^1]:F2} at most, and turns back {back} times in 200 pictures");
+        Assert.InRange(back, 0, 4);
+        Assert.InRange(steps[steps.Count / 2], 0, 0.5);
+    });
+
     /// <summary>The other stays, on Auto and at a month a second: also round Apophis, whose turning is not known, and Dawn's last weeks, which are less than a month.</summary>
     [Theory]
     [InlineData("osiris-rex", "2019-07-05", "20101955", "OSIRIS-REx circles Bennu about every ")]

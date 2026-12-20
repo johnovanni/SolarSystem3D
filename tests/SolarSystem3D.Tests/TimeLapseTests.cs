@@ -247,7 +247,10 @@ public class TimeLapseTests(ITestOutputHelper output)
             craft.UpdatePosition(jd);
         }
         Assert.Equal(craft.Track.RelativeAt(jd), craft.PositionAt(jd));
-        Assert.Equal(craft.Track.RelativeAt(craft.Lapse.CraftJd(jd)), craft.Position);
+        // The marker rests on the path, or a little beside it while it calmly goes to where the orbit of now has the resting place.
+        var rest = craft.Track.RelativeAt(craft.Lapse.CraftJd(jd));
+        Assert.Equal(craft.Lapse.BesideThePath ?? rest, craft.Position);
+        Assert.InRange((craft.Position - rest).Length / rest.Length, 0, 0.01);
         Assert.True((craft.Position - craft.PositionAt(jd)).Length * AuKm > 0.5);
     }
 }

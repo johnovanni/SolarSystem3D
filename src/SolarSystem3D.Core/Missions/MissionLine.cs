@@ -153,7 +153,8 @@ public sealed class MissionLine
     /// <param name="origin">What is at the scene's (0,0,0), in AU from the Sun.</param>
     /// <param name="view">The camera, relative to the scene's origin.</param>
     /// <param name="onPathJd">Where on the path the marker is shown, if not at its place of now: while a <see cref="TimeLapse"/> holds it.</param>
-    public bool Update(double jdNow, PathFrame seenFrom, Vector3d origin, PathView view, double? onPathJd = null)
+    /// <param name="besideAt">Where the marker is shown while a time lapse has it on its way to the path, from the center of the body the path is centered on; the line ends there.</param>
+    public bool Update(double jdNow, PathFrame seenFrom, Vector3d origin, PathView view, double? onPathJd = null, Vector3d? besideAt = null)
     {
         double jdClock = jdNow;
         jdNow = onPathJd ?? jdNow;
@@ -173,7 +174,8 @@ public sealed class MissionLine
         bool changed = center != CenterInScene;
         CenterInScene = center;
 
-        var craft = PathLines.PositionIn(_track, frame, end, _bodyPositionAt);
+        bool isBeside = part == Part.Flying && besideAt is not null && frame == _track.CenterIdAt(end);
+        var craft = isBeside ? besideAt!.Value : PathLines.PositionIn(_track, frame, end, _bodyPositionAt);
         view = view with { Eye = view.Eye - center };
         Func<double, Vector3d, Vector3d>? placed = null;
         if (_landing is not null && frame == _landing.BodyId)
@@ -207,6 +209,11 @@ public sealed class MissionLine
             var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known, shortest, placed, stays);
             clearance = Math.Min(clearance, kept);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
+            if (isBeside) // the marker is not on the path yet: the line ends where it is
+            {
+                if (_past.Count > 0) _past[^1] = craft;
+                if (_future.Count > 0) _future[0] = craft;
+            }
             (FrameBodyId, _part, _builtAt, _end, _builtFor, _clearance, Span) = (frame, part, craft, craft, view, clearance, (from, to));
             // Only a plain path of one kind can be split again anywhere: no dashes (their sizes depend on where the craft is), and not over a turning ground.
             _orbit = part == Part.Flying && placed is null && frame != PathLines.SunId && double.IsPositiveInfinity(clearance) ? PathLines.OrbitAt(_track, frame, end) : null;
