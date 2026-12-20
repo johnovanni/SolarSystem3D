@@ -836,10 +836,10 @@ public class MissionsViewModelTests(ITestOutputHelper output)
             missions.StartCommand.Execute(m);
             vm.Clock.Utc = m.Landing!.TouchdownUtc.AddHours(-1);
             RunToTheStop(vm);
-            Assert.True(vm.Clock.Utc == m.Landing.TouchdownUtc.AddSeconds(GroundFacts.For("499").SolarDaySeconds), m.Name);
+            Assert.True(vm.Clock.Utc == m.Landing.TouchdownUtc.AddSeconds(GroundFacts.For(m.Landing.BodyId).SolarDaySeconds), m.Name);
             Assert.False(vm.Clock.IsRunning, m.Name);
 
-            vm.Clock.Utc = m.Landing.TouchdownUtc.AddSeconds(GroundFacts.For("499").SolarDaySeconds).AddMinutes(1);
+            vm.Clock.Utc = m.Landing.TouchdownUtc.AddSeconds(GroundFacts.For(m.Landing.BodyId).SolarDaySeconds).AddMinutes(1);
             vm.Clock.IsRunning = true;
             vm.Clock.Advance(TimeSpan.FromSeconds(0.5));
             Assert.True(vm.Clock.IsRunning, m.Name);

@@ -1,0 +1,1683 @@
+{
+ "source": "written by tools/missions/build_near_paths.py reference; geometric, J2000 ecliptic, km, TDB",
+ "notes": "rows: the original sources, before any move; movedKm: how far the joins move the path then. worlds: JPL Horizons. events: the closest approaches to the center, from the sources.",
+ "corrections": [
+  {
+   "craft": -93,
+   "jdTdb": 2450175.5,
+   "date": "1996-04-02 00:00",
+   "km": 18.28767188064002,
+   "days": 21.4375,
+   "after": false,
+   "file": "JPL Horizons, from NASA's own files",
+   "ontoFile": "JPL Horizons, from NASA's own files",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450234.5,
+   "date": "1996-05-31 00:00",
+   "km": 84.34556505463135,
+   "days": 29.5,
+   "after": false,
+   "file": "JPL Horizons, from NASA's own files",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450340.5,
+   "date": "1996-09-14 00:00",
+   "km": 120.81040386362136,
+   "days": 30.0,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450480.5,
+   "date": "1997-02-01 00:00",
+   "km": 416.66196250714523,
+   "days": 30.0,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450617.7199983005,
+   "date": "1997-06-18 05:16",
+   "km": 157.35874529371782,
+   "days": 30.0,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450619.500719727,
+   "date": "1997-06-20 00:01",
+   "km": 127.40927797529523,
+   "days": 0.8903607132259101,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450632.94375213,
+   "date": "1997-07-03 10:39",
+   "km": 113.05221198980188,
+   "days": 1.7218760650448017,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`, run back from July 4 to the burn",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450633.5,
+   "date": "1997-07-04 00:00",
+   "km": 1.0347309199817932e-06,
+   "days": 0.27812393495519816,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`, run back from July 4 to the burn",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450767.5,
+   "date": "1997-11-15 00:00",
+   "km": 13.561304609689302,
+   "days": 30.0,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450814.5,
+   "date": "1998-01-01 00:00",
+   "km": 26.08387454305114,
+   "days": 23.5,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450821.5,
+   "date": "1998-01-08 00:00",
+   "km": 19.607373039324173,
+   "days": 3.5,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450823.5,
+   "date": "1998-01-10 00:00",
+   "km": 3.2720843381295923,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450832.6580418134,
+   "date": "1998-01-19 03:47",
+   "km": 3.218442257290701,
+   "days": 4.579020906617106,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450840.969048668,
+   "date": "1998-01-27 11:15",
+   "km": 1.7026866041745734,
+   "days": 0.7345243339882991,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450850.5,
+   "date": "1998-02-06 00:00",
+   "km": 0.17579421654197336,
+   "days": 4.765475666011701,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450856.5,
+   "date": "1998-02-12 00:00",
+   "km": 33.72322732845642,
+   "days": 3.0,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2450905.5,
+   "date": "1998-04-02 00:00",
+   "km": 1.3533238277144735,
+   "days": 24.5,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451086.5,
+   "date": "1998-09-30 00:00",
+   "km": 36.26460168209997,
+   "days": 30.0,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451136.5,
+   "date": "1998-11-19 00:00",
+   "km": 69.6374947392634,
+   "days": 25.0,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451169.820138889,
+   "date": "1998-12-22 07:41",
+   "km": 16.01752363017511,
+   "days": 0.6600694444444445,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451182.25,
+   "date": "1999-01-03 18:00",
+   "km": 34.341028555599664,
+   "days": 4.375,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451328.5,
+   "date": "1999-05-30 00:00",
+   "km": 42.60832908569432,
+   "days": 30.0,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451396.500011574,
+   "date": "1999-08-06 00:00",
+   "km": 15.660857791433067,
+   "days": 30.0,
+   "after": false,
+   "file": "`near_cruise_nav_v1.bsp`",
+   "ontoFile": "`near_cruise_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451546.5,
+   "date": "2000-01-03 00:00",
+   "km": 46.24129445354452,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 10,
+   "ontoCenter": 10
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451583.4583333335,
+   "date": "2000-02-08 23:00",
+   "km": 20.26598130204965,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451583.5,
+   "date": "2000-02-09 00:00",
+   "km": 16.243470907039296,
+   "days": 0.020833333333333332,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451665.2083333335,
+   "date": "2000-04-30 17:00",
+   "km": 0.006573557955501968,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451757.375,
+   "date": "2000-07-31 21:00",
+   "km": 0.006725627617940274,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451809.5,
+   "date": "2000-09-22 00:00",
+   "km": 0.009261279959599066,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451844.25,
+   "date": "2000-10-26 18:00",
+   "km": 0.011555613426057404,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451886.1666666665,
+   "date": "2000-12-07 16:00",
+   "km": 0.07618561773030752,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451906.3333333335,
+   "date": "2000-12-27 20:00",
+   "km": 0.00783454471202338,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451929.5000000056,
+   "date": "2001-01-20 00:00",
+   "km": 0.009524465437886686,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451938.2916666665,
+   "date": "2001-01-28 19:00",
+   "km": 0.004202832172305177,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451947.25,
+   "date": "2001-02-06 18:00",
+   "km": 0.018122622926143406,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  },
+  {
+   "craft": -93,
+   "jdTdb": 2451953.247916667,
+   "date": "2001-02-12 17:57",
+   "km": 0.02478961500205,
+   "days": 1.0,
+   "after": false,
+   "file": "`near_erosorbit_nav_v1.bsp`",
+   "ontoFile": "`near_erosorbit_nav_v1.bsp`",
+   "center": 20000433,
+   "ontoCenter": 20000433
+  }
+ ],
+ "rows": [
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450332.9169124654,
+   "xKm": 78202753.08106868,
+   "yKm": -267770939.9171628,
+   "zKm": 2488721.346042767,
+   "movedKm": 101.55597
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450376.879303102,
+   "xKm": 149151026.83055747,
+   "yKm": -261554562.57649732,
+   "zKm": 1924759.8980278224,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450410.2573240856,
+   "xKm": 196239166.89652854,
+   "yKm": -244283000.42520148,
+   "zKm": 1401740.931174457,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450417.6153231133,
+   "xKm": 205705413.9418965,
+   "yKm": -239236621.1871943,
+   "zKm": 1278758.062934935,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450587.0940919677,
+   "xKm": 310265976.6397083,
+   "yKm": -40296721.82183574,
+   "zKm": -1702726.2275066096,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450624.5973407985,
+   "xKm": 1519910.3556572702,
+   "yKm": 1334421.2216291893,
+   "zKm": -548721.6499901367,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450624.6602287153,
+   "xKm": 1480767.506372496,
+   "yKm": 1300071.7770960173,
+   "zKm": -534563.4564040174,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450624.9723600927,
+   "xKm": 1286496.6282215472,
+   "yKm": 1129583.0296466304,
+   "zKm": -464291.0768384914,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450625.376246412,
+   "xKm": 1035132.0704966857,
+   "yKm": 908972.0312058646,
+   "zKm": -373358.91290041246,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450625.696980035,
+   "xKm": 835528.6394951531,
+   "yKm": 733777.475789243,
+   "zKm": -301146.4380765865,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450626.0312754745,
+   "xKm": 627492.5810509141,
+   "yKm": 551172.6263722072,
+   "zKm": -225879.39217954787,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450626.3748396644,
+   "xKm": 413694.36163079756,
+   "yKm": 363502.9228271103,
+   "zKm": -148524.55269101684,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450626.7046457175,
+   "xKm": 208461.51677723433,
+   "yKm": 183347.30918307017,
+   "zKm": -74266.82856409391,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450626.8451599884,
+   "xKm": 121022.48154143877,
+   "yKm": 106591.57930513525,
+   "zKm": -42629.13211595868,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450627.222931528,
+   "xKm": -114056.10931157909,
+   "yKm": -99765.79764183817,
+   "zKm": 42428.64052870073,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450627.5766235646,
+   "xKm": -334151.706544135,
+   "yKm": -292969.4146233384,
+   "zKm": 122064.55167566208,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450627.783825463,
+   "xKm": -463090.8036076974,
+   "yKm": -406152.6212299781,
+   "zKm": 168717.09157903885,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450627.805187558,
+   "xKm": -476384.24698236753,
+   "yKm": -417821.5540014299,
+   "zKm": 173526.8604564965,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450627.9973232755,
+   "xKm": -595949.4661396423,
+   "yKm": -522774.42425137135,
+   "zKm": 216786.9217322963,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450628.166085509,
+   "xKm": -700970.9375291197,
+   "yKm": -614959.2353571887,
+   "zKm": 254784.12815268087,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450628.26057213,
+   "xKm": -759771.0689279477,
+   "yKm": -666571.4677378818,
+   "zKm": 276057.9003309689,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450628.3168933447,
+   "xKm": -794820.6826564979,
+   "yKm": -697336.2066308928,
+   "zKm": 288738.6466955513,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450628.99626522,
+   "xKm": -1217623.8625275928,
+   "yKm": -1068428.6983911914,
+   "zKm": 441696.59278212476,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450629.060660625,
+   "xKm": -1257702.1191818314,
+   "yKm": -1103602.690275287,
+   "zKm": 456194.63806025253,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000253,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450629.1072698147,
+   "xKm": -1286710.9014535374,
+   "yKm": -1129061.4357941211,
+   "zKm": 466688.23616334813,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450659.987595058,
+   "xKm": 272576083.59617794,
+   "yKm": 66035885.473213345,
+   "zKm": -2382653.6747663734,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450789.284133669,
+   "xKm": 41350915.032511726,
+   "yKm": 175347106.75434256,
+   "zKm": -1165940.0613980456,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450830.1497442247,
+   "xKm": -64722183.46280087,
+   "yKm": 135838246.4289181,
+   "zKm": -169039.91122289747,
+   "movedKm": 1.37926
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450833.5072119446,
+   "xKm": 286604.53039882524,
+   "yKm": 1971913.7996832915,
+   "zKm": -78814.8485223744,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450834.054652789,
+   "xKm": 240608.57737363677,
+   "yKm": 1649400.9797632727,
+   "zKm": -63928.63465816097,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450834.0760643636,
+   "xKm": 238805.60014050096,
+   "yKm": 1636785.1010561185,
+   "zKm": -63346.136168075725,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450834.308624387,
+   "xKm": 219204.2236157578,
+   "yKm": 1499743.4360240214,
+   "zKm": -57017.9707931492,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450834.9142900812,
+   "xKm": 168000.16006948552,
+   "yKm": 1142617.7696056825,
+   "zKm": -40523.34850292548,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450835.0675310646,
+   "xKm": 155009.01728598072,
+   "yKm": 1052177.5775927738,
+   "zKm": -36346.099222175486,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450835.5451329052,
+   "xKm": 114415.55951229644,
+   "yKm": 769917.5739062955,
+   "zKm": -23312.80853780851,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450835.547480347,
+   "xKm": 114215.59686998346,
+   "yKm": 768528.2621048541,
+   "zKm": -23248.683842442144,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450836.1180785415,
+   "xKm": 65416.142286646864,
+   "yKm": 429731.29216035764,
+   "zKm": -7633.252387281827,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450836.405094456,
+   "xKm": 40595.02317820878,
+   "yKm": 257611.6459834976,
+   "zKm": 249.36169805827376,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450836.912891053,
+   "xKm": -23148.059064645353,
+   "yKm": -40088.783329019,
+   "zKm": -59010.25224885612,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450837.019377477,
+   "xKm": -44141.99553502303,
+   "yKm": -66991.39437674038,
+   "zKm": -117723.85959861636,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450837.1819261923,
+   "xKm": -75187.98444607797,
+   "yKm": -106518.35280947779,
+   "zKm": -204690.09276180595,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450838.486280868,
+   "xKm": -317305.9403389406,
+   "yKm": -413982.08292376186,
+   "zKm": -883545.0831546733,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450838.5388119905,
+   "xKm": -326979.09291866486,
+   "yKm": -426262.6771349704,
+   "zKm": -910680.3188716125,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450838.9792718636,
+   "xKm": -407982.66924004664,
+   "yKm": -529101.5025107899,
+   "zKm": -1137949.787550357,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450839.078224491,
+   "xKm": -426158.6172945932,
+   "yKm": -552177.230055912,
+   "zKm": -1188954.4192482352,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450839.1415177197,
+   "xKm": -437780.77172529115,
+   "yKm": -566932.5117899264,
+   "zKm": -1221569.6991377722,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450839.2231921065,
+   "xKm": -452773.9957296878,
+   "yKm": -585967.7546790119,
+   "zKm": -1263647.0864857347,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 399,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450839.493025787,
+   "xKm": -502277.0224652046,
+   "yKm": -648817.312777521,
+   "zKm": -1402588.2120200323,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450913.0363046993,
+   "xKm": -159062983.02436513,
+   "yKm": -62563994.38726948,
+   "zKm": -29658773.5862213,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2450947.7757323957,
+   "xKm": -131201885.85658276,
+   "yKm": -141755534.30884418,
+   "zKm": -33163367.56922007,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2451004.666485081,
+   "xKm": -45128814.634828314,
+   "yKm": -223528376.01715913,
+   "zKm": -28271242.075190775,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2451030.6501050116,
+   "xKm": 488751.55296249094,
+   "yKm": -240892103.52259842,
+   "zKm": -23171942.228133593,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2451066.6311354283,
+   "xKm": 63278823.179765016,
+   "yKm": -246387245.47648615,
+   "zKm": -14377041.746412681,
+   "movedKm": 9.61398
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2451181.1864113426,
+   "xKm": 213771816.6068831,
+   "yKm": -149129574.6531302,
+   "zKm": 17352502.536516342,
+   "movedKm": 29.23911
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2451183.9947876274,
+   "xKm": 215962775.32606545,
+   "yKm": -144901293.6418606,
+   "zKm": 18127648.87538609,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2451292.2027125927,
+   "xKm": 214222124.6630607,
+   "yKm": 50944370.89431899,
+   "zKm": 39093356.86475053,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2451444.3158540046,
+   "xKm": -97490982.93464606,
+   "yKm": 138507594.76646188,
+   "zKm": -316957.25824314373,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_cruise_nav_v1.bsp`",
+   "jdTdb": 2451494.5176920486,
+   "xKm": -174025057.61000392,
+   "yKm": 36214035.901413605,
+   "zKm": -23459504.45332962,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451550.282616875,
+   "xKm": -175896627.35474142,
+   "yKm": -95621498.03818917,
+   "zKm": -38055878.91433824,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 10,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451572.439252361,
+   "xKm": -156876954.9022521,
+   "yKm": -140836869.82819197,
+   "zKm": -39967481.921315424,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451582.1300065974,
+   "xKm": 3526.922724234101,
+   "yKm": -182.2178036855164,
+   "zKm": 4213.32424276653,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451590.66016522,
+   "xKm": -218.89184320090743,
+   "yKm": 210.40448163166803,
+   "zKm": -137.20979769686204,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451632.6128311227,
+   "xKm": 35.636128428107334,
+   "yKm": -83.24464727621222,
+   "zKm": 179.00438745232418,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451637.7336055785,
+   "xKm": -36.025025856358646,
+   "yKm": 38.50210297602035,
+   "zKm": -179.104082381495,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451638.727707558,
+   "xKm": -112.92723215336329,
+   "yKm": 44.02548496050902,
+   "zKm": -70.8459939192592,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451639.460879896,
+   "xKm": -88.02345949230502,
+   "yKm": 17.23943157347082,
+   "zKm": 54.195778436331466,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451651.2790528936,
+   "xKm": 83.07443444633492,
+   "yKm": -13.920761127105774,
+   "zKm": -54.826357064643744,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451683.9525608798,
+   "xKm": -36.97857878532202,
+   "yKm": -1.3236554721037912,
+   "zKm": -34.98372839778912,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451746.264106956,
+   "xKm": 28.535075819929805,
+   "yKm": 2.3585328568357626,
+   "zKm": 25.312599034709095,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451760.9094256368,
+   "xKm": -44.015761236556365,
+   "yKm": -8.73995431119631,
+   "zKm": -24.043477432514784,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451769.9707328123,
+   "xKm": -9.02050100679473,
+   "yKm": -12.942478882235621,
+   "zKm": 47.56093316594293,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451795.547536331,
+   "xKm": -58.270593654989405,
+   "yKm": -83.63656028637723,
+   "zKm": 4.8991326214667446,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451808.3851809837,
+   "xKm": -1.0204082753327566,
+   "yKm": 70.83890843933801,
+   "zKm": -74.26470701084573,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451837.834968588,
+   "xKm": -23.18505412833186,
+   "yKm": -41.96194074777073,
+   "zKm": 63.83646998603194,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451853.913001794,
+   "xKm": 1.711697102073941,
+   "yKm": 7.957780697178677,
+   "zKm": 195.87778901382285,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451861.713393646,
+   "xKm": -38.3846249711905,
+   "yKm": -159.91067335219716,
+   "zKm": 107.0062352067898,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451925.9066791665,
+   "xKm": 11.939186867567079,
+   "yKm": -30.88211449477744,
+   "zKm": -6.988365829502532,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451930.4164888426,
+   "xKm": -6.490571496167965,
+   "yKm": -4.242654525617395,
+   "zKm": 33.05519679780465,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451941.0704968288,
+   "xKm": -7.893581526558306,
+   "yKm": -0.6161793209809474,
+   "zKm": 34.57878858316699,
+   "movedKm": 0.0
+  },
+  {
+   "id": -93,
+   "center": 20000433,
+   "label": "Tracked",
+   "source": "`near_erosorbit_nav_v1.bsp`",
+   "jdTdb": 2451944.3528562733,
+   "xKm": 9.759133893355978,
+   "yKm": -8.818340201908189,
+   "zKm": -33.27890375805961,
+   "movedKm": 0.0
+  }
+ ],
+ "worlds": [
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2433415.841076389,
+   "xKm": 254779991.3195789,
+   "yKm": 206672826.1486999,
+   "zKm": -23846697.59715831
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2436851.8615740743,
+   "xKm": -127490406.1865584,
+   "yKm": 422556383.4086727,
+   "zKm": -49710194.16725384
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2437387.606550926,
+   "xKm": -477914327.2648748,
+   "yKm": -43128932.83711544,
+   "zKm": 4702199.200907063
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2437423.0078703705,
+   "xKm": -463788973.6562428,
+   "yKm": -86174326.80757228,
+   "zKm": 9768413.16324886
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2439693.6941435183,
+   "xKm": 267371349.7995946,
+   "yKm": 178524088.9605844,
+   "zKm": -20772898.4950901
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2439762.6791782407,
+   "xKm": 200159066.9640789,
+   "yKm": 285163976.2958087,
+   "zKm": -33347491.26996073
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2441149.816493056,
+   "xKm": 288507454.3347758,
+   "yKm": -54548256.87727774,
+   "zKm": 6587264.101703966
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2442863.1189930555,
+   "xKm": 252917230.8344814,
+   "yKm": 209759983.5807441,
+   "zKm": -24487160.26092314
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2444344.31193287,
+   "xKm": 297827936.4710119,
+   "yKm": 40117755.24493922,
+   "zKm": -4571727.050383206
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2444383.2680208334,
+   "xKm": 288083673.3577573,
+   "yKm": 116594804.941122,
+   "zKm": -13558089.711896
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2449493.7424305556,
+   "xKm": -197749119.252582,
+   "yKm": 412917735.8775178,
+   "zKm": -48526033.7569609
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2450389.0868055555,
+   "xKm": 13492545.77505484,
+   "yKm": -326518691.6072429,
+   "zKm": 38395836.16996947
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2451057.03619213,
+   "xKm": -186540288.0967832,
+   "yKm": 415717692.6783373,
+   "zKm": -48850182.12959948
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2453031.1583564817,
+   "xKm": -490424298.5625035,
+   "yKm": 69927791.08705902,
+   "zKm": -7890044.7002775
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2455785.9814814813,
+   "xKm": -199513746.4039333,
+   "yKm": 411350259.0173325,
+   "zKm": -48478608.60736176
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2460124.1580555555,
+   "xKm": 286273267.2255597,
+   "yKm": 121444075.1959185,
+   "zKm": -14630683.43492946
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2461233.0425578705,
+   "xKm": -271075734.7192974,
+   "yKm": -296782094.3951083,
+   "zKm": 35357831.53854972
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2464212.276851852,
+   "xKm": -442403823.4372805,
+   "yKm": -132566102.4094479,
+   "zKm": 16202097.67832681
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2464484.185196759,
+   "xKm": -108474423.2415785,
+   "yKm": -340731619.5544229,
+   "zKm": 40375594.99462381
+  },
+  {
+   "id": 20000253,
+   "center": 10,
+   "jdTdb": 2467140.3320833333,
+   "xKm": -481017556.2101721,
+   "yKm": 133676254.6771344,
+   "zKm": -15002651.37993322
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2436446.015046296,
+   "xKm": 238132754.440962,
+   "yKm": -49980412.05230096,
+   "zKm": 32044662.72282141
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2438829.175173611,
+   "xKm": 30911099.84929077,
+   "yKm": -256117311.5528089,
+   "zKm": -22961598.84465662
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2438868.6283680554,
+   "xKm": 97341009.08813412,
+   "yKm": -246433310.6206793,
+   "zKm": -11448077.55646971
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2441048.4769444442,
+   "xKm": 148614457.8258336,
+   "yKm": 129913827.4318939,
+   "zKm": 37515434.75266698
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2441728.705,
+   "xKm": 69195292.65679725,
+   "yKm": 168153562.1346307,
+   "zKm": 29160001.85728472
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2441981.1900578705,
+   "xKm": -78491022.52388668,
+   "yKm": -223403427.9659667,
+   "zKm": -36623286.14454535
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2442928.2790046297,
+   "xKm": 216089645.3284873,
+   "yKm": 47248007.65264071,
+   "zKm": 39176215.52531278
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2444593.115150463,
+   "xKm": -10555534.60311286,
+   "yKm": -251067455.8968772,
+   "zKm": -28888224.74169475
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2445309.999016204,
+   "xKm": 114170936.3425898,
+   "yKm": -240200732.9653029,
+   "zKm": -8032822.771265268
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2448953.3379282407,
+   "xKm": -185077168.87811,
+   "yKm": -40695580.63057943,
+   "zKm": -33598260.89108997
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2450435.3410300924,
+   "xKm": 81549726.81366356,
+   "yKm": -250818665.006043,
+   "zKm": -14268647.71106701
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2453978.7000810187,
+   "xKm": -4985154.108111486,
+   "yKm": 173337788.2566502,
+   "zKm": 17938567.18805121
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2455027.4464814817,
+   "xKm": 202762241.1463448,
+   "yKm": -167225677.9497185,
+   "zKm": 13952052.74890655
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2455317.201365741,
+   "xKm": -125364714.4544648,
+   "yKm": 115352370.7400339,
+   "zKm": -7336163.696502551
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2455994.1957060187,
+   "xKm": -171988198.1339851,
+   "yKm": 42223242.18435211,
+   "zKm": -22603631.67050253
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2458769.4831365743,
+   "xKm": 36857103.15029906,
+   "yKm": -256017229.8693161,
+   "zKm": -21773662.78411917
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2461581.6583796297,
+   "xKm": 214481592.1514286,
+   "yKm": 51056103.64526291,
+   "zKm": 39401366.82389405
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2461878.8471064814,
+   "xKm": -137401556.438045,
+   "yKm": -170073733.3938578,
+   "zKm": -40032274.48629538
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2464365.8664583336,
+   "xKm": -179781111.8523704,
+   "yKm": 15804400.72075233,
+   "zKm": -26727843.44350564
+  },
+  {
+   "id": 20000433,
+   "center": 10,
+   "jdTdb": 2467180.6729282406,
+   "xKm": 118702506.5364704,
+   "yKm": -238169503.9063628,
+   "zKm": -6809577.047849387
+  }
+ ],
+ "events": [
+  {
+   "body": 20000253,
+   "name": "Mathilde",
+   "utc": "1997-06-27T12:55:55.1Z",
+   "jdTdb": 2450627.039552067,
+   "centerKm": 1210.7311
+  },
+  {
+   "body": 399,
+   "name": "Earth",
+   "utc": "1998-01-23T07:22:55.6Z",
+   "jdTdb": 2450836.8083192636,
+   "centerKm": 6910.6212
+  },
+  {
+   "body": 20000433,
+   "name": "Eros",
+   "utc": "1998-12-23T18:40:28.4Z",
+   "jdTdb": 2451171.2788376543,
+   "centerKm": 3828.0701
+  }
+ ],
+ "landing": {
+  "utc": "2001-02-12T19:44:15.815Z",
+  "km": [
+   0.8266493415611816,
+   4.938425995822592,
+   -4.172334881831981
+  ],
+  "teamKm": [
+   0.802,
+   4.872,
+   -4.147
+  ],
+  "flightEndsKm": [
+   0.8314636154064247,
+   4.819365459764817,
+   -3.897706318439905
+  ]
+ }
+}

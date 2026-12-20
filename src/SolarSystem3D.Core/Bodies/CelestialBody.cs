@@ -33,7 +33,7 @@ public abstract class CelestialBody
     public uint ColorArgb { get; init; } = 0xFFCCCCCC;
 
     /// <summary>Heliocentric position (AU, J2000 ecliptic) at the last <see cref="UpdatePosition"/>.</summary>
-    public Vector3d Position { get; private set; }
+    public Vector3d Position { get; protected set; }
 
     /// <summary>Depth in the parent chain (Sun = 0, planets = 1, moons = 2).</summary>
     public int Depth => Parent is null ? 0 : Parent.Depth + 1;

@@ -43,7 +43,7 @@ public static class RideCamera
     private const double LaunchMostAsideDegrees = 100, LaunchClear = 1.02;
 
     /// <summary>The body left behind must fit within these angles from the middle of the view, to the side and up or down (as tangents): the view is 45 degrees wide.</summary>
-    private static readonly double TanBeside = Math.Tan(18.5 * Frames.Deg), TanAbove = Math.Tan(13 * Frames.Deg);
+    internal static readonly double TanBeside = Math.Tan(18.5 * Frames.Deg), TanAbove = Math.Tan(13 * Frames.Deg);
 
     /// <summary>
     /// The view just after a launch. The craft may start over the night side, and then nothing could be seen of the body from behind the craft. So
@@ -162,10 +162,11 @@ public static class RideCamera
         return angle <= maxDegrees ? to : Rotate(from, TurnAxis(from, to), Math.Max(0, maxDegrees) * Frames.Deg).Normalized();
     }
 
-    /// <summary>Comfortable distance (AU): shows the craft with the body behind it. Never under 2,000 km.</summary>
+    /// <summary>Comfortable distance (AU): shows the craft with the body behind it. Never under the closest a view may come, usually 2,000 km.</summary>
     /// <param name="distanceToBodyAu">From the craft to the body's center.</param>
-    public static double Distance(double distanceToBodyAu, double bodyRadiusAu) =>
-        Math.Max(Spacecraft.ClosestViewKm / AuKm, Math.Max(StepBack * distanceToBodyAu, RadiiInView * bodyRadiusAu - distanceToBodyAu));
+    /// <param name="closestKm">How near the camera may come (<see cref="ViewLimits"/>).</param>
+    public static double Distance(double distanceToBodyAu, double bodyRadiusAu, double closestKm = Spacecraft.ClosestViewKm) =>
+        Math.Max(closestKm / AuKm, Math.Max(StepBack * distanceToBodyAu, RadiiInView * bodyRadiusAu - distanceToBodyAu));
 
     public static double AngleDegrees(Vector3d a, Vector3d b) => Math.Atan2(Vector3d.Cross(a, b).Length, Vector3d.Dot(a, b)) / Frames.Deg;
 
@@ -257,7 +258,7 @@ public static class RideCamera
     }
 
     /// <summary><paramref name="up"/> made exactly square to the direction.</summary>
-    private static Vector3d Square(Vector3d up, Vector3d direction)
+    internal static Vector3d Square(Vector3d up, Vector3d direction)
     {
         var square = up - direction * Vector3d.Dot(up, direction);
         return square.Length > 1e-6 * up.Length ? square.Normalized() : SquareTo(direction);

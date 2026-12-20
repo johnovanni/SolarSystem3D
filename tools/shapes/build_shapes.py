@@ -2,6 +2,7 @@
 
 Run from the repository root, in the venv of tools/missions (see README.md here):
     python tools/shapes/build_shapes.py fetch|build|reference
+    python tools/shapes/build_shapes.py build Mathilde        # only the shapes named, and the others as they are in the written file
 
 fetch      downloads the shapes, and the files that say how each world turns, into tools/shapes/.cache/ (files already there are kept)
 build      reads each shape, reduces it, checks it, and writes shapes.bin
@@ -94,12 +95,35 @@ def from_gaskell(name):
     return v, np.array([r.split()[1:] for r in rows[corners + 1:corners + plates + 1]], int) - 1
 
 
-def from_thomas(name, west):
+def filled(grid, lats, lons, unseen):
+    """Mathilde's table has one and the same radius wherever NEAR saw nothing, also in single cells among seen ground, where it would stand up as a spike. There the ground is made to run
+    smoothly between the measured places, and little by little back to that radius far from them: the smallest sum of squared slopes, with a weak pull to it."""
+    r = np.array([[grid[a, o] for o in lons] for a in lats])
+    known = r != unseen
+    step, pull = np.radians(lats[1] - lats[0]), 8.0                           # the pull wins from about 20 degrees off
+    east = 1 / np.maximum(np.cos(np.radians(lats)), 0.5 * step)[:, None] ** 2
+    out = r.copy()
+    for _ in range(20_000):
+        padded = np.vstack([out[:1].mean(keepdims=True) * np.ones((1, len(lons))), out, out[-1:].mean(keepdims=True) * np.ones((1, len(lons)))])
+        new = (padded[:-2] + padded[2:] + east * (np.roll(out, 1, 1) + np.roll(out, -1, 1)) + pull * step ** 2 * unseen) / (2 + 2 * east + pull * step ** 2)
+        change = np.abs(np.where(known, 0, new - out)).max()
+        out = np.where(known, out, new)
+        if change < 1e-5:
+            break
+    for pole in (0, -1):
+        out[pole] = out[pole].mean()
+    print(f"    {known.mean():.0%} of the table is measured; the rest is filled in")
+    return {(a, o): out[i, j] for i, a in enumerate(lats) for j, o in enumerate(lons)}
+
+
+def from_thomas(name, west, unseen=None):
     """A radius every few degrees. The longitudes count WEST on Gaspra and Mathilde and EAST on Ida and Deimos, by the labels of the files."""
     latitude, longitude, radius = np.loadtxt(at(name)).T
     keep = longitude < 360
     grid = {(round(a, 3), round(o, 3)): r for a, o, r in zip(latitude[keep], longitude[keep], radius[keep])}
     lats, lons = sorted({k[0] for k in grid}), sorted({k[1] for k in grid})
+    if unseen is not None:
+        grid = filled(grid, lats, lons, unseen)
     if west:
         lons = [lons[0]] + lons[:0:-1]                                      # so that they still run eastward
     v, ring = [[0, 0, -grid[-90.0, lons[0]]]], []
@@ -241,7 +265,12 @@ def reduce(v, t, most):
 
 
 def to_triangles(p, a, b, c):
-    """Distance from points to one triangle each (Ericson, Real-Time Collision Detection, 5.1.5): arrays of the same length."""
+    """Distance from points to one triangle each: arrays of the same length."""
+    return np.linalg.norm(p - nearest_on_triangles(p, a, b, c), axis=-1)
+
+
+def nearest_on_triangles(p, a, b, c):
+    """The nearest point of one triangle to each point (Ericson, Real-Time Collision Detection, 5.1.5)."""
     ab, ac, ap = b - a, c - a, p - a
     dot = lambda x, y: np.einsum("...i,...i->...", x, y)
     d1, d2 = dot(ab, ap), dot(ac, ap)
@@ -256,7 +285,7 @@ def to_triangles(p, a, b, c):
                              ((vc <= 0) & (d1 >= 0) & (d3 <= 0), a + ab * (d1 / (d1 - d3))[..., None]), ((d3 >= 0) & (d4 <= d3), b),
                              ((d1 <= 0) & (d2 <= 0), a)]:
             q = np.where(where[..., None], value, q)
-    return np.linalg.norm(p - q, axis=-1)
+    return q
 
 
 def distance(points, v, t, nearest=60):
@@ -281,7 +310,7 @@ WORLDS = [
     (20000004, "Vesta", lambda: from_dsk("dawn_vesta_grv_icq0128_v1.bds"), SMALL),
     (20000021, "Lutetia", lambda: from_dsk("ROS_LU_K012_OSPCLAM_N_V1.BDS"), SMALL),
     (20002867, "Steins", lambda: from_dsk("ROS_ST_K020_OSPCLAM_N_V1.BDS"), SMALL),
-    (20000253, "Mathilde", lambda: from_thomas("253mathilde.tab", west=True), SMALL),
+    (20000253, "Mathilde", lambda: from_thomas("253mathilde.tab", west=True, unseen=26.5), SMALL),
     (20000951, "Gaspra", lambda: from_thomas("951gaspra.tab", west=True), SMALL),
     (20000243, "Ida", lambda: from_thomas("243ida.tab", west=False), SMALL),
     (20486958, "Arrokoth", lambda: from_obj("arrokoth_porter_2024_v01.obj"), SMALL),
@@ -351,7 +380,13 @@ def shape(world):
 
 def build():
     out = [b"SS3DSHP1", struct.pack("<i", len(WORLDS))]
+    old = written() if sys.argv[2:] else {}
     for world in WORLDS:
+        if old and world[1] not in sys.argv[2:]:
+            v, t = old[world[0]]
+            greatest = _greatest[world[0]]
+            out += [struct.pack("<iiid", world[0], len(v), len(t), greatest), np.round(v / greatest * 32767).astype("<i2").tobytes(), t.astype("<u2").tobytes()]
+            continue
         (v0, t0), (v, t) = shape(world)
         greatest = float(np.linalg.norm(v, axis=1).max())
         parts = np.round(v / greatest * 32767).astype("<i2")
@@ -372,6 +407,9 @@ def build():
     print(f"wrote {OUT}: {len(content):,} bytes")
 
 
+_greatest = {}
+
+
 def written():
     """The shapes in the written file: {id: (corners, triangles)}."""
     content = open(OUT, "rb").read()
@@ -379,6 +417,7 @@ def written():
     for _ in range(count):
         body, corners, triangles, greatest = struct.unpack_from("<iiid", content, pos)
         pos += 20
+        _greatest[body] = greatest
         v = np.frombuffer(content, "<i2", 3 * corners, pos).reshape(-1, 3) / 32767 * greatest
         pos += 6 * corners
         shapes[body] = v, np.frombuffer(content, "<u2", 3 * triangles, pos).reshape(-1, 3).astype(int)

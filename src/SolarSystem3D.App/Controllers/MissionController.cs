@@ -57,6 +57,7 @@ internal sealed class MissionController : IMissionScene
     private Spacecraft? _extentOf;
     private LandingView? _landing; // null for a craft that does not land
     private double _turnedTo; // the date that the camera has turned with the ground to
+    private double _turnedWorldTo; // the date whose turn of a small world was shown then
 
     /// <param name="Finish">Exactly where it ends, for a view to be restored to the last bit.</param>
     /// <param name="StartJd">When it began. On the ground of a planet the whole flight turns on with it from there.</param>
@@ -157,7 +158,7 @@ internal sealed class MissionController : IMissionScene
             });
             OrbitsFound = Task.WhenAll([orbits, .. Missions.OtherCraft.Prepend(craft).Select(c => c.FindStays())]);
         }
-        _turnedTo = Now;
+        (_turnedTo, _turnedWorldTo) = (Now, _landing?.WorldJd(Now) ?? Now);
         if (fromOther) _vm.FocusName = craft.Name;
         return fromOther;
     }
@@ -384,6 +385,7 @@ internal sealed class MissionController : IMissionScene
         Missions.PathTurnsWithTheGround = _renderer.MissionTurnsWithTheGround;
         Missions.PathSeenFrom = _renderer.MissionFrameBodyId is { } id && id != PathLines.SunId ? Body(id).Name : null;
         Missions.MapNote = Missions.IsOn ? _renderer.MapNote : "";
+        Missions.SmallWorldNear = Missions is { IsOn: true, Craft: { } near } && SmallWorldAt(near) is { } small ? small.Name : null;
         Missions.DepthNote = IsBelowTheCloudTops ? $"{Missions.Session.Following!.InSentence} is below the cloud tops" : "";
         if (Missions.CloseUpNote != "" && !IsFlying && !IsCloseUpNoteTrue()) // on the way there the camera may pass the dark side
             Missions.CloseUpNote = "";
@@ -562,7 +564,14 @@ internal sealed class MissionController : IMissionScene
     /// </summary>
     private const double NoticeableZoom = 0.002, FramedWell = 0.0005;
 
-    private double DrawnRadius(CelestialBody body) => body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _vm.Display.BodyScale);
+    /// <summary>The small world that a craft is at, by its path, or null: one with view limits of its own (<see cref="ViewLimits"/>).</summary>
+    internal CelestialBody? SmallWorldAt(Spacecraft craft)
+    {
+        string? id = craft.IsLanded ? craft.Landing!.BodyId : craft.Track.Covers(Now) ? craft.Track.CenterIdAt(Now) : null;
+        return id is { } at && ViewLimits.IsSmall(at, out _) ? Body(at) : null;
+    }
+
+    private double DrawnRadius(CelestialBody body) => _renderer.GreatestKm(body) / AuKm * GlobeRenderer.DrawScale(body, _vm.Display.BodyScale);
 
     /// <summary>
     /// The planet or moon being passed behind the craft, or the Sun and the planets if nothing is near. That is also the view of the craft's
@@ -601,9 +610,12 @@ internal sealed class MissionController : IMissionScene
         var body = BodyToWatch() ?? _scene.System!.Sun;
         var (direction, distance) = Missions.Session.LeavingDirection(body.Id, _vm.Clock.Utc) is { } leaving
             ? RideCamera.LaunchAim(craft - body.Position, _scene.System!.Sun.Position - body.Position, leaving, DrawnRadius(body))
-            : (RideCamera.DirectionToward(craft, body.Position), RideCamera.Distance((body.Position - craft).Length, DrawnRadius(body)));
+            : (RideCamera.DirectionToward(craft, body.Position), RideCamera.Distance((body.Position - craft).Length, DrawnRadius(body), ClosestKm(body, craft)));
         return (direction, distance, null);
     }
+
+    /// <summary>How near the camera may come to a craft in flight, by the world that it is at or passes.</summary>
+    private static double ClosestKm(CelestialBody body, Vector3d craft) => ViewLimits.For(body.Id, (body.Position - craft).Length * AuKm).ClosestKm;
 
     // ------------------------------------------------------------------ on the ground
 
@@ -616,8 +628,9 @@ internal sealed class MissionController : IMissionScene
     /// </summary>
     private void TurnWithTheGround()
     {
-        var turn = _landing?.GroundTurn(_turnedTo, Now);
-        _turnedTo = Now;
+        double world = _landing?.WorldJd(Now) ?? Now;
+        var turn = _landing?.GroundTurn(_turnedTo, Now, _turnedWorldTo, world);
+        (_turnedTo, _turnedWorldTo) = (Now, world);
         // An animation of WPF's, such as a click on the view cube, goes where it was told to.
         if (turn is not { } by || _scene.Center != Missions.Craft || _flight is not null || Camera is not { HasAnimatedProperties: false } cam) return;
         var (seen, left) = (Read(cam), FromPose(ToPose(_left).Turned(by)));
@@ -628,7 +641,7 @@ internal sealed class MissionController : IMissionScene
 
     /// <summary>A view of a flight that started at a date, turned with the planet since then if the craft is on the ground.</summary>
     private CameraPose Turned(CameraPose view, double sinceJd) =>
-        _scene.Center == Missions.Craft && _landing?.GroundTurn(sinceJd, Now) is { } turn ? view.Turned(turn) : view;
+        _scene.Center == Missions.Craft && _landing?.GroundTurn(sinceJd, Now, null, _landing.WorldJd(Now)) is { } turn ? view.Turned(turn) : view;
 
     /// <summary>How far the mission's main craft's path reaches, which frames the whole path also while the view follows another one.</summary>
     private PathExtent Extent()
@@ -665,6 +678,11 @@ internal sealed class MissionController : IMissionScene
     /// </summary>
     public void KeepAboveGround()
     {
+        if (Missions.State is (MissionState.Flying or MissionState.Landed) && _scene.Center == Missions.Craft && Camera is { } close && SmallWorldAt(Missions.Craft!) is { } small)
+        {
+            KeepOutOfASmallWorld(close, small);
+            return;
+        }
         if (_landing is null || Missions.State is not (MissionState.Flying or MissionState.Landed) || _scene.Center != Missions.Craft || Camera is not { } cam) return;
         var planet = Body(_landing.BodyId);
         var craft = Missions.Craft!.Position - planet.Position;
@@ -686,6 +704,23 @@ internal sealed class MissionController : IMissionScene
         if (kept == view) return;
         (cam.Position, cam.LookDirection, cam.UpDirection) = FromPose(kept);
         if (seen == _left) _left = Read(cam); // otherwise the user moved it, and Move must still find that out
+    }
+
+    /// <summary>The camera stays this far above the ground of a small world, in km, or this part of its greatest radius if that is less: the landing's own view comes within 36 m.</summary>
+    private const double ClearOfTheGroundKm = 0.03, ClearOfTheGroundRadii = 0.02;
+
+    /// <summary>
+    /// The same at a small world, for any craft there: its ground is nothing like a ball, so the camera is raised straight away from the world's center to just above the ground there. It keeps
+    /// looking at the craft.
+    /// </summary>
+    private void KeepOutOfASmallWorld(PerspectiveCamera cam, CelestialBody world)
+    {
+        if (_renderer.AboveShape(world, cam.Position, Math.Min(ClearOfTheGroundRadii, ClearOfTheGroundKm / _renderer.GreatestKm(world))) is not { } raised) return;
+        if (cam.HasAnimatedProperties) Take(cam);
+        bool ours = Read(cam) == _left;
+        var look = (Vector3D)cam.Position + cam.LookDirection - (Vector3D)raised;
+        (cam.Position, cam.LookDirection) = (raised, look);
+        if (ours) _left = Read(cam);
     }
 
     // ------------------------------------------------------------------ the camera

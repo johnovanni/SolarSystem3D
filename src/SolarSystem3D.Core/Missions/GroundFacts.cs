@@ -37,14 +37,26 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     private static readonly GroundFacts Jupiter = new(JupiterId, "Jupiter",
         86_400 / (BodyRotations.Jupiter.Elements.W.C1 / 360 - 1 / JupiterYearDays), 450.5, 1_500);
 
-    /// <summary>The facts of a body a craft can come down on: Mars ("499"), Titan ("606") or Jupiter ("599"). Throws <see cref="ArgumentException"/> for any other.</summary>
-    public static GroundFacts For(string bodyId) => bodyId switch
+    /// <summary>The facts of a body a craft can come down on: Mars ("499"), Titan ("606"), Jupiter ("599") or a small world. Throws <see cref="ArgumentException"/> for any other.</summary>
+    public static GroundFacts For(string bodyId) => TryFor(bodyId) ?? throw new ArgumentException($"No craft in the app lands on {bodyId}.", nameof(bodyId));
+
+    /// <summary>The same, or null for a body that no craft comes down on.</summary>
+    internal static GroundFacts? TryFor(string bodyId) => bodyId switch
     {
         MarsId => Mars,
         TitanId => Titan,
         JupiterId => Jupiter,
-        _ => throw new ArgumentException($"No craft in the app lands on {bodyId}.", nameof(bodyId)),
+        _ => Small.GetOrAdd(bodyId, OfSmallWorld),
     };
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, GroundFacts?> Small = new();
+
+    /// <summary>A small world that turns. Its day is a turn: it takes years to go around the Sun and hours to turn, so the two differ by seconds. It has no air.</summary>
+    private static GroundFacts? OfSmallWorld(string bodyId) => ViewLimits.IsSmall(bodyId, out var world) && world.Spin is { } spin
+        ? new(bodyId, world.Name, 86_400 * TimeLapse.TurnDays(spin, AstroTime.J2000), 0, ViewLimits.For(bodyId, 0).NearGroundKm) { IsSmallWorld = true } : null;
+
+    /// <summary>Whether this is a small world with a measured shape, and not a planet or a large moon.</summary>
+    internal bool IsSmallWorld { get; private init; }
 
     /// <summary>
     /// The most simulated seconds per real second on this ground, so that day and night do not flicker: a local day in 88,775.244 / 3,600 real seconds,
@@ -57,6 +69,7 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     /// "15.5 hours a second" (55,951 seconds a second, rounded to a tenth of an hour).
     /// </summary>
     public string GroundRateWords => BodyId == MarsId ? "one hour a second"
+        : GroundRate < 3600 ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{GroundRate / 60:0} minutes a second")
         : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{GroundRate / 3600:0.#} hours a second");
 
     /// <summary>
@@ -76,13 +89,16 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     }
 
     /// <summary>How the local time is called on this ground, after the time itself.</summary>
-    internal string LocalTimeWords => BodyId == MarsId ? "local mean solar time" : $"by the Sun, a {Name} day in 24 hours";
+    internal string LocalTimeWords => IsSmallWorld ? "by the Sun, a turn in 24 hours" : BodyId == MarsId ? "local mean solar time" : $"by the Sun, a {Name} day in 24 hours";
 
     /// <summary>How long a local day is, for a message: nothing for a day about as long as Earth's, otherwise " (16 Earth days)".</summary>
-    internal string DayLengthWords => IsLikeEarths ? "" : $" ({EarthDays:0} Earth days)";
+    internal string DayLengthWords => IsSmallWorld ? $" ({TimeLapse.Hours(SolarDaySeconds / 3600)})" : IsLikeEarths ? "" : $" ({EarthDays:0} Earth days)";
 
     /// <summary>The label of the local time in the facts: "Local time there", and where a day is not near an Earth day, how long it is.</summary>
-    internal string LocalTimeLabel => IsLikeEarths ? "Local time there" : $"Local time there (a {Name} day is {EarthDays:0} Earth days)";
+    internal string LocalTimeLabel => IsSmallWorld ? $"Local time there ({Name} turns in {TimeLapse.Hours(SolarDaySeconds / 3600)})" : IsLikeEarths ? "Local time there" : $"Local time there (a {Name} day is {EarthDays:0} Earth days)";
+
+    /// <summary>A local day for a message: "one Mars day", "one turn of comet 67P".</summary>
+    internal string OneDayWords => IsSmallWorld ? $"one turn of {TimeLapse.InText(SmallWorlds.SmallWorldCatalog.TryGet(BodyId, out var world) ? world : null)}" : $"one {Name} day";
 
     private bool IsLikeEarths => SolarDaySeconds < 2 * 86_400;
 

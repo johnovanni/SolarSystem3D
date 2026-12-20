@@ -1,5 +1,6 @@
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.SmallWorlds;
 
 namespace SolarSystem3D.Core.Missions;
 
@@ -47,7 +48,8 @@ public sealed class LandingView
 
     private readonly Spacecraft _craft;
     private readonly LandingSite _site;
-    private readonly MissionEvent _entry;
+    private readonly MissionEvent? _entry; // null on a small world, which has no air to enter
+    private readonly BodyShape? _shape; // the measured shape of a small world
     private readonly double _riseDays, _entryJd, _firstAu, _entryAu, _approachDays;
     private readonly Vector3d _ground, _incoming, _side; // in the axes that turn with the planet
 
@@ -59,15 +61,25 @@ public sealed class LandingView
         ArgumentNullException.ThrowIfNull(craft);
         (_craft, _site) = (craft, craft.Landing ?? throw new ArgumentException($"{craft.Name} does not land.", nameof(craft)));
         var lander = mission.Craft.Single(c => c.Landing == _site);
+        if (_site.World is { Shape: { } shape })
+        {
+            _shape = shape;
+            LandedJd = _site.LandedFromJd(craft.Track);
+            FromJd = _site.ComingDownFromJd(craft.Track)!.Value;
+            _riseDays = RiseDays(mission);
+            _ground = _site.BodyFixedKm!.Value / GlobeGeometry.AuKm;
+            _incoming = _ground - OnPlanet(craft.RelativePositionAt(FromJd) - craft.BodyPositionAt(_site.BodyId, FromJd), FromJd);
+            // Square to the way in over the last tenth of it, where it is seen from near by.
+            double late = LandedJd - (LandedJd - FromJd) / 10;
+            var lately = _ground - OnPlanet(craft.RelativePositionAt(late) - craft.BodyPositionAt(_site.BodyId, late), late);
+            _side = RideCamera.Square(Vector3d.Cross(UpAt(_ground * 1.0001), lately.Normalized()), UpAt(_ground * 1.0001));
+            return;
+        }
         _entry = Entry(mission, lander, craft, _site);
         _entryJd = AstroTime.ToJulianDayTT(_entry.Utc);
         LandedJd = _site.LandedFromJd(craft.Track);
         FromJd = AstroTime.ToJulianDayTT(_entry.Utc - Lead);
-        if (_site.HasGround)
-        {
-            var touchdown = mission.Events.Single(e => e.Utc == _site.TouchdownUtc);
-            _riseDays = RiseSeconds * 2 * touchdown.SlowHalfWidth.TotalDays / MissionPace.EventSeconds;
-        }
+        if (_site.HasGround) _riseDays = RiseDays(mission);
 
         Vector3d Place(double jd) => OnPlanet(craft.RelativePositionAt(jd) - craft.BodyPositionAt(_site.BodyId, jd), jd);
         _ground = Place(LandedJd);
@@ -85,6 +97,9 @@ public sealed class LandingView
         _entryAu = _firstAu * Math.Exp(-rate * RealSecondsBefore(0));
         _approachDays = Math.Log(_entryAu * GlobeGeometry.AuKm / ClosestKm) / (1 - SlowingPart / 2) / Approach * MissionPace.At(mission, lander, _entry.Utc).Rate / 86400;
     }
+
+    private double RiseDays(Mission mission) =>
+        RiseSeconds * 2 * mission.Events.Single(e => e.Utc == _site.TouchdownUtc).SlowHalfWidth.TotalDays / MissionPace.EventSeconds;
 
     /// <summary>
     /// The entry into the atmosphere: the first of the lander's events before its touchdown, on the part of its path that ends on the ground, at which it is no
@@ -107,10 +122,13 @@ public sealed class LandingView
     }
 
     /// <summary>The real seconds at the automatic speed until the entry, from some days after <see cref="FromJd"/>.</summary>
-    private double RealSecondsBefore(double days) => MissionPace.RealSecondsTo(_entry, Math.Max(0, Lead.TotalSeconds - days * 86400));
+    private double RealSecondsBefore(double days) => MissionPace.RealSecondsTo(_entry!, Math.Max(0, Lead.TotalSeconds - days * 86400));
 
     /// <summary>The Horizons id of the planet.</summary>
     public string BodyId => _site.BodyId;
+
+    /// <summary>Whether the landing is on a small world with a measured shape.</summary>
+    internal bool IsOnASmallWorld => _shape is not null;
 
     /// <summary>The planet's greatest radius, at its equator, in km.</summary>
     public double GroundRadiusKm => _site.GreatestRadiusKm;
@@ -125,7 +143,10 @@ public sealed class LandingView
     internal double LandedJd { get; }
 
     /// <summary>From where the craft enters the atmosphere to its landing place, in AU, as the planet is turned at a date.</summary>
-    public Vector3d IncomingAt(double jdTT) => _site.AxesAt(jdTT) * _incoming;
+    public Vector3d IncomingAt(double jdTT) => _site.AxesAt(WorldJd(jdTT)) * _incoming;
+
+    /// <summary>The date whose turn of the world is shown, while a time lapse holds it (<see cref="TimeLapse.WorldJd"/>). Otherwise the date itself.</summary>
+    public double WorldJd(double jdTT) => _shape is null ? jdTT : _craft.Lapse.WorldJd(jdTT);
 
     /// <summary>The time before <see cref="FromJd"/>, in days, in which the axes of <see cref="GroundAt"/> begin to turn.</summary>
     private const double StartDays = 10 / 1440.0;
@@ -140,6 +161,9 @@ public sealed class LandingView
         return _site.AxesAt(into >= StartDays ? jdTT : FromJd - StartDays / 2 + Math.Pow(Math.Max(0, into), 2) / (2 * StartDays));
     }
 
+    /// <summary>The axes of <see cref="GroundAt"/> as the world is shown now.</summary>
+    internal Matrix3d ShownGroundAt(double jdTT) => jdTT >= FromJd && WorldJd(jdTT) is var world && world != jdTT ? _site.AxesAt(world) * _site.AxesAt(jdTT).Transpose() * GroundAt(jdTT) : GroundAt(jdTT);
+
     /// <summary>The view at a date, with the craft in the scene's center, or null before the landing begins and after the mission's end.</summary>
     /// <param name="craft">Where the craft is, from the planet's center, in AU.</param>
     /// <param name="radiusAu">The planet's radius as it is drawn.</param>
@@ -151,12 +175,13 @@ public sealed class LandingView
     {
         bool landed = _craft.IsLandedAt(jdTT), trueSize = drawScale <= 1.001;
         if (!landed && !(trueSize && IsComingDown(jdTT))) return null;
-        var axes = _site.AxesAt(jdTT);
+        var axes = _site.AxesAt(WorldJd(jdTT));
         var at = axes.Transpose() * craft;
         double risen = jdTT - LandedJd;
-        var view = !landed ? FromTheSide(at, _side, ClosestAt(jdTT))
+        CameraPose Side() => _shape is null ? FromTheSide(at, _side, ClosestAt(jdTT)) : FromTheSideOfASmallWorld(at);
+        var view = !landed ? Side()
             : !trueSize || risen >= _riseDays ? FromAbove(at, radiusAu)
-            : new CameraFlight(FromTheSide(at, _side, ClosestAt(jdTT)), FromAbove(at, radiusAu), _riseDays, turnPart: 1).Advance(risen);
+            : new CameraFlight(Side(), FromAbove(at, radiusAu), _riseDays, turnPart: 1).Advance(risen);
         return view.Turned(axes);
     }
 
@@ -164,12 +189,16 @@ public sealed class LandingView
     /// How the planet has turned under the landed craft from one date to another: what turns the camera along with it. Only the time on the ground
     /// counts. Null if that is none.
     /// </summary>
-    public Matrix3d? GroundTurn(double fromJdTT, double toJdTT)
+    /// <param name="fromWorldJd">The date whose turn of the ground was shown at the first date (<see cref="WorldJd"/>), if another one.</param>
+    /// <param name="toWorldJd">The same at the second date.</param>
+    public Matrix3d? GroundTurn(double fromJdTT, double toJdTT, double? fromWorldJd = null, double? toWorldJd = null)
     {
         if (!_site.HasGround) return null;
         double Grounded(double jd) => Math.Min(Math.Max(jd, LandedJd), _craft.EndJd);
         var (from, to) = (Grounded(fromJdTT), Grounded(toJdTT));
-        return from == to ? null : _site.AxesAt(to) * _site.AxesAt(from).Transpose();
+        if (from == to && (from != fromJdTT || to != toJdTT || fromWorldJd == toWorldJd)) return null;
+        double Shown(double grounded, double jd, double? world) => grounded == jd ? world ?? jd : grounded;
+        return _site.AxesAt(Shown(to, toJdTT, toWorldJd)) * _site.AxesAt(Shown(from, fromJdTT, fromWorldJd)).Transpose();
     }
 
     private Vector3d OnPlanet(Vector3d fromCenter, double jdTT) => _site.AxesAt(jdTT).Transpose() * fromCenter;
@@ -194,6 +223,67 @@ public sealed class LandingView
     }
 
     /// <summary>The usual view of the craft with the body behind it, but upright for the planet and not for its orbit, so that it stands still on the turning planet.</summary>
-    private static CameraPose FromAbove(Vector3d craft, double radiusAu) =>
-        CameraPose.Toward(RideCamera.DirectionToward(craft, Vector3d.Zero), RideCamera.Distance(craft.Length, radiusAu), Pole, Pole);
+    private CameraPose FromAbove(Vector3d craft, double radiusAu) =>
+        CameraPose.Toward(RideCamera.DirectionToward(craft, Vector3d.Zero), RideCamera.Distance(craft.Length, radiusAu, _shape is null ? Spacecraft.ClosestViewKm : SmallClosestKm), Pole, Pole);
+
+    // ------------------------------------------------------------------ on a small world
+
+    /// <summary>How near the camera comes to a craft that comes down on a small world, in km (<see cref="ViewLimits"/>).</summary>
+    private const double SmallClosestKm = 0.3;
+
+    /// <summary>The ground that says which way is up: this part of the world's greatest radius around the place below the craft. A single boulder or the wall of a pit does not count.</summary>
+    private const double UpPart = 0.2;
+
+    /// <summary>The camera stands at least this part of its distance from the craft above the ground.</summary>
+    private const double SmallClearance = 0.12;
+
+    /// <summary>
+    /// The way up at a place near a small world: square to the ground below, as a ball would roll there, or farther off away from the world's center. On a comet with two lobes the two can be far apart.
+    /// </summary>
+    private Vector3d UpAt(Vector3d at)
+    {
+        var km = at * GlobeGeometry.AuKm;
+        double radius = _shape!.GreatestRadiusKm, height = _shape.HeightKm(km);
+        double off = Math.Clamp((height / radius - 0.5) / 1.5, 0, 1);
+        off = off * off * (3 - 2 * off);
+        var away = at.Normalized();
+        return off >= 1 ? away : (_shape.MeanNormal(_shape.NearestGround(km), UpPart * radius) * (1 - off) + away * off).Normalized();
+    }
+
+    /// <summary>
+    /// The view from the side, as over a planet, with the way up square to the ground. Where a hill is in the way the camera rises, or goes to the other side of the path if it need not rise so far there.
+    /// </summary>
+    private CameraPose FromTheSideOfASmallWorld(Vector3d at)
+    {
+        var up = UpAt(at);
+        var (view, rise) = Seen(_side);
+        if (rise > LowestDegrees)
+        {
+            var (other, otherRise) = Seen(-_side);
+            if (otherRise + 15 < rise) view = other;
+        }
+        return view;
+
+        (CameraPose View, double Degrees) Seen(Vector3d from)
+        {
+            var side = RideCamera.Square(from, up);
+            for (double degrees = LowestDegrees; ; degrees += 5)
+            {
+                double angle = degrees * Frames.Deg;
+                var direction = -(side * Math.Cos(angle) + up * Math.Sin(angle));
+                var top = RideCamera.Square(up, direction);
+                var toSite = _ground - at;
+                double beside = Math.Abs(Vector3d.Dot(toSite, Vector3d.Cross(direction, top))), below = Math.Abs(Vector3d.Dot(toSite, top));
+                double distance = Math.Max(SmallClosestKm / GlobeGeometry.AuKm,
+                    Math.Max(beside / RideCamera.TanBeside, below / RideCamera.TanAbove) - Vector3d.Dot(toSite, direction));
+                var eye = (at - direction * distance) * GlobeGeometry.AuKm;
+                double km = distance * GlobeGeometry.AuKm;
+                if (degrees >= 85 || (_shape!.HeightKm(eye) > SmallClearance * km && !_shape.IsBetween(eye, at * GlobeGeometry.AuKm, 0.02 * km)))
+                    return (CameraPose.Toward(direction, distance, up, up), degrees);
+            }
+        }
+    }
+
+    /// <summary>How far above the craft's horizon the camera is at least.</summary>
+    private const double LowestDegrees = 25;
 }

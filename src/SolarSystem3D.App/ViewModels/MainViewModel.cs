@@ -322,7 +322,7 @@ public sealed partial class MainViewModel : ObservableObject
             rows.Add(("Heliocentric ecl. lon / lat", $"{lon:F3}° / {lat:+0.000;-0.000}°"));
         }
 
-        string radius = $"{b.RadiusKm:N1} km";
+        string radius = b.RadiusKm < 1 ? string.Create(Inv, $"{b.RadiusKm:0.00} km") : $"{b.RadiusKm:N1} km";
         if (b is Asteroid { RadiusIsEstimate: true } or NaturalSatellite { RadiusIsEstimate: true }) radius += " (estimate)";
         rows.Add(("Mean radius", radius));
         if (b is Star && GlobeCatalog.TryGet(b.Id, out _))
@@ -336,6 +336,12 @@ public sealed partial class MainViewModel : ObservableObject
             rows.Add(("Surface map", globe.CaptionFor(Display.LabelFeatures)));
             // No credit for a map that is not shown (Venus while feature names are off is a plain ball).
             if (GlobeLayers.ShowSurfaceMap(globe, Display.LabelFeatures)) rows.Add(("Map credit", globe.Credit));
+        }
+
+        if (Core.SmallWorlds.SmallWorldCatalog.TryGet(b.Id, out var world) && world.Shape is not null)
+        {
+            rows.Add(("Shape", "As measured from pictures or by laser. Plain gray: not its real color."));
+            rows.Add(("Shape credit", world.Source));
         }
 
         rows.AddRange(b.GetDetails());

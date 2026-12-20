@@ -275,6 +275,11 @@ public sealed class SceneRenderer
             // A globe shows only from outside. With "Body size" far above 1 the camera can be inside one, as near Titan inside Saturn: that hides nothing.
             if (IsInside(eye, body, ball)) continue;
             bool hidden;
+            if (_shapes.IsBetween(body, proj.Eye, p, onTheGround: body.Id == near?.BodyId) is { } between)
+            {
+                if (between) return true;
+                continue;
+            }
             if (body.Id == near?.BodyId && GlobeCatalog.TryGet(body.Id, out var ground))
             {
                 var drawn = ball with { Radius = ground.EquatorialKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale) };
@@ -307,16 +312,20 @@ public sealed class SceneRenderer
     /// </summary>
     private Point? GroundOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders, LandingSite site)
     {
-        if (_system!.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId) is not { } planet) return null;
+        if (BodyOf(site) is not { } planet) return null;
         double scale = GlobeRenderer.DrawScale(planet, _options.BodyScale);
-        return OnScreen(proj, occluders, ToScene(planet.Position + site.FromCenterAt(_system.JulianDateTT, scale)), site);
+        return OnScreen(proj, occluders, ToScene(planet.Position + site.FromCenterAt(_system!.Craft?.Lapse.WorldJd(_system.JulianDateTT) ?? _system.JulianDateTT, scale)), site);
     }
+
+    /// <summary>The planet, moon or small world of a landing place.</summary>
+    private CelestialBody? BodyOf(LandingSite site) =>
+        _system!.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId) ?? _system.PassedSmallBodies.FirstOrDefault(b => b.Id == site.BodyId);
 
     /// <summary>Where to mark the place that the craft will land on, or null: only while it comes in, not where its planet looks small, and not on a planet with no ground.</summary>
     private Point? LandingPlaceOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders)
     {
         if (_landing is null || !_landing.IsComingDown(_system!.JulianDateTT) || _system.Craft is not { Lands: true, Landing: { } site }) return null;
-        return occluders.Any(o => o.Body.Id == site.BodyId && proj.PixelSize(2 * o.Ball.Radius, new Point3D(o.Ball.Centre.X, o.Ball.Centre.Y, o.Ball.Centre.Z)) >= GlobeThresholds.NamesPx)
+        return occluders.Any(o => o.Body.Id == site.BodyId && proj.PixelSize(_shapes.Contains(o.Body) ? 2 * _shapes.GreatestKm(o.Body) / AuKm : 2 * o.Ball.Radius, new Point3D(o.Ball.Centre.X, o.Ball.Centre.Y, o.Ball.Centre.Z)) >= GlobeThresholds.NamesPx)
             ? GroundOnScreen(proj, occluders, site) : null;
     }
 
@@ -637,7 +646,10 @@ public sealed class SceneRenderer
                 SetChildPresent(_majorSpheres, model, _options.ShowDwarfPlanets, insertAt: 0);
     }
 
-    private void PlaceShape(CelestialBody body) => _shapes.Place(body, SimulationUtc, GlobeRenderer.DrawScale(body, _options.BodyScale), ToScene(body));
+    /// <summary>A small world that is not shown turned as it is now, and the date whose turn it shows: held by a time lapse, or catching up after one (<see cref="TimeLapse"/>). Null: none.</summary>
+    public (string Id, DateTime Utc)? HeldWorld { get; set; }
+
+    private void PlaceShape(CelestialBody body) => _shapes.Place(body, HeldWorld is { } held && held.Id == body.Id ? held.Utc : SimulationUtc, GlobeRenderer.DrawScale(body, _options.BodyScale), ToScene(body));
 
     /// <summary>As large as a moon's dot: below that nothing can be seen of a shape.</summary>
     private bool IsLargeEnoughForItsShape(Projector proj, CelestialBody body) =>
@@ -646,6 +658,9 @@ public sealed class SceneRenderer
     /// <summary>Whether a body is in the scene now with its measured shape, and not as a ball or a dot.</summary>
     internal bool IsDrawnAsShape(CelestialBody body) =>
         _shapes.HasItsShape(body) && _spheres.TryGetValue(body, out var model) && (_majorSpheres.Children.Contains(model) || (_options.ShowMoons && _moonSpheres.Children.Contains(model)));
+
+    /// <summary>A point of the scene, if it is inside the shape of a world as that is drawn or hardly above its ground, moved to a little above it; null if it is well clear.</summary>
+    internal Point3D? AboveShape(CelestialBody body, Point3D point, double clearRadii) => _shapes.Above(body, point, clearRadii);
 
     /// <summary>The axes that turn with a world, as it is drawn now.</summary>
     internal Matrix3d? ShapeAxes(CelestialBody body) => _shapes.AxesOf(body);
@@ -903,7 +918,7 @@ public sealed class SceneRenderer
             double km = _globes.Contains(body) && GlobeCatalog.TryGet(body.Id, out var spec) ? spec.EquatorialKm : _shapes.InnerKm(body);
             double r = km / AuKm * scale;
             var p = ToScene(body);
-            if (proj.PixelSize(2 * r, p) < MinOccluderPx) continue;
+            if (proj.PixelSize(_shapes.Contains(body) ? 2 * _shapes.GreatestKm(body) / AuKm * scale : 2 * r, p) < MinOccluderPx) continue;
             list.Add((body, new Sphere(new Vector3d(p.X, p.Y, p.Z), r)));
         }
         return list;

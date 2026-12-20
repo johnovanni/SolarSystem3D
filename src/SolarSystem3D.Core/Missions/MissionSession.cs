@@ -178,6 +178,7 @@ public sealed class MissionSession
     {
         if (Current is null) return [];
         var ids = Current.Events.Where(e => (utc - e.Utc).Duration() <= AsteroidShown).Select(e => e.LookAtBodyId);
+        if (StateAt(utc) == MissionState.Landed) ids = ids.Append(Following!.Landing!.BodyId);
         if (StateAt(utc) == MissionState.Flying) ids = ids.Append(PathData.Default.Track(Following!.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc)));
         return ids.OfType<string>().Where(id => MissionSmallBodies.Find(id) is not null).Distinct().ToList();
     }

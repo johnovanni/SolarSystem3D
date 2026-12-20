@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using AstroCore.Astronomy;
 using AstroCore.Earth;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.SmallWorlds;
 
 namespace SolarSystem3D.Core.Missions;
 
@@ -26,6 +27,21 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// </summary>
     public bool HasGround { get; init; } = true;
 
+    /// <summary>
+    /// For a craft on a small world: its place in the axes that turn with the world, in km from its center, on the measured shape. Latitude and longitude are then only for the text. Null on a
+    /// planet or a large moon, where those say it all.
+    /// </summary>
+    public Vector3d? BodyFixedKm { get; init; }
+
+    /// <summary>How long before the touchdown the way down to a small world begins, if the craft's own path does not begin later: NEAR left its orbit five hours before.</summary>
+    private const double SmallWorldDescentDays = 5 / 24.0;
+
+    /// <summary>
+    /// From when a craft is coming down on a small world, as a TT Julian date: there is no air to enter. Null on a planet or a large moon, where the height says it.
+    /// </summary>
+    internal double? ComingDownFromJd(PathTrack track) =>
+        BodyFixedKm is null ? null : Math.Max(track.RunAt(LandedFromJd(track)).Start, LandedFromJd(track) - SmallWorldDescentDays);
+
     /// <summary>Whether a path with this site (null for a craft with none) ends on the ground, where the craft then stays.</summary>
     public static bool IsOnTheGround([NotNullWhen(true)] LandingSite? site) => site is { HasGround: true };
 
@@ -36,6 +52,7 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// <summary>The same, for a body drawn <paramref name="drawScale"/> times its size: the place stays on its ground.</summary>
     public Vector3d FromCenterAt(double jdTT, double drawScale)
     {
+        if (BodyFixedKm is { } km) return AxesAt(jdTT) * km * (drawScale / GlobeGeometry.AuKm);
         var shape = Shape;
         double latitude = LatitudeDeg * Frames.Deg;
         double radiusKm = shape.EquatorialKm * shape.PolarKm /
@@ -45,10 +62,13 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     }
 
     /// <summary>The axes that turn with the body, as a matrix from them to the J2000 ecliptic, at a TT Julian date. Their third axis is the body's north pole.</summary>
-    public Matrix3d AxesAt(double jdTT) => Shape.Rotation.BodyFixedToEcliptic(UtcOf(jdTT));
+    public Matrix3d AxesAt(double jdTT) => (World?.Spin ?? Shape.Rotation).BodyFixedToEcliptic(UtcOf(jdTT));
 
     /// <summary>The body's radius at its equator, where its ground is highest, in km.</summary>
-    public double GreatestRadiusKm => Shape.EquatorialKm;
+    public double GreatestRadiusKm => World is { } world ? ViewLimits.GreatestKm(world) : Shape.EquatorialKm;
+
+    /// <summary>The small world that this is on, or null.</summary>
+    internal SmallWorld? World => BodyFixedKm is not null && SmallWorldCatalog.TryGet(BodyId, out var world) ? world : null;
 
     private GlobeSpec Shape => GlobeCatalog.TryGet(BodyId, out var spec) ? spec : throw new InvalidOperationException($"{BodyId} has no known shape.");
 
@@ -69,7 +89,7 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// The UTC of a TT Julian date. TT is ahead of UTC by the leap seconds and 32.184 s, and which leap seconds count depends on the date, so
     /// the answer is found by trying again. Two rounds are exact, as a leap second can only change the guess once.
     /// </summary>
-    private static DateTime UtcOf(double jdTT)
+    public static DateTime UtcOf(double jdTT)
     {
         var utc = AstroTime.FromJulianDayUtc(jdTT - AstroTime.TtMinusUtcSeconds(AstroTime.FromJulianDayUtc(jdTT)) / 86400.0);
         return AstroTime.FromJulianDayUtc(jdTT - AstroTime.TtMinusUtcSeconds(utc) / 86400.0);
@@ -114,6 +134,12 @@ public static class LandingSites
     /// "probe"). Jupiter has no ground there or anywhere. The place is planetocentric, on Jupiter's System III.
     /// </summary>
     public static LandingSite GalileoProbe { get; } = new(GroundFacts.JupiterId, 6.410, 357.880, Utc(1995, 12, 7, 23, 6, 13, 654), "Jupiter's air") { HasGround = false };
+
+    /// <summary>
+    /// NEAR Shoemaker on Eros: the point on the app's shape nearest to the place in its navigation team's file, which is 75 m below the shape. tools/missions/build_near_paths.py ends the path
+    /// there (near-reference.json, "landing").
+    /// </summary>
+    public static LandingSite Near { get; } = new("20000433", -39.80, 80.50, Utc(2001, 2, 12, 19, 44, 15, 815), "Eros") { BodyFixedKm = new(0.82665, 4.93843, -4.17233) };
 
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);

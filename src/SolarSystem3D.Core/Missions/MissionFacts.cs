@@ -140,20 +140,21 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         var facts = new MissionFacts(nearest, nearest.HeightKm < MoonKm ? NearestOf(nearest.Body.Satellites.Where(m => !TinyMoons.Contains(m.Id) && IsWhereJplHasIt(m, jd))) : null,
             position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, SpeedRelativeTo(craft, system.Sun, utc), craft.Track.LabelAt(jd))
         {
-            Source = craft.Source, AccuracyNote = craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, Utc = utc,
+            // A note about the ground of a small world waits until the craft comes down on it.
+            Source = craft.Source, AccuracyNote = craft.Landing is { BodyFixedKm: not null } ? null : craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, Utc = utc,
             Asteroid = NearestOf(system.PassedSmallBodies.Where(a => a.Orbit is FlybyMoonOrbit orbit && orbit.IsPreciseAt(jd))) is { HeightKm: < AsteroidKm } asteroid ? asteroid : null,
         };
         // Coming down when low above the body it lands on, a planet or a moon, and only if the unbroken run of the path that holds the date ends at the
         // touchdown: Tianwen-1 is just as near Mars, and low, in the minutes before its gap, three months before it lands. The body landed on takes the
         // place of the nearest planet; for a moon, its planet is its parent.
-        if (craft.Landing is { } landing && system.MajorBody(landing.BodyId) is var body
-            && SurfaceHeight.Km(body, position, utc) < GroundFacts.For(landing.BodyId).NearGroundKm && craft.Track.RunAt(jd).End >= landing.LandedFromJd(craft.Track))
+        if (craft.Landing is { } landing && system.Body(landing.BodyId) is var body && craft.Track.RunAt(jd).End >= landing.LandedFromJd(craft.Track)
+            && (landing.ComingDownFromJd(craft.Track) is { } from ? jd >= from : SurfaceHeight.Km(body, position, utc) < GroundFacts.For(landing.BodyId).NearGroundKm))
         {
             double siteKm = (position - (craft.BodyPositionAt(landing.BodyId, jd) + landing.FromCenterAt(jd))).Length * AuKm;
             return facts with
             {
                 Kind = MissionFactsKind.Descending, Nearest = body == nearest.Body ? nearest : NearestOf([body])!, Site = landing, SiteKm = siteKm,
-                GroundSpeed = SpeedOverTheGround(craft, landing, utc),
+                GroundSpeed = SpeedOverTheGround(craft, landing, utc), AccuracyNote = craft.AccuracyNote,
             };
         }
         return facts;
@@ -167,7 +168,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
 
     private static MissionFacts OnTheGround(Spacecraft craft, SolarSystem system, LandingSite site, DateTime utc, double jd)
     {
-        var ground = system.MajorBody(site.BodyId);
+        var ground = system.Body(site.BodyId);
         var position = craft.PositionAt(jd);
         return new MissionFacts(new NearBody(ground, 0, 0), null, position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, 0,
             craft.Track.LabelAt(Math.Min(jd, craft.Track.EndJd)))
@@ -269,8 +270,8 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         }
         if (Asteroid is not null)
         {
-            rows.Add(("Asteroid nearby", Asteroid.Body.Name));
-            rows.Add(($"Distance to {Asteroid.Body.Name}", Height(Asteroid)));
+            rows.Add((Asteroid.Body is Comet ? "Comet nearby" : "Asteroid nearby", Asteroid.Body.Name));
+            rows.Add(($"Distance to {Asteroid.Body.Name}", IsAtASmallWorld ? Low(Asteroid.HeightKm) + " above the surface" : Height(Asteroid)));
         }
         rows.Add(("Distance from the Sun", Distance(SunKm)));
         rows.Add(("Distance from Earth", EarthKm < CloseKm ? Near(EarthKm, false) + " from its center" : Distance(EarthKm)));
@@ -278,7 +279,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         rows.Add(("Speed relative to the Sun", Speed(SunSpeed)));
         rows.Add(($"Speed relative to {Nearest.Body.Name}", Speed(Nearest.Speed)));
         if (Moon is not null) rows.Add(($"Speed relative to {(Moon.Body.Id == MoonId ? "the Moon" : Moon.Body.Name)}", Speed(Moon.Speed)));
-        if (Asteroid is not null) rows.Add(($"Speed relative to {Asteroid.Body.Name}", Speed(Asteroid.Speed)));
+        if (Asteroid is not null) rows.Add(($"Speed relative to {Asteroid.Body.Name}", IsAtASmallWorld ? SlowSpeed(Asteroid.Speed) : Speed(Asteroid.Speed)));
         rows.Add(("Path", Label.Text()));
         rows.Add(("Accuracy", AccuracyText()));
         rows.Add(("Source", Source));
@@ -292,8 +293,9 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// </summary>
     private List<(string, string)> DescentRows() => Site is { HasGround: false } ? FallRows() :
     [
-        Nearest.Body is NaturalSatellite { Parent: { } planet } ? ("Nearest moon", $"{Nearest.Body.Name}, a moon of {planet.Name}") : ("Nearest planet", Nearest.Body.Name),
-        ("Height above the landing place", Low(Nearest.HeightKm)),
+        Nearest.Body is NaturalSatellite { Parent: { } planet } ? ("Nearest moon", $"{Nearest.Body.Name}, a moon of {planet.Name}")
+            : Nearest.Body is Bodies.Asteroid or Comet ? ("Coming down on", Nearest.Body.Name) : ("Nearest planet", Nearest.Body.Name),
+        (Nearest.Body is Bodies.Asteroid or Comet ? "Height above the ground" : "Height above the landing place", Low(Nearest.HeightKm)),
         ("Distance to the landing place", Low(SiteKm)),
         ("Speed over the ground", GroundSpeedText(GroundSpeed)),
         ("Distance from Earth", Distance(EarthKm)),
@@ -335,10 +337,12 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         var site = Site!;
         var ground = GroundFacts.For(site.BodyId);
         int minutes = (int)Math.Floor(LocalHours * 60);
-        string accuracy = "The marker is within 1 km of the published landing place, and it turns with " + Nearest.Body.Name + ".";
+        string accuracy = ground.IsSmallWorld ? "It turns with " + Nearest.Body.Name + "."
+            : "The marker is within 1 km of the published landing place, and it turns with " + Nearest.Body.Name + ".";
         string Degrees(double deg) => deg.ToString("F" + site.ShownDecimals.ToString(Inv), Inv) + "°";
         var rows = new List<(string, string)>();
         if (Nearest.Body is NaturalSatellite { Parent: { } planet }) rows.Add(("Where", $"Landed on {Nearest.Body.Name}, a moon of {planet.Name}"));
+        if (ground.IsSmallWorld) rows.Add(("Where", $"On {Nearest.Body.Name}"));
         rows.AddRange(
         [
             ("Landing place", $"{site.Place}, {Degrees(Math.Abs(site.LatitudeDeg))} {(site.LatitudeDeg < 0 ? "S" : "N")}, {Degrees(site.EastLongitudeDeg)} E"),
@@ -362,7 +366,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         if (Kind == MissionFactsKind.Descending && Label == PathLabel.Calculated) return CalculatedDescentText();
         if (Label == PathLabel.Calculated && Source != MissionCatalog.TianwenSource) return CalculatedStart;
         string sentence = IsTrackingInferred ? PathLabels.InferredTracking
-            : Kind == MissionFactsKind.Descending && Label == PathLabel.Tracked ? $"Radio tracking as far as {Nearest.Body.Name}, then a descent worked out from the craft's own sensors."
+            : Kind == MissionFactsKind.Descending && Label == PathLabel.Tracked && Site is { BodyFixedKm: null } ? $"Radio tracking as far as {Nearest.Body.Name}, then a descent worked out from the craft's own sensors."
             : Label == PathLabel.Predicted && Source != MissionCatalog.VoyagerSource ? "Predicted from the last positions that the probe radioed. No official path from China was found."
             : Label == PathLabel.Calculated && Source == MissionCatalog.TianwenSource ? Coasting
             : Label.Accuracy();
@@ -412,8 +416,15 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
 
     private static string Speed(double kmPerSecond) => string.Create(Inv, $"{kmPerSecond:F1} km/s");
 
-    private static string GroundSpeedText(double kmPerSecond) =>
-        kmPerSecond >= 1 ? Speed(kmPerSecond) : string.Create(Inv, $"{kmPerSecond * 1000:N0} m/s");
+    /// <summary>The craft is within 1,000 km of the asteroid or comet, as no craft was that only passed one at a distance: the distance then has decimals, and the speed is in meters a second.</summary>
+    private bool IsAtASmallWorld => Asteroid is { HeightKm: < 1000 };
+
+    /// <summary>In meters a second where it is slow: an orbit around a small world is at a walking pace.</summary>
+    private static string SlowSpeed(double kmPerSecond) =>
+        kmPerSecond >= 1 ? Speed(kmPerSecond) : string.Create(Inv, $"{kmPerSecond * 1000:0.##} m/s");
+
+    private string GroundSpeedText(double kmPerSecond) =>
+        Nearest.Body is Bodies.Asteroid or Comet ? SlowSpeed(kmPerSecond) : kmPerSecond >= 1 ? Speed(kmPerSecond) : string.Create(Inv, $"{kmPerSecond * 1000:N0} m/s");
 
     /// <summary>
     /// A height or distance near the ground, in meters under 1 km and otherwise in km. Where the path is not tracked its error can be kilometers, so

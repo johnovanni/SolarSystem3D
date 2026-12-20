@@ -41,7 +41,7 @@ public static class SmallWorldCatalog
             "Farnham (2013), NASA Planetary Data System, RO-A-OSINAC/OSIWAC-5-LUTETIA-SHAPE-V1.0"),
         Visited(20000243, "Ida", Steady(348.76, 87.12, 265.95, -1864.6280070), 15.67, // its shape has its north where the IAU now has the south
             "Thomas et al. (1996), doi:10.1006/icar.1996.0033; https://sbnarchive.psi.edu/pds4/non_mission/ast-sat.thomas.shape-models_V1_0/data/243ida.tab"),
-        Visited(20000253, "Mathilde", Steady(91.217, 89.655, 84.541, 360 / 17.406), 25.60,
+        Visited(20000253, "Mathilde", Steady(91.217, 89.655, 84.541, 360 / 17.406), 25.08,
             "Thomas et al. (1999), doi:10.1006/icar.1999.6121"),
         Visited(20000433, "Eros", Steady(11.3503, 17.2146, 325.87361, 1639.38582933), 8.427,
             "Gaskell (2021), NASA Planetary Data System, gaskell.ast-eros.shape-model V1.1; spin: NEAR's navigation team"),

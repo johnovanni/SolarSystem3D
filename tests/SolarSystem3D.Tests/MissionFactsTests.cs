@@ -35,7 +35,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
                 var facts = At(m, e.Utc);
                 Assert.Contains(e.LookAtBodyId, new[] { facts.Nearest.Body.Id, facts.Moon?.Body.Id, facts.Asteroid?.Body.Id });
                 // Pluto, a dwarf planet, and it is the nearest one at Arrokoth too. In the asteroid belt Ceres can be nearest, as at Gaspra.
-                Assert.True(facts.Nearest.Body is Planet || m.Id == "new-horizons" || facts.Asteroid is not null);
+                Assert.True(facts.Nearest.Body is Planet || m.Id == "new-horizons" || facts.Asteroid is not null || facts.Kind == MissionFactsKind.OnTheGround);
                 // A planet without moons (Venus, passed twice by Cassini) has none to name (controller's ruling on Task 3). The app names a moon only
                 // where it has the moon's tracked position, so Cassini's Jupiter, 9.7 million km away, and its events in orbit around Saturn may name
                 // none: the moon is required for a flyby within 5 million km on a path with no long stay in orbit, the limits of the other two rulings.
@@ -789,7 +789,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     public void ACalculatedDescentHasThreeFiguresAboveAHundredKm()
     {
         int above = 0, below = 0, high = 0;
-        foreach (var m in MissionCatalog.All.Where(m => m.Landing is not null))
+        foreach (var m in MissionCatalog.All.Where(m => m.Landing is { BodyFixedKm: null }))
             for (var utc = m.Events.Single(e => e.Name == "Entering the atmosphere").Utc.AddMinutes(-30); utc < m.Landing!.TouchdownUtc; utc = utc.AddSeconds(utc < m.Events.Single(e => e.Name == "Entering the atmosphere").Utc ? 20 : 2))
             {
                 var facts = At(m, utc);
@@ -909,10 +909,11 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         var near = Facts(Utc(1991, 10, 29, 22));
         Assert.Equal("951 Gaspra", near.NearestBody.Body.Name);
         Assert.Equal((MissionFactsKind.Flying, "Earth"), (near.Kind, near.Nearest.Body.Name));
-        Assert.Equal(1_600 - 6.1, near.Asteroid!.HeightKm, 0.5);
+        Assert.InRange(near.Asteroid!.HeightKm, 1_600 - 10.8, 1_600 - 4); // above the nearest place of its shape, which is 4 to 11 km from its middle
+        string shown = near.Asteroid.HeightKm.ToString("N0", CultureInfo.InvariantCulture);
         Assert.Equal(8.0, near.Asteroid.Speed, 0.01);
         Assert.Equal("951 Gaspra", Value(near.Rows, "Asteroid nearby"));
-        Assert.Equal("1,594 km above the surface", Value(near.Rows, "Distance to 951 Gaspra"));
+        Assert.Equal($"{shown} km above the surface", Value(near.Rows, "Distance to 951 Gaspra"));
         Assert.Equal("8.0 km/s", Value(near.Rows, "Speed relative to 951 Gaspra"));
         Assert.Equal("Earth", Value(near.Rows, "Nearest planet"));
         Assert.Equal(near.Rows.Count, near.Rows.Select(r => r.Label).Distinct().Count());

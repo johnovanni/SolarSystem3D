@@ -27,7 +27,7 @@ public static class MissionMessages
     public static MissionMessage StoppedAfterLanding(GroundFacts ground, bool laterEvent)
     {
         ArgumentNullException.ThrowIfNull(ground);
-        string stopped = $"Stopped one {ground.Name} day{ground.DayLengthWords} after landing.";
+        string stopped = $"Stopped {ground.OneDayWords}{ground.DayLengthWords} after landing.";
         return new("Clock stopped", "", laterEvent ? $"{stopped} Press Next event or Play (space bar) to go on." : $"{stopped} Press Play (space bar) to go on.");
     }
 
@@ -51,7 +51,8 @@ public static class MissionMessages
                 {
                     < 1 => "at the launch",
                     < 120 and var minutes => string.Create(Inv, $"{minutes:0} minutes after launch"),
-                    var minutes => string.Create(Inv, $"{minutes / 60:0.0} hours after launch"),
+                    < 48 * 60 and var minutes => string.Create(Inv, $"{minutes / 60:0.0} hours after launch"),
+                    var minutes => string.Create(Inv, $"{minutes / 1440:0.0} days after launch"),
                 };
                 return new MissionMessage("Before the path starts", "", string.Create(Inv,
                     $"{m.Name} is not shown on this date. Its path starts on {start:MMMM d, yyyy}, at {start:HH:mm} UTC, {after}."));

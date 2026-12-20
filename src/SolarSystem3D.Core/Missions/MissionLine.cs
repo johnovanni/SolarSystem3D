@@ -140,8 +140,11 @@ public sealed class MissionLine
     /// <summary>Brings the line up to date. Returns whether anything changed: the points, the frame, <see cref="CenterInScene"/>, or how far a planet has turned.</summary>
     /// <param name="origin">What is at the scene's (0,0,0), in AU from the Sun.</param>
     /// <param name="view">The camera, relative to the scene's origin.</param>
-    public bool Update(double jdNow, PathFrame seenFrom, Vector3d origin, PathView view)
+    /// <param name="onPathJd">Where on the path the marker is shown, if not at its place of now: while a <see cref="TimeLapse"/> holds it.</param>
+    public bool Update(double jdNow, PathFrame seenFrom, Vector3d origin, PathView view, double? onPathJd = null)
     {
+        double jdClock = jdNow;
+        jdNow = onPathJd ?? jdNow;
         var part = _landing is not null && jdNow >= _landing.LandedJd && jdNow <= _endJd ? Part.Landed : _track.IsInGap(jdNow) ? Part.InOrbit : Part.Flying;
         if (part == Part.Flying && !_track.Covers(jdNow))
         {
@@ -154,7 +157,7 @@ public sealed class MissionLine
         string near = part switch { Part.Landed => _landing!.BodyId, Part.InOrbit => _track.GapCenterIdAt(jdNow), _ => _track.CenterIdAt(jdNow) };
         double end = part switch { Part.Landed => _landing!.LandedJd, Part.InOrbit => PathLines.Span(_track, near, jdNow).To, _ => jdNow };
         string frame = seenFrom == PathFrame.Flyby ? near : PathLines.SunId;
-        var center = (frame == PathLines.SunId ? Vector3d.Zero : _bodyPositionAt(frame, jdNow)) - origin;
+        var center = (frame == PathLines.SunId ? Vector3d.Zero : _bodyPositionAt(frame, jdClock)) - origin;
         bool changed = center != CenterInScene;
         CenterInScene = center;
 
@@ -165,8 +168,8 @@ public sealed class MissionLine
         {
             placed = (jd, p) => _landing.GroundAt(jd).Transpose() * p;
             craft = placed(end, craft);
-            changed |= _ground is null || jdNow != _groundJd;
-            (_ground, _groundJd) = (_landing.GroundAt(jdNow), jdNow);
+            changed |= _ground is null || jdNow != _groundJd || (jdNow >= _landing.FromJd && _landing.WorldJd(jdNow) != jdNow);
+            (_ground, _groundJd) = (_landing.ShownGroundAt(jdNow), jdNow);
             view = view with { Eye = _ground.Value.Transpose() * view.Eye };
         }
         else _ground = null;
@@ -185,6 +188,8 @@ public sealed class MissionLine
             if (frame != FrameBodyId || _known.Count > MostKnown) _known.Clear();
             var (from, to) = PathLines.Span(_track, frame, part == Part.InOrbit ? jdNow : end);
             if (part == Part.Landed) to = end; // the file can end a millisecond later
+            // On the way down to a small world, the orbits before it would turn with its ground, round and round.
+            if (placed is not null && _landing!.IsOnASmallWorld && end >= _landing.FromJd) from = Math.Max(from, _landing.FromJd);
             double shortest = _landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu, kept = double.PositiveInfinity;
             var stays = frame == PathLines.SunId && placed is null ? Stays(from, to, end, _track.Covers(end) ? craft : null, view, ref kept) : null;
             var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known, shortest, placed, stays);

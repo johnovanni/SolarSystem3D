@@ -139,6 +139,9 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Pluto" => TimeSpan.FromDays(1.5), // New Horizons
                 "Charon" => TimeSpan.FromHours(3),
                 "Arrokoth" => TimeSpan.FromMinutes(30), // an asteroid, passed much nearer than a moon
+                "Mathilde" => TimeSpan.FromMinutes(30), // NEAR
+                "Past Eros" => TimeSpan.FromHours(2), // slowly, and at thousands of km
+                "Into orbit" => TimeSpan.FromHours(12), // at a walking pace
                 "Launch" => TimeSpan.FromHours(6), // Earth falls away in the first hours
                 "Entering the atmosphere" or "Parachute" => TimeSpan.FromMinutes(5),
                 "Landing" or "Last data" => TimeSpan.FromMinutes(10),
@@ -233,21 +236,23 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("pluto", "new-horizons")]
     [InlineData("charon", "new-horizons")]
     [InlineData("jupiter", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno")]
-    [InlineData("asteroid", "pioneer-10 galileo")]
-    [InlineData("comet", "galileo")]
+    [InlineData("asteroid", "pioneer-10 galileo near")]
+    [InlineData("comet", "galileo near")]
     [InlineData("ganymede", "voyager-2 galileo juno")]
     [InlineData("arrokoth", "new-horizons")]
     [InlineData("ultima thule", "new-horizons")]
     [InlineData(" uranus ", "voyager-2")]
-    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
-    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance near")]
+    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance near")]
+    [InlineData("eros", "near")]
+    [InlineData("landing", "cassini-huygens pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance near")]
     [InlineData("Apollo", "")]
     [InlineData("mars", "pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("China", "tianwen-1")]
     [InlineData("zhurong", "tianwen-1")]
     [InlineData("Ingenuity", "perseverance")]
     [InlineData("rover", "pathfinder spirit opportunity curiosity tianwen-1 perseverance")]
-    [InlineData("lander", "cassini-huygens pathfinder phoenix insight tianwen-1")]
+    [InlineData("lander", "cassini-huygens pathfinder phoenix insight tianwen-1 near")]
     [InlineData("titan", "voyager-1 cassini-huygens")]
     [InlineData("huygens", "cassini-huygens")]
     [InlineData("ESA", "cassini-huygens")]
@@ -422,7 +427,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     public void TheEightMarsMissionsAreListedWithTheirEvents()
     {
         Assert.Equal(MarsIds, MissionCatalog.All.Where(m => m.Group == "Mars").Select(m => m.Id));
-        Assert.Equal(MarsIds.Length + 8, MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Galileo, Cassini–Huygens, New Horizons and Juno
+        Assert.Equal(MarsIds.Length + 8 + MissionCatalog.All.Count(m => m.Group == "Asteroids and comets"), MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Galileo, Cassini–Huygens, New Horizons and Juno
         Assert.All(MarsIds.Select(Get), m => Assert.Equal(m.Id == "tianwen-1" ? "China (CNSA)" : "NASA", m.Operator));
         (string Id, string Name, DateTime Launch, int Naif)[] missions =
         [

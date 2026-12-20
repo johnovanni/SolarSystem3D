@@ -48,8 +48,9 @@ public sealed class PathExtent
         ArgumentNullException.ThrowIfNull(bodyPositionAt);
         _track = track;
         _bodyPositionAt = bodyPositionAt;
+        double radius = OrbitRadiusAu(track, bodyPositionAt);
         _orbit = Enumerable.Range(0, 48)
-            .Select(k => new Vector3d(Math.Cos(k * Math.Tau / 48), Math.Sin(k * Math.Tau / 48), 0) * OrbitRadiusAu(track)).ToArray();
+            .Select(k => new Vector3d(Math.Cos(k * Math.Tau / 48), Math.Sin(k * Math.Tau / 48), 0) * radius).ToArray();
 
         // A sample every 30 days, and the edges of every gap, which a sample can miss by weeks: the last place before the craft went into orbit
         // and the first after it. (The end of the path is held by FlownBy itself, once the date reaches it.)
@@ -136,9 +137,17 @@ public sealed class PathExtent
     }
 
     /// <summary>The orbit of the farthest planet that the path visits, if all of them are inside Jupiter's orbit, and otherwise Jupiter's.</summary>
-    private static double OrbitRadiusAu(PathTrack track)
+    private static double OrbitRadiusAu(PathTrack track, Func<string, double, Vector3d> bodyPositionAt)
     {
         var planets = track.Stretches.Select(s => s.CenterId).Where(id => id != "10").Distinct().ToList();
+        // A craft that stays at an asteroid or a comet goes as far out as that does.
+        if (MissionPace.SmallStays(track).Count > 0)
+        {
+            double farthest = 0;
+            for (double jd = track.StartJd; jd < track.EndJd; jd += StepDays)
+                if (track.Covers(jd)) farthest = Math.Max(farthest, track.HeliocentricAt(jd, id => bodyPositionAt(id, jd)).Length);
+            return Math.Max(farthest, InnerPlanetAu["399"]);
+        }
         return planets.Count > 0 && planets.All(InnerPlanetAu.ContainsKey) ? planets.Max(id => InnerPlanetAu[id]) : JupiterAu;
     }
 

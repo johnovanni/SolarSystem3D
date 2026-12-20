@@ -1,16 +1,20 @@
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.SmallWorlds;
 
 namespace SolarSystem3D.Core.Missions;
 
 /// <summary>
 /// Height above a body's surface. For the bodies AstroCore has a shape for (see <see cref="GlobeCatalog"/>) that is the flattened IAU shape,
-/// turned as the body was at the time; for Jupiter, Saturn, Uranus and Neptune it is the level where the pressure is 1 bar. Every other
+/// turned as the body was at the time; for the small worlds it is the measured shape (<see cref="SmallWorldCatalog"/>), and the height is from its nearest point; for Jupiter, Saturn, Uranus and Neptune it is the level where the pressure is 1 bar. Every other
 /// body is a ball of its mean radius.
 /// </summary>
 public static class SurfaceHeight
 {
+    /// <summary>From this many radii off, a small world counts as a ball: what it sticks out is a thousandth of the distance.</summary>
+    private const double FarInRadii = 1000;
+
     /// <summary>Height in km of a point outside the body, along the line that meets the surface at a right angle.</summary>
     /// <param name="heliocentricAu">The point, from the Sun, in AU, J2000 ecliptic.</param>
     /// <param name="utc">The time, which says where the body is and how it is turned. The body need not have been updated to it.</param>
@@ -22,6 +26,8 @@ public static class SurfaceHeight
         for (CelestialBody? b = body; b != null; b = b.Parent) center += b.RelativePositionAt(jdTT);
         var offset = (heliocentricAu - center) * GlobeGeometry.AuKm;
 
+        if (SmallWorldCatalog.TryGet(body.Id, out var world) && world is { Shape: { } measured, Spin: { } spin })
+            return offset.Length > FarInRadii * measured.GreatestRadiusKm ? offset.Length - body.RadiusKm : measured.HeightKm(spin.BodyFixedToEcliptic(utc).Transpose() * offset);
         if (!GlobeCatalog.TryGet(body.Id, out var shape)) return offset.Length - body.RadiusKm;
         double latitude = shape.Rotation.ToBodyFixed(offset, utc).LatitudeDeg * Frames.Deg;
         return AboveEllipsoid(offset.Length * Math.Cos(latitude), offset.Length * Math.Sin(latitude), shape.EquatorialKm, shape.PolarKm);

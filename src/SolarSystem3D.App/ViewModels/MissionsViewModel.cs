@@ -216,7 +216,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         _main.SelectedBody = view?.Selected is { } body ? _main.System!.Current(body) : null;
         Scene?.Leave(view?.Scene);
         (Craft, _allCraft, CraftChoices, CraftNote, _easeFrom) = (null, [], [], "", null);
-        (CloseUpBody, CloseUpNote, DepthNote) = (null, "", "");
+        (CloseUpBody, CloseUpNote, DepthNote, SmallWorldNear) = (null, "", "", null);
         OnMissionChanged();
         _main.RefreshInfo(); // at once, also if the clock runs
     }
@@ -336,6 +336,14 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasNotes))]
     private string _mapNote = "";
 
+    /// <summary>
+    /// Says that the picture is a time lapse, as a small world turns, or the craft goes round it, too quickly to show (<see cref="TimeLapse.Note"/>). Also without a mission, with such a world in
+    /// the middle of the view. Set by the scene.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNotes))]
+    private string _lapseNote = "";
+
     /// <summary>Says that the probe followed is below Jupiter's cloud tops: its marker shows although it is just inside the planet. Set by the scene.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNotes))]
@@ -352,6 +360,13 @@ public sealed partial class MissionsViewModel : ObservableObject
             double scale = _main.Display.BodyScale;
             string times = scale.ToString(scale < 1.5 ? "0.##" : "0", CultureInfo.InvariantCulture);
             if (!IsOn || times == "1") return "";
+            if (SmallWorldNear is { } near)
+                return $"{near} is drawn {times} times too large" + State switch
+                {
+                    MissionState.Landed => ". The marker is on the ground of the larger one",
+                    MissionState.Flying => $", so {Session.Following!.Name} can look inside it",
+                    _ => "",
+                };
             string drawn = $"Planets and moons are drawn {times} times too large";
             // A craft in flight can be inside a planet that is drawn too large. One that has landed is on the ground of the larger planet, and
             // one in orbit is not shown at all.
@@ -367,13 +382,26 @@ public sealed partial class MissionsViewModel : ObservableObject
     /// <summary>The name of the planet or moon the craft followed lands on, for one that does: Mars, or Titan for Huygens.</summary>
     private string LandedOn => Session.Following?.Landing is { } site ? _main.System?.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId)?.Name ?? "planet" : "planet";
 
+    /// <summary>The small world that the craft followed is at, for a mission that goes to one: Eros for NEAR's year there. Set by the scene.</summary>
+    public string? SmallWorldNear
+    {
+        get => _smallWorldNear;
+        set
+        {
+            if (_smallWorldNear == value) return;
+            _smallWorldNear = value;
+            SizeChanged();
+        }
+    }
+    private string? _smallWorldNear;
+
     private void SizeChanged()
     {
         OnPropertyChanged(nameof(SizeNote));
         OnPropertyChanged(nameof(HasNotes));
     }
 
-    public bool HasNotes => PathNote != "" || DepthNote != "" || MapNote != "" || SizeNote != "" || CloseUpNote != "";
+    public bool HasNotes => PathNote != "" || LapseNote != "" || DepthNote != "" || MapNote != "" || SizeNote != "" || CloseUpNote != "";
 
     public string PathNote => PathSeenFrom is null ? ""
         : PathTurnsWithTheGround && Session.Following?.Landing is { HasGround: false } ? $"Path shown turning with {PathSeenFrom}"

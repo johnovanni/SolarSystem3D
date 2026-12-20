@@ -22,6 +22,9 @@ Each is reduced to at most 12,000 triangles (25,000 for the comet and Eros). "Of
 | Phobos | R. Gaskell, Gaskell Phobos shape model bundle V1.0, NASA PDS, 2020, from pictures by Viking Orbiter 1 and Phobos 2. `phobos_ver64q.tab` | 49,152, 12,000 | 28 m, 4 m |
 | Arrokoth | S. Porter and others, New Horizons Arrokoth shape model collection V1.0, NASA PDS, 2024, doi:10.26007/97r3-1e19. `arrokoth_porter_2024_v01.obj` | 40,960, 12,000 | 12 m, 3 m |
 
+Mathilde's table has the radius 26.5 km in every cell that NEAR did not see, also in single ones among seen ground, where it would stand up as a spike. Those cells are filled in here, so
+that the ground runs smoothly between the measured ones and goes back to 26.5 km far from them.
+
 Mathilde, Arrokoth, Lutetia and Steins were seen from one side only. The far side of each is a guess by the authors of its shape.
 
 Gaspra's and Mathilde's tables count longitude westward, Ida's and Deimos's eastward, as their labels say. Read the wrong way, a shape is a mirror image. The archive also
@@ -40,7 +43,7 @@ lists over which place of the asteroid the craft stood for every picture: the or
 | Eros | 2,506 km³ | a ball 16.84 ± 0.06 km across, 2,501 | Yeomans et al. 2000, as given at https://en.wikipedia.org/wiki/433_Eros |
 | Phobos | 5,757 km³ | 5,740 ± 30 | Chen et al. 2024, as given at https://en.wikipedia.org/wiki/Phobos_(moon) |
 | Deimos | 1,014 km³ | 1,033 ± 19 | Ernst et al. 2023, as given at https://en.wikipedia.org/wiki/Deimos_(moon). This shape is thirty years older |
-| Mathilde | 70,280 km³ | 78,000 +12,000 −11,000 | Veverka et al. 1999, as given at https://en.wikipedia.org/wiki/253_Mathilde |
+| Mathilde | 66,050 km³ (70,280 in the archive's table) | 78,000 +12,000 −11,000 | Veverka et al. 1999, as given at https://en.wikipedia.org/wiki/253_Mathilde. In the app the big craters at the edge of the part that was seen run on a little into the rest |
 | Arrokoth | 4,123 km³ | a ball 19.896 km across, 4,124 | Porter et al. 2026, https://arxiv.org/abs/2605.30069 |
 | Gaspra, Ida | 953, 16,087 km³ | balls 12.2 and 31.4 km across | Thomas et al. 1994 and 1996 (from memory of their abstracts: ± 0.8 and ± 1.2 km) |
 

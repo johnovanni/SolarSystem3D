@@ -54,7 +54,7 @@ public class OuterFiveWindowTests(ITestOutputHelper output)
     // ------------------------------------------------------------------ the list
 
     /// <summary>
-    /// Each of the sixteen, in the smallest window, reached with the Tab key from the search box and started with Enter or Space, and started again with the mouse. Each time its path, marker and message
+    /// Each of them, in the smallest window, reached with the Tab key from the search box and started with Enter or Space, and started again with the mouse. Each time its path, marker and message
     /// are there, and leaving it puts everything back as it was.
     /// </summary>
     [Fact]
@@ -64,7 +64,7 @@ public class OuterFiveWindowTests(ITestOutputHelper output)
         var (missions, panel) = (w.Vm.Missions, w.Find<MissionsPanel>());
         var (view, utc) = (View(w), w.Vm.Clock.Utc);
         var listed = missions.Groups.SelectMany(g => g.Missions).Select(i => i.Mission).ToList();
-        Assert.Equal((16, 2), (listed.Count, missions.Groups.Count));
+        Assert.Equal((MissionCatalog.All.Count, 3), (listed.Count, missions.Groups.Count));
 
         void IsOn(Mission m, string how)
         {

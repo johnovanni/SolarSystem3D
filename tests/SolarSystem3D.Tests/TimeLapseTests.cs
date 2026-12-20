@@ -1,0 +1,204 @@
+using AstroCore.Astronomy;
+using SolarSystem3D.Core.Missions;
+using SolarSystem3D.Core.SmallWorlds;
+using Xunit.Abstractions;
+
+namespace SolarSystem3D.Tests;
+
+/// <summary>The time lapse at a small world, on a made-up craft in a 5-hour orbit, 10 km from the middle of comet 67P, which turns once in 12.4 hours.</summary>
+public class TimeLapseTests(ITestOutputHelper output)
+{
+    private const string Comet = "1000012";
+    private const double AuKm = 149_597_870.7, OrbitHours = 5, Frame = 1 / 30.0;
+    private static readonly double Start = AstroTime.ToJulianDayTT(new DateTime(2014, 9, 1, 0, 0, 0, DateTimeKind.Utc)), Days = 60;
+
+    private static SmallWorld World => SmallWorldCatalog.TryGet(Comet, out var w) ? w : throw new InvalidOperationException();
+
+    /// <summary>A path given by a function of the days since its start, in km from the comet, cut into pieces of an hour.</summary>
+    internal static PathTrack Track(string center, double start, double days, Func<double, Vector3d> km)
+    {
+        const int degree = 8;
+        var nodes = Enumerable.Range(0, degree + 1).Select(k => Math.Cos(Math.PI * (k + 0.5) / (degree + 1))).ToArray();
+        var pieces = new List<PathTrack.Piece>();
+        int count = (int)Math.Round(days * 24);
+        for (int p = 0; p < count; p++)
+        {
+            double a = p * days / count, b = (p + 1) * days / count;
+            var at = nodes.Select(n => km((a + b) / 2 + n * (b - a) / 2)).ToArray();
+            var c = new double[3 * (degree + 1)];
+            for (int j = 0; j <= degree; j++)
+                for (int k = 0; k <= degree; k++)
+                {
+                    double w = (j == 0 ? 1.0 : 2.0) / (degree + 1) * Math.Cos(j * Math.Acos(nodes[k]));
+                    c[j] += w * at[k].X;
+                    c[degree + 1 + j] += w * at[k].Y;
+                    c[2 * (degree + 1) + j] += w * at[k].Z;
+                }
+            pieces.Add(new(start + a, start + b, PathLabel.Tracked, center, c));
+        }
+        return new PathTrack(pieces.ToArray());
+    }
+
+    private static Spacecraft Circling() => new("-999", "Testcraft", Track(Comet, Start, Days, d =>
+    {
+        double turn = Math.Tau * d * 24 / OrbitHours;
+        return new Vector3d(Math.Cos(turn), Math.Sin(turn) * 0.8, Math.Sin(turn) * 0.6) * 10;
+    }), (_, _) => Vector3d.Zero);
+
+    /// <summary>Hayabusa2's way: it stays over one place, swaying by some hundred meters.</summary>
+    private static Spacecraft Hovering() => new("-998", "Hoverer", Track(Comet, Start, Days, d =>
+        new Vector3d(20, 0.4 * Math.Sin(7 * d), 0.4 * Math.Cos(5 * d))), (_, _) => Vector3d.Zero);
+
+    [Fact]
+    public void TheStayIsCutIntoTripsOnceAround()
+    {
+        var (_, _, trips) = Circling().Track.TripAt(Start + 1)!.Value;
+        Assert.InRange(trips.Count, 288, 289);
+        Assert.All(trips.SkipLast(1), t =>
+        {
+            Assert.True(t.GoesRound && t.Turns == 1);
+            Assert.Equal(OrbitHours, (t.To - t.From) * 24, 0.02);
+        });
+        Assert.All(trips.Zip(trips.Skip(1)), p => Assert.Equal(p.First.To, p.Second.From));
+        Assert.DoesNotContain(Hovering().Track.TripAt(Start + 1)!.Value.All, t => t.GoesRound);
+        // The line shows the orbit that the craft is on and the one before.
+        var (from, to) = PathLines.Span(Circling().Track, Comet, Start + 10);
+        Assert.Equal(2 * OrbitHours, (to - from) * 24, 0.05);
+    }
+
+    private static double Angle(Vector3d a, Vector3d b) => Math.Atan2(Vector3d.Cross(a, b).Length, Vector3d.Dot(a, b)) * 180 / Math.PI;
+
+    private static Vector3d Face(double jd) => World.Spin!.BodyFixedToEcliptic(LandingSite.UtcOf(jd)) * new Vector3d(1, 0, 0);
+
+    /// <summary>
+    /// Every speed of the speed box, one after another and back, and a speed that changes all the time as the automatic one does, forward and backward: neither the marker nor the comet is ever
+    /// seen to turn faster than once in four seconds.
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void NothingGoesRoundFasterThanOnceInFourSeconds(int way)
+    {
+        var craft = Circling();
+        var lapse = new TimeLapse();
+        double jd = way > 0 ? Start + 2 : Start + Days - 2, most = 90 * Frame * 1.02 + 0.05;
+        double[] byHand = [1, 60, 600, 3600, 6 * 3600, 86_400, 7 * 86_400, 86_400, 6 * 3600, 3600, 600, 0, 3600];
+        var rates = byHand.SelectMany(r => Enumerable.Repeat(r, r > 80_000 ? 45 : 200))
+            .Concat(Enumerable.Range(0, 900).Select(k => 1000 * Math.Pow(100, 0.5 - 0.5 * Math.Cos(k / 60.0)))).ToList();
+        Vector3d? marker = null, face = null;
+        double fastestMarker = 0, fastestFace = 0;
+        int held = 0;
+        foreach (double rate in rates)
+        {
+            jd += way * rate * Frame / 86_400;
+            if (jd < Start + 1 || jd > Start + Days - 1) break;
+            lapse.Advance(jd, way * rate, Frame, craft, World);
+            Vector3d m = craft.Track.RelativeAt(lapse.CraftJd(jd)), f = Face(lapse.WorldJd(jd));
+            if (marker is { } was && Angle(was, m) is var by)
+            {
+                if (by > most) output.WriteLine($"{by:F2} degrees at {rate:F0}, held {lapse.HoldsCraft}, lag {(jd - lapse.CraftJd(jd)) * 24:F3} h");
+                fastestMarker = Math.Max(fastestMarker, by);
+            }
+            if (face is { } wasFace) fastestFace = Math.Max(fastestFace, Angle(wasFace, f));
+            (marker, face) = (m, f);
+            if (lapse.HoldsCraft) held++;
+        }
+        output.WriteLine($"a frame turns the marker by {fastestMarker:F2} degrees at most and the comet by {fastestFace:F2}; a turn in 4 s is {90 * Frame:F2}; held in {held} frames");
+        Assert.InRange(fastestMarker, 0.5, most);
+        Assert.InRange(fastestFace, 0.5, most);
+        Assert.True(held > 50);
+    }
+
+    [Fact]
+    public void TheNoteSaysWhy()
+    {
+        var craft = Circling();
+        var lapse = new TimeLapse();
+        lapse.Advance(Start + 5, 600, Frame, craft, World);
+        Assert.Equal(("", false, false), (lapse.Note, lapse.HoldsCraft, lapse.HoldsWorld));
+        lapse.Advance(Start + 5, 5000, Frame, craft, World); // 3.6 s an orbit, 8.9 s a turn of the comet
+        Assert.Equal(("Testcraft circles comet 67P every 5 hours: too fast to show", true, false), (lapse.Note, lapse.HoldsCraft, lapse.HoldsWorld));
+        Assert.Equal(5, lapse.TripHours!.Value, 0.02);
+        lapse.Advance(Start + 5, 86_400, Frame, craft, World);
+        Assert.Equal((true, true), (lapse.HoldsCraft, lapse.HoldsWorld));
+        Assert.Equal("Testcraft circles comet 67P every 5 hours: too fast to show", lapse.Note);
+
+        var alone = new TimeLapse();
+        alone.Advance(Start + 5, 86_400, Frame, null, World);
+        Assert.Equal("Comet 67P turns once in 12.4 hours: too fast to show", alone.Note);
+        var hovers = new TimeLapse();
+        hovers.Advance(Start + 5, 86_400, Frame, Hovering(), World);
+        Assert.Equal((false, true, "Comet 67P turns once in 12.4 hours: too fast to show"), (hovers.HoldsCraft, hovers.HoldsWorld, hovers.Note));
+        Assert.Equal(Start + 5, hovers.CraftJd(Start + 5)); // it keeps moving
+        lapse.Advance(Start + 5, 0, Frame, craft, World); // the clock was stopped
+        Assert.Equal("", lapse.Note);
+    }
+
+    [Fact]
+    public void TheLapseDoesNotSwitchToAndFro()
+    {
+        double At(double seconds) => OrbitHours * 3600 / seconds; // the speed at which an orbit takes so many real seconds
+        var craft = Circling();
+        var lapse = new TimeLapse();
+        lapse.Advance(Start + 5, At(4.5), Frame, craft, World);
+        Assert.False(lapse.HoldsCraft);
+        lapse.Advance(Start + 5, At(3.9), Frame, craft, World);
+        Assert.True(lapse.HoldsCraft);
+        lapse.Advance(Start + 5, At(4.5), Frame, craft, World);
+        Assert.True(lapse.HoldsCraft);
+        lapse.Advance(Start + 5, At(5.1), Frame, craft, World);
+        Assert.False(lapse.HoldsCraft);
+    }
+
+    /// <summary>The marker rests at one place of the ring. Slow again, it runs on from there and is at its true place within a few seconds; a date that is set is shown as it was at once.</summary>
+    [Fact]
+    public void LeavingTheLapseDoesNotJump()
+    {
+        var craft = Circling();
+        var lapse = new TimeLapse();
+        double jd = Start + 5;
+        lapse.Advance(jd, 600, Frame, craft, World);
+        var rest = craft.Track.RelativeAt(lapse.CraftJd(jd));
+        for (int k = 0; k < 60; k++)
+        {
+            jd += 86_400 * Frame / 86_400;
+            lapse.Advance(jd, 86_400, Frame, craft, World);
+            Assert.InRange(Angle(rest, craft.Track.RelativeAt(lapse.CraftJd(jd))), 0, 1.5);
+            Assert.InRange(Math.Abs(lapse.CraftJd(jd) - jd) * 24, 0, 1.01 * OrbitHours); // on the orbit of now
+        }
+        double seconds = 0;
+        var last = craft.Track.RelativeAt(lapse.CraftJd(jd));
+        do
+        {
+            jd += 60 * Frame / 86_400;
+            lapse.Advance(jd, 60, Frame, craft, World);
+            var now = craft.Track.RelativeAt(lapse.CraftJd(jd));
+            Assert.InRange(Angle(last, now), 0, 90 * Frame * 1.05);
+            last = now;
+            seconds += Frame;
+            Assert.True(seconds < 5);
+        } while (lapse.IsCatchingUp);
+        Assert.Equal((jd, jd), (lapse.CraftJd(jd), lapse.WorldJd(jd)));
+
+        for (int k = 0; k < 10; k++) lapse.Advance(jd += Frame, 86_400, Frame, craft, World);
+        Assert.NotEqual(jd, lapse.CraftJd(jd));
+        lapse.Reset();
+        Assert.Equal((jd, jd, ""), (lapse.CraftJd(jd), lapse.WorldJd(jd), lapse.Note));
+    }
+
+    /// <summary>Only the marker rests. The place that the facts are worked out from goes on.</summary>
+    [Fact]
+    public void TheFactsGoOnWhileTheMarkerRests()
+    {
+        var craft = Circling();
+        double jd = Start + 5;
+        for (int k = 0; k < 30; k++)
+        {
+            craft.Lapse.Advance(jd += Frame, 86_400, Frame, craft, World);
+            craft.UpdatePosition(jd);
+        }
+        Assert.Equal(craft.Track.RelativeAt(jd), craft.PositionAt(jd));
+        Assert.Equal(craft.Track.RelativeAt(craft.Lapse.CraftJd(jd)), craft.Position);
+        Assert.True((craft.Position - craft.PositionAt(jd)).Length * AuKm > 0.5);
+    }
+}

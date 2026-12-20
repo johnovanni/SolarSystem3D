@@ -7,7 +7,7 @@ namespace SolarSystem3D.Core.Missions;
 /// Chinese news agency, Springer articles, Spaceflight Now, Universe Today and Wikipedia, each page opened and listed in the credits. The sources
 /// are in Data/Embedded/Missions/CREDITS.md (the Voyagers), MARS-CREDITS.md (the Mars missions, under "Event sources"), CASSINI-CREDITS.md
 /// (Cassini and Huygens, from NASA, JPL and ESA pages and the path files, under "Event sources"), PIONEER-CREDITS.md (the Pioneers, from NASA
-/// pages and the path files, under "Event sources"), NEWHORIZONS-CREDITS.md, GALILEO-CREDITS.md and JUNO-CREDITS.md (the same for New Horizons, Galileo and Juno). The heights in the Voyagers'
+/// pages and the path files, under "Event sources"), NEWHORIZONS-CREDITS.md, GALILEO-CREDITS.md, JUNO-CREDITS.md and NEAR-CREDITS.md (the same for New Horizons, Galileo, Juno and NEAR). The heights in the Voyagers'
 /// messages are above the flattened planet (<see cref="SurfaceHeight"/>), rounded to 1,000 km, or to 100 km below 100,000 km. Tests work them out again.
 /// </summary>
 public static class MissionCatalog
@@ -57,6 +57,12 @@ public static class MissionCatalog
 
     /// <summary>The descent is slow from five minutes before entry to five minutes after it, and around the touchdown for ten minutes either way.</summary>
     private static readonly TimeSpan EntrySlow = TimeSpan.FromMinutes(5), LandingSlow = TimeSpan.FromMinutes(10);
+
+    /// <summary>The heading of the craft that went to asteroids and comets.</summary>
+    private const string SmallWorldsGroup = "Asteroids and comets";
+
+    /// <summary>An asteroid passed at thousands of km and slowly, as NEAR passed Eros, is seen for hours. A craft that comes into orbit around one does so at a walking pace.</summary>
+    private static readonly TimeSpan FarAsteroidSlow = TimeSpan.FromHours(2), SmallOrbitSlow = TimeSpan.FromHours(12);
 
     /// <summary>Declared before <see cref="All"/>, which uses it as it is made.</summary>
     private static readonly string[] Formats = ["yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss.f"];
@@ -413,6 +419,22 @@ public static class MissionCatalog
             Later("First flight of Ingenuity", "2021-04-19 07:34", "Ingenuity's first flight",
                 "Ingenuity, a helicopter carried by Perseverance, makes the first powered, controlled flight on another planet. It lasts 39 seconds."),
         })) { SearchWords = "rover helicopter", Landing = LandingSites.Perseverance, Source = "NASA/JPL, Perseverance path files (NAIF archive)", AccuracyNote = RoverDrives },
+        new Mission("near", "NEAR Shoemaker", SmallWorldsGroup, "NASA", Utc("1996-02-17 20:43"), -93, Array.AsReadOnly(new[]
+        {
+            Launch("1996-02-19 02:59",
+                "NEAR lifted off from Cape Canaveral, Florida, at 20:43 UTC on February 17, 1996. No file has its first two days, so the path starts here."),
+            Event("Mathilde", "1997-06-27 12:55:55", "NEAR passes the asteroid Mathilde at about 1,210 km. Mathilde is about 50 km wide, as dark as coal, and turns only once in 17 days.",
+                AsteroidSlow, "Mathilde", "20000253"),
+            Planet("Earth", "1998-01-23 07:22:56", "399", "NEAR swings past Earth, about 540 km up. Earth's pull bends its path toward the asteroid Eros."),
+            Event("Past Eros", "1998-12-23 18:40:28", "An engine burn had failed three days before, so NEAR cannot stop at Eros. It flies past at about 3,830 km, and will try again a year later.",
+                FarAsteroidSlow, "Eros", "20000433"),
+            Event("Into orbit", "2000-02-14 15:33", "NEAR goes into orbit around Eros, a rock 34 km long. It is the first craft to orbit an asteroid, and stays for a year, closer and closer.",
+                SmallOrbitSlow, "the arrival at Eros", "20000433"),
+            Event("Landing", LandingSites.Near.TouchdownUtc, "NEAR was made to orbit, not to land. It comes down on Eros at walking pace, the first landing on an asteroid, and goes on sending.",
+                LandingSlow, "the landing", "20000433"),
+            Later("Last signal", "2001-02-28 12:00", "the last signal", "NEAR is heard for the last time, after two weeks on the ground. It still stands on Eros."),
+        })) { SearchWords = "asteroid lander orbiter", Landing = LandingSites.Near, Source = "NASA/JPL, NEAR path files (NAIF archive); its first months from JPL Horizons",
+              AccuracyNote = "NASA's landing place is 75 m below the app's shape of Eros, so the marker stands above it, on the ground, and the last hour of the path is moved to end there." },
     });
 
     /// <summary>

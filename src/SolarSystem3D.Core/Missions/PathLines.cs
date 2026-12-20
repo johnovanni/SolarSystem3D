@@ -54,6 +54,13 @@ public static class PathLines
     /// </summary>
     internal const double ShortestToTheGroundAu = 0.05 / AuKm;
 
+    /// <summary>The same around a small world: a meter. The camera comes within 300 m of a craft there, and Philae's bounces are small.</summary>
+    internal const double ShortestAtASmallWorldAu = 0.001 / AuKm;
+
+    /// <summary>The least length for a path as seen from a body.</summary>
+    private static double ShortestFrom(string frameBodyId, double shortestAu) =>
+        frameBodyId != SunId && ViewLimits.IsSmall(frameBodyId, out _) ? Math.Min(shortestAu, ShortestAtASmallWorldAu) : shortestAu;
+
     /// <summary>The most the path may turn between the two halves of a piece: 0.75 degrees.</summary>
     private static readonly double MaxTurnTangent = Math.Tan(0.75 * Math.PI / 180);
 
@@ -293,11 +300,24 @@ public static class PathLines
         private readonly Point? _craft;
 
         private readonly double _maxTurn;
+        private readonly IReadOnlyList<(double Start, double End, string CenterId)> _smallStays;
+
+        /// <summary>
+        /// In a stay at a small world, seen from the Sun, the path is that of the world: the craft goes round it by some km while both go a billion. Cut for the distance between
+        /// the two, the line would have millions of pieces.
+        /// </summary>
+        private bool IsInASmallStay(double jd)
+        {
+            foreach (var (start, end, _) in _smallStays)
+                if (start <= jd && jd <= end) return true;
+            return false;
+        }
 
         public Builder(PathTrack track, string frame, double now, Func<string, double, Vector3d> bodies, PathView view, Dictionary<double, Point> known, double shortestAu,
             Func<double, Vector3d, Vector3d>? placed, double? maxTurnTangent = null)
         {
-            (_track, _frame, _now, _bodies, _view, _known, _shortest, _placed) = (track, frame, now, bodies, view, known, shortestAu, placed);
+            (_track, _frame, _now, _bodies, _view, _known, _shortest, _placed) = (track, frame, now, bodies, view, known, ShortestFrom(frame, shortestAu), placed);
+            _smallStays = frame == SunId ? MissionPace.SmallStays(track) : [];
             _maxTurn = maxTurnTangent ?? MaxTurnTangent;
             if (track.Covers(now)) _craft = At(now);
         }
@@ -335,7 +355,7 @@ public static class PathLines
             var at = PositionIn(_track, _frame, jd, _bodies);
             if (_placed is not null) at = _placed(jd, at);
             double fromCenter = at.Length;
-            if (_frame == SunId && _track.CenterIdAt(jd) != SunId) fromCenter = Math.Min(fromCenter, _track.RelativeAt(jd).Length);
+            if (_frame == SunId && _track.CenterIdAt(jd) != SunId && !IsInASmallStay(jd)) fromCenter = Math.Min(fromCenter, _track.RelativeAt(jd).Length);
             return _known[jd] = new Point(jd, at, fromCenter);
         }
 

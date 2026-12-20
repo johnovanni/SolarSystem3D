@@ -60,6 +60,88 @@ public sealed class PathTrack
     public void FindOrbits()
     {
         foreach (var (start, end, _) in MissionPace.LongStays(this)) ApoapsesIn((start, end));
+        foreach (var (start, end, _) in MissionPace.SmallStays(this)) ApoapsesIn((start, end));
+    }
+
+    private bool IsSmallStay((double Start, double End) run) => MissionPace.SmallStays(this).Any(s => s.Start == run.Start && s.End == run.End);
+
+    /// <summary>
+    /// A stay at a small world in trips around it, one after the other: each ends where the craft has gone once around since it began. A craft that does not go around, as
+    /// Hayabusa2 over Ryugu, has trips of <see cref="LongestTripDays"/> that are not whole turns. Their ends take the place of the farthest points (<see cref="ApoapsesIn"/>), as these orbits are
+    /// near to circles. Worked out once. Empty for any other run.
+    /// </summary>
+    internal IReadOnlyList<Trip> TripsIn((double Start, double End) run) => _trips.GetOrAdd(run, r => IsSmallStay(r) ? FindTrips(r) : []);
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(double Start, double End), IReadOnlyList<Trip>> _trips = new();
+
+    /// <summary>The trip that the craft is on at a date, with its place in the list of them, or null outside a stay at a small world.</summary>
+    internal (Trip Trip, int Index, IReadOnlyList<Trip> All)? TripAt(double jdTT)
+    {
+        foreach (var (start, end, _) in MissionPace.SmallStays(this))
+        {
+            if (!(start <= jdTT && jdTT <= end)) continue;
+            var trips = TripsIn((start, end));
+            int low = 0, high = trips.Count - 1;
+            while (low < high)
+            {
+                int middle = (low + high + 1) / 2;
+                if (trips[middle].From <= jdTT) low = middle;
+                else high = middle - 1;
+            }
+            return (trips[low], low, trips);
+        }
+        return null;
+    }
+
+    /// <summary>One way around a small world, or a part of the stay there without one.</summary>
+    /// <param name="Turns">How far around it goes: 1, or less for the last one, and for a craft that hovers.</param>
+    internal sealed record Trip(double From, double To, double Turns)
+    {
+        /// <summary>How long a whole turn takes at that pace, in days.</summary>
+        public double TurnDays => Turns > 0 ? (To - From) / Turns : double.PositiveInfinity;
+
+        /// <summary>The craft goes round the world, and does not just hover over it.</summary>
+        public bool GoesRound => TurnDays <= LongestTripDays;
+    }
+
+    /// <summary>NEAR's first orbits around Eros took 22 days. A craft that has not gone around in this time is hovering.</summary>
+    private const double LongestTripDays = 40;
+
+    /// <summary>The steps are this part of a turn, and between a minute and six hours long.</summary>
+    private const double TripStepTurns = 1 / 40.0, ShortestStepDays = 1 / 1440.0, LongestStepDays = 0.25;
+
+    private List<Trip> FindTrips((double Start, double End) run)
+    {
+        var trips = new List<Trip>();
+        double at = run.Start, from = at, swept = 0, step = ShortestStepDays;
+        var place = RelativeAt(at).Normalized();
+        var normal = Vector3d.Zero; // of the plane that it goes round in: the sum of those of this trip's steps, so that swaying to and fro adds up to nothing
+        while (at < run.End)
+        {
+            double next = Math.Min(run.End, at + step);
+            var to = RelativeAt(next).Normalized();
+            var across = Vector3d.Cross(place, to);
+            double angle = Math.Atan2(across.Length, Vector3d.Dot(place, to));
+            normal += across;
+            double signed = Vector3d.Dot(across, normal) < 0 ? -angle : angle;
+            if (swept + signed >= Math.Tau)
+            {
+                double end = at + (next - at) * (Math.Tau - swept) / signed;
+                trips.Add(new Trip(from, end, 1));
+                (from, swept, normal) = (end, swept + signed - Math.Tau, across);
+            }
+            else if (next - from >= LongestTripDays)
+            {
+                trips.Add(new Trip(from, next, Math.Max(0, swept) / Math.Tau));
+                (from, swept, normal) = (next, 0, Vector3d.Zero);
+            }
+            else swept += signed;
+            double turnsADay = angle / Math.Tau / (next - at);
+            step = Math.Clamp(turnsADay > 0 ? TripStepTurns / turnsADay : LongestStepDays, ShortestStepDays, Math.Min(LongestStepDays, 2 * step));
+            (at, place) = (next, to);
+        }
+        if (from < run.End) trips.Add(new Trip(from, run.End, Math.Max(0, swept) / Math.Tau));
+        return trips;
     }
 
     /// <summary>A sample every 6 hours: the shortest of Cassini's orbits, 6.5 days, has 26.</summary>
@@ -73,6 +155,7 @@ public sealed class PathTrack
 
     private IReadOnlyList<double> FindApoapses((double Start, double End) run)
     {
+        if (IsSmallStay(run)) return TripsIn(run).Skip(1).Select(t => t.From).ToList().AsReadOnly();
         if (!MissionPace.LongStays(this).Any(s => s.Start == run.Start && s.End == run.End)) return [];
         double Distance(double jd) => RelativeAt(jd).LengthSquared;
         var dates = new List<double>();

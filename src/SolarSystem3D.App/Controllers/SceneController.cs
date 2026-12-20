@@ -60,7 +60,12 @@ public sealed class SceneController
 
         _missions = new MissionController(this, _renderer, viewport, vm);
 
-        vm.Clock.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.Clock.Utc)) _worldDirty = true; };
+        vm.Clock.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(vm.Clock.Utc)) return;
+            _worldDirty = true;
+            if (!vm.Clock.IsMovingOn) ResetLapse(); // a date was set: everything is shown where it was then
+        };
         vm.Display.PropertyChanged += (_, _) => _worldDirty = true;
         vm.PropertyChanged += OnViewModelChanged;
         vm.FocusRequested += (_, body) => Focus(body, zoom: true);
@@ -178,12 +183,14 @@ public sealed class SceneController
             if (_vm.Missions.State != state) _missions.StateChangedByItself();
         }
 
+        _lapseSeconds += elapsed.TotalSeconds;
         bool bodiesMoved = _worldDirty && now - _lastWorldUpdate >= MinWorldInterval;
         if (bodiesMoved)
         {
             _worldDirty = false;
             _lastWorldUpdate = now;
             var t0 = _frameClock.Elapsed;
+            AdvanceLapse();
             UpdateBodies();
             _missions.FollowClock();
             var t1 = _frameClock.Elapsed;
@@ -213,6 +220,45 @@ public sealed class SceneController
             _fpsWindowStart = now;
         }
     }
+
+    // ------------------------------------------------------------------ time lapse at a small world
+
+    /// <summary>For a small world in the middle of the view without a mission. A spacecraft has its own.</summary>
+    private readonly TimeLapse _lapse = new();
+    private double _lapseSeconds; // of real time since it was brought up to date
+
+    private void ResetLapse()
+    {
+        _lapse.Reset();
+        if (_system is null) return;
+        _system.Craft?.Lapse.Reset();
+        foreach (var other in _system.OtherCraft) other.Lapse.Reset();
+        _renderer.HeldWorld = null;
+    }
+
+    /// <summary>
+    /// Holds the small world that the mission's craft is at, or that is in the middle of the view, and the markers of the craft that go round it, while the clock runs too fast to show their turns
+    /// (<see cref="TimeLapse"/>). Call before the bodies are moved to the clock's date.
+    /// </summary>
+    private void AdvanceLapse()
+    {
+        double seconds = _lapseSeconds, jd = _vm.Clock.JulianDateTT;
+        _lapseSeconds = 0;
+        double rate = _vm.Clock.IsRunning && !_missions.ClockWaits ? (_vm.Clock.AutoSecondsPerSecond ?? _vm.Clock.Rate.SecondsPerSecond) * (_vm.Clock.IsReversed ? -1 : 1) : 0;
+        var craft = _system!.Craft;
+        string? id = craft is null ? null : craft.IsLandedAt(jd) ? craft.Landing!.BodyId : craft.Track.Covers(jd) ? craft.Track.CenterIdAt(jd) : null;
+        if (id is null || !IsHeldWorld(id, out var world)) IsHeldWorld(_renderer.Origin?.Id ?? "", out world);
+        var lapse = craft?.Lapse ?? _lapse;
+        lapse.Advance(jd, rate, seconds, craft, world);
+        foreach (var other in _system.OtherCraft) other.Lapse.Advance(jd, rate, seconds, other, world);
+        double shown = lapse.WorldJd(jd);
+        _renderer.HeldWorld = world is not null && shown != jd ? (world.Id, LandingSite.UtcOf(shown)) : null;
+        _vm.Missions.LapseNote = lapse.Note;
+        if (lapse.IsCatchingUp || _system.OtherCraft.Any(c => c.Lapse.IsCatchingUp)) _worldDirty = true; // also with the clock stopped
+    }
+
+    /// <summary>Whether a body is a small world that can be held: not a moon, which keeps one face to its planet while it goes round.</summary>
+    private static bool IsHeldWorld(string id, out SmallWorld? world) => SmallWorldCatalog.TryGet(id, out world) && world is { TrackId: not null, Spin: not null, Shape: not null } || (world = null) is not null;
 
     private void UpdateStatus()
     {
@@ -441,6 +487,13 @@ public sealed class SceneController
     /// <summary>A craft that is landing, or has landed, may be looked at from nearer by, as there is ground to see. With its planet drawn too large, from as near above that.</summary>
     private double ClosestToCraft(Spacecraft craft)
     {
+        if (craft.HasPosition && _missions.SmallWorldAt(craft) is { } world)
+        {
+            double far = (craft.Position - world.Position).Length * AuKm;
+            var limits = ViewLimits.For(world.Id, far);
+            double larger = Math.Max(0, GlobeRenderer.DrawScale(world, _vm.Display.BodyScale) - 1);
+            return ((craft.IsLanded || far < limits.NearGroundKm ? limits.ClosestNearGroundKm : limits.ClosestKm) + (craft.IsLanded ? far * larger : 0)) / AuKm;
+        }
         if (craft is not { HasPosition: true, Landing: { } site } || _system!.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId) is not { } planet)
             return Spacecraft.ClosestViewKm / AuKm;
         double height = (craft.Position - planet.Position).Length * AuKm - planet.RadiusKm;

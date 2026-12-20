@@ -60,8 +60,22 @@ public static class MissionPace
             double most = OrbitRate + outside / EaseSeconds;
             if (most < rate) (rate, slowedFor) = (most, null);
         }
+        // Coming down on a small world the ground must not be held by a time lapse, nor still catch up after one: the craft is shown over the ground.
+        if (following.Landing is { BodyFixedKm: not null } site && PathData.Default.Contains(following.NaifId) && site.ComingDownFromJd(PathData.Default.Track(following.NaifId)) is { } from)
+        {
+            double turn = GroundFacts.For(site.BodyId).SolarDaySeconds, jd = AstroTime.ToJulianDayTT(utc);
+            double outside = Math.Max(0, Math.Max((from - jd) * 86_400 - SmallDescentLeadTurns * turn, (jd - AstroTime.ToJulianDayTT(site.TouchdownUtc)) * 86_400));
+            double most = turn / SmallDescentTurnSeconds + outside / EaseSeconds;
+            if (most < rate) (rate, slowedFor) = (most, m.Events.FirstOrDefault(e => e.Utc == site.TouchdownUtc));
+        }
         return (rate, slowedFor);
     }
+
+    /// <summary>On the way down to a small world it turns once in this many real seconds at the quickest: twice as slow as a time lapse would hold it (<see cref="TimeLapse"/>), so that it can also make up for one.</summary>
+    private const double SmallDescentTurnSeconds = 2 * TimeLapse.FastestSeconds;
+
+    /// <summary>For this many turns before the way down too: enough for a world that was held to make up for up to a whole turn.</summary>
+    private const double SmallDescentLeadTurns = 1.2;
 
     /// <summary>
     /// Whose path sets the pace in orbit: the carrier's while the craft is carried, before its own path starts (Huygens rides on Cassini, around Saturn
@@ -77,11 +91,11 @@ public static class MissionPace
     }
 
     /// <summary>
-    /// The stretches of a craft's path, as TT Julian dates, that stay centered on one planet without a break for more than <see cref="OrbitStayDays"/>.
-    /// Worked out once for each craft. None for a path that is not in <see cref="PathData.Default"/>, such as one made up for a test.
+    /// The stretches of a craft's path, as TT Julian dates, that stay centered on one planet without a break for more than <see cref="OrbitStayDays"/>, or on a small world for more
+    /// than <see cref="SmallStayDays"/>. Worked out once for each craft. None for a path that is not in <see cref="PathData.Default"/>, such as one made up for a test.
     /// </summary>
     private static IReadOnlyList<(double Start, double End)> OrbitStays(int naifId) => Stays.GetOrAdd(naifId, id =>
-        PathData.Default.Contains(id) ? LongStays(PathData.Default.Track(id)).Select(s => (s.Start, s.End)).ToList() : []);
+        PathData.Default.Contains(id) ? LongStays(PathData.Default.Track(id)).Concat(SmallStays(PathData.Default.Track(id))).Select(s => (s.Start, s.End)).ToList() : []);
 
     /// <summary>
     /// The stretches of a path, as TT Julian dates, that stay centered on one planet without a break for more than <see cref="OrbitStayDays"/>, with that
@@ -99,6 +113,27 @@ public static class MissionPace
         }
         return stays;
     }
+
+    /// <summary>How long a path must stay centered on a small world to count as a stay there, in days. The flybys of asteroids are centered on them for a few days.</summary>
+    internal const double SmallStayDays = 30;
+
+    /// <summary>
+    /// The stretches of a path, as TT Julian dates, that stay centered on one small world (<see cref="SmallWorlds.SmallWorldCatalog"/>) for more than <see cref="SmallStayDays"/>, with
+    /// that world: NEAR's year at Eros. Worked out once for each track.
+    /// </summary>
+    internal static IReadOnlyList<(double Start, double End, string CenterId)> SmallStays(PathTrack track) => SmallStaysOf.GetValue(track, t =>
+    {
+        var stays = new List<(double Start, double End, string CenterId)>();
+        foreach (var (start, end, _, center) in t.Stretches)
+        {
+            if (!SmallWorlds.SmallWorldCatalog.TryGet(center, out _)) continue;
+            if (stays.Count > 0 && stays[^1] is var last && last.CenterId == center && last.End == start) stays[^1] = last with { End = end };
+            else stays.Add((start, end, center));
+        }
+        return stays.Where(s => s.End - s.Start > SmallStayDays).ToList();
+    });
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PathTrack, IReadOnlyList<(double Start, double End, string CenterId)>> SmallStaysOf = new();
 
     /// <summary>The eight planets, by their Horizons ids.</summary>
     private static readonly HashSet<string> Planets = ["199", "299", "399", "499", "599", "699", "799", "899"];

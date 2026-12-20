@@ -98,6 +98,25 @@ public sealed class Spacecraft : CelestialBody
         // A craft that ends without a landing, as Cassini did in Saturn, is gone from its end on, though its path reaches it.
         HasPosition = IsLanded || (Track.Covers(jdTT) && (Lands || jdTT < _endJd));
         base.UpdatePosition(jdTT);
+        ShowAsInTheLapse(jdTT);
+    }
+
+    /// <summary>
+    /// Where the marker shows, while it or the world that it is at is held by the time lapse or catches up after it (<see cref="TimeLapse"/>). Only <see cref="CelestialBody.Position"/> follows
+    /// it: <see cref="CelestialBody.PositionAt"/>, which the facts use, is always the true place.
+    /// </summary>
+    public TimeLapse Lapse { get; } = new();
+
+    private void ShowAsInTheLapse(double jdTT)
+    {
+        if (!HasPosition) return;
+        double world = Lapse.WorldJd(jdTT), craft = IsLanded ? jdTT : Lapse.CraftJd(jdTT);
+        if (Landing is { BodyFixedKm: not null } site && (IsLanded || jdTT >= site.ComingDownFromJd(Track)))
+        {
+            // Over the ground, as the world is shown turned.
+            if (world != jdTT) Position = BodyPositionAt(site.BodyId, jdTT) + site.AxesAt(world) * (site.AxesAt(jdTT).Transpose() * (Position - BodyPositionAt(site.BodyId, jdTT)));
+        }
+        else if (craft != jdTT) Position = BodyPositionAt(Track.CenterIdAt(jdTT), jdTT) + Track.RelativeAt(craft);
     }
 
     /// <summary>

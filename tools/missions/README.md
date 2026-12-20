@@ -1,8 +1,9 @@
 # Mission path tools
 
-Seven tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
+Eight tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
 `build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, `build_newhorizons_paths.py` New Horizons,
-`build_galileo_paths.py` Galileo and its probe, and `build_juno_paths.py` Juno (the last six at the end).
+`build_galileo_paths.py` Galileo and its probe, `build_juno_paths.py` Juno, and `build_near_paths.py` NEAR Shoemaker (the last seven at the end). What the tools of the
+missions to small worlds share is in `small_worlds.py`.
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
 planets they passed during the flybys. The app never runs it; only this tool uses the network.
@@ -344,3 +345,30 @@ within 2,000 km of a big moon.
 | Closest approaches as heights | Ganymede 1,046 km, Europa 354 km, Io 1,500 and 1,507 km: within 1% of the published |
 
 The file is 933,908 bytes: 844,000 of them are Juno.
+
+## Missions to small worlds: `small_worlds.py`
+
+`build_near_paths.py` and the tools after it share this module. It is not run by itself. Each tool has the same four commands, uses the same venv, and keeps its downloads in
+`.cache/<mission>-kernels` and `.cache/<mission>-horizons`. The heights above the ground are measured on the app's own shapes, so `tools/shapes` comes first.
+
+- **Near a small world** the path is stored from that world's center, as the craft's own navigation had it. The world itself is where JPL Horizons has it today, every 5 days from 1949 to 2051,
+  and the path from the Sun is moved to meet that, over up to 30 days. Beside a world an earlier solution is eased onto a later one over up to a day, and a dashed part onto a solid one.
+- **The fit** is within 10 km in cruise, 1 km near a planet, and near a small world a ten-thousandth of the distance, or 5 m where that is less.
+- **check** also refuses a step of more than 20 m beside a small world.
+
+## NEAR Shoemaker: `build_near_paths.py`
+
+It makes `near.paths`: NEAR (-93) from 1996-02-19 03:00, two days after the launch, to its landing on Eros, 2001-02-12 19:44:15.8 UTC, and where Mathilde and Eros are. All of it is solid.
+
+- NASA's file runs on for 13 hours as if the burn of July 3, 1997 had not been. The tool runs the next solution back to the burn by the Sun's gravity, and stops if the two do not meet within 150 km.
+- The landing place of the navigation team must be within 100 m of the app's shape. The last hour of the flight is moved to end on the shape. Both are in `NEAR-CREDITS.md`.
+
+### Result (2026-12-20)
+
+| | |
+|---|---|
+| Closest approaches | Mathilde 1,211 km, Eros 3,828 km: within 0.1% of the published; Earth 533 km above its equator's radius (540 km published) |
+| Moves | 417 km at most in cruise, 20 km beside Eros before the arrival, 76 m in orbit |
+| The landing place | 75 m below the app's shape, so the craft stands above it, on the shape; the last hour is moved by 299 m at most |
+
+The file is 572,388 bytes.

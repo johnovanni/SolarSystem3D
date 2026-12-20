@@ -83,7 +83,8 @@ public class RideCameraTests(ITestOutputHelper output)
             output.WriteLine($"{mission.Name}, {e.Name}: camera {distance * AuKm:N0} km from the craft; the body is {2 * half:F1} degrees wide");
             // At least a degree wide for a flyby closer than 5 million km. A farther one (Cassini's Jupiter, 9.7 million km away) is only in view
             // (controller's ruling on Task 3). An asteroid is too small for that: it shows as a dot with its name.
-            if (away * AuKm < 5e6 && MissionSmallBodies.Find(e.LookAtBodyId!) is null) Assert.InRange(half, 0.5, 12.5);
+            if (away * AuKm < 5e6 && MissionSmallBodies.Find(e.LookAtBodyId!) is null) Assert.InRange(half, mission.Id == "near" ? 0.49 : 0.5, 12.5); // NEAR's path starts a million km from Earth
+            else if (mission.Landing?.BodyFixedKm is not null && e.Utc == mission.Landing.TouchdownUtc) continue; // seen from the side: SmallWorldRideTests
             else Assert.InRange(half, 0, 12.5);
             var up = RideCamera.Level(direction, North, 180);
             double above = Math.Abs(90 - Angle(fromEye, up)), aside = Math.Abs(90 - Angle(fromEye, Vector3d.Cross(direction, up)));
@@ -159,6 +160,12 @@ public class RideCameraTests(ITestOutputHelper output)
     }
 
     // ------------------------------------------------------------------ riding along
+
+    private static double Farthest(Mission m)
+    {
+        var track = PathData.Default.Track(m.NaifId);
+        return Enumerable.Range(0, 3000).Select(k => track.StartJd + k * 9.0).Where(jd => jd < track.EndJd && track.Covers(jd)).Max(jd => CraftAt(m, jd).Length);
+    }
 
     private static Vector3d CraftAt(Mission m, double jd) => PathData.Default.Track(m.NaifId).HeliocentricAt(jd, id => Bodies.PositionAt(id, jd));
 
@@ -259,7 +266,7 @@ public class RideCameraTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ a landing
 
-    private static readonly IReadOnlyList<Mission> Landings = MissionCatalog.All.Where(m => m.Landing is not null).ToArray();
+    private static readonly IReadOnlyList<Mission> Landings = MissionCatalog.All.Where(m => m.Landing is { BodyFixedKm: null }).ToArray();
 
     /// <summary>
     /// On the side asked for, square to the way in, as near as asked or as much farther as it takes to see the landing place, 25 degrees above the horizon or
@@ -532,7 +539,7 @@ public class RideCameraTests(ITestOutputHelper output)
                 double now = AstroTime.ToJulianDayTT(new DateTime(year, 12, 1, 0, 0, 0, DateTimeKind.Utc));
                 double distance = RideCamera.FitDistance(extent.FlownBy(now), direction, up, across, upward);
                 // The orbit that frames the path: Jupiter's for the Voyagers, and Mars's (1.666 AU at its farthest) for the missions that stay inside it.
-                double ring = m.Landing is null ? 5.2 : 1.666;
+                double ring = m.Group == "Asteroids and comets" ? Farthest(m) : m.Landing is null ? 5.2 : 1.666; // and for those that stay at an asteroid or a comet, as far as they go
                 var flown = Enumerable.Range(0, 3000).Select(k => track.StartJd + k * 9.0).Where(jd => jd <= now && jd < track.EndJd && track.Covers(jd))
                     .Select(jd => CraftAt(m, jd)).Concat(Enumerable.Range(0, 90).Select(k => Direction(4 * k, 0) * ring)).ToList();
                 double widest = flown.Max(p => Math.Max(Math.Abs(Vector3d.Dot(p, right)) / across, Math.Abs(Vector3d.Dot(p, up)) / upward)

@@ -49,6 +49,29 @@ public sealed class BodyShape
     public Vector3d? GroundBelow(Vector3d bodyFixedKm) =>
         bodyFixedKm.LengthSquared > 0 ? _boxes.Value.Outermost(bodyFixedKm.Normalized()) : null;
 
+    /// <summary>
+    /// The way up of the ground around a place on the surface: the mean outward normal of the triangles whose middles are within a distance of it, each counted by its size and less toward the edge,
+    /// so that it changes smoothly as the place moves.
+    /// </summary>
+    public Vector3d MeanNormal(Vector3d placeKm, double withinKm)
+    {
+        var sum = Vector3d.Zero;
+        for (int k = 0; k < _triangles.Length; k += 3)
+        {
+            var (a, b, c) = (_corners[_triangles[k]], _corners[_triangles[k + 1]], _corners[_triangles[k + 2]]);
+            double off = ((a + b + c) / 3 - placeKm).LengthSquared / (withinKm * withinKm);
+            if (off < 1) sum += Vector3d.Cross(b - a, c - a) * ((1 - off) * (1 - off));
+        }
+        return sum.Length > 0 ? sum.Normalized() : placeKm.Normalized();
+    }
+
+    /// <summary>Whether the surface lies between two points. What is nearer than a margin to either of them does not count, as one may be on the ground.</summary>
+    public bool IsBetween(Vector3d fromKm, Vector3d toKm, double marginKm = 0)
+    {
+        double length = (toKm - fromKm).Length;
+        return length > 2 * marginKm && _boxes.Value.IsCrossed(fromKm, (toKm - fromKm) / length, marginKm, length - marginKm);
+    }
+
     /// <summary>The outward normal at every corner, of length 1: that of the triangles around it, each counted by its angle there. For smooth shading.</summary>
     public IReadOnlyList<Vector3d> CornerNormals() => Array.ConvertAll(_boxes.Value.CornerNormals, n => n.Normalized());
 
@@ -225,6 +248,27 @@ public sealed class BodyShape
             return best > 0 ? direction * best : null;
         }
 
+        /// <summary>Whether the line from a point along a direction of length 1 meets the surface between two distances.</summary>
+        public bool IsCrossed(Vector3d from, Vector3d direction, double nearest, double farthest)
+        {
+            Span<int> todo = stackalloc int[64];
+            int left = 1;
+            todo[0] = 0;
+            while (left > 0)
+            {
+                int n = todo[--left];
+                ref readonly var node = ref _nodes[n];
+                if (!(LastInside(direction, node.Low - from, node.High - from) >= nearest)) continue;
+                if (node.Next == 0)
+                {
+                    for (int k = node.First; k < node.First + node.Count; k++)
+                        if (Crossing(direction, _order[k], from) is var at && at >= nearest && at <= farthest) return true;
+                }
+                else (todo[left++], todo[left++]) = (n + 1, node.Next);
+            }
+            return false;
+        }
+
         /// <summary>How far along the half line it leaves a box, or minus infinity if it misses it.</summary>
         private static double LastInside(Vector3d d, Vector3d low, Vector3d high)
         {
@@ -244,14 +288,14 @@ public sealed class BodyShape
         }
 
         /// <summary>How far along the half line it crosses a triangle, or minus infinity (Möller and Trumbore). Its sides belong to it, so nothing slips between two.</summary>
-        private double Crossing(Vector3d d, int t)
+        private double Crossing(Vector3d d, int t, Vector3d from = default)
         {
             var (a, b, c) = (_corners[_triangles[3 * t]], _corners[_triangles[3 * t + 1]], _corners[_triangles[3 * t + 2]]);
             var (ab, ac) = (b - a, c - a);
             var h = Vector3d.Cross(d, ac);
             double det = Vector3d.Dot(ab, h);
             if (det == 0) return double.NegativeInfinity;
-            var s = -a;
+            var s = from - a;
             double u = Vector3d.Dot(s, h) / det;
             var q = Vector3d.Cross(s, ab);
             double v = Vector3d.Dot(d, q) / det;

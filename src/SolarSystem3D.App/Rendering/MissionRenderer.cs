@@ -93,7 +93,8 @@ public sealed class MissionRenderer
         }
         bool left = _orbitsShown; // the view of the orbits has just ended: its lines go, but are kept for the next time
         if (left) (_orbits.Points, _orbitDashes.Points, _brightOrbit, _orbitsShown) = (new Point3DCollection(), new Point3DCollection(), null, false);
-        bool changed = _line.Update(jdTT, Frame, origin, view) || left;
+        // At a small world the marker can rest on the line, while the clock runs too fast to show its trips.
+        bool changed = _line.Update(jdTT, Frame, origin, view, Frame == PathFrame.Flyby ? _followed!.Lapse.CraftJd(jdTT) : null) || left;
         // During a flyby the path can go behind the planet and its moons. Twice as far as the planet there is nothing more that would show.
         _past.ClearFrom = _future.ClearFrom = _others.ClearFrom =
             FrameBodyId is null or PathLines.SunId ? double.PositiveInfinity : 2 * (_line.CenterInScene - view.Eye).Length;

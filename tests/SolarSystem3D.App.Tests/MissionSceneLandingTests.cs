@@ -18,7 +18,7 @@ internal static class TestWindowCamera
 public class MissionSceneLandingTests(ITestOutputHelper output)
 {
     private const double AuKm = 149_597_870.7, MarsKm = 3389.5;
-    private static readonly IReadOnlyList<Mission> Landings = MissionCatalog.All.Where(m => m.Landing is not null).ToArray();
+    private static readonly IReadOnlyList<Mission> Landings = MissionCatalog.All.Where(m => m.Landing is { BodyFixedKm: null }).ToArray();
     private static readonly Mission Curiosity = Landings.Single(m => m.Id == "curiosity"), Tianwen = Landings.Single(m => m.Id == "tianwen-1");
 
     public static TheoryData<string> Ids

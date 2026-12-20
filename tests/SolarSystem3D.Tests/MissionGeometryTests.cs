@@ -357,7 +357,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ down to the ground
 
-    private static readonly IReadOnlyList<Mission> Landings = MissionCatalog.All.Where(m => m.Landing is not null).ToArray();
+    private static readonly IReadOnlyList<Mission> Landings = MissionCatalog.All.Where(m => m.Landing is { BodyFixedKm: null }).ToArray();
 
     private static double Tt(DateTime utc) => AstroTime.ToJulianDayTT(utc);
 

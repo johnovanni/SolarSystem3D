@@ -18,6 +18,9 @@ public sealed class ShapeRenderer
         public GeometryModel3D Model { get; } = model;
         public SmallWorld World { get; } = world;
         public Matrix3d Axes { get; set; } = Matrix3d.Identity;
+        public Point3D At { get; set; }
+        /// <summary>The world's own km in a unit of the scene, as large as it is drawn.</summary>
+        public double KmPerUnit { get; set; }
     }
 
     private readonly Dictionary<CelestialBody, Drawn> _drawn = new();
@@ -78,11 +81,45 @@ public sealed class ShapeRenderer
     public void Place(CelestialBody body, DateTime utc, double scale, Point3D at)
     {
         var d = _drawn[body];
-        d.Axes = d.World.Spin!.BodyFixedToEcliptic(utc);
+        (d.Axes, d.At, d.KmPerUnit) = (d.World.Spin!.BodyFixedToEcliptic(utc), at, GlobeGeometry.AuKm / scale);
         // The mesh is in greatest radii, so that its corners are numbers of about 1, as those of a ball.
         double r = (HasItsShape(body) ? d.World.Shape!.GreatestRadiusKm : body.RadiusKm) / GlobeGeometry.AuKm * scale;
         Vector3d x = d.Axes * new Vector3d(r, 0, 0), y = d.Axes * new Vector3d(0, r, 0), z = d.Axes * new Vector3d(0, 0, r);
         d.Model.Transform = new MatrixTransform3D(new Matrix3D(x.X, x.Y, x.Z, 0, y.X, y.Y, y.Z, 0, z.X, z.Y, z.Z, 0, at.X, at.Y, at.Z, 1));
+    }
+
+    /// <summary>
+    /// Whether the shape of a world, as it is drawn now, lies between the camera and a point of the scene. Null for a body without a shape, or with the camera inside it.
+    /// </summary>
+    /// <param name="onTheGround">The point is on the ground of this world, or may be: the ground right at it does not hide it.</param>
+    public bool? IsBetween(CelestialBody body, Point3D eye, Point3D point, bool onTheGround)
+    {
+        if (!_drawn.TryGetValue(body, out var d) || d.KmPerUnit is 0) return null;
+        var shape = d.World.Shape!;
+        Vector3d Own(Point3D p) => d.Axes.Transpose() * new Vector3d(p.X - d.At.X, p.Y - d.At.Y, p.Z - d.At.Z) * d.KmPerUnit;
+        var (from, to) = (Own(eye), Own(point));
+        if (from.Length < shape.GreatestRadiusKm && shape.HeightKm(from) < 0) return null;
+        return shape.IsBetween(from, to, (onTheGround ? 0.01 : 0.001) * Math.Min(shape.GreatestRadiusKm, (to - from).Length));
+    }
+
+    /// <summary>A point of the scene moved straight away from the world's center until it is some part of its greatest radius above the ground, or null if it is that high.</summary>
+    public Point3D? Above(CelestialBody body, Point3D point, double clearRadii)
+    {
+        if (!_drawn.TryGetValue(body, out var d) || d.KmPerUnit is 0) return null;
+        var shape = d.World.Shape!;
+        double clear = clearRadii * shape.GreatestRadiusKm;
+        var own = d.Axes.Transpose() * new Vector3d(point.X - d.At.X, point.Y - d.At.Y, point.Z - d.At.Z) * d.KmPerUnit;
+        if (own.Length > shape.GreatestRadiusKm + clear || !(own.Length > 0) || shape.HeightKm(own) >= clear) return null;
+        double low = Math.Max(own.Length, shape.GroundBelow(own)?.Length ?? 0), high = shape.GreatestRadiusKm + clear;
+        var way = own.Normalized();
+        for (int k = 0; k < 30 && high - low > 1e-4 * clear; k++)
+        {
+            double middle = (low + high) / 2;
+            if (shape.HeightKm(way * middle) < clear) low = middle;
+            else high = middle;
+        }
+        var at = d.Axes * way * (high / d.KmPerUnit);
+        return new Point3D(d.At.X + at.X, d.At.Y + at.Y, d.At.Z + at.Z);
     }
 
     /// <summary>Puts the shape of a body in place of its ball. True if it was not there yet: then <see cref="Place"/> it again, as the two are not of one size.</summary>
