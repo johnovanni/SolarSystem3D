@@ -31,6 +31,7 @@ public static class MissionCatalog
     private const string JunoSource = "JPL's Juno navigation team (JPL Horizons)";
 
     /// <summary>The last whole second of JPL's plan for Juno, where its path ends (JUNO-CREDITS.md).</summary>
+    private static readonly DateTime OsirisEnd = new(2030, 3, 19, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime Hayabusa2End = new(2027, 3, 2, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime JunoEnd = new(2028, 9, 2, 1, 35, 50, DateTimeKind.Utc);
 
@@ -60,7 +61,8 @@ public static class MissionCatalog
     private static readonly TimeSpan EntrySlow = TimeSpan.FromMinutes(5), LandingSlow = TimeSpan.FromMinutes(10);
 
     /// <summary>The heading of the craft that went to asteroids and comets.</summary>
-    private const string JaxaSource = "JAXA, Hayabusa2 path files (NAIF archive); from September 2023 JPL Horizons", Ryugu = "20162173";
+    private const string JaxaSource = "JAXA, Hayabusa2 path files (NAIF archive); from September 2023 JPL Horizons", Ryugu = "20162173", Bennu = "20101955";
+    private const string OsirisSource = "NASA and KinetX, OSIRIS-REx path files (NAIF archive); the plan after March 2027 from JPL Horizons";
     private const string EsaSource = "ESA, Rosetta path files (ESA's SPICE archive at NAIF)";
     private const string SmallWorldsGroup = "Asteroids and comets";
 
@@ -516,6 +518,42 @@ public static class MissionCatalog
                           [PathLabel.Tracked] = "Measured by DLR in Hayabusa2's pictures of MASCOT and its shadow. Good to about 10 cm.",
                       } },
               ] },
+
+        // OSIRIS-REx, its capsule, and the craft's second life as OSIRIS-APEX. Every date and fact is from a page that was read, listed in OSIRISREX-CREDITS.md under "Event sources".
+        new Mission("osiris-rex", "OSIRIS-REx", SmallWorldsGroup, "NASA", Utc("2016-09-08 23:05"), -64, Array.AsReadOnly(new[]
+        {
+            Launch("2016-09-09 06:59",
+                "OSIRIS-REx lifted off from Cape Canaveral, Florida, at 23:05 UTC on September 8. The path shown here starts eight hours later."),
+            Planet("Earth", "2017-09-22 16:51:46", "399", "OSIRIS-REx swings past Earth, about 17,230 km above Antarctica. Earth's pull tilts its path to that of the asteroid Bennu."),
+            Event("At Bennu", "2018-12-03 12:00", "OSIRIS-REx reaches the asteroid Bennu, a pile of rocks only 500 m wide, and looks at it from about 19 km.", SmallOrbitSlow, "the arrival at Bennu", Bennu),
+            Event("Into orbit", "2018-12-31 19:43:55", "OSIRIS-REx goes into orbit about 2 km from Bennu's center. No world so small had been orbited before.", SmallOrbitSlow, "the first orbit", Bennu),
+            Event("The touch", "2020-10-20 21:49:50", "OSIRIS-REx touches Bennu for a few seconds with an arm 3.4 m long, catches dust and pebbles, and backs away.", BounceSlow, "the touch", Bennu),
+            Event("Leaving Bennu", "2021-05-10 20:23", "OSIRIS-REx fires its engines, already some 350 km from Bennu, and sets out for Earth with the sample.", SmallOrbitSlow, "the departure", Bennu),
+            Capsule(Event("The capsule is released", "2023-09-24 10:42", "OSIRIS-REx lets go of the capsule with the sample, 102,000 km above Earth, and then turns aside to miss Earth itself.", ReleaseSlow, "the release", "399")),
+            Capsule(Event("Entering the atmosphere", "2023-09-24 14:42:00.5", "The capsule reaches the top of Earth's atmosphere, 125 km up, at more than 12 km/s. A heat shield and parachutes slow it.", EntrySlow, "entry into the atmosphere", "399")),
+            Capsule(Event("Landing", LandingSites.Capsule.TouchdownUtc, "The capsule comes down in the desert of Utah with some 120 grams of Bennu. The real one landed at 14:52 UTC; this is NASA's simulation.", LandingSlow, "the landing", null)),
+            Planet("Earth again", "2025-09-23 17:00:03", "399", "Now called OSIRIS-APEX, the craft swings past Earth, about 3,440 km up, on its way to the asteroid Apophis."),
+            Later("Last tracking", "2026-10-19 16:46", "the last tracking", "The last tracking in this path. From here on it is a forecast, and then the plan for Apophis."),
+            Event("Apophis passes Earth", "2029-04-13 21:46", "Apophis, 340 m wide, will pass Earth only about 32,000 km above the ground. By the plan, OSIRIS-APEX follows close behind it.", SmallOrbitSlow, "Apophis and Earth", "20099942"),
+            Event("At Apophis", "2029-06-10 12:00", "Planned: OSIRIS-APEX reaches Apophis and stays, to see what the close pass of Earth has changed.", SmallOrbitSlow, "the arrival at Apophis", "20099942"),
+        })) { SearchWords = "asteroid bennu sample return capsule utah apophis apex orbiter", Source = OsirisSource, EndUtc = OsirisEnd,
+              Craft = [
+                  new MissionCraft("osiris-rex", "OSIRIS-REx", -64) { Source = OsirisSource, EndUtc = OsirisEnd,
+                      EndNote = "The plan for OSIRIS-APEX at Apophis ends here, in March 2030.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "Fitted by the navigation team to radio tracking, and at Bennu to pictures of it too: there it is good to a few meters.",
+                          [PathLabel.Predicted] = "The navigation team's forecast between or after its trackings, the last of October 2026, and then its plan. It has been up to 1,000 km off after some months.",
+                      } },
+                  new MissionCraft("capsule", "Sample capsule", -64090) { InSentence = "The capsule", InTimeline = "Capsule", Landing = LandingSites.Capsule, CarriedById = "osiris-rex",
+                      Source = "NASA, OSIRIS-REx capsule files (NAIF archive); the descent by NASA's Langley Research Center",
+                      AccuracyNote = "It is where NASA's simulation of the fall comes down. No exact place was published.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "Worked out from the craft's radio tracking and its pictures of the capsule as it left.",
+                          [PathLabel.Calculated] = "NASA's simulation of the fall, from the release as it was and the weather of the day. The real capsule landed 3.5 minutes sooner.",
+                      } },
+              ] },
     });
 
     /// <summary>
@@ -562,6 +600,7 @@ public static class MissionCatalog
         Event(name, utc, message, OtherSlow, slowedFor, null);
 
     /// <summary>An event of Huygens, not of the mission's main craft.</summary>
+    private static MissionEvent Capsule(MissionEvent e) => e with { CraftId = "capsule" };
     private static MissionEvent Mascot(MissionEvent e) => e with { CraftId = "mascot" };
     private static MissionEvent Philae(MissionEvent e) => e with { CraftId = "philae" };
     private static MissionEvent Huygens(MissionEvent e) => e with { CraftId = "huygens" };

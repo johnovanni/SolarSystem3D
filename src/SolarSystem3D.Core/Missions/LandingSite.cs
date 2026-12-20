@@ -27,6 +27,9 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// </summary>
     public bool HasGround { get; init; } = true;
 
+    /// <summary>False where no exact landing place was published, and the place is where the calculated path comes down.</summary>
+    public bool IsPublished { get; init; } = true;
+
     /// <summary>
     /// For a craft on a small world: its place in the axes that turn with the world, in km from its center, on the measured shape. Latitude and longitude are then only for the text. Null on a
     /// planet or a large moon, where those say it all.
@@ -157,6 +160,12 @@ public static class LandingSites
     /// ends the path there (hayabusa2-reference.json, "mascot").
     /// </summary>
     public static LandingSite Mascot { get; } = new("20162173", -22.22, 317.30, Utc(2018, 10, 3, 2, 14, 17, 100), "Ryugu") { BodyFixedKm = new(0.304035, -0.280559, -0.169007) };
+
+    /// <summary>
+    /// The capsule of OSIRIS-REx in Utah, planetocentric, on AstroCore's rotation of Earth: where and when NASA's simulation of its fall comes down (osirisrex-reference.json, "capsule"). It was
+    /// seen to land 3.5 minutes sooner, at 14:52 UTC, and the exact place was not published.
+    /// </summary>
+    public static LandingSite Capsule { get; } = new(GroundFacts.EarthId, 40.2013, 246.7917, Utc(2023, 9, 24, 14, 55, 34, 822), "Utah Test and Training Range") { IsPublished = false };
 
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);

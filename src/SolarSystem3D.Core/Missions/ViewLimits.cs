@@ -28,7 +28,7 @@ public readonly record struct ViewLimits(double ClosestKm, double ClosestNearGro
     public static ViewLimits For(string? bodyId, double distanceKm)
     {
         if (bodyId is null || !IsSmall(bodyId, out var world))
-            return new(Spacecraft.ClosestViewKm, Spacecraft.ClosestNearGroundKm, bodyId is null ? 0 : GroundFacts.TryFor(bodyId)?.NearGroundKm ?? 0);
+            return new(Spacecraft.ClosestViewKm, Spacecraft.ClosestNearGroundKm, bodyId is null or GroundFacts.EarthId ? 0 : GroundFacts.TryFor(bodyId)?.NearGroundKm ?? 0); // every craft has left Earth once: its launch is seen from farther off
         double radius = GreatestKm(world), near = ClosestRadii * radius;
         // Little by little in between, so that the camera never jumps: equal steps of the distance as a factor are equal steps of the limit as a factor.
         double part = Math.Clamp(Math.Log(distanceKm / (NearRadii * radius)) / Math.Log(FarRadii / NearRadii), 0, 1);

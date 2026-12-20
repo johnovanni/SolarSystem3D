@@ -6,7 +6,7 @@ namespace SolarSystem3D.Core.Missions;
 /// <summary>
 /// The paths of the spacecraft, and of the moons they passed, from NASA's files and JPL Horizons. The data files are made by
 /// tools/missions/build_paths.py (voyager.paths, which also describes the format), build_mars_paths.py (mars.paths), build_cassini_paths.py
-/// (cassini.paths), build_pioneer_paths.py (pioneer.paths), build_newhorizons_paths.py (newhorizons.paths), build_galileo_paths.py (galileo.paths), build_juno_paths.py (juno.paths) build_near_paths.py (near.paths), build_rosetta_paths.py (rosetta.paths) and build_hayabusa2_paths.py (hayabusa2.paths). Their
+/// (cassini.paths), build_pioneer_paths.py (pioneer.paths), build_newhorizons_paths.py (newhorizons.paths), build_galileo_paths.py (galileo.paths), build_juno_paths.py (juno.paths) build_near_paths.py (near.paths), build_rosetta_paths.py (rosetta.paths) build_hayabusa2_paths.py (hayabusa2.paths) and build_osirisrex_paths.py (osirisrex.paths). Their
 /// sources are in Data/Embedded/Missions/CREDITS.md, MARS-CREDITS.md, CASSINI-CREDITS.md, PIONEER-CREDITS.md, NEWHORIZONS-CREDITS.md, GALILEO-CREDITS.md, JUNO-CREDITS.md and NEAR-CREDITS.md.
 /// Every embedded <c>*.paths</c> file is read. A spacecraft's track is in one file only; a moon's may come from several, for flybys on different dates.
 /// </summary>

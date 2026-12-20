@@ -1,8 +1,9 @@
 # Mission path tools
 
-Ten tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
+Eleven tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
 `build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, `build_newhorizons_paths.py` New Horizons,
-`build_galileo_paths.py` Galileo and its probe, `build_juno_paths.py` Juno, `build_near_paths.py` NEAR Shoemaker, `build_rosetta_paths.py` Rosetta and Philae, and `build_hayabusa2_paths.py` Hayabusa2 and MASCOT (the last nine at the end). What the tools of the
+`build_galileo_paths.py` Galileo and its probe, `build_juno_paths.py` Juno, `build_near_paths.py` NEAR Shoemaker, `build_rosetta_paths.py` Rosetta and Philae, `build_hayabusa2_paths.py` Hayabusa2 and MASCOT, and `build_osirisrex_paths.py` OSIRIS-REx and its capsule (the last ten at
+the end). What the tools of the
 missions to small worlds share is in `small_worlds.py`.
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
@@ -419,3 +420,25 @@ event "Last tracking", `Hayabusa2End` and the sentences in `MissionCatalog.cs`.
 | Moves from the Sun | 145 km at the departure, 387 km where JAXA's last final file ends in 2023 |
 
 The file is 873,156 bytes.
+
+## OSIRIS-REx, its capsule and OSIRIS-APEX: `build_osirisrex_paths.py`
+
+It makes `osirisrex.paths`: the craft (-64) from eight hours after the launch, 2016-09-09, to the end of its plan at Apophis, 2030-03-20; its capsule (-64090) from the release to Utah, 2023-09-24; and where Bennu
+and Apophis are. `fetch` downloads 1.1 GB. The files' checksums are in `osirisrex-files.sha256`.
+
+- **A chain of 37 solutions** of the navigation team to 2023, each used until the next begins, and never after its own last tracking, which is in its name. After that seven newer ones, by the spans of tracking in
+  their labels. Between the last tracking of one and the first of the next, and after October 19, 2026, the path is a forecast and dashed.
+- **The craft still flies.** When a newer solution appears in NAIF's `ORX/kernels/spk`, add it to `NEWER`, and change the event "Last tracking" and the sentences in `MissionCatalog.cs`.
+- **The capsule** is the first craft in the app that lands on Earth. Its fall is NASA's simulation. The app's Earth is smooth, at sea level, so the last 5.5 minutes are moved down by 1.3 km.
+- **Apophis** comes in three series, with steps of 10 minutes around its pass of Earth in 2029, which bends its way within hours.
+
+### Result (2026-12-20)
+
+| | |
+|---|---|
+| Earth | 23,592 km from the center in 2017, 3,435 km up in 2025: within 0.1% of the published |
+| The touch | the craft's middle is 4.0 m above the app's shape at the touch and 3.3 m at the lowest; the arm is 3.4 m long |
+| Moves beside Bennu | 1.4 km at most (2021-01-01), between two solutions; mostly some meters |
+| Forecasts | up to 962 km off when the next tracking began |
+
+The file is 772,708 bytes.

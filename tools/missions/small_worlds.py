@@ -73,7 +73,7 @@ class Place:
         return cassini.fetch_series(os.path.join(self.horizons, name), body, center, start, end, (end - start) / np.ceil((end - start) / step), speed)
 
     def world(self, body):
-        return world_series(self, body)
+        return own_series[body]() if body in own_series else world_series(self, body)
 
     def sources_named(self):
         return sorted({open(os.path.join(self.horizons, f), encoding="utf-8").read() for f in os.listdir(self.horizons) if f.endswith(".source.txt")})
@@ -89,6 +89,7 @@ def sha_of(path):
 
 # ---- where the worlds are
 
+own_series = {}                              # body: what gives its series, for a world that needs finer steps somewhere
 _spans = {}                                  # for a world whose track is not from 1949 to 2051: (start, end, step)
 
 

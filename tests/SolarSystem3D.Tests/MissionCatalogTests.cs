@@ -141,11 +141,11 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Arrokoth" => TimeSpan.FromMinutes(30), // an asteroid, passed much nearer than a moon
                 "Mathilde" => TimeSpan.FromMinutes(30), // NEAR
                 "Past Eros" => TimeSpan.FromHours(2), // slowly, and at thousands of km
-                "Into orbit" or "At the comet" or "Philae falls silent" or "At Ryugu" or "Leaving Ryugu" => TimeSpan.FromHours(12), // at a walking pace
+                "Into orbit" or "At the comet" or "Philae falls silent" or "At Ryugu" or "Leaving Ryugu" or "At Bennu" or "Leaving Bennu" or "Apophis passes Earth" or "At Apophis" => TimeSpan.FromHours(12), // at a walking pace
                 "Steins" or "Lutetia" or "Torifune" => TimeSpan.FromMinutes(30), // Rosetta and Hayabusa2
                 "Home" => TimeSpan.FromDays(1.5), // Earth
-                "Philae is released" or "A new crater" => TimeSpan.FromMinutes(20),
-                "First touch" or "Against a cliff" or "Philae comes to rest" or "MASCOT is released" or "MASCOT comes to rest" or "Second touch" => TimeSpan.FromMinutes(5),
+                "Philae is released" or "A new crater" or "The capsule is released" => TimeSpan.FromMinutes(20),
+                "First touch" or "Against a cliff" or "Philae comes to rest" or "MASCOT is released" or "MASCOT comes to rest" or "Second touch" or "The touch" => TimeSpan.FromMinutes(5),
                 "Rosetta comes down" => TimeSpan.FromMinutes(10),
                 "Launch" => TimeSpan.FromHours(6), // Earth falls away in the first hours
                 "Entering the atmosphere" or "Parachute" => TimeSpan.FromMinutes(5),
@@ -277,11 +277,11 @@ public class MissionCatalogTests(ITestOutputHelper output)
 
     /// <summary>The same for the missions to asteroids and comets, which come after the others.</summary>
     [Theory]
-    [InlineData("", "near rosetta hayabusa2")]
-    [InlineData("asteroid", "near rosetta hayabusa2")]
-    [InlineData("comet", "near rosetta hayabusa2")] // by the name of the group
+    [InlineData("", "near rosetta hayabusa2 osiris-rex")]
+    [InlineData("asteroid", "near rosetta hayabusa2 osiris-rex")]
+    [InlineData("comet", "near rosetta hayabusa2 osiris-rex")] // by the name of the group
     [InlineData("lander", "near rosetta hayabusa2")]
-    [InlineData("landing", "near rosetta")]
+    [InlineData("landing", "near rosetta osiris-rex")]
     [InlineData("eros", "near")]
     [InlineData("67p", "rosetta")]
     [InlineData("philae", "rosetta")]
@@ -290,7 +290,10 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("lutetia", "rosetta")]
     [InlineData("ESA", "rosetta")]
     [InlineData("ryugu", "hayabusa2")]
-    [InlineData("sample", "hayabusa2")]
+    [InlineData("sample", "hayabusa2 osiris-rex")]
+    [InlineData("bennu", "osiris-rex")]
+    [InlineData("utah", "osiris-rex")]
+    [InlineData("apophis", "osiris-rex")]
     [InlineData("japan", "hayabusa2")]
     [InlineData("mascot", "hayabusa2")]
     [InlineData("torifune", "hayabusa2")]

@@ -13,7 +13,7 @@ namespace SolarSystem3D.Core.Missions;
 /// <param name="NearGroundKm">Below this height above the body that it lands on, a craft is coming down, and the camera may come nearer.</param>
 public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeconds, double AtmosphereTopKm, double NearGroundKm)
 {
-    public const string MarsId = "499", TitanId = "606", JupiterId = "599";
+    public const string MarsId = "499", TitanId = "606", JupiterId = "599", EarthId = "399";
 
     /// <summary>A Mars day (a sol), the time from noon to noon at one place on Mars.</summary>
     private const double MarsDaySeconds = 88_775.244;
@@ -26,6 +26,9 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
 
     private static readonly GroundFacts Mars = new(MarsId, "Mars", MarsDaySeconds, 125.5, 1_000);
 
+    /// <summary>For a capsule that comes home. NASA counts the entry from 125 km up here too.</summary>
+    private static readonly GroundFacts Earth = new(EarthId, "Earth", 86_400, 125.5, 1_000);
+
     /// <summary>
     /// Titan turns once in 360 / 22.5769768 days (AstroCore's rotation, IAU 2009/2015) and is carried around the Sun with Saturn in the same direction,
     /// so the Sun comes back to the same place in its sky a little later than that: 15.969 days.
@@ -37,7 +40,7 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     private static readonly GroundFacts Jupiter = new(JupiterId, "Jupiter",
         86_400 / (BodyRotations.Jupiter.Elements.W.C1 / 360 - 1 / JupiterYearDays), 450.5, 1_500);
 
-    /// <summary>The facts of a body a craft can come down on: Mars ("499"), Titan ("606"), Jupiter ("599") or a small world. Throws <see cref="ArgumentException"/> for any other.</summary>
+    /// <summary>The facts of a body a craft can come down on: Mars ("499"), Earth ("399"), Titan ("606"), Jupiter ("599") or a small world. Throws <see cref="ArgumentException"/> for any other.</summary>
     public static GroundFacts For(string bodyId) => TryFor(bodyId) ?? throw new ArgumentException($"No craft in the app lands on {bodyId}.", nameof(bodyId));
 
     /// <summary>The same for a landing: how long a comet takes to turn changes over the years, so it is the turn about the time of the touchdown that counts.</summary>
@@ -53,6 +56,7 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     internal static GroundFacts? TryFor(string bodyId) => bodyId switch
     {
         MarsId => Mars,
+        EarthId => Earth,
         TitanId => Titan,
         JupiterId => Jupiter,
         _ => Small.GetOrAdd(bodyId, id => OfSmallWorld(id, AstroTime.J2000)),
@@ -98,7 +102,7 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     }
 
     /// <summary>How the local time is called on this ground, after the time itself.</summary>
-    internal string LocalTimeWords => IsSmallWorld ? "by the Sun, a turn in 24 hours" : BodyId == MarsId ? "local mean solar time" : $"by the Sun, a {Name} day in 24 hours";
+    internal string LocalTimeWords => IsSmallWorld ? "by the Sun, a turn in 24 hours" : BodyId == MarsId ? "local mean solar time" : BodyId == EarthId ? "by the Sun" : $"by the Sun, a {Name} day in 24 hours";
 
     /// <summary>How long a local day is, for a message: nothing for a day about as long as Earth's, otherwise " (16 Earth days)".</summary>
     internal string DayLengthWords => IsSmallWorld ? $" ({TimeLapse.Hours(SolarDaySeconds / 3600)})" : IsLikeEarths ? "" : $" ({EarthDays:0} Earth days)";
@@ -107,7 +111,7 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     internal string LocalTimeLabel => IsSmallWorld ? $"Local time there ({Name} turns in {TimeLapse.Hours(SolarDaySeconds / 3600)})" : IsLikeEarths ? "Local time there" : $"Local time there (a {Name} day is {EarthDays:0} Earth days)";
 
     /// <summary>A local day for a message: "one Mars day", "one turn of comet 67P".</summary>
-    internal string OneDayWords => IsSmallWorld ? $"one turn of {TimeLapse.InText(SmallWorlds.SmallWorldCatalog.TryGet(BodyId, out var world) ? world : null)}" : $"one {Name} day";
+    internal string OneDayWords => IsSmallWorld ? $"one turn of {TimeLapse.InText(SmallWorlds.SmallWorldCatalog.TryGet(BodyId, out var world) ? world : null)}" : BodyId == EarthId ? "a day" : $"one {Name} day";
 
     private bool IsLikeEarths => SolarDaySeconds < 2 * 86_400;
 

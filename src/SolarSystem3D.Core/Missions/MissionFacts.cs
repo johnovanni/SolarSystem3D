@@ -306,7 +306,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// the height above that shape; and the speed over the ground, the body's turning taken off. Not the speed relative to the body, of which most is
     /// its turning near the end.
     /// </summary>
-    private List<(string, string)> DescentRows() => Site is { HasGround: false } ? FallRows() :
+    private List<(string, string)> DescentRows() => Site is { HasGround: false } ? FallRows() : WithoutEarth(
     [
         Nearest.Body is NaturalSatellite { Parent: { } planet } ? ("Nearest moon", $"{Called(Nearest.Body)}, a moon of {planet.Name}")
             : Nearest.Body is Bodies.Asteroid or Comet ? ("Coming down on", Called(Nearest.Body, true)) : ("Nearest planet", Nearest.Body.Name),
@@ -318,7 +318,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         ("Path", LabelText),
         ("Accuracy", AccuracyText()),
         ("Source", Source),
-    ];
+    ]);
 
     /// <summary>The same for a planet with no ground: there is no landing place, and its height goes on below the cloud tops.</summary>
     private List<(string, string)> FallRows() =>
@@ -352,7 +352,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         var site = Site!;
         var ground = GroundFacts.For(site);
         int minutes = (int)Math.Floor(LocalHours * 60);
-        string accuracy = ground.IsSmallWorld ? "It turns with " + Called(Nearest.Body) + "."
+        string accuracy = ground.IsSmallWorld || !site.IsPublished ? "It turns with " + Called(Nearest.Body) + "."
             : "The marker is within 1 km of the published landing place, and it turns with " + Called(Nearest.Body) + ".";
         string Degrees(double deg) => deg.ToString("F" + site.ShownDecimals.ToString(Inv), Inv) + "°";
         var rows = new List<(string, string)>();
@@ -368,8 +368,12 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
             ("Accuracy", AccuracyNote is null ? accuracy : accuracy + " " + AccuracyNote),
             ("Source", Source),
         ]);
-        return rows;
+        return WithoutEarth(rows);
     }
+
+    /// <summary>On Earth, or coming down on it, how far Earth is and how long its light takes say nothing.</summary>
+    private List<(string Label, string Value)> WithoutEarth(List<(string Label, string Value)> rows) =>
+        Nearest.Body.Id == EarthId ? rows.Where(r => r.Label is not ("Distance from Earth" or "Light time from Earth")).ToList() : rows;
 
     /// <summary>
     /// The sentence for the label, the craft's own if it has one, with the mission's note after it. A path predicted from a Chinese radioed position is

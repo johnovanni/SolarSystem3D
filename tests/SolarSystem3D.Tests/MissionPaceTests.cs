@@ -443,7 +443,7 @@ public class MissionPaceTests(ITestOutputHelper output)
         Assert.Equal(3600, mars.GroundRate);
         Assert.Equal(("499", "Mars", 88_775.244, 125.5, 1_000.0), (mars.BodyId, mars.Name, mars.SolarDaySeconds, mars.AtmosphereTopKm, mars.NearGroundKm));
         Assert.Equal("Stopped one Mars day after landing. Press Play (space bar) to go on.", MissionMessages.StoppedAfterLanding(mars, false).Text);
-        Assert.Throws<ArgumentException>(() => GroundFacts.For("399"));
+        Assert.Throws<ArgumentException>(() => GroundFacts.For("299"));
     }
 
     /// <summary>

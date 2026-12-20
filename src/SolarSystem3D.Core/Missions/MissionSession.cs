@@ -163,7 +163,8 @@ public sealed class MissionSession
         var launch = Current!.Events[0];
         var track = PathData.Default.Track(Following!.NaifId);
         double jdTT = AstroTime.ToJulianDayTT(launch.Utc + launch.SlowHalfWidth);
-        return launch.LookAtBodyId == bodyId && track.CenterIdAt(AstroTime.ToJulianDayTT(utc)) == bodyId && track.CenterIdAt(jdTT) == bodyId
+        // A craft that was carried, and is let go near Earth years later, has not left it.
+        return launch.LookAtBodyId == bodyId && track.Covers(jdTT) && track.CenterIdAt(AstroTime.ToJulianDayTT(utc)) == bodyId && track.CenterIdAt(jdTT) == bodyId
             ? track.RelativeAt(jdTT).Normalized() : null;
     }
 
