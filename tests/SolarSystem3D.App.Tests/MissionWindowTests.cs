@@ -759,6 +759,7 @@ public class MissionWindowTests
                     Assert.True((w.Viewport.Camera!.Position - camera).Length < 1e-3 * ((System.Windows.Media.Media3D.Vector3D)camera).Length, $"{width}x{height}, {m.Name}, {utc:u}: the view moves from {camera} to {w.Viewport.Camera!.Position} when the message closes.");
 
                     if (missions.State == MissionState.InOrbit) continue; // Dawn after its last signal: in orbit around Ceres, and not drawn
+                    if (BehindAPlanet(w)) continue; // Magellan, low around Venus, is behind it for a third of each turn, and its marker is rightly hidden
                     var overlay = w.Named<Canvas>("Overlay");
                     // The mission's name for a one-craft mission, and the followed craft's for Cassini–Huygens (controller's ruling on Task 3).
                     string label = m.Craft.Count == 1 ? m.Name : missions.Session.Following!.Name;
@@ -797,8 +798,10 @@ public class MissionWindowTests
                     string at = $"{width}x{height}, {m.Name}, {utc:yyyy}, from {start:F0} AU";
                     Turn(-120, 1);
                     Assert.True(Math.Abs(Far() / start - 1 / 0.88) < 1e-6, $"{at}: one turn out goes to {Far():F0} AU");
-                    Turn(120, 11);
-                    Turn(-120, 10);
+                    // Not so far in that the camera comes to its nearest to a planet, 1.5 times its radius, where the wheel rightly stops: around
+                    // Magellan's last low orbits the whole path starts 29,000 km from Venus, about ten turns out from there.
+                    Turn(120, 8);
+                    Turn(-120, 7);
                     Assert.True(Math.Abs(Far() / start - 1) < 1e-6, $"{at}: in and out again comes back to {Far():F0} AU");
                 }
             }
@@ -1212,7 +1215,7 @@ public class MissionWindowTests
                 "Curiosity, NASA, launched 2011", "InSight, NASA, launched 2018", "Tianwen-1, China (CNSA), launched 2020", "Perseverance, NASA, launched 2020",
                 "Pioneer 10, NASA, launched 1972", "Pioneer 11, NASA, launched 1973", "Voyager 1, NASA, launched 1977", "Voyager 2, NASA, launched 1977",
                 "Galileo, NASA, launched 1989", "Cassini–Huygens, NASA, ESA and Italy (ASI), launched 1997", "New Horizons, NASA, launched 2006", "Juno, NASA, launched 2011",
-                "NEAR Shoemaker, NASA, launched 1996", "Rosetta and Philae, ESA, launched 2004", "Dawn, NASA, launched 2007", "Hayabusa2, Japan (JAXA), launched 2014", "OSIRIS-REx, NASA, launched 2016", "Mariner 2, NASA, launched 1962", "MESSENGER, NASA, launched 2004"], buttons.Select(TestWindow.NameOf));
+                "NEAR Shoemaker, NASA, launched 1996", "Rosetta and Philae, ESA, launched 2004", "Dawn, NASA, launched 2007", "Hayabusa2, Japan (JAXA), launched 2014", "OSIRIS-REx, NASA, launched 2016", "Mariner 2, NASA, launched 1962", "Magellan, NASA, launched 1989", "MESSENGER, NASA, launched 2004"], buttons.Select(TestWindow.NameOf));
             Assert.Equal(["Mars", "Outer planets", "Asteroids and comets", "Mercury and Venus"], TestWindow.Texts(panel).Where(t => t is "Mars" or "Outer planets" or "Asteroids and comets" or "Mercury and Venus"));
 
             // Tab goes from the search box through the missions in that order, and each one that has the focus is in view.
@@ -1402,6 +1405,21 @@ public class MissionWindowTests
         var handler = controller.GetType().GetField("rotateHandler", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(controller)!;
         var camera = (PerspectiveCamera)w.Viewport.Camera!;
         handler.GetType().GetMethod("RotateTurntable")!.Invoke(handler, [new Vector(right, down), camera.Position + camera.LookDirection]);
+    }
+
+    /// <summary>The line from the eye to the followed craft goes through a planet: the app hides the marker and the name there.</summary>
+    private static bool BehindAPlanet(TestWindow w)
+    {
+        const double AuKm = 149_597_870.7;
+        var p = w.Viewport.Camera!.Position;
+        var eye = w.Controller.Center!.Position + new AstroCore.Astronomy.Vector3d(p.X, p.Y, p.Z);
+        var to = w.Vm.Missions.Craft!.Position - eye;
+        return w.Vm.System!.MajorBodies.Any(b =>
+        {
+            var from = b.Position - eye;
+            double along = AstroCore.Astronomy.Vector3d.Dot(from, to) / (to.Length * to.Length);
+            return along is > 0 and < 1 && (from - to * along).Length * AuKm < b.RadiusKm;
+        });
     }
 
     /// <summary>How far the camera is from Huygens and above Titan's ground (a sphere of 2,575 km), in km, and how far from looking at the craft, in degrees.</summary>

@@ -152,7 +152,8 @@ public sealed class PathTrack
 
     /// <summary>
     /// Between two farthest points of different orbits the craft comes in to under this part of the distance of the nearer one. A moon passed near the
-    /// farthest point can bend the distance into two small humps, as Titan did on April 20, 2009 (a dip of 0.3%): those are one orbit.
+    /// farthest point can bend the distance into two small humps, as Titan did on April 20, 2009 (a dip of 0.3%): those are one orbit. Two humps three quarters
+    /// of a turn apart or more are two orbits all the same: a nearly round orbit, as Magellan's after the aerobraking, comes in by only a few percent.
     /// </summary>
     private const double ComesIn = 0.9;
 
@@ -164,6 +165,9 @@ public sealed class PathTrack
         var dates = new List<double>();
         // A sixteenth of the shortest orbit, and no more than 6 hours: Magellan went round Venus every 3¼ hours.
         double shortest = TripsIn(run).Where(t => t.GoesRound && t.Turns > 0.999).Select(t => t.TurnDays).DefaultIfEmpty(double.PositiveInfinity).Min(), step = Math.Min(ApoapsisStepDays, shortest / 16);
+        // How long a turn takes at a date: by the trip that it is in, or the shortest one if that is not a whole turn.
+        var whole = TripsIn(run).Where(t => t.GoesRound && t.Turns > 0.999).ToList();
+        double TurnDaysAt(double jd) => whole.FirstOrDefault(t => t.From <= jd && jd <= t.To)?.TurnDays ?? shortest;
         for (double jd = run.Start; jd < run.End; jd += step) dates.Add(jd);
         dates.Add(run.End);
         var far = dates.ConvertAll(Distance);
@@ -178,6 +182,7 @@ public sealed class PathTrack
                 int a = humps[h], b = humps[h + 1];
                 double least = Enumerable.Range(a, b - a + 1).Min(k => far[k]);
                 if (least < ComesIn * ComesIn * Math.Min(far[a], far[b])) continue; // squared distances
+                if (dates[b] - dates[a] >= 0.75 * TurnDaysAt(dates[a])) continue; // about a turn apart: two orbits, however round (Magellan's last ones come in by 5%)
                 humps.RemoveAt(far[a] >= far[b] ? h + 1 : h);
                 merged = true;
             }

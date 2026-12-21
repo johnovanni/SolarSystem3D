@@ -495,3 +495,26 @@ planets (a looser fit would not help: at 2 km the file is only 5% smaller, as a 
 | The impact | 54.44° N, 149.98° W, 0.9 km under a ball of 2,439.7 km; NASA has 54.4° N, 149.9° W |
 | The file | 3,832,552 bytes, 13,125 pieces; within 0.81 km of the source near the planets and 3.7 km in the cruise |
 
+### Magellan
+
+NAIF's Magellan archive has no path of the cruise and is not in Horizons (-18 there is LCROSS). The cruise is **worked out**: an ellipse round the Sun alone from Earth at 01:06 UTC on
+1989-05-05, when Atlantis set Magellan free, to the center of Venus at the insertion, 17:00 UTC on 1990-08-10, going round 580 degrees (NASA: 1.5 times round the Sun). It leaves Earth at
+2.70 km/s and reaches Venus at 4.45 km/s, and it stops 20,000 km from Venus, 75 minutes before the insertion. From there to the first tracked orbit, six days later, Magellan is in orbit, orbit
+not drawn.
+
+Around Venus: the navigation team's files of 1990 to 1994 (`MGN/kernels/spk/nav/`, made into SPICE files in 1996), with JPL's work of 2006 on the gravity data for the first cycle
+(`jplgrav_2006/mgn_cycle1_grav.bsp`), which is within 3.9 km of the team's and fills the holes in its tapes of late 1990. Kept: the days before the first cycle (`PRECYCL1.BSP`), the first
+cycle (to 1991-05-16), the aerobraking (`AEROBRAK.BSP`) and the last weeks (`CYCLE6.BSP` from 1994-08-30); the years between are holes. `magellan inspect` prints each file's parts and holes.
+
+The files are a string of orbits, each worked out from the tracking and then carried on as a forecast until the next. Most meet within 0.5 km, but in the aerobraking and the last two days
+some forecasts had drifted, by up to 12,765 km. Where a part ends more than 50 km from the next, it is kept only until its drift, taken to grow evenly from nothing at its start, reaches 50 km,
+and the rest is a hole: 10 minutes, 13 hours and 5 days in the aerobraking, 1 to 5 hours in the last two days. Smaller seams are joined (at most 45 km, faded over at least two hours). The
+last forecast, from 1994-10-12 10:46 to the loss of contact, is dashed (Predicted), as a path cannot end in a hole.
+
+| | |
+|---|---|
+| The first orbit | 3.26 hours on 1990-08-17; Wikipedia has 3.26 hours |
+| The aerobraking | from 3.22 hours on 1993-05-27 to 1.58 hours on 1993-08-10 (a far point of 8,467 km brought down to 540 km) |
+| The end | 150 km above a ball of 6,051.8 km at 10:05:01 UTC on 1994-10-13, a second after the loss of contact |
+| The file | 1,794,684 bytes, 6,146 pieces; within 2.3 km of the source around Venus and 4.4 km in the cruise |
+

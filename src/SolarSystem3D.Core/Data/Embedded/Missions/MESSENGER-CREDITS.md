@@ -303,10 +303,6 @@ From JPL Horizons. Over the first and the last year of each track the app glides
 
 ## Event sources
 
-To be added with the mission events.
-
-## Event sources
-
 Read on 2026-12-20. Times are UTC. This part is kept by hand. "NSSDC" is NASA's catalog of spacecraft, https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2004-030A ;
 "Horizons" is JPL Horizons' notes on -236; "NASA" is https://science.nasa.gov/mission/messenger/ ; "Wikipedia" is https://en.wikipedia.org/wiki/MESSENGER , which quotes NASA for the impact.
 A flyby is at the second of the path's least distance; its height is the path's, above the app's surface of the planet.

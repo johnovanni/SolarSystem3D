@@ -35,6 +35,9 @@ public static class MissionCatalog
     /// <summary>The last whole second of JPL's plan for Juno, where its path ends (JUNO-CREDITS.md).</summary>
     private static readonly DateTime DawnEnd = new(2043, 10, 27, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime Mariner2End = new(1962, 12, 31, 23, 58, 0, DateTimeKind.Utc);
+    private const string MagellanSource = "The navigation team's orbits (NASA's NAIF archive), with JPL's of 2006 for the first cycle of mapping";
+    // A second after the loss of contact at 10:05:00 UTC, so that the moment of "The end" is on the path, as the path ends there (MAGELLAN-CREDITS.md).
+    private static readonly DateTime MagellanEnd = new(1994, 10, 13, 10, 5, 1, DateTimeKind.Utc);
     private const string MessengerSource = "The navigation team's final path of the whole mission (KinetX, by way of NASA's NAIF archive)";
     // The impact that the navigation team worked out, after the last tracking at 19:24 UTC.
     private static readonly DateTime MessengerEnd = new DateTime(2015, 4, 30, 19, 26, 1, DateTimeKind.Utc).AddMilliseconds(166);
@@ -599,6 +602,32 @@ public static class MissionCatalog
                       {
                           [PathLabel.Tracked] = "Fitted to the Doppler tracking of the flyby, the only tracking that is left. Its distance from Venus agrees with NASA's figures of 1962.",
                           [PathLabel.Calculated] = "Worked out from the fit to the flyby, with one burn for the course correction. The tracking of these weeks is lost.",
+                      } },
+              ] },
+
+        // Magellan. Every date and fact is from a page that was read, listed in MAGELLAN-CREDITS.md under "Event sources".
+        new Mission("magellan", "Magellan", InnerGroup, "NASA", Utc("1989-05-04 18:46:59"), -18, Array.AsReadOnly(new[]
+        {
+            Launch("1989-05-05 01:06:30", "Space Shuttle Atlantis lifted off with Magellan at 18:46 UTC on May 4. Six hours later it set Magellan free, and its booster sent it on to Venus."),
+            // The cruise is worked out and stops 75 minutes before; the first tracked orbit is six days later. So, as for Tianwen-1, the clock does not slow: the
+            // craft is hidden, and the message says why.
+            Event("Into orbit", "1990-08-10 17:00", "Magellan goes into orbit around Venus. Its first days of orbits are not drawn. Turn on \"Feature names\" to see Venus as its radar mapped it.",
+                TimeSpan.Zero, "orbit", null),
+            Event("The radar map begins", "1990-09-15 12:00", "Magellan begins to map Venus by radar through its clouds, a strip of ground each time it passes close.",
+                PlanetSlow, "the radar map", "299"),
+            Event("Aerobraking", "1993-05-26 12:00", "Magellan dips into the air of Venus on each pass, to shrink its orbit: the first craft to round off its orbit by braking in a planet's air.",
+                PlanetSlow, "the aerobraking", "299"),
+            Event("The end", "1994-10-13 10:05", "Magellan's orbit has been lowered into the air of Venus. Contact is lost at 10:05 UTC as it passes behind Venus, and most of it burns up.",
+                EndSlow, "the end", "299"),
+        })) { SearchWords = "venus radar map aerobraking", Source = MagellanSource, EndUtc = MagellanEnd,
+              Craft = [
+                  new MissionCraft("magellan", "Magellan", -18) { Source = MagellanSource, EndUtc = MagellanEnd,
+                      EndNote = "Magellan was sent down into the air of Venus in October 1994, after four years of mapping it by radar. Most of it burned up.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Calculated] = "Worked out: an ellipse round the Sun from Earth to Venus, going round 1.5 times, as NASA published. No tracked path of the cruise was found.",
+                          [PathLabel.Tracked] = "The navigation team's orbits, and JPL's of 2006 for the first cycle of mapping. Where a forecast in the files had drifted, the orbit is left out.",
+                          [PathLabel.Predicted] = "The team's last forecast, to the loss of contact. A later one differs by thousands of km, so where Magellan was in its orbit is uncertain.",
                       } },
               ] },
 

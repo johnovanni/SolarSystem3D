@@ -1,10 +1,11 @@
 """Makes the paths of the missions to Mercury and Venus in src/SolarSystem3D.Core/Data/Embedded/Missions/: one file and one credits page for each.
 
 Run from the repository root, in the venv described in README.md:
-    python tools/missions/build_inner_paths.py MISSION fetch|build|reference|check
+    python tools/missions/build_inner_paths.py MISSION fetch|inspect|build|reference|check
 
-MISSION    mariner2, messenger (more follow, one step of the plan at a time)
-fetch      asks JPL Horizons for the positions and keeps them in tools/missions/.cache/ (files already there are kept)
+MISSION    mariner2, messenger, magellan (more follow, one step of the plan at a time)
+fetch      downloads the files from JPL Horizons or NAIF and keeps them in tools/missions/.cache/ (files already there are kept)
+inspect    (magellan) prints what each file holds: its parts, centers and holes
 build      checks the passes, joins the pieces, fits them, and writes MISSION.paths and the top of MISSION-CREDITS.md
 reference  writes the reference positions for the tests, from new Horizons requests
 check      compares the written file with those references
@@ -26,6 +27,7 @@ from small_worlds import Place, Spk, utc, utc_text
 MERCURY, VENUS = 199, 299
 sw.NAMES.update({MERCURY: "Mercury", VENUS: "Venus"})
 HOUR = 3600
+DAY = 24 * HOUR
 
 
 def longest(position, start, end, limit, shortest=60.0):
@@ -248,9 +250,206 @@ class Messenger:
             raise SystemExit(f"{len(failed)} checks failed.")
 
 
-MISSIONS = {m.key: m for m in (Mariner2(), Messenger())}
+class Magellan:
+    """The navigation team's orbits around Venus, from NASA's archive of 1996: made from the team's files on tapes, "There are both large and small gaps".
+    The app keeps the first cycle of mapping, the aerobraking, and the last weeks; between them the craft is in orbit, orbit not drawn."""
+    CRAFT, key = -18, "magellan"
+    NAV, GRAV = NAIF + "MGN/kernels/spk/nav/", NAIF + "MGN/kernels/spk/jplgrav_2006/"
+    PRE, CYCLE1, AERO, CYCLE6, GRAV1 = "PRECYCL1.BSP", "CYCLE1.BSP", "AEROBRAK.BSP", "CYCLE6.BSP", "mgn_cycle1_grav.bsp"
+    FILES = {PRE: (NAV, "297f2aa7188268528bfdc80aaa3da3086234c5de77a9bc77561f1ed555f99670", "The only tracked path before the first cycle of mapping: 1990-08-16 to 17."),
+             CYCLE1: (NAV, "a1840ac7addf002e0bcb659d6e2f5972247be269361e5534810fd90e4c117e6b", "The first cycle of mapping, 1990-09-15 to 1991-05-16, with holes where the tapes could not be read: used from 1991-05-01."),
+             AERO: (NAV, "b9e555bba7e136ba15d1b4ef5bc9f4a5c07b4bfcf67a839580ca6fd0ca557982", "The aerobraking, 1993-05-25 to 1993-08-16."),
+             CYCLE6: (NAV, "b232fb313f9161876929640aa0d4e3f0827a6c328737032cf9161341c354ef14", "The sixth cycle, 1994-04-15 to the end: its last weeks."),
+             GRAV1: (GRAV, "9fbb3444d6b65ab1065575f7a81e2e99e9876784898ec22bdfb2ce6fea95cc4e", "The first cycle worked out again from the gravity data by JPL in 2006, 1990-09-15 to 1991-05-01: used in place of the navigation team's.")}
+    place = Place(key, 8_000_000)
+    place.tool = "build_inner_paths.py magellan"
+    # Wikipedia, Magellan (spacecraft): the booster fired on "May 5, 1989 01:06:00 UTC, sending the spacecraft into a Type IV heliocentric orbit where it would circle
+    # the Sun 1.5 times, before reaching Venus 15 months later on August 10, 1990", the insertion at 17:00 UTC; "Loss of contact at 10:05:00 UTC" on October 13, 1994.
+    DEPART, ARRIVE, END = "1989-05-05T01:06:00", "1990-08-10T17:00:00", "1994-10-13T10:05:01"  # a second past the loss of contact, so that its moment is on the path
+    LAST_WEEKS = "1994-08-29T00:00:00"  # the end of the fifth cycle; then the orbit was lowered, for the "Windmill" experiment and the end
+    SEAM_KM = 50                       # parts of a file that end further apart than this: the one before is a forecast that drifted
+    NEAR_VENUS_KM = 20_000              # the worked-out path stops this far from the center of Venus: it was not tracked, and would end in the middle of Venus
+    GM_SUN = 1.32712440041279419e11     # km3/s2, DE440
+
+    @functools.lru_cache
+    def ellipse(self):
+        """The craft's state, from the Sun, as it left Earth: on an ellipse round the Sun alone that reaches the center of Venus at the insertion after a
+        turn and a half, as published (between 540 and 720 degrees)."""
+        t0, t1 = utc(self.DEPART), utc(self.ARRIVE)
+        r0, r1 = cassini.app_planet(EARTH, t0)[0], cassini.app_planet(VENUS, t1)[0]
+        earth_v = (cassini.app_planet(EARTH, t0 + 60)[0] - cassini.app_planet(EARTH, t0 - 60)[0]) / 120
+        end = lambda v: sp.prop2b(self.GM_SUN, np.concatenate([r0, v]), t1 - t0)[:3]
+        found = []
+        for f in np.linspace(0.80, 1.0, 41):
+            v = earth_v * f
+            for _ in range(40):
+                miss = end(v) - r1
+                if np.linalg.norm(miss) < 1:
+                    break
+                jac = np.column_stack([(end(v + dv) - end(v - dv)) / 2e-3 for dv in np.eye(3) * 1e-3])
+                v = v - np.linalg.solve(jac, miss)
+            else:
+                continue
+            states = [sp.prop2b(self.GM_SUN, np.concatenate([r0, v]), s) for s in np.linspace(0, t1 - t0, 2000)]
+            swept = sum(np.arccos(np.clip(np.dot(a[:3], b[:3]) / np.linalg.norm(a[:3]) / np.linalg.norm(b[:3]), -1, 1)) for a, b in zip(states, states[1:]))
+            if not any(np.linalg.norm(v - w) < 1e-3 for w, *_ in found):
+                found.append((v, np.degrees(swept), np.linalg.norm(v - earth_v)))
+        for v, swept, vinf in found:
+            print(f"  an ellipse: {swept:.0f} degrees round the Sun, leaving Earth at {vinf:.3f} km/s")
+        v, swept, vinf = min((x for x in found if 540 < x[1] < 720), key=lambda x: x[2])
+        arrive = sp.prop2b(self.GM_SUN, np.concatenate([r0, v]), t1 - t0 - 60)[3:] - (cassini.app_planet(VENUS, t1)[0] - cassini.app_planet(VENUS, t1 - 120)[0]) / 120
+        print(f"the cruise: {swept:.0f} degrees round the Sun; leaving Earth at {vinf:.3f} km/s, reaching Venus at {np.linalg.norm(arrive):.3f} km/s")
+        return t0, np.concatenate([r0, v])
+
+    class Conic:
+        file = "worked out by the tool: an ellipse round the Sun"
+
+        def __init__(self, place, t0, state):
+            self.place, self.t0, self.state = place, t0, state
+
+        def edges(self):
+            return []
+
+        def at(self, t, center, first, last):
+            t = np.atleast_1d(np.asarray(t, float))
+            return np.array([sp.prop2b(Magellan.GM_SUN, self.state, s - self.t0)[:3] for s in t]) - sw.from_sun(self.place, center, t)
+
+    @functools.lru_cache
+    def path(self):
+        t0, state = self.ellipse()
+        conic = self.Conic(self.place, t0, state)
+        t1 = utc(self.ARRIVE)
+        far = lambda t: np.linalg.norm(conic.at([t], VENUS, t, t)[0]) - self.NEAR_VENUS_KM
+        a, b = t1 - DAY, t1
+        for _ in range(60):
+            a, b = (a, (a + b) / 2) if far((a + b) / 2) < 0 else ((a + b) / 2, b)
+        cut = a
+        print(f"the worked-out path stops {(t1 - cut) / 60:.0f} minutes before the insertion, {self.NEAR_VENUS_KM:,} km from Venus")
+        words = "worked out: an ellipse round the Sun from Earth to Venus"
+        cruise = [sw.Stretch(self.place, self.CRAFT, s, e, conic, words, CALCULATED, c)
+                  for c, s, e in [(EARTH, t0, t0 + 3 * DAY), (SUN, t0 + 3 * DAY, t1 - 3 * DAY), (VENUS, t1 - 3 * DAY, cut)]]
+        blocks, run = [cruise], []
+        for f, a, b in [(self.PRE, None, None), (self.GRAV1, None, None), (self.CYCLE1, Spk(self.place, self.GRAV1, self.CRAFT).span[1], None), (self.AERO, None, None),
+                        (self.CYCLE6, self.LAST_WEEKS, self.END)]:
+            for x, y, spk, kept in self.spans(f, a, b, last=b == self.END):
+                if run and x > run[-1].end + 1:
+                    blocks.append(run)
+                    run = []
+                words = f"`{f}`: " + ("JPL's orbit of 2006, from the gravity data" if f == self.GRAV1 else "the navigation team's orbit")
+                run.append(sw.Stretch(self.place, self.CRAFT, x, y, spk, words if kept else words + ", where its forecast had drifted", TRACKED if kept else PREDICTED, VENUS))
+        blocks.append(run)
+        corrections = [c for block in blocks for c in sw.join(block, {SUN: 200, EARTH: 5, VENUS: self.SEAM_KM})]
+        return blocks, corrections
+
+    def spans(self, f, lo=None, hi=None, last=False):
+        """The tracked spans of one file between two times, as (start, end, file, kept), one for each of its parts, with every sliver of under a minute between two
+        parts given to the one before. Where a part ends more than SEAM_KM from the part after it, it is a forecast that had drifted: it is kept only until its drift,
+        taken to grow evenly from nothing at its start, reaches SEAM_KM, and the rest is left out, a hole. If it is the last part ('last'), the rest is kept dashed:
+        a path cannot end in a hole."""
+        spk = Spk(self.place, f, self.CRAFT, {2: VENUS})
+        lo, hi = utc(lo) if isinstance(lo, str) else (lo or spk.span[0]), utc(hi) if isinstance(hi, str) else (hi or spk.span[1])
+        parts = sorted(spk.parts)
+        good = {}
+        for (a0, a1, _), (b0, b1, _) in zip(parts, parts[1:]):
+            if b0 > a1 + 60:
+                continue
+            km = float(np.linalg.norm(spk.at([b0], VENUS, a0, a1)[0] - spk.at([b0], VENUS, b0, b1)[0]))  # each part where the next begins
+            if km > self.SEAM_KM:
+                good[(a0, a1)] = a0 + (min(a1, b0) - a0) * self.SEAM_KM / km
+                print(f"  {f}: the part {text_of(a0)} to {text_of(a1)} ends {km:,.1f} km from the next; kept to {text_of(good[(a0, a1)])}")
+        cuts = sorted({lo, hi} | {t for t in spk.edges() if lo + 1 < t < hi - 1})
+        spans = []
+        for x, y in zip(cuts, cuts[1:]):
+            covering = [p for p in parts if p[0] - 0.01 <= (x + y) / 2 <= p[1] + 0.01]
+            if not covering:
+                if spans and y - x < 60:  # a sliver between two parts: the one before goes on over it
+                    spans[-1][1] = y
+                continue
+            k = spk.part_at((x + y) / 2)
+            g = good.get(spk.parts[k][:2], y)
+            if x < g:
+                spans.append([x, min(g, y), True])
+            if g < y and last and y >= hi - 1:
+                spans.append([max(g, x), y, False])
+        return [(x, y, spk, kept) for x, y, kept in spans]
+
+    def compare_grav(self):
+        """The first cycle by the navigation team (1996) and by JPL's work on the gravity data (2006), on 10 dates."""
+        nav, grav = Spk(self.place, self.CYCLE1, self.CRAFT, {2: VENUS}), Spk(self.place, self.GRAV1, self.CRAFT, {2: VENUS})
+        a, b = max(nav.span[0], grav.span[0]), min(nav.span[1], grav.span[1])
+        worst = 0
+        for t in np.linspace(a + DAY, b - DAY, 10):
+            try:
+                k1, k2 = nav.parts[nav.part_at(t)], grav.parts[grav.part_at(t)]
+            except SystemExit:
+                print(f"  {text_of(t)}: in a hole of one of them")
+                continue
+            km = np.linalg.norm(nav.at([t], VENUS, k1[0], k1[1])[0] - grav.at([t], VENUS, k2[0], k2[1])[0])
+            worst = max(worst, km)
+            print(f"  {text_of(t)}: 1996 and 2006 {km:.3f} km apart")
+        print(f"the navigation team's orbit against JPL's of 2006: {worst:.3f} km at most")
+
+    def build(self):
+        blocks, corrections = self.path()
+        for block, after in zip(blocks, blocks[1:]):
+            print(f"  hole {text_of(block[-1].end)} to {text_of(after[0].start)}: {(after[0].start - block[-1].end) / HOUR:,.1f} h")
+        for c in corrections:
+            print(f"  {c['date']}  {c['file']} moved {c['km']:.3f} km onto {c['ontoFile']}, over {c['days']:.2f} days {'after' if c['after'] else 'before'}")
+        end = blocks[-1][-1]
+        print(f"the end, {text_of(end.end)}: {np.linalg.norm(end.source([end.end])[0]) - 6_051.8:.1f} km above a ball of 6,051.8 km")
+        self.compare_grav()
+        stretches = [s for block in blocks for s in block]
+        sw.write(self.place, [(self.CRAFT, fitted(stretches))])
+        sw.credits(self.place, "Path of Magellan",
+                   ["Credit: NASA/JPL; the Magellan navigation team, by way of NASA's Navigation and Ancillary Information Facility (NAIF), which made the team's files of 1990 to",
+                    "1994 into SPICE files in 1996; and JPL, which worked out the first cycle again from the gravity data in 2006.", "",
+                    "No tracked path of the cruise was found: it is **worked out** (dashed), an ellipse round the Sun alone from Earth, where the booster fired, to Venus at the",
+                    "insertion. Around Venus the path is tracked (solid), where the tapes could be read: the first cycle of mapping (JPL's work of 2006, which fills the holes in",
+                    "the tapes of late 1990), the aerobraking, and the last weeks. In the holes Magellan is in orbit, and its orbit is not drawn.", "",
+                    f"The navigation team's files are a string of orbits, each worked out from the tracking and then carried on as a forecast until the next. Where one ends more than",
+                    f"{Magellan.SEAM_KM} km from the next, its forecast had drifted: it is kept only until its drift, taken to grow evenly from nothing at its start, reaches {Magellan.SEAM_KM} km,",
+                    "and the rest is a hole. So the aerobraking has holes of 10 minutes, 13 hours and 5 days, and the last two days holes of 1 to 5 hours. The last forecast,",
+                    "from 1994-10-12 10:46 to the loss of contact, is drawn **predicted** (dashed), as a path cannot end in a hole: the next orbit in the file begins ten hours",
+                    "after the loss of contact, 8,680 km from it, so where Magellan was in its orbit at the end is uncertain by thousands of km."],
+                   stretches, self.FILES, corrections, [])
+
+    def reference(self):
+        blocks, corrections = self.path()
+        sw.references(self.place, [s for block in blocks for s in block], corrections, [], [], 20261222)
+
+    def check(self):
+        _, failed, *_ = sw.check(self.place)
+        if failed:
+            raise SystemExit(f"{len(failed)} checks failed.")
+
+    def fetch(self):
+        self.place.download(self.FILES)
+
+    def inspect(self):
+        """What each file holds: its segments' centers and spans, and every hole over 6 hours."""
+        for f in self.FILES:
+            path = os.path.join(self.place.kernels, f)
+            spans = []
+            for handle in [sp.dafopr(path)]:
+                sp.dafbfs(handle)
+                while sp.daffna():
+                    dc, ic = sp.dafus(sp.dafgs(n=125), 2, 6)
+                    if ic[0] == self.CRAFT:
+                        spans.append((dc[0], dc[1], ic[1], ic[2], ic[3]))
+                sp.dafcls(handle)
+            spans.sort()
+            centers = sorted({c for _, _, c, _, _ in spans})
+            print(f"{f}: {len(spans)} segments, centers {centers}, frames {sorted({fr for *_, fr, _ in spans})}, types {sorted({ty for *_, ty in spans})}, {text_of(spans[0][0])} to {text_of(max(b for _, b, *_ in spans))}")
+            end = spans[0][1]
+            for a, b, *_ in spans[1:]:
+                if a - end > 6 * HOUR:
+                    print(f"    hole {text_of(end)} to {text_of(a)}: {(a - end) / HOUR:.1f} h")
+                end = max(end, b)
+
+
+MISSIONS = {m.key: m for m in (Mariner2(), Messenger(), Magellan())}
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in MISSIONS or sys.argv[2] not in ("fetch", "build", "reference", "check"):
+    if len(sys.argv) != 3 or sys.argv[1] not in MISSIONS or sys.argv[2] not in ("fetch", "inspect", "build", "reference", "check"):
         raise SystemExit(__doc__)
     getattr(MISSIONS[sys.argv[1]], sys.argv[2])()

@@ -1050,6 +1050,58 @@ public class MissionSceneTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ a date set by hand while riding along
 
+    /// <summary>
+    /// Magellan's holes, stepped across with the step buttons, forward and back: the five days of the aerobraking where a forecast had drifted, by the hour, and the
+    /// two years between the first cycle of mapping and the aerobraking, by the day. In a hole the message says "In orbit" and the facts "In orbit around Venus
+    /// (orbit not drawn)", and the
+    /// camera stays by Venus with Venus in view (plan, Review Focus 5).
+    /// </summary>
+    [Theory]
+    [InlineData("1993-07-29 06:00", "1993-08-03 16:00", "1h")]
+    [InlineData("1991-05-10 00:00", "1993-06-01 00:00", "1d")]
+    public void MagellansHolesSayInOrbit(string from, string to, string step) => TestApp.OnUiThread(() =>
+    {
+        var magellan = MissionCatalog.All.Single(m => m.Id == "magellan");
+        var track = PathData.Default.Track(magellan.NaifId);
+        DateTime a = DateTime.Parse(from, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal),
+                 b = DateTime.Parse(to, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal);
+        var s = Riding(magellan);
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = a;
+        s.Seconds(2);
+        var venus = s.System.Find("Venus")!;
+        double Eye()
+        {
+            var c = s.Controller.Center!.Position;
+            return new Vector3d(s.Camera.Position.X + c.X - venus.Position.X, s.Camera.Position.Y + c.Y - venus.Position.Y, s.Camera.Position.Z + c.Z - venus.Position.Z).Length * AuKm;
+        }
+        int holes = 0, steps = 0;
+        double farthest = 0, widest = 0;
+        foreach (var sign in new[] { "+", "-" })
+        {
+            while (sign == "+" ? s.Vm.Clock.Utc < b : s.Vm.Clock.Utc > a)
+            {
+                s.Vm.StepCommand.Execute(sign + step);
+                s.Frames(3);
+                steps++;
+                bool hole = track.IsInGap(AstroTime.ToJulianDayTT(s.Vm.Clock.Utc));
+                Assert.Equal(hole ? MissionState.InOrbit : MissionState.Flying, s.Missions.State);
+                if (hole)
+                {
+                    holes++;
+                    Assert.Equal("In orbit", s.Missions.Message?.Title);
+                    Assert.Equal(("Where", "In orbit around Venus (orbit not drawn)"), (s.Vm.InfoRows[0].Label, s.Vm.InfoRows[0].Value));
+                }
+                farthest = Math.Max(farthest, Eye());
+                widest = Math.Max(widest, FromMiddle(s, venus.Position));
+                Assert.True(Eye() < 200_000, $"The camera is {Eye():N0} km from Venus at {s.Vm.Clock.Utc:u}");
+                Assert.True(FromMiddle(s, venus.Position) < 22.5, $"Venus is {FromMiddle(s, venus.Position):F1} degrees from the middle at {s.Vm.Clock.Utc:u}");
+            }
+        }
+        output.WriteLine($"{steps} steps, {holes} in a hole; the camera at most {farthest:N0} km from Venus, Venus at most {widest:F1} degrees from the middle");
+        Assert.InRange(holes, steps / 2, steps);
+    });
+
     private static double TurnedBetween((Point3D, Vector3D, Vector3D) a, (Point3D, Vector3D, Vector3D) b) => Vector3D.AngleBetween(a.Item2, b.Item2);
 
     /// <summary>Now, the step buttons and a typed date or time all aim the view again, as Ride along does at that date, also after the user has turned it.</summary>
