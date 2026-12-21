@@ -223,6 +223,35 @@ public sealed class PathTrack
         return _pieces.Last(p => p.Start <= jdTT).CenterId;
     }
 
+    /// <summary>
+    /// How many times the craft goes all the way round its center between two dates with no gap between them, in the plane it goes round in, sampled at eight
+    /// places in each piece: a piece fitted as long as it can go may take a good part of a short orbit.
+    /// </summary>
+    internal double TurnsAround(double start, double end)
+    {
+        double swept = 0;
+        Vector3d? place = null;
+        var normal = Vector3d.Zero;
+        foreach (var piece in _pieces)
+        {
+            if (piece.End <= start || piece.Start >= end) continue;
+            double a = Math.Max(piece.Start, start), b = Math.Min(piece.End, end);
+            for (int k = place is null ? 0 : 1; k <= 8; k++)
+            {
+                var to = RelativeAt(a + (b - a) * k / 8).Normalized();
+                if (place is { } from)
+                {
+                    var across = Vector3d.Cross(from, to);
+                    double angle = Math.Atan2(across.Length, Vector3d.Dot(from, to));
+                    normal += across;
+                    swept += Vector3d.Dot(across, normal) < 0 ? -angle : angle;
+                }
+                place = to;
+            }
+        }
+        return Math.Abs(swept) / Math.Tau;
+    }
+
     /// <summary>The label at a date. Where two pieces meet, the later one counts.</summary>
     public PathLabel LabelAt(double jdTT) => PieceAt(jdTT).Label;
 

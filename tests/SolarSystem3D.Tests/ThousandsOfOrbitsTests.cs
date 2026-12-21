@@ -159,6 +159,39 @@ public class ThousandsOfOrbitsTests(ITestOutputHelper output)
         Assert.NotEmpty(dashes.Bright);
     }
 
+    /// <summary>
+    /// A run round a planet with no break counts as a long stay when it lasts over a year, or when the craft goes all the way round at least three times: Magellan's tapes have
+    /// holes, and the parts between them are weeks or months of orbits of 3¼ hours. A flyby never goes even half way round.
+    /// </summary>
+    [Fact]
+    public void AShortStayThatGoesRoundIsLong()
+    {
+        var track = TimeLapseTests.Track("299", Start, 14, d =>
+        {
+            double turn = Math.Tau * d * 24 / 3.26;
+            return new Vector3d(Math.Cos(turn) * 7_000 - 2_000, Math.Sin(turn) * 6_000, Math.Sin(turn) * 2_000);
+        });
+        var stay = Assert.Single(MissionPace.LongStays(track));
+        Assert.Equal(("299", Start, Start + 14), (stay.CenterId, stay.Start, stay.End));
+    }
+
+    [Fact]
+    public void APassOfThreeMonthsIsNotALongStay()
+    {
+        var track = TimeLapseTests.Track("699", Start, 94, d => new Vector3d((d - 47) * 1_000_000, 300_000, 0));
+        Assert.Empty(MissionPace.LongStays(track));
+    }
+
+    /// <summary>The missions before Magellan keep their long stays exactly: Galileo, Cassini, Juno and MESSENGER one each, the others none.</summary>
+    [Fact]
+    public void TheLongStaysOfTheMissionsBeforeAreAsTheyWere()
+    {
+        var stays = MissionCatalog.All.Where(m => m.Id != "magellan").SelectMany(m => m.Craft).Where(c => PathData.Default.Contains(c.NaifId))
+            .Select(c => (c.NaifId, Stays: string.Join("; ", MissionPace.LongStays(PathData.Default.Track(c.NaifId)).Select(s => $"{s.CenterId} {s.Start:F1}-{s.End:F1}"))))
+            .Where(c => c.Stays != "").ToList();
+        Assert.Equal([(-77, "599 2450042.5-2452904.3"), (-82, "699 2453157.5-2458011.9"), (-61, "599 2457543.5-2462016.6"), (-236, "199 2455630.5-2457143.3")], stays);
+    }
+
     /// <summary>Cassini's whole path has every one of its 294 orbits, as before.</summary>
     [Fact]
     public void CassinisLinesAreAsBefore()

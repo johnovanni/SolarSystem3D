@@ -20,6 +20,12 @@ public static class MissionPace
     public const double OrbitStayDays = 365;
 
     /// <summary>
+    /// A shorter run round a planet is a long stay too when the craft goes all the way round it this many times: the parts of Magellan's tapes between their holes.
+    /// A flyby never goes even half way round.
+    /// </summary>
+    internal const double StayTurns = 3;
+
+    /// <summary>
     /// Where the automatic speed stops the clock: a local day after the followed craft lands (<see cref="GroundFacts.SolarDaySeconds"/>), or null for a
     /// craft that does not land, or that sinks into a planet with no ground. Choosing an event, or Play, goes on from there. It is meant for the clock running forward: the stop is the next one
     /// ahead, so it is the same from any date before it, and null from the stop itself or any later date, such as a later event the user came from or
@@ -118,7 +124,8 @@ public static class MissionPace
         foreach (var (start, end, _, center) in track.Stretches.Append((0.0, 0.0, PathLabel.Tracked, PathLines.SunId)))
         {
             if (run is { } r && r.Center == center && r.End == start) { run = r with { End = end }; continue; }
-            if (run is { } done && Planets.Contains(done.Center) && done.End - done.Start > OrbitStayDays) stays.Add((done.Start, done.End, done.Center));
+            if (run is { } done && Planets.Contains(done.Center) && (done.End - done.Start > OrbitStayDays || track.TurnsAround(done.Start, done.End) >= StayTurns))
+                stays.Add((done.Start, done.End, done.Center));
             run = (start, end, center);
         }
         return stays;
