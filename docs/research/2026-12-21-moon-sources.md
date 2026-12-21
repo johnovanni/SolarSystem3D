@@ -73,3 +73,14 @@ Apollo 10's lunar module ascent stage "Snoopy" (-399101). **No Chang'e craft** (
   30 MB on 2026-12-21.
 - The app draws a path as seen from the center of the piece the craft is in, or from the Sun. The design's "Moon missions are always drawn as seen from Earth or the Moon" was never
   built: an 8-day trip would be drawn around the Sun, smeared along Earth's orbit.
+
+## Found while building part 1 (2026-12-21)
+
+- The app's Moon (AstroCore's file, which holds it from Earth) is within 0.2 km of JPL Horizons on ten dates from 1968 to 2026. The app turns it as NAIF's `IAU_MOON` (pck00011)
+  does at the TDB time, to the meter.
+- Artemis I's wide orbit stays beyond 66,000 km of the Moon, so it is stored from Earth. NASA gives no coordinates of its splashdown.
+- Chandrayaan-3's burns, its parting (07:10 UTC on 2023-08-17, 161 km up) and Vikram's touchdown (12:33:16 UTC) were found in the path itself (CHANDRAYAAN3-CREDITS.md).
+  The module's solutions meet up to 2,213 km apart in September and October 2023: forecasts carried long between trackings.
+- Artemis II's solutions meet up to 818 km apart, on 2026-04-05, 300,000 km out.
+- GRAIL's launch, insertions and impacts agree between NASA's catalog (NSSDC) and Horizons' notes.
+- The Apollo reports' headings at the Moon are from Earth's north (scientific-inconsistencies list, 90).

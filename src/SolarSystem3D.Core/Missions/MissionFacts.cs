@@ -61,11 +61,12 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// <summary>The craft's own names for some labels, from <see cref="MissionCraft.NameOf"/>, or null.</summary>
     public IReadOnlyDictionary<PathLabel, string>? NameOf { get; init; }
 
-    /// <summary>What a body is called in a sentence: its name, but "comet 67P" for 67P/Churyumov-Gerasimenko, which is too long for a line of the facts.</summary>
+    /// <summary>What a body is called in a sentence: its name, but "comet 67P" for 67P/Churyumov-Gerasimenko, which is too long for a line of the facts, and "the Moon" for ours.</summary>
     /// <param name="first">As the first word.</param>
     public static string Called(CelestialBody body, bool first = false)
     {
         ArgumentNullException.ThrowIfNull(body);
+        if (body.Id == MoonId) return first ? "The Moon" : "the Moon";
         if (body is not Comet || !SmallWorlds.SmallWorldCatalog.TryGet(body.Id, out var world)) return body.Name;
         return first ? world.Name : TimeLapse.InText(world);
     }

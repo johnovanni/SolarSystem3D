@@ -11,7 +11,7 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
   forward and reverse play, and speeds from real time to 10 years per second.
 - **A 3D view you can explore.** Left-drag rotates, right-drag pans and the mouse wheel zooms.
   Click an object to select it. Double-click to center on it: the camera then follows that object while time runs.
-- **Spacecraft missions.** Pick one of twenty-six on the Missions tab: eight to the outer planets (Pioneer 10 and 11, Voyager 1 and 2, Galileo, Cassini–Huygens, New Horizons
+- **Spacecraft missions.** Pick one of thirty on the Missions tab: four to the Moon (GRAIL's twins Ebb and Flow, Artemis I, India's Chandrayaan-3 with its lander Vikram, and Artemis II), eight to the outer planets (Pioneer 10 and 11, Voyager 1 and 2, Galileo, Cassini–Huygens, New Horizons
   and Juno), five to asteroids and a comet (NEAR Shoemaker, Rosetta with Philae, Dawn, Japan's Hayabusa2 with MASCOT, and OSIRIS-REx), five to Mercury and Venus (Mariner 2, Magellan, MESSENGER,
   Japan's Akatsuki, and BepiColombo with Europe's MPO and Japan's Mio), and eight that landed on Mars (Pathfinder, Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance, and China's Tianwen-1 with its Zhurong rover). Ride along with the spacecraft or see its whole path,
   step through its launch, flybys and later events, and read what happened at each in a message on the screen. The automatic speed slows
@@ -30,6 +30,8 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
   Mariner 2 was the first craft to reach another planet. Magellan mapped Venus by radar through its clouds (turn on Feature names to see its map) and braked in the planet's air;
   MESSENGER circled Mercury for four years and fell onto it; Akatsuki missed its orbit at Venus in 2010 and made it five years later; BepiColombo passed Mercury six times before its two
   orbiters parted there in December 2026. Thousands of short orbits rest on screen with a note instead of flickering, and when there are too many to draw, every n-th is drawn and the note says so.
+  The missions to the Moon are drawn as seen from Earth, and from the Moon near it, so a trip out and back is one loop and not a smear along Earth's path round the Sun; the Moon is shown during
+  them, also with moons switched off. GRAIL's twins flew a year one behind the other 50 km above the Moon; Vikram landed near its south pole; Artemis II took four people around its far side.
 - **Real shapes.** Thirteen small worlds have the shape that spacecraft measured: Eros, Mathilde, Gaspra, Ida, Lutetia, Steins, Ryugu, Bennu, Vesta, Arrokoth, comet 67P, and Mars's moons Phobos
   and Deimos. Find one by its name and center on it to see it turn. Vesta and Ceres also have a map from Dawn's pictures, with the names of their places.
 - **Orbits for every kind of body**, each switchable on or off: planets, dwarf planets, moons
@@ -93,6 +95,7 @@ dotnet test
 | Pioneer 10 and 11, 1972–2050; Galileo, 1989–2003, and its probe, 1995; New Horizons, 2006–2050; Juno, 2011–2028; and the moons and the asteroids (Gaspra, Ida, Arrokoth) they passed | NASA/JPL path files, JPL Horizons, and the probe's own data in NASA's Planetary Data System | the copy is within 1 km near planets, moons and asteroids and 10 km in cruise on the dates checked where no join moves it. Joins move Juno by at most 40 km, New Horizons 324 km and Galileo 659 km, faded out over days. The Pioneers' old files jump by up to 459,000 km. How good the path itself is: see below |
 | NEAR Shoemaker, 1996–2001; Rosetta, 2004–2016, and Philae; Dawn, 2007–2043; Hayabusa2, 2014–2027, and MASCOT; OSIRIS-REx, 2016–2030, and its capsule; and the worlds they visited | NASA/JPL path files, JPL Horizons, the archives of ESA and JAXA and the laser measurements of Hayabusa2 | the copy is within 10 m of its source within 100 km of a small world (2 m for Philae and MASCOT), on the dates checked where no join moves it. A craft at rest is within 5 m of the drawn ground. How good the path itself is: see below |
 | Shapes of thirteen small worlds | The missions' own shape models, made simpler | within 0.2 km for Vesta and a few meters for the smallest; how well half-seen worlds (Mathilde, Arrokoth, Steins, Lutetia) are known is in [`SHAPES-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Shapes/SHAPES-CREDITS.md) |
+| GRAIL, 2011–2012; Artemis I, 2022; Chandrayaan-3, 2023, and its propulsion module; Artemis II, 2026 | JPL Horizons: the navigation of NASA (JSC and JPL) and of ISRO with JPL | the copy is within 1 km on the dates checked, where no join moves it. Where two of the teams' solutions meet more than 1 km apart, the hour before is dashed and eased onto the next (at most 818 km, far out on Artemis II's way to the Moon); where they meet more than 200 km apart in a low orbit, the solution before had drifted and is partly left out (Chandrayaan-3's module, three holes). Vikram's marker is on its landing place. How good the path itself is: see below |
 | Mariner 2, 1962; Magellan, 1989–1994; MESSENGER, 2004–2015; Akatsuki, 2010–2025; BepiColombo, 2018–2027, and Mio | NASA/JPL path files, JPL Horizons, the navigation teams' files of Magellan at NAIF, and ESA's archive for Mio | the copy is within 1 km near the planets and 10 km in cruise on the dates checked, where no join moves it. Joins move Magellan by at most 45 km, Akatsuki 118 km and BepiColombo 58 km, faded over hours to days. How good the path itself is: see below |
 | Eight Mars missions, 1996–2021, and their landing places | NASA/JPL path files, JPL Horizons, NASA's Planetary Data System, positions that Tianwen-1 radioed home, and China's published flight data | the copy is within 1 km near planets and 10 km in cruise on the dates checked; each marker is within 1 km of the published landing place. How good the path itself is: see below |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
@@ -161,6 +164,13 @@ of May 2026, made before the arrival: its orbit is the one Mio reached, but the 
 [`MARINER2-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/MARINER2-CREDITS.md), [`MAGELLAN-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/MAGELLAN-CREDITS.md), [`MESSENGER-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/MESSENGER-CREDITS.md),
 [`AKATSUKI-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/AKATSUKI-CREDITS.md) and [`BEPICOLOMBO-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/BEPICOLOMBO-CREDITS.md).
 
+**At the Moon.** **GRAIL**, **Artemis I**, **Chandrayaan-3** and **Artemis II** are Tracked: chains of the navigation teams' solutions in JPL Horizons. Where two solutions meet more than 1 km
+apart, the hour before is Calculated, eased from one onto the next. Artemis II's forecast made without a burn, on April 3 and 4, 2026, is Predicted. Around the Moon in September and October
+2023, three of the solutions for Chandrayaan-3's propulsion module had drifted by 578 to 2,213 km: each is kept while its drift, taken to grow evenly, is under 200 km, and the rest is a
+hole, "in orbit, orbit not drawn". Vikram's last two minutes are eased 0.6 km onto its landing place as the app's Moon has it. Details are in
+[`GRAIL-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/GRAIL-CREDITS.md), [`ARTEMIS1-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/ARTEMIS1-CREDITS.md),
+[`CHANDRAYAAN3-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/CHANDRAYAAN3-CREDITS.md) and [`ARTEMIS2-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/ARTEMIS2-CREDITS.md).
+
 Orbital elements are two-body approximations. Expect asteroid and comet positions to drift slowly
 as you move away from their element epochs, mostly because of Jupiter's pull. Planet accuracy drops outside 1950–2050
 (see the table) and again outside 1800–2050, where the status bar warns you.
@@ -207,7 +217,9 @@ tools/missions/.cache/venv/Scripts/python tools/missions/build_paths.py fetch
 Then run it again with `build`, `reference` and `check`. `tools/missions/build_mars_paths.py` does the same for the Mars missions, in `mars.paths`, and
 `tools/missions/build_cassini_paths.py` for Cassini and Huygens, in `cassini.paths`. `build_pioneer_paths.py`, `build_galileo_paths.py`, `build_newhorizons_paths.py` and
 `build_juno_paths.py`, in the same folder, make the files of those missions, and so do `build_near_paths.py`, `build_rosetta_paths.py`, `build_hayabusa2_paths.py`, `build_osirisrex_paths.py` and
-`build_dawn_paths.py`; `build_inner_paths.py` makes the five missions to Mercury and Venus. `tools/shapes/build_shapes.py` makes the shapes.
+`build_dawn_paths.py`; `build_inner_paths.py` makes the five missions to Mercury and Venus, and `build_moon_paths.py` those to the Moon. `moon_gravity.py` works out a path
+under the pull of Earth, the Moon (GRAIL's field) and the Sun, for the missions whose paths were never published; `measure_moon_method.py` measures how far off that is.
+`tools/shapes/build_shapes.py` makes the shapes.
 [`tools/missions/README.md`](tools/missions/README.md) explains each step.
 
 ## Data sources
@@ -231,6 +243,8 @@ The Pioneers, Galileo, New Horizons and Juno have theirs too (the four pages nam
 Applied Physics Laboratory, the Southwest Research Institute and the navigation team at KinetX; for the probe's fall NASA's Planetary Data System (Atmospheres node).
 The missions to Mercury and Venus have the five pages named above: NASA/JPL-Caltech, NAIF and JPL Horizons; for Mariner 2 John D. Anderson's fit; for Magellan its navigation team and
 JPL's work of 2006 on the gravity data; for MESSENGER the Johns Hopkins University Applied Physics Laboratory and KinetX; for Akatsuki JAXA/ISAS; for BepiColombo ESA and JAXA.
+The missions to the Moon have the four pages named above: NASA/JPL-Caltech and JPL Horizons; for GRAIL also MIT; for Artemis I and II NASA's Johnson Space Center; for Chandrayaan-3
+ISRO. The Moon's gravity in `tools/missions` is GRAIL's field GRGM1200A (NASA Goddard, from NASA's Planetary Data System), and its axes NAIF's DE440 files.
 The missions to asteroids and the comet have the five pages named above: NASA/JPL-Caltech, NAIF and JPL Horizons; for NEAR also the Johns Hopkins University Applied Physics Laboratory; for Rosetta and Philae ESA
 and its Planetary Science Archive; for Hayabusa2 and MASCOT JAXA, DLR and CNES; for OSIRIS-REx the University of Arizona and KinetX. The makers of each shape are in `SHAPES-CREDITS.md`.
 Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
@@ -282,9 +296,9 @@ Details, terms and how each picture is processed are in the same `CREDITS.md`.
 - **Snapshots.** `SolarSystem3D.App.exe --snapshot <body> <utcIso> <out.png>` renders one view to a PNG and exits. It waits for the globe maps and
   for the Sun picture (or its failure). The window is placed off the screen, never takes the keyboard, and is not in the taskbar.
   - `--from-earth` or `--from-sun`: look from there. `--names`: feature names. `--no-globes`: plain balls. `--select`: show the body in the right panel.
-  - `--mission voyager-1` (or `voyager-2`, `pioneer-10`, `pioneer-11`, `galileo`, `cassini-huygens`, `new-horizons`, `juno`, `near`, `rosetta`, `dawn`, `hayabusa2`, `osiris-rex`, `mariner-2`, `magellan`, `messenger`, `akatsuki`, `bepicolombo`, `pathfinder`, `spirit`, `opportunity`, `phoenix`, `curiosity`, `insight`, `perseverance`, `tianwen-1`): the mission's own view, Ride along, or its whole path with `--whole-path`. The body is then only used
+  - `--mission voyager-1` (or `voyager-2`, `pioneer-10`, `pioneer-11`, `galileo`, `cassini-huygens`, `new-horizons`, `juno`, `near`, `rosetta`, `dawn`, `hayabusa2`, `osiris-rex`, `mariner-2`, `magellan`, `messenger`, `akatsuki`, `bepicolombo`, `grail`, `artemis1`, `chandrayaan3`, `artemis2`, `pathfinder`, `spirit`, `opportunity`, `phoenix`, `curiosity`, `insight`, `perseverance`, `tianwen-1`): the mission's own view, Ride along, or its whole path with `--whole-path`. The body is then only used
     by `--select`.
-  - `--craft huygens` (with `--mission cassini-huygens`) `--craft galileo-probe` (with `--mission galileo`), `--craft philae` (with `--mission rosetta`), `--craft mascot` (with `--mission hayabusa2`) `--craft capsule` (with `--mission osiris-rex`) or `--craft mio` (with `--mission bepicolombo`): follow that craft of the mission, as its button does, instead of the main one. It must be one that
+  - `--craft huygens` (with `--mission cassini-huygens`) `--craft galileo-probe` (with `--mission galileo`), `--craft philae` (with `--mission rosetta`), `--craft mascot` (with `--mission hayabusa2`) `--craft capsule` (with `--mission osiris-rex`), `--craft mio` (with `--mission bepicolombo`), `--craft module` (with `--mission chandrayaan3`) or `--craft flow` (with `--mission grail`): follow that craft of the mission, as its button does, instead of the main one. It must be one that
     can be followed on the date.
   - `--body-size 50`: "Body size" on the Explore tab, from 1 to 1000.
   - `--size 1536x816`: the size of the window with its frame, at least 1000x640. Without it, the window is as large as a maximized one.

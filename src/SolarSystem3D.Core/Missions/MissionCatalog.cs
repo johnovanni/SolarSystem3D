@@ -820,7 +820,7 @@ public static class MissionCatalog
               Craft = [
                   new MissionCraft("vikram", "Vikram", -158) { Source = ChandrayaanSource, EndUtc = ChandrayaanEnd, Landing = LandingSites.Vikram, AccuracyOf = ChandrayaanAccuracy,
                       EndNote = "Vikram and Pragyan worked through one lunar day, as planned, and their instruments met all of the mission's aims (ISRO)." },
-                  new MissionCraft("module", "Propulsion module", -169) { InSentence = "The module", InTimeline = "Module", CarriedById = "vikram", Source = ChandrayaanSource, EndUtc = ChandrayaanEnd, AccuracyOf = ChandrayaanAccuracy,
+                  new MissionCraft("module", "Module", -169) { InSentence = "The propulsion module", InTimeline = "Module", CarriedById = "vikram", Source = ChandrayaanSource, EndUtc = ChandrayaanEnd, AccuracyOf = ChandrayaanAccuracy,
                       EndNote = "The propulsion module left the Moon's pull on November 10, 2023, for an orbit around Earth. Its path ends there." },
               ] },
 

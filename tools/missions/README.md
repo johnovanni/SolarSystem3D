@@ -463,6 +463,28 @@ million positions, every 2 minutes to 6 hours.
 
 The file is 2,519,444 bytes, the largest of all.
 
+## The Moon: `build_moon_paths.py`, `moon_gravity.py`
+
+One tool for the missions to the Moon, as for Mercury and Venus: `build_moon_paths.py artemis1 fetch|inspect|build|reference|check`, with `artemis1`, `chandrayaan3`, `artemis2`
+and `grail`. A path is stored from Earth's center, and from the Moon's within 66,000 km of it; the app draws such a mission as seen from Earth. The Moon is where the app has
+it (AstroCore's file holds it from Earth; within 0.2 km of Horizons from 1968 to 2026).
+
+Horizons' paths of these craft are chains of the navigation teams' solutions (`Chain`, on Akatsuki's machinery): the samples are cut where one gives way to the next. A seam
+under 1 km is eased within the solid path; 1 to 200 km, the hour before it is Calculated (dashed) and eased onto the next; over 200 km in a low orbit (within 10,000 km of the
+center), the solution before is a drifted forecast, kept while its drift, taken to grow evenly, is under 200 km, and the rest is a hole.
+
+| Mission | What the tool found |
+|---|---|
+| Artemis I | One "as flown" file; 1,868 and 1,867 km from the Moon's center at the two passes (NASA: about 81 and 80.6 miles up); the file is 36 KB |
+| Chandrayaan-3 | Vikram's burns by the path: July 15, 18, 20, 25 and 31, August 5, 18, 19 and the descent from 12:13:51 UTC, 29.9 km up; touchdown 12:33:16 UTC. The two parted at about 07:10 UTC on August 17, 161 km up. The module's solutions meet up to 2,213 km apart in September and October: three holes. Vikram's last 120 s eased 0.64 km onto its site. 207 KB |
+| Artemis II | 15 solutions; seams up to 818 km (far out, on April 5); 8,281.9 km from the Moon's center at the far side (Horizons 8,282); 17 KB |
+| GRAIL | Both craft from 1.5 hours after launch to the impacts; seams up to 24.8 km; 2.3 MB |
+
+`moon_gravity.py` follows a craft under the pull of Earth (J2 to J4), the Moon (GRAIL's field GRGM1200A from NASA's PDS, the first 1.5 MB of `gggrx_1200a_sha.tab`, to degree 50, in the
+principal axes of NAIF's `moon_pa_de440_200625.bpc` with `moon_de440_250416.tf`) and the Sun, by fourth-order Runge-Kutta. `from_table` reads a row of an Apollo mission report;
+the heading at the Moon is from Earth's north (see the scientific-inconsistencies list, 90). `test_moon_gravity.py` tests it; `measure_moon_method.py` writes `moon-method.json`,
+summed up for the owner in `docs/superpowers/plans/2026-12-21-moon-method-results.md`.
+
 ## Mercury and Venus: `build_inner_paths.py`
 
 One tool for the five missions to the inner planets, with the mission as its first word: `build_inner_paths.py mariner2 fetch` and so on. It writes `MISSION.paths` and `MISSION-CREDITS.md`
