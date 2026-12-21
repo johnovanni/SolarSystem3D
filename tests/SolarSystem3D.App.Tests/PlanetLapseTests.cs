@@ -54,21 +54,33 @@ public class PlanetLapseTests(ITestOutputHelper output)
         return (most, note);
     }
 
+    /// <summary>
+    /// On Auto and at every speed chosen by hand. At a true day a second a week's orbit takes 6.5 real seconds and is shown as it is. Juno's orbits of 33 to 38 days, from 2022 on, and Galileo's
+    /// of 25 days in 1999 rest too, at a month or a week a second: they went round in under 2 seconds before.
+    /// </summary>
     [Theory]
-    [InlineData("auto", 30)]
-    [InlineData("auto", 60)]
-    [InlineData("1 day / s", 30)]
-    [InlineData("1 week / s", 60)]
-    [InlineData("1 month / s", 30)]
-    public void NothingGoesRoundFasterThanOnceInFourSecondsAroundAPlanet(string speed, int pictures) => TestApp.OnUiThread(() =>
+    [InlineData("cassini-huygens", "2017-05-01", "699", "auto", 30, "Cassini circles Saturn")]
+    [InlineData("cassini-huygens", "2017-05-01", "699", "auto", 60, "Cassini circles Saturn")]
+    [InlineData("cassini-huygens", "2017-05-01", "699", "1 day / s", 30, "")]
+    [InlineData("cassini-huygens", "2017-05-01", "699", "1 week / s", 60, "Cassini circles Saturn")]
+    [InlineData("cassini-huygens", "2017-05-01", "699", "1 month / s", 30, "Cassini circles Saturn")]
+    [InlineData("juno", "2024-06-01", "599", "1 month / s", 30, "Juno circles Jupiter")]
+    [InlineData("galileo", "1999-10-01", "599", "1 week / s", 30, "")] // its 25-day orbit takes 3.6 seconds: under a turn in four, so not held
+    public void NothingGoesRoundFasterThanOnceInFourSecondsAroundAPlanet(string mission, string utc, string planet, string speed, int pictures, string says) => TestApp.OnUiThread(() =>
     {
-        var s = Started(Get("cassini-huygens"), "2017-05-01");
-        if (speed != "auto") s.Vm.Clock.Rate = TimeRate.All.Single(r => r.Name == speed);
+        var s = Started(Get(mission), utc);
+        if (speed != "auto")
+        {
+            s.Missions.IsAuto = false;
+            s.Vm.Clock.Rate = TimeRate.All.Single(r => r.Name == speed);
+            Assert.False(s.Missions.IsAuto);
+        }
         s.Vm.Clock.IsRunning = true;
-        var (most, note) = Fastest(s, "699", 6 * pictures, 1.0 / pictures);
+        var (most, note) = Fastest(s, planet, 6 * pictures, 1.0 / pictures);
         output.WriteLine($"{speed}, {pictures} pictures a second, to {s.Vm.Clock.Utc:u}: {most:F0} degrees in four seconds at most; {note}");
         Assert.InRange(most, 0, 375);
-        Assert.StartsWith("Cassini circles Saturn about every ", note);
+        if (says == "") Assert.Equal("", note);
+        else Assert.StartsWith(says + " about every ", note);
     });
 
     /// <summary>The planet turns on as always: only the marker rests.</summary>

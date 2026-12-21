@@ -77,25 +77,27 @@ public sealed class DashedOrbits
         if (_orbits is null)
         {
             if (_stays.Ready() is null) return (false, false);
-            _orbits = [.. _stays.Orbits.Where(o => o.BodyId == _frame.BodyId && o.Dashes.From >= _frame.ArrivalJd && o.Dashes.To <= _frame.EndJd && _frame.Draws(o.Dashes.From)).Select(o => new Orbit(o.Dashes))];
+            _orbits = [.. _stays.Orbits.Where(o => o.BodyId == _frame.BodyId && o.Dashes.From >= _frame.ArrivalJd && o.Dashes.To <= _frame.EndJd).Select(o => new Orbit(o.Dashes))];
         }
         bool IsBright(Orbit orbit) => bright is { } b && b.From <= orbit.From && orbit.To <= b.To;
-        bool all = false, some = bright != _bright;
+        // When a stay's orbits are thinned (OrbitFrame.DrawnEvery), every n-th is drawn, and always the one that the craft is on.
+        var shown = _frame.DrawnEvery == 1 ? _orbits : _orbits.Where(o => _frame.Draws(o.From) || IsBright(o)).ToList();
+        bool all = bright != _bright && _frame.DrawnEvery > 1, some = bright != _bright;
         _bright = bright;
         int done = 0, looked = 0;
-        for (; looked < _orbits.Count && done < OrbitsAtATime; looked++)
+        for (; looked < shown.Count && done < OrbitsAtATime; looked++)
         {
-            var orbit = _orbits[(_next + looked) % _orbits.Count];
+            var orbit = shown[(_next + looked) % shown.Count];
             if (orbit.Fits(view)) continue;
             orbit.Update(view);
             done++;
             all = true;
             some |= IsBright(orbit);
         }
-        if (_orbits.Count > 0) _next = (_next + looked) % _orbits.Count;
-        _behind = !_orbits.All(o => o.Fits(view));
-        if (all) Points = [.. _orbits.SelectMany(o => o.Points)];
-        if (some) Bright = [.. _orbits.Where(IsBright).SelectMany(o => o.Points)];
+        if (shown.Count > 0) _next = (_next + looked) % shown.Count;
+        _behind = !shown.All(o => o.Fits(view));
+        if (all) Points = [.. shown.SelectMany(o => o.Points)];
+        if (some) Bright = [.. shown.Where(IsBright).SelectMany(o => o.Points)];
         return (all, some);
     }
 }

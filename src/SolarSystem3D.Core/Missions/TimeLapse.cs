@@ -116,8 +116,9 @@ public sealed class TimeLapse
             return;
         }
         var track = _craft.Track;
-        bool goesRound = now.Trip.GoesRound;
-        double days = now.Trip.TurnDays, turnsASecond = goesRound ? speed / days : 0;
+        var trip = Whole(now);
+        bool goesRound = trip.GoesRound;
+        double days = trip.TurnDays, turnsASecond = goesRound ? speed / days : 0;
         if (goesRound) TripHours = 24 * days;
         if (turnsASecond > 1 / (HoldsCraft ? SlowAgainSeconds : FastestSeconds))
         {
@@ -197,6 +198,10 @@ public sealed class TimeLapse
 
     /// <summary>Where the marker is shown while it is beside the path, from the center of the world in AU, or null while it is on it (<see cref="CraftJd"/>).</summary>
     public Vector3d? BesideThePath => _isBeside ? _craftPlace : null;
+
+    /// <summary>The trip to go by: the last one of a stay is often only part of a trip (Cassini's ends after a quarter of one, in 10 hours), and then the one before it counts.</summary>
+    private static PathTrack.Trip Whole((PathTrack.Trip Trip, int Index, IReadOnlyList<PathTrack.Trip> All) now) =>
+        now.Trip.Turns < 0.999 && now.Index == now.All.Count - 1 && now.Index > 0 ? now.All[now.Index - 1] with { From = now.Trip.From, To = now.Trip.To, Turns = (now.Trip.To - now.Trip.From) / now.All[now.Index - 1].TurnDays } : now.Trip;
 
     private static Vector3d Way(PathTrack track, double jdTT) => track.RelativeAt(jdTT).Normalized();
 

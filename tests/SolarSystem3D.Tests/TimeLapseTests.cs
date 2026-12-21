@@ -15,7 +15,7 @@ public class TimeLapseTests(ITestOutputHelper output)
     private static SmallWorld World => SmallWorldCatalog.TryGet(Comet, out var w) ? w : throw new InvalidOperationException();
 
     /// <summary>A path given by a function of the days since its start, in km from the comet, cut into pieces of an hour.</summary>
-    internal static PathTrack Track(string center, double start, double days, Func<double, Vector3d> km)
+    internal static PathTrack Track(string center, double start, double days, Func<double, Vector3d> km, Func<double, PathLabel>? label = null)
     {
         const int degree = 8;
         var nodes = Enumerable.Range(0, degree + 1).Select(k => Math.Cos(Math.PI * (k + 0.5) / (degree + 1))).ToArray();
@@ -34,7 +34,7 @@ public class TimeLapseTests(ITestOutputHelper output)
                     c[degree + 1 + j] += w * at[k].Y;
                     c[2 * (degree + 1) + j] += w * at[k].Z;
                 }
-            pieces.Add(new(start + a, start + b, PathLabel.Tracked, center, c));
+            pieces.Add(new(start + a, start + b, label?.Invoke(a) ?? PathLabel.Tracked, center, c));
         }
         return new PathTrack(pieces.ToArray());
     }
@@ -248,6 +248,44 @@ public class TimeLapseTests(ITestOutputHelper output)
         var juno = PathData.Default.Track(-61).TripAt(AstroTime.ToJulianDayTT(new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc)));
         output.WriteLine($"Juno: {juno!.Value.Trip.TurnDays:F2} days, {juno.Value.Trip.Turns:F2} turns in {juno.Value.Trip.To - juno.Value.Trip.From:F1} days");
         Assert.False(juno.Value.Trip.GoesRound); // its orbits of 53 days are cut at 40 days: it is never held
+    }
+
+    /// <summary>A made-up craft going round Mercury every 3 hours for 400 days: held at an hour a second (a turn in 3 s), let go at 10 minutes a second (a turn in 18 s); the note names the planet.</summary>
+    [Fact]
+    public void ThreeHourOrbitsAreHeldThenLetGo()
+    {
+        double start = AstroTime.ToJulianDayTT(new DateTime(2012, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var craft = new Spacecraft("-996", "Testcraft", Track("199", start, 400, d =>
+        {
+            double turn = Math.Tau * d * 8;
+            return new Vector3d(Math.Cos(turn) * 9_000 - 3_000, Math.Sin(turn) * 7_000, Math.Sin(turn) * 3_000);
+        }), (_, _) => Vector3d.Zero);
+        double jd = start + 200;
+        for (int k = 0; k < 60; k++) craft.Lapse.Advance(jd += 1 / 24.0 / 30, 3_600, 1 / 30.0, craft, null, ("199", "Mercury"));
+        output.WriteLine($"an hour a second: {craft.Lapse.Note}");
+        Assert.True(craft.Lapse.HoldsCraft);
+        Assert.StartsWith("Testcraft circles Mercury about every 3 hours", craft.Lapse.Note);
+        for (int k = 0; k < 600 && craft.Lapse.HoldsCraft; k++) craft.Lapse.Advance(jd += 1 / 144.0 / 30, 600, 1 / 30.0, craft, null, ("199", "Mercury"));
+        Assert.False(craft.Lapse.HoldsCraft);
+        Assert.Equal("", craft.Lapse.Note);
+    }
+
+    /// <summary>The last part of a stay is only part of a trip: it must not count as a quick one. Juno's path ends in 2028, Galileo's in Jupiter in 2003: on Auto their markers keep moving there.</summary>
+    [Theory]
+    [InlineData(-61, "599", "Jupiter")]
+    [InlineData(-77, "599", "Jupiter")]
+    public void TheLastPartOfAStayIsNotAQuickTrip(int id, string planet, string name)
+    {
+        var craft = new Spacecraft(id.ToString(), name, PathData.Default.Track(id), (_, _) => Vector3d.Zero);
+        var stay = MissionPace.LongStays(craft.Track).Last();
+        var trips = craft.Track.TripsIn((stay.Start, stay.End));
+        output.WriteLine($"last trips: {string.Join(", ", trips.TakeLast(3).Select(t => $"{t.TurnDays:F1} d ({t.Turns:F2} turns)"))}");
+        // The marker on Auto, five days a second, in the last trip.
+        double jd = Math.Min(trips[^1].From + 0.4 * (trips[^1].To - trips[^1].From), craft.Track.EndJd - 0.01);
+        bool held = false;
+        for (int k = 0; k < 30; k++) { craft.Lapse.Advance(jd += 5.0 / 30, 5 * 86_400, 1 / 30.0, craft, null, (planet, name)); held |= craft.Lapse.HoldsCraft && jd < trips[^1].To; }
+        Assert.True(trips[^2].TurnDays > 20); // a month and more: five days a second is not too quick for them
+        Assert.False(held);
     }
 
     /// <summary>Only the marker rests. The place that the facts are worked out from goes on.</summary>

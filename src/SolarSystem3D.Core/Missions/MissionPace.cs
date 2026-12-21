@@ -107,7 +107,11 @@ public static class MissionPace
     /// The stretches of a path, as TT Julian dates, that stay centered on one planet without a break for more than <see cref="OrbitStayDays"/>, with that
     /// planet: Cassini's 13 years at Saturn. Not those centered on a moon or an asteroid. The automatic speed and the view of the whole path both use them.
     /// </summary>
-    internal static IReadOnlyList<(double Start, double End, string CenterId)> LongStays(PathTrack track)
+    internal static IReadOnlyList<(double Start, double End, string CenterId)> LongStays(PathTrack track) => LongStaysOf.GetValue(track, FindLongStays);
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PathTrack, IReadOnlyList<(double Start, double End, string CenterId)>> LongStaysOf = new();
+
+    private static IReadOnlyList<(double Start, double End, string CenterId)> FindLongStays(PathTrack track)
     {
         var stays = new List<(double Start, double End, string CenterId)>();
         (double Start, double End, string Center)? run = null;

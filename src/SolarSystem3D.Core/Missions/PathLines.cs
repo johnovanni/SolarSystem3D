@@ -315,7 +315,8 @@ public static class PathLines
         private readonly Point? _craft;
 
         private readonly double _maxTurn;
-        private readonly IReadOnlyList<(double Start, double End, string CenterId)> _smallStays, _tightStays;
+        private readonly IReadOnlyList<(double Start, double End, string CenterId)> _smallStays;
+        private readonly bool _isSunFrame;
 
         /// <summary>
         /// In a stay at a small world, seen from the Sun, the path is that of the world: the craft goes round it by some km while both go a billion. Cut for the distance between
@@ -325,9 +326,11 @@ public static class PathLines
         private bool IsAtASmallWorld(double jd) => (_smallStays.Count > 0 && ViewLimits.IsSmall(_track.CenterIdAt(jd), out _)) || IsInATightStay(jd);
 
         /// <summary>The same for a long stay whose orbits keep close to the planet (<see cref="MissionPace.TightStays"/>).</summary>
+        /// Asked only inside a long stay, so that a line that does not reach one never waits for its farthest points.
         private bool IsInATightStay(double jd)
         {
-            foreach (var (start, end, _) in _tightStays)
+            if (!_isSunFrame || !MissionPace.LongStays(_track).Any(s => s.Start <= jd && jd <= s.End)) return false;
+            foreach (var (start, end, _) in MissionPace.TightStays(_track))
                 if (start <= jd && jd <= end) return true;
             return false;
         }
@@ -337,7 +340,7 @@ public static class PathLines
         {
             (_track, _frame, _now, _bodies, _view, _known, _shortest, _placed) = (track, frame, now, bodies, view, known, ShortestFrom(frame, shortestAu), placed);
             _smallStays = frame == SunId ? MissionPace.SmallStays(track) : [];
-            _tightStays = frame == SunId ? MissionPace.TightStays(track) : [];
+            _isSunFrame = frame == SunId;
             _maxTurn = maxTurnTangent ?? MaxTurnTangent;
             if (track.Covers(now)) _craft = At(now);
         }

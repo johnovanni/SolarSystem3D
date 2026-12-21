@@ -163,7 +163,7 @@ public sealed class PathTrack
         double Distance(double jd) => RelativeAt(jd).LengthSquared;
         var dates = new List<double>();
         // A sixteenth of the shortest orbit, and no more than 6 hours: Magellan went round Venus every 3¼ hours.
-        double shortest = TripsIn(run).Where(t => t.GoesRound).Select(t => t.TurnDays).DefaultIfEmpty(double.PositiveInfinity).Min(), step = Math.Min(ApoapsisStepDays, shortest / 16);
+        double shortest = TripsIn(run).Where(t => t.GoesRound && t.Turns > 0.999).Select(t => t.TurnDays).DefaultIfEmpty(double.PositiveInfinity).Min(), step = Math.Min(ApoapsisStepDays, shortest / 16);
         for (double jd = run.Start; jd < run.End; jd += step) dates.Add(jd);
         dates.Add(run.End);
         var far = dates.ConvertAll(Distance);

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using AstroCore.Astronomy;
@@ -107,9 +108,10 @@ public sealed class PathExtent
         if (frame.DrawnEvery == 1) return PathLines.Orbits(track, frame.BodyId, frame.ArrivalJd, last, bodyPositionAt);
         var ends = track.ApoapsesIn(MissionPace.LongStays(track).Select(s => (s.Start, s.End)).First(s => s.Start <= frame.ArrivalJd && frame.EndJd <= s.End));
         var lines = new List<Vector3d>();
+        var all = ends.ToList();
         foreach (double from in frame.Drawn)
         {
-            int k = ends.ToList().BinarySearch(from);
+            int k = all.BinarySearch(from);
             double to = k >= 0 && k + 1 < ends.Count ? ends[k + 1] : k < 0 && ~k < ends.Count ? ends[~k] : last;
             lines.AddRange(PathLines.Orbits(track, frame.BodyId, from, Math.Min(to, last), bodyPositionAt));
         }
@@ -228,7 +230,7 @@ public sealed class PathExtent
             frames.Add(new OrbitFrame(center, arrival, end, kept.Select(k => samples[k]).ToArray())
             {
                 Facing = Facing(samples), OrbitCount = count, DrawnEvery = every,
-                Drawn = every == 1 ? [] : starts.Where((_, k) => k % every == 0).ToArray(),
+                Drawn = every == 1 ? [] : starts.Where((_, k) => k % every == 0).ToArray(), Starts = every == 1 ? [] : starts.ToList(),
             });
         }
         return frames;
@@ -287,7 +289,12 @@ public sealed record OrbitFrame(string BodyId, double ArrivalJd, double EndJd, I
     public IReadOnlyList<double> Drawn { get; init; } = [];
 
     /// <summary>What to say on the screen when not every orbit is drawn, or nothing.</summary>
-    public string Note => DrawnEvery == 1 ? "" : $"Every {DrawnEvery}th of {OrbitCount:N0} orbits is drawn";
+    public string Note => DrawnEvery == 1 ? "" : string.Create(CultureInfo.InvariantCulture, $"Every {Ordinal(DrawnEvery)} of {OrbitCount:N0} orbits is drawn");
+
+    private static string Ordinal(int n) => n + (n % 100 is 11 or 12 or 13 ? "th" : (n % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" });
+
+    /// <summary>Where every orbit of the stay begins, as TT Julian dates, in order; empty when all are drawn.</summary>
+    public IReadOnlyList<double> Starts { get; init; } = [];
 
     /// <summary>Whether the orbit that begins at a date is drawn: every one, or one that begins at a farthest point of <see cref="Drawn"/>, within a minute.</summary>
     public bool Draws(double fromJd)
@@ -301,6 +308,10 @@ public sealed record OrbitFrame(string BodyId, double ArrivalJd, double EndJd, I
             else high = middle - 1;
         }
         const double minute = 1 / 1440.0;
-        return Drawn.Count > 0 && (Math.Abs(Drawn[low] - fromJd) < minute || (low + 1 < Drawn.Count && Math.Abs(Drawn[low + 1] - fromJd) < minute));
+        if (Drawn.Count > 0 && (Math.Abs(Drawn[low] - fromJd) < minute || (low + 1 < Drawn.Count && Math.Abs(Drawn[low + 1] - fromJd) < minute))) return true;
+        // A part of an orbit that does not begin at a farthest point, as where a dashed stretch begins, is drawn.
+        int at = Starts is List<double> list ? list.BinarySearch(fromJd) : -1;
+        if (at < 0) at = ~at;
+        return !(at < Starts.Count && Math.Abs(Starts[at] - fromJd) < minute) && !(at > 0 && Math.Abs(Starts[at - 1] - fromJd) < minute);
     }
 }

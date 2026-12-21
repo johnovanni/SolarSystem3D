@@ -94,6 +94,53 @@ public class ThousandsOfOrbitsTests(ITestOutputHelper output)
         Assert.InRange(watch.ElapsedMilliseconds, 0, 3_000);
     }
 
+    /// <summary>"Every 2nd", not "Every 2th"; and the figures as everywhere in the app, whatever the computer's language.</summary>
+    [Theory]
+    [InlineData(412, 2, "Every 2nd of 412 orbits is drawn")]
+    [InlineData(1_400, 5, "Every 5th of 1,400 orbits is drawn")]
+    [InlineData(4_012, 20, "Every 20th of 4,012 orbits is drawn")]
+    [InlineData(15_000, 50, "Every 50th of 15,000 orbits is drawn")]
+    public void TheNoteReadsWell(int orbits, int every, string note)
+    {
+        Assert.Equal(every, PathExtent.DrawnEveryOf(orbits));
+        Assert.Equal(note, new OrbitFrame("199", 0, 1, []) { OrbitCount = orbits, DrawnEvery = every }.Note);
+    }
+
+    /// <summary>When the orbits are thinned, the dashed one that the craft is on is still drawn bright, and so is the partial orbit at the start of a dashed stretch.</summary>
+    [Fact]
+    public void TheOneTheCraftIsOnIsAlwaysThere()
+    {
+        double predictedFrom = Days - 300;
+        var track = TimeLapseTests.Track("199", Start, Days, d =>
+        {
+            double turn = Math.Tau * d * 2 + 0.3;
+            return new Vector3d(Math.Cos(turn) * 9_000 - 3_000, Math.Sin(turn) * 7_000, Math.Sin(turn) * 3_000);
+        }, d => d >= predictedFrom ? PathLabel.Predicted : PathLabel.Tracked);
+        var craft = new Spacecraft("-997", "Testcraft", track, BodyAt);
+        craft.FindStays().Wait();
+        var extent = new PathExtent(track, BodyAt);
+        double jd = Start + predictedFrom + 100.3;
+        var frame = extent.OrbitsAt(jd)!;
+        var bright = PathLines.OrbitAt(track, "199", jd)!.Value;
+        Assert.False(frame.Draws(bright.From)); // not one of every 20th
+        Assert.True(frame.Draws(Start + predictedFrom)); // the partial orbit where the dashes begin
+        var dashes = new DashedOrbits(craft, frame);
+        var view = new PathView(new Vector3d(0.001, 0, 0.0005), 900);
+        dashes.Update(view, bright);
+        for (int k = 0; k < 200 && dashes.HasMoreToDraw; k++) dashes.Update(view, bright);
+        output.WriteLine($"{dashes.Points.Count} dashed points, {dashes.Bright.Count} bright");
+        Assert.NotEmpty(dashes.Bright);
+    }
+
+    /// <summary>Cassini's whole path has every one of its 294 orbits, as before.</summary>
+    [Fact]
+    public void CassinisLinesAreAsBefore()
+    {
+        var track = PathData.Default.Track(-82);
+        var frame = new PathExtent(track, BodyAt).OrbitsAt(AstroTime.ToJulianDayTT(new DateTime(2017, 5, 1, 0, 0, 0, DateTimeKind.Utc)))!;
+        Assert.Equal(PathLines.Orbits(track, "699", frame.ArrivalJd, Math.Min(frame.EndJd, track.EndJd), BodyAt), new PathExtent(track, BodyAt).OrbitLines(frame));
+    }
+
     [Fact]
     public void CassiniIsDrawnAsBefore()
     {
