@@ -183,14 +183,28 @@ public sealed class PathExtent
     /// centered on one body: all of its orbits there, from the arrival on, so that the view does not grow orbit by orbit. Also after the path ends in
     /// such a stay, as Cassini's does at Saturn. Null before the arrival, and for a path with no long stay (the Voyagers, the Mars missions): the view is
     /// then framed by <see cref="FlownBy"/>, which is the same as before. Worked out the first time a date in or after a stay is asked for.
+    /// <para>
+    /// In a hole in the path around a planet, as in Magellan's tapes, the stay before it there frames the view, or the next one if none came before; a run between two
+    /// stays there, too short to be one, is framed by the stay before it; a stay that begins after such a hole frames it from its start. Otherwise the view would swing out
+    /// to the Sun and back at every hole.
+    /// </para>
     /// </summary>
     public OrbitFrame? OrbitsAt(double jdTT)
     {
         foreach (var (start, end, _) in _stays)
             if (jdTT >= start && (jdTT <= end || end >= _track.EndJd))
-                return _orbits.Frames.Value.FirstOrDefault(f => f.EndJd == end) is { } o && jdTT >= o.ArrivalJd ? o : null;
-        return null;
+                return _orbits.Frames.Value.FirstOrDefault(f => f.EndJd == end) is { } o && (jdTT >= o.ArrivalJd || AfterAHole(start)) ? o : null;
+        if (_stays.Count == 0 || jdTT <= _track.StartJd || jdTT >= _track.EndJd) return null;
+        bool gap = _track.IsInGap(jdTT);
+        string body = gap ? _track.GapCenterIdAt(jdTT) : _track.CenterIdAt(jdTT);
+        var there = _orbits.Frames.Value.Where(f => f.BodyId == body).ToList();
+        var before = there.LastOrDefault(f => f.EndJd <= jdTT);
+        // A short run between two holes, too short to be a stay, as in Magellan's last days, is framed as the holes are; a flyby before the first stay is not.
+        return gap ? before ?? there.FirstOrDefault(f => f.ArrivalJd >= jdTT) : before is not null && there.Any(f => f.ArrivalJd >= jdTT) ? before : null;
     }
+
+    /// <summary>Whether a stay begins where a hole in the path ends.</summary>
+    private bool AfterAHole(double start) => _track.IsInGap(start - 1 / 1440.0);
 
     /// <summary>
     /// The orbits of each long stay: from the first closest approach to the body in the stay, the arrival (Cassini's orbit insertion, July 1, 2004), to the

@@ -12,7 +12,8 @@ the tapes of late 1990), the aerobraking, and the last weeks. In the holes Magel
 
 The navigation team's files are a string of orbits, each worked out from the tracking and then carried on as a forecast until the next. Where one ends more than
 50 km from the next, its forecast had drifted: it is kept only until its drift, taken to grow evenly from nothing at its start, reaches 50 km,
-and the rest is a hole. So the aerobraking has holes of 10 minutes, 13 hours and 5 days, and the last two days holes of 1 to 5 hours. The last forecast,
+and the rest is a hole. That the drift grows evenly is an assumption: the files cannot show how a forecast drifted, and where it grew more slowly at first, more
+of each forecast could have been kept. So the aerobraking has holes of 10 minutes, 13 hours and 5 days, and the last two days holes of 1 to 5 hours. The last forecast,
 from 1994-10-12 10:46 to the loss of contact, is drawn **predicted** (dashed), as a path cannot end in a hole: the next orbit in the file begins ten hours
 after the loss of contact, 8,680 km from it, so where Magellan was in its orbit at the end is uncertain by thousands of km.
 

@@ -13,7 +13,8 @@ Horizons' last file runs to 2025-08-24, but from 22:40 UTC on 2025-07-30 it puts
 
 Horizons' path is a chain of the team's solutions, and where one ends the next can begin up to 118 km away (the largest at Venus, on 2015-12-07 at 02:00, as the
 approach gives way to the orbit). The samples are cut at every jump over 1 km (5 km around the Sun), so that no
-interpolation runs across one, and the pieces are joined below.
+interpolation runs across one, and the pieces are joined below. On the night of the insertion three solutions meet within three hours, one of them 615 km above
+Venus, so from 23:00 to 03:00 TDB the joined path matches none of them: it is drawn **dashed** (Calculated).
 
 ## Sources
 
@@ -24,6 +25,8 @@ interpolation runs across one, and the pieces are joined below.
 | -5 | 2010-12-03 00:00 | Tracked | JPL Horizons: the navigation team's reconstruction | Venus |
 | -5 | 2010-12-11 00:00 | Tracked | JPL Horizons: the navigation team's reconstruction | Sun |
 | -5 | 2015-11-29 00:00 | Tracked | JPL Horizons: the navigation team's reconstruction | Venus |
+| -5 | 2015-12-06 23:00 | Calculated | JPL Horizons: the navigation team's reconstruction, joined where its solutions meet | Venus |
+| -5 | 2015-12-07 03:00 | Tracked | JPL Horizons: the navigation team's reconstruction | Venus |
 | -5 | 2024-04-26 00:00 | Predicted | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost | Venus |
 
 ## Files
@@ -246,9 +249,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2015-11-02 05:30 | JPL Horizons: the navigation team's reconstruction, from Sun | JPL Horizons: the navigation team's reconstruction, from Sun | 8.4 km | 2.5 days before |
 | 2015-11-29 00:00 | JPL Horizons: the navigation team's reconstruction, from Sun | JPL Horizons: the navigation team's reconstruction, from Venus | 1.8 km | 13.4 days before |
 | 2015-12-04 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.0 km | 1.0 days before |
-| 2015-12-06 23:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.7 km | 1.0 days before |
-| 2015-12-07 00:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 25.3 km | 0.0 days before |
-| 2015-12-07 02:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 118 km | 0.0 days before |
+| 2015-12-06 23:02 | JPL Horizons: the navigation team's reconstruction, joined where its solutions meet, from Venus | JPL Horizons: the navigation team's reconstruction, joined where its solutions meet, from Venus | 3.7 km | 0.0 days before |
+| 2015-12-07 00:02 | JPL Horizons: the navigation team's reconstruction, joined where its solutions meet, from Venus | JPL Horizons: the navigation team's reconstruction, joined where its solutions meet, from Venus | 25.3 km | 0.0 days before |
+| 2015-12-07 02:02 | JPL Horizons: the navigation team's reconstruction, joined where its solutions meet, from Venus | JPL Horizons: the navigation team's reconstruction, joined where its solutions meet, from Venus | 118 km | 0.0 days before |
 | 2015-12-10 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.8 km | 1.0 days before |
 | 2015-12-17 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.2 km | 1.0 days before |
 | 2015-12-20 14:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 21.5 km | 1.0 days before |

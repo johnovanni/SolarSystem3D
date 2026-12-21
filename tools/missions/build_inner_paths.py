@@ -408,7 +408,8 @@ class Magellan:
                     "the tapes of late 1990), the aerobraking, and the last weeks. In the holes Magellan is in orbit, and its orbit is not drawn.", "",
                     f"The navigation team's files are a string of orbits, each worked out from the tracking and then carried on as a forecast until the next. Where one ends more than",
                     f"{Magellan.SEAM_KM} km from the next, its forecast had drifted: it is kept only until its drift, taken to grow evenly from nothing at its start, reaches {Magellan.SEAM_KM} km,",
-                    "and the rest is a hole. So the aerobraking has holes of 10 minutes, 13 hours and 5 days, and the last two days holes of 1 to 5 hours. The last forecast,",
+                    "and the rest is a hole. That the drift grows evenly is an assumption: the files cannot show how a forecast drifted, and where it grew more slowly at first, more",
+                    "of each forecast could have been kept. So the aerobraking has holes of 10 minutes, 13 hours and 5 days, and the last two days holes of 1 to 5 hours. The last forecast,",
                     "from 1994-10-12 10:46 to the loss of contact, is drawn **predicted** (dashed), as a path cannot end in a hole: the next orbit in the file begins ten hours",
                     "after the loss of contact, 8,680 km from it, so where Magellan was in its orbit at the end is uncertain by thousands of km."],
                    stretches, self.FILES, corrections, [])
@@ -445,6 +446,10 @@ class Magellan:
                 if a - end > 6 * HOUR:
                     print(f"    hole {text_of(end)} to {text_of(a)}: {(a - end) / HOUR:.1f} h")
                 end = max(end, b)
+
+
+def seconds_of_jd(jd):
+    return (jd - 2451545.0) * DAY
 
 
 class Slice:
@@ -507,6 +512,9 @@ class Akatsuki:
     WINDOWS = [(EARTH, START, "2010-05-23T00:00:00"), (VENUS, "2010-12-03T00:00:00", "2010-12-11T00:00:00"), (VENUS, "2015-11-29T00:00:00", END)]
     EVENTS = [(VENUS, "2010-12-07T00:00:00", [(550, 6051.8, "Wikipedia, Akatsuki (spacecraft), its infobox", True)])]
     WORDS = ("JPL Horizons: the navigation team's reconstruction", "JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost")
+    # The night of the insertion: three of the team's solutions meet at 23:02, 00:02 (25 km apart, 615 km above Venus) and 02:02 (118 km apart), and the joins bend
+    # the path between them: dashed (Calculated), so that it is not taken for tracking (final review).
+    JOINED = [("2015-12-06T23:00:00", "2015-12-07T03:00:00")]
     place = Place(key, 1_500_000)
     place.tool = "build_inner_paths.py akatsuki"
 
@@ -549,10 +557,13 @@ class Akatsuki:
     @functools.lru_cache
     def path(self):
         source = self.source()
-        rows = [(seconds(self.START), source, TRACKED, self.WORDS[0]), (seconds(self.TRACKED_TO), source, PREDICTED, self.WORDS[1])]
+        rows = [(seconds(self.START), source, TRACKED, self.WORDS[0])]
+        for a, b in self.JOINED:  # hours where the team's solutions meet and are joined: they match none of them
+            rows += [(seconds(a), source, CALCULATED, self.WORDS[0] + ", joined where its solutions meet"), (seconds(b), source, TRACKED, self.WORDS[0])]
+        rows.append((seconds(self.TRACKED_TO), source, PREDICTED, self.WORDS[1]))
         windows = [(c, seconds(a), seconds(b)) for c, a, b in self.WINDOWS]
         craft = sw.stretches(self.place, self.CRAFT, rows, windows, seconds(self.END))
-        corrections = sw.join(craft, {SUN: 600, EARTH: 1, VENUS: 150})
+        corrections = sw.join(craft, {SUN: 600, EARTH: 1, VENUS: 150, MERCURY: 150})
         return craft, corrections
 
     def fetch(self):
@@ -582,7 +593,8 @@ class Akatsuki:
                     "Horizons' last file runs to 2025-08-24, but from 22:40 UTC on 2025-07-30 it puts the craft 456 million km from Venus, so the path ends at 21:00 TDB that day.", "",
                     "Horizons' path is a chain of the team's solutions, and where one ends the next can begin up to 118 km away (the largest at Venus, on 2015-12-07 at 02:00, as the",
                     f"approach gives way to the orbit). The samples are cut at every jump over {Akatsuki.LEAST_JUMP_KM:.0f} km ({Akatsuki.LEAST_JUMP_SUN_KM:.0f} km around the Sun), so that no",
-                    "interpolation runs across one, and the pieces are joined below."],
+                    "interpolation runs across one, and the pieces are joined below. On the night of the insertion three solutions meet within three hours, one of them 615 km above",
+                    "Venus, so from 23:00 to 03:00 TDB the joined path matches none of them: it is drawn **dashed** (Calculated)."],
                    stretches, {}, corrections, approaches)
 
     def reference(self):
@@ -598,6 +610,21 @@ class Akatsuki:
         for x in stretches:
             x.reader = Asked()
         sw.references(self.place, stretches, corrections, [], [], 20261221)
+        self.away_from_cuts()
+
+    def away_from_cuts(self):
+        """Leaves out of the reference the dates within a sample's step of a cut between two of the team's solutions: where between the two samples the file goes from
+        one to the next is not known (the cut is halfway), so the move made there cannot be compared with Horizons (final review: 1.6 km from Horizons, 118 km by the move)."""
+        import json
+        steps = {c: min(st for _, cc, *_, st in self.SAMPLES if cc == c) for _, c, *_ in self.SAMPLES}
+        edges = np.array(self.source().edges())
+        doc = json.load(open(self.place.reference, encoding="utf-8"))
+        keep = [r for r in doc["rows"] if np.abs(edges - seconds_of_jd(r["jdTdb"])).min() > steps.get(r["center"], HOUR)]
+        print(f"{len(doc['rows']) - len(keep)} dates within a sample's step of a cut left out of the reference")
+        doc["rows"] = keep
+        with open(self.place.reference, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(doc, f, indent=1, ensure_ascii=False)
+            f.write("\n")
 
     def check(self):
         _, failed, *_ = sw.check(self.place)
@@ -647,6 +674,7 @@ class BepiColombo(Akatsuki):
 
     LEAST_JUMP_KM, LEAST_JUMP_SUN_KM = 1.0, 5.0
     WORDS = ("JPL Horizons: ESA's reconstruction of MPO", "JPL Horizons: ESA's prediction for MPO")
+    JOINED = []
 
     def __init__(self):
         self.place = Place(self.key, 2_500_000)
@@ -735,6 +763,7 @@ class BepiColombo(Akatsuki):
         for x in stretches:
             x.reader = Asked()
         sw.references(self.place, stretches + mio, corrections + [joined], [], [], 20261222)
+        self.away_from_cuts()
 
 
 MISSIONS = {m.key: m for m in (Mariner2(), Messenger(), Magellan(), Akatsuki(), BepiColombo())}

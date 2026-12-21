@@ -798,10 +798,11 @@ public class MissionWindowTests
                     string at = $"{width}x{height}, {m.Name}, {utc:yyyy}, from {start:F0} AU";
                     Turn(-120, 1);
                     Assert.True(Math.Abs(Far() / start - 1 / 0.88) < 1e-6, $"{at}: one turn out goes to {Far():F0} AU");
-                    // Not so far in that the camera comes to its nearest to a planet, 1.5 times its radius, where the wheel rightly stops: around
-                    // Magellan's last low orbits the whole path starts 29,000 km from Venus, about ten turns out from there.
-                    Turn(120, 8);
-                    Turn(-120, 7);
+                    // Around Magellan's last low orbits the whole path starts 29,000 km from Venus, about ten turns out from the camera's nearest to a planet,
+                    // 1.5 times its radius, where the wheel rightly stops: there it goes in only eight turns. Every other mission, eleven.
+                    int turns = m.Id == "magellan" ? 8 : 11;
+                    Turn(120, turns);
+                    Turn(-120, turns - 1);
                     Assert.True(Math.Abs(Far() / start - 1) < 1e-6, $"{at}: in and out again comes back to {Far():F0} AU");
                 }
             }

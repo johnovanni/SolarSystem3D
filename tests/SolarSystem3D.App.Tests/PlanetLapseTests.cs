@@ -66,6 +66,10 @@ public class PlanetLapseTests(ITestOutputHelper output)
     [InlineData("cassini-huygens", "2017-05-01", "699", "1 month / s", 30, "Cassini circles Saturn")]
     [InlineData("juno", "2024-06-01", "599", "1 month / s", 30, "Juno circles Jupiter")]
     [InlineData("galileo", "1999-10-01", "599", "1 week / s", 30, "")] // its 25-day orbit takes 3.6 seconds: under a turn in four, so not held
+    [InlineData("magellan", "1990-10-01", "299", "1 hour / s", 30, "Magellan circles Venus")] // its 3.26-hour orbit would take 3.3 seconds (plan, Review Focus 1)
+    [InlineData("magellan", "1990-10-01", "299", "1 hour / s", 60, "Magellan circles Venus")]
+    [InlineData("magellan", "1990-10-01", "299", "10 minutes / s", 30, "")] // 20 seconds a turn: let go, and shown as it is
+    [InlineData("magellan", "1990-10-01", "299", "10 minutes / s", 60, "")]
     public void NothingGoesRoundFasterThanOnceInFourSecondsAroundAPlanet(string mission, string utc, string planet, string speed, int pictures, string says) => TestApp.OnUiThread(() =>
     {
         var s = Started(Get(mission), utc);

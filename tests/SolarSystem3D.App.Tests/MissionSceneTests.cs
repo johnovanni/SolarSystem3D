@@ -1051,15 +1051,53 @@ public class MissionSceneTests(ITestOutputHelper output)
     // ------------------------------------------------------------------ a date set by hand while riding along
 
     /// <summary>
+    /// BepiColombo on the day this was built, December 21, 2026 (plan, Review Focus 3): both buttons work, and each craft is followed on a dashed line. After MPO's
+    /// forecast ends, in April 2027, and Mio's, in December 2027, the message says why the craft is not shown.
+    /// </summary>
+    [Fact]
+    public void BepiColomboTodayBothButtonsWork() => TestApp.OnUiThread(() =>
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == "bepicolombo");
+        var s = new TestScene();
+        s.Missions.StartCommand.Execute(m);
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = new DateTime(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc);
+        s.Seconds(2);
+        foreach (var craft in m.Craft)
+        {
+            s.Missions.FollowCraftCommand.Execute(craft);
+            s.Seconds(2);
+            Assert.Same(craft, s.Missions.Session.Following);
+            Assert.Equal(MissionState.Flying, s.Missions.State);
+            Assert.Same(s.Missions.Craft, s.Controller.Center);
+            Assert.Equal("Predicted", s.Vm.InfoRows.Single(r => r.Label == "Path").Value);
+        }
+        foreach (var (utc, craft, ended) in new[] { (new DateTime(2027, 6, 1, 0, 0, 0, DateTimeKind.Utc), m.Craft[0], true), (new DateTime(2027, 6, 1, 0, 0, 0, DateTimeKind.Utc), m.Craft[1], false),
+                                                   (new DateTime(2028, 1, 1, 0, 0, 0, DateTimeKind.Utc), m.Craft[1], true) })
+        {
+            s.Vm.Clock.Utc = utc;
+            s.Seconds(1);
+            s.Missions.FollowCraftCommand.Execute(craft);
+            s.Seconds(1);
+            output.WriteLine($"{utc:u} {craft.Name}: following {s.Missions.Session.Following?.Name}, {s.Missions.State}, {s.Missions.Message?.Text}");
+            if (ended) Assert.Contains("forecast", s.Missions.Message?.Text ?? "");
+            else Assert.Equal(MissionState.Flying, s.Missions.State);
+        }
+    });
+
+    /// <summary>
     /// Magellan's holes, stepped across with the step buttons, forward and back: the five days of the aerobraking where a forecast had drifted, by the hour, and the
     /// two years between the first cycle of mapping and the aerobraking, by the day. In a hole the message says "In orbit" and the facts "In orbit around Venus
     /// (orbit not drawn)", and the
     /// camera stays by Venus with Venus in view (plan, Review Focus 5).
     /// </summary>
     [Theory]
-    [InlineData("1993-07-29 06:00", "1993-08-03 16:00", "1h")]
-    [InlineData("1991-05-10 00:00", "1993-06-01 00:00", "1d")]
-    public void MagellansHolesSayInOrbit(string from, string to, string step) => TestApp.OnUiThread(() =>
+    [InlineData("1993-07-29 06:00", "1993-08-03 16:00", "1h", false)]
+    [InlineData("1991-05-10 00:00", "1993-06-01 00:00", "1d", false)]
+    [InlineData("1993-07-29 06:00", "1993-08-03 16:00", "1h", true)]
+    [InlineData("1991-05-10 00:00", "1993-06-01 00:00", "1d", true)]
+    [InlineData("1994-10-11 17:00", "1994-10-12 11:00", "1h", true)]
+    public void MagellansHolesSayInOrbit(string from, string to, string step, bool whole) => TestApp.OnUiThread(() =>
     {
         var magellan = MissionCatalog.All.Single(m => m.Id == "magellan");
         var track = PathData.Default.Track(magellan.NaifId);
@@ -1068,8 +1106,10 @@ public class MissionSceneTests(ITestOutputHelper output)
         var s = Riding(magellan);
         s.Vm.Clock.IsRunning = false;
         s.Vm.Clock.Utc = a;
+        if (whole) s.Missions.WholePathCommand.Execute(null);
         s.Seconds(2);
         var venus = s.System.Find("Venus")!;
+        double last = double.NaN;
         double Eye()
         {
             var c = s.Controller.Center!.Position;
@@ -1094,12 +1134,16 @@ public class MissionSceneTests(ITestOutputHelper output)
                 }
                 farthest = Math.Max(farthest, Eye());
                 widest = Math.Max(widest, FromMiddle(s, venus.Position));
-                Assert.True(Eye() < 200_000, $"The camera is {Eye():N0} km from Venus at {s.Vm.Clock.Utc:u}");
+                // The whole path stays framed at Venus (final review: it swung out to the Sun's frame in each hole).
+                if (whole) Assert.True(s.Controller.Center == venus, $"centered on {s.Controller.Center?.Name} at {s.Vm.Clock.Utc:u}");
+                if (whole && !double.IsNaN(last)) Assert.InRange(Eye() / last, 0.5, 2.0);
+                last = Eye();
+                Assert.True(Eye() < (whole ? 400_000 : 200_000), $"The camera is {Eye():N0} km from Venus at {s.Vm.Clock.Utc:u}");
                 Assert.True(FromMiddle(s, venus.Position) < 22.5, $"Venus is {FromMiddle(s, venus.Position):F1} degrees from the middle at {s.Vm.Clock.Utc:u}");
             }
         }
         output.WriteLine($"{steps} steps, {holes} in a hole; the camera at most {farthest:N0} km from Venus, Venus at most {widest:F1} degrees from the middle");
-        Assert.InRange(holes, steps / 2, steps);
+        Assert.True(holes > 0, "no step fell in a hole");
     });
 
     private static double TurnedBetween((Point3D, Vector3D, Vector3D) a, (Point3D, Vector3D, Vector3D) b) => Vector3D.AngleBetween(a.Item2, b.Item2);

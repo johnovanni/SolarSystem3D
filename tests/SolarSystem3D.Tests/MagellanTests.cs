@@ -19,6 +19,27 @@ public class MagellanTests(ITestOutputHelper output)
     public void MagellanMatchesItsSource() => PathsMatch("magellan", output);
 
     /// <summary>
+    /// The view of the whole path stays at Venus across every hole in the tapes and in the first orbit after one: framed by the orbits before the hole, or for the
+    /// days after the arrival by the first ones, and never by the Sun's (final review). Stepped by an hour across the short holes and by a day across the long ones.
+    /// </summary>
+    [Theory]
+    [InlineData("1990-08-10 16:00", "1990-09-16 00:00", 1)]
+    [InlineData("1991-05-15 00:00", "1993-05-27 00:00", 24)]
+    [InlineData("1993-07-23 00:00", "1993-08-07 00:00", 1)]
+    [InlineData("1994-10-11 17:00", "1994-10-12 11:00", 1)]
+    public void TheWholePathStaysAtVenusAcrossTheHoles(string from, string to, int hours)
+    {
+        var extent = new PathExtent(Craft.Track, (id, jd) => Sky.Body(id).PositionAt(jd));
+        int holes = 0;
+        for (double jd = Jd(from); jd <= Jd(to); jd += hours / 24.0)
+        {
+            if (Craft.Track.IsInGap(jd)) holes++;
+            Assert.True(extent.OrbitsAt(jd) is { BodyId: "299" }, $"{jd:F3}: {(Craft.Track.IsInGap(jd) ? "in a hole" : "flying")}, no frame at Venus");
+        }
+        Assert.True(holes > 0);
+    }
+
+    /// <summary>
     /// The ellipse reaches the center of Venus at the insertion, so it stops 20,000 km out, 75 minutes before; from there to the first tracked orbit, on August
     /// 16, Magellan is in orbit, orbit not drawn. The ellipse cannot meet the first tracked place, six days and some 45 orbits later (ledger ruling).
     /// </summary>

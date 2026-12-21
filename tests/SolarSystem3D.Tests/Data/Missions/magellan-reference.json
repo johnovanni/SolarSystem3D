@@ -1,5 +1,5 @@
 {
- "source": "written by tools/missions/build_magellan_paths.py reference; geometric, J2000 ecliptic, km, TDB",
+ "source": "written by tools/missions/build_inner_paths.py magellan reference; geometric, J2000 ecliptic, km, TDB",
  "notes": "rows: the original sources, before any move; movedKm: how far the joins move the path then. worlds: JPL Horizons. events: the closest approaches to the center, from the sources.",
  "corrections": [
   {

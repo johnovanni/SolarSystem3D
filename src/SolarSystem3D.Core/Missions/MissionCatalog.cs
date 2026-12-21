@@ -599,7 +599,7 @@ public static class MissionCatalog
         new Mission("mariner-2", "Mariner 2", InnerGroup, "NASA", Utc("1962-08-27 06:53:14"), -2, Array.AsReadOnly(new[]
         {
             Launch("1962-08-27 07:20", "Mariner 2 lifted off from Cape Canaveral at 06:53 UTC. Its first days of tracking are lost, so the path is worked back from Venus."),
-            Other("Course correction", "1962-09-05 00:00", "the course correction", "Late on September 4, Mariner 2 fires its engine for about 34 minutes, to aim at Venus."),
+            Other("Course correction", "1962-09-05 00:00", "the course correction", "Late on September 4, Mariner 2 turns and fires its engine to aim better at Venus. The whole maneuver takes about 34 minutes."),
             Planet("Venus", "1962-12-14 19:54:37", "299", "Mariner 2 passes Venus at about 34,900 km, the first craft to reach another planet. It finds Venus far too hot for life."),
         })) { SearchWords = "flyby first planet 1962", Source = Mariner2Source, EndUtc = Mariner2End,
               Craft = [
@@ -682,6 +682,7 @@ public static class MissionCatalog
                       AccuracyOf = new Dictionary<PathLabel, string>
                       {
                           [PathLabel.Tracked] = "The navigation team's reconstruction (JAXA and JPL), fitted to the tracking. Where its solutions meet they are up to 118 km apart, and they are joined.",
+                          [PathLabel.Calculated] = "The night it went into orbit: three of the team's solutions meet within three hours, up to 118 km apart, and the path is bent to join them.",
                           [PathLabel.Predicted] = "JAXA's preliminary solution and forecast, made after contact was lost in April 2024.",
                       } },
               ] },
@@ -699,7 +700,7 @@ public static class MissionCatalog
             Planet("Mercury, the third time", "2023-06-19 19:34:25", "199", "BepiColombo passes Mercury a third time, about 235 km up."),
             Planet("Mercury, the fourth time", "2024-09-04 21:48:49", "199", "BepiColombo passes Mercury a fourth time, only about 164 km up: the closest pass of a planet ever made."),
             Planet("Mercury, the fifth time", "2024-12-01 14:23:41", "199", "BepiColombo passes Mercury a fifth time, far out this once: about 37,630 km up."),
-            Planet("Mercury, the sixth time", "2025-01-08 05:58:52", "199", "BepiColombo passes Mercury the sixth and last time, about 300 km up, and looks into the dark craters at its north pole."),
+            Planet("Mercury, the sixth time", "2025-01-08 05:58:52", "199", "BepiColombo passes Mercury the sixth and last time, about 296 km up, and looks into the dark craters at its north pole."),
             Event("Into orbit", "2026-11-21 18:24", "MPO fires its thrusters 635 km above Mercury. The burn stops early, but Mercury and the Sun hold the stack: the first capture of its kind.",
                 PlanetSlow, "Mercury", "199"),
             Event("Mio separates", "2026-12-09 22:47", "Mio separates from MPO 8,847 km above Mercury: for the first time, two craft orbit Mercury. Mio's path is ESA's forecast.",

@@ -420,7 +420,7 @@ def references(place, path, corrections, approaches, worlds, seed, extra=None, d
         km = base.horizons_at(WORLDS[body][1], SUN, np.array(times))
         bodies += [dict(id=body, center=SUN, jdTdb=jd_of(t), xKm=p[0], yKm=p[1], zKm=p[2]) for t, p in zip(times, km.tolist())]
         print(f"{NAMES[body]}: {dates} dates", flush=True)
-    doc = dict(source=f"written by tools/missions/build_{place.key}_paths.py reference; geometric, J2000 ecliptic, km, TDB",
+    doc = dict(source=f"written by tools/missions/{getattr(place, 'tool', f'build_{place.key}_paths.py')} reference; geometric, J2000 ecliptic, km, TDB",
                notes="rows: the original sources, before any move; movedKm: how far the joins move the path then. worlds: JPL Horizons. events: the closest approaches to the center, from the sources.",
                corrections=corrections, rows=rows, worlds=bodies,
                events=[dict(body=b, name=NAMES[b], utc=utc_text(when, 1), jdTdb=jd_of(when), centerKm=round(km, 4)) for b, when, km, _ in approaches], **(extra or {}))
