@@ -1,7 +1,7 @@
 # SolarSystem3D spacecraft missions: design
 
 **Date:** 2026-12-15
-**Status:** approved by the owner 2026-12-15. Stages 1 and 2 are built and on GitHub (2026-12-16). Stage 3 is split into four groups; the first, Mars, is built and on GitHub (2026-12-16). The second, the outer planets, is split in two (owner, 2026-12-17): B1, Cassini and Huygens, is built, tried by the owner and on GitHub (2026-12-17); B2, Pioneer 10 and 11, Galileo with its probe, New Horizons and Juno, is built, tried by the owner and on GitHub (2026-12-19). The third, asteroids, a comet, Mercury and Venus, is split in two (owner, 2026-12-19): C1, NEAR Shoemaker, Rosetta, Hayabusa2, OSIRIS-REx and Dawn, with real shapes, is built and on GitHub, released as v1.3.0 (2026-12-20); C2, Mariner 2, Magellan, MESSENGER, Akatsuki and BepiColombo with Mio, is built on a local branch (2026-12-21), not yet tried by the owner and not pushed.
+**Status:** approved by the owner 2026-12-15. Stages 1 and 2 are built and on GitHub (2026-12-16). Stage 3 is split into four groups; the first, Mars, is built and on GitHub (2026-12-16). The second, the outer planets, is split in two (owner, 2026-12-17): B1, Cassini and Huygens, is built, tried by the owner and on GitHub (2026-12-17); B2, Pioneer 10 and 11, Galileo with its probe, New Horizons and Juno, is built, tried by the owner and on GitHub (2026-12-19). The third, asteroids, a comet, Mercury and Venus, is split in two (owner, 2026-12-19): C1, NEAR Shoemaker, Rosetta, Hayabusa2, OSIRIS-REx and Dawn, with real shapes, is built and on GitHub, released as v1.3.0 (2026-12-20); C2, Mariner 2, Magellan, MESSENGER, Akatsuki and BepiColombo with Mio, is built, tried by the owner and on GitHub, released as v1.4.0 (2026-12-21). The fourth, the Moon, is planned (2026-12-21): the owner brought Apollo and Chang'e into it from stage 4 and raised the data limit to 30 MB (§6.6, §7).
 **Repos:** C:\repos\SolarSystem3D (main f5914a9) and C:\repos\AstroCore (main 92b461c)
 
 Choices marked **(my call)** were made by Claude, not by the owner. Change any of them.
@@ -181,7 +181,7 @@ keyboard, and nothing is shown by color alone.
   published positions and speeds.
 - Each shows "Calculated, not tracked" and its expected error, measured by running the same method on tracked missions.
   Interplanetary limit: 0.3% of the path's length. A method that misses its limit is not shipped without asking the owner.
-- Moon missions need their own limit. At the start of stage 4, measure the method on Artemis II and Chandrayaan-3, then
+- Moon missions need their own limit. At the start of stage 4 (for the Moon: in part 1 of stage 3D, owner 2026-12-21), measure the method on Artemis II and Chandrayaan-3, then
   ask the owner to approve a number before any are shipped.
 - Not used for craft that ran their engines for long stretches, because gravity alone would be wrong.
 - Launch, arrival and landing times and places come from a named published source, recorded in a credits file.
@@ -194,7 +194,7 @@ keyboard, and nothing is shown by color alone.
 - Where no tracked descent exists, a dashed line goes from arrival to the site, and the message says so.
 
 ### 6.6 Size and speed limits
-- All planet and mission data together: at most 20 MB added to the installer **(my call)**.
+- All planet and mission data together: at most 30 MB added to the installer, compressed. It was 20 MB **(my call)**; at 19.1 MB the owner raised it to 30 MB (2026-12-21).
 - Drawing a mission slows the view by at most 10%.
 
 ## 7. Missions and stages
@@ -213,13 +213,13 @@ Each stage is built, checked and tried by the owner before the next one starts.
 - Mars: Pathfinder, Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance, Tianwen-1 (China).
 - Venus and Mercury: Mariner 2, MESSENGER, BepiColombo.
 - Comets and asteroids: NEAR Shoemaker, Rosetta and Philae, Hayabusa2, OSIRIS-REx, Dawn.
-- Moon: Artemis I and II, Chandrayaan-3.
+- Moon: Artemis I and II, Chandrayaan-3, and GRAIL (owner's extra, 2026-12-21). The owner moved Apollo and Chang'e here from stage 4 (2026-12-21): calculated, after the owner approves the method's error limit.
 
 **Stage 4, calculated**
 - Mars: Mariner 4, Viking 1 and 2.
 - Venus: Venera 7, 9, 10, 13 and 14; Vega 1 and 2. Both Vegas flew on to Halley's Comet in 1986. That leg is left out and
   the app says so **(my call)**; it would need a corrected Halley and a calculated swing past Venus.
-- Moon: Apollo 8 and 10 to 17; Chang'e 3, 4, 5 and 6 (China).
+- Moon: Apollo 8 and 10 to 17; Chang'e 3, 4, 5 and 6 (China). Moved to stage 3D by the owner on 2026-12-21.
 
 **Left out for now:** Tianwen-2, because its path has not been published and I have not found enough to calculate it.
 
