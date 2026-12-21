@@ -70,6 +70,12 @@ public class PlanetLapseTests(ITestOutputHelper output)
     [InlineData("magellan", "1990-10-01", "299", "1 hour / s", 60, "Magellan circles Venus")]
     [InlineData("magellan", "1990-10-01", "299", "10 minutes / s", 30, "")] // 20 seconds a turn: let go, and shown as it is
     [InlineData("magellan", "1990-10-01", "299", "10 minutes / s", 60, "")]
+    [InlineData("grail", "2012-06-01", "301", "auto", 30, "Ebb circles the Moon")] // 113 minutes round, at the Moon (stage 3D, Review Focus 4)
+    [InlineData("grail", "2012-06-01", "301", "auto", 60, "Ebb circles the Moon")]
+    [InlineData("grail", "2012-06-01", "301", "1 hour / s", 30, "Ebb circles the Moon")] // 1.9 seconds a turn: held
+    [InlineData("grail", "2012-06-01", "301", "1 hour / s", 60, "Ebb circles the Moon")]
+    [InlineData("grail", "2012-06-01", "301", "10 minutes / s", 30, "")] // 11 seconds a turn: shown as it is
+    [InlineData("grail", "2012-06-01", "301", "10 minutes / s", 60, "")]
     public void NothingGoesRoundFasterThanOnceInFourSecondsAroundAPlanet(string mission, string utc, string planet, string speed, int pictures, string says) => TestApp.OnUiThread(() =>
     {
         var s = Started(Get(mission), utc);

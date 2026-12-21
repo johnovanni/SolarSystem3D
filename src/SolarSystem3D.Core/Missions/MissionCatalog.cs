@@ -41,6 +41,41 @@ public static class MissionCatalog
     private const string AkatsukiSource = "The ISAS, JAXA and JPL navigation team's reconstruction, to April 2024, and JAXA's forecast (JPL Horizons)";
     // Where the path ends: Horizons' file jumps 456 million km on 2025-07-30 at 22:40 UTC (AKATSUKI-CREDITS.md).
     private static readonly DateTime AkatsukiEnd = new(2025, 7, 30, 20, 58, 0, DateTimeKind.Utc);
+
+    /// <summary>The missions to the Moon. Their paths are seen from Earth (<see cref="PathTrack.WholeFrameId"/>).</summary>
+    private const string MoonGroup = "The Moon";
+
+    /// <summary>A close pass of the Moon is slow from six hours before it to six after: the Moon grows and shrinks over a day.</summary>
+    private static readonly TimeSpan MoonPassSlow = TimeSpan.FromHours(6);
+
+    private const string ArtemisOneSource = "NASA/JSC navigation, as flown (JPL Horizons)";
+    private const string ChandrayaanSource = "ISRO's and JPL's navigation (ISRO/JPLNAV), by way of JPL Horizons";
+    private const string ArtemisTwoSource = "NASA/JSC and JPL navigation (JPL Horizons)";
+    private const string GrailSource = "JPL's navigation (JPL Horizons)";
+
+    /// <summary>The impacts of GRAIL, from Horizons' notes: Ebb at 22:29:54.430 TDB (22:28:48.2 UTC), Flow at 22:30:23.085 TDB (22:29:16.9 UTC), each the end of its path; to the second before.</summary>
+    private static readonly DateTime EbbEnd = new(2012, 12, 17, 22, 28, 48, DateTimeKind.Utc), FlowEnd = new(2012, 12, 17, 22, 29, 16, DateTimeKind.Utc);
+
+    private static readonly IReadOnlyDictionary<PathLabel, string> GrailAccuracy = new Dictionary<PathLabel, string>
+    {
+        [PathLabel.Tracked] = "JPL's navigation, fitted to the tracking. It is shown to within 1 km.",
+        [PathLabel.Calculated] = "An hour where two of JPL's solutions meet, up to 25 km apart: the path is eased from one onto the next.",
+    };
+
+    /// <summary>The end of Artemis II's path, minutes before the entry into Earth's air: its last second.</summary>
+    private static readonly DateTime ArtemisTwoEnd = new(2026, 4, 10, 23, 48, 51, DateTimeKind.Utc);
+
+    /// <summary>The end of the propulsion module's path, when it left the Moon's pull for an orbit around Earth: its last second. Vikram stays on the ground till then.</summary>
+    private static readonly DateTime ChandrayaanEnd = new(2023, 11, 10, 6, 57, 51, DateTimeKind.Utc);
+
+    private static readonly IReadOnlyDictionary<PathLabel, string> ChandrayaanAccuracy = new Dictionary<PathLabel, string>
+    {
+        [PathLabel.Tracked] = "ISRO's and JPL's navigation, fitted to the tracking. It is shown to within 1 km.",
+        [PathLabel.Calculated] = "An hour where two of the teams' solutions meet, up to 159 km apart: the path is eased from one onto the next.",
+    };
+
+    /// <summary>The end of Artemis I's path, 360 km up, 23 minutes before the splashdown: its last second (it ends 0.8 s later).</summary>
+    private static readonly DateTime ArtemisOneEnd = new(2022, 12, 11, 17, 17, 51, DateTimeKind.Utc);
     private const string MpoSource = "ESA's flight dynamics team, to December 14, 2026, and its forecast (JPL Horizons)";
     private const string MioSource = "ESA's forecast of May 2026 (ESA's SPICE archive), read 93 minutes later (BEPICOLOMBO-CREDITS.md)";
     // Where ESA's files end, in UTC (BEPICOLOMBO-CREDITS.md).
@@ -721,6 +756,96 @@ public static class MissionCatalog
                           [PathLabel.Predicted] = "ESA's forecast of May 2026, before the arrival. Its orbit is the one Mio reached, read 93 minutes later so that Mio starts where it left MPO.",
                       } },
               ] },
+
+        // GRAIL. Every date and fact is from a page that was read, or from the path's own burns, listed in GRAIL-CREDITS.md under "Event sources".
+        new Mission("grail", "GRAIL", MoonGroup, "NASA", Utc("2011-09-10 13:08:52"), -177, Array.AsReadOnly(new[]
+        {
+            Launch("2011-09-10 14:29", "A Delta II lifted off at 13:08 UTC with the twin craft Ebb and Flow. They go to the Moon the long way, past a point 1.5 million km out."),
+            Event("Into orbit", "2011-12-31 21:22", "Ebb fires its engine under the Moon's south pole and goes into an orbit of eight hours.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Event("In orbit", "2012-01-01 22:02", "Flow goes into orbit too, 25 hours later. Lowered to about 50 km, one behind the other, the two map the Moon's gravity.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Event("The end", "2012-12-17 22:28:47", "Out of fuel, Ebb is flown into a mountain near the Moon's north pole, and Flow 29 seconds later.",
+                EndSlow, "the end", "301"),
+        })) { SearchWords = "gravity ebb flow twins moonkam", Source = GrailSource, EndUtc = FlowEnd,
+              Craft = [
+                  new MissionCraft("ebb", "Ebb", -177) { Source = GrailSource, EndUtc = EbbEnd, AccuracyOf = GrailAccuracy,
+                      EndNote = "Ebb was flown into a mountain near the Moon's north pole on December 17, 2012, as planned, at the end of the mission." },
+                  new MissionCraft("flow", "Flow", -181) { Source = GrailSource, EndUtc = FlowEnd, AccuracyOf = GrailAccuracy,
+                      EndNote = "Flow was flown into the same mountain 29 seconds after Ebb, on December 17, 2012." },
+              ] },
+
+        // Artemis I. Every date and fact is from a page that was read, listed in ARTEMIS1-CREDITS.md under "Event sources". A pass of the Moon is at the second of the
+        // path's least distance from it, and its height is the path's (tests work them out again).
+        new Mission("artemis1", "Artemis I", MoonGroup, "NASA", Utc("2022-11-16 06:47:44"), -1023, Array.AsReadOnly(new[]
+        {
+            Launch("2022-11-16 08:46", "NASA's SLS rocket lifted off at 06:47 UTC with Orion, and no crew. The path starts two hours later, after the burn toward the Moon."),
+            Event("Past the Moon", "2022-11-21 12:57:37", "Orion fires its engine and swings past the Moon about 130 km up, on its way into a wide orbit around it.",
+                MoonPassSlow, "the Moon", "301"),
+            Event("Farthest from Earth", "2022-11-28 21:06:21", "In its wide orbit around the Moon, Orion is about 432,000 km from Earth's surface: farther than any craft built for people had gone.",
+                DaySlow, "the farthest point", null),
+            Event("Past the Moon again", "2022-12-05 16:43:57", "Orion swings past the Moon again, about 130 km up, and fires its engine for home.",
+                MoonPassSlow, "the Moon", "301"),
+            Event("Home", "2022-12-11 17:17:50", "Orion meets Earth's air and splashes down at 17:40 UTC in the Pacific, off Baja California. The path ends here, 360 km up.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "orion sls moon", Source = ArtemisOneSource, EndUtc = ArtemisOneEnd,
+              Craft = [
+                  new MissionCraft("artemis1", "Artemis I", -1023) { Source = ArtemisOneSource, EndUtc = ArtemisOneEnd,
+                      EndNote = "Orion splashed down in the Pacific, off Baja California, at 17:40 UTC on December 11, 2022. The path ends 23 minutes before, 360 km up.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "NASA's navigation team's path, as flown, fitted to the tracking. It is shown to within 1 km.",
+                      } },
+              ] },
+
+        // Chandrayaan-3. Every date and fact is from a page that was read, or from the path's own burns, listed in CHANDRAYAAN3-CREDITS.md under "Event sources".
+        new Mission("chandrayaan3", "Chandrayaan-3", MoonGroup, "India (ISRO)", Utc("2023-07-14 09:05"), -158, Array.AsReadOnly(new[]
+        {
+            Launch("2023-07-14 09:25", "Chandrayaan-3 lifted off from Sriharikota, India, at 09:05 UTC: the lander Vikram, with a rover, on a propulsion module."),
+            Event("Toward the Moon", "2023-07-31 18:43", "After four burns that stretch its orbit around Earth, Chandrayaan-3 fires its engine toward the Moon.",
+                DaySlow, "the burn", "399"),
+            Event("Into orbit", "2023-08-05 13:57", "Chandrayaan-3 brakes for half an hour and is caught by the Moon, into a long orbit around it.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Event("The two part", "2023-08-17 07:10", "Vikram, with Pragyan inside, parts from the propulsion module about 160 km above the Moon.",
+                SeparationSlow, "the separation", "301"),
+            Event("The way down", "2023-08-23 12:13:51", "About 30 km up, Vikram fires its engines to brake, and comes down over 19 minutes.",
+                EntrySlow, "the way down", "301"),
+            Event("Landing", "2023-08-23 12:33:16", "Vikram lands near the Moon's south pole, farther south than any craft before, at a place India named Shiv Shakti Point.",
+                LandingSlow, "the landing", "301"),
+            Module(Event("Toward Earth", "2023-10-13 04:13:37", "With fuel to spare, the propulsion module leaves its orbit, to watch Earth from afar with its instrument SHAPE.",
+                DaySlow, "the burn", "301")),
+            Module(Event("Leaves the Moon", "2023-11-10 06:57:50", "After four passes of the Moon, the propulsion module leaves its pull for an orbit around Earth.",
+                EndSlow, "the end", "301")),
+        })) { SearchWords = "india isro vikram pragyan rover lander south pole shiv shakti propulsion", Source = ChandrayaanSource, EndUtc = ChandrayaanEnd,
+              Craft = [
+                  new MissionCraft("vikram", "Vikram", -158) { Source = ChandrayaanSource, EndUtc = ChandrayaanEnd, Landing = LandingSites.Vikram, AccuracyOf = ChandrayaanAccuracy,
+                      EndNote = "Vikram and Pragyan worked through one lunar day, as planned, and their instruments met all of the mission's aims (ISRO)." },
+                  new MissionCraft("module", "Propulsion module", -169) { InSentence = "The module", InTimeline = "Module", CarriedById = "vikram", Source = ChandrayaanSource, EndUtc = ChandrayaanEnd, AccuracyOf = ChandrayaanAccuracy,
+                      EndNote = "The propulsion module left the Moon's pull on November 10, 2023, for an orbit around Earth. Its path ends there." },
+              ] },
+
+        // Artemis II. Every date and fact is from a page that was read, listed in ARTEMIS2-CREDITS.md under "Event sources". The far side is at the second of the path's
+        // least distance from the Moon, and its distances are the path's (tests work them out again).
+        new Mission("artemis2", "Artemis II", MoonGroup, "NASA", Utc("2026-04-01 22:35:12"), -1024, Array.AsReadOnly(new[]
+        {
+            Launch("2026-04-02 01:59", "Artemis II lifted off at 22:35 UTC on April 1 with Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen."),
+            Event("Toward the Moon", "2026-04-02 23:51:30", "Orion fires its engine for six minutes, and the four leave Earth for the Moon.",
+                DaySlow, "the burn", "399"),
+            Event("Around the far side", "2026-04-06 23:00:46", "Orion swings around the far side, 8,280 km from the Moon's center and about 413,000 km from Earth's, and heads home.",
+                MoonPassSlow, "the Moon", "301"),
+            Event("Home", "2026-04-10 23:48:50", "Orion meets the air at 23:53 UTC and splashes down off Baja California at 00:07 UTC. The path ends here.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "orion integrity crew astronauts wiseman glover koch hansen canada sls moon", Source = ArtemisTwoSource, EndUtc = ArtemisTwoEnd,
+              Craft = [
+                  new MissionCraft("artemis2", "Artemis II", -1024) { Source = ArtemisTwoSource, EndUtc = ArtemisTwoEnd,
+                      EndNote = "Orion splashed down in the Pacific, off Baja California, at 00:07 UTC on April 11, 2026. The path ends minutes before it met the air.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "NASA's and JPL's navigation, fitted to the tracking. It is shown to within 1 km.",
+                          [PathLabel.Calculated] = "An hour where two of the teams' solutions meet, up to 818 km apart on the way out: the path is eased from one onto the next.",
+                          [PathLabel.Predicted] = "April 3 and 4: a forecast made without a burn, as two course corrections were cancelled.",
+                      } },
+              ] },
     });
 
     /// <summary>
@@ -770,6 +895,7 @@ public static class MissionCatalog
     private static MissionEvent Capsule(MissionEvent e) => e with { CraftId = "capsule" };
     private static MissionEvent Mascot(MissionEvent e) => e with { CraftId = "mascot" };
     private static MissionEvent Philae(MissionEvent e) => e with { CraftId = "philae" };
+    private static MissionEvent Module(MissionEvent e) => e with { CraftId = "module" };
     private static MissionEvent Huygens(MissionEvent e) => e with { CraftId = "huygens" };
 
     /// <summary>An event of Galileo's probe.</summary>

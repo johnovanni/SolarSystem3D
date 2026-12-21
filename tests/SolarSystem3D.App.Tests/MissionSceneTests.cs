@@ -1345,8 +1345,9 @@ public class MissionSceneTests(ITestOutputHelper output)
             output.WriteLine($"{m.Name}: {phase:F0} degrees from full, marker at {s.Controller.CraftMarker}");
             Assert.True(s.Controller.CraftMarker is not null, $"{m.Name} is hidden at its launch.");
             // OSIRIS-REx's path starts eight hours after the liftoff, 167,000 km away on the sunlit side: Earth is nearly full there. Akatsuki's starts three
-            // hours after it, 58,843 km out over the night side, 132 degrees from the Sun: Earth is a crescent there.
-            Assert.InRange(phase, (s.Camera.Position - center).Length * 149_597_870.7 > 100_000 ? 0 : 65, m.Id == "akatsuki" ? 140 : 115);
+            // hours after it, 58,843 km out over the night side, 132 degrees from the Sun: Earth is a crescent there. Artemis II's starts 3.4 hours after it, at Orion's
+            // separation from its upper stage, 118 degrees from full.
+            Assert.InRange(phase, (s.Camera.Position - center).Length * 149_597_870.7 > 100_000 ? 0 : 65, m.Id == "akatsuki" ? 140 : m.Id == "artemis2" ? 125 : 115);
             s.Vm.Clock.IsRunning = true;
             for (int k = 0; k < 150; k++)
             {

@@ -37,6 +37,26 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         return (vm, vm.Missions, system, scene);
     }
 
+    /// <summary>A mission to the Moon shows the Moon, also with moons switched off. Starting another mission, or leaving, puts the owner's switch back as it was.</summary>
+    [Fact]
+    public void TheMoonIsShownAndThenRestored()
+    {
+        var (vm, missions, _, _) = Open();
+        var artemis = MissionCatalog.All.Single(m => m.Id == "artemis1");
+        foreach (bool own in new[] { false, true })
+        {
+            vm.Display.ShowMoons = own;
+            missions.StartCommand.Execute(artemis);
+            Assert.True(vm.Display.ShowMoons);
+            missions.StartCommand.Execute(Voyager1);
+            Assert.Equal(own, vm.Display.ShowMoons);
+            missions.StartCommand.Execute(artemis);
+            Assert.True(vm.Display.ShowMoons);
+            missions.LeaveCommand.Execute(null);
+            Assert.Equal(own, vm.Display.ShowMoons);
+        }
+    }
+
     /// <summary>A moon with a map that is near can be looked at from close by, and there is a way back.</summary>
     [Fact]
     public void AMoonBeingPassedHasACloseUp()

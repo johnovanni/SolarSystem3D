@@ -89,7 +89,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private string _findText = "";
 
     /// <summary>The headings in the order they are listed: the nearest destination first. A group that is not named here comes last.</summary>
-    private static readonly string[] GroupOrder = ["Mars", "Outer planets"];
+    private static readonly string[] GroupOrder = ["The Moon", "Mars", "Outer planets"];
 
     /// <summary>The missions found, under their headings. Inside a heading they are in the catalog's order, which is the order of launch.</summary>
     public IReadOnlyList<MissionGroup> Groups => MissionCatalog.Search(FindText).GroupBy(m => m.Group)
@@ -221,8 +221,22 @@ public sealed partial class MissionsViewModel : ObservableObject
         _main.RefreshInfo(); // at once, also if the clock runs
     }
 
+    /// <summary>The owner's own setting of the Moons switch, kept while a mission near Earth has switched it on; null otherwise.</summary>
+    private bool? _moonsBefore;
+
     private void OnMissionChanged()
     {
+        // A mission to the Moon shows the Moon, also with moons switched off; leaving it, or starting another, puts the switch back.
+        if (Current is { StaysNearEarth: true } && _moonsBefore is null)
+        {
+            _moonsBefore = _main.Display.ShowMoons;
+            _main.Display.ShowMoons = true;
+        }
+        else if (Current is not { StaysNearEarth: true } && _moonsBefore is { } before)
+        {
+            _main.Display.ShowMoons = before;
+            _moonsBefore = null;
+        }
         // With two craft each event says whose it is: "Huygens: Landing".
         Timeline = Events.Select((e, k) => new MissionEventItem(e, k == 0, k == Events.Count - 1, CraftChoices.Count > 0 ? Current!.CraftFor(e.CraftId).InTimeline : null)).ToArray();
         MarkTimeline();

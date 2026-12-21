@@ -53,7 +53,7 @@ internal sealed class StayLine : IStayPart
     {
         (_track, _bodyPositionAt, _shortest, From, To) = (track, bodyPositionAt, shortestAu, from, to);
         var known = new Dictionary<double, PathLines.Point>();
-        var (_, pieces, _) = PathLines.BuildDated(track, PathLines.SunId, double.NegativeInfinity, from, to, bodyPositionAt, new PathView(), known, shortestAu);
+        var (_, pieces, _) = PathLines.BuildDated(track, track.WholeFrameId, double.NegativeInfinity, from, to, bodyPositionAt, new PathView(), known, shortestAu);
         var runs = new List<Run>();
         for (int first = 0, count; first < pieces.Count; first += count)
         {
@@ -96,7 +96,7 @@ internal sealed class StayLine : IStayPart
                 for (int k = 0; k < run.Middles.Length; k++)
                     foreach (var p in new[] { run.Pieces[2 * k], run.Middles[k], run.Pieces[2 * k + 1] })
                         _known.TryAdd(p.Jd, p);
-                var (before, after) = PathLines.Refine(_track, PathLines.SunId, jdNow, _bodyPositionAt, _known, _shortest, run.Pieces);
+                var (before, after) = PathLines.Refine(_track, _track.WholeFrameId, jdNow, _bodyPositionAt, _known, _shortest, run.Pieces);
                 past.AddRange(before);
                 future.AddRange(after);
                 continue;

@@ -26,7 +26,7 @@ public static class MissionPace
     internal const double StayTurns = 3;
 
     /// <summary>
-    /// Where the automatic speed stops the clock: a local day after the followed craft lands (<see cref="GroundFacts.SolarDaySeconds"/>), or null for a
+    /// Where the automatic speed stops the clock: a local day after the followed craft lands (<see cref="GroundFacts.ClockStopSeconds"/>; a day on the Moon), or null for a
     /// craft that does not land, or that sinks into a planet with no ground. Choosing an event, or Play, goes on from there. It is meant for the clock running forward: the stop is the next one
     /// ahead, so it is the same from any date before it, and null from the stop itself or any later date, such as a later event the user came from or
     /// went to. Running backwards, the clock does not stop at it. Whoever moves the clock decides which way it goes; this only says where the one stop is.
@@ -37,7 +37,7 @@ public static class MissionPace
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(following);
         if (!following.Lands) return null;
-        var stop = following.Landing.TouchdownUtc.AddSeconds(GroundFacts.For(following.Landing).SolarDaySeconds);
+        var stop = following.Landing.TouchdownUtc.AddSeconds(GroundFacts.For(following.Landing).ClockStopSeconds);
         return utc < stop ? stop : null;
     }
 
@@ -111,7 +111,7 @@ public static class MissionPace
 
     /// <summary>
     /// The stretches of a path, as TT Julian dates, that stay centered on one planet without a break for more than <see cref="OrbitStayDays"/>, with that
-    /// planet: Cassini's 13 years at Saturn. Not those centered on a moon or an asteroid. The automatic speed and the view of the whole path both use them.
+    /// planet: Cassini's 13 years at Saturn, or on our Moon: GRAIL's year. Not those centered on another moon or an asteroid. The automatic speed and the view of the whole path both use them.
     /// </summary>
     internal static IReadOnlyList<(double Start, double End, string CenterId)> LongStays(PathTrack track) => LongStaysOf.GetValue(track, FindLongStays);
 
@@ -171,8 +171,8 @@ public static class MissionPace
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PathTrack, IReadOnlyList<(double Start, double End, string CenterId)>> SmallStaysOf = new();
 
-    /// <summary>The eight planets, by their Horizons ids.</summary>
-    private static readonly HashSet<string> Planets = ["199", "299", "399", "499", "599", "699", "799", "899"];
+    /// <summary>The eight planets, by their Horizons ids, and our Moon: GRAIL's year of orbits and Apollo's days around it are stays as Cassini's at Saturn.</summary>
+    private static readonly HashSet<string> Planets = ["199", "299", "399", "499", "599", "699", "799", "899", "301"];
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, IReadOnlyList<(double Start, double End)>> Stays = new();
 

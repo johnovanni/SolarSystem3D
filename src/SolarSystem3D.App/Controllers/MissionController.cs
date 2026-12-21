@@ -212,8 +212,9 @@ internal sealed class MissionController : IMissionScene
     /// </summary>
     private OrbitFrame? WholeOrbits => Extent().OrbitsAt(_vm.Clock.JulianDateTT);
 
-    /// <summary>What the whole path is centered on: the body orbited, as Saturn for Cassini's 13 years, and otherwise the Sun.</summary>
-    private CelestialBody WholePathCenter() => WholeOrbits is { } orbits ? Body(orbits.BodyId) : _scene.System!.Sun;
+    /// <summary>What the whole path is centered on: the body orbited, as Saturn for Cassini's 13 years, and otherwise the Sun, or Earth for a mission to the Moon.</summary>
+    private CelestialBody WholePathCenter() =>
+        WholeOrbits is { } orbits ? Body(orbits.BodyId) : Extent().FrameBodyId is var id && id != PathLines.SunId ? Body(id) : _scene.System!.Sun;
 
     /// <summary>
     /// In the whole path the clock can run into a long stay in orbit, or back out of it. The view is then centered on the body orbited, or on the Sun again,

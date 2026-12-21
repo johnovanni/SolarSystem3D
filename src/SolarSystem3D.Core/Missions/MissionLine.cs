@@ -5,7 +5,7 @@ namespace SolarSystem3D.Core.Missions;
 /// <summary>Where a spacecraft's path is seen from.</summary>
 public enum PathFrame
 {
-    /// <summary>The whole path, as seen from the Sun.</summary>
+    /// <summary>The whole path, as seen from the Sun, or from Earth for a mission that stays near it (<see cref="PathTrack.WholeFrameId"/>).</summary>
     Sun,
     /// <summary>While the craft is in a planet's flyby window (or Earth's, after launch), that window only, as seen from the planet. Otherwise as <see cref="Sun"/>.</summary>
     Flyby,
@@ -85,7 +85,7 @@ public sealed class MissionLine
         _stays = stays;
     }
 
-    /// <summary>The body the line is drawn around: "10" for the Sun, or the planet being passed. Null while there is no line.</summary>
+    /// <summary>The body the line is drawn around: "10" for the Sun, "399" for Earth (the whole path of a mission to the Moon), or the planet being passed. Null while there is no line.</summary>
     public string? FrameBodyId { get; private set; }
 
     /// <summary>
@@ -143,7 +143,7 @@ public sealed class MissionLine
     /// </summary>
     public bool CanWait(double jdNow, PathFrame seenFrom) =>
         FrameBodyId is { } body && PartAt(jdNow) is var part && part == _part && (part != Part.Flying || _track.Covers(jdNow)) && body != _landing?.BodyId &&
-        body == (seenFrom == PathFrame.Flyby ? NearAt(part, jdNow) : PathLines.SunId);
+        body == (seenFrom == PathFrame.Flyby ? NearAt(part, jdNow) : _track.WholeFrameId);
 
     private Part PartAt(double jdNow) => _landing is not null && jdNow >= _landing.LandedJd && jdNow <= _endJd ? Part.Landed : _track.IsInGap(jdNow) ? Part.InOrbit : Part.Flying;
 
@@ -169,7 +169,8 @@ public sealed class MissionLine
         // Where the line ends: at the craft, at the landing place, or where the craft went into orbit.
         string near = NearAt(part, jdNow);
         double end = part switch { Part.Landed => _landing!.LandedJd, Part.InOrbit => PathLines.Span(_track, near, jdNow).To, _ => jdNow };
-        string frame = seenFrom == PathFrame.Flyby ? near : PathLines.SunId;
+        // The whole path is seen from the Sun, or from Earth for a mission that stays near it (PathTrack.WholeFrameId).
+        string frame = seenFrom == PathFrame.Flyby ? near : _track.WholeFrameId;
         var center = (frame == PathLines.SunId ? Vector3d.Zero : _bodyPositionAt(frame, jdClock)) - origin;
         bool changed = center != CenterInScene;
         CenterInScene = center;
@@ -205,7 +206,7 @@ public sealed class MissionLine
             // On the way down to a small world, the orbits before it would turn with its ground, round and round.
             if (placed is not null && _landing!.IsOnASmallWorld && end >= _landing.FromJd) from = Math.Max(from, _landing.FromJd);
             double shortest = _landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu, kept = double.PositiveInfinity;
-            var stays = frame == PathLines.SunId && placed is null ? Stays(from, to, end, _track.Covers(end) ? craft : null, view, ref kept) : null;
+            var stays = frame == _track.WholeFrameId && placed is null ? Stays(from, to, end, _track.Covers(end) ? craft : null, view, ref kept) : null;
             var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known, shortest, placed, stays);
             clearance = Math.Min(clearance, kept);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
@@ -247,7 +248,8 @@ public sealed class MissionLine
         if (_stays.Ready() is not { } parts)
         {
             _waits = true;
-            foreach (var (start, stop, _) in MissionPace.LongStays(_track)) stays.Add((start, stop, [], []));
+            foreach (var (start, stop, center) in MissionPace.LongStays(_track))
+                if (center != _track.WholeFrameId) stays.Add((start, stop, [], []));
             return stays;
         }
         if (parts.Count == 0) return null;

@@ -349,7 +349,7 @@ public class MissionPaceTests(ITestOutputHelper output)
     [Fact]
     public void TheVoyagersNeverStop()
     {
-        foreach (var m in MissionCatalog.All.Where(m => m.Landing is null))
+        foreach (var m in MissionCatalog.All.Where(m => m.Landing is null && !m.Main.Lands))
             foreach (var utc in new[] { DateTime.MinValue, m.Events[0].Utc, m.Events[^1].Utc, End, DateTime.MaxValue })
                 Assert.Null(MissionPace.StopAfter(m, m.Main, utc));
     }

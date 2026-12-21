@@ -167,6 +167,15 @@ public static class LandingSites
     /// </summary>
     public static LandingSite Capsule { get; } = new(GroundFacts.EarthId, 40.2013, 246.7917, Utc(2023, 9, 24, 14, 55, 34, 822), "Utah Test and Training Range") { IsPublished = false };
 
+    /// <summary>
+    /// Vikram, Chandrayaan-3's lander, at the place in JPL Horizons' notes, "-69.373 deg. (S), 32.319 deg. (E)", which India named Shiv Shakti Point. The touchdown is
+    /// where its path stops falling and moves only as the ground turns (tools/missions/build_moon_paths.py chandrayaan3). It is not one of <see cref="All"/>, the Mars landers.
+    /// </summary>
+    public static LandingSite Vikram { get; } = new(GroundFacts.MoonId, -69.373, 32.319, Utc(2023, 8, 23, 12, 33, 16), "Shiv Shakti Point, near the Moon's south pole")
+    {
+        ShownDecimals = 3,
+    };
+
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);
 }

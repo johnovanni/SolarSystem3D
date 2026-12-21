@@ -19,6 +19,12 @@ public sealed class PathExtent
 
     private const double StepDays = 30;
 
+    /// <summary>The same for a mission that stays near Earth, whose whole path is seen from Earth: a trip to the Moon and back takes days.</summary>
+    private const double NearEarthStepDays = 0.1;
+
+    /// <summary>The Moon's greatest distance from Earth, in AU (406,000 km): the least that the view of such a mission shows.</summary>
+    private const double MoonOrbitAu = 406_000 / 149_597_870.7;
+
     /// <summary>A sample of a long stay in orbit every 6 hours, kept if it is the farthest out in one of 400 directions.</summary>
     private const double OrbitStepDays = 0.25;
     private const int OrbitDirections = 400;
@@ -56,7 +62,8 @@ public sealed class PathExtent
         // A sample every 30 days, and the edges of every gap, which a sample can miss by weeks: the last place before the craft went into orbit
         // and the first after it. (The end of the path is held by FlownBy itself, once the date reaches it.)
         var dates = new List<double>();
-        for (double jd = track.StartJd; jd < track.EndJd; jd += StepDays) dates.Add(jd);
+        double step = track.WholeFrameId == PathLines.SunId ? StepDays : NearEarthStepDays;
+        for (double jd = track.StartJd; jd < track.EndJd; jd += step) dates.Add(jd);
         foreach (var (before, after) in track.Stretches.Zip(track.Stretches.Skip(1)).Where(p => p.First.End != p.Second.Start))
             dates.AddRange([before.End, after.Start]);
         foreach (double jd in dates.Order().Distinct())
@@ -151,7 +158,14 @@ public sealed class PathExtent
     /// <summary>Whether the usual direction is within 15 degrees of the plane that this one is square to.</summary>
     private bool IsEdgeOn(Vector3d facing) => Math.Abs(Vector3d.Dot(ViewDirection, facing)) < Math.Sin(15 * Frames.Deg);
 
-    /// <summary>Points from the Sun that the view must hold on a date: first the 48 points of the orbit that frames the path, then the path flown so far.</summary>
+    /// <summary>
+    /// The body the whole path is seen from (<see cref="PathTrack.WholeFrameId"/>): the Sun, or Earth for a mission that stays near it. <see cref="FlownBy"/> is from its center.
+    /// </summary>
+    public string FrameBodyId => _track.WholeFrameId;
+
+    /// <summary>
+    /// Points from the center of <see cref="FrameBodyId"/> that the view must hold on a date: first the 48 points of the orbit that frames the path, then the path flown so far.
+    /// </summary>
     public IEnumerable<Vector3d> FlownBy(double jdTT)
     {
         foreach (var p in _orbit) yield return p;
@@ -163,9 +177,10 @@ public sealed class PathExtent
         if (jdTT >= _track.StartJd && _track.Covers(Math.Min(jdTT, _track.EndJd))) yield return At(Math.Min(jdTT, _track.EndJd));
     }
 
-    /// <summary>The orbit of the farthest planet that the path visits, if all of them are inside Jupiter's orbit, and otherwise Jupiter's.</summary>
+    /// <summary>The orbit of the farthest planet that the path visits, if all of them are inside Jupiter's orbit, and otherwise Jupiter's; the Moon's for a mission that stays near Earth.</summary>
     private static double OrbitRadiusAu(PathTrack track, Func<string, double, Vector3d> bodyPositionAt)
     {
+        if (track.WholeFrameId == PathLines.EarthId) return MoonOrbitAu; // a mission to the Moon is framed by the Moon's orbit around Earth
         var planets = track.Stretches.Select(s => s.CenterId).Where(id => id != "10").Distinct().ToList();
         // A craft that stays at an asteroid or a comet goes as far out as that does.
         if (MissionPace.SmallStays(track).Count > 0)
@@ -280,7 +295,7 @@ public sealed class PathExtent
         return (low + high) / 2;
     }
 
-    private Vector3d At(double jd) => _track.HeliocentricAt(jd, id => _bodyPositionAt(id, jd));
+    private Vector3d At(double jd) => PathLines.PositionIn(_track, _track.WholeFrameId, jd, _bodyPositionAt);
 }
 
 /// <summary>What frames the view of the whole path while a craft is in orbit for years: all of its orbits around one body.</summary>

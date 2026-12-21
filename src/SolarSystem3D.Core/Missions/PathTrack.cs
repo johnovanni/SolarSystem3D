@@ -30,7 +30,17 @@ public sealed class PathTrack
                 stretches.Add((p.Start, p.End, p.Label, p.CenterId));
         }
         Stretches = stretches;
+        WholeFrameId = stretches.All(s => s.CenterId is EarthId or MoonId) && stretches.Any(s => s.CenterId == MoonId) ? EarthId : SunId;
     }
+
+    private const string EarthId = "399", MoonId = "301";
+
+    /// <summary>
+    /// What the whole path is drawn as seen from: Earth ("399") for a craft that goes to the Moon and never leaves Earth and the Moon, as every piece of its track is centered
+    /// on one of them and some on the Moon (the missions to the Moon); otherwise the Sun ("10"), also for a craft only ever near Earth, as OSIRIS-REx's capsule. Seen from
+    /// the Sun, a trip of days to the Moon would be a smear along Earth's own path.
+    /// </summary>
+    public string WholeFrameId { get; }
 
     /// <summary>The pieces in time order, for joining the tracks of a moon from several files.</summary>
     internal IReadOnlyList<Piece> Pieces => _pieces;

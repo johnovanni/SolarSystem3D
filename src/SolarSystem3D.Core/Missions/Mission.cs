@@ -62,6 +62,12 @@ public sealed record Mission(
     }
     private readonly IReadOnlyList<MissionCraft>? _craft;
 
+    /// <summary>
+    /// Whether every craft of the mission stays near Earth and the Moon, so that its whole path is drawn as seen from Earth (<see cref="PathTrack.WholeFrameId"/>), and the
+    /// Moon is shown while it is on.
+    /// </summary>
+    public bool StaysNearEarth => Craft.All(c => PathData.Default.Track(c.NaifId).WholeFrameId == PathLines.EarthId);
+
     /// <summary>The main craft: the first of <see cref="Craft"/>.</summary>
     public MissionCraft Main => Craft[0];
 

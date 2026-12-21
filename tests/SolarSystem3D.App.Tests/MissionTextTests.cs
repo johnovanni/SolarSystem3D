@@ -211,20 +211,23 @@ public class MissionTextTests
     public void TheListIsGroupedAndCanBeSearched()
     {
         var missions = TestApp.ViewModel(out _).Missions;
-        Assert.Equal(["Mars", "Outer planets", "Asteroids and comets", "Mercury and Venus"], missions.Groups.Select(g => g.Name));
-        Assert.Equal(["NEAR Shoemaker", "Rosetta and Philae", "Dawn", "Hayabusa2", "OSIRIS-REx"], missions.Groups[2].Missions.Select(m => m.Mission.Name));
-        Assert.Equal(["Mariner 2", "Magellan", "MESSENGER", "Akatsuki", "BepiColombo"], missions.Groups[3].Missions.Select(m => m.Mission.Name));
-        Assert.Equal(["Pioneer 10", "Pioneer 11", "Voyager 1", "Voyager 2", "Galileo", "Cassini–Huygens", "New Horizons", "Juno"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
-        Assert.Equal("NASA, launched 1972", missions.Groups[1].Missions[0].Mission.FlownBy);
+        Assert.Equal(["The Moon", "Mars", "Outer planets", "Asteroids and comets", "Mercury and Venus"], missions.Groups.Select(g => g.Name)); // the nearest first
+        Assert.Equal(MissionCatalog.All.Where(m => m.Group == "The Moon").Select(m => m.Name), missions.Groups[0].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["NEAR Shoemaker", "Rosetta and Philae", "Dawn", "Hayabusa2", "OSIRIS-REx"], missions.Groups[3].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Mariner 2", "Magellan", "MESSENGER", "Akatsuki", "BepiColombo"], missions.Groups[4].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Pioneer 10", "Pioneer 11", "Voyager 1", "Voyager 2", "Galileo", "Cassini–Huygens", "New Horizons", "Juno"], missions.Groups[2].Missions.Select(m => m.Mission.Name));
+        Assert.Equal("NASA, launched 1972", missions.Groups[2].Missions[0].Mission.FlownBy);
         // Inside Mars, in order of launch, as the catalog has them.
-        var mars = missions.Groups[0].Missions.Select(m => m.Mission).ToList();
+        var mars = missions.Groups[1].Missions.Select(m => m.Mission).ToList();
         Assert.Equal(["Mars Pathfinder", "Spirit", "Opportunity", "Phoenix", "Curiosity", "InSight", "Tianwen-1", "Perseverance"], mars.Select(m => m.Name));
         Assert.Equal(mars.OrderBy(m => m.LaunchUtc), mars);
         Assert.Equal(MissionCatalog.All.Where(m => m.Group == "Mars"), mars);
         Assert.Equal("", missions.NothingFound);
 
-        missions.FindText = "rover"; // the kind of craft, and a place
-        Assert.Equal(["Mars Pathfinder", "Spirit", "Opportunity", "Curiosity", "Tianwen-1", "Perseverance"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
+        missions.FindText = "rover"; // the kind of craft, and a place: Chandrayaan-3 carried the rover Pragyan
+        Assert.Equal(["The Moon", "Mars"], missions.Groups.Select(g => g.Name));
+        Assert.Equal(["Chandrayaan-3"], missions.Groups[0].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Mars Pathfinder", "Spirit", "Opportunity", "Curiosity", "Tianwen-1", "Perseverance"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
         missions.FindText = "China";
         Assert.Equal(["Tianwen-1"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
         missions.FindText = "Saturn"; // the hint under the box
@@ -237,7 +240,7 @@ public class MissionTextTests
         Assert.Empty(missions.Groups);
         Assert.Equal("No mission found for \"Apollo\".", missions.NothingFound);
         missions.FindText = "";
-        Assert.Equal([8, 8, MissionCatalog.All.Count(m => m.Group == "Asteroids and comets"), MissionCatalog.All.Count(m => m.Group == "Mercury and Venus")], missions.Groups.Select(g => g.Missions.Count));
+        Assert.Equal([MissionCatalog.All.Count(m => m.Group == "The Moon"), 8, 8, MissionCatalog.All.Count(m => m.Group == "Asteroids and comets"), MissionCatalog.All.Count(m => m.Group == "Mercury and Venus")], missions.Groups.Select(g => g.Missions.Count));
         Assert.Equal("", missions.NothingFound);
     }
 
@@ -246,14 +249,14 @@ public class MissionTextTests
     public void TheListMarksTheMissionThatIsOn()
     {
         var missions = TestApp.ViewModel(out _).Missions;
-        var (one, two) = (missions.Groups[1].Missions[2], missions.Groups[1].Missions[3]); // the Voyagers, after the Pioneers
+        var (one, two) = (missions.Groups[2].Missions[2], missions.Groups[2].Missions[3]); // the Voyagers, after the Pioneers
         Assert.Equal((false, "Voyager 1, NASA, launched 1977"), (one.IsOn, one.SpokenName));
         missions.StartCommand.Execute(Voyager1);
         Assert.Equal((true, false, "Voyager 1, NASA, launched 1977, showing now"), (one.IsOn, two.IsOn, one.SpokenName));
         missions.FindText = "Triton";
         missions.StartCommand.Execute(Voyager2);
         missions.FindText = "";
-        Assert.Same(one, missions.Groups[1].Missions[2]);
+        Assert.Same(one, missions.Groups[2].Missions[2]);
         Assert.Equal((false, true), (one.IsOn, two.IsOn));
         missions.LeaveCommand.Execute(null);
         Assert.False(one.IsOn || two.IsOn);

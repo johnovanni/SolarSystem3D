@@ -81,7 +81,7 @@ public sealed class TimeLapse
         AdvanceCraft(jdTT, speed, realSeconds);
         AdvanceMarker(jdTT, realSeconds);
         AdvanceWorld(jdTT, speed, realSeconds);
-        Note = HoldsCraft ? $"{craft!.Name} circles {(world is null ? planet!.Value.Name : InText(world))} about every {Hours(SaidHours(TripHours!.Value, realSeconds))}: too fast to show"
+        Note = HoldsCraft ? $"{craft!.Name} circles {(world is null ? planet!.Value.Id == "301" ? "the Moon" : planet!.Value.Name : InText(world))} about every {Hours(SaidHours(TripHours!.Value, realSeconds))}: too fast to show"
             : HoldsWorld ? $"{world!.Name} turns once in {Hours(24 * TurnDays(world.Spin!, jdTT))}: too fast to show" : "";
     }
 

@@ -170,6 +170,9 @@ public class RideCameraTests(ITestOutputHelper output)
 
     private static Vector3d CraftAt(Mission m, double jd) => PathData.Default.Track(m.NaifId).HeliocentricAt(jd, id => Bodies.PositionAt(id, jd));
 
+    /// <summary>The same from the center of what the whole path is seen from: the Sun, or Earth for a mission to the Moon (<see cref="PathTrack.WholeFrameId"/>).</summary>
+    private static Vector3d CraftInWholeFrame(Mission m, double jd) => CraftAt(m, jd) - (m.StaysNearEarth ? Bodies.PositionAt("399", jd) : Vector3d.Zero);
+
     /// <summary>Flies a mission at the automatic speed with the camera guided, and calls back at each frame.</summary>
     private static void Ride(Mission m, double framesPerSecond, bool backwards, DateTime from, DateTime to, Action<DateTime, CameraPose, Vector3d> seen)
     {
@@ -540,9 +543,9 @@ public class RideCameraTests(ITestOutputHelper output)
                 double now = AstroTime.ToJulianDayTT(new DateTime(year, 12, 1, 0, 0, 0, DateTimeKind.Utc));
                 double distance = RideCamera.FitDistance(extent.FlownBy(now), direction, up, across, upward);
                 // The orbit that frames the path: Jupiter's for the Voyagers, and Mars's (1.666 AU at its farthest) for the missions that stay inside it.
-                double ring = m.Group == "Asteroids and comets" ? Farthest(m) : m.Group == "Mercury and Venus" ? 1.017 : m.Landing is null ? 5.2 : 1.666; // and for those that stay at an asteroid or a comet, as far as they go; Earth's for the inner planets
-                var flown = Enumerable.Range(0, 3000).Select(k => track.StartJd + k * 9.0).Where(jd => jd <= now && jd < track.EndJd && track.Covers(jd))
-                    .Select(jd => CraftAt(m, jd)).Concat(Enumerable.Range(0, 90).Select(k => Direction(4 * k, 0) * ring)).ToList();
+                double ring = m.StaysNearEarth ? 406_000 / 149_597_870.7 : m.Group == "Asteroids and comets" ? Farthest(m) : m.Group == "Mercury and Venus" ? 1.017 : m.Landing is null ? 5.2 : 1.666; // and for those that stay at an asteroid or a comet, as far as they go; Earth's for the inner planets; the Moon's, seen from Earth, for the missions to it
+                var flown = Enumerable.Range(0, 3000).Select(k => track.StartJd + k * (m.StaysNearEarth ? 0.5 : 9.0)).Where(jd => jd <= now && jd < track.EndJd && track.Covers(jd))
+                    .Select(jd => CraftInWholeFrame(m, jd)).Concat(Enumerable.Range(0, 90).Select(k => Direction(4 * k, 0) * ring)).ToList();
                 double widest = flown.Max(p => Math.Max(Math.Abs(Vector3d.Dot(p, right)) / across, Math.Abs(Vector3d.Dot(p, up)) / upward)
                                                / (distance + Vector3d.Dot(p, direction)));
                 Assert.All(flown, p => Assert.True(distance + Vector3d.Dot(p, direction) > 0));
@@ -586,7 +589,7 @@ public class RideCameraTests(ITestOutputHelper output)
             var direction = extent.ViewDirection;
             var up = RideCamera.Level(direction, North, 180);
             var right = Vector3d.Cross(direction, up);
-            Assert.True(Vector3d.Dot(CraftAt(m, track.EndJd - 1e-4), right) < 0); // the last moment of the path (a day before is in Tianwen-1's gap)
+            Assert.True(Vector3d.Dot(CraftInWholeFrame(m, track.EndJd - 1e-4), right) < 0, m.Name); // the last moment of the path (a day before is in Tianwen-1's gap)
             foreach (int year in new[] { 1960, 1978, 1981, 1990, 2026, 2049 })
             {
                 double now = AstroTime.ToJulianDayTT(new DateTime(year, 12, 1, 0, 0, 0, DateTimeKind.Utc));

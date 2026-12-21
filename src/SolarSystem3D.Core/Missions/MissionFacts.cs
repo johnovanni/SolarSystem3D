@@ -168,7 +168,8 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
             double siteKm = (position - (craft.BodyPositionAt(landing.BodyId, jd) + landing.FromCenterAt(jd))).Length * AuKm;
             return facts with
             {
-                Kind = MissionFactsKind.Descending, Nearest = body == nearest.Body ? nearest : NearestOf([body])!, Site = landing, SiteKm = siteKm,
+                // Coming down on our Moon, the Moon is the body landed on, and is not named again as Earth's moon.
+                Kind = MissionFactsKind.Descending, Nearest = body == nearest.Body ? nearest : NearestOf([body])!, Moon = facts.Moon?.Body == body ? null : facts.Moon, Site = landing, SiteKm = siteKm,
                 GroundSpeed = SpeedOverTheGround(craft, landing, utc), AccuracyNote = craft.AccuracyNote,
             };
         }

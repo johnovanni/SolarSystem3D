@@ -25,6 +25,15 @@ public static class PathLines
     /// <summary>The Sun's Horizons id: the frame for the whole path.</summary>
     public const string SunId = "10";
 
+    /// <summary>Earth's and the Moon's Horizons ids. Earth is the frame for the whole path of a mission that stays near it (<see cref="PathTrack.WholeFrameId"/>).</summary>
+    public const string EarthId = "399", MoonId = "301";
+
+    /// <summary>
+    /// Whether a stretch centered on a body is drawn in a frame: in the Sun's every stretch is, and in a body's those centered on it. In Earth's, those centered on the
+    /// Moon too, so that a mission to the Moon is one line as seen from Earth.
+    /// </summary>
+    public static bool Shows(string frameBodyId, string centerId) => frameBodyId == SunId || centerId == frameBodyId || (frameBodyId == EarthId && centerId == MoonId);
+
     private const double AuKm = 149_597_870.7;
 
     /// <summary>The most a solid piece's length may be, as a part of its distance from what it is near.</summary>
@@ -154,11 +163,11 @@ public static class PathLines
         bool inGap = track.IsInGap(jdNow);
         for (int k = 0; k < all.Count; k++)
         {
-            if (all[k].CenterId != bodyId) continue;
+            if (!Shows(bodyId, all[k].CenterId)) continue;
             if (inGap ? !(all[k].End < jdNow && all[k + 1].Start > jdNow) : !(all[k].Start <= jdNow && jdNow <= all[k].End)) continue;
             int first = k, last = k;
-            while (first > 0 && all[first - 1].End == all[first].Start && all[first - 1].CenterId == bodyId) first--;
-            while (last + 1 < all.Count && all[last].End == all[last + 1].Start && all[last + 1].CenterId == bodyId) last++;
+            while (first > 0 && all[first - 1].End == all[first].Start && Shows(bodyId, all[first - 1].CenterId)) first--;
+            while (last + 1 < all.Count && all[last].End == all[last + 1].Start && Shows(bodyId, all[last + 1].CenterId)) last++;
             return (all[first].Start, all[last].End);
         }
         return null;
@@ -250,7 +259,7 @@ public static class PathLines
                 continue;
             }
             double from = Math.Max(start, jdFrom), to = Math.Min(end, jdTo);
-            if (from < to && (frameBodyId == SunId || center == frameBodyId)) builder.Add(from, to, label.IsSolid());
+            if (from < to && Shows(frameBodyId, center)) builder.Add(from, to, label.IsSolid());
         }
         return (builder.Past, builder.Future, builder.Clearance);
     }
@@ -343,8 +352,11 @@ public static class PathLines
             Func<double, Vector3d, Vector3d>? placed, double? maxTurnTangent = null)
         {
             (_track, _frame, _now, _bodies, _view, _known, _shortest, _placed) = (track, frame, now, bodies, view, known, ShortestFrom(frame, shortestAu), placed);
-            _smallStays = frame == SunId ? MissionPace.SmallStays(track) : [];
-            _longStays = frame == SunId ? MissionPace.LongStays(track) : [];
+            // Seen from the Sun, or from Earth for a mission to the Moon (the whole path, PathTrack.WholeFrameId), the stays at other bodies are drawn along with them; a stay
+            // around the frame's own body, as Chandrayaan-3's orbits of Earth seen from Earth, is drawn as any other part.
+            bool whole = frame == SunId || frame == track.WholeFrameId;
+            _smallStays = whole ? MissionPace.SmallStays(track).Where(s => s.CenterId != frame).ToList() : [];
+            _longStays = whole ? MissionPace.LongStays(track).Where(s => s.CenterId != frame).ToList() : [];
             // A craft that stays at a small world, or in a tight orbit of a planet, goes round the Sun many times on its way (MESSENGER some fifteen).
             _loops = _smallStays.Count > 0 || (_longStays.Count > 0 && PathExtent.HasOrbitsReady(track) && MissionPace.TightStays(track).Count > 0);
             _maxTurn = maxTurnTangent ?? MaxTurnTangent;
@@ -384,7 +396,10 @@ public static class PathLines
             var at = PositionIn(_track, _frame, jd, _bodies);
             if (_placed is not null) at = _placed(jd, at);
             double fromCenter = at.Length;
-            if (_frame == SunId && _track.CenterIdAt(jd) != SunId && !IsAtASmallWorld(jd)) fromCenter = Math.Min(fromCenter, Math.Max(_track.RelativeAt(jd).Length, _loops ? PassedAu : 0));
+            // Seen from the Sun near a planet, or from Earth near the Moon, the pieces are as short as they are seen from that body, but in a stay that is drawn along with it.
+            string center = _track.CenterIdAt(jd);
+            if ((_frame == SunId || (_frame == EarthId && center == MoonId)) && center != _frame && !IsAtASmallWorld(jd))
+                fromCenter = Math.Min(fromCenter, Math.Max(_track.RelativeAt(jd).Length, _loops ? PassedAu : 0));
             return _known[jd] = new Point(jd, at, fromCenter);
         }
 
