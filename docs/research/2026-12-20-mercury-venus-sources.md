@@ -49,6 +49,19 @@ SPICE files, https://naif.jpl.nasa.gov/pub/naif/ ; "ESA" is ESA's SPICE service,
   lost in April 2024 due to attitude control issues. JAXA declared mission end on September 18, 2025."
 - NAIF also has the archive `pds/data/vco-v-spice-6-v1.0/`.
 
+## Found while building (2026-12-20 and 21)
+
+- **Magellan.** The navigation team's files are a string of orbits, each carried on as a forecast until the next. Most meet within 0.5 km; in the aerobraking and the last two days some
+  forecasts drifted, up to 12,765 km (1993-08-03). JPL's rework of 2006 (`jplgrav_2006`) agrees with the team's first cycle within 3.9 km and fills its tape holes; it does not cover the
+  aerobraking. Its file for the last weeks (522 MB) was not fetched. The first orbit takes 3.26 hours, and the aerobraking brings it from 3.22 to 1.58 hours, by the path.
+- **Akatsuki.** Horizons' path is a chain of solutions up to 118 km apart where they meet. From 22:40 UTC on 2025-07-30 Horizons puts the craft 456 million km from Venus. The path's first orbit
+  takes 13.59 days and the others 10.4 to 11.2 from 2015-12-20, though the pages date that trim March 26, 2016. Japanese Wikipedia gives the second try's burn as 8:51 Japan time on December 7,
+  2015 (23:51 UTC on December 6).
+- **BepiColombo.** Wikipedia's table (from ESA) has all nine flybys; the path agrees within 0.6%. The insertion was at 18:24 UTC on 2026-11-21, 635 km up; the burn stopped early, and the stack
+  went into a 75-hour orbit instead of 58. **Mio:** ESA's newest forecast (`bc_mmo_jlp`, May 2026) has Mio on the orbit MPO was on at the separation, but 93 minutes off along it, 5,387 km
+  from MPO. The `mlt` files in ESA's archive are older (2024).
+- New entries in the scientific-inconsistencies list: 80 to 86.
+
 ## Also there, not chosen
 
 - Venus Express (ESA): Horizons -248, "Reconstructed trajectory based on tracking data to 2014-Nov-28", and NAIF `VEX/`.
