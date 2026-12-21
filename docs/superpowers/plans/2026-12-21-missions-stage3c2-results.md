@@ -1,6 +1,6 @@
 # Missions stage 3C2 results: Mercury and Venus
 
-**Date:** 2026-12-21. **Branch:** `missions-mercury-venus`, merged into `main` and pushed to GitHub on 2026-12-21, after you tried it ("It works, push it"). No release yet.
+**Date:** 2026-12-21. **Branch:** `missions-mercury-venus`, merged into `main` and pushed to GitHub on 2026-12-21, after you tried it ("It works, push it"). Released as **v1.4.0** the same day (signed installer).
 
 The Missions tab now has twenty-six missions. The five new ones are under "Mercury and Venus".
 
