@@ -99,8 +99,8 @@ class Artemis1:
     CRAFT, key = -1023, "artemis1"
     START, END = "2022-11-16T08:47:00", "2022-12-11T17:19:00"     # TDB, a minute inside the file's 08:46 and 17:20
     FIRST_DAY = "2022-11-17T08:47:00"
-    EVENTS = [(MOON, "2022-11-21T12:58:00", [(130.0, 1737.4, "NASA, Artemis I flight day six: 81 miles above the surface", False)]),
-              (MOON, "2022-12-05T16:45:00", [(127.0, 1737.4, "NASA, Artemis I flight day 20: 79 miles above the surface", False)])]
+    EVENTS = [(MOON, "2022-11-21T12:58:00", [(130.4, 1737.4, "NASA, Artemis I mission timeline: about 81 miles above the surface", True)]),
+              (MOON, "2022-12-05T16:45:00", [(129.7, 1737.4, "NASA, Artemis I mission timeline: 80.6 miles above the surface", True)])]
     place = Place(key, 1_000_000)
     place.tool = "build_moon_paths.py artemis1"
 
@@ -438,7 +438,7 @@ class Artemis2:
                    ["Credit: NASA; NASA/JSC and JPL navigation, by way of JPL Horizons (object -1024).", "",
                     "One path, from Orion's separation from its upper stage, 3 hours 24 minutes after the launch, to 23:50 TDB on April 10, 2026, minutes before the entry into",
                     "Earth's air. Horizons chains 15 of the navigation teams' solutions. One of them, NoBurn_Orion_OEM_20260404_2046 (April 3, 17:36, to April 4, 11:58 TDB), is",
-                    "by its name a forecast made without a burn (two course corrections were cancelled): **dashed** (Predicted).", "",
+                    "by its name a forecast made without a burn (two course corrections were canceled): **dashed** (Predicted).", "",
                     f"It is stored from Earth's center, and from the Moon's within {MOON_KM:,} km of it. Where two solutions meet more than {Chain.JOIN_KM:.0f} km apart, the hour",
                     "before is **dashed** (Calculated) and eased onto the next."],
                    stretches, {}, corrections, approaches)
@@ -516,7 +516,7 @@ class Grail:
         sw.credits(self.place, "Paths of GRAIL: Ebb and Flow",
                    ["Credit: NASA/JPL-Caltech/MIT; JPL's navigation, by way of JPL Horizons (objects -177 and -181).", "",
                     "**Ebb** (GRAIL-A) and **Flow** (GRAIL-B) were launched on one rocket and flew to the Moon apart, the long way, by the Sun-Earth L1 point. Around the Moon they",
-                    "flew one behind the other in orbits about 50 km up, measuring the distance between them to map the Moon's gravity, until they were flown into a mountain near",
+                    "flew one behind the other in orbits about 50 km up and later lower, measuring the distance between them to map the Moon's gravity, until they were flown into a mountain near",
                     "the north pole on 2012-12-17. Each path ends at its impact, as Horizons' notes give it. **Solid** all the way, but for the joins below.", "",
                     f"Each is stored from Earth's center, and from the Moon's within {MOON_KM:,} km of it. Where two solutions meet more than {Chain.JOIN_KM:.0f} km apart, the",
                     "hour before is **dashed** (Calculated) and eased onto the next."],

@@ -140,7 +140,7 @@ energy of motion around Earth or the Moon changes in minutes (tools/missions/bui
 | Event | In the app | Page |
 |---|---|---|
 | Launch | 2023-07-14 09:25 | "Chandrayaan-3 was launched 2023-July-14 @ 09:05 UTC from Satish Dhawan Space Centre on Sriharikota Island, India on a GSLV-MK3 rocket" (LVM3 is its newer name): Horizons; "launched on July 14, 2023 on-board LVM3-M4": ISRO. The event is where the path starts. |
-| Toward the Moon | 2023-07-31 18:43 | The path: four burns that stretch the orbit around Earth (July 15, 18, 20 and 25), then the one toward the Moon from 18:32 to 18:53 UTC on July 31 (Aug. 1 in India). The event is its middle. |
+| Toward the Moon | 2023-07-31 18:43 | The path: five burns that raise the orbit around Earth (July 15: apogee 36,302 to 41,595 km; July 16, near apogee: perigee 176 to 225 km; July 18: apogee to 51,375 km; July 20: to 71,332 km; July 25: to 127,099 km), then the one toward the Moon from 18:32 to 18:53 UTC on July 31 (Aug. 1 in India). The event is its middle. The second was found by the final review. |
 | Into orbit | 2023-08-05 13:57 | The path: the burn from 13:42 to 14:12 UTC, after which the craft is bound to the Moon. The event is its middle. |
 | The two part | 2023-08-17 07:10 | The path: the two craft are within 60 m of each other (two versions of the same solution) until 07:08 UTC, and then draw apart. Their height then, 160.9 km above the app's Moon, is the path's. |
 | The way down | 2023-08-23 12:13:51 | The path: the braking burn begins at 12:13:51, 29.9 km above the app's Moon; ISRO's "30 km" is widely published but not read on one of its pages. |

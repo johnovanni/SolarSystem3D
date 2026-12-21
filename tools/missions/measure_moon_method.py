@@ -19,7 +19,7 @@ from build_paths import seconds
 from small_worlds import utc_text
 
 OUT = os.path.join(os.path.dirname(__file__), "moon-method.json")
-HOURS = (1, 6, 24)
+HOURS = (1, 6, 24, 48)
 
 
 def km(a, b):
@@ -46,7 +46,7 @@ def case_a(name, at, start, center, hours=HOURS):
     for h in hours:
         state = mg.follow(t, state, t0 + h * 3600, center)
         t = t0 + h * 3600
-        rows.append(dict(hours=h, km=round(km(state, at(t)), 3)))
+        rows.append(dict(hours=h, km=round(km(state, at(t)), 3), heightKm=round(float(np.linalg.norm(state[:3])) - 1737.4, 1)))
     print(f"A  {name:44} " + "  ".join(f"{r['hours']:>2} h {r['km']:9.3f} km" for r in rows), flush=True)
     return dict(case=name, start=start, center=center, after=rows)
 
@@ -60,10 +60,13 @@ def measure_a():
     a2 = bm.Artemis2().orion()
     a2_name = next(n for n, c, *_ in a2.SAMPLES if c == 301)
     sp.furnsh(os.path.join(mg.FOLDER, "apollo15-1.bsp"))
-    return [case_a("Apollo 15 command module, 110 km (NAIF, Konopliv)", apollo15(), "1971-07-31T06:30:00", mg.MOON, (1, 6)),
-            case_a("GRAIL Ebb, 50 km (JPL navigation)", tracked_horizons(ebb, moon_name, 301), "2012-06-01T00:00:00", mg.MOON),
+    grail = tracked_horizons(ebb, moon_name, 301)
+    return [case_a("Apollo 15 command module, about 110 km (NAIF, Konopliv)", apollo15(), "1971-07-30T21:00:00", mg.MOON, (1, 6, 24)),
+            case_a("GRAIL Ebb, primary mission, about 55 km (JPL navigation)", grail, "2012-04-01T00:00:00", mg.MOON),
+            case_a("GRAIL Ebb, between the missions, about 89 km", grail, "2012-06-01T00:00:00", mg.MOON),
+            case_a("GRAIL Ebb, extended mission, about 23 km", grail, "2012-10-15T00:00:00", mg.MOON),
             case_a("Chandrayaan-3 module, about 150 km (ISRO/JPL)", tracked_horizons(c3, c3_name, 301), "2023-08-25T00:00:00", mg.MOON),
-            case_a("Artemis II, around the far side (NASA/JPL)", tracked_horizons(a2, a2_name, 301), "2026-04-06T06:00:00", mg.MOON)]
+            case_a("Artemis II, around the far side (NASA/JPL)", tracked_horizons(a2, a2_name, 301), "2026-04-06T06:00:00", mg.MOON, (1, 6, 24))]
 
 
 # ---- the Apollo rows (docs/research/2026-12-21-apollo-trajectory-notes.md, as transcribed there)
@@ -210,6 +213,36 @@ def measure_d():
     return dict(case="Chandrayaan-3's last orbit from sizes, site and time, polar plane through the site", planeOffDeg=round(float(tilt), 3), before=rows)
 
 
+def measure_pole():
+    """The heading at the Moon from Earth's pole of 1969 (IAU_EARTH, of date) instead of J2000's: Apollo 11's three pieces at the Moon, as in C."""
+    orig = mg.from_table
+
+    def of_date(row_, body, zero, radius=None):
+        t, s = orig(row_, body, zero, radius)
+        if body == mg.EARTH:
+            return t, s
+        q = mg.to_equator()
+        p, v = q @ s[:3], q @ s[3:]
+        up = p / np.linalg.norm(p)
+
+        def basis(pole):
+            e = np.cross(pole, up)
+            e /= np.linalg.norm(e)
+            return np.cross(up, e), e
+        n0, e0 = basis(np.array([0, 0, 1.0]))
+        n1, e1 = basis(sp.pxform("IAU_EARTH", "J2000", t)[:, 2])
+        return t, np.r_[q.T @ p, q.T @ ((v @ up) * up + (v @ n0) * n1 + (v @ e0) * e1)]
+    out = []
+    try:
+        mg.from_table = of_date
+        for a, b in [("LOI cut", "LOC ign"), ("LOC cut", "Undocking"), ("TEI cut", "MCC-2 ign")]:
+            r = pair(A11, a, b, "Apollo 11, 1969 pole")
+            out.append(dict(start=a, end=b, missKm=r["missKm"], meetKm=r["meetKm"]))
+    finally:
+        mg.from_table = orig
+    return out
+
+
 def halving():
     """The steps: halving them moves a day in low orbit by how much."""
     t0, s0 = seconds("2012-06-01T00:00:00"), np.array([1790.0, 0, 0, 0, 0, 1.655])
@@ -221,7 +254,7 @@ def halving():
 
 if __name__ == "__main__":
     mg.load()
-    doc = dict(made="tools/missions/measure_moon_method.py", halvingMeters=halving(), A=measure_a(), B=measure_b(), C=measure_c(), D=measure_d())
+    doc = dict(made="tools/missions/measure_moon_method.py", halvingMeters=halving(), A=measure_a(), B=measure_b(), C=measure_c(), pole1969=measure_pole(), D=measure_d())
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(doc, f, indent=1)
         f.write("\n")

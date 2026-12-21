@@ -119,6 +119,8 @@ public static class PathLines
     {
         ArgumentNullException.ThrowIfNull(track);
         if (frameBodyId == SunId) return (track.StartJd, track.EndJd);
+        // Seen from Earth, the whole path of a mission to the Moon is all of it, as seen from the Sun, but in a long stay around Earth.
+        if (frameBodyId == track.WholeFrameId && StayAround(track, frameBodyId, jdNow) is null) return (track.StartJd, track.EndJd);
         if (Around(track, frameBodyId, jdNow) is not { } run) return (jdNow, jdNow);
         var apoapses = track.ApoapsesIn(run);
         if (apoapses.Count == 0) return run;
@@ -159,6 +161,8 @@ public static class PathLines
     /// </summary>
     private static (double Start, double End)? Around(PathTrack track, string bodyId, double jdNow)
     {
+        // A long stay around the body is a run of its own, though seen from Earth a run of Earth's and the Moon's stretches goes on through it.
+        if (StayAround(track, bodyId, jdNow) is { } stay) return stay;
         var all = track.Stretches;
         bool inGap = track.IsInGap(jdNow);
         for (int k = 0; k < all.Count; k++)
@@ -170,6 +174,14 @@ public static class PathLines
             while (last + 1 < all.Count && all[last].End == all[last + 1].Start && Shows(bodyId, all[last + 1].CenterId)) last++;
             return (all[first].Start, all[last].End);
         }
+        return null;
+    }
+
+    /// <summary>The long stay around a body that holds the date, or null.</summary>
+    private static (double Start, double End)? StayAround(PathTrack track, string bodyId, double jdNow)
+    {
+        foreach (var (start, end, center) in MissionPace.LongStays(track))
+            if (center == bodyId && start <= jdNow && jdNow <= end) return (start, end);
         return null;
     }
 

@@ -6,7 +6,7 @@ Dates are TDB, about a minute ahead of UTC, unless marked UTC.
 Credit: NASA/JPL-Caltech/MIT; JPL's navigation, by way of JPL Horizons (objects -177 and -181).
 
 **Ebb** (GRAIL-A) and **Flow** (GRAIL-B) were launched on one rocket and flew to the Moon apart, the long way, by the Sun-Earth L1 point. Around the Moon they
-flew one behind the other in orbits about 50 km up, measuring the distance between them to map the Moon's gravity, until they were flown into a mountain near
+flew one behind the other in orbits about 50 km up and later lower, measuring the distance between them to map the Moon's gravity, until they were flown into a mountain near
 the north pole on 2012-12-17. Each path ends at its impact, as Horizons' notes give it. **Solid** all the way, but for the joins below.
 
 Each is stored from Earth's center, and from the Moon's within 66,000 km of it. Where two solutions meet more than 1 km apart, the
@@ -244,6 +244,6 @@ of motion around the Moon (tools/missions/build_moon_paths.py; found 2026-12-21)
 | Event | In the app | Page |
 |---|---|---|
 | Launch | 2011-09-10 14:29 | "launched from Cape Canaveral Air Force Station on a single Delta II 2920-10 on 10 September 2011 at 13:08:52 UT ... into 3.5 month low energy trans-lunar cruises via the Sun-Earth Lagrange point 1": NSSDC. The event is where the path starts. The path's farthest from Earth on the way is 1.5 million km (GrailTests). |
-| Into orbit | 2011-12-31 21:22 | "The spacecraft flew under the south pole of the Moon and executed separate 60-minute lunar orbit insertion maneuvers roughly 25 hours apart, GRAIL-A on 31 December 2011 and GRAIL-B on 01 January 2012. They went into eight-hour elliptical polar orbits": NSSDC. The minute is the path's: Ebb's burn shows from 21:21 to 22:01. |
-| In orbit (Flow) | 2012-01-01 22:02 | The same; Flow's burn shows in the path from 22:01 to 22:41. "followed by four maneuvers to lower them into tandem 50 km, 113 minute near-circular lunar polar orbits separated by 175-225 km. From these orbits GRAIL entered a 90 day Science Phase to perform gravity mapping of the Moon": NSSDC. |
+| Into orbit | 2011-12-31 21:22 | "The spacecraft flew under the south pole of the Moon and executed separate 60-minute lunar orbit insertion maneuvers roughly 25 hours apart, GRAIL-A on 31 December 2011 and GRAIL-B on 01 January 2012. They went into eight-hour elliptical polar orbits": NSSDC. The minute is the path's: Ebb's burn shows from 21:21 to 22:01, and its burn ran from about 67 S to 65 N. By the path the first orbits take 11.43 hours, Flow's 11.45: the message says "about 11.4 hours" (scientific-inconsistencies list, 92). |
+| Both in orbit | 2012-01-01 22:02 | The same; Flow's burn shows in the path from 22:01 to 22:41. "followed by four maneuvers to lower them into tandem 50 km, 113 minute near-circular lunar polar orbits separated by 175-225 km. From these orbits GRAIL entered a 90 day Science Phase to perform gravity mapping of the Moon": NSSDC. |
 | The end | 2012-12-17 22:28:47 | Horizons' notes: "Crash-site MOON_ME_DE421 coordinate system: GRAIL-A (lat,E-long,alt): 75.60944540632815, 333.4129271225229, 0.74873630705; Time: 2012 DEC 17 22:29:54.430 CT/TDB"; GRAIL-B the same at 75.65420233410117, 333.1571429566540, 1.0344947629, 22:30:23.085, 29 seconds later. NSSDC: "lunar surface impacts on 17 December 2012. GRAIL-A impacted at 75.6088 N, 26.5940 W and GRAIL-B at 75.6508 N, 26.8341 W". "A mountain" is widely published, not read on one page. |

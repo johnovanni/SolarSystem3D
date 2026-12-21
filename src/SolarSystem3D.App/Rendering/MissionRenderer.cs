@@ -142,18 +142,24 @@ public sealed class MissionRenderer
         }
         if (next || dashes.Bright) _past.Points = Points(_brightPoints.Concat(_dashes.Bright).Select(p => center + p));
         _past.ClearFrom = _future.ClearFrom = _others.ClearFrom = _orbits.ClearFrom = double.PositiveInfinity;
-        UpdateOthers(jdTT, frame.BodyId, (double.NegativeInfinity, double.PositiveInfinity), origin, view, except: craft);
+        // Another craft that stays at the same body is drawn on its own orbit there, as this one: all of Flow's 4,400 at the Moon would take seconds, and hide it.
+        UpdateOthers(jdTT, frame.BodyId, c => c.LongStayAt(jdTT) == frame.BodyId && PathLines.OrbitAt(c.Track, frame.BodyId, jdTT) is { } its
+            ? its : (double.NegativeInfinity, double.PositiveInfinity), origin, view, except: craft);
     }
 
     /// <param name="except">The craft whose path is drawn otherwise.</param>
     /// <param name="placed">As the followed craft's line places its own over the turning ground (<see cref="MissionLine.Placed"/>), or null.</param>
     /// <param name="ground">The axes of that ground now (<see cref="MissionLine.Ground"/>), or null.</param>
     private void UpdateOthers(double jdTT, string? frameBodyId, (double From, double To) span, Vector3d origin, PathView view, Spacecraft except,
+        Func<double, Vector3d, Vector3d>? placed = null, Matrix3d? ground = null) => UpdateOthers(jdTT, frameBodyId, _ => span, origin, view, except, placed, ground);
+
+    /// <param name="spanOf">The dates to draw each craft for.</param>
+    private void UpdateOthers(double jdTT, string? frameBodyId, Func<Spacecraft, (double From, double To)> spanOf, Vector3d origin, PathView view, Spacecraft except,
         Func<double, Vector3d, Vector3d>? placed = null, Matrix3d? ground = null)
     {
         bool changed = false;
         foreach (var (craft, line) in _plain)
-            changed |= line.Update(jdTT, craft == except ? null : frameBodyId, span, origin, view, placed, ground);
+            changed |= line.Update(jdTT, craft == except ? null : frameBodyId, spanOf(craft), origin, view, placed, ground);
         if (changed) _others.Points = Points(_plain.SelectMany(p => p.Line.InScene));
     }
 

@@ -52,8 +52,8 @@ public class ChandrayaanThreeTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Seen from the Moon, the line ends at Vikram on its site from the touchdown on, as the Moon turns; none of it is lost. Seen from Earth (the whole path), it ends where
-    /// the site was at the touchdown, as a Mars lander's line seen from the Sun ends where Mars was.
+    /// Seen from the Moon, the line ends at Vikram on its site from the touchdown on, as the Moon turns; none of it is lost. Seen from Earth (the whole path), it goes on
+    /// from the touchdown along the site, carried round Earth by the Moon, to Vikram (final review, I2: it ended where the site was, 90,000 km away a day later).
     /// </summary>
     [Fact]
     public void TheFlownPathStaysAfterTheLanding()
@@ -82,8 +82,22 @@ public class ChandrayaanThreeTests(ITestOutputHelper output)
         Assert.True(Update(landed + 10, PathFrame.Sun));
         Assert.Equal("399", line.FrameBodyId);
         Assert.Empty(line.Future);
-        var atTouchdown = moon.PositionAt(landed) + site.FromCenterAt(landed) - earth.PositionAt(landed);
-        Assert.True((line.InScene(line.Past).Last() - earth.PositionAt(landed + 10) - atTouchdown).Length * AuKm < 1); // where the site was then, seen from Earth
+        var now = moon.PositionAt(landed + 10) + site.FromCenterAt(landed + 10);
+        Assert.True((line.InScene(line.Past).Last() - now).Length * AuKm < 1, $"{(line.InScene(line.Past).Last() - now).Length * AuKm:F1} km from Vikram");
+    }
+
+    /// <summary>
+    /// Seen from Earth, a long stay around Earth is a run of its own: Vikram's three weeks of orbits there have a current orbit, as at any planet; and the module's whole path,
+    /// which has holes, is all of it (final review, I1).
+    /// </summary>
+    [Fact]
+    public void SeenFromEarthTheStaysAndTheWholePathAreRight()
+    {
+        Assert.NotNull(PathLines.OrbitAt(Vikram.Track, "399", Jd("2023-07-20")));
+        var (from, to) = PathLines.Span(Vikram.Track, "399", Jd("2023-07-20"));
+        Assert.True(to - from < 10, $"{to - from:F1} days: the orbit it is on and the one before");
+        Assert.Equal((Module.Track.StartJd, Module.Track.EndJd), PathLines.Span(Module.Track, "399", Jd("2023-10-05")));
+        Assert.Equal((Vikram.Track.StartJd, Vikram.Track.EndJd), PathLines.Span(Vikram.Track, "399", Jd("2023-08-10")));
     }
 
     /// <summary>On the Moon the clock stops a day after the landing, not a lunar day (29.5 days) after it.</summary>

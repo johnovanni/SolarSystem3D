@@ -127,6 +127,9 @@ public sealed class LandingView
     /// <summary>The Horizons id of the planet.</summary>
     public string BodyId => _site.BodyId;
 
+    /// <summary>The landing place from the body's center, AU, J2000 ecliptic, at a TT Julian date.</summary>
+    internal Vector3d SiteFromCenterAt(double jdTT) => _site.FromCenterAt(jdTT);
+
     /// <summary>Whether the landing is on a small world with a measured shape.</summary>
     internal bool IsOnASmallWorld => _shape is not null;
 

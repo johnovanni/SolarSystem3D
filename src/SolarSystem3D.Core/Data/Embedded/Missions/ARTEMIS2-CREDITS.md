@@ -7,7 +7,7 @@ Credit: NASA; NASA/JSC and JPL navigation, by way of JPL Horizons (object -1024)
 
 One path, from Orion's separation from its upper stage, 3 hours 24 minutes after the launch, to 23:50 TDB on April 10, 2026, minutes before the entry into
 Earth's air. Horizons chains 15 of the navigation teams' solutions. One of them, NoBurn_Orion_OEM_20260404_2046 (April 3, 17:36, to April 4, 11:58 TDB), is
-by its name a forecast made without a burn (two course corrections were cancelled): **dashed** (Predicted).
+by its name a forecast made without a burn (two course corrections were canceled): **dashed** (Predicted).
 
 It is stored from Earth's center, and from the Moon's within 66,000 km of it. Where two solutions meet more than 1 km apart, the hour
 before is **dashed** (Calculated) and eased onto the next.

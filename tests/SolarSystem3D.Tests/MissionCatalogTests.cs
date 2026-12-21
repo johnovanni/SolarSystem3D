@@ -146,7 +146,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Farthest from Earth" or "Toward the Moon" or "Toward Earth" => TimeSpan.FromDays(1),
                 "The two part" or "Leaves the Moon" => TimeSpan.FromHours(1), // Chandrayaan-3
                 "The way down" => TimeSpan.FromMinutes(5),
-                "In orbit" => TimeSpan.FromHours(12), // GRAIL's Flow
+                "Both in orbit" => TimeSpan.FromHours(12), // GRAIL
                 "Into orbit" when e.LookAtBodyId is null => TimeSpan.Zero, // Magellan: its first days of orbits are not drawn
                 "The radar map begins" or "Aerobraking" => TimeSpan.FromDays(1.5), // Magellan, around Venus
                 "Charon" => TimeSpan.FromHours(3),

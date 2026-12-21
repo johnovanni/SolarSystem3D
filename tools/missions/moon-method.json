@@ -3,36 +3,105 @@
  "halvingMeters": 0.059,
  "A": [
   {
-   "case": "Apollo 15 command module, 110 km (NAIF, Konopliv)",
-   "start": "1971-07-31T06:30:00",
+   "case": "Apollo 15 command module, about 110 km (NAIF, Konopliv)",
+   "start": "1971-07-30T21:00:00",
    "center": 301,
    "after": [
     {
      "hours": 1,
-     "km": 0.02
+     "km": 0.065,
+     "heightKm": 112.9
     },
     {
      "hours": 6,
-     "km": 0.495
+     "km": 5.516,
+     "heightKm": 105.5
+    },
+    {
+     "hours": 24,
+     "km": 38.831,
+     "heightKm": 114.1
     }
    ]
   },
   {
-   "case": "GRAIL Ebb, 50 km (JPL navigation)",
+   "case": "GRAIL Ebb, primary mission, about 55 km (JPL navigation)",
+   "start": "2012-04-01T00:00:00",
+   "center": 301,
+   "after": [
+    {
+     "hours": 1,
+     "km": 0.195,
+     "heightKm": 53.5
+    },
+    {
+     "hours": 6,
+     "km": 0.727,
+     "heightKm": 63.8
+    },
+    {
+     "hours": 24,
+     "km": 3.01,
+     "heightKm": 46.6
+    },
+    {
+     "hours": 48,
+     "km": 4.125,
+     "heightKm": 71.6
+    }
+   ]
+  },
+  {
+   "case": "GRAIL Ebb, between the missions, about 89 km",
    "start": "2012-06-01T00:00:00",
    "center": 301,
    "after": [
     {
      "hours": 1,
-     "km": 0.044
+     "km": 0.044,
+     "heightKm": 96.7
     },
     {
      "hours": 6,
-     "km": 0.253
+     "km": 0.253,
+     "heightKm": 82.8
     },
     {
      "hours": 24,
-     "km": 0.457
+     "km": 0.457,
+     "heightKm": 95.6
+    },
+    {
+     "hours": 48,
+     "km": 0.746,
+     "heightKm": 93.3
+    }
+   ]
+  },
+  {
+   "case": "GRAIL Ebb, extended mission, about 23 km",
+   "start": "2012-10-15T00:00:00",
+   "center": 301,
+   "after": [
+    {
+     "hours": 1,
+     "km": 0.264,
+     "heightKm": 20.4
+    },
+    {
+     "hours": 6,
+     "km": 0.14,
+     "heightKm": 21.7
+    },
+    {
+     "hours": 24,
+     "km": 51.869,
+     "heightKm": 28.3
+    },
+    {
+     "hours": 48,
+     "km": 64.826,
+     "heightKm": 28.7
     }
    ]
   },
@@ -43,15 +112,23 @@
    "after": [
     {
      "hours": 1,
-     "km": 0.005
+     "km": 0.005,
+     "heightKm": 158.4
     },
     {
      "hours": 6,
-     "km": 0.017
+     "km": 0.017,
+     "heightKm": 157.1
     },
     {
      "hours": 24,
-     "km": 0.03
+     "km": 0.03,
+     "heightKm": 157.6
+    },
+    {
+     "hours": 48,
+     "km": 0.06,
+     "heightKm": 162.8
     }
    ]
   },
@@ -62,15 +139,18 @@
    "after": [
     {
      "hours": 1,
-     "km": 0.023
+     "km": 0.023,
+     "heightKm": 56680.8
     },
     {
      "hours": 6,
-     "km": 0.47
+     "km": 0.47,
+     "heightKm": 40054.3
     },
     {
      "hours": 24,
-     "km": 12.741
+     "km": 12.741,
+     "heightKm": 26258.2
     }
    ]
   }
@@ -206,6 +286,26 @@
    "center": 399,
    "throughBothStartMs": 0.454,
    "throughBothEndMs": 0.979
+  }
+ ],
+ "pole1969": [
+  {
+   "start": "LOI cut",
+   "end": "LOC ign",
+   "missKm": 110.84,
+   "meetKm": 55.06
+  },
+  {
+   "start": "LOC cut",
+   "end": "Undocking",
+   "missKm": 33.56,
+   "meetKm": 205.63
+  },
+  {
+   "start": "TEI cut",
+   "end": "MCC-2 ign",
+   "missKm": 529.36,
+   "meetKm": 490.55
   }
  ],
  "D": {

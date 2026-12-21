@@ -31,7 +31,7 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
   MESSENGER circled Mercury for four years and fell onto it; Akatsuki missed its orbit at Venus in 2010 and made it five years later; BepiColombo passed Mercury six times before its two
   orbiters parted there in December 2026. Thousands of short orbits rest on screen with a note instead of flickering, and when there are too many to draw, every n-th is drawn and the note says so.
   The missions to the Moon are drawn as seen from Earth, and from the Moon near it, so a trip out and back is one loop and not a smear along Earth's path round the Sun; the Moon is shown during
-  them, also with moons switched off. GRAIL's twins flew a year one behind the other 50 km above the Moon; Vikram landed near its south pole; Artemis II took four people around its far side.
+  them, also with moons switched off. GRAIL's twins flew a year one behind the other, about 50 km above the Moon and later lower; Vikram landed near its south pole; Artemis II took four people around its far side.
 - **Real shapes.** Thirteen small worlds have the shape that spacecraft measured: Eros, Mathilde, Gaspra, Ida, Lutetia, Steins, Ryugu, Bennu, Vesta, Arrokoth, comet 67P, and Mars's moons Phobos
   and Deimos. Find one by its name and center on it to see it turn. Vesta and Ceres also have a map from Dawn's pictures, with the names of their places.
 - **Orbits for every kind of body**, each switchable on or off: planets, dwarf planets, moons

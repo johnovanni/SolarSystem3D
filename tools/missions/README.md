@@ -476,7 +476,7 @@ center), the solution before is a drifted forecast, kept while its drift, taken 
 | Mission | What the tool found |
 |---|---|
 | Artemis I | One "as flown" file; 1,868 and 1,867 km from the Moon's center at the two passes (NASA: about 81 and 80.6 miles up); the file is 36 KB |
-| Chandrayaan-3 | Vikram's burns by the path: July 15, 18, 20, 25 and 31, August 5, 18, 19 and the descent from 12:13:51 UTC, 29.9 km up; touchdown 12:33:16 UTC. The two parted at about 07:10 UTC on August 17, 161 km up. The module's solutions meet up to 2,213 km apart in September and October: three holes. Vikram's last 120 s eased 0.64 km onto its site. 207 KB |
+| Chandrayaan-3 | Vikram's burns by the path: July 15, 16, 18, 20, 25 and 31, August 5, 18, 19 and the descent from 12:13:51 UTC, 29.9 km up; touchdown 12:33:16 UTC. The two parted at about 07:10 UTC on August 17, 161 km up. The module's solutions meet up to 2,213 km apart in September and October: three holes. Vikram's last 120 s eased 0.64 km onto its site. 207 KB |
 | Artemis II | 15 solutions; seams up to 818 km (far out, on April 5); 8,281.9 km from the Moon's center at the far side (Horizons 8,282); 17 KB |
 | GRAIL | Both craft from 1.5 hours after launch to the impacts; seams up to 24.8 km; 2.3 MB |
 

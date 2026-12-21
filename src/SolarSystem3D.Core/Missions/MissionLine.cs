@@ -177,6 +177,9 @@ public sealed class MissionLine
 
         bool isBeside = part == Part.Flying && besideAt is not null && frame == _track.CenterIdAt(end);
         var craft = isBeside ? besideAt!.Value : PathLines.PositionIn(_track, frame, end, _bodyPositionAt);
+        // On the Moon, seen from Earth (the whole path), the craft goes round Earth with the Moon: its line goes on from the touchdown along its landing place.
+        bool riding = part == Part.Landed && frame != PathLines.SunId && frame != _landing!.BodyId;
+        if (riding) craft = OnTheGround(frame, Math.Min(jdNow, _endJd));
         view = view with { Eye = view.Eye - center };
         Func<double, Vector3d, Vector3d>? placed = null;
         if (_landing is not null && frame == _landing.BodyId)
@@ -210,6 +213,7 @@ public sealed class MissionLine
             var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known, shortest, placed, stays);
             clearance = Math.Min(clearance, kept);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
+            if (riding) _past.AddRange(Riding(frame, Math.Min(jdNow, _endJd)));
             if (isBeside) // the marker is not on the path yet: the line ends where it is
             {
                 if (_past.Count > 0) _past[^1] = craft;
@@ -261,6 +265,27 @@ public sealed class MissionLine
             clearance = Math.Min(clearance, away);
         }
         return stays;
+    }
+
+    /// <summary>Where a landed craft is at a date, from the center of the frame's body: on its landing place, carried by the body it landed on.</summary>
+    private Vector3d OnTheGround(string frame, double jd) => _bodyPositionAt(_landing!.BodyId, jd) + _landing.SiteFromCenterAt(jd) - _bodyPositionAt(frame, jd);
+
+    /// <summary>The line of a landed craft from its touchdown to a date, as the body it landed on carries it: pairs of points an hour apart, the last at the date.</summary>
+    private List<Vector3d> Riding(string frame, double jdNow)
+    {
+        var line = new List<Vector3d>();
+        double from = _landing!.LandedJd, step = 1 / 24.0;
+        var last = OnTheGround(frame, from);
+        for (double jd = from + step; ; jd += step)
+        {
+            double at = Math.Min(jd, jdNow);
+            var next = OnTheGround(frame, at);
+            line.Add(last);
+            line.Add(next);
+            last = next;
+            if (at >= jdNow) break;
+        }
+        return line;
     }
 
     /// <summary>

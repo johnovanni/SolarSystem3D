@@ -6,7 +6,7 @@ using static SolarSystem3D.Tests.SmallWorldReference;
 namespace SolarSystem3D.Tests;
 
 /// <summary>
-/// GRAIL: the twins Ebb and Flow, by way of the Sun-Earth L1 point to the Moon, a year one behind the other in orbits about 50 km up, and into a mountain near the north pole.
+/// GRAIL: the twins Ebb and Flow, by way of the Sun-Earth L1 point to the Moon, a year one behind the other in orbits about 50 km up and later lower, and into a mountain near the north pole.
 /// JPL's navigation in JPL Horizons; the year at the Moon is a long stay, with its time lapse and its thousands of orbits drawn every n-th.
 /// </summary>
 public class GrailTests(ITestOutputHelper output)
@@ -38,7 +38,25 @@ public class GrailTests(ITestOutputHelper output)
         Assert.InRange(km, 0, 1);
     }
 
-    /// <summary>A year in orbit is a long stay at the Moon, kept close (tight): about 4,400 orbits of 113 minutes, 50 km up.</summary>
+    /// <summary>A year in orbit is a long stay at the Moon, kept close (tight): about 4,400 orbits of about two hours, some 20 to 100 km up.</summary>
+
+    /// <summary>The first orbit after the insertion takes about 11.4 hours by the path, as the message says (NSSDC: "eight-hour"; scientific-inconsistencies list, 92).</summary>
+    [Fact]
+    public void TheFirstOrbitTakesAsTheMessageSays()
+    {
+        var lows = new List<double>();
+        double last = double.MaxValue, prev = double.MaxValue;
+        for (double jd = Jd("2012-01-01 00:00"); jd < Jd("2012-01-03 00:00"); jd += 1 / 1440.0)
+        {
+            double r = Ebb.Track.RelativeAt(jd).Length;
+            if (prev != double.MaxValue && last < prev && last <= r) lows.Add(jd - 1 / 1440.0); // not the first sample, which has nothing before it
+            (prev, last) = (last, r);
+        }
+        double hours = (lows[1] - lows[0]) * 24;
+        output.WriteLine($"{hours:F2} hours");
+        Assert.InRange(hours, 11.3, 11.5);
+        Assert.Contains("11.4 hours", M.Events.Single(e => e.Name == "Into orbit").Message);
+    }
     [Fact]
     public void TheYearAtTheMoonIsALongStay()
     {
@@ -73,7 +91,7 @@ public class GrailTests(ITestOutputHelper output)
         Assert.Equal("The Moon", M.Group);
         Assert.Equal(-177, M.NaifId);
         Assert.Equal(new DateTime(2011, 9, 10, 13, 8, 52, DateTimeKind.Utc), M.LaunchUtc);
-        Assert.Equal(["Launch", "Into orbit", "In orbit", "The end"], M.Events.Select(e => e.Name));
+        Assert.Equal(["Launch", "Into orbit", "Both in orbit", "The end"], M.Events.Select(e => e.Name));
         Assert.Equal(["ebb", "flow"], M.Craft.Select(c => c.Id));
         Assert.True(M.StaysNearEarth);
         // Seen from Earth, the way out passes the Sun-Earth L1 point, about 1.5 million km out.

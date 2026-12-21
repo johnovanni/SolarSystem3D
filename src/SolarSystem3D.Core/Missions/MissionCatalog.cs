@@ -761,9 +761,9 @@ public static class MissionCatalog
         new Mission("grail", "GRAIL", MoonGroup, "NASA", Utc("2011-09-10 13:08:52"), -177, Array.AsReadOnly(new[]
         {
             Launch("2011-09-10 14:29", "A Delta II lifted off at 13:08 UTC with the twin craft Ebb and Flow. They go to the Moon the long way, past a point 1.5 million km out."),
-            Event("Into orbit", "2011-12-31 21:22", "Ebb fires its engine under the Moon's south pole and goes into an orbit of eight hours.",
+            Event("Into orbit", "2011-12-31 21:22", "Ebb comes in under the Moon's south pole, fires its engine, and goes into an orbit of about 11.4 hours.",
                 SmallOrbitSlow, "the Moon", "301"),
-            Event("In orbit", "2012-01-01 22:02", "Flow goes into orbit too, 25 hours later. Lowered to about 50 km, one behind the other, the two map the Moon's gravity.",
+            Event("Both in orbit", "2012-01-01 22:02", "Flow goes into orbit too, 25 hours later. Lowered to about 50 km, one behind the other, the two map the Moon's gravity.",
                 SmallOrbitSlow, "the Moon", "301"),
             Event("The end", "2012-12-17 22:28:47", "Out of fuel, Ebb is flown into a mountain near the Moon's north pole, and Flow 29 seconds later.",
                 EndSlow, "the end", "301"),
@@ -802,7 +802,7 @@ public static class MissionCatalog
         new Mission("chandrayaan3", "Chandrayaan-3", MoonGroup, "India (ISRO)", Utc("2023-07-14 09:05"), -158, Array.AsReadOnly(new[]
         {
             Launch("2023-07-14 09:25", "Chandrayaan-3 lifted off from Sriharikota, India, at 09:05 UTC: the lander Vikram, with a rover, on a propulsion module."),
-            Event("Toward the Moon", "2023-07-31 18:43", "After four burns that stretch its orbit around Earth, Chandrayaan-3 fires its engine toward the Moon.",
+            Event("Toward the Moon", "2023-07-31 18:43", "After five burns that raise its orbit around Earth, Chandrayaan-3 fires its engine toward the Moon.",
                 DaySlow, "the burn", "399"),
             Event("Into orbit", "2023-08-05 13:57", "Chandrayaan-3 brakes for half an hour and is caught by the Moon, into a long orbit around it.",
                 SmallOrbitSlow, "the Moon", "301"),
@@ -843,7 +843,7 @@ public static class MissionCatalog
                       {
                           [PathLabel.Tracked] = "NASA's and JPL's navigation, fitted to the tracking. It is shown to within 1 km.",
                           [PathLabel.Calculated] = "An hour where two of the teams' solutions meet, up to 818 km apart on the way out: the path is eased from one onto the next.",
-                          [PathLabel.Predicted] = "April 3 and 4: a forecast made without a burn, as two course corrections were cancelled.",
+                          [PathLabel.Predicted] = "April 3 and 4: a forecast made without a burn, as two course corrections were canceled.",
                       } },
               ] },
     });

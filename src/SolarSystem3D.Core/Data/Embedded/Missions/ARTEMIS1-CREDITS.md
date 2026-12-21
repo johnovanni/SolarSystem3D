@@ -44,8 +44,8 @@ By the files, before any move.
 
 | World | Time, UTC | In the files | Published | Difference | Where |
 |---|---|---|---|---|---|
-| Moon | 2022-11-21 12:57:37.0 | 130 km from the surface | 130.0 km | +0.31% | NASA, Artemis I flight day six: 81 miles above the surface |
-| Moon | 2022-12-05 16:43:56.6 | 130 km from the surface | 127.0 km | +1.97% | NASA, Artemis I flight day 20: 79 miles above the surface |
+| Moon | 2022-11-21 12:57:37.0 | 130 km from the surface | 130.4 km | -0.00% | NASA, Artemis I mission timeline: about 81 miles above the surface |
+| Moon | 2022-12-05 16:43:56.6 | 130 km from the surface | 129.7 km | -0.15% | NASA, Artemis I mission timeline: 80.6 miles above the surface |
 
 ## Where the worlds are
 
