@@ -1,0 +1,229 @@
+{
+ "made": "tools/missions/measure_moon_method.py",
+ "halvingMeters": 0.059,
+ "A": [
+  {
+   "case": "Apollo 15 command module, 110 km (NAIF, Konopliv)",
+   "start": "1971-07-31T06:30:00",
+   "center": 301,
+   "after": [
+    {
+     "hours": 1,
+     "km": 0.02
+    },
+    {
+     "hours": 6,
+     "km": 0.495
+    }
+   ]
+  },
+  {
+   "case": "GRAIL Ebb, 50 km (JPL navigation)",
+   "start": "2012-06-01T00:00:00",
+   "center": 301,
+   "after": [
+    {
+     "hours": 1,
+     "km": 0.044
+    },
+    {
+     "hours": 6,
+     "km": 0.253
+    },
+    {
+     "hours": 24,
+     "km": 0.457
+    }
+   ]
+  },
+  {
+   "case": "Chandrayaan-3 module, about 150 km (ISRO/JPL)",
+   "start": "2023-08-25T00:00:00",
+   "center": 301,
+   "after": [
+    {
+     "hours": 1,
+     "km": 0.005
+    },
+    {
+     "hours": 6,
+     "km": 0.017
+    },
+    {
+     "hours": 24,
+     "km": 0.03
+    }
+   ]
+  },
+  {
+   "case": "Artemis II, around the far side (NASA/JPL)",
+   "start": "2026-04-06T06:00:00",
+   "center": 301,
+   "after": [
+    {
+     "hours": 1,
+     "km": 0.023
+    },
+    {
+     "hours": 6,
+     "km": 0.47
+    },
+    {
+     "hours": 24,
+     "km": 12.741
+    }
+   ]
+  }
+ ],
+ "B": [
+  {
+   "number": "lat",
+   "half": 0.005,
+   "kmAtNextRow": 0.16
+  },
+  {
+   "number": "lon",
+   "half": 0.005,
+   "kmAtNextRow": 0.16
+  },
+  {
+   "number": "alt_nmi",
+   "half": 0.05,
+   "kmAtNextRow": 4.07
+  },
+  {
+   "number": "v_fps",
+   "half": 0.5,
+   "kmAtNextRow": 7.79
+  },
+  {
+   "number": "fpa",
+   "half": 0.005,
+   "kmAtNextRow": 0.01
+  },
+  {
+   "number": "hdg",
+   "half": 0.005,
+   "kmAtNextRow": 0.0
+  }
+ ],
+ "C": [
+  {
+   "mission": "Apollo 11",
+   "start": "MCC-1 cut",
+   "end": "LOI ign",
+   "hours": 49.08,
+   "missKm": 1044.75,
+   "meetKm": 121.11,
+   "center": 399,
+   "throughBothStartMs": 2.73,
+   "throughBothEndMs": 328.07
+  },
+  {
+   "mission": "Apollo 11",
+   "start": "LOI cut",
+   "end": "LOC ign",
+   "hours": 4.26,
+   "missKm": 110.85,
+   "meetKm": 55.06,
+   "center": 301,
+   "throughBothStartMs": 30.451,
+   "throughBothEndMs": 29.64
+  },
+  {
+   "mission": "Apollo 11",
+   "start": "LOC cut",
+   "end": "Undocking",
+   "hours": 20.0,
+   "missKm": 33.61,
+   "meetKm": 207.0,
+   "center": 301,
+   "throughBothStartMs": 6.33,
+   "throughBothEndMs": 417.868
+  },
+  {
+   "mission": "Apollo 11",
+   "start": "TEI cut",
+   "end": "MCC-2 ign",
+   "hours": 15.06,
+   "missKm": 538.47,
+   "meetKm": 496.04,
+   "center": 301,
+   "throughBothStartMs": 9.665,
+   "throughBothEndMs": 8.564
+  },
+  {
+   "mission": "Apollo 11",
+   "start": "MCC-2 cut",
+   "end": "CM/SM separation",
+   "hours": 44.32,
+   "missKm": 92.01,
+   "meetKm": 688.63,
+   "center": 399,
+   "throughBothStartMs": 0.387,
+   "throughBothEndMs": 16.9
+  },
+  {
+   "mission": "Apollo 13",
+   "start": "MCC-1 cut",
+   "end": "MCC-2 ign",
+   "hours": 30.81,
+   "missKm": 673.71,
+   "meetKm": 567.44,
+   "center": 399,
+   "throughBothStartMs": 6.307,
+   "throughBothEndMs": 4.031
+  },
+  {
+   "mission": "Apollo 13",
+   "start": "MCC-2 cut",
+   "end": "TEI ign",
+   "hours": 17.96,
+   "missKm": 10855.29,
+   "meetKm": 447.29,
+   "center": 399,
+   "throughBothStartMs": 293.889,
+   "throughBothEndMs": 1956.929
+  },
+  {
+   "mission": "Apollo 13",
+   "start": "TEI cut",
+   "end": "MCC-3 ign",
+   "hours": 25.77,
+   "missKm": 701.01,
+   "meetKm": 831.66,
+   "center": 301,
+   "throughBothStartMs": 7.81,
+   "throughBothEndMs": 10.328
+  },
+  {
+   "mission": "Apollo 13",
+   "start": "MCC-3 cut",
+   "end": "MCC-4 ign",
+   "hours": 32.35,
+   "missKm": 43.9,
+   "meetKm": 77.2,
+   "center": 399,
+   "throughBothStartMs": 0.454,
+   "throughBothEndMs": 0.979
+  }
+ ],
+ "D": {
+  "case": "Chandrayaan-3's last orbit from sizes, site and time, polar plane through the site",
+  "planeOffDeg": 0.078,
+  "before": [
+   {
+    "hoursBefore": 1,
+    "km": 6.8
+   },
+   {
+    "hoursBefore": 6,
+    "km": 5.5
+   },
+   {
+    "hoursBefore": 24,
+    "km": 16.6
+   }
+  ]
+ }
+}
