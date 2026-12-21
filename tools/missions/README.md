@@ -518,3 +518,31 @@ last forecast, from 1994-10-12 10:46 to the loss of contact, is dashed (Predicte
 | The end | 150 km above a ball of 6,051.8 km at 10:05:01 UTC on 1994-10-13, a second after the loss of contact |
 | The file | 1,794,684 bytes, 6,146 pieces; within 2.3 km of the source around Venus and 4.4 km in the cruise |
 
+### Akatsuki
+
+JPL Horizons, object -5: the ISAS, JAXA and JPL navigation team's reconstruction to 2024-04-26 (solid), then JAXA's preliminary solution and prediction (dashed). Sampled every 2
+minutes near Earth and at the pass of 2010, every hour around the Sun, and every 5 minutes around Venus from 2015, with speeds. Horizons' path is a chain of the team's solutions:
+where one ends and the next begins elsewhere (up to 118 km apart around Venus, 576 km around the Sun) the samples are cut (`Sliced`, as in the Dawn tool) and the pieces
+joined. From 22:40 UTC on 2025-07-30 Horizons puts the craft 456 million km from Venus, so the path ends at 21:00 TDB that day.
+
+| | |
+|---|---|
+| Venus, 2010-12-07 | 550.5 km above a ball of 6,051.8 km at 00:00:11 UTC; Wikipedia has 550 km |
+| The first orbit | 13.59 days from 2015-12-07; Wikipedia has 13 days 14 hours. Then 10.4 to 11.2 days from 2015-12-20 |
+| The file | 777,940 bytes, 2,664 pieces; within 0.55 km of Horizons around Venus where no join reaches, 8.6 km where one does |
+
+### BepiColombo: MPO and Mio
+
+**MPO**: JPL Horizons, object -121 (ESA's `bc_mpo_fcp_00253_20181020_20270411_v02`), "data fit through 2026-Dec-14, prediction thereafter": solid to then, dashed to 2027-04-10.
+Sampled every 2 minutes near Earth at the start and for four days either side of each of the nine flybys, every hour around the Sun, and every 2 minutes at Mercury from 2026-10-10;
+cut where ESA's solutions meet and joined, as Akatsuki's. **Mio**: ESA's forecast `bc_mmo_jlp_20261209_20271210_v01.bsp`, made in May 2026; it has Mio on the orbit MPO
+was on at the separation, but 93 minutes off along it, so it is read 93.03 minutes later (`BepiColombo.shift`), and the last 14 km are eased over an hour. Mio rides on MPO until then.
+
+The step of each cut piece is taken over its whole span (`Slice`): taken from its first two samples it was off by 1e-8, which over 13,000 hourly samples put MPO 33 km off.
+
+| | |
+|---|---|
+| The nine flybys | Earth 12,686 km (Wikipedia 12,700); Venus 10,722 and 553 km (10,720 and 552); Mercury 200, 199, 236, 164, 37,626 and 296 km (199, 200, 236, 165, 37,626 and 295) |
+| Mio | 5,387 km from MPO where ESA's forecast begins; 14.1 km read 93.03 minutes later |
+| The file | 1,397,864 bytes: MPO 1,822 pieces, Mio 2,965; within 0.35 km of Horizons at Mercury, 0.96 km at Venus, 3.0 km around the Sun where no join reaches |
+

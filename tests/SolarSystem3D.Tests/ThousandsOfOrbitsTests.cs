@@ -94,14 +94,21 @@ public class ThousandsOfOrbitsTests(ITestOutputHelper output)
         Assert.InRange(watch.ElapsedMilliseconds, 0, 3_000);
     }
 
-    /// <summary>The craft of the 23 missions before have no tight stay, so their lines from the Sun are made as before; MESSENGER's four years at Mercury are one.</summary>
+    /// <summary>The craft of the 23 missions before have no tight stay, so their lines from the Sun are made as before; MESSENGER's four years at Mercury are one, and so are MPO's stay there, Akatsuki's at Venus and each of Magellan's.</summary>
     [Fact]
-    public void OnlyMessengersStayIsTight()
+    public void OnlyTheStaysOfTheInnerMissionsAreTight()
     {
         foreach (int id in new[] { -82, -61, -77, -226, -203, -37, -64 })
             Assert.Empty(MissionPace.TightStays(PathData.Default.Track(id)));
         var stay = Assert.Single(MissionPace.TightStays(PathData.Default.Track(-236)));
         Assert.Equal("199", stay.CenterId);
+        // MPO's stay begins with the loops of its capture and the 75-hour orbits, out to 200,000 km, before the orbits come in: nine in ten of its far points are near.
+        stay = Assert.Single(MissionPace.TightStays(PathData.Default.Track(-121)));
+        Assert.Equal("199", stay.CenterId);
+        // Akatsuki's ten years of orbits reach some 370,000 km from Venus: from the Sun, while the craft is far from Venus, a few pixels.
+        stay = Assert.Single(MissionPace.TightStays(PathData.Default.Track(-5)));
+        Assert.Equal("299", stay.CenterId);
+        Assert.All(MissionPace.LongStays(PathData.Default.Track(-18)), s => Assert.Contains(s, MissionPace.TightStays(PathData.Default.Track(-18))));
     }
 
     /// <summary>Seen from the Sun, the runs of a tight stay each reach at most 0.05 AU, so that only those near the craft are cut again as it flies by them.</summary>
@@ -182,11 +189,11 @@ public class ThousandsOfOrbitsTests(ITestOutputHelper output)
         Assert.Empty(MissionPace.LongStays(track));
     }
 
-    /// <summary>The missions before Magellan keep their long stays exactly: Galileo, Cassini, Juno and MESSENGER one each, the others none.</summary>
+    /// <summary>The missions before Magellan keep their long stays exactly: Galileo, Cassini, Juno and MESSENGER one each, the others none. The ones built after it have their own tests.</summary>
     [Fact]
     public void TheLongStaysOfTheMissionsBeforeAreAsTheyWere()
     {
-        var stays = MissionCatalog.All.Where(m => m.Id != "magellan").SelectMany(m => m.Craft).Where(c => PathData.Default.Contains(c.NaifId))
+        var stays = MissionCatalog.All.Where(m => m.Id is not ("magellan" or "akatsuki" or "bepicolombo")).SelectMany(m => m.Craft).Where(c => PathData.Default.Contains(c.NaifId))
             .Select(c => (c.NaifId, Stays: string.Join("; ", MissionPace.LongStays(PathData.Default.Track(c.NaifId)).Select(s => $"{s.CenterId} {s.Start:F1}-{s.End:F1}"))))
             .Where(c => c.Stays != "").ToList();
         Assert.Equal([(-77, "599 2450042.5-2452904.3"), (-82, "699 2453157.5-2458011.9"), (-61, "599 2457543.5-2462016.6"), (-236, "199 2455630.5-2457143.3")], stays);

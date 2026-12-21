@@ -131,12 +131,22 @@ public static class MissionPace
         return stays;
     }
 
-    /// <summary>A long stay whose orbits keep within this many km of the planet: seen from the Sun, its line is cut as finely as the planet's own path (MESSENGER, Magellan, BepiColombo; not Cassini or Juno).</summary>
-    internal const double TightKm = 50_000;
+    /// <summary>
+    /// A long stay whose orbits keep within this many km of the planet: seen from the Sun, its line is cut as finely as the planet's own path (MESSENGER, Magellan, BepiColombo's MPO,
+    /// and Akatsuki, whose orbits reach 370,000 km: seen from the Sun's frame while the craft is still far from the planet, a few pixels; in the last days before its frame turns to the
+    /// planet they would be larger, and are drawn smooth along the planet's path). Cassini's, Juno's and Galileo's orbits reach millions of km, and are followed.
+    /// </summary>
+    internal const double TightKm = 500_000;
 
-    /// <summary>The long stays (<see cref="LongStays"/>) whose farthest points all keep within <see cref="TightKm"/> of the planet. Worked out once for each track.</summary>
+    /// <summary>
+    /// The long stays (<see cref="LongStays"/>) where nine in ten of the farthest points keep within <see cref="TightKm"/> of the planet: MPO's stay at Mercury begins with the
+    /// loops of its capture, out to 200,000 km, and then comes in. Worked out once for each track.
+    /// </summary>
     internal static IReadOnlyList<(double Start, double End, string CenterId)> TightStays(PathTrack track) => TightStaysOf.GetValue(track, t =>
-        LongStays(t).Where(s => t.ApoapsesIn((s.Start, s.End)) is { Count: > 0 } far && far.All(jd => t.RelativeAt(jd).Length * 149_597_870.7 < TightKm)).ToList());
+        LongStays(t).Where(s => t.ApoapsesIn((s.Start, s.End)) is { Count: > 0 } far && far.Count(jd => t.RelativeAt(jd).Length * 149_597_870.7 < TightKm) >= TightPart * far.Count).ToList());
+
+    /// <summary>The part of a stay's farthest points that must be near for it to be tight.</summary>
+    private const double TightPart = 0.9;
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PathTrack, IReadOnlyList<(double Start, double End, string CenterId)>> TightStaysOf = new();
 

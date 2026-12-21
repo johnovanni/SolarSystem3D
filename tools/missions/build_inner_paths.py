@@ -447,7 +447,297 @@ class Magellan:
                 end = max(end, b)
 
 
-MISSIONS = {m.key: m for m in (Mariner2(), Messenger(), Magellan())}
+class Slice:
+    """Evenly spaced samples of one solution, by ten-point Lagrange interpolation; near the ends it uses the outermost ten (as build_dawn_paths.Slice). The step is
+    taken over the whole span, as cassini.Samples does: the first two samples give it with an error of 1e-8 that grows to 0.7 s, 28 km, over 13,000 steps."""
+    def __init__(self, t, km):
+        self.t, self.km, self.step = t, km, (t[-1] - t[0]) / (len(t) - 1)
+
+    def at(self, t):
+        u = (np.atleast_1d(np.asarray(t, float)) - self.t[0]) / self.step
+        first = np.clip(np.floor(u).astype(int) - 4, 0, len(self.km) - 10)
+        u, out = u - first, 0
+        for i in range(10):
+            out = out + np.prod([(u - j) / (i - j) for j in range(10) if j != i], axis=0)[:, None] * self.km[first + i]
+        return out
+
+
+class Sliced:
+    """Evenly spaced samples of a chain of solutions, cut where one ends and the next begins somewhere else, so that no interpolation runs across a jump. A jump
+    shows as a step whose change of place differs from what the speeds at its two ends make of it, and from its neighbors' (as in build_dawn_paths). Cuts
+    closer than ten samples are not made: each part needs ten for its interpolation."""
+    def __init__(self, samples, least_km):
+        t, p, v, step = samples.t, samples.km, samples.speed, samples.step
+        miss = p[1:] - p[:-1] - (v[1:] + v[:-1]) / 2 * step
+        apart = np.zeros(len(miss))
+        apart[1:-1] = np.linalg.norm(miss[1:-1] - (miss[:-2] + miss[2:]) / 2, axis=1)
+        found = [int(k) + 1 for k in np.flatnonzero(apart > least_km) if apart[k] == apart[max(0, k - 2):k + 3].max()]
+        cuts = [0]
+        for k in found:
+            if k - cuts[-1] >= 10 and len(t) - k >= 10:
+                cuts.append(k)
+        cuts.append(len(t))
+        self.parts = [(t[a] - (step / 2 if a else 0), t[b - 1] + (step / 2 if b < len(t) else 0), Slice(t[a:b], p[a:b])) for a, b in zip(cuts, cuts[1:])]
+        self.jumps = sorted((float(apart[k - 1]) for k in cuts[1:-1]), reverse=True)
+
+    def edges(self):
+        return [a for a, _, _ in self.parts[1:]]
+
+    def at(self, t, first, last):
+        middle = float(np.median(np.clip(t, first + 1, last - 1)))  # no jump lies between first and last, so any of them tells which part it is
+        return next((x for a, b, x in self.parts if a - 1e-3 <= middle <= b + 1e-3), self.parts[-1][2]).at(t)
+
+
+class Akatsuki:
+    """From JPL Horizons, object -5: the ISAS/JAXA/JPL navigation team's reconstruction to 2024-04-26, when contact was lost, then JAXA's preliminary solution and
+    prediction to 2025-08-24. Past Venus in 2010, when the engine failed; five years around the Sun; into orbit at the second try, in 2015."""
+    CRAFT, key = -5, "akatsuki"
+    # Horizons' last file runs to 2025-08-24, but from 22:40 UTC on 2025-07-30 it puts the craft 456 million km from Venus (scientific-inconsistencies list): the
+    # path ends before that, a week into JAXA's prediction.
+    START, TRACKED_TO, END = "2010-05-21T00:53:00", "2024-04-26T00:00:00", "2025-07-30T21:00:00"
+    # (name, center, from, to, step in seconds). Around Venus the orbits pass 400 to some 12,000 km up at about 10 km/s, every 9 to 14 days: 5 minutes is a
+    # fourth of a radian of the turn at the lowest, which ten-point interpolation follows to well under a km (the speeds are checked in build).
+    # Around the Sun, an hour: the burns of 2011 and 2015 bend the path within hours.
+    SAMPLES = [("earth", EARTH, START, "2010-05-24T00:00:00", 120), ("sun-1h-1", SUN, "2010-05-22T00:00:00", "2010-12-31T00:00:00", HOUR),
+               ("venus-1", VENUS, "2010-12-02T00:00:00", "2010-12-12T00:00:00", 120), ("sun-1h-2", SUN, "2010-12-08T00:00:00", "2015-12-06T00:00:00", HOUR),
+               ("venus-2", VENUS, "2015-11-28T00:00:00", "2025-08-23T23:00:00", 300)]
+    # Horizons' path is a chain of the team's solutions, and where one ends the next begins up to 75 km away: the samples are cut there (Sliced) and the pieces
+    # joined, as for Dawn. A jump under these sizes is left to the interpolation.
+    LEAST_JUMP_KM, LEAST_JUMP_SUN_KM = 1.0, 5.0
+    WINDOWS = [(EARTH, START, "2010-05-23T00:00:00"), (VENUS, "2010-12-03T00:00:00", "2010-12-11T00:00:00"), (VENUS, "2015-11-29T00:00:00", END)]
+    EVENTS = [(VENUS, "2010-12-07T00:00:00", [(550, 6051.8, "Wikipedia, Akatsuki (spacecraft), its infobox", True)])]
+    WORDS = ("JPL Horizons: the navigation team's reconstruction", "JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost")
+    place = Place(key, 1_500_000)
+    place.tool = "build_inner_paths.py akatsuki"
+
+    @functools.lru_cache
+    def sampled(self, name):
+        _, center, a, b, step = next(x for x in self.SAMPLES if x[0] == name)
+        return self.place.exact_series(f"craft-{name}", self.CRAFT, center, seconds(a), seconds(b), step, True)
+
+    @functools.lru_cache
+    def sliced(self, name):
+        _, center, *_ = next(x for x in self.SAMPLES if x[0] == name)
+        return Sliced(self.sampled(name), self.LEAST_JUMP_SUN_KM if center == SUN else self.LEAST_JUMP_KM)
+
+    def source(self):
+        return Akatsuki.Source(self)
+
+    class Source:
+        """The craft from the first series in SAMPLES of the center asked for that holds the date, by the solution that holds the stretch."""
+        file, rank = "JPL Horizons", 0
+
+        def __init__(self, mission):
+            self.mission = mission
+
+        def edges(self):
+            return sorted({e for name, *_ in self.mission.SAMPLES for e in self.mission.sliced(name).edges()})
+
+        def at(self, t, center, first, last):
+            t = np.atleast_1d(np.asarray(t, float))
+            out = np.full((len(t), 3), np.nan)
+            for name, of, a, b, _ in self.mission.SAMPLES:
+                if of != center:
+                    continue
+                inside = np.isnan(out[:, 0]) & (t >= seconds(a) - 1) & (t <= seconds(b) + 1)
+                if inside.any():
+                    out[inside] = self.mission.sliced(name).at(t[inside], first, last)
+            if np.isnan(out).any():
+                raise SystemExit(f"No samples from {sw.NAMES[center]} at {text_of(t[np.isnan(out[:, 0])][0])}")
+            return out
+
+    @functools.lru_cache
+    def path(self):
+        source = self.source()
+        rows = [(seconds(self.START), source, TRACKED, self.WORDS[0]), (seconds(self.TRACKED_TO), source, PREDICTED, self.WORDS[1])]
+        windows = [(c, seconds(a), seconds(b)) for c, a, b in self.WINDOWS]
+        craft = sw.stretches(self.place, self.CRAFT, rows, windows, seconds(self.END))
+        corrections = sw.join(craft, {SUN: 600, EARTH: 1, VENUS: 150})
+        return craft, corrections
+
+    def fetch(self):
+        for name, *_ in self.SAMPLES:
+            got = self.sampled(name)
+            t, err = got.speed_error()
+            cut = self.sliced(name)
+            print(f"{name}: {len(got.t)} places in {len(cut.parts)} solutions; jumps up to {max(cut.jumps, default=0):.1f} km; the interpolated speed is off by "
+                  f"{err.max() * 1000:.2f} m/s at most, at {text_of(t[err.argmax()])}", flush=True)
+
+    def passes(self):
+        stretches, _ = self.path()
+        return [(body, *sw.closest(stretches, body, around), figures) for body, around, figures in self.EVENTS]
+
+    def build(self):
+        stretches, corrections = self.path()
+        print("the pass of 2010:", sw.closest(stretches, VENUS, "2010-12-07T00:00:00", 48))
+        approaches = sw.compare(self.passes()) if self.EVENTS else []
+        for c in corrections:
+            print(f"  {c['date']}  {c['file']} moved {c['km']:.3f} km onto {c['ontoFile']}, over {c['days']:.2f} days {'after' if c['after'] else 'before'}, from {sw.NAMES[c['center']]}")
+        sw.write(self.place, [(self.CRAFT, fitted(stretches))])
+        sw.credits(self.place, "Path of Akatsuki",
+                   ["Credit: JAXA/ISAS; the ISAS, JAXA and JPL navigation team, by way of JPL Horizons.", "",
+                    "One path from Horizons' object -5: the team's final reconstruction, fitted to the tracking up to 2024-04-26, when contact was lost (**solid**); then JAXA's",
+                    "preliminary solution to 2025-07-23 and its prediction to 2025-08-24 (**dashed**, Predicted). Horizons' notes: \"Final reconstruction fit to tracking data",
+                    "up to 2024-Apr-26. Preliminary solution 2024-Apr-26 to 2025-Jul-23, prediction thereafter.\"", "",
+                    "Horizons' last file runs to 2025-08-24, but from 22:40 UTC on 2025-07-30 it puts the craft 456 million km from Venus, so the path ends at 21:00 TDB that day.", "",
+                    "Horizons' path is a chain of the team's solutions, and where one ends the next can begin up to 118 km away (the largest at Venus, on 2015-12-07 at 02:00, as the",
+                    f"approach gives way to the orbit). The samples are cut at every jump over {Akatsuki.LEAST_JUMP_KM:.0f} km ({Akatsuki.LEAST_JUMP_SUN_KM:.0f} km around the Sun), so that no",
+                    "interpolation runs across one, and the pieces are joined below."],
+                   stretches, {}, corrections, approaches)
+
+    def reference(self):
+        stretches, corrections = self.path()
+        craft = str(self.CRAFT)
+
+        class Asked:
+            file = "JPL Horizons"
+            def edges(self):
+                return []
+            def at(self, t, center, first, last):
+                return base.horizons_at(craft, center, np.atleast_1d(np.asarray(t, float)))
+        for x in stretches:
+            x.reader = Asked()
+        sw.references(self.place, stretches, corrections, [], [], 20261221)
+
+    def check(self):
+        _, failed, *_ = sw.check(self.place)
+        if failed:
+            raise SystemExit(f"{len(failed)} checks failed.")
+
+
+class BepiColombo(Akatsuki):
+    """MPO from JPL Horizons, object -121 (ESA's file bc_mpo_fcp_00253, fitted to the tracking through 2026-12-14 and predicted to 2027-04-10), with Mio on it until
+    the separation, and Mio from ESA's file of its forecast, made in May 2026 (dashed). Horizons' path is cut where its solutions meet, as Akatsuki's."""
+    CRAFT, MIO, key = -121, -68, "bepicolombo"
+    START, TRACKED_TO, END = "2018-10-20T02:14:00", "2026-12-14T00:00:00", "2027-04-10T23:00:00"
+    MIO_FILE, MIO_SEPARATION = "bc_mmo_jlp_20261209_20271210_v01.bsp", "bc_mmo_separation_20261209_20261209_v01.bsp"
+    ESA = "https://spiftp.esac.esa.int/data/SPICE/BEPICOLOMBO/kernels/spk/"
+    FILES = {MIO_FILE: (ESA, "b0c0d05db594617ba0643ccd4cfdd4f0746b7657cb929580663a764155f4b556",
+                        "Mio's forecast \"as delivered by the Flight Dynamics team on May 27, 2026\", from Mercury, 2026-12-09 22:48:51 UTC to 2027-12-09."),
+             MIO_SEPARATION: (ESA, "44c0f3ff754c496c9c4ef3595bd4d77cff9a9b18ffeb3f3598029961c87856ad",
+                              "Mio from MPO for the 54 seconds before the forecast begins, 22:47:57 to 22:48:51 UTC: read for the distance only.")}
+    # (name, center, from, to, step in seconds): 2 minutes near the worlds, an hour around the Sun (the electric engine pushes for months, smoothly).
+    FLYBYS = [(EARTH, "2020-04-10T04:25:00", 12_700), (VENUS, "2020-10-15T03:58:00", 10_720), (VENUS, "2021-08-10T13:52:00", 552),
+              (MERCURY, "2021-10-01T23:35:00", 199), (MERCURY, "2022-06-23T09:44:00", 200), (MERCURY, "2023-06-19T19:34:00", 236),
+              (MERCURY, "2024-09-04T21:48:00", 165), (MERCURY, "2024-12-01T14:23:00", 37_626), (MERCURY, "2025-01-08T05:59:00", 295)]
+    RADII = {EARTH: 6_378.14, VENUS: 6_051.8, MERCURY: 2_439.7}
+    ARRIVE = "2026-10-15T00:00:00"  # from here the path is counted from Mercury: Wikipedia has the stack 200,000 km away on October 18
+    WIKIPEDIA = "Wikipedia, BepiColombo, its table of the mission"
+
+    @property
+    def SAMPLES(self):
+        out = [("earth-0", EARTH, self.START, "2018-10-23T00:00:00", 120), ("sun", SUN, "2018-10-21T00:00:00", "2026-10-20T00:00:00", HOUR)]
+        for k, (body, when, _) in enumerate(self.FLYBYS):
+            t = utc(when)
+            out.append((f"pass-{k + 1}", body, utc_text(t - 4 * DAY, 0)[:19], utc_text(t + 4 * DAY, 0)[:19], 120))
+        out.append(("mercury", MERCURY, "2026-10-10T00:00:00", self.END, 120))
+        return out
+
+    @property
+    def WINDOWS(self):
+        out = [(EARTH, self.START, "2018-10-22T00:00:00")]
+        for body, when, _ in self.FLYBYS:
+            t = utc(when)
+            out.append((body, utc_text(t - 3 * DAY, 0)[:19], utc_text(t + 3 * DAY, 0)[:19]))
+        return out + [(MERCURY, self.ARRIVE, self.END)]
+
+    @property
+    def EVENTS(self):
+        return [(body, when, [(km, self.RADII[body], self.WIKIPEDIA, True)]) for body, when, km in self.FLYBYS]
+
+    LEAST_JUMP_KM, LEAST_JUMP_SUN_KM = 1.0, 5.0
+    WORDS = ("JPL Horizons: ESA's reconstruction of MPO", "JPL Horizons: ESA's prediction for MPO")
+
+    def __init__(self):
+        self.place = Place(self.key, 2_500_000)
+        self.place.tool = "build_inner_paths.py bepicolombo"
+        self.place.kernels = os.path.join(base.CACHE, "bepi-kernels")
+
+    class Shifted:
+        """A source read some time later than asked: Mio's forecast, which has Mio on the orbit it reached but 93 minutes off along it."""
+        def __init__(self, source, seconds):
+            self.source, self.seconds, self.file = source, seconds, source.file
+
+        def edges(self):
+            return [e - self.seconds for e in self.source.edges()]
+
+        def at(self, t, center, first, last):
+            return self.source.at(np.atleast_1d(np.asarray(t, float)) + self.seconds, center, first + self.seconds, last + self.seconds)
+
+    @functools.lru_cache
+    def shift(self):
+        """How much later ESA's forecast must be read so that Mio is at MPO's place where the forecast begins, to a second: the orbit of the forecast is the one
+        MPO was on at the separation (590 by 11,638 km up, 9.30 hours, to 1 km and 0.1 degrees), but Mio is placed 93 minutes off along it. The forecast was made in
+        May 2026, before the insertion burn of November 21 stopped early and the arrival was planned again."""
+        spk = Spk(self.place, self.MIO_FILE, self.MIO, {199: MERCURY})
+        a = spk.span[0]
+        mpo = self.source().at([a], MERCURY, a - HOUR, a + HOUR)[0]
+        apart = lambda d: float(np.linalg.norm(spk.at([a + d], MERCURY, a + d, a + d + 2)[0] - mpo))
+        lo, hi = min(((apart(d), d) for d in np.arange(0, 9.3 * HOUR, 30)))[1] + np.array([-60.0, 60.0])
+        for _ in range(60):
+            m1, m2 = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+            lo, hi = (lo, m2) if apart(m1) < apart(m2) else (m1, hi)
+        d = round((lo + hi) / 2)
+        print(f"Mio's forecast begins {apart(0):,.1f} km from MPO, on the same orbit; read {d / 60:.2f} minutes later it is {apart(d):.1f} km from it")
+        return spk, d
+
+    @functools.lru_cache
+    def mio(self):
+        """Mio's forecast, read later by shift(), and eased at its start onto MPO's place (it rode on MPO until then) over an hour."""
+        spk, d = self.shift()
+        source = self.Shifted(spk, d)
+        a, b = spk.span[0], spk.span[1] - d
+        words = f"`{self.MIO_FILE}`: ESA's forecast of May 2026, read {d / 60:.0f} minutes later"
+        mio = sw.stretches(self.place, self.MIO, [(a, source, PREDICTED, words)], [(MERCURY, a, b)], b)  # one for each part of the file
+        mpo = next(x for x in self.path()[0] if x.start <= a <= x.end and x.center == MERCURY)
+        km = mpo.source([a])[0] - mio[0].source([a])[0]
+        mio[0].offsets.append((a, 1, min(HOUR, (mio[0].end - a) / 2), km))
+        print(f"Mio's path begins {np.linalg.norm(km):,.3f} km from MPO's at {utc_text(a, 0)}; eased over an hour")
+        return mio, dict(craft=self.MIO, jdTdb=base.jd_of(a), date=text_of(a), km=float(np.linalg.norm(km)), days=HOUR / DAY, after=True,
+                           file=mio[0].origin, ontoFile="JPL Horizons: MPO", center=MERCURY, ontoCenter=MERCURY)
+
+    def fetch(self):
+        self.place.download(self.FILES)
+        super().fetch()
+
+    def build(self):
+        approaches = sw.compare(self.passes())
+        stretches, corrections = self.path()
+        mio, joined = self.mio()
+        mio = list(mio)
+        for c in corrections:
+            if c["km"] > 20:
+                print(f"  {c['date']}  {c['file']} moved {c['km']:.3f} km onto {c['ontoFile']}, over {c['days']:.2f} days {'after' if c['after'] else 'before'}, from {sw.NAMES[c['center']]}")
+        sw.write(self.place, [(self.CRAFT, fitted(stretches)), (self.MIO, fitted(mio))])
+        sw.credits(self.place, "Paths of BepiColombo: MPO and Mio",
+                   ["Credit: ESA, JAXA; ESA's flight dynamics team, by way of JPL Horizons (MPO) and ESA's SPICE archive (Mio).", "",
+                    "**MPO** (-121), ESA's Mercury Planetary Orbiter, carried Mio and the transfer module until it reached Mercury: Horizons' object -121, \"data fit through",
+                    "2026-Dec-14, prediction thereafter\": **solid** to 2026-12-14, **dashed** (Predicted) to 2027-04-10, where Horizons' file ends.", "",
+                    "**Mio** (-68), JAXA's Mercury Magnetospheric Orbiter, rode on MPO until the separation at 22:47 UTC on 2026-12-09. Its own path is ESA's forecast, made",
+                    "in May 2026, before the insertion burn of November 21 stopped early and the arrival was planned again. Its orbit is the one MPO was on at the separation",
+                    "(590 by 11,638 km up, 9.30 hours, in the same plane to 0.1 degrees), but it places Mio 93 minutes off along it, 5,400 km from MPO. So the app reads the",
+                    f"forecast {self.shift()[1] / 60:.2f} minutes later, which puts Mio where MPO was, and eases the last km over an hour (see the joins). **Dashed** (Predicted)",
+                    "to 2027-12-09, less those minutes.", "",
+                    "Horizons' path is a chain of ESA's solutions; where one ends and the next begins elsewhere the samples are cut and the pieces joined, as for Akatsuki."],
+                   stretches + mio, self.FILES, corrections + [joined], approaches)
+
+    def reference(self):
+        stretches, corrections = self.path()
+        mio, joined = self.mio()
+        craft = str(self.CRAFT)
+
+        class Asked:
+            file = "JPL Horizons"
+            def edges(self):
+                return []
+            def at(self, t, center, first, last):
+                return base.horizons_at(craft, center, np.atleast_1d(np.asarray(t, float)))
+        for x in stretches:
+            x.reader = Asked()
+        sw.references(self.place, stretches + mio, corrections + [joined], [], [], 20261222)
+
+
+MISSIONS = {m.key: m for m in (Mariner2(), Messenger(), Magellan(), Akatsuki(), BepiColombo())}
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in MISSIONS or sys.argv[2] not in ("fetch", "inspect", "build", "reference", "check"):

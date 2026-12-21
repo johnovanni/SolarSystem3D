@@ -38,6 +38,13 @@ public static class MissionCatalog
     private const string MagellanSource = "The navigation team's orbits (NASA's NAIF archive), with JPL's of 2006 for the first cycle of mapping";
     // A second after the loss of contact at 10:05:00 UTC, so that the moment of "The end" is on the path, as the path ends there (MAGELLAN-CREDITS.md).
     private static readonly DateTime MagellanEnd = new(1994, 10, 13, 10, 5, 1, DateTimeKind.Utc);
+    private const string AkatsukiSource = "The ISAS, JAXA and JPL navigation team's reconstruction, to April 2024, and JAXA's forecast (JPL Horizons)";
+    // Where the path ends: Horizons' file jumps 456 million km on 2025-07-30 at 22:40 UTC (AKATSUKI-CREDITS.md).
+    private static readonly DateTime AkatsukiEnd = new(2025, 7, 30, 20, 58, 0, DateTimeKind.Utc);
+    private const string MpoSource = "ESA's flight dynamics team, to December 14, 2026, and its forecast (JPL Horizons)";
+    private const string MioSource = "ESA's forecast of May 2026 (ESA's SPICE archive), read 93 minutes later (BEPICOLOMBO-CREDITS.md)";
+    // Where ESA's files end, in UTC (BEPICOLOMBO-CREDITS.md).
+    private static readonly DateTime MpoEnd = new(2027, 4, 10, 22, 58, 0, DateTimeKind.Utc), MioEnd = new(2027, 12, 9, 22, 24, 0, DateTimeKind.Utc);
     private const string MessengerSource = "The navigation team's final path of the whole mission (KinetX, by way of NASA's NAIF archive)";
     // The impact that the navigation team worked out, after the last tracking at 19:24 UTC.
     private static readonly DateTime MessengerEnd = new DateTime(2015, 4, 30, 19, 26, 1, DateTimeKind.Utc).AddMilliseconds(166);
@@ -654,6 +661,63 @@ public static class MissionCatalog
                       {
                           [PathLabel.Tracked] = "The navigation team's final path, fitted to the radio tracking of the whole mission. Close to Mercury it is shown to within 1 km.",
                           [PathLabel.Predicted] = "The last two minutes, after the last tracking: the fall that the team worked out.",
+                      } },
+              ] },
+
+        // Akatsuki. Every date and fact is from a page that was read, listed in AKATSUKI-CREDITS.md under "Event sources". The first try is at the second of the
+        // path's least distance from Venus, and its height is the path's.
+        new Mission("akatsuki", "Akatsuki", InnerGroup, "Japan (JAXA)", Utc("2010-05-20 21:58:22"), -5, Array.AsReadOnly(new[]
+        {
+            Launch("2010-05-21 00:52:30", "Akatsuki lifted off from Tanegashima, Japan, at 21:58 UTC on May 20, with the solar sail IKAROS. The path starts three hours later."),
+            Event("The first try", "2010-12-07 00:00:11", "Akatsuki fires its engine at 23:49 UTC to go into orbit, but a valve fails and the burn stops early. It passes Venus about 550 km up.",
+                PlanetSlow, "Venus", "299"),
+            Event("Into orbit", "2015-12-06 23:51", "Five years later, at its second try, Akatsuki fires its small thrusters for 20 minutes and goes into orbit: Japan's first at Venus.",
+                PlanetSlow, "Venus", "299"),
+            Event("Contact is lost", "2024-04-26 12:00", "Akatsuki can no longer point well, and it stops answering. From here its path is JAXA's forecast. JAXA ends the mission in 2025.",
+                OtherSlow, "the loss of contact", "299"),
+        })) { SearchWords = "venus climate orbiter vco planet-c ikaros", Source = AkatsukiSource, EndUtc = AkatsukiEnd,
+              Craft = [
+                  new MissionCraft("akatsuki", "Akatsuki", -5) { Source = AkatsukiSource, EndUtc = AkatsukiEnd,
+                      EndNote = "JAXA lost contact with Akatsuki in April 2024 and ended the mission on September 18, 2025. The path ends with JAXA's forecast, in July 2025.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "The navigation team's reconstruction (JAXA and JPL), fitted to the tracking. Where its solutions meet they are up to 118 km apart, and they are joined.",
+                          [PathLabel.Predicted] = "JAXA's preliminary solution and forecast, made after contact was lost in April 2024.",
+                      } },
+              ] },
+
+        // BepiColombo. Every date and fact is from a page that was read, listed in BEPICOLOMBO-CREDITS.md under "Event sources". A flyby is at the second of the
+        // path's least distance from the planet, and its height is the path's (tests work them out again). The events are MPO's: Mio rides on it until the end.
+        new Mission("bepicolombo", "BepiColombo", InnerGroup, "ESA and Japan (JAXA)", Utc("2018-10-20 01:45"), -121, Array.AsReadOnly(new[]
+        {
+            Launch("2018-10-20 02:13:30", "BepiColombo lifted off from Kourou, French Guiana, at 01:45 UTC: ESA's MPO and Japan's Mio on one stack. The path starts half an hour later."),
+            Planet("Earth", "2020-04-10 04:24:57", "399", "BepiColombo swings past Earth about 12,700 km up, which bends its path in toward Venus."),
+            Planet("Venus", "2020-10-15 03:58:32", "299", "BepiColombo passes Venus about 10,720 km up, and its instruments look at the planet's air on the way."),
+            Planet("Venus again", "2021-08-10 13:51:54", "299", "BepiColombo passes Venus again, only about 550 km up, and is sent on in toward Mercury."),
+            Planet("Mercury", "2021-10-01 23:34:42", "199", "BepiColombo passes Mercury for the first time, about 200 km up. Six passes slow it down enough to stay."),
+            Planet("Mercury again", "2022-06-23 09:44:22", "199", "BepiColombo passes Mercury a second time, about 200 km up."),
+            Planet("Mercury, the third time", "2023-06-19 19:34:25", "199", "BepiColombo passes Mercury a third time, about 235 km up."),
+            Planet("Mercury, the fourth time", "2024-09-04 21:48:49", "199", "BepiColombo passes Mercury a fourth time, only about 164 km up: the closest pass of a planet ever made."),
+            Planet("Mercury, the fifth time", "2024-12-01 14:23:41", "199", "BepiColombo passes Mercury a fifth time, far out this once: about 37,630 km up."),
+            Planet("Mercury, the sixth time", "2025-01-08 05:58:52", "199", "BepiColombo passes Mercury the sixth and last time, about 300 km up, and looks into the dark craters at its north pole."),
+            Event("Into orbit", "2026-11-21 18:24", "MPO fires its thrusters 635 km above Mercury. The burn stops early, but Mercury and the Sun hold the stack: the first capture of its kind.",
+                PlanetSlow, "Mercury", "199"),
+            Event("Mio separates", "2026-12-09 22:47", "Mio separates from MPO 8,847 km above Mercury: for the first time, two craft orbit Mercury. Mio's path is ESA's forecast.",
+                SeparationSlow, "the separation", "199"),
+        })) { SearchWords = "mpo mio mmo europe jaxa", Source = MpoSource, EndUtc = MpoEnd,
+              Craft = [
+                  new MissionCraft("mpo", "MPO", -121) { Source = MpoSource, EndUtc = MpoEnd,
+                      EndNote = "MPO's path ends on April 10, 2027, where ESA's forecast in JPL Horizons ends. It is to reach its science orbit, 2.4 hours round, early in 2027.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "ESA's flight dynamics team's path, fitted to the tracking. Near the planets it is shown to within 1 km.",
+                          [PathLabel.Predicted] = "ESA's forecast, after the last tracking in JPL Horizons, December 14, 2026.",
+                      } },
+                  new MissionCraft("mio", "Mio", -68) { CarriedById = "mpo", Source = MioSource, EndUtc = MioEnd,
+                      EndNote = "Mio's path ends on December 9, 2027, where ESA's forecast of May 2026 ends.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Predicted] = "ESA's forecast of May 2026, before the arrival. Its orbit is the one Mio reached, read 93 minutes later so that Mio starts where it left MPO.",
                       } },
               ] },
     });

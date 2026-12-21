@@ -36,9 +36,11 @@ public class PlayThroughTests(ITestOutputHelper output)
 
     /// <summary>
     /// MESSENGER's cruises: its solid line loops round the Sun some fifteen times, close in, so the part near the craft is made again in every picture. Measured at
-    /// 1.1 to 1.7 times Voyager 2, about 5 ms a picture (stage 3C2, Task 4, ruled in its ledger); 95 in 100 still within <see cref="MostMs"/>.
+    /// 1.1 to 1.7 times Voyager 2, about 5 ms a picture (stage 3C2, Task 4, ruled in its ledger); 95 in 100 still within <see cref="MostMs"/>. BepiColombo's the same:
+    /// its line loops round the Sun close in for seven years; measured at 1.25 to 1.63 times, 5 to 6 ms (Task 7).
     /// </summary>
-    private static double MostTimesVoyagerIn(string id, string phase) => id == "messenger" && phase.Contains(" to ", StringComparison.Ordinal) ? 2.0 : MostTimesVoyager;
+    private static double MostTimesVoyagerIn(string id, string phase) =>
+        id is "messenger" or "bepicolombo" && phase.Contains(" to ", StringComparison.Ordinal) ? 2.0 : MostTimesVoyager;
 
     public static TheoryData<string> Ids
     {
