@@ -28,9 +28,11 @@ public sealed class TimeLapse
     private Vector3d? _craftSeen;
     private Vector3d? _craftPlace; // where the marker was shown last, from the world, in AU
     private bool _isBeside; // the marker is beside the path, on its way to it
+    private readonly Queue<Vector3d> _spots = new(); // the last three resting spots found, while the marker rests
     private double? _worldSeen; // where each was shown last
     private bool _backward;
     private SmallWorld? _world;
+    private (string Id, string Name)? _planet; // in a long stay at a planet: what the trips go round. A planet is never held.
     private Spacecraft? _craft;
 
     /// <summary>The marker rests, as its trips round the world are too quick to show.</summary>
@@ -51,29 +53,35 @@ public sealed class TimeLapse
     /// <summary>The world that may be held.</summary>
     public string? WorldId => _world?.Id;
 
+    /// <summary>What the trips go round: the small world, or the planet.</summary>
+    private string? CenterId => _world?.Id ?? _planet?.Id;
+
     /// <summary>A date was set, or another view chosen: everything is at its true place again.</summary>
     public void Reset()
     {
         (_craftLag, _worldLag, _craftWay, _worldTurns, _craftSeen, _worldSeen) = (0, 0, null, null, null, null);
         (Note, _saidFor) = ("", double.PositiveInfinity);
         (_craftPlace, _isBeside) = (null, false);
+        _spots.Clear();
     }
 
     /// <summary>Brings it up to date. Call once a frame, when the clock has moved.</summary>
     /// <param name="clockRate">Simulated seconds per real second; negative running backward, 0 with the clock stopped.</param>
     /// <param name="realSeconds">Since the last call.</param>
     /// <param name="world">The small world in or near the middle of the view, or null.</param>
-    public void Advance(double jdTT, double clockRate, double realSeconds, Spacecraft? craft, SmallWorld? world)
+    /// <param name="planet">Without a small world: the planet that the craft is on a long stay at, by id and name, or null. Its trips round it can be held; the planet itself is not.</param>
+    public void Advance(double jdTT, double clockRate, double realSeconds, Spacecraft? craft, SmallWorld? world, (string Id, string Name)? planet = null)
     {
-        if (craft != _craft || world != _world) Reset();
-        (_craft, _world) = (craft, world);
+        if (world is not null) planet = null;
+        if (craft != _craft || world != _world || planet != _planet) Reset();
+        (_craft, _world, _planet) = (craft, world, planet);
         if (clockRate != 0 && clockRate < 0 != _backward) TurnRound(jdTT);
         double speed = Math.Abs(clockRate) / 86_400; // simulated days a real second
 
         AdvanceCraft(jdTT, speed, realSeconds);
         AdvanceMarker(jdTT, realSeconds);
         AdvanceWorld(jdTT, speed, realSeconds);
-        Note = HoldsCraft ? $"{craft!.Name} circles {InText(world)} about every {Hours(SaidHours(TripHours!.Value, realSeconds))}: too fast to show"
+        Note = HoldsCraft ? $"{craft!.Name} circles {(world is null ? planet!.Value.Name : InText(world))} about every {Hours(SaidHours(TripHours!.Value, realSeconds))}: too fast to show"
             : HoldsWorld ? $"{world!.Name} turns once in {Hours(24 * TurnDays(world.Spin!, jdTT))}: too fast to show" : "";
     }
 
@@ -102,7 +110,7 @@ public sealed class TimeLapse
     {
         TripHours = null;
         // The world in the middle is the one that the trips are around.
-        if (_craft is null || _world is null || !_craft.Track.Covers(jdTT) || _craft.Track.CenterIdAt(jdTT) != _world.Id || _craft.Track.TripAt(jdTT) is not { } now)
+        if (_craft is null || CenterId is not { } center || !_craft.Track.Covers(jdTT) || _craft.Track.CenterIdAt(jdTT) != center || _craft.Track.TripAt(jdTT) is not { } now)
         {
             (_craftWay, _craftLag, _craftSeen) = (null, 0, null);
             return;
@@ -141,7 +149,7 @@ public sealed class TimeLapse
     /// </summary>
     private void AdvanceMarker(double jdTT, double realSeconds)
     {
-        if (_craft is null || _world is null || !_craft.Track.Covers(jdTT) || _craft.Track.CenterIdAt(jdTT) != _world.Id || _craft.Track.TripAt(jdTT) is not { } now)
+        if (_craft is null || CenterId is not { } center || !_craft.Track.Covers(jdTT) || _craft.Track.CenterIdAt(jdTT) != center || _craft.Track.TripAt(jdTT) is not { } now)
         {
             (_craftPlace, _isBeside) = (null, false);
             return;
@@ -149,12 +157,17 @@ public sealed class TimeLapse
         var place = _craft.Track.RelativeAt(CraftJd(jdTT));
         if (_craftPlace is { } resting && HoldsCraft)
         {
+            // Where an orbit hands over to the next, the spot can be found wrongly for one picture: the marker goes toward the middle of the last three.
+            _spots.Enqueue(place);
+            if (_spots.Count > 3) _spots.Dequeue();
+            if (_spots.Count == 3) place = Middle(_spots);
             // Each new orbit has the resting place a few km from where the last one had it, this way or that. The camera follows the marker, so the world would shake: the marker goes there calmly.
             var calm = resting + (place - resting) * (1 - Math.Exp(-Math.Max(0, realSeconds) / RestSeconds));
             (_craftPlace, _isBeside, _craftSeen) = (calm, (calm - place).Length > 1e-6 * place.Length, calm.Normalized());
             return;
         }
-        if (_craftPlace is { } was && (_isBeside || !now.Trip.GoesRound))
+        _spots.Clear();
+        if (_craftPlace is { } was && (_isBeside || (_world is not null && !now.Trip.GoesRound)))
         {
             double seconds = Math.Max(0, realSeconds), turn = seconds / FastestSeconds * Math.Tau;
             Vector3d from = was.Normalized(), to = place.Normalized();
@@ -175,6 +188,12 @@ public sealed class TimeLapse
 
     /// <summary>How long a resting marker takes to go most of the way to where the orbit of now has its resting place, in real seconds.</summary>
     private const double RestSeconds = 1;
+
+    private static Vector3d Middle(IEnumerable<Vector3d> three)
+    {
+        static double Of(IEnumerable<double> v) => v.Order().ElementAt(1);
+        return new Vector3d(Of(three.Select(p => p.X)), Of(three.Select(p => p.Y)), Of(three.Select(p => p.Z)));
+    }
 
     /// <summary>Where the marker is shown while it is beside the path, from the center of the world in AU, or null while it is on it (<see cref="CraftJd"/>).</summary>
     public Vector3d? BesideThePath => _isBeside ? _craftPlace : null;

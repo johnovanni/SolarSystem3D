@@ -61,23 +61,26 @@ public sealed class PathTrack
     {
         foreach (var (start, end, _) in MissionPace.LongStays(this)) ApoapsesIn((start, end));
         foreach (var (start, end, _) in MissionPace.SmallStays(this)) ApoapsesIn((start, end));
+        foreach (var (start, end, _) in MissionPace.LongStays(this)) TripsIn((start, end)); // for the time lapse (TimeLapse)
     }
 
     private bool IsSmallStay((double Start, double End) run) => MissionPace.SmallStays(this).Any(s => s.Start == run.Start && s.End == run.End);
 
+    private bool IsLongStay((double Start, double End) run) => MissionPace.LongStays(this).Any(s => s.Start == run.Start && s.End == run.End);
+
     /// <summary>
     /// A stay at a small world in trips around it, one after the other: each ends where the craft has gone once around since it began. A craft that does not go around, as
     /// Hayabusa2 over Ryugu, has trips of <see cref="LongestTripDays"/> that are not whole turns. Their ends take the place of the farthest points (<see cref="ApoapsesIn"/>), as these orbits are
-    /// near to circles. Worked out once. Empty for any other run.
+    /// near to circles. The same for a long stay at a planet (<see cref="MissionPace.LongStays"/>), for the time lapse; there the farthest points stay as they are. Worked out once. Empty for any other run.
     /// </summary>
-    internal IReadOnlyList<Trip> TripsIn((double Start, double End) run) => _trips.GetOrAdd(run, r => IsSmallStay(r) ? FindTrips(r) : []);
+    internal IReadOnlyList<Trip> TripsIn((double Start, double End) run) => _trips.GetOrAdd(run, r => IsSmallStay(r) || IsLongStay(r) ? FindTrips(r) : []);
 
     private readonly System.Collections.Concurrent.ConcurrentDictionary<(double Start, double End), IReadOnlyList<Trip>> _trips = new();
 
-    /// <summary>The trip that the craft is on at a date, with its place in the list of them, or null outside a stay at a small world.</summary>
+    /// <summary>The trip that the craft is on at a date, with its place in the list of them, or null outside a stay at a small world or a long stay at a planet.</summary>
     internal (Trip Trip, int Index, IReadOnlyList<Trip> All)? TripAt(double jdTT)
     {
-        foreach (var (start, end, _) in MissionPace.SmallStays(this))
+        foreach (var (start, end, _) in MissionPace.SmallStays(this).Concat(MissionPace.LongStays(this)))
         {
             if (!(start <= jdTT && jdTT <= end)) continue;
             var trips = TripsIn((start, end));
@@ -159,7 +162,9 @@ public sealed class PathTrack
         if (!MissionPace.LongStays(this).Any(s => s.Start == run.Start && s.End == run.End)) return [];
         double Distance(double jd) => RelativeAt(jd).LengthSquared;
         var dates = new List<double>();
-        for (double jd = run.Start; jd < run.End; jd += ApoapsisStepDays) dates.Add(jd);
+        // A sixteenth of the shortest orbit, and no more than 6 hours: Magellan went round Venus every 3¼ hours.
+        double shortest = TripsIn(run).Where(t => t.GoesRound).Select(t => t.TurnDays).DefaultIfEmpty(double.PositiveInfinity).Min(), step = Math.Min(ApoapsisStepDays, shortest / 16);
+        for (double jd = run.Start; jd < run.End; jd += step) dates.Add(jd);
         dates.Add(run.End);
         var far = dates.ConvertAll(Distance);
 

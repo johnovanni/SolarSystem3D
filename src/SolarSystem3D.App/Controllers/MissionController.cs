@@ -386,6 +386,7 @@ internal sealed class MissionController : IMissionScene
         Missions.PathTurnsWithTheGround = _renderer.MissionTurnsWithTheGround;
         Missions.PathSeenFrom = _renderer.MissionFrameBodyId is { } id && id != PathLines.SunId ? MissionFacts.Called(Body(id)) : null;
         Missions.MapNote = Missions.IsOn ? _renderer.MapNote : "";
+        Missions.OrbitsNote = Missions is { IsOn: true, IsWholePath: true } && _renderer.MissionOrbits is not null && WholeOrbits is { } orbits ? orbits.Note : "";
         Missions.SmallWorldNear = Missions is { IsOn: true, Craft: { } near } && SmallWorldAt(near) is { } small ? small.Name : null;
         Missions.DepthNote = IsBelowTheCloudTops ? $"{Missions.Session.Following!.InSentence} is below the cloud tops" : "";
         if (Missions.CloseUpNote != "" && !IsFlying && !IsCloseUpNoteTrue()) // on the way there the camera may pass the dark side

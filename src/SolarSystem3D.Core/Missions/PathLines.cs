@@ -315,20 +315,29 @@ public static class PathLines
         private readonly Point? _craft;
 
         private readonly double _maxTurn;
-        private readonly IReadOnlyList<(double Start, double End, string CenterId)> _smallStays;
+        private readonly IReadOnlyList<(double Start, double End, string CenterId)> _smallStays, _tightStays;
 
         /// <summary>
         /// In a stay at a small world, seen from the Sun, the path is that of the world: the craft goes round it by some km while both go a billion. Cut for the distance between
         /// the two, the line would have millions of pieces.
         /// <para>The same goes for such a craft's passes of other small worlds: the path hardly bends there.</para>
         /// </summary>
-        private bool IsAtASmallWorld(double jd) => _smallStays.Count > 0 && ViewLimits.IsSmall(_track.CenterIdAt(jd), out _);
+        private bool IsAtASmallWorld(double jd) => (_smallStays.Count > 0 && ViewLimits.IsSmall(_track.CenterIdAt(jd), out _)) || IsInATightStay(jd);
+
+        /// <summary>The same for a long stay whose orbits keep close to the planet (<see cref="MissionPace.TightStays"/>).</summary>
+        private bool IsInATightStay(double jd)
+        {
+            foreach (var (start, end, _) in _tightStays)
+                if (start <= jd && jd <= end) return true;
+            return false;
+        }
 
         public Builder(PathTrack track, string frame, double now, Func<string, double, Vector3d> bodies, PathView view, Dictionary<double, Point> known, double shortestAu,
             Func<double, Vector3d, Vector3d>? placed, double? maxTurnTangent = null)
         {
             (_track, _frame, _now, _bodies, _view, _known, _shortest, _placed) = (track, frame, now, bodies, view, known, ShortestFrom(frame, shortestAu), placed);
             _smallStays = frame == SunId ? MissionPace.SmallStays(track) : [];
+            _tightStays = frame == SunId ? MissionPace.TightStays(track) : [];
             _maxTurn = maxTurnTangent ?? MaxTurnTangent;
             if (track.Covers(now)) _craft = At(now);
         }

@@ -77,7 +77,7 @@ public sealed class DashedOrbits
         if (_orbits is null)
         {
             if (_stays.Ready() is null) return (false, false);
-            _orbits = [.. _stays.Orbits.Where(o => o.BodyId == _frame.BodyId && o.Dashes.From >= _frame.ArrivalJd && o.Dashes.To <= _frame.EndJd).Select(o => new Orbit(o.Dashes))];
+            _orbits = [.. _stays.Orbits.Where(o => o.BodyId == _frame.BodyId && o.Dashes.From >= _frame.ArrivalJd && o.Dashes.To <= _frame.EndJd && _frame.Draws(o.Dashes.From)).Select(o => new Orbit(o.Dashes))];
         }
         bool IsBright(Orbit orbit) => bright is { } b && b.From <= orbit.From && orbit.To <= b.To;
         bool all = false, some = bright != _bright;

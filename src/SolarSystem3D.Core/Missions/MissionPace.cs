@@ -120,6 +120,15 @@ public static class MissionPace
         return stays;
     }
 
+    /// <summary>A long stay whose orbits keep within this many km of the planet: seen from the Sun, its line is cut as finely as the planet's own path (MESSENGER, Magellan, BepiColombo; not Cassini or Juno).</summary>
+    internal const double TightKm = 50_000;
+
+    /// <summary>The long stays (<see cref="LongStays"/>) whose farthest points all keep within <see cref="TightKm"/> of the planet. Worked out once for each track.</summary>
+    internal static IReadOnlyList<(double Start, double End, string CenterId)> TightStays(PathTrack track) => TightStaysOf.GetValue(track, t =>
+        LongStays(t).Where(s => t.ApoapsesIn((s.Start, s.End)) is { Count: > 0 } far && far.All(jd => t.RelativeAt(jd).Length * 149_597_870.7 < TightKm)).ToList());
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PathTrack, IReadOnlyList<(double Start, double End, string CenterId)>> TightStaysOf = new();
+
     /// <summary>How long a path must stay centered on a small world to count as a stay there, in days. The flybys of asteroids are centered on them for 6 days at most, and the last piece of Dawn's path has 27.</summary>
     internal const double SmallStayDays = 20;
 

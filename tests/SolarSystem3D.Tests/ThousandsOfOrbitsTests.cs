@@ -1,0 +1,106 @@
+using System.Diagnostics;
+using AstroCore.Astronomy;
+using SolarSystem3D.Core.Missions;
+using Xunit.Abstractions;
+using static SolarSystem3D.Tests.SmallWorldReference;
+
+namespace SolarSystem3D.Tests;
+
+/// <summary>
+/// MESSENGER went round Mercury some 4,000 times, Magellan round Venus some 10,000. The whole path draws at most 300 of a stay's orbits, the farthest points of short orbits are found,
+/// and from the Sun such a stay is drawn as finely as the planet's own path, not as each little orbit. Cassini's 294 orbits are drawn as before.
+/// </summary>
+public class ThousandsOfOrbitsTests(ITestOutputHelper output)
+{
+    private static readonly double Start = AstroTime.ToJulianDayTT(new DateTime(2011, 3, 18, 0, 0, 0, DateTimeKind.Utc)), Days = 2000;
+    private static Vector3d BodyAt(string id, double jd) => Sky.Body(id).PositionAt(jd);
+
+    /// <summary>4,000 orbits of 12 hours around Mercury, from 3,000 to 15,000 km, slowly turning.</summary>
+    private static readonly Lazy<PathTrack> Messengerlike = new(() => TimeLapseTests.Track("199", Start, Days, d =>
+    {
+        double mean = Math.Tau * d * 2, e = 0.6, a = 9_000, ecc = mean + e * Math.Sin(mean), turn = d * 0.002;
+        for (int k = 0; k < 4; k++) ecc = mean + e * Math.Sin(ecc);
+        double x = a * (Math.Cos(ecc) - e), y = a * Math.Sqrt(1 - e * e) * Math.Sin(ecc);
+        return new Vector3d(x * Math.Cos(turn) - y * Math.Sin(turn), (x * Math.Sin(turn) + y * Math.Cos(turn)) * 0.3, (x * Math.Sin(turn) + y * Math.Cos(turn)) * 0.95);
+    }));
+
+    [Fact]
+    public void TheFarthestPointsOfShortOrbitsAreFound()
+    {
+        var track = Messengerlike.Value;
+        var stay = MissionPace.LongStays(track).Single();
+        int found = track.ApoapsesIn((stay.Start, stay.End)).Count;
+        output.WriteLine($"{found} farthest points");
+        Assert.InRange(found, 3_995, 4_001);
+    }
+
+    /// <summary>Magellan's orbits took 3¼ hours: a sample every 6 hours would miss most of their farthest points.</summary>
+    [Fact]
+    public void TheFarthestPointsOfThreeHourOrbitsAreFound()
+    {
+        var track = TimeLapseTests.Track("299", Start, 400, d =>
+        {
+            double turn = Math.Tau * d * 24 / 3.25;
+            return new Vector3d(Math.Cos(turn) * 8_000 - 1_500, Math.Sin(turn) * 7_000, Math.Sin(turn) * 1_000);
+        });
+        var stay = MissionPace.LongStays(track).Single();
+        int found = track.ApoapsesIn((stay.Start, stay.End)).Count;
+        output.WriteLine($"{found} farthest points of {400 * 24 / 3.25:F0} orbits");
+        Assert.InRange(found, 2_950, 2_955);
+    }
+
+    [Fact]
+    public void AtMostThreeHundredOrbitsAreDrawn()
+    {
+        var track = Messengerlike.Value;
+        var watch = Stopwatch.StartNew();
+        PathExtent.FindOrbits(track);
+        var extent = new PathExtent(track, BodyAt);
+        var frame = extent.OrbitsAt(Start + Days - 1)!;
+        var lines = extent.OrbitLines(frame);
+        double seconds = watch.Elapsed.TotalSeconds;
+        output.WriteLine($"{frame.Note}; {lines.Count:N0} points; {seconds:F2} s");
+        Assert.Equal(20, frame.DrawnEvery);
+        Assert.InRange(frame.Drawn.Count, 150, 300);
+        Assert.Equal($"Every 20th of {frame.OrbitCount:N0} orbits is drawn", frame.Note);
+        Assert.InRange(seconds, 0, Debugger.IsAttached ? 60 : 2); // within half a second in a Release build (the play-through), on another thread when the mission starts
+    }
+
+    /// <summary>The dashed orbits are thinned as the solid ones: an orbit is drawn if it starts at one of the farthest points chosen.</summary>
+    [Fact]
+    public void TheFrameSaysWhichOrbitsAreDrawn()
+    {
+        var track = Messengerlike.Value;
+        var extent = new PathExtent(track, BodyAt);
+        var frame = extent.OrbitsAt(Start + Days - 1)!;
+        var stay = MissionPace.LongStays(track).Single();
+        var ends = track.ApoapsesIn((stay.Start, stay.End));
+        Assert.True(frame.Draws(frame.Drawn[1]));
+        Assert.False(frame.Draws(ends[ends.ToList().IndexOf(frame.Drawn[1]) + 1]));
+    }
+
+    /// <summary>
+    /// Seen from the Sun, an orbit of 15,000 km around Mercury is under a pixel wide until the camera is within a few million km: the stay is cut as Mercury's own path is. It still bends with each
+    /// orbit, so it has some pieces more than that: no more than Cassini's 13 years at Saturn (some 66,000 pieces, 132,000 points), which the app works out once on another thread.
+    /// </summary>
+    [Fact]
+    public void FromTheSunATightStayIsCutLikeItsPlanet()
+    {
+        var track = Messengerlike.Value;
+        var watch = Stopwatch.StartNew();
+        var (past, future, _) = PathLines.BuildDated(track, PathLines.SunId, Start + 3, track.StartJd, track.EndJd, BodyAt, new PathView(BodyAt("199", Start + 3) * 1.3, 900));
+        output.WriteLine($"{past.Count + future.Count:N0} points from the Sun in {watch.ElapsedMilliseconds} ms");
+        Assert.InRange(past.Count + future.Count, 100, 132_000);
+        Assert.InRange(watch.ElapsedMilliseconds, 0, 3_000);
+    }
+
+    [Fact]
+    public void CassiniIsDrawnAsBefore()
+    {
+        var track = PathData.Default.Track(-82);
+        var frame = new PathExtent(track, BodyAt).OrbitsAt(AstroTime.ToJulianDayTT(new DateTime(2017, 5, 1, 0, 0, 0, DateTimeKind.Utc)))!;
+        Assert.Equal(1, frame.DrawnEvery);
+        Assert.Equal("", frame.Note);
+        Assert.True(frame.Draws(track.ApoapsesIn(MissionPace.LongStays(track).Select(s => (s.Start, s.End)).Single())[100]));
+    }
+}

@@ -253,15 +253,21 @@ public sealed class SceneController
         IsHeldWorld(id ?? "", out var world);
         IsHeldWorld(inTheMiddle ?? "", out var middle);
         if (middle == world) middle = null;
-        craft?.Lapse.Advance(jd, rate, seconds, craft, world);
-        foreach (var other in _system.OtherCraft) other.Lapse.Advance(jd, rate, seconds, other, middle is not null && WorldOf(other) == middle.Id ? middle : world); // MASCOT lies on Ryugu also when Hayabusa2 has left
+        // At a planet only the trips round it are held, never the planet (Cassini's last orbits took a week).
+        (string, string)? PlanetOf(Spacecraft c) => c.LongStayAt(jd) is { } at && WorldOf(c) == at && _system.MajorBodies.FirstOrDefault(b => b.Id == at) is { } p ? (p.Id, p.Name) : null;
+        craft?.Lapse.Advance(jd, rate, seconds, craft, world, craft is null ? null : PlanetOf(craft));
+        foreach (var other in _system.OtherCraft)
+        {
+            var at = middle is not null && WorldOf(other) == middle.Id ? middle : world; // MASCOT lies on Ryugu also when Hayabusa2 has left
+            other.Lapse.Advance(jd, rate, seconds, other, at, at is null ? PlanetOf(other) : null);
+        }
         _lapse.Advance(jd, rate, seconds, null, middle);
         var held = new List<(string, DateTime)>();
         foreach (var lapse in new[] { craft?.Lapse, _lapse })
             if (lapse?.WorldId is { } shownId && lapse.WorldJd(jd) is var shown && shown != jd) held.Add((shownId, LandingSite.UtcOf(shown)));
         _renderer.HeldWorlds = held;
         // Of what is in view: the craft and the world that it is at, or the other world in the middle.
-        _vm.Missions.LapseNote = middle is not null ? NoteOf(_lapse) : craft is not null && (inTheMiddle == craft.Id || (inTheMiddle == id && world is not null)) ? NoteOf(craft.Lapse) : "";
+        _vm.Missions.LapseNote = middle is not null ? NoteOf(_lapse) : craft is not null && (inTheMiddle == craft.Id || (inTheMiddle == id && (world is not null || craft.Lapse.HoldsCraft))) ? NoteOf(craft.Lapse) : "";
         if (_lapse.IsCatchingUp || craft is { Lapse.IsCatchingUp: true } || _system.OtherCraft.Any(c => c.Lapse.IsCatchingUp)) _worldDirty = true; // also with the clock stopped
     }
 

@@ -344,6 +344,11 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasNotes))]
     private string _lapseNote = "";
 
+    /// <summary>Says which orbits of a stay the whole path draws, when not all (<see cref="OrbitFrame.Note"/>): "Every 20th of 4,012 orbits is drawn". Set by the scene.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNotes))]
+    private string _orbitsNote = "";
+
     /// <summary>Says that the probe followed is below Jupiter's cloud tops: its marker shows although it is just inside the planet. Set by the scene.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNotes))]
@@ -401,7 +406,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         OnPropertyChanged(nameof(HasNotes));
     }
 
-    public bool HasNotes => PathNote != "" || LapseNote != "" || DepthNote != "" || MapNote != "" || SizeNote != "" || CloseUpNote != "";
+    public bool HasNotes => PathNote != "" || LapseNote != "" || OrbitsNote != "" || DepthNote != "" || MapNote != "" || SizeNote != "" || CloseUpNote != "";
 
     public string PathNote => PathSeenFrom is null ? ""
         : PathTurnsWithTheGround && Session.Following?.Landing is { HasGround: false } ? $"Path shown turning with {PathSeenFrom}"

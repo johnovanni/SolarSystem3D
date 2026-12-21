@@ -64,7 +64,7 @@ public class OuterFiveWindowTests(ITestOutputHelper output)
         var (missions, panel) = (w.Vm.Missions, w.Find<MissionsPanel>());
         var (view, utc) = (View(w), w.Vm.Clock.Utc);
         var listed = missions.Groups.SelectMany(g => g.Missions).Select(i => i.Mission).ToList();
-        Assert.Equal((MissionCatalog.All.Count, 3), (listed.Count, missions.Groups.Count));
+        Assert.Equal((MissionCatalog.All.Count, 4), (listed.Count, missions.Groups.Count)); // Mars, the outer planets, asteroids and comets, Mercury and Venus
 
         void IsOn(Mission m, string how)
         {

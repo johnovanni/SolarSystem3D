@@ -61,6 +61,9 @@ public sealed class Spacecraft : CelestialBody
     /// <summary>The craft's long stays in orbit, for every line of its whole path (<see cref="MissionLine"/>).</summary>
     internal LongStays LongStays { get; }
 
+    /// <summary>The planet that the craft is on a long stay at (<see cref="MissionPace.LongStays"/>), by its id, at a TT Julian date, or null.</summary>
+    public string? LongStayAt(double jdTT) => MissionPace.LongStays(Track).FirstOrDefault(s => s.Start <= jdTT && jdTT <= s.End).CenterId;
+
     /// <summary>
     /// Works out the craft's long stays in orbit for the line of its whole path on another thread, once: up to a second and more for Cassini's 13 years at Saturn.
     /// Until that has finished the line is drawn without them (<see cref="MissionLine.HasMoreToDraw"/>). If it is never started, the first line that needs them

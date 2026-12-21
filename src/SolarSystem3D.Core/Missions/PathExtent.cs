@@ -101,8 +101,33 @@ public sealed class PathExtent
         return _orbits.Lines.TryGetValue(frame, out var lines) ? lines : _orbits.Lines.GetOrAdd(frame, Lines(_track, frame, _bodyPositionAt));
     }
 
-    private static IReadOnlyList<Vector3d> Lines(PathTrack track, OrbitFrame frame, Func<string, double, Vector3d> bodyPositionAt) =>
-        PathLines.Orbits(track, frame.BodyId, frame.ArrivalJd, Math.Min(frame.EndJd, track.EndJd), bodyPositionAt);
+    private static IReadOnlyList<Vector3d> Lines(PathTrack track, OrbitFrame frame, Func<string, double, Vector3d> bodyPositionAt)
+    {
+        double last = Math.Min(frame.EndJd, track.EndJd);
+        if (frame.DrawnEvery == 1) return PathLines.Orbits(track, frame.BodyId, frame.ArrivalJd, last, bodyPositionAt);
+        var ends = track.ApoapsesIn(MissionPace.LongStays(track).Select(s => (s.Start, s.End)).First(s => s.Start <= frame.ArrivalJd && frame.EndJd <= s.End));
+        var lines = new List<Vector3d>();
+        foreach (double from in frame.Drawn)
+        {
+            int k = ends.ToList().BinarySearch(from);
+            double to = k >= 0 && k + 1 < ends.Count ? ends[k + 1] : k < 0 && ~k < ends.Count ? ends[~k] : last;
+            lines.AddRange(PathLines.Orbits(track, frame.BodyId, from, Math.Min(to, last), bodyPositionAt));
+        }
+        return lines;
+    }
+
+    /// <summary>The most orbits of a stay that the whole path draws: Cassini's 294 all.</summary>
+    public const int MostOrbitsDrawn = 300;
+
+    /// <summary>1 for up to <see cref="MostOrbitsDrawn"/> orbits; else the least of 2, 5, 10, 20, 50 and so on that leaves no more than that.</summary>
+    internal static int DrawnEveryOf(int orbits)
+    {
+        for (int every = 1, k = 0; ; k++)
+        {
+            if (orbits <= MostOrbitsDrawn * every) return every;
+            every = (k % 3) switch { 0 => every * 2, 1 => every / 2 * 5, _ => every * 2 };
+        }
+    }
 
     /// <summary>For the lines made in the background, which have no solar system to ask: a stay centered on its body all through never asks.</summary>
     private static Vector3d NoBody(string id, double jd) => throw new NoBodyException();
@@ -196,7 +221,15 @@ public sealed class PathExtent
                 }
                 kept.Add(best);
             }
-            frames.Add(new OrbitFrame(center, arrival, end, kept.Select(k => samples[k]).ToArray()) { Facing = Facing(samples) });
+            // Thousands of orbits (MESSENGER's 4,000 at Mercury) would take seconds to draw and hide the planet: every n-th one is drawn then.
+            var ends = track.ApoapsesIn((start, end)).Where(jd => jd > arrival).ToList();
+            int count = ends.Count + 1, every = DrawnEveryOf(count);
+            double[] starts = [arrival, .. ends];
+            frames.Add(new OrbitFrame(center, arrival, end, kept.Select(k => samples[k]).ToArray())
+            {
+                Facing = Facing(samples), OrbitCount = count, DrawnEvery = every,
+                Drawn = every == 1 ? [] : starts.Where((_, k) => k % every == 0).ToArray(),
+            });
         }
         return frames;
     }
@@ -243,4 +276,31 @@ public sealed record OrbitFrame(string BodyId, double ArrivalJd, double EndJd, I
 {
     /// <summary>The direction to look in to see the orbits from the side, if they all lie about in one plane; otherwise null. See <see cref="PathExtent.ViewDirectionAt"/>.</summary>
     public Vector3d? Facing { get; init; }
+
+    /// <summary>How many orbits the stay has, from the arrival on.</summary>
+    public int OrbitCount { get; init; }
+
+    /// <summary>Every how many-th orbit the whole path draws: 1 up to <see cref="PathExtent.MostOrbitsDrawn"/> orbits, else 2, 5, 10, 20 and so on.</summary>
+    public int DrawnEvery { get; init; } = 1;
+
+    /// <summary>The farthest points at which the orbits drawn begin, as TT Julian dates, in order; empty when all are drawn.</summary>
+    public IReadOnlyList<double> Drawn { get; init; } = [];
+
+    /// <summary>What to say on the screen when not every orbit is drawn, or nothing.</summary>
+    public string Note => DrawnEvery == 1 ? "" : $"Every {DrawnEvery}th of {OrbitCount:N0} orbits is drawn";
+
+    /// <summary>Whether the orbit that begins at a date is drawn: every one, or one that begins at a farthest point of <see cref="Drawn"/>, within a minute.</summary>
+    public bool Draws(double fromJd)
+    {
+        if (DrawnEvery == 1) return true;
+        int low = 0, high = Drawn.Count - 1;
+        while (low < high)
+        {
+            int middle = (low + high + 1) / 2;
+            if (Drawn[middle] <= fromJd) low = middle;
+            else high = middle - 1;
+        }
+        const double minute = 1 / 1440.0;
+        return Drawn.Count > 0 && (Math.Abs(Drawn[low] - fromJd) < minute || (low + 1 < Drawn.Count && Math.Abs(Drawn[low + 1] - fromJd) < minute));
+    }
 }

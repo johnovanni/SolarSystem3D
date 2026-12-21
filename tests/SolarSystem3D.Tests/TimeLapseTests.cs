@@ -235,6 +235,21 @@ public class TimeLapseTests(ITestOutputHelper output)
         Assert.Equal((jd, jd, ""), (lapse.CraftJd(jd), lapse.WorldJd(jd), lapse.Note));
     }
 
+    /// <summary>A long stay at a planet is in trips round it too: Cassini's last orbits took about a week, Juno's 53 days.</summary>
+    [Fact]
+    public void TripsAroundAPlanet()
+    {
+        var cassini = PathData.Default.Track(-82);
+        var trip = cassini.TripAt(AstroTime.ToJulianDayTT(new DateTime(2017, 5, 1, 0, 0, 0, DateTimeKind.Utc)));
+        Assert.NotNull(trip);
+        output.WriteLine($"Cassini: {trip!.Value.Trip.TurnDays:F2} days");
+        Assert.InRange(trip.Value.Trip.TurnDays, 6, 8);
+        Assert.True(trip.Value.Trip.GoesRound);
+        var juno = PathData.Default.Track(-61).TripAt(AstroTime.ToJulianDayTT(new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc)));
+        output.WriteLine($"Juno: {juno!.Value.Trip.TurnDays:F2} days, {juno.Value.Trip.Turns:F2} turns in {juno.Value.Trip.To - juno.Value.Trip.From:F1} days");
+        Assert.False(juno.Value.Trip.GoesRound); // its orbits of 53 days are cut at 40 days: it is never held
+    }
+
     /// <summary>Only the marker rests. The place that the facts are worked out from goes on.</summary>
     [Fact]
     public void TheFactsGoOnWhileTheMarkerRests()
