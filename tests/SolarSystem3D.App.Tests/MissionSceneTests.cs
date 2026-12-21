@@ -1750,6 +1750,29 @@ public class MissionSceneTests(ITestOutputHelper output)
         Assert.True(ms < 50, $"{ms:F0} ms");
     });
 
+    /// <summary>
+    /// MESSENGER's 4,106 orbits of Mercury, every 20th drawn: when the background work is done, the whole path and its first picture take under half a second, and the
+    /// note says which orbits are drawn (plan, Task 3). Timed in Release, alone.
+    /// </summary>
+    [Fact]
+    public void TheWholePathAtMercuryDoesNotStall() => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene();
+        s.Missions.StartCommand.Execute(MissionCatalog.All.Single(m => m.Id == "messenger"));
+        s.Vm.Clock.IsRunning = false;
+        Assert.True(s.Controller.Missions.OrbitsFound.Wait(TimeSpan.FromSeconds(60)), "the background work did not finish");
+        s.Vm.Clock.Utc = Utc(2013, 1, 1);
+        s.Seconds(1);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        s.Missions.WholePathCommand.Execute(null);
+        s.Frame();
+        double ms = watch.Elapsed.TotalMilliseconds;
+        output.WriteLine($"Whole path with its first picture: {ms:F0} ms; {s.Missions.OrbitsNote}");
+        Assert.Same(s.System.Find("Mercury"), s.Controller.Center);
+        Assert.Equal("Every 20th of 4,106 orbits is drawn", s.Missions.OrbitsNote);
+        Assert.True(ms < 500, $"{ms:F0} ms");
+    });
+
     /// <summary>Saturn's own orbit, which any thread but the one that made this waits for until it may go on.</summary>
     private sealed class HeldOrbit(IOrbitModel own) : IOrbitModel, IDisposable
     {

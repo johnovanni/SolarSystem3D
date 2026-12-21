@@ -48,6 +48,8 @@ internal sealed class LongStays(PathTrack track, Func<string, double, Vector3d> 
         var parts = new List<IStayPart>();
         foreach (var (start, end, _) in MissionPace.LongStays(track))
         {
+            // A tight stay is drawn from the Sun in long pieces along with its planet (PathLines): its runs are kept short in space, or each would sweep half the planet's orbit.
+            double spread = MissionPace.TightStays(track).Any(s => s.Start <= start && end <= s.End) ? StayLine.TightRunAu : double.PositiveInfinity;
             double? solidFrom = null;
             foreach (var t in track.Stretches.Where(t => t.Start >= start && t.End <= end))
             {
@@ -56,11 +58,11 @@ internal sealed class LongStays(PathTrack track, Func<string, double, Vector3d> 
                     solidFrom ??= t.Start;
                     continue;
                 }
-                if (solidFrom is { } from) parts.Add(new StayLine(track, from, t.Start, bodyPositionAt, shortestAu));
+                if (solidFrom is { } from) parts.Add(new StayLine(track, from, t.Start, bodyPositionAt, shortestAu, spread));
                 solidFrom = null;
                 parts.Add(new StayDashes(track, t.Start, t.End, bodyPositionAt, shortestAu));
             }
-            if (solidFrom is { } last) parts.Add(new StayLine(track, last, end, bodyPositionAt, shortestAu));
+            if (solidFrom is { } last) parts.Add(new StayLine(track, last, end, bodyPositionAt, shortestAu, spread));
         }
         return parts;
     }

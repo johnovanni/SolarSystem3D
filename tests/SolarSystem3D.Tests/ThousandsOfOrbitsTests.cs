@@ -90,8 +90,35 @@ public class ThousandsOfOrbitsTests(ITestOutputHelper output)
         var watch = Stopwatch.StartNew();
         var (past, future, _) = PathLines.BuildDated(track, PathLines.SunId, Start + 3, track.StartJd, track.EndJd, BodyAt, new PathView(BodyAt("199", Start + 3) * 1.3, 900));
         output.WriteLine($"{past.Count + future.Count:N0} points from the Sun in {watch.ElapsedMilliseconds} ms");
-        Assert.InRange(past.Count + future.Count, 100, 132_000);
+        Assert.InRange(past.Count + future.Count, 100, 10_000); // its turns are not followed: 75,636 points when they were
         Assert.InRange(watch.ElapsedMilliseconds, 0, 3_000);
+    }
+
+    /// <summary>The craft of the 23 missions before have no tight stay, so their lines from the Sun are made as before; MESSENGER's four years at Mercury are one.</summary>
+    [Fact]
+    public void OnlyMessengersStayIsTight()
+    {
+        foreach (int id in new[] { -82, -61, -77, -226, -203, -37, -64 })
+            Assert.Empty(MissionPace.TightStays(PathData.Default.Track(id)));
+        var stay = Assert.Single(MissionPace.TightStays(PathData.Default.Track(-236)));
+        Assert.Equal("199", stay.CenterId);
+    }
+
+    /// <summary>Seen from the Sun, the runs of a tight stay each reach at most 0.05 AU, so that only those near the craft are cut again as it flies by them.</summary>
+    [Fact]
+    public void TheRunsOfATightStayAreShort()
+    {
+        var track = Messengerlike.Value;
+        var stay = MissionPace.LongStays(track).Single();
+        double Widest(double spread)
+        {
+            var line = new StayLine(track, stay.Start, stay.End, BodyAt, PathLines.ShortestAu, spread);
+            var runs = ((System.Collections.IEnumerable)typeof(StayLine).GetField("_runs", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(line)!).Cast<KeptPieces>().ToList();
+            output.WriteLine($"{runs.Count} runs, the widest {runs.Max(r => r.Radius):F4} AU from the middle of its box");
+            return runs.Max(r => r.Radius);
+        }
+        Assert.InRange(Widest(double.PositiveInfinity), 0.2, 1); // half of Mercury's orbit
+        Assert.InRange(Widest(StayLine.TightRunAu), 0, 2 * StayLine.TightRunAu); // within 0.05 AU of its first point
     }
 
     /// <summary>"Every 2nd", not "Every 2th"; and the figures as everywhere in the app, whatever the computer's language.</summary>

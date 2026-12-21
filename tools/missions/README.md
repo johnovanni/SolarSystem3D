@@ -478,3 +478,20 @@ instantaneous burn of 467.5 m/s at 1962-09-05 00:00 TDB, so no series is sampled
 | Venus | 34,897 km above a ball of 6,051.8 km at 19:54:37 UTC; NASA has 34,773 and 34,854 km at 19:59:28 UT |
 | The file | 5,308 bytes; within 0.2 km of Horizons near Venus and 5 km in the cruise |
 
+### MESSENGER
+
+NAIF's MESSENGER archive: the navigation team's (KinetX) final reconstruction of the whole mission, `msgr_040803_150430_150430_od431sc_2.bsp`, read from the center of Earth, Venus or
+Mercury in each window and from the Sun between them. The laser altimeter team's own path of the last year (`msgr_140501_150429_recon_gsfc_1.bsp`) is only compared: 2.95 km at most.
+Solid to the last tracking, 19:24 UTC on 2015-04-30; dashed (Predicted) for the two minutes to the impact the team worked out.
+
+Four years of orbits of 12 hours, then 8, came to 5.9 MB fitted by halving. This tool fits each piece as long as it can go instead (`longest`): 3.8 MB, at the same 1 km near the
+planets (a looser fit would not help: at 2 km the file is only 5% smaller, as a piece's error grows as about the 11th power of its length). The pieces are of degree 10, as everywhere.
+
+| | |
+|---|---|
+| Earth, 2005-08-02 | 2,336 km above a ball of 6,378.1 km at 19:13:08 UTC; NASA has 2,347 km |
+| Venus, 2006-10-24 and 2007-06-05 | 2,987 and 338 km; NASA has 2,990 and about 337 km |
+| Mercury, 2008-01-14, 2008-10-06 and 2009-09-29 | 201.4, 199.2 and 227.5 km; Horizons' notes have 200.6 km, NASA about 200 and 228 km |
+| The impact | 54.44° N, 149.98° W, 0.9 km under a ball of 2,439.7 km; NASA has 54.4° N, 149.9° W |
+| The file | 3,832,552 bytes, 13,125 pieces; within 0.81 km of the source near the planets and 3.7 km in the cruise |
+

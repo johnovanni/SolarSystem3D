@@ -26,6 +26,10 @@ internal sealed class StayLine : IStayPart
     /// <summary>The pieces of a run: about 500 a year at Saturn.</summary>
     private const int RunPieces = 256;
 
+    /// <summary>How far the pieces of one run of a tight stay may reach from its first point: MESSENGER's runs would otherwise each sweep half of Mercury's orbit, and the
+    /// craft, flying near that orbit before it arrives, would be within all of them, so that every run would be cut again in every picture.</summary>
+    internal const double TightRunAu = 0.05;
+
     /// <summary>Forget the points worked out near the craft beyond this many.</summary>
     private const int MostKnown = 20_000;
 
@@ -44,15 +48,24 @@ internal sealed class StayLine : IStayPart
 
     /// <param name="from">The first date of the stay, or of a solid part of it: the start of a stretch.</param>
     /// <param name="to">The last date of it: the end of a stretch. Every stretch between is solid.</param>
-    public StayLine(PathTrack track, double from, double to, Func<string, double, Vector3d> bodyPositionAt, double shortestAu)
+    /// <param name="mostSpreadAu">How far a run may reach from its first point (<see cref="TightRunAu"/>); by count alone if infinite.</param>
+    public StayLine(PathTrack track, double from, double to, Func<string, double, Vector3d> bodyPositionAt, double shortestAu, double mostSpreadAu = double.PositiveInfinity)
     {
         (_track, _bodyPositionAt, _shortest, From, To) = (track, bodyPositionAt, shortestAu, from, to);
         var known = new Dictionary<double, PathLines.Point>();
         var (_, pieces, _) = PathLines.BuildDated(track, PathLines.SunId, double.NegativeInfinity, from, to, bodyPositionAt, new PathView(), known, shortestAu);
         var runs = new List<Run>();
-        for (int first = 0; first < pieces.Count; first += 2 * RunPieces)
+        for (int first = 0, count; first < pieces.Count; first += count)
         {
-            var run = pieces.GetRange(first, Math.Min(2 * RunPieces, pieces.Count - first)).ToArray();
+            count = Math.Min(2 * RunPieces, pieces.Count - first);
+            if (!double.IsPositiveInfinity(mostSpreadAu))
+                for (int k = 2; k < count; k += 2)
+                    if ((pieces[first + k + 1].At - pieces[first].At).Length > mostSpreadAu)
+                    {
+                        count = k;
+                        break;
+                    }
+            var run = pieces.GetRange(first, count).ToArray();
             var middles = new PathLines.Point[run.Length / 2];
             double longest = 0;
             for (int k = 0; k < middles.Length; k++)

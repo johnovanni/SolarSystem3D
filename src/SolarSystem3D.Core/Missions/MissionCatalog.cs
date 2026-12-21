@@ -35,6 +35,9 @@ public static class MissionCatalog
     /// <summary>The last whole second of JPL's plan for Juno, where its path ends (JUNO-CREDITS.md).</summary>
     private static readonly DateTime DawnEnd = new(2043, 10, 27, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime Mariner2End = new(1962, 12, 31, 23, 58, 0, DateTimeKind.Utc);
+    private const string MessengerSource = "The navigation team's final path of the whole mission (KinetX, by way of NASA's NAIF archive)";
+    // The impact that the navigation team worked out, after the last tracking at 19:24 UTC.
+    private static readonly DateTime MessengerEnd = new DateTime(2015, 4, 30, 19, 26, 1, DateTimeKind.Utc).AddMilliseconds(166);
     private static readonly DateTime OsirisEnd = new(2030, 3, 19, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime Hayabusa2End = new(2027, 3, 2, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime JunoEnd = new(2028, 9, 2, 1, 35, 50, DateTimeKind.Utc);
@@ -596,6 +599,32 @@ public static class MissionCatalog
                       {
                           [PathLabel.Tracked] = "Fitted to the Doppler tracking of the flyby, the only tracking that is left. Its distance from Venus agrees with NASA's figures of 1962.",
                           [PathLabel.Calculated] = "Worked out from the fit to the flyby, with one burn for the course correction. The tracking of these weeks is lost.",
+                      } },
+              ] },
+
+        // MESSENGER. Every date and fact is from a page that was read, listed in MESSENGER-CREDITS.md under "Event sources". A flyby is at the second of the path's least
+        // distance from the planet, and its height is the path's (tests work them out again).
+        new Mission("messenger", "MESSENGER", InnerGroup, "NASA", Utc("2004-08-03 06:15:56"), -236, Array.AsReadOnly(new[]
+        {
+            Launch("2004-08-03 07:14", "MESSENGER lifted off from Cape Canaveral at 06:15 UTC. The path shown here starts an hour later."),
+            Planet("Earth", "2005-08-02 19:13:08", "399", "MESSENGER swings past Earth, about 2,350 km up. To reach Mercury it must lose speed, and the pulls of Earth, Venus and Mercury take it away."),
+            Planet("Venus", "2006-10-24 08:34:00", "299", "MESSENGER passes Venus, about 2,990 km up, and falls further in toward the Sun."),
+            Planet("Venus again", "2007-06-05 23:08:19", "299", "MESSENGER passes Venus again, only about 338 km up, and is sent on to Mercury."),
+            Planet("Mercury", "2008-01-14 19:04:39", "199", "MESSENGER passes Mercury about 201 km up: the first craft there since Mariner 10, in 1975."),
+            Planet("Mercury again", "2008-10-06 08:40:22", "199", "MESSENGER passes Mercury a second time, about 199 km up."),
+            Planet("Mercury, the third time", "2009-09-29 21:54:56", "199", "MESSENGER passes Mercury a third time, about 230 km up. Each pass slows it, so that it can stay."),
+            Event("Into orbit", "2011-03-18 00:45", "MESSENGER fires its engine and goes into orbit around Mercury, the first craft to orbit the planet nearest the Sun.",
+                PlanetSlow, "Mercury", "199"),
+            Event("The end", "2015-04-30 19:26:01", "Out of fuel, MESSENGER falls onto Mercury at about 14,000 km/h, near the crater Janáček.",
+                EndSlow, "the end", "199"),
+        })) { SearchWords = "mercury orbit impact", Source = MessengerSource, EndUtc = MessengerEnd,
+              Craft = [
+                  new MissionCraft("messenger", "MESSENGER", -236) { Source = MessengerSource, EndUtc = MessengerEnd,
+                      EndNote = "MESSENGER fell onto Mercury on April 30, 2015, after four years in orbit, leaving a new crater.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "The navigation team's final path, fitted to the radio tracking of the whole mission. Close to Mercury it is shown to within 1 km.",
+                          [PathLabel.Predicted] = "The last two minutes, after the last tracking: the fall that the team worked out.",
                       } },
               ] },
     });

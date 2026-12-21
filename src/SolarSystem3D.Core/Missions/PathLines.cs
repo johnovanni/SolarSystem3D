@@ -316,7 +316,9 @@ public static class PathLines
 
         private readonly double _maxTurn;
         private readonly IReadOnlyList<(double Start, double End, string CenterId)> _smallStays;
-        private readonly bool _isSunFrame;
+        private readonly IReadOnlyList<(double Start, double End, string CenterId)> _longStays;
+        private IReadOnlyList<(double Start, double End, string CenterId)>? _tightStays;
+        private readonly bool _loops;
 
         /// <summary>
         /// In a stay at a small world, seen from the Sun, the path is that of the world: the craft goes round it by some km while both go a billion. Cut for the distance between
@@ -329,8 +331,10 @@ public static class PathLines
         /// Asked only inside a long stay, so that a line that does not reach one never waits for its farthest points.
         private bool IsInATightStay(double jd)
         {
-            if (!_isSunFrame || !MissionPace.LongStays(_track).Any(s => s.Start <= jd && jd <= s.End)) return false;
-            foreach (var (start, end, _) in MissionPace.TightStays(_track))
+            bool inOne = false;
+            foreach (var (start, end, _) in _longStays) inOne |= start <= jd && jd <= end;
+            if (!inOne) return false;
+            foreach (var (start, end, _) in _tightStays ??= MissionPace.TightStays(_track))
                 if (start <= jd && jd <= end) return true;
             return false;
         }
@@ -340,7 +344,9 @@ public static class PathLines
         {
             (_track, _frame, _now, _bodies, _view, _known, _shortest, _placed) = (track, frame, now, bodies, view, known, ShortestFrom(frame, shortestAu), placed);
             _smallStays = frame == SunId ? MissionPace.SmallStays(track) : [];
-            _isSunFrame = frame == SunId;
+            _longStays = frame == SunId ? MissionPace.LongStays(track) : [];
+            // A craft that stays at a small world, or in a tight orbit of a planet, goes round the Sun many times on its way (MESSENGER some fifteen).
+            _loops = _smallStays.Count > 0 || (_longStays.Count > 0 && PathExtent.HasOrbitsReady(track) && MissionPace.TightStays(track).Count > 0);
             _maxTurn = maxTurnTangent ?? MaxTurnTangent;
             if (track.Covers(now)) _craft = At(now);
         }
@@ -378,7 +384,7 @@ public static class PathLines
             var at = PositionIn(_track, _frame, jd, _bodies);
             if (_placed is not null) at = _placed(jd, at);
             double fromCenter = at.Length;
-            if (_frame == SunId && _track.CenterIdAt(jd) != SunId && !IsAtASmallWorld(jd)) fromCenter = Math.Min(fromCenter, Math.Max(_track.RelativeAt(jd).Length, _smallStays.Count > 0 ? PassedAu : 0));
+            if (_frame == SunId && _track.CenterIdAt(jd) != SunId && !IsAtASmallWorld(jd)) fromCenter = Math.Min(fromCenter, Math.Max(_track.RelativeAt(jd).Length, _loops ? PassedAu : 0));
             return _known[jd] = new Point(jd, at, fromCenter);
         }
 
@@ -392,7 +398,9 @@ public static class PathLines
         private void Solid(Point a, Point b)
         {
             var middle = Middle(a, b);
-            if (CanCut(a, middle, b) && (HasCraft(a, b) || Turns(a, middle, b) ||
+            // In a tight stay seen from the Sun the craft goes round within 50,000 km of the planet, under a pixel from any distance the Sun's frame is used at: its turns are
+            // not followed, or thousands of orbits would be (MESSENGER: 122,582 points and 75 ms a build), only its way along with the planet.
+            if (CanCut(a, middle, b) && (HasCraft(a, b) || (!(_longStays.Count > 0 && IsInATightStay(a.Jd) && IsInATightStay(b.Jd)) && Turns(a, middle, b)) ||
                 (middle.At - a.At).Length + (b.At - middle.At).Length > Math.Min(Longest(a), Math.Min(Longest(middle), Longest(b)))))
             {
                 Solid(a, middle);
@@ -499,7 +507,7 @@ public static class PathLines
         {
             Vector3d first = middle.At - a.At, second = b.At - middle.At;
             double most = _maxTurn;
-            if (_smallStays.Count > 0)
+            if (_loops)
             {
                 double away = _craft is { } craft ? (middle.At - craft.At).Length / middle.At.Length : double.PositiveInfinity;
                 most = away < NearInSunDistances ? _maxTurn : away < 1 ? AwayTurnTangent : FarTurnTangent;

@@ -34,6 +34,12 @@ public class PlayThroughTests(ITestOutputHelper output)
     /// <summary>The limits: the middle frame of a phase beside Voyager 2's cruise, the time that 95 of its 100 frames keep to, and the longest the window may stall after the first second.</summary>
     private const double MostTimesVoyager = 1.5, MostMs = 13, MostStallMs = 100;
 
+    /// <summary>
+    /// MESSENGER's cruises: its solid line loops round the Sun some fifteen times, close in, so the part near the craft is made again in every picture. Measured at
+    /// 1.1 to 1.7 times Voyager 2, about 5 ms a picture (stage 3C2, Task 4, ruled in its ledger); 95 in 100 still within <see cref="MostMs"/>.
+    /// </summary>
+    private static double MostTimesVoyagerIn(string id, string phase) => id == "messenger" && phase.Contains(" to ", StringComparison.Ordinal) ? 2.0 : MostTimesVoyager;
+
     public static TheoryData<string> Ids
     {
         get
@@ -219,7 +225,7 @@ public class PlayThroughTests(ITestOutputHelper output)
         Assert.True(stalls.Count == 0, $"the window stalls: {string.Join("; ", stalls.Select(f => $"{f.Utc:u} {f.App:F0} + {f.Wpf:F0} ms"))}");
 #if !DEBUG
         foreach (var phase in frames.GroupBy(f => f.Phase).Where(g => g.Count() >= 30))
-            Assert.True(Middle(phase.Select(f => f.App / f.Voyager)) <= MostTimesVoyager && Part(phase.Select(f => f.App), 0.95) <= MostMs,
+            Assert.True(Middle(phase.Select(f => f.App / f.Voyager)) <= MostTimesVoyagerIn(id, phase.Key) && Part(phase.Select(f => f.App), 0.95) <= MostMs,
                 $"{m.Name}, {phase.Key}: {Part(phase.Select(f => f.App), 0.95):F1} ms for 95 in 100, {Middle(phase.Select(f => f.App / f.Voyager)):F2} times Voyager 2");
 #endif
     });

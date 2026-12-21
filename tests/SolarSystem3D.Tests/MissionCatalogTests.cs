@@ -137,6 +137,8 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Phoebe" or "Enceladus" or "Lakes on Titan" or "Through the plume" or "Last Titan pass" => TimeSpan.FromHours(3), // Cassini's moons
                 "First science pass" or "Io again" or "Latest pass in the tracking" => TimeSpan.FromHours(3), // Juno
                 "Pluto" => TimeSpan.FromDays(1.5), // New Horizons
+                "Mercury" or "Mercury again" or "Mercury, the third time" => TimeSpan.FromDays(1.5), // MESSENGER
+                "Into orbit" when e.LookAtBodyId == "199" => TimeSpan.FromDays(1.5), // a planet, not a small world: MESSENGER
                 "Charon" => TimeSpan.FromHours(3),
                 "Arrokoth" => TimeSpan.FromMinutes(30), // an asteroid, passed much nearer than a moon
                 "Mathilde" => TimeSpan.FromMinutes(30), // NEAR
@@ -280,6 +282,9 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("mariner", "mariner-2")]
     [InlineData("1962", "mariner-2")]
     [InlineData("first planet", "mariner-2")]
+    [InlineData("messenger", "messenger")]
+    [InlineData("mercury", "mariner-2 messenger")] // the group is "Mercury and Venus"
+    [InlineData("impact", "messenger")]
     public void SearchFindsTheMissionsToMercuryAndVenus(string text, string ids) =>
         Assert.Equal(ids, string.Join(' ', MissionCatalog.Search(text).Where(m => m.Group == "Mercury and Venus").Select(m => m.Id)));
 

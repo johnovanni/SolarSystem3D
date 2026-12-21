@@ -119,6 +119,7 @@ Added 2026-12-20 (stage 3C2). Sources and links are in the *-CREDITS.md pages of
 | # | What disagrees | Why it is interesting | Status |
 |---|---|---|---|
 | 80 | **When Mariner 2 passed Venus.** 19:59:28 UT by NASA (its catalog and its mission page), 19:54:37 UTC by the path that John D. Anderson fitted to the Doppler tracking (19:55:19 TDB in Horizons' notes). His distance agrees with NASA's within 0.4%. | Nearly five minutes, at 6.7 km/s about 1,900 km along the way. The figure of 1962 may be the time of the closest approach in the navigation of the day, or a time on Earth's clock. That is our guess. | Open; the app uses the path's time, disclosed in the credits |
+| 81 | **When MESSENGER went into orbit around Mercury.** NASA's catalog of spacecraft has the orbit insertion on 18 March 2011 at 00:45 UT; NASA's mission page lists it as "Mar. 11, 2011". The navigation team's path is in orbit from 18 March. | A week. 11 March may be a slip for 17 March, the evening of the burn in the United States (20:45 EDT). | The app uses 18 March, 00:45 UTC, as the catalog and the path have it. |
 
 ## Moons
 
