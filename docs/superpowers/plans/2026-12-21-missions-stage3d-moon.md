@@ -1,6 +1,7 @@
 # Missions Stage 3D: The Moon Implementation Plan
 
-**Status:** part 1 approved by the owner on 2026-12-21 ("Build part 1"). The owner chose: Apollo and Chang'e in this plan, GRAIL as the extra, the data limit raised to 30 MB, and
+**Status:** part 1 approved by the owner on 2026-12-21 ("Build part 1") and built (results: `2026-12-21-missions-stage3d1-results.md`). Part 2 approved the same day with
+the limits proposed in `2026-12-21-moon-method-results.md` ("Yes, those limits"). The owner chose: Apollo and Chang'e in this plan, GRAIL as the extra, the data limit raised to 30 MB, and
 "gravity from each published moment, built in three parts".
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (recommended here) or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

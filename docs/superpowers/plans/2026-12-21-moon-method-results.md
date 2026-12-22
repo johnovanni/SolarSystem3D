@@ -59,6 +59,8 @@ from the tracked path. For Chang'e only the time of it is published, so its path
 
 ## What I propose
 
+**You decided on 2026-12-21: "Yes, those limits"**, and to build part 2 (Apollo) with them.
+
 1. **Apollo:** each piece of path passes through every place the report's table gives, at its time. The start speed of a piece may differ from the printed one by
    **at most 30 m/s**; a piece that needs more gets the rows between, or else is drawn as two halves eased together. Drawn **dashed**, and the panel says: *"Worked
    out from the mission report's table of places and speeds. It passes through each of them; between them it may be off by up to about 200 km around the Moon and
