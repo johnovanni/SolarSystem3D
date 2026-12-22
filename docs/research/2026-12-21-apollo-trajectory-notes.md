@@ -366,3 +366,15 @@ Descent-orbit (LM DOI) sizes: A10 60.9 × 8.5; A11 58.5 × 7.8; A12 61.53 × 8.7
 - LRO landing-site values: from the LROC product's shapefile, not from the Icarus paper itself.
 - Apollo 15 subsatellite orbit data (NSSDC): not opened. Apollo 16 subsatellite kernel: comments only.
 - Horizons S-IVB IDs: not checked in this task.
+
+## 8. Found while building (2026-12-21 and 22)
+
+- **The heights at the Moon** count from the landing site's radius, which no report prints. The reports' own coasts in orbit agree best at Apollo 12 1,736.1 km, Apollo 13 and 14
+  1,736.3, Apollo 15 1,740.8, Apollo 16 1,738.2, Apollo 17 1,738.0. For Apollo 15, NAIF's tracked path less the printed heights gives 1,740.8 to 1,742.1 (inconsistency 105).
+- **The headings at the Moon** count from Earth's north up to Apollo 15 and from the Moon's own north in Apollo 16 and 17 (inconsistency 106).
+- **NAIF's Apollo 15 file** has no circularization burn (inconsistency 104); the report's rows are within 2.0 to 5.1 km of it.
+- **Misprints**, each found because a coast went over the limits: inconsistencies 93 to 103 (Apollo 8 to 14) and 107 (Apollo 15 to 17).
+- In §3.7 above, some Apollo 15 rows were first read with N/S and E/W wrong (the third midcourse correction, the command module/service module separation); the build reads the
+  picture again: 38.43 S 102.64 E and 23.85 S 139.91 E.
+- Apollo 16 and 17's time updates (+00:11:48, +24:46:00; +2:40:00) do not touch the reports' tables, whose times are from range zero: the splashdowns land at 19:45:05 and 19:24:59 UTC.
+

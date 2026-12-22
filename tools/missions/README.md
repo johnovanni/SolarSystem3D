@@ -482,8 +482,35 @@ center), the solution before is a drifted forecast, kept while its drift, taken 
 
 `moon_gravity.py` follows a craft under the pull of Earth (J2 to J4), the Moon (GRAIL's field GRGM1200A from NASA's PDS, the first 1.5 MB of `gggrx_1200a_sha.tab`, to degree 50, in the
 principal axes of NAIF's `moon_pa_de440_200625.bpc` with `moon_de440_250416.tf`) and the Sun, by fourth-order Runge-Kutta. `from_table` reads a row of an Apollo mission report;
-the heading at the Moon is from Earth's north (see the scientific-inconsistencies list, 90). `test_moon_gravity.py` tests it; `measure_moon_method.py` writes `moon-method.json`,
+the heading at the Moon is from Earth's north (see the scientific-inconsistencies list, 90), or the Moon's with `moon_north` (106). `test_moon_gravity.py` tests it; `measure_moon_method.py` writes `moon-method.json`,
 summed up for the owner in `docs/superpowers/plans/2026-12-21-moon-method-results.md`.
+
+## Apollo: `build_apollo_paths.py`
+
+`build_apollo_paths.py MISSION build|check` (MISSION apollo8, apollo11 to apollo17) makes the Apollo paths from the table "Trajectory Parameters" of each mission report, read into
+`apollo/MISSION.json` with the page and how each row was read. Between two rows a coast follows `moon_gravity` through both places (the start speed changed by at most 30 m/s, and the
+arrival at most 30 m/s off the printed speed), or two halves eased together (within 200 km near the Moon, 800 km on the way): the owner's limits of 2026-12-21. Burns are smooth
+curves; the launch, the entry, the landings and the lift-offs are curves over the turning Earth or Moon, to LRO's places. A row may be shared by docked craft, taken from another
+craft's path (`stateOf`), followed from another row (`followedFrom`), or be the end of a burn with no row (`burnFrom`). A misread or misprinted row is left out (`use: false`, with
+`why`) or read as the evidence says (`read`); the tool prints how far the path passes from each row not used. Per mission: `siteRadiusKm`, the radius the heights at the Moon count
+from (the reports do not print it; found where the report's own coasts in orbit agree best: Apollo 12 1,736.1, Apollo 13 and 14 1,736.3, Apollo 15 1,740.8, Apollo 16 1,738.2,
+Apollo 17 1,738.0 km); `moonNorth: "moon"` where the headings at the Moon count from the Moon's own north (Apollo 16 and 17; Earth's before, inconsistency 106);
+`earthHeightsFrom: "launchPad"` (Apollo 13). A craft's `tracked` takes a stretch from a file for NASA's toolkit as Tracked (Apollo 15: NAIF's `apollo15-1.bsp`, cut at the
+circularization the file does not have), with the coasts either side aimed at its ends. `check` compares the written file with every row (within 1 km).
+
+| Mission | Rows used | Size | Worst row |
+|---|---|---|---|
+| Apollo 8 | all but one of 23 printed | 11,732 B | 0.27 km |
+| Apollo 11 | all but two of 36 printed | 21,384 B | 0.045 km |
+| Apollo 12 | all but one of 35 printed | 24,012 B | 0.187 km |
+| Apollo 13 | all of 19 printed | 9,112 B | 0.327 km |
+| Apollo 14 | all but five of 32 printed | 21,092 B | 0.372 km |
+| Apollo 15 | all but seven of 37 printed (five inside the tracked days) | 31,312 B | 0.193 km |
+| Apollo 16 | all but one of 28 printed | 27,224 B | 0.256 km |
+| Apollo 17 | all of 29 printed | 29,852 B | 0.010 km |
+
+Apollo 10 is not built: its rows at the Moon disagree beyond 200 km (inconsistency 97), and the owner decides. `keep_report_pages.py` (system Python with pypdfium2) keeps the
+pages that were read in `docs/research/apollo-reports/`, and the whole reports in `private/apollo-reports/` (not in git).
 
 ## Mercury and Venus: `build_inner_paths.py`
 
