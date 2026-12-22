@@ -115,7 +115,8 @@ public sealed class Spacecraft : CelestialBody
     /// <summary>
     /// Whether the path covers the date last updated to, before the craft's end, or the craft is on the ground. If not, nothing of the craft is shown, and its
     /// <see cref="CelestialBody.Position"/> is where the path starts or ends, whichever is nearer in time, so that a view centered on it keeps
-    /// still. In a gap of the path, where the craft is in orbit and the orbit is not drawn, it is the center of the body being orbited.
+    /// still, beside the planet or moon that the path ended at. In a gap of the path, where the craft is in orbit and the orbit is not drawn, it is the center of
+    /// the body being orbited.
     /// </summary>
     public bool HasPosition { get; private set; }
 
@@ -159,17 +160,18 @@ public sealed class Spacecraft : CelestialBody
     /// <summary>
     /// Position from the Sun. Outside the path's dates, where the path starts or ends; in a gap, the center of the body orbited. After a landing
     /// it is the landing place, which turns with its planet or moon, and after the end of the mission it is where the craft was then. After a path that ended
-    /// in a planet with no ground it stays beside that planet, where it was at the end, so that a view centered on it still has the planet in it.
+    /// at a planet or moon without a landing (in Jupiter, or an ascent stage that struck the Moon) it stays beside that body, where it was at the end, so that a view
+    /// centered on it still has the body in it.
     /// </summary>
     public override Vector3d RelativePositionAt(double jdTT)
     {
-        if (Landing is { HasGround: false } last && jdTT > Track.EndJd) return BodyPositionAt(last.BodyId, jdTT) + Track.RelativeAt(Track.EndJd);
         if (Lands && jdTT >= Landing.LandedFromJd(Track))
         {
             double jd = Math.Min(jdTT, _endJd);
             return BodyPositionAt(Landing.BodyId, jd) + Landing.FromCenterAt(jd);
         }
         if (Track.IsInGap(jdTT)) return BodyPositionAt(Track.GapCenterIdAt(jdTT), jdTT);
+        if (jdTT > Track.EndJd && Track.CenterIdAt(Track.EndJd) is var last && last != PathLines.SunId) return BodyPositionAt(last, jdTT) + Track.RelativeAt(Track.EndJd);
         double date = Track.Covers(jdTT) ? jdTT : jdTT < Track.StartJd ? Track.StartJd : Track.EndJd;
         return Track.HeliocentricAt(date, id => BodyPositionAt(id, date));
     }

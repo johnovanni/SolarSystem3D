@@ -58,4 +58,41 @@ public class ChangeSceneTests(ITestOutputHelper output)
         Assert.Equal("Moon", s.Controller.Center!.Name);
         Assert.InRange(km, 5_000, 80_000);
     });
+
+    /// <summary>
+    /// Found by the owner on Chang'e 5: after an ascent stage has struck the Moon, the view stays there until the next event. It once moved away from the Moon until the Moon and Earth
+    /// were tiny, and then rushed back.
+    /// </summary>
+    [Theory]
+    [InlineData("change5")]
+    [InlineData("apollo12")]
+    [InlineData("apollo14")]
+    [InlineData("apollo15")]
+    [InlineData("apollo17")]
+    public void AfterTheImpactTheViewStaysAtTheMoon(string id) => TestApp.OnUiThread(() =>
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == id);
+        var s = new TestScene();
+        s.Missions.StartCommand.Execute(m);
+        Assert.True(s.Controller.Missions.OrbitsFound.Wait(TimeSpan.FromSeconds(60)), "the background work did not finish");
+        var impact = m.Events.Single(e => e.Name == "Impact on the Moon");
+        var next = m.Events.First(e => e.Utc > impact.Utc);
+        s.Missions.GoToEventCommand.Execute(impact);
+        s.Seconds(3);
+        s.Settle();
+        s.Vm.Clock.IsRunning = true;
+        double nearest = double.MaxValue, farthest = 0;
+        int seconds = 0;
+        for (; s.Vm.Clock.Utc < next.Utc.AddMinutes(5); seconds++)
+        {
+            Assert.True(seconds < 180, $"still at {s.Vm.Clock.Utc:u} after {seconds} seconds");
+            s.Seconds(1);
+            var eye = s.Controller.Center!.Position + new AstroCore.Astronomy.Vector3d(s.Camera.Position.X, s.Camera.Position.Y, s.Camera.Position.Z);
+            double km = (eye - s.System.Body("301").Position).Length * 149_597_870.7;
+            (nearest, farthest) = (Math.Min(nearest, km), Math.Max(farthest, km));
+        }
+        output.WriteLine($"{id}: {nearest:N0} to {farthest:N0} km from the Moon's center in {seconds} seconds, to {next.Name}, following {s.Missions.Session.Following!.Name}");
+        Assert.InRange(nearest, 1_737, 20_000);
+        Assert.InRange(farthest, 1_737, 20_000);
+    });
 }
