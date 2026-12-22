@@ -71,14 +71,32 @@ dotnet run --project src/SolarSystem3D.App -c Release
 ```
 
 Or open `SolarSystem3D.sln` in Visual Studio 2026 and run `SolarSystem3D.App`.
-To run the accuracy tests, which compare positions with JPL Horizons:
+
+### Running the tests
+
+The core tests compare positions with JPL Horizons; the app tests check its views without showing a window. Run both with PowerShell 7:
 
 ```bash
-dotnet test
+pwsh tools/Run-Tests.ps1
 ```
 
-`DownloadTests` needs an internet connection. To skip it, run `dotnet test --filter Category!=Network`.
-`PlayThroughTests` plays every mission from launch to end and times it, in about 30 minutes. It is skipped unless the environment variable `SOLARSYSTEM3D_PLAY_OUT` names a folder for its tables.
+This builds once and runs the two suites at the same time. All tests that use WPF run on one thread of their process, so the app tests are shared out among four processes.
+On a computer with 4 cores the whole run takes about 15 minutes, against 31 for one suite after the other. The script prints a line for each part and the total, and ends with
+exit code 1 if a test fails or a part runs no test. The results are in `artifacts/tests`. New tests are found by themselves; if the script says that some have no time yet, run it
+once with `-SaveTimes`, which measures the times, writes them to `tools/test-times.csv` and so shares the work out better the next time.
+
+Some tests time the app and must run **alone, on a quiet computer**, so the script leaves them out:
+
+- `DoesNotStall`, `AsQuickAsVoyagers` and `ADateIn2012`, which time single frames:
+
+  ```bash
+  dotnet test tests/SolarSystem3D.App.Tests -c Release --filter "FullyQualifiedName~DoesNotStall|FullyQualifiedName~AsQuickAsVoyagers|FullyQualifiedName~ADateIn2012"
+  ```
+
+- `PlayThroughTests`, which plays every mission from launch to end and times it, in about 30 minutes. It is skipped unless the environment variable `SOLARSYSTEM3D_PLAY_OUT` names a folder for its tables.
+
+A few core tests also have a limit in milliseconds. The script runs those last, by themselves; a new one belongs in the list `$timed` in the script.
+`DownloadTests` needs an internet connection and is left out too: `dotnet test tests/SolarSystem3D.Tests --filter Category=Network`.
 
 > If the solution sits in a very deep folder, `Directory.Build.props` puts `bin`/`obj` under
 > `%TEMP%\SolarSystem3D.build` instead, to stay under Windows' 260-character path limit.
@@ -209,7 +227,7 @@ src/SolarSystem3D.App      WPF application (MVVM)
                            KeyboardShortcuts
 tests/SolarSystem3D.Tests  Accuracy tests against JPL Horizons, maths and live-download tests
 tests/SolarSystem3D.App.Tests  The app's clock, view models, camera and window, tested without showing anything
-tools/                     Python scripts that build and calibrate the embedded catalogs, the globe maps (maps/), the small worlds' shapes (shapes/) and the missions' paths (missions/)
+tools/                     Python scripts that build and calibrate the embedded catalogs, the globe maps (maps/), the small worlds' shapes (shapes/) and the missions' paths (missions/); Run-Tests.ps1 runs the tests
 ```
 
 ### Making the mission paths
