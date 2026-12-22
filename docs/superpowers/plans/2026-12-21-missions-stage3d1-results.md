@@ -1,6 +1,6 @@
 # Missions stage 3D part 1 results: the first missions to the Moon
 
-**Date:** 2026-12-21. **Branch:** `missions-moon`, tried by you ("It works, push it") and merged into `main` on GitHub on 2026-12-22; not released. Part 1 of the plan for the Moon
+**Date:** 2026-12-21. **Branch:** `missions-moon`, tried by you ("It works, push it") and merged into `main` on GitHub on 2026-12-22; released as v1.5.0 the same day. Part 1 of the plan for the Moon
 (`2026-12-21-missions-stage3d-moon.md`), built after you said "Build part 1".
 
 The Missions tab now has thirty missions. The four new ones are under **"The Moon"**, the first group in the list. All four have real tracked paths. They are seen

@@ -1,6 +1,6 @@
 # Missions stage 3D part 2 results: Apollo
 
-**Date:** 2026-12-22. **Branch:** `missions-moon`, tried by you ("It works, push it") and merged into `main` on GitHub on 2026-12-22; not released. Part 2 of the plan for the Moon
+**Date:** 2026-12-22. **Branch:** `missions-moon`, tried by you ("It works, push it") and merged into `main` on GitHub on 2026-12-22; released as v1.5.0 the same day. Part 2 of the plan for the Moon
 (`2026-12-21-missions-stage3d-moon.md`), built after you said "Yes, those limits".
 
 The Missions tab now has thirty-nine missions. Under **"The Moon"** are nine Apollo missions: **Apollo 8, 10, 11, 12, 13, 14, 15, 16 and 17**. Apollo 10 was
