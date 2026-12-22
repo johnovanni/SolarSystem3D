@@ -376,5 +376,24 @@
    "page": "Table 5-V, PDF page 53 (report page 5-10)",
    "read": "page image, every digit checked by eye at 3x, 2026-12-21"
   }
+ ],
+ "reportFile": "a08/A08_MissionReport.pdf",
+ "sourcePages": [
+  {
+   "page": 13,
+   "what": "Table 3-I, sequence of events: range zero 12:51:00 G.m.t., lift-off, entry, landing 147:00:42"
+  },
+  {
+   "page": 50,
+   "what": "Table 5-II, trajectory parameters: launch to lunar orbit circularization"
+  },
+  {
+   "page": 51,
+   "what": "Table 5-II, concluded: transearth injection and the third midcourse correction (its ignition height misprinted)"
+  },
+  {
+   "page": 53,
+   "what": "Table 5-V, entry trajectory parameters: the entry interface and the landing point"
+  }
  ]
 }

@@ -737,5 +737,20 @@
    "page": "Table 6-VII, PDF page 54 (report page 6-13)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
   }
+ ],
+ "reportFile": "a10/A10_MissionReport.pdf",
+ "sourcePages": [
+  {
+   "page": 15,
+   "what": "Table 3-I, sequence of events, concluded: docking, ascent stage jettison 108:24:36, entry, landing 192:03:23"
+  },
+  {
+   "page": 50,
+   "what": "Table 6-II, trajectory parameters, all rows (three launch rows misprinted)"
+  },
+  {
+   "page": 54,
+   "what": "Table 6-VII, entry trajectory parameters: the entry interface and the landing point"
+  }
  ]
 }

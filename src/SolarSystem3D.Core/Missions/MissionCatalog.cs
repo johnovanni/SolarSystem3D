@@ -57,6 +57,9 @@ public static class MissionCatalog
     /// <summary>The ends of Apollo 11's paths: the splashdown, 195:18:35 after range zero, and the ascent stage cast off at 130:09:31.2 (the report's Table 3-I).</summary>
     private static readonly DateTime ApolloElevenEnd = new(1969, 7, 24, 16, 50, 35, DateTimeKind.Utc), ApolloElevenAscentEnd = new(1969, 7, 21, 23, 41, 31, DateTimeKind.Utc);
 
+    /// <summary>The ends of Apollo 12's paths: the splashdown, 244:36:25 after range zero, and the ascent stage's impact, 149:55:16.4 (the report's Tables 5-I and 5-III).</summary>
+    private static readonly DateTime ApolloTwelveEnd = new(1969, 11, 24, 20, 58, 25, DateTimeKind.Utc), ApolloTwelveAscentEnd = new(1969, 11, 20, 22, 17, 16, 400, DateTimeKind.Utc);
+
     /// <summary>The end of Apollo 8's path: the splashdown, 147:00:42 after range zero (the report's Table 3-I).</summary>
     private static readonly DateTime ApolloEightEnd = new(1968, 12, 27, 15, 51, 42, DateTimeKind.Utc);
 
@@ -829,6 +832,41 @@ public static class MissionCatalog
                       EndNote = "Eagle's ascent stage was cast off at 23:41 UTC on July 21, 1969, and left in lunar orbit. The report does not follow it further." },
               ] },
 
+        // Apollo 12. Every time is the report's (MSC-01855) from range zero, 16:22:00 UTC; every fact is listed in APOLLO12-CREDITS.md under "Event sources".
+        new Mission("apollo12", "Apollo 12", MoonGroup, "NASA", Utc("1969-11-14 16:22:00"), -912, Array.AsReadOnly(new[]
+        {
+            Launch("1969-11-14 19:15:04", "Struck twice by lightning after it lifted off at 16:22 UTC, Apollo 12 heads for the Moon. The path starts after the burn toward it."),
+            Event("Into orbit", "1969-11-18 03:47:23", "Behind the Moon, the engine fires for six minutes, and Yankee Clipper and Intrepid are caught by the Moon.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Intrepid(Event("Intrepid undocks", "1969-11-19 04:16:03", "Intrepid, with Pete Conrad and Alan Bean, undocks from Yankee Clipper, where Dick Gordon stays in orbit.",
+                SeparationSlow, "the undocking", "301")),
+            Intrepid(Event("The way down", "1969-11-19 06:42:38", "Intrepid fires its engine to brake, and comes down over 12 minutes, aimed at an old lander.",
+                EntrySlow, "the way down", "301")),
+            Intrepid(Event("Landing", "1969-11-19 06:54:36.2", "Intrepid lands in the Ocean of Storms, 535 feet from Surveyor 3, which had landed there in April 1967.",
+                LandingSlow, "the landing", "301")),
+            Intrepid(Event("First step", "1969-11-19 11:44:22", "Pete Conrad steps onto the Moon, the third person to do so.",
+                SeparationSlow, "the first step", null)),
+            AscentStage(Event("Lift-off", "1969-11-20 14:25:48", "After 31 hours on the Moon, Intrepid's ascent stage lifts off. Its descent stage stays.",
+                SeparationSlow, "the lift-off", "301")),
+            Event("Docking", "1969-11-20 17:58:20", "Intrepid's ascent stage docks with Yankee Clipper, and Conrad and Bean join Gordon.",
+                SeparationSlow, "the docking", "301"),
+            AscentStage(Event("The ascent stage strikes the Moon", "1969-11-20 22:17:15", "Sent down on purpose, the empty ascent stage strikes the Moon 73 km from the landing site, for the seismometer left there.",
+                SeparationSlow, "the impact", "301")),
+            Event("Toward home", "1969-11-21 20:49:17", "After 45 orbits, behind the Moon, the engine fires for two minutes, and Apollo 12 heads home.",
+                MoonSlow, "the Moon", "301"),
+            Event("Home", "1969-11-24 20:44:19", "Yankee Clipper meets Earth's air at 11 km/s, and splashes down in the Pacific at 20:58:25 UTC, near the USS Hornet.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "conrad gordon bean surveyor lightning ocean of storms crew", Source = ApolloSource, EndUtc = ApolloTwelveEnd,
+              Craft = [
+                  new MissionCraft("csm", "Yankee Clipper", -912) { Source = ApolloSource, EndUtc = ApolloTwelveEnd, AccuracyOf = ApolloAccuracy("Apollo 12"),
+                      EndNote = "Yankee Clipper splashed down in the Pacific at 20:58:25 UTC on November 24, 1969, and the crew were picked up by the USS Hornet." },
+                  new MissionCraft("lm", "Intrepid", -912500) { CarriedById = "csm", Landing = LandingSites.Intrepid, Source = ApolloSource, EndUtc = ApolloTwelveEnd,
+                      AccuracyOf = ApolloAccuracy("Apollo 12") },
+                  new MissionCraft("ascent", "Ascent stage", -912510) { InSentence = "Intrepid's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
+                      Source = ApolloSource, EndUtc = ApolloTwelveAscentEnd, AccuracyOf = ApolloAccuracy("Apollo 12"),
+                      EndNote = "Intrepid's ascent stage struck the Moon at 22:17 UTC on November 20, 1969, 73 km from the landing site." },
+              ] },
+
         // GRAIL. Every date and fact is from a page that was read, or from the path's own burns, listed in GRAIL-CREDITS.md under "Event sources".
         new Mission("grail", "GRAIL", MoonGroup, "NASA", Utc("2011-09-10 13:08:52"), -177, Array.AsReadOnly(new[]
         {
@@ -969,6 +1007,7 @@ public static class MissionCatalog
     private static MissionEvent Philae(MissionEvent e) => e with { CraftId = "philae" };
     private static MissionEvent Module(MissionEvent e) => e with { CraftId = "module" };
     private static MissionEvent Eagle(MissionEvent e) => e with { CraftId = "lm" };
+    private static MissionEvent Intrepid(MissionEvent e) => e with { CraftId = "lm" };
     private static MissionEvent AscentStage(MissionEvent e) => e with { CraftId = "ascent" };
     private static MissionEvent Huygens(MissionEvent e) => e with { CraftId = "huygens" };
 

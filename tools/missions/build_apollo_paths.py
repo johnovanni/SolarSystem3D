@@ -381,6 +381,21 @@ def rows_of(m, craft_id):
 def state_at(m, row, built):
     """(time, state from Earth's center, center) of a row: as printed, or, for a moment the table has no row for ("stateOf"), the other craft's own place and speed
     then, from its path: the ascent stage cast off from the command module."""
+    if "burnFrom" in row:
+        # the end of a burn with no row (Apollo 12's first plane change): the ignition's place and speed, coasted for the burn's time, and the report's change of
+        # speed across the orbit (a plane change), to the side that brings the craft nearer the craft's next row ("aimAt")
+        source = next(r for r in m["rows"] if r["event"] == row["burnFrom"])
+        aim = next(r for r in m["rows"] if r["event"] == row["aimAt"])
+        ts, ss, center = row_state(m, source)
+        t = mg.et(m["rangeZeroUtc"]) + mg.seconds_of(row["get"])
+        coast = propagate(ts, ss, t)
+        own = from_earth(coast, t, center)
+        across = np.cross(own[:3], own[3:])
+        across /= np.linalg.norm(across)
+        ta, sa, _ = row_state(m, aim)
+        dv = row["dvFps"] * mg.KM_PER_FOOT
+        best = min((np.r_[coast[:3], coast[3:] + side * dv * across] for side in (1, -1)), key=lambda s: np.linalg.norm(propagate(t, s, ta)[:3] - sa[:3]))
+        return t, best, EARTH
     if "followedFrom" in row:
         # a moment with no row, in a coast: the craft followed there from a row under gravity alone (the parking orbit's insertion, back from the next burn)
         source = next(r for r in m["rows"] if r["event"] == row["followedFrom"])
@@ -491,6 +506,7 @@ def build(key):
         built[craft["id"]] = Flown(m["report"], [p for pieces in parts for p in pieces])
         tracks.append((craft["naif"], fitted))
         for r, (t, s, center) in zip(rows, states):
+            center = MOON if r.get("body") == "Moon" else EARTH      # a made-up row is kept from its own body, as the printed ones
             p = from_earth(s, t, center)[:3]
             reference.append(dict(id=craft["naif"], event=r["event"], get=r["get"], center=center, jdTdb=base.jd_of(t),
                                   xKm=float(p[0]), yKm=float(p[1]), zKm=float(p[2])))

@@ -598,5 +598,20 @@
    "page": "Table 7-VII, PDF page 91 (report page 79)",
    "read": "page image, checked by eye, 2026-12-21"
   }
+ ],
+ "reportFile": "a11/a11mr71.pdf",
+ "sourcePages": [
+  {
+   "page": 16,
+   "what": "Table 3-I, sequence of events: range zero 13:32:00 G.m.t., landing 102:45:39.9, lift-off 124:22:00.8, landing 195:18:35"
+  },
+  {
+   "page": 86,
+   "what": "Table 7-II, trajectory parameters, all rows (the ejection's and terminal phase finalization's heights misprinted)"
+  },
+  {
+   "page": 91,
+   "what": "Table 7-VII, entry trajectory parameters, and 'landed ... at longitude 169.15 W and latitude 13.30 N'"
+  }
  ]
 }

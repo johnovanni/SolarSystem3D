@@ -185,6 +185,15 @@ public static class LandingSites
         ShownDecimals = 3,
     };
 
+    /// <summary>
+    /// Apollo 12's Intrepid, in the Ocean of Storms, 535 feet from Surveyor 3: LRO's place, 3.01280 S, 23.42190 W, within 2.2 m (Wagner et al. 2017; LROC's ANTHROPOGENIC_OBJECTS,
+    /// A12_LM). Touchdown at 110:32:36.2 from range zero, 06:54:36.2 UTC on November 19, 1969 (the mission report, Table 5-III).
+    /// </summary>
+    public static LandingSite Intrepid { get; } = new(GroundFacts.MoonId, -3.01280, -23.42190, Utc(1969, 11, 19, 6, 54, 36, 200), "the Ocean of Storms, beside Surveyor 3")
+    {
+        ShownDecimals = 3,
+    };
+
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);
 }
