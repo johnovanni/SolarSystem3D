@@ -1,0 +1,168 @@
+{
+ "source": "written by tools/missions/build_change_paths.py change4 write; places geometric, J2000 ecliptic, km, TDB, from the center named",
+ "rows": [
+  {
+   "id": -34000,
+   "event": "Lift-off",
+   "center": 399,
+   "jdTdb": 2458460.2667729543,
+   "xKm": -387.5390712804206,
+   "yKm": 6340.101079099466,
+   "zKm": 522.3869759415647
+  },
+  {
+   "id": -34000,
+   "event": "On the way to the Moon",
+   "center": 399,
+   "jdTdb": 2458460.2804072136,
+   "xKm": -5070.592849764012,
+   "yKm": 4193.679808969486,
+   "zKm": 124.42610065499173
+  },
+  {
+   "id": -34000,
+   "event": "The braking begins",
+   "center": 301,
+   "jdTdb": 2458464.8612174,
+   "xKm": -681.0174373494228,
+   "yKm": -809.5303219439811,
+   "zKm": 1537.1145928119295
+  },
+  {
+   "id": -34000,
+   "event": "In orbit round the Moon",
+   "center": 301,
+   "jdTdb": 2458464.8653840665,
+   "xKm": -893.098826875037,
+   "yKm": -1257.0798829541309,
+   "zKm": 1000.2247873137949
+  },
+  {
+   "id": -34000,
+   "event": "First orbit correction",
+   "center": 301,
+   "jdTdb": 2458468.0146896234,
+   "xKm": -756.6773223347263,
+   "yKm": -1387.1039921454067,
+   "zKm": -959.1956091618777
+  },
+  {
+   "id": -34000,
+   "event": "Second orbit correction",
+   "center": 301,
+   "jdTdb": 2458478.384134071,
+   "xKm": -342.965916047222,
+   "yKm": -212.08495350842713,
+   "zKm": 1781.7445517355718
+  },
+  {
+   "id": -34000,
+   "event": "The orbit lowered",
+   "center": 301,
+   "jdTdb": 2458482.5376062947,
+   "xKm": 891.345835690794,
+   "yKm": 1465.064468044351,
+   "zKm": 618.1517437629082
+  },
+  {
+   "id": -34000,
+   "event": "The descent begins",
+   "center": 301,
+   "jdTdb": 2458486.5942613888,
+   "xKm": -748.6951875709638,
+   "yKm": -1283.1846839375212,
+   "zKm": -929.1661557548832
+  },
+  {
+   "id": -34000,
+   "event": "Landing",
+   "center": 301,
+   "jdTdb": 2458486.6021896293,
+   "xKm": -561.7784336369368,
+   "yKm": -1050.2842537573306,
+   "zKm": -1264.858386464617
+  }
+ ],
+ "checks": [
+  {
+   "kind": "orbit",
+   "craft": "change4",
+   "utc": "2018-12-12 08:48:00",
+   "what": "The first orbit",
+   "lowKm": 100,
+   "fedIn": true,
+   "source": "Xinhua 2018-12-12",
+   "path": {
+    "lowKm": 99.51,
+    "highKm": 120.55,
+    "tilt": 85.18,
+    "periodMin": 118.76
+   },
+   "jdTdb": 2458464.8674674
+  },
+  {
+   "kind": "orbit",
+   "craft": "change4",
+   "utc": "2018-12-15 12:22:00",
+   "what": "The orbit after its first correction",
+   "lowKm": 100,
+   "highKm": 100,
+   "nominal": true,
+   "fedIn": true,
+   "source": "Sun 2019",
+   "path": {
+    "lowKm": 79.26,
+    "highKm": 121.81,
+    "tilt": 85.28,
+    "periodMin": 117.84
+   },
+   "jdTdb": 2458468.016078512
+  },
+  {
+   "kind": "orbit",
+   "craft": "change4",
+   "utc": "2018-12-30 00:58:00",
+   "what": "The orbit after it was lowered",
+   "lowKm": 15.6,
+   "highKm": 90,
+   "fedIn": false,
+   "source": "Sun 2019",
+   "path": {
+    "lowKm": 15.22,
+    "highKm": 91.67,
+    "tilt": 85.59,
+    "periodMin": 113.34
+   },
+   "jdTdb": 2458482.5410785167
+  },
+  {
+   "kind": "height",
+   "craft": "change4",
+   "utc": "2018-12-12 08:39:00",
+   "what": "Where the braking began",
+   "km": 129,
+   "fedIn": false,
+   "source": "Xinhua 2018-12-12",
+   "path": {
+    "km": 128.57
+   },
+   "jdTdb": 2458464.8612174
+  }
+ ],
+ "facts": [
+  {
+   "what": "The launch pad's distance from the plane of the way out",
+   "published": "0 degrees",
+   "path": "0.1 degrees",
+   "value": 0.075,
+   "source": "where the pad is"
+  },
+  {
+   "what": "How far out of the orbit's plane it came in",
+   "published": "about 0 degrees (the braking was nearly all along the orbit)",
+   "path": "0.3 degrees",
+   "value": 0.3086514732575847,
+   "source": "reasoned"
+  }
+ ]
+}

@@ -82,7 +82,7 @@ public static class MissionMessages
                 var carrier = m.CraftFor(craft.CarriedById ?? craft.DocksWithId);
                 var own = AstroTime.FromJulianDayUtc(PathData.Default.Track(craft.NaifId).StartJd); // TT, a minute ahead of UTC
                 own = own.AddSeconds(-AstroTime.TtMinusUtcSeconds(own));
-                return new MissionMessage($"Carried by {carrier.Name}", "", string.Create(Inv, $"{craft.InSentence} rides on {carrier.Name} until {own:MMMM d, yyyy}."));
+                return new MissionMessage($"Carried by {carrier.Name}", "", string.Create(Inv, $"{craft.InSentence} rides on {carrier.InSentence} until {own:MMMM d, yyyy}."));
             case MissionState.AfterEnd:
                 // A craft that stands on the ground has no "predicted path": the app only shows it until its mission's end. A craft whose path ends
                 // for a reason of its own says only that, in its own words ("Cassini burned up in Saturn's atmosphere..."), with no title: its note

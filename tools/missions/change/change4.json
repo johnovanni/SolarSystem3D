@@ -1,0 +1,85 @@
+{
+ "mission": "change4",
+ "title": "Chang'e 4",
+ "kind": "lander",
+ "craft": [
+  {"id": "change4", "name": "Chang'e 4", "naif": -34000}
+ ],
+ "launch": {
+  "utc": "2018-12-07 18:23:00",
+  "lat": 28.2455,
+  "lon": 102.0267
+ },
+ "departure": {
+  "utc": "2018-12-07 18:42:38",
+  "lowKm": 205.0,
+  "tilt": 28.5
+ },
+ "capture": {
+  "startUtc": "2018-12-12 08:39:00",
+  "endUtc": "2018-12-12 08:45:00",
+  "heightKm": 100.0
+ },
+ "guess": [157.48, 2.4368, 2.84],
+ "corrections": [
+  {"event": "First orbit correction", "utc": "2018-12-15 12:20:00", "meanHeightBeforeKm": 100.0},
+  {"event": "Second orbit correction", "utc": "2018-12-25 21:12:00", "meanHeightBeforeKm": 100.0}
+ ],
+ "lowering": {
+  "event": "The orbit lowered",
+  "utc": "2018-12-30 00:53:00",
+  "meanHeightBeforeKm": 100.0
+ },
+ "descent": {
+  "utc": "2019-01-03 02:14:35",
+  "lat": -30.73,
+  "lon": 175.98,
+  "heightKm": 20.8,
+  "siteHeightKm": -5.928,
+  "speedMs": 1690.6
+ },
+ "landing": {
+  "utc": "2019-01-03 02:26:00",
+  "lat": -45.4562,
+  "lon": 177.5886
+ },
+ "intro": [
+  "**Chang'e 4** (here -34000), the lander with the rover Yutu-2 on it, from the lift-off at Xichang on December 7, 2018, UTC, to its landing on January 3, 2019. Yutu-2's drive and the relay craft Queqiao are not drawn."
+ ],
+ "sources": {
+  "Zhang 2019": "Zhang Honghua and others, Guidance, navigation and control for the Chang'E-4 lander (in Chinese), Scientia Sinica Technologica 49 (2019), 1418-1428, https://www.sciengine.com/parse/pdf/1674-7259/3673825F498741E4A439EA04CF9E2289.pdf",
+  "Sun 2019": "Sun Zezhou and others, Chang'E-4's landing on the far side: design and results (in Chinese), Scientia Sinica Technologica 49 (2019), 1397-1407, https://www.sciengine.com/parse/pdf/1674-7259/73ADEAF121BD435C9188866CCC31DFE2.pdf",
+  "CNSA 2018-12-08": "China National Space Administration, on the launch (in Chinese), https://web.archive.org/web/20181210092044/http://www.cnsa.gov.cn/n6758823/n6758838/c6804676/content.html",
+  "Xinhua 2018-12-12": "Xinhua for CNSA, on the braking, https://web.archive.org/web/20181212181210/http://www.xinhuanet.com/english/2018-12/12/c_137668994.htm",
+  "Xinhua 2018-12-30": "Xinhua for CNSA, on the lowered orbit, https://web.archive.org/web/20190101051417/http://www.xinhuanet.com/english/2018-12/30/c_137708555.htm",
+  "LRO": "NASA's Lunar Reconnaissance Orbiter Camera: table ANTHROPOGENIC_OBJECTS, https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/EXTRAS/SHAPEFILE/ANTHROPOGENIC_OBJECTS/ANTHROPOGENIC_OBJECTS_180.ZIP ; pictures at https://lroc.im-ldi.com/posts/1087",
+  "Wikipedia": "Xichang Satellite Launch Center, for the launch pad's place only, https://en.wikipedia.org/wiki/Chang%27e_4"
+ },
+ "figures": [
+  {"what": "Launch", "value": "2018-12-08 02:23 Beijing time", "used": "yes", "source": "Zhang 2019, p. 1424"},
+  {"what": "Launch pad", "value": "Xichang, pad 2: 28.2455 N, 102.0267 E", "used": "yes", "source": "Wikipedia"},
+  {"what": "Let go by the rocket", "value": "02:42:38 Beijing time, on an orbit from about 205 km to about 400,000 km, tilted 28.5 degrees", "used": "the time, 205 km and the tilt", "source": "Sun 2019; CNSA 2018-12-08"},
+  {"what": "Course correction", "value": "December 9, 16:42 Beijing time", "used": "no: its size is not published", "source": "Zhang 2019, p. 1424"},
+  {"what": "Braking at the Moon", "value": "December 12, 16:39 to 16:45 Beijing time", "used": "yes", "source": "Zhang 2019, p. 1424; Xinhua 2018-12-12"},
+  {"what": "Height at the braking's start", "value": "129 km", "used": "no: a check", "source": "Xinhua 2018-12-12"},
+  {"what": "First orbit", "value": "an ellipse, lowest about 100 km", "used": "yes, the height", "source": "Xinhua 2018-12-12"},
+  {"what": "The orbit in which it was tested with the relay craft", "value": "100 x 100 km", "used": "yes, on average", "source": "Sun 2019"},
+  {"what": "Orbit corrections", "value": "December 15, 20:20 and December 26, 05:12 Beijing time", "used": "the times; each orbit is taken to be 100 km up on average", "source": "Zhang 2019, p. 1424"},
+  {"what": "Orbit lowered", "value": "December 30, 08:53 Beijing time, to 90 x 15.6 km", "used": "the time", "source": "Zhang 2019, p. 1424; Sun 2019 for the size"},
+  {"what": "Descent's start", "value": "January 3, 10:14:35 Beijing time, at 30.73 S, 175.98 E, 20.8 km above the landing place, 1,690.6 m/s", "used": "yes", "source": "Zhang 2019, p. 1424; Sun 2019 for the seconds, worked out beforehand"},
+  {"what": "Landing", "value": "January 3, 10:26 Beijing time", "used": "yes", "source": "Sun 2019"},
+  {"what": "Landing place", "value": "45.4562 S, 177.5886 E, 5,928 m below the mean radius, within 10 m", "used": "yes", "source": "LRO"}
+ ],
+ "orbits": [
+  {"craft": "change4", "utc": "2018-12-12 08:48:00", "what": "The first orbit", "lowKm": 100, "fedIn": true, "source": "Xinhua 2018-12-12"},
+  {"craft": "change4", "utc": "2018-12-15 12:22:00", "what": "The orbit after its first correction", "lowKm": 100, "highKm": 100, "nominal": true, "fedIn": true, "source": "Sun 2019"},
+  {"craft": "change4", "utc": "2018-12-30 00:58:00", "what": "The orbit after it was lowered", "lowKm": 15.6, "highKm": 90, "fedIn": false, "source": "Sun 2019"}
+ ],
+ "heights": [
+  {"craft": "change4", "utc": "2018-12-12 08:39:00", "what": "Where the braking began", "km": 129, "fedIn": false, "source": "Xinhua 2018-12-12"}
+ ],
+ "notes": [
+  "**The two orbit corrections** are published by their times only. Each orbit before, between and after them is taken to be 100 km up on average, so where along it the craft was in those 18 days is a guess. The 100 x 100 km published is the orbit's design: followed under the Moon's uneven gravity, an orbit 100 km up on average wanders between about 78 and 123 km in those days, whatever its climb at the burn.",
+  "**The landing's second** is not published; 10:26 is used."
+ ]
+}

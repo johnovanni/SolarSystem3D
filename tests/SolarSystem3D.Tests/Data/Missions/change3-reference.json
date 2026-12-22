@@ -1,0 +1,120 @@
+{
+ "source": "written by tools/missions/build_change_paths.py change3 write; places geometric, J2000 ecliptic, km, TDB, from the center named",
+ "rows": [
+  {
+   "id": -33000,
+   "event": "Lift-off",
+   "center": 399,
+   "jdTdb": 2456628.2299442487,
+   "xKm": 1451.74296289905,
+   "yKm": 6177.74051694461,
+   "zKm": 589.8481606095357
+  },
+  {
+   "id": -33000,
+   "event": "On the way to the Moon",
+   "center": 399,
+   "jdTdb": 2456628.2431386933,
+   "xKm": -3674.826870276748,
+   "yKm": 5444.275717374392,
+   "zKm": -486.1176979905794
+  },
+  {
+   "id": -33000,
+   "event": "The braking begins",
+   "center": 301,
+   "jdTdb": 2456632.9084164724,
+   "xKm": -1064.4920608599787,
+   "yKm": -489.0193400934222,
+   "zKm": -1454.3957962912864
+  },
+  {
+   "id": -33000,
+   "event": "In orbit round the Moon",
+   "center": 301,
+   "jdTdb": 2456632.9125947133,
+   "xKm": -1455.633112556534,
+   "yKm": -711.2800702070235,
+   "zKm": -870.2851307154015
+  },
+  {
+   "id": -33000,
+   "event": "The orbit lowered",
+   "center": 301,
+   "jdTdb": 2456637.0563331405,
+   "xKm": 1026.7881989341113,
+   "yKm": 535.3513893275659,
+   "zKm": -1412.8801299012885
+  },
+  {
+   "id": -33000,
+   "event": "The descent begins",
+   "center": 301,
+   "jdTdb": 2456641.04235166,
+   "xKm": -1356.278162332601,
+   "yKm": -702.680172137334,
+   "zKm": 853.0798948309393
+  },
+  {
+   "id": -33000,
+   "event": "Landing",
+   "center": 301,
+   "jdTdb": 2456641.050279901,
+   "xKm": -1101.1506649334333,
+   "yKm": -577.3178812172846,
+   "zKm": 1213.5608914032246
+  }
+ ],
+ "checks": [
+  {
+   "kind": "orbit",
+   "craft": "change3",
+   "utc": "2013-12-06 09:56:00",
+   "what": "The first orbit",
+   "lowKm": 100,
+   "highKm": 100,
+   "fedIn": true,
+   "source": "Zhang 2014, p. 382",
+   "path": {
+    "lowKm": 87.6,
+    "highKm": 109.04,
+    "tilt": 89.73,
+    "periodMin": 117.63
+   },
+   "jdTdb": 2456632.9146664725
+  },
+  {
+   "kind": "orbit",
+   "craft": "change3",
+   "utc": "2013-12-10 13:25:00",
+   "what": "The orbit after it was lowered",
+   "lowKm": 15,
+   "highKm": 100,
+   "fedIn": false,
+   "source": "Zhang 2014, p. 382",
+   "path": {
+    "lowKm": 15.51,
+    "highKm": 99.31,
+    "tilt": 90.59,
+    "periodMin": 113.72
+   },
+   "jdTdb": 2456637.0598053625
+  }
+ ],
+ "facts": [
+  {
+   "what": "The launch pad's distance from the plane of the way out",
+   "published": "0 degrees",
+   "path": "0.1 degrees",
+   "value": 0.083,
+   "source": "where the pad is"
+  },
+  {
+   "what": "How far out of the orbit's plane it came in",
+   "published": "about 0 degrees (the braking was nearly all along the orbit)",
+   "path": "0.3 degrees",
+   "value": 0.3430310964122496,
+   "source": "reasoned"
+  }
+ ]
+}

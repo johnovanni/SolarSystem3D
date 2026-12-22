@@ -1,0 +1,515 @@
+{
+ "mission": "change5",
+ "title": "Chang'e 5",
+ "kind": "sampler",
+ "craft": [
+  {
+   "id": "main",
+   "name": "Chang'e 5",
+   "naif": -35000
+  },
+  {
+   "id": "lander",
+   "name": "The lander",
+   "naif": -35001
+  },
+  {
+   "id": "ascent",
+   "name": "The ascent stage",
+   "naif": -35002
+  }
+ ],
+ "launch": {
+  "utc": "2020-11-23 20:30:12",
+  "lat": 19.6144,
+  "lon": 110.9511
+ },
+ "departure": {
+  "utc": "2020-11-23 21:06:52",
+  "lowKm": 200.0,
+  "tilt": 21.3
+ },
+ "brakings": [
+  {
+   "startUtc": "2020-11-28 12:58:00",
+   "endUtc": "2020-11-28 13:15:00"
+  },
+  {
+   "startUtc": "2020-11-29 12:23:00",
+   "endUtc": "2020-11-29 12:39:00",
+   "turnsBefore": 3
+  }
+ ],
+ "guess": [
+  184.306,
+  2.3721,
+  -1.6
+ ],
+ "parking": {
+  "heightKm": 200.0
+ },
+ "headingGuess": 82.0,
+ "separation": {
+  "utc": "2020-11-29 20:40:00"
+ },
+ "lowering": {
+  "hoursBetween": 4.0,
+  "firstOrbitKm": [
+   45,
+   185
+  ]
+ },
+ "descent": {
+  "utc": "2020-12-01 14:57:00",
+  "heightKm": 18.0,
+  "siteHeightKm": -2.539,
+  "degreesBefore": 15.0,
+  "turnsBefore": 10.5
+ },
+ "landing": {
+  "utc": "2020-12-01 15:11:21",
+  "lat": 43.0576,
+  "lon": -51.9161
+ },
+ "liftOff": {
+  "utc": "2020-12-03 15:10:21",
+  "inOrbitUtc": "2020-12-03 15:16:21",
+  "orbitKm": [
+   14.6,
+   188
+  ],
+  "degreesAfter": 10.0,
+  "burns": [
+   {
+    "fromUtc": "2020-12-03 21:30:00",
+    "toUtc": "2020-12-03 22:59:00",
+    "orbitKm": [
+     152,
+     207
+    ]
+   },
+   {
+    "fromUtc": "2020-12-04 07:00:00",
+    "toUtc": "2020-12-04 08:00:00",
+    "orbitKm": [
+     153,
+     208
+    ]
+   },
+   {
+    "fromUtc": "2020-12-04 20:00:00",
+    "toUtc": "2020-12-04 21:00:00",
+    "orbitKm": [
+     157,
+     218
+    ]
+   },
+   {
+    "fromUtc": "2020-12-05 11:00:00",
+    "toUtc": "2020-12-05 12:00:00",
+    "orbitKm": [
+     210,
+     210
+    ]
+   }
+  ]
+ },
+ "docking": {
+  "handoverUtc": "2020-12-05 18:13:00",
+  "behindKm": 50.0,
+  "underKm": 10.0,
+  "utc": "2020-12-05 21:42:00",
+  "holds": [
+   {
+    "utc": "2020-12-05 19:47:00",
+    "km": 5.0
+   },
+   {
+    "utc": "2020-12-05 21:19:00",
+    "km": 0.1
+   },
+   {
+    "utc": "2020-12-05 21:26:00",
+    "km": 0.015
+   }
+  ]
+ },
+ "ascentLeaves": {
+  "utc": "2020-12-06 04:35:00",
+  "lastBurnUtc": "2020-12-07 22:59:00",
+  "impactUtc": "2020-12-07 23:30:00",
+  "lat": -30.0,
+  "lon": 0.0
+ },
+ "phasing": {
+  "fromUtc": "2020-11-30 23:00:00",
+  "toUtc": "2020-12-03 03:00:00"
+ },
+ "home": {
+  "burns": [
+   {
+    "startUtc": "2020-12-12 01:54:00",
+    "endUtc": "2020-12-12 02:00:00"
+   },
+   {
+    "startUtc": "2020-12-13 01:51:00",
+    "endUtc": "2020-12-13 02:13:00",
+    "turnsBefore": 3
+   }
+  ],
+  "lowKm": 200.0,
+  "guess": [
+   258.746,
+   2.42499,
+   -3.74
+  ],
+  "entryUtc": "2020-12-16 17:33:00",
+  "angle": -5.8,
+  "tilt": 43.4,
+  "capsuleKm": 5008.0,
+  "landing": {
+   "utc": "2020-12-16 17:59:00",
+   "lat": 42.339,
+   "lon": 111.439
+  },
+  "profile": [
+   [
+    0.0,
+    120,
+    10.66
+   ],
+   [
+    91.4,
+    60.81,
+    10.0
+   ],
+   [
+    219.3,
+    100,
+    7.04
+   ],
+   [
+    411.2,
+    126,
+    6.95
+   ],
+   [
+    612.2,
+    100,
+    7.04
+   ],
+   [
+    758.4,
+    58,
+    6.0
+   ],
+   [
+    840.7,
+    54,
+    4.0
+   ],
+   [
+    1060.0,
+    10,
+    0.15
+   ]
+  ]
+ },
+ "checks": {
+  "tilt": {
+   "published": "about 44 degrees",
+   "source": "Yang 2021",
+   "expected": 44,
+   "within": 1
+  },
+  "j2000": {
+   "published": "30 degrees",
+   "source": "Xu 2021",
+   "expected": 30,
+   "within": 1
+  },
+  "heading": {
+   "published": "100.66 degrees",
+   "source": "Aerospace Control 2021",
+   "expected": 100.66,
+   "within": 1
+  },
+  "impact": {
+   "published": "about 0 degrees",
+   "source": "Wikipedia",
+   "expected": 0,
+   "within": 5
+  },
+  "capsule": {
+   "published": "about 20 minutes (5,008 km up, at 01:13:16 Beijing time; the entry at 01:33)",
+   "source": "Yang 2021; Aerospace Control 2021",
+   "expected": 19.73,
+   "within": 0.5
+  },
+  "range": {
+   "published": "6,515 km",
+   "source": "Yang 2021",
+   "expected": 6515,
+   "within": 100
+  },
+  "aside": {
+   "published": "0 degrees",
+   "source": "where it landed",
+   "expected": 0,
+   "within": 1
+  }
+ },
+ "intro": [
+  "**Chang'e 5** in three: the orbiter with the return capsule (-35000), from the lift-off at Wenchang on November 23, 2020, UTC, to the capsule's landing in Inner Mongolia on December 16; the lander (-35001), from the parting in lunar orbit to its landing; and the ascent stage (-35002), from its lift-off from the Moon to its docking, and again from its leaving to its end on the Moon. While docked, the ascent stage has no path of its own. The orbiter's later travels, after it let the capsule go, are not drawn: from 5,008 km above Earth the path is the capsule's."
+ ],
+ "sources": {
+  "Yang 2021": "Yang Mengfei and others, Technical design and implementation of Chang'e-5 robotic sample return mission (in Chinese), Scientia Sinica Technologica 51 (2021), 738-752, doi 10.1360/SST-2021-0111",
+  "Aerospace Control 2021": "Zheng Yongjie and Wang Zeguo, Chang'E-5 guidance, navigation, and control system design (in Chinese), Aerospace Control and Application 47 (2021), no. 5, 68-74, doi 10.3969/j.issn.1674-1579.2021.05.009, https://aca.spacejournal.cn/cn/article/pdf/preview/10.3969/j.issn.1674-1579.2021.05.009.pdf",
+  "Xu 2021": "Xu Yang and others, Guidance, navigation and control for Chang'e-5's rendezvous and docking (in Chinese), Scientia Sinica Technologica 51 (2021), 788-798, doi 10.1360/SST-2021-0096",
+  "Li 2021": "Li Peijia and others, Orbit determination for Chang'E-5 mission in rendezvous and docking (in Chinese), Scientia Sinica Physica, Mechanica & Astronomica 51 (2021), 119508, doi 10.1360/SSPMA-2021-0081",
+  "Chen 2021": "Chen Chunliang and others, Mission analysis and design of half-ballistic reentry for deep space exploration (in Chinese), Journal of Deep Space Exploration 8 (2021), doi 10.15982/j.issn.2096-9287.2021.20210016",
+  "The Paper": "The Paper, on the launch (in Chinese), https://www.thepaper.cn/newsDetail_forward_10102137",
+  "Huanqiu": "Huanqiu, on the first braking (in Chinese), https://china.huanqiu.com/article/40tQXOXvLBG",
+  "CNA": "Central News Agency, quoting China Central Television, on the second braking (in Chinese), https://www.cna.com.tw/news/acn/202011300033.aspx",
+  "ETtoday": "ETtoday, quoting the China National Space Administration, on the first burn for home (in Chinese), https://www.ettoday.net/news/20201212/1874867.htm",
+  "CNSA 2020-12-06": "China National Space Administration, on the ascent stage's leaving, http://www.cnsa.gov.cn/english/n6465652/n6465653/c6810776/content.html",
+  "CNSA 2020-12-17": "China National Space Administration, on the landing, http://www.cnsa.gov.cn/english/n6465652/n6465653/c6810898/content.html",
+  "China Daily": "China Daily, quoting the China National Space Administration, on the second burn for home, https://global.chinadaily.com.cn/a/202012/13/WS5fd593b2a31024ad0ba9b7bc.html",
+  "LRO": "NASA's Lunar Reconnaissance Orbiter Camera: table ANTHROPOGENIC_OBJECTS, https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/EXTRAS/SHAPEFILE/ANTHROPOGENIC_OBJECTS/ANTHROPOGENIC_OBJECTS_180.ZIP ; pictures at https://lroc.im-ldi.com/posts/1172",
+  "Wikipedia": "for the launch's second, the launch pad's place and the ascent stage's end, https://en.wikipedia.org/wiki/Chang%27e_5"
+ },
+ "figures": [
+  {
+   "what": "Launch",
+   "value": "2020-11-23 20:30:12 UTC",
+   "used": "yes",
+   "source": "Wikipedia for the second; The Paper has 04:30 Beijing time"
+  },
+  {
+   "what": "Launch pad",
+   "value": "Wenchang, pad 101: 19.6144 N, 110.9511 E",
+   "used": "yes",
+   "source": "Wikipedia"
+  },
+  {
+   "what": "Let go by the rocket",
+   "value": "about 2,200 s after the lift-off; the way to the Moon tilted 21.3 degrees, starting about 200 km up",
+   "used": "yes",
+   "source": "The Paper; Yang 2021"
+  },
+  {
+   "what": "First braking",
+   "value": "November 28, 20:58 Beijing time, for about 17 minutes",
+   "used": "yes",
+   "source": "Huanqiu"
+  },
+  {
+   "what": "Height where it began",
+   "value": "about 400 km",
+   "used": "no: a check",
+   "source": "Huanqiu"
+  },
+  {
+   "what": "The long orbit",
+   "value": "lowest about 200 km, 8 hours round, 3 times round",
+   "used": "the 3 times round between the two brakings, and 200 km",
+   "source": "Yang 2021"
+  },
+  {
+   "what": "Second braking",
+   "value": "November 29, 20:23 Beijing time, to a round orbit 200 km up, 127 minutes round",
+   "used": "the time, and the height there; its length, 16 minutes, is worked out",
+   "source": "CNA; Yang 2021"
+  },
+  {
+   "what": "The orbit's tilt",
+   "value": "about 44 degrees to the Moon's equator; 30 degrees to Earth's (J2000)",
+   "used": "no: checks",
+   "source": "Yang 2021; Xu 2021"
+  },
+  {
+   "what": "The lander and the orbiter part",
+   "value": "November 30, 04:40 Beijing time",
+   "used": "yes",
+   "source": "Xu 2021"
+  },
+  {
+   "what": "The lander's two lowering burns",
+   "value": "behind the Moon, four hours apart: 45 x 185 km, then 15 x 200 km",
+   "used": "the four hours, and the hours of November 30 in which the first orbit was tracked",
+   "source": "Li 2021; Yang 2021"
+  },
+  {
+   "what": "The descent begins",
+   "value": "December 1, 22:57 Beijing time, about 18 km up",
+   "used": "yes",
+   "source": "Yang 2021; Aerospace Control 2021 for the height"
+  },
+  {
+   "what": "Landing",
+   "value": "December 1, 23:11:21 Beijing time",
+   "used": "yes",
+   "source": "Yang 2021"
+  },
+  {
+   "what": "Landing place",
+   "value": "43.0576 N, 51.9161 W, 2,539 m below the mean radius, within 10 m",
+   "used": "yes",
+   "source": "LRO"
+  },
+  {
+   "what": "The orbiter's four phasing burns",
+   "value": "December 1, 07 h; December 2, 04 h and 22 h; December 3, 11 h, Beijing time",
+   "used": "the first and the last; one coast is drawn between them",
+   "source": "Xu 2021"
+  },
+  {
+   "what": "Lift-off from the Moon",
+   "value": "December 3, 23:10:21 Beijing time, heading 100.66 degrees; in orbit 360 s later, 14.6 x 188 km",
+   "used": "the times and the orbit; the heading is a check",
+   "source": "Yang 2021 for the second; Aerospace Control 2021"
+  },
+  {
+   "what": "The ascent stage's four burns",
+   "value": "December 4, 06 h and 15 h; December 5, 04 h and 19 h, Beijing time; the orbits after them 152 x 207, 153 x 208, 157 x 218 and 210 x 210 km",
+   "used": "yes; the minute in each hour is where the orbits meet best",
+   "source": "Xu 2021; Li 2021"
+  },
+  {
+   "what": "The approach",
+   "value": "given over December 6, 02:13 Beijing time, with the orbiter 50 km behind and 10 km lower; 5 km at 03:47, 100 m at 05:19, 15 m at 05:26",
+   "used": "yes",
+   "source": "Yang 2021; Xu 2021"
+  },
+  {
+   "what": "Docking",
+   "value": "December 6, 05:42 Beijing time",
+   "used": "yes",
+   "source": "Yang 2021"
+  },
+  {
+   "what": "The ascent stage let go",
+   "value": "December 6, 12:35 Beijing time",
+   "used": "yes",
+   "source": "CNSA 2020-12-06"
+  },
+  {
+   "what": "Its end",
+   "value": "last burn December 7, 22:59 UTC, impact 23:30 UTC, near 30 S, 0 E",
+   "used": "the times and the latitude; the longitude is a check",
+   "source": "Wikipedia"
+  },
+  {
+   "what": "First burn for home",
+   "value": "December 12, 09:54 Beijing time, to an orbit lowest about 200 km, 8 hours round, 3 times round",
+   "used": "the time and the 3 times round; its length, 6 minutes, is worked out",
+   "source": "ETtoday; Yang 2021"
+  },
+  {
+   "what": "Second burn for home",
+   "value": "December 13, 09:51 Beijing time, for 22 minutes, 230 km up",
+   "used": "the time and the length; the height is a check",
+   "source": "China Daily"
+  },
+  {
+   "what": "Entry",
+   "value": "December 17, 01:33 Beijing time, 120 km up, going down at 5.8 degrees (5.718 in flight), on a way tilted 43.4 degrees",
+   "used": "yes, with 5.8",
+   "source": "CNSA 2020-12-17; Yang 2021; Aerospace Control 2021"
+  },
+  {
+   "what": "Capsule let go",
+   "value": "5,008 km up, at 01:13:16 Beijing time",
+   "used": "no: a check",
+   "source": "Aerospace Control 2021; Yang 2021"
+  },
+  {
+   "what": "Through the air",
+   "value": "down to about 60 km, up again to about 126, and down to the parachute at 11.29 km after about 1,060 s",
+   "used": "yes, the heights read from a graph for a longer entry and its times shortened to 1,060 s",
+   "source": "Chen 2021, fig. 6; Aerospace Control 2021"
+  },
+  {
+   "what": "Landing on Earth",
+   "value": "December 17, 01:59 Beijing time, at 42.339 N, 111.439 E",
+   "used": "yes",
+   "source": "CNSA 2020-12-17; Yang 2021 for the place"
+  }
+ ],
+ "orbits": [
+  {
+   "craft": "main",
+   "utc": "2020-11-29 12:42:00",
+   "what": "The round orbit",
+   "lowKm": 200,
+   "highKm": 200,
+   "nominal": true,
+   "within": 20,
+   "fedIn": false,
+   "source": "Yang 2021"
+  },
+  {
+   "craft": "lander",
+   "utc": "2020-11-30 18:20:00",
+   "what": "The lander's orbit after its second lowering burn",
+   "lowKm": 15,
+   "highKm": 200,
+   "fedIn": false,
+   "source": "Yang 2021"
+  },
+  {
+   "craft": "ascent",
+   "utc": "2020-12-03 15:17:00",
+   "what": "The ascent stage's first orbit",
+   "lowKm": 14.6,
+   "highKm": 188,
+   "fedIn": true,
+   "source": "Aerospace Control 2021"
+  },
+  {
+   "craft": "ascent",
+   "utc": "2020-12-04 12:00:00",
+   "what": "The ascent stage's orbit after its second burn",
+   "lowKm": 153,
+   "highKm": 208,
+   "fedIn": true,
+   "source": "Li 2021"
+  },
+  {
+   "craft": "ascent",
+   "utc": "2020-12-05 12:10:00",
+   "what": "The ascent stage's orbit after its fourth burn",
+   "lowKm": 210,
+   "highKm": 210,
+   "fedIn": true,
+   "source": "Li 2021"
+  }
+ ],
+ "heights": [
+  {
+   "craft": "main",
+   "utc": "2020-11-28 12:58:00",
+   "what": "Where the first braking began",
+   "km": 400,
+   "fedIn": false,
+   "source": "Huanqiu"
+  },
+  {
+   "craft": "main",
+   "utc": "2020-12-13 02:02:00",
+   "what": "The second burn for home, at its lowest",
+   "km": 230,
+   "within": 10,
+   "fedIn": false,
+   "source": "China Daily"
+  }
+ ],
+ "notes": [
+  "**The height of the second burn for home** was given as about 230 km. We take it as the lowest point, in the middle of the burn: 238 km on the path. If the burn began at that height, the path is about 160 km too high at its beginning.",
+  "**The round orbit does not come out quite as designed.** The published times of the second braking and of the landing, with the lander's published orbits between them, need an orbit about 17 km lower on average than the 200 km of the design. Either it was flown a little lower, or one of the burns in between was at another time than we have. The path keeps to the times.",
+  "**The four phasing burns** of the orbiter are published by their hours only. One coast is drawn from the first to the last, solved so that the orbiter meets the ascent stage: where along its orbit it was in those two days is not known.",
+  "**The minute of each of the ascent stage's burns** is not published either. Its orbits after each are.",
+  "**The waiting orbit**, December 6 to 12: its speed at the start is solved so that it is where the first burn for home must be. Its height there is what the Moon's uneven gravity makes of it. The orbiter also burned twice in those days to be in step with the way home (Yang 2021); neither the times nor the sizes are published, and one coast is drawn.",
+  "**The way through the air** is a smooth curve through heights read from a graph; its speeds are chosen so that it ends at the landing place at the published time. Only its ends are measured places."
+ ]
+}

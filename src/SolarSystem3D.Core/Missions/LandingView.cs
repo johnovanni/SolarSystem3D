@@ -104,21 +104,22 @@ public sealed class LandingView
     /// <summary>
     /// The entry into the atmosphere: the first of the lander's events before its touchdown, on the part of its path that ends on the ground, at which it is no
     /// higher than the top of the atmosphere (<see cref="GroundFacts.AtmosphereTopKm"/>: Mars 125.5 km, Titan 1,270 km, Jupiter 450.5 km). Huygens has its parachute after the
-    /// entry; on Mars the entry is the last event before the touchdown. The height counts from the body's equator, where its ground is highest.
+    /// entry; on Mars the entry is the last event before the touchdown. A launch does not count, however low: Chang'e 5 lifts off from Earth and lands on it. The height counts from the body's equator, where its ground is highest.
     /// </summary>
     private static MissionEvent Entry(Mission mission, MissionCraft lander, Spacecraft craft, LandingSite site)
     {
         double top = GroundFacts.For(site).AtmosphereTopKm;
         var (start, _) = craft.Track.RunAt(site.LandedFromJd(craft.Track));
+        MissionEvent? entry = null;
         foreach (var e in mission.Events)
         {
             if (e.Utc >= site.TouchdownUtc || mission.CraftFor(e.CraftId) != lander) continue;
             double jd = AstroTime.ToJulianDayTT(e.Utc);
             if (jd < start || !craft.Track.Covers(jd)) continue;
             double height = (craft.RelativePositionAt(jd) - craft.BodyPositionAt(site.BodyId, jd)).Length * GlobeGeometry.AuKm - site.GreatestRadiusKm;
-            if (height <= top) return e;
+            entry = height <= top ? entry ?? e : null; // up there again: that was the launch
         }
-        return mission.Events.Last(e => e.Utc < site.TouchdownUtc);
+        return entry ?? mission.Events.Last(e => e.Utc < site.TouchdownUtc);
     }
 
     /// <summary>The real seconds at the automatic speed until the entry, from some days after <see cref="FromJd"/>.</summary>

@@ -1,0 +1,504 @@
+{
+ "source": "written by tools/missions/build_change_paths.py change5 write; places geometric, J2000 ecliptic, km, TDB, from the center named",
+ "rows": [
+  {
+   "id": -35000,
+   "event": "Lift-off",
+   "center": 399,
+   "jdTdb": 2459177.355106284,
+   "xKm": -3136.3978264456086,
+   "yKm": 5550.373837273583,
+   "zKm": -80.52923248881835
+  },
+  {
+   "id": -35000,
+   "event": "On the way to the Moon",
+   "center": 399,
+   "jdTdb": 2459177.3805692466,
+   "xKm": -4247.5056256363405,
+   "yKm": -5013.112102147157,
+   "zKm": 249.62501916547052
+  },
+  {
+   "id": -35000,
+   "event": "The braking begins",
+   "center": 301,
+   "jdTdb": 2459182.0410785074,
+   "xKm": -50.166694770159665,
+   "yKm": -1695.8464655358694,
+   "zKm": 1307.976512539819
+  },
+  {
+   "id": -35000,
+   "event": "In the long orbit",
+   "center": 301,
+   "jdTdb": 2459182.0528840628,
+   "xKm": 1610.5576466051862,
+   "yKm": -1253.2216865328373,
+   "zKm": -10.977344552084105
+  },
+  {
+   "id": -35000,
+   "event": "The braking begins the second time",
+   "center": 301,
+   "jdTdb": 2459183.016772952,
+   "xKm": 115.96473469838384,
+   "yKm": -1670.0658214844298,
+   "zKm": 1133.4472661959753
+  },
+  {
+   "id": -35000,
+   "event": "In the round orbit",
+   "center": 301,
+   "jdTdb": 2459183.0278840633,
+   "xKm": 1419.5492584484455,
+   "yKm": -1321.5128299371572,
+   "zKm": 137.948469072835
+  },
+  {
+   "id": -35000,
+   "event": "The lander separates",
+   "center": 301,
+   "jdTdb": 2459183.3619118407,
+   "xKm": -298.0373533194361,
+   "yKm": -1456.5485740799922,
+   "zKm": 1212.7855686194325
+  },
+  {
+   "id": -35000,
+   "event": "The first phasing burn",
+   "center": 301,
+   "jdTdb": 2459184.4591340637,
+   "xKm": -187.73708879844344,
+   "yKm": 1612.026014756295,
+   "zKm": -1021.2377091537242
+  },
+  {
+   "id": -35000,
+   "event": "The last phasing burn",
+   "center": 301,
+   "jdTdb": 2459186.6258007307,
+   "xKm": -1490.197318673905,
+   "yKm": 1239.1255757558392,
+   "zKm": 92.59413275291445
+  },
+  {
+   "id": -35000,
+   "event": "The approach begins",
+   "center": 301,
+   "jdTdb": 2459189.2598285093,
+   "xKm": 932.9215770431329,
+   "yKm": 1056.3181648106547,
+   "zKm": -1329.2229396034745
+  },
+  {
+   "id": -35000,
+   "event": "Docking",
+   "center": 301,
+   "jdTdb": 2459189.4049673984,
+   "xKm": 405.2330059247324,
+   "yKm": -1690.8203010469442,
+   "zKm": 878.86685831867
+  },
+  {
+   "id": -35000,
+   "event": "The ascent stage leaves",
+   "center": 301,
+   "jdTdb": 2459189.691772954,
+   "xKm": 1711.5419531671796,
+   "yKm": -510.759925779741,
+   "zKm": -779.1371526703042
+  },
+  {
+   "id": -35000,
+   "event": "The first burn for home",
+   "center": 301,
+   "jdTdb": 2459195.5799674,
+   "xKm": 1680.2466411416826,
+   "yKm": -660.4633395394194,
+   "zKm": -763.1109955425418
+  },
+  {
+   "id": -35000,
+   "event": "In a long orbit again",
+   "center": 301,
+   "jdTdb": 2459195.584134067,
+   "xKm": 1650.2739369580813,
+   "yKm": -102.91987948183669,
+   "zKm": -1075.2511466694486
+  },
+  {
+   "id": -35000,
+   "event": "The second burn for home",
+   "center": 301,
+   "jdTdb": 2459196.577884067,
+   "xKm": 1526.8003644923156,
+   "yKm": -1465.493061754445,
+   "zKm": -189.50107348708661
+  },
+  {
+   "id": -35000,
+   "event": "On the way home",
+   "center": 301,
+   "jdTdb": 2459196.5931618446,
+   "xKm": 1368.1796494101582,
+   "yKm": 908.6627017015126,
+   "zKm": -1616.2520099400517
+  },
+  {
+   "id": -35000,
+   "event": "Into the air",
+   "center": 399,
+   "jdTdb": 2459200.2320573814,
+   "xKm": 4589.646673036518,
+   "yKm": 4516.739040710315,
+   "zKm": -867.8155873045135
+  },
+  {
+   "id": -35000,
+   "event": "Landing",
+   "center": 399,
+   "jdTdb": 2459200.2501062904,
+   "xKm": -1352.6666412989316,
+   "yKm": 5849.131755079304,
+   "zKm": 2124.970783806768
+  },
+  {
+   "id": -35001,
+   "event": "The lander separates",
+   "center": 301,
+   "jdTdb": 2459183.3619118407,
+   "xKm": -298.0373533194361,
+   "yKm": -1456.5485740799922,
+   "zKm": 1212.7855686194325
+  },
+  {
+   "id": -35001,
+   "event": "The first lowering burn",
+   "center": 301,
+   "jdTdb": 2459184.0927319243,
+   "xKm": 1547.3834977186634,
+   "yKm": 309.777548645332,
+   "zKm": -1130.2966702908634
+  },
+  {
+   "id": -35001,
+   "event": "The second lowering burn",
+   "center": 301,
+   "jdTdb": 2459184.2593985912,
+   "xKm": 1480.8187559720973,
+   "yKm": 428.84048378898297,
+   "zKm": -1179.8263099261321
+  },
+  {
+   "id": -35001,
+   "event": "The descent begins",
+   "center": 301,
+   "jdTdb": 2459185.123717397,
+   "xKm": -1332.1221085358993,
+   "yKm": -373.9693836548249,
+   "zKm": 1076.1595018210337
+  },
+  {
+   "id": -35001,
+   "event": "Landing",
+   "center": 301,
+   "jdTdb": 2459185.1336826747,
+   "xKm": -1064.389833995032,
+   "yKm": -732.945994282316,
+   "zKm": 1161.2162635588224
+  },
+  {
+   "id": -35002,
+   "event": "Lift-off from the Moon",
+   "center": 301,
+   "jdTdb": 2459187.132988231,
+   "xKm": -629.5604442250187,
+   "yKm": -1114.6564604241867,
+   "zKm": 1174.6290402939085
+  },
+  {
+   "id": -35002,
+   "event": "In orbit",
+   "center": 301,
+   "jdTdb": 2459187.1371548977,
+   "xKm": -379.9187009428133,
+   "yKm": -1283.3069584045443,
+   "zKm": 1130.6144485121076
+  },
+  {
+   "id": -35002,
+   "event": "The first burn",
+   "center": 301,
+   "jdTdb": 2459187.4279071623,
+   "xKm": -80.40340978116728,
+   "yKm": 1603.6989965664688,
+   "zKm": -1056.3686559967136
+  },
+  {
+   "id": -35002,
+   "event": "The second burn",
+   "center": 301,
+   "jdTdb": 2459187.8341340646,
+   "xKm": 1533.2223381475778,
+   "yKm": -1169.5711215329939,
+   "zKm": -190.19199217501955
+  },
+  {
+   "id": -35002,
+   "event": "The third burn",
+   "center": 301,
+   "jdTdb": 2459188.3459587498,
+   "xKm": 515.4055600549327,
+   "yKm": -1662.2080337637453,
+   "zKm": 805.2011410965279
+  },
+  {
+   "id": -35002,
+   "event": "The fourth burn",
+   "center": 301,
+   "jdTdb": 2459188.995245338,
+   "xKm": 554.2483578714891,
+   "yKm": 1352.969860746176,
+   "zKm": -1285.977508532309
+  },
+  {
+   "id": -35002,
+   "event": "Docking",
+   "center": 301,
+   "jdTdb": 2459189.4049673984,
+   "xKm": 405.2330059247324,
+   "yKm": -1690.8203010469442,
+   "zKm": 878.86685831867
+  },
+  {
+   "id": -35002,
+   "event": "The ascent stage leaves",
+   "center": 301,
+   "jdTdb": 2459189.691772954,
+   "xKm": 1711.5419531671796,
+   "yKm": -510.759925779741,
+   "zKm": -779.1371526703042
+  },
+  {
+   "id": -35002,
+   "event": "The last burn",
+   "center": 301,
+   "jdTdb": 2459191.458439621,
+   "xKm": 289.60744493745733,
+   "yKm": -1698.9092118233966,
+   "zKm": 912.4993412642652
+  },
+  {
+   "id": -35002,
+   "event": "Impact on the Moon",
+   "center": 301,
+   "jdTdb": 2459191.479967399,
+   "xKm": 1504.433790938754,
+   "yKm": -241.3007505460264,
+   "zKm": -834.8722516763592
+  }
+ ],
+ "checks": [
+  {
+   "kind": "orbit",
+   "craft": "main",
+   "utc": "2020-11-29 12:42:00",
+   "what": "The round orbit",
+   "lowKm": 200,
+   "highKm": 200,
+   "nominal": true,
+   "within": 20,
+   "fedIn": false,
+   "source": "Yang 2021",
+   "path": {
+    "lowKm": 155.85,
+    "highKm": 210.41,
+    "tilt": 43.34,
+    "periodMin": 125.87
+   },
+   "jdTdb": 2459183.0299673965
+  },
+  {
+   "kind": "orbit",
+   "craft": "lander",
+   "utc": "2020-11-30 18:20:00",
+   "what": "The lander's orbit after its second lowering burn",
+   "lowKm": 15,
+   "highKm": 200,
+   "fedIn": false,
+   "source": "Yang 2021",
+   "path": {
+    "lowKm": 11.86,
+    "highKm": 204.11,
+    "tilt": 43.45,
+    "periodMin": 118.56
+   },
+   "jdTdb": 2459184.264689619
+  },
+  {
+   "kind": "orbit",
+   "craft": "ascent",
+   "utc": "2020-12-03 15:17:00",
+   "what": "The ascent stage's first orbit",
+   "lowKm": 14.6,
+   "highKm": 188,
+   "fedIn": true,
+   "source": "Aerospace Control 2021",
+   "path": {
+    "lowKm": 14.6,
+    "highKm": 188.18,
+    "tilt": 44.21,
+    "periodMin": 117.92
+   },
+   "jdTdb": 2459187.1376062864
+  },
+  {
+   "kind": "orbit",
+   "craft": "ascent",
+   "utc": "2020-12-04 12:00:00",
+   "what": "The ascent stage's orbit after its second burn",
+   "lowKm": 153,
+   "highKm": 208,
+   "fedIn": true,
+   "source": "Li 2021",
+   "path": {
+    "lowKm": 152.27,
+    "highKm": 208.83,
+    "tilt": 44.36,
+    "periodMin": 125.62
+   },
+   "jdTdb": 2459188.000800731
+  },
+  {
+   "kind": "orbit",
+   "craft": "ascent",
+   "utc": "2020-12-05 12:10:00",
+   "what": "The ascent stage's orbit after its fourth burn",
+   "lowKm": 210,
+   "highKm": 210,
+   "fedIn": true,
+   "source": "Li 2021",
+   "path": {
+    "lowKm": 209.85,
+    "highKm": 211.39,
+    "tilt": 44.3,
+    "periodMin": 128.59
+   },
+   "jdTdb": 2459189.007745176
+  },
+  {
+   "kind": "height",
+   "craft": "main",
+   "utc": "2020-11-28 12:58:00",
+   "what": "Where the first braking began",
+   "km": 400,
+   "fedIn": false,
+   "source": "Huanqiu",
+   "path": {
+    "km": 404.85
+   },
+   "jdTdb": 2459182.0410785074
+  },
+  {
+   "kind": "height",
+   "craft": "main",
+   "utc": "2020-12-13 02:02:00",
+   "what": "The second burn for home, at its lowest",
+   "km": 230,
+   "within": 10,
+   "fedIn": false,
+   "source": "China Daily",
+   "path": {
+    "km": 237.83
+   },
+   "jdTdb": 2459196.5855229557
+  }
+ ],
+ "facts": [
+  {
+   "what": "The launch pad's distance from the plane of the way out",
+   "published": "0 degrees",
+   "path": "0.7 degrees",
+   "value": 0.747,
+   "source": "where the pad is"
+  },
+  {
+   "what": "How far out of the orbit's plane it came in",
+   "published": "about 0 degrees",
+   "path": "2.2 degrees",
+   "value": 2.158,
+   "source": "reasoned"
+  },
+  {
+   "what": "The orbit's tilt to the Moon's equator at the landing",
+   "unit": "degrees",
+   "value": 43.65,
+   "published": "about 44 degrees",
+   "source": "Yang 2021",
+   "expected": 44,
+   "within": 1,
+   "path": "43.65 degrees"
+  },
+  {
+   "what": "The orbiter's tilt to Earth's equator (J2000), after its phasing burns",
+   "unit": "degrees",
+   "value": 29.664,
+   "published": "30 degrees",
+   "source": "Xu 2021",
+   "expected": 30,
+   "within": 1,
+   "path": "29.66 degrees"
+  },
+  {
+   "what": "The ascent stage's heading at the lift-off",
+   "unit": "degrees",
+   "value": 101.193,
+   "published": "100.66 degrees",
+   "source": "Aerospace Control 2021",
+   "expected": 100.66,
+   "within": 1,
+   "path": "101.2 degrees"
+  },
+  {
+   "what": "How far east or west of the published place the empty ascent stage strikes",
+   "unit": "degrees",
+   "value": -0.183,
+   "published": "about 0 degrees",
+   "source": "Wikipedia",
+   "expected": 0,
+   "within": 5,
+   "path": "-0.183 degrees"
+  },
+  {
+   "what": "How long before the entry it passed the height where the capsule was let go",
+   "unit": "minutes",
+   "value": 19.647,
+   "published": "about 20 minutes (5,008 km up, at 01:13:16 Beijing time; the entry at 01:33)",
+   "source": "Yang 2021; Aerospace Control 2021",
+   "expected": 19.73,
+   "within": 0.5,
+   "path": "19.65 minutes"
+  },
+  {
+   "what": "The way from the entry to the landing place, over the ground",
+   "unit": "km",
+   "value": 6565.933,
+   "published": "6,515 km",
+   "source": "Yang 2021",
+   "expected": 6515,
+   "within": 100,
+   "path": "6566 km"
+  },
+  {
+   "what": "The landing place's distance to the side of where it was heading at the entry",
+   "unit": "degrees",
+   "value": 0.039,
+   "published": "0 degrees",
+   "source": "where it landed",
+   "expected": 0,
+   "within": 1,
+   "path": "0.039 degrees"
+  }
+ ]
+}

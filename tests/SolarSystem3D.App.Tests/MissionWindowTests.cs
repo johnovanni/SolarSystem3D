@@ -800,8 +800,9 @@ public class MissionWindowTests
                     Turn(-120, 1);
                     Assert.True(Math.Abs(Far() / start - 1 / 0.88) < 1e-6, $"{at}: one turn out goes to {Far():F0} AU");
                     // Around Magellan's last low orbits the whole path starts 29,000 km from Venus, about ten turns out from the camera's nearest to a planet,
-                    // 1.5 times its radius, where the wheel rightly stops: there it goes in only eight turns. Every other mission, eleven.
-                    int turns = m.Id == "magellan" ? 8 : 11;
+                    // 1.5 times its radius, where the wheel rightly stops: there it goes in only eight turns. The same around the Moon, where Chang'e 3 and 4
+                    // ended: from 8,100 km in to 2,606. Every other mission, eleven.
+                    int turns = m.Id is "magellan" or "change3" or "change4" or "change5" ? 8 : 11;
                     Turn(120, turns);
                     Turn(-120, turns - 1);
                     Assert.True(Math.Abs(Far() / start - 1) < 1e-6, $"{at}: in and out again comes back to {Far():F0} AU");
@@ -1304,7 +1305,7 @@ public class MissionWindowTests
     public void EveryNewControlHasANameAndTheMessageIsAPoliteLiveRegion() => TestWindow.Run(() =>
     {
         using var w = Started(Voyager1);
-        Assert.All(MissionParts(w).SelectMany(p => TestWindow.Visible<Control>(p).Where(c => c is Button or TextBox)), c => Assert.Matches("^[A-Z][A-Za-z0-9 ,()–-]+$", TestWindow.NameOf(c))); // the en dash of Cassini–Huygens
+        Assert.All(MissionParts(w).SelectMany(p => TestWindow.Visible<Control>(p).Where(c => c is Button or TextBox)), c => Assert.Matches("^[A-Z][A-Za-z0-9 ,'()–-]+$", TestWindow.NameOf(c))); // the en dash of Cassini–Huygens
 
         var message = w.Find<MissionMessage>();
         var peer = UIElementAutomationPeer.CreatePeerForElement(message);
@@ -1367,7 +1368,7 @@ public class MissionWindowTests
         names = TabOrder();
         Assert.Equal(["Next event", "Cassini, followed", "Huygens", "Ride along, on", "Whole path", "Leave mission"], names.Skip(names.IndexOf("Next event")));
         foreach (var name in new[] { "Cassini, followed", "Huygens" })
-            Assert.Matches("^[A-Z][A-Za-z0-9 ,()–-]+$", name);
+            Assert.Matches("^[A-Z][A-Za-z0-9 ,'()–-]+$", name);
 
         var accent = ((SolidColorBrush)Application.Current.Resources["AccentBrush"]).Color;
         foreach (var (key, from, to) in new[] { (Key.Space, "Huygens", Huygens), (Key.Enter, "Cassini", Cassini) })

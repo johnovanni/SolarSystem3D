@@ -230,6 +230,39 @@ public static class LandingSites
         ShownDecimals = 3,
     };
 
+    /// <summary>
+    /// Chang'e 3, in the north of the Sea of Rains: LRO's place, 44.12140 N, 19.51170 W, within 9.1 m (LROC's ANTHROPOGENIC_OBJECTS, ChangE3). Landing at 21:11:17 Beijing
+    /// time, 13:11:17 UTC on December 14, 2013 (Zhang and others, 2014, p. 382).
+    /// </summary>
+    public static LandingSite ChangeThree { get; } = new(GroundFacts.MoonId, 44.12140, -19.51170, Utc(2013, 12, 14, 13, 11, 17), "the Sea of Rains")
+    {
+        ShownDecimals = 3,
+    };
+
+    /// <summary>
+    /// Chang'e 4, in the crater Von Kármán on the far side: LRO's place, 45.45620 S, 177.58860 E, within 10 m (LROC's ANTHROPOGENIC_OBJECTS, ChangE4). Landing at 10:26
+    /// Beijing time, 02:26 UTC on January 3, 2019 (Zhang and others, 2019, p. 1425); the second is not published.
+    /// </summary>
+    public static LandingSite ChangeFour { get; } = new(GroundFacts.MoonId, -45.45620, 177.58860, Utc(2019, 1, 3, 2, 26, 0), "the crater Von Kármán, on the far side")
+    {
+        ShownDecimals = 3,
+    };
+
+    /// <summary>
+    /// Chang'e 5's lander, in the north of the Ocean of Storms: LRO's place, 43.05760 N, 51.91610 W, within 10 m (LROC's ANTHROPOGENIC_OBJECTS, ChangE5). Landing at 23:11:21
+    /// Beijing time, 15:11:21 UTC on December 1, 2020 (Yang and others, 2021, p. 748).
+    /// </summary>
+    public static LandingSite ChangeFive { get; } = new(GroundFacts.MoonId, 43.05760, -51.91610, Utc(2020, 12, 1, 15, 11, 21), "the Ocean of Storms, near Mons Rümker")
+    {
+        ShownDecimals = 3,
+    };
+
+    /// <summary>
+    /// Chang'e 5's return capsule, in Siziwang Banner, Inner Mongolia: 42.339 N on a map, 111.439 E (Yang and others, 2021, p. 748), which is 42.14747 from Earth's center. Landing at
+    /// 01:59 Beijing time, 17:59 UTC on December 16, 2020 (CNSA); the paper has 02:00.
+    /// </summary>
+    public static LandingSite ChangeFiveCapsule { get; } = new(GroundFacts.EarthId, 42.14747, 111.439, Utc(2020, 12, 16, 17, 59, 0), "Siziwang Banner, Inner Mongolia");
+
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);
 }

@@ -1,0 +1,77 @@
+{
+ "mission": "change3",
+ "title": "Chang'e 3",
+ "kind": "lander",
+ "craft": [
+  {"id": "change3", "name": "Chang'e 3", "naif": -33000}
+ ],
+ "launch": {
+  "utc": "2013-12-01 17:30:00",
+  "lat": 28.2455,
+  "lon": 102.0267
+ },
+ "departure": {
+  "utc": "2013-12-01 17:49:00",
+  "lowKm": 210.0,
+  "tilt": 28.5
+ },
+ "capture": {
+  "startUtc": "2013-12-06 09:47:00",
+  "endUtc": "2013-12-06 09:53:01",
+  "heightKm": 100.0
+ },
+ "guess": [311.5, 2.468, -0.7],
+ "corrections": [],
+ "lowering": {
+  "event": "The orbit lowered",
+  "utc": "2013-12-10 13:20:00",
+  "meanHeightBeforeKm": 100.0
+ },
+ "descent": {
+  "utc": "2013-12-14 12:59:52",
+  "lat": 28.9989,
+  "lon": -19.0464,
+  "heightKm": 14.8,
+  "siteHeightKm": -2.630,
+  "speedMs": 1695.7
+ },
+ "landing": {
+  "utc": "2013-12-14 13:11:17",
+  "lat": 44.1214,
+  "lon": -19.5117
+ },
+ "intro": [
+  "**Chang'e 3** (here -33000), the lander with the rover Yutu (Jade Rabbit) on it, from the lift-off at Xichang on December 1, 2013, UTC, to its landing on December 14. Yutu's drive is not drawn."
+ ],
+ "sources": {
+  "Zhang 2014": "Zhang Honghua and others, Guidance, navigation and control for Chang'E-3 powered descent (in Chinese), Scientia Sinica Technologica 44 (2014), 377-384, https://www.sciengine.com/parse/pdf/1674-7259/ooaRPAnHkimja7JAF.pdf",
+  "China Space log": "China Aerospace Science and Technology Corporation's log of the flight (in Chinese), http://zhuanti.spacechina.com/n561816/n562380/n563524/c604407/content.html",
+  "Xinhua 2013-12-06": "Xinhua, Chang'e-3 enters lunar orbit, https://web.archive.org/web/20131207030850/http://news.xinhuanet.com/english/china/2013-12/06/c_132947629.htm",
+  "eoPortal": "ESA's eoPortal, Chang'e-3, https://www.eoportal.org/satellite-missions/chang-e-3",
+  "LRO": "NASA's Lunar Reconnaissance Orbiter Camera: table ANTHROPOGENIC_OBJECTS, https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/EXTRAS/SHAPEFILE/ANTHROPOGENIC_OBJECTS/ANTHROPOGENIC_OBJECTS_180.ZIP ; pictures at https://lroc.im-ldi.com/images/811",
+  "Wikipedia": "Chang'e 3 and Xichang Satellite Launch Center, for the launch pad's place only, https://en.wikipedia.org/wiki/Chang%27e_3"
+ },
+ "figures": [
+  {"what": "Launch", "value": "2013-12-02 01:30 Beijing time", "used": "yes", "source": "Zhang 2014, p. 382"},
+  {"what": "Launch pad", "value": "Xichang, pad 2: 28.2455 N, 102.0267 E", "used": "yes", "source": "Wikipedia"},
+  {"what": "On the way to the Moon", "value": "19 minutes after the launch, on an orbit from 210 km to about 368,000 km", "used": "the time and 210 km", "source": "China Space log"},
+  {"what": "Its tilt to Earth's equator", "value": "28.5 degrees", "used": "yes", "source": "eoPortal (which gives 210.3 x 389,109 km)"},
+  {"what": "Course corrections", "value": "December 2, 15:50 and December 3, 16:20 Beijing time", "used": "no: their sizes are not published", "source": "Zhang 2014, p. 382"},
+  {"what": "Braking at the Moon", "value": "December 6, 17:47 Beijing time; engine off at 17:53, after 361 seconds", "used": "yes", "source": "Zhang 2014, p. 382; Xinhua 2013-12-06 and China Space log for the end"},
+  {"what": "First orbit", "value": "about 100 km up, round", "used": "yes, the height", "source": "Zhang 2014, p. 382"},
+  {"what": "Orbit lowered", "value": "December 10, 21:20 Beijing time, to 100 x 15 km", "used": "the time", "source": "Zhang 2014, p. 382"},
+  {"what": "Descent's start", "value": "December 14, 20:59:52 Beijing time, at 28.9989 N, 19.0464 W, 14.8 km up, 1,695.7 m/s", "used": "yes, the height counted from the landing site's ground", "source": "Zhang 2014, p. 382"},
+  {"what": "Landing", "value": "21:11:17 Beijing time", "used": "yes", "source": "Zhang 2014, p. 382"},
+  {"what": "Landing place", "value": "44.1214 N, 19.5117 W, 2,630 m below the mean radius, within 9 m", "used": "yes", "source": "LRO"}
+ ],
+ "orbits": [
+  {"craft": "change3", "utc": "2013-12-06 09:56:00", "what": "The first orbit", "lowKm": 100, "highKm": 100, "fedIn": true, "source": "Zhang 2014, p. 382"},
+  {"craft": "change3", "utc": "2013-12-10 13:25:00", "what": "The orbit after it was lowered", "lowKm": 15, "highKm": 100, "fedIn": false, "source": "Zhang 2014, p. 382"}
+ ],
+ "heights": [],
+ "notes": [
+  "**The speed at the descent's start** is taken against the stars: followed back so for four days, the craft comes to the 15 x 100 km published for the orbit before; taken over the ground, to nearly the same.",
+  "**Two ways out** from Earth meet the published height, tilt and time. In one the launch pad is 35 degrees from the way out's plane, which cannot be; in the one used it is in it.",
+  "**The first orbit** has the craft where it was caught and where it was lowered at the published times. A round orbit at exactly 100 km would not: the path is within 13 km of it in height."
+ ]
+}

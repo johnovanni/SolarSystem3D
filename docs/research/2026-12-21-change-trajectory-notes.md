@@ -1,5 +1,7 @@
 > **Research notes for the Moon plan (Chang'e 3 to 6), 2026-12-21.** Written by a research helper working for Claude; kept whole. Every figure carries a tag saying how it was read (opened page, page image, OCR, search summary, Wikipedia). Re-check each digit against its page before it goes into the app. Download folders named here were temporary and are gone; the tools download again into `tools/missions/.cache`.
 
+> **Corrected on 2026-12-22.** These first notes found only times and rough orbit sizes. Reading the engineers' papers turned up much more: Chang'e 5's tilts, the lift-off's heading, every orbit of its ascent stage and the way through the air. See `change-sources.md` and the `CHANGE3-` to `CHANGE6-CREDITS.md`.
+
 # Chang'e 3/4/5/6 published trajectory data
 
 Evidence labels: **[OPENED]** = I fetched that page and the fetch tool returned the figure. **[SNIPPET]** = figure only seen in a web-search summary, page not opened by me. **[WIKI]** = Wikipedia text (it cites the primary URL I list; I did NOT open the primary). Anything not labelled is "not found". Fetch tool summarises pages with a small model, so exact digits deserve a re-check before they go in the app.

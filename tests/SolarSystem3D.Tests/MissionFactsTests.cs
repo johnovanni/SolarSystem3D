@@ -219,7 +219,8 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
             var last = At(m, end.AddMinutes(-2));
             if (voyager) Assert.InRange(last.SunSpeed, 14, 18);
             var craft = Spacecraft.For(m.Main, System);
-            Assert.Null(MissionFacts.At(craft, System, m.LaunchUtc));
+            // (Chang'e's paths start at the lift-off itself, worked out from the launch pad: none a minute before)
+            Assert.Null(MissionFacts.At(craft, System, m.Id.StartsWith("change", StringComparison.Ordinal) ? m.LaunchUtc.AddMinutes(-1) : m.LaunchUtc));
             Assert.Null(MissionFacts.At(craft, System, end.AddDays(1)));
         }
     }

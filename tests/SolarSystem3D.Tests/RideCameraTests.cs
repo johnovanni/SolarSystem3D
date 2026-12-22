@@ -74,7 +74,7 @@ public class RideCameraTests(ITestOutputHelper output)
         foreach (var (mission, e) in MissionCatalog.All.SelectMany(m => m.Events.Where(e => e.LookAtBodyId != null).Select(e => (m, e))))
         {
             double jd = AstroTime.ToJulianDayTT(e.Utc), radius = RadiusAu(e.LookAtBodyId!);
-            if (e.Utc == mission.CraftFor(e.CraftId).Landing?.TouchdownUtc) continue; // on the ground: the path is over
+            if (e.Utc >= mission.CraftFor(e.CraftId).Landing?.TouchdownUtc) continue; // on the ground: the path is over
             var craft = PathData.Default.Track(mission.CraftFor(e.CraftId).NaifId).HeliocentricAt(jd, id => Bodies.PositionAt(id, jd));
             var body = Bodies.PositionAt(e.LookAtBodyId!, jd);
             double away = (craft - body).Length, distance = RideCamera.Distance(away, radius);

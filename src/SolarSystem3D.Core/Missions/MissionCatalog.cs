@@ -103,6 +103,21 @@ public static class MissionCatalog
                                  + "the report's last place meets within 1 km.",
     };
 
+    /// <summary>
+    /// The Chang'e paths, worked out from what China published (tools/missions/build_change_paths.py). The first two sentences are the owner's choice of 2026-12-21; the third is
+    /// what building them showed: the orbit's size and plane are held by the published figures, the place along it only at the published moments.
+    /// </summary>
+    private const string ChangeSource = "Worked out from China's published figures";
+    private static IReadOnlyDictionary<PathLabel, string> ChangeAccuracy(string mission) => new Dictionary<PathLabel, string>
+    {
+        [PathLabel.Calculated] = "Worked out from published times and orbit sizes, not tracked. Near the Moon it may be off by tens of km, on the way by hundreds. "
+                                 + $"Where along its orbit {mission} was between the published moments is not known.",
+    };
+
+    /// <summary>The Chang'e landers' missions end here a day after the landing, when their rovers had driven off: the drives are not drawn.</summary>
+    private static readonly DateTime ChangeThreeEnd = new(2013, 12, 15, 13, 11, 0, DateTimeKind.Utc), ChangeFourEnd = new(2019, 1, 4, 2, 26, 0, DateTimeKind.Utc),
+        ChangeFiveEnd = new(2020, 12, 17, 17, 59, 0, DateTimeKind.Utc), ChangeFiveAscentEnd = new(2020, 12, 7, 23, 30, 0, DateTimeKind.Utc);
+
     /// <summary>The impacts of GRAIL, from Horizons' notes: Ebb at 22:29:54.430 TDB (22:28:48.2 UTC), Flow at 22:30:23.085 TDB (22:29:16.9 UTC), each the end of its path; to the second before.</summary>
     private static readonly DateTime EbbEnd = new(2012, 12, 17, 22, 28, 48, DateTimeKind.Utc), FlowEnd = new(2012, 12, 17, 22, 29, 16, DateTimeKind.Utc);
 
@@ -151,6 +166,9 @@ public static class MissionCatalog
 
     /// <summary>Around the launch, 6 hours either way: long enough to watch Earth fall away behind the craft.</summary>
     private static readonly TimeSpan LaunchSlow = TimeSpan.FromHours(6);
+
+    /// <summary>The climb of a Moon craft from its launch pad to where its rocket lets it go, which takes 19 to 40 minutes.</summary>
+    private static readonly TimeSpan ClimbSlow = TimeSpan.FromMinutes(30);
 
     private static readonly TimeSpan PlanetSlow = TimeSpan.FromDays(1.5), MoonSlow = TimeSpan.FromHours(3), OtherSlow = TimeSpan.FromDays(10);
 
@@ -1122,6 +1140,82 @@ public static class MissionCatalog
                       EndNote = "Flow was flown into the same mountain 29 seconds after Ebb, on December 17, 2012." },
               ] },
 
+        // Chang'e 3. Every time and figure is listed with its page in CHANGE3-CREDITS.md; Beijing time is eight hours ahead of UTC.
+        new Mission("change3", "Chang'e 3", MoonGroup, "China (CNSA)", Utc("2013-12-01 17:30"), -33000, Array.AsReadOnly(new[]
+        {
+            FromThePad("2013-12-01 17:30:01", "A Long March 3B lifted off from Xichang, China, at 17:30 UTC with Chang'e 3, named after the goddess of the Moon."),
+            Event("Into orbit", "2013-12-06 09:47", "Chang'e 3 fires its engine for six minutes and is caught by the Moon, into a nearly round orbit about 100 km up.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Event("A lower orbit", "2013-12-10 13:20", "Over the far side, a small burn brings the lowest point of the orbit down to about 15 km.",
+                SeparationSlow, "the burn", "301"),
+            Event("The way down", "2013-12-14 12:59:52", "About 15 km up, Chang'e 3 fires its engine to brake, and comes down over 11 minutes, choosing a clear spot by itself.",
+                EntrySlow, "the way down", "301"),
+            Event("Landing", "2013-12-14 13:11:17", "Chang'e 3 lands in the Sea of Rains. It is China's first landing on the Moon, and the first soft landing there since 1976.",
+                LandingSlow, "the landing", "301"),
+            Event("Yutu drives off", "2013-12-14 20:35", "The rover Yutu, the Jade Rabbit, rolls down onto the Moon. Its drive is not drawn.",
+                SeparationSlow, "the rover", "301"),
+        })) { SearchWords = "change 3 china cnsa lander rover yutu jade rabbit mare imbrium", Source = ChangeSource, EndUtc = ChangeThreeEnd, Craft = [
+                  new MissionCraft("change3", "Chang'e 3", -33000) { Landing = LandingSites.ChangeThree, Source = ChangeSource, EndUtc = ChangeThreeEnd, AccuracyOf = ChangeAccuracy("Chang'e 3"),
+                      EndNote = "Chang'e 3 stays in the Sea of Rains. The clock stops here, a day after the landing." },
+              ] },
+
+        // Chang'e 4. Every time and figure is listed with its page in CHANGE4-CREDITS.md; Beijing time is eight hours ahead of UTC.
+        new Mission("change4", "Chang'e 4", MoonGroup, "China (CNSA)", Utc("2018-12-07 18:23"), -34000, Array.AsReadOnly(new[]
+        {
+            FromThePad("2018-12-07 18:23:01", "A Long March 3B lifted off from Xichang, China, at 18:23 UTC with Chang'e 4, bound for the side of the Moon that never faces Earth."),
+            Event("Into orbit", "2018-12-12 08:39", "About 130 km above the Moon, Chang'e 4 fires its engine for six minutes and is caught, into an orbit about 100 km up.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Event("A lower orbit", "2018-12-30 00:53", "After 18 days in orbit, Chang'e 4 brings the lowest point of its orbit down to about 15 km, over the far side.",
+                SeparationSlow, "the burn", "301"),
+            Event("The way down", "2019-01-03 02:14:35", "Behind the Moon, Chang'e 4 fires its engine to brake. The relay craft Queqiao passes its signals on to Earth.",
+                EntrySlow, "the way down", "301"),
+            Event("Landing", "2019-01-03 02:26", "Chang'e 4 lands in the crater Von Kármán. It is the first landing ever on the far side of the Moon.",
+                LandingSlow, "the landing", "301"),
+            Event("Yutu-2 drives off", "2019-01-03 14:22", "The rover Yutu-2 rolls down onto the far side of the Moon. Its drive is not drawn.",
+                SeparationSlow, "the rover", "301"),
+        })) { SearchWords = "change 4 china cnsa lander rover yutu jade rabbit far side von karman queqiao south pole-aitken", Source = ChangeSource, EndUtc = ChangeFourEnd, Craft = [
+                  new MissionCraft("change4", "Chang'e 4", -34000) { Landing = LandingSites.ChangeFour, Source = ChangeSource, EndUtc = ChangeFourEnd, AccuracyOf = ChangeAccuracy("Chang'e 4"),
+                      EndNote = "Chang'e 4 stays in Von Kármán. The clock stops here, a day after the landing." },
+              ] },
+
+        // Chang'e 5. Every time and figure is listed with its page in CHANGE5-CREDITS.md; Beijing time is eight hours ahead of UTC.
+        new Mission("change5", "Chang'e 5", MoonGroup, "China (CNSA)", Utc("2020-11-23 20:30:12"), -35000, Array.AsReadOnly(new[]
+        {
+            FromThePad("2020-11-23 20:30:13", "A Long March 5 lifted off from Wenchang, on the island of Hainan, at 20:30 UTC with Chang'e 5, to bring back pieces of the Moon."),
+            Event("Into orbit", "2020-11-28 12:58", "About 400 km above the Moon, Chang'e 5 fires its engine for 17 minutes and is caught, into a long orbit of eight hours.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Event("A lower orbit", "2020-11-29 12:23", "At the low point of its third long orbit, Chang'e 5 brakes again, into a round orbit about 200 km up.",
+                SeparationSlow, "the burn", "301"),
+            ChangeLander(Event("The lander separates", "2020-11-29 20:40", "The lander, with the ascent stage on top, separates from the orbiter, which carries the return capsule.",
+                SeparationSlow, "the separation", "301")),
+            ChangeLander(Event("The way down", "2020-12-01 14:57", "About 18 km up, the lander fires its engine to brake, and comes down over 14 minutes.",
+                EntrySlow, "the way down", "301")),
+            ChangeLander(Event("Landing", "2020-12-01 15:11:21", "The lander comes down in the Ocean of Storms, near Mons Rümker. It will drill and scoop up samples for 19 hours.",
+                LandingSlow, "the landing", "301")),
+            AscentStage(Event("Lift-off", "2020-12-03 15:10:21", "The ascent stage lifts off with the samples. It is China's first lift-off from another world.",
+                SeparationSlow, "the lift-off", "301")),
+            Event("Docking", "2020-12-05 21:42", "The orbiter reaches the ascent stage and docks with it, the first docking at the Moon with nobody aboard, and takes over the samples.",
+                SeparationSlow, "the docking", "301"),
+            AscentStage(Event("Impact on the Moon", "2020-12-07 23:29:59", "Its work done, the empty ascent stage is sent down to strike the Moon, so that it does not stay in orbit as litter.",
+                SeparationSlow, "the impact", "301")),
+            Event("Toward home", "2020-12-13 01:51", "A day after a first burn, the orbiter fires its engines for 22 minutes more, and leaves the Moon for Earth.",
+                MoonSlow, "the Moon", "301"),
+            Event("The capsule is let go", "2020-12-16 17:13:16", "The orbiter lets go of the capsule, about 5,000 km above Earth, and turns aside to miss Earth. The view stays with the capsule.",
+                ReleaseSlow, "the release", "399"),
+            Event("Into the air", "2020-12-16 17:33", "The capsule meets the air at about 11 km/s, skips off it once like a stone on water, and then falls in for good.",
+                EntrySlow, "entry into the atmosphere", "399"),
+            Event("Home", "2020-12-16 17:59", "The capsule lands by night in Siziwang Banner, Inner Mongolia, with 1,731 grams of the Moon, the first brought to Earth since 1976.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "change 5 china cnsa sample return lander ascender orbiter capsule rumker oceanus procellarum", Source = ChangeSource, EndUtc = ChangeFiveEnd, Craft = [
+                  new MissionCraft("main", "Chang'e 5", -35000) { Landing = LandingSites.ChangeFiveCapsule, Source = ChangeSource, EndUtc = ChangeFiveEnd, AccuracyOf = ChangeAccuracy("Chang'e 5"),
+                      EndNote = "The capsule was flown to Beijing and opened there. The clock stops here, a day after the landing." },
+                  new MissionCraft("lander", "Lander", -35001) { InSentence = "Chang'e 5's lander", CarriedById = "main", Landing = LandingSites.ChangeFive, Source = ChangeSource, EndUtc = ChangeFiveEnd,
+                      AccuracyOf = ChangeAccuracy("Chang'e 5") },
+                  new MissionCraft("ascent", "Ascent stage", -35002) { InSentence = "Chang'e 5's ascent stage", InTimeline = "Ascent stage", CarriedById = "lander", DocksWithId = "main",
+                      Source = ChangeSource, EndUtc = ChangeFiveAscentEnd, AccuracyOf = ChangeAccuracy("Chang'e 5"),
+                      EndNote = "Chang'e 5's ascent stage struck the Moon at about 23:30 UTC on December 7, 2020, near 30 degrees south, 0 degrees east." },
+              ] },
+
         // Artemis I. Every date and fact is from a page that was read, listed in ARTEMIS1-CREDITS.md under "Event sources". A pass of the Moon is at the second of the
         // path's least distance from it, and its height is the path's (tests work them out again).
         new Mission("artemis1", "Artemis I", MoonGroup, "NASA", Utc("2022-11-16 06:47:44"), -1023, Array.AsReadOnly(new[]
@@ -1220,6 +1314,14 @@ public static class MissionCatalog
     };
 
     private static MissionEvent Launch(string utc, string message) => Event("Launch", utc, message, LaunchSlow, "launch", "399");
+
+    /// <summary>
+    /// A launch whose path starts on the pad and goes half round Earth before it leaves: time to see the climb. At the usual pace of a launch it would swing round Earth in a second, and
+    /// the camera, which looks from the side that the craft leaves toward, would find it behind Earth.
+    /// </summary>
+    private static MissionEvent FromThePad(string utc, string message) => Event("Launch", utc, message, ClimbSlow, "launch", "399");
+
+    private static MissionEvent ChangeLander(MissionEvent e) => e with { CraftId = "lander" };
 
     private static MissionEvent Planet(string name, string utc, string bodyId, string message) => Event(name, utc, message, PlanetSlow, name, bodyId);
 
