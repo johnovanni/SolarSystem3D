@@ -1,12 +1,12 @@
 # Missions stage 3D part 2 results: Apollo
 
-**Date:** 2026-12-22. **Branch:** `missions-moon`, local only. Nothing is pushed, merged or released. Part 2 of the plan for the Moon
+**Date:** 2026-12-22. **Branch:** `missions-moon`, tried by you ("It works, push it") and merged into `main` on GitHub on 2026-12-22; not released. Part 2 of the plan for the Moon
 (`2026-12-21-missions-stage3d-moon.md`), built after you said "Yes, those limits".
 
 The Missions tab now has thirty-nine missions. Under **"The Moon"** are nine Apollo missions: **Apollo 8, 10, 11, 12, 13, 14, 15, 16 and 17**. Apollo 10 was
 added after your "Try the Moon's north" (2026-12-22, below).
 
-**One thing waits for you:** try part 2, Apollo 10 included. (The whole reports stay out of git: your "Keep only the pages", 2026-12-22.)
+The whole reports stay out of git: your "Keep only the pages", 2026-12-22.
 
 Part 3 (Chang'e) is not started.
 
