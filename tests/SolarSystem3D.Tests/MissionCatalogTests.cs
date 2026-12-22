@@ -154,6 +154,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "An oxygen tank fails" or "Back on course" or "Service module cast off" or "Aquarius cast off" => TimeSpan.FromHours(1), // Apollo 13
                 "Around the Moon" => TimeSpan.FromHours(6), // Apollo 13
                 "A lower orbit" or "Antares separates" => TimeSpan.FromHours(1), // Apollo 14
+                "Snoopy undocks" or "Lowest pass" or "Staging" or "Snoopy leaves" => TimeSpan.FromHours(1), // Apollo 10
                 "Falcon separates" or "Orion separates" or "Challenger separates" or "A late burn" or "A small satellite" => TimeSpan.FromHours(1), // Apollo 15 to 17
                 "Tracked" => TimeSpan.FromHours(12), // Apollo 15's tracked days begin, in orbit
                 "Into orbit" when e.LookAtBodyId is null => TimeSpan.Zero, // Magellan: its first days of orbits are not drawn
@@ -344,8 +345,8 @@ public class MissionCatalogTests(ITestOutputHelper output)
 
     /// <summary>The same for the missions to the Moon, which come last in the catalog (the app lists their heading first).</summary>
     [Theory]
-    [InlineData("", "apollo8 apollo11 apollo12 apollo13 apollo14 apollo15 apollo16 apollo17 grail artemis1 chandrayaan3 artemis2")]
-    [InlineData("moon", "apollo8 apollo11 apollo12 apollo13 apollo14 apollo15 apollo16 apollo17 grail artemis1 chandrayaan3 artemis2")] // the group is "The Moon"
+    [InlineData("", "apollo8 apollo10 apollo11 apollo12 apollo13 apollo14 apollo15 apollo16 apollo17 grail artemis1 chandrayaan3 artemis2")]
+    [InlineData("moon", "apollo8 apollo10 apollo11 apollo12 apollo13 apollo14 apollo15 apollo16 apollo17 grail artemis1 chandrayaan3 artemis2")] // the group is "The Moon"
     [InlineData("artemis", "artemis1 artemis2")]
     [InlineData("orion", "apollo16 artemis1 artemis2")] // Apollo 16's lander was Orion too
     [InlineData("india", "chandrayaan3")]

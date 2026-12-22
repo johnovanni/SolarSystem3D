@@ -487,20 +487,21 @@ summed up for the owner in `docs/superpowers/plans/2026-12-21-moon-method-result
 
 ## Apollo: `build_apollo_paths.py`
 
-`build_apollo_paths.py MISSION build|check` (MISSION apollo8, apollo11 to apollo17) makes the Apollo paths from the table "Trajectory Parameters" of each mission report, read into
+`build_apollo_paths.py MISSION build|check` (MISSION apollo8, apollo10 to apollo17) makes the Apollo paths from the table "Trajectory Parameters" of each mission report, read into
 `apollo/MISSION.json` with the page and how each row was read. Between two rows a coast follows `moon_gravity` through both places (the start speed changed by at most 30 m/s, and the
 arrival at most 30 m/s off the printed speed), or two halves eased together (at most 200 km apart where they are eased together near the Moon, 800 km on the way; and no coast under the Moon's lowest ground): the owner's limits of 2026-12-21. Burns are smooth
 curves; the launch, the entry, the landings and the lift-offs are curves over the turning Earth or Moon, to LRO's places. A row may be shared by docked craft, taken from another
 craft's path (`stateOf`), followed from another row (`followedFrom`), or be the end of a burn with no row (`burnFrom`). A misread or misprinted row is left out (`use: false`, with
 `why`) or read as the evidence says (`read`); the tool prints how far the path passes from each row not used. Per mission: `siteRadiusKm`, the radius the heights at the Moon count
-from (the reports do not print it; found where the report's own coasts in orbit agree best: Apollo 12 1,736.1, Apollo 13 and 14 1,736.3, Apollo 15 1,740.8, Apollo 16 1,738.2,
-Apollo 17 1,738.0 km); `moonNorth: "moon"` where the headings at the Moon count from the Moon's own north (Apollo 16 and 17; Earth's before, inconsistency 106), or a row's own `north` (Apollo 14's lunar module rows);
+from (the reports do not print it; found where the report's own coasts in orbit agree best: Apollo 10 1,735.4 as Apollo 11's, Apollo 12 1,736.1, Apollo 13 and 14 1,736.3, Apollo 15 1,740.8, Apollo 16 1,738.2,
+Apollo 17 1,738.0 km); `moonNorth: "moon"` where the headings at the Moon count from the Moon's own north (Apollo 16 and 17; Earth's before, inconsistency 106), or a row's own `north` (Apollo 14's lunar module rows; Apollo 10's from the undocking to the final separation); a row's own `heightsFromKm` where its heights count from elsewhere (Apollo 10's last rows at the Moon, from the mean radius then used, 1,738.09 km);
 `earthHeightsFrom: "launchPad"` (Apollo 13). A craft's `tracked` takes a stretch from a file for NASA's toolkit as Tracked (Apollo 15: NAIF's `apollo15-1.bsp`, cut at the
 circularization the file does not have), with the coasts either side aimed at its ends. `check` compares the written file with every row (within 1 km).
 
 | Mission | Rows used | Size | Worst row |
 |---|---|---|---|
 | Apollo 8 | all but one of 23 printed | 11,732 B | 0.27 km |
+| Apollo 10 | all of 45 printed (three launch rows set right from Boeing's AS-505 postflight trajectory) | 25,180 B | 0.444 km |
 | Apollo 11 | all but five of 36 printed | 19,924 B | 0.045 km |
 | Apollo 12 | all but one of 35 printed | 24,012 B | 0.187 km |
 | Apollo 13 | all of 19 printed | 9,112 B | 0.327 km |
@@ -509,7 +510,7 @@ circularization the file does not have), with the coasts either side aimed at it
 | Apollo 16 | all but one of 28 printed | 27,224 B | 0.256 km |
 | Apollo 17 | all of 29 printed | 29,852 B | 0.010 km |
 
-Apollo 10 is not built: its rows at the Moon disagree beyond 200 km (inconsistency 97), and the owner decides. `keep_report_pages.py` (system Python with pypdfium2) keeps the
+Apollo 10's table counts three ways (inconsistencies 97, 109): built on the owner's "Try the Moon's north" (2026-12-22); its ascent stage's way out is JPL Horizons' from after its last burn (111). A mission's `otherDocuments` keep pages of another source that set a figure right. `keep_report_pages.py` (system Python with pypdfium2) keeps the
 pages that were read in `docs/research/apollo-reports/`, and the whole reports in `private/apollo-reports/` (not in git).
 
 ## Mercury and Venus: `build_inner_paths.py`

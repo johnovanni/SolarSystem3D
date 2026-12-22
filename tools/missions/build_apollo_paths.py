@@ -164,10 +164,11 @@ def load_mission(key):
 
 
 def row_state(m, row):
-    """(time, state from Earth's center, the row's own center) of a row."""
+    """(time, state from Earth's center, the row's own center) of a row. A row's heights at the Moon count from the mission's "siteRadiusKm", or from its own
+    "heightsFromKm" where the table joins a solution that counted them from elsewhere (Apollo 10's last rows, from the Moon's mean radius as then used)."""
     body = MOON if row["body"] == "Moon" else EARTH
     t, s = mg.from_table(dict(get=row["get"], lat=row["lat"], lon=row["lon"], alt_nmi=row["alt_nmi"], v_fps=row["v_fps"], fpa=row["fpa"], hdg=row["hdg"]),
-                         body, m["rangeZeroUtc"], m.get("siteRadiusKm"), row.get("north", m.get("moonNorth")) == "moon")
+                         body, m["rangeZeroUtc"], row.get("heightsFromKm", m.get("siteRadiusKm")), row.get("north", m.get("moonNorth")) == "moon")
     if body == EARTH and m.get("earthHeightsFrom") == "launchPad":
         # Apollo 13's table: "Altitude above launch pad": from Earth's center, the pad's distance from it and the height, not the height above the ellipsoid
         pad = m["launchPad"]

@@ -376,5 +376,12 @@ Descent-orbit (LM DOI) sizes: A10 60.9 × 8.5; A11 58.5 × 7.8; A12 61.53 × 8.7
 - **Misprints**, each found because a coast went over the limits: inconsistencies 93 to 103 (Apollo 8 to 14) and 107 (Apollo 15 to 17).
 - In §3.7 above, some Apollo 15 rows were first read with N/S and E/W wrong (the third midcourse correction, the command module/service module separation); the build reads the
   picture again: 38.43 S 102.64 E and 23.85 S 139.91 E.
+- **Apollo 10** (built 2026-12-22, inconsistencies 96, 97, 109 and 110). Its table counts three ways: headings from Earth's north up to the circularization and for the
+  transearth injection, from the Moon's from the undocking to the final separation; heights from landing site 2's radius (1,735.4 km, as Apollo 11's) up to the docking, and from
+  the Moon's mean radius as then used (938.49 n mi, 1,738.09 km) for the final separation and the injection. The rows' own two-body orbits against the report's Table 6-IV point the
+  same way. Its three misprinted launch rows are set right from Boeing's Apollo/Saturn V Postflight Trajectory AS-505 (D5-15560-5, ibiblio), from which the launch rows were
+  copied; its pages 52 and 54 are kept with the report's. No errata sheet for any Apollo mission report was found (searched 2026-12-22); "Apollo by the Numbers" is said to
+  have copying errors (The Oikofuge, "Finding Apollo Trajectory Data", 2022), and the sources differ because each was made for its own use: the mission reports summarize,
+  Boeing's postflight trajectories reconstruct the launch vehicle, SP-4029 compiles. Better sources for the lunar phases would be MSC's postflight trajectory memos, not found.
 - Apollo 16 and 17's time updates (+00:11:48, +24:46:00; +2:40:00) do not touch the reports' tables, whose times are from range zero: the splashdowns land at 19:45:05 and 19:24:59 UTC.
 

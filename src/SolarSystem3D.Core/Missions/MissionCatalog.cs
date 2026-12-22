@@ -69,6 +69,13 @@ public static class MissionCatalog
     /// <summary>The ends of Apollo 12's paths: the splashdown, 244:36:25 after range zero, and the ascent stage's impact, 149:55:16.4 (the report's Tables 5-I and 5-III).</summary>
     private static readonly DateTime ApolloTwelveEnd = new(1969, 11, 24, 20, 58, 25, DateTimeKind.Utc), ApolloTwelveAscentEnd = new(1969, 11, 20, 22, 17, 16, 400, DateTimeKind.Utc);
 
+    /// <summary>
+    /// The ends of Apollo 10's paths: the splashdown, 192:03:23 after range zero (the report's Table 3-I); Snoopy's staging, 102:45:16.9, where its descent stage was left in
+    /// orbit; and the end of Horizons' path of the ascent stage, 23:59 TDB on May 27, in orbit round the Sun.
+    /// </summary>
+    private static readonly DateTime ApolloTenEnd = new(1969, 5, 26, 16, 52, 23, DateTimeKind.Utc), ApolloTenSnoopyEnd = new(1969, 5, 22, 23, 34, 16, 900, DateTimeKind.Utc),
+        ApolloTenAscentEnd = new(1969, 5, 27, 23, 58, 19, DateTimeKind.Utc);
+
     /// <summary>The end of Apollo 8's path: the splashdown, 147:00:42 after range zero (the report's Table 3-I).</summary>
     private static readonly DateTime ApolloEightEnd = new(1968, 12, 27, 15, 51, 42, DateTimeKind.Utc);
 
@@ -87,6 +94,13 @@ public static class MissionCatalog
     {
         [PathLabel.Calculated] = ApolloAccuracy("Apollo 15")[PathLabel.Calculated],
         [PathLabel.Tracked] = "Endeavour as tracked from Earth: A. Konopliv's fit of its orbit to the tracking, kept by NAIF. The report's own places are within about 5 km of it.",
+    };
+
+    /// <summary>Apollo 10's ascent stage: the report's table to the end of its engine's last burn, then JPL Horizons' reconstruction of its way out to an orbit round the Sun.</summary>
+    private static readonly IReadOnlyDictionary<PathLabel, string> ApolloTenAscentAccuracy = new Dictionary<PathLabel, string>
+    {
+        [PathLabel.Calculated] = ApolloAccuracy("Apollo 10")[PathLabel.Calculated] + " After its engine's last burn it is JPL Horizons' reconstruction by D. Adamo, which "
+                                 + "the report's last place meets within 1 km.",
     };
 
     /// <summary>The impacts of GRAIL, from Horizons' notes: Ebb at 22:29:54.430 TDB (22:28:48.2 UTC), Flow at 22:30:23.085 TDB (22:29:16.9 UTC), each the end of its path; to the second before.</summary>
@@ -813,6 +827,39 @@ public static class MissionCatalog
                       EndNote = "Apollo 8 splashed down in the Pacific at 15:51:42 UTC on December 27, 1968, and the crew were picked up by the USS Yorktown." },
               ] },
 
+        // Apollo 10. Every time is the report's (MSC-00126) from range zero, 16:49:00 UTC; every fact is listed in APOLLO10-CREDITS.md under "Event sources".
+        new Mission("apollo10", "Apollo 10", MoonGroup, "NASA", Utc("1969-05-18 16:49:00"), -910, Array.AsReadOnly(new[]
+        {
+            Launch("1969-05-18 16:49:01", "A Saturn V lifted off from Florida at 16:49 UTC with Tom Stafford, John Young and Gene Cernan, to rehearse a landing without landing."),
+            Event("Toward the Moon", "1969-05-18 19:22:27", "Over Australia, the third stage fires again for six minutes, and Apollo 10 leaves Earth's orbit for the Moon.",
+                DaySlow, "the burn", "399"),
+            Event("Into orbit", "1969-05-21 20:44:54", "Behind the Moon, out of touch with Earth, the engine fires for six minutes, and Charlie Brown and Snoopy are caught by the Moon.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Snoopy(Event("Snoopy undocks", "1969-05-22 19:00:57", "Snoopy, with Stafford and Cernan, undocks from Charlie Brown, where Young stays in orbit.",
+                SeparationSlow, "the undocking", "301")),
+            Snoopy(Event("Lowest pass", "1969-05-22 21:30:43", "Snoopy passes 14.4 km (47,400 feet) above the Moon, its lowest, just south of the place where Apollo 11 would land.",
+                SeparationSlow, "the lowest pass", "301")),
+            AscentStage(Event("Staging", "1969-05-22 23:34:17", "Snoopy tumbles, a switch set wrong, and casts off its descent stage. The ascent stage climbs back toward Charlie Brown.",
+                SeparationSlow, "the staging", "301")),
+            Event("Docking", "1969-05-23 03:11:02", "Snoopy's ascent stage docks with Charlie Brown, and Stafford and Cernan join Young.",
+                SeparationSlow, "the docking", "301"),
+            AscentStage(Event("Snoopy leaves", "1969-05-23 05:41:05", "Cast off, the empty ascent stage fires its engine until its fuel runs out, and leaves the Moon for an orbit round the Sun.",
+                SeparationSlow, "Snoopy leaving", "301")),
+            Event("Toward home", "1969-05-24 10:25:28", "After 31 orbits, behind the Moon, the engine fires for nearly three minutes, and Apollo 10 heads home.",
+                MoonSlow, "the Moon", "301"),
+            Event("Home", "1969-05-26 16:37:54", "Charlie Brown meets Earth's air at 11 km/s, the fastest people have gone, and splashes down at 16:52:23 UTC, near the USS Princeton.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "stafford young cernan snoopy charlie brown rehearsal crew", Source = ApolloSource, EndUtc = ApolloTenEnd,
+              Craft = [
+                  new MissionCraft("csm", "Charlie Brown", -910) { Source = ApolloSource, EndUtc = ApolloTenEnd, AccuracyOf = ApolloAccuracy("Apollo 10"),
+                      EndNote = "Charlie Brown splashed down in the Pacific at 16:52:23 UTC on May 26, 1969, and the crew were picked up by the USS Princeton." },
+                  new MissionCraft("lm", "Snoopy", -910500) { CarriedById = "csm", Source = ApolloSource, EndUtc = ApolloTenSnoopyEnd, AccuracyOf = ApolloAccuracy("Apollo 10"),
+                      EndNote = "Snoopy's descent stage was left in orbit round the Moon at 23:34 UTC on May 22, 1969, and is thought to have fallen to the Moon later." },
+                  new MissionCraft("ascent", "Ascent stage", -910510) { InSentence = "Snoopy's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
+                      Source = ApolloSource, EndUtc = ApolloTenAscentEnd, AccuracyOf = ApolloTenAscentAccuracy,
+                      EndNote = "Snoopy's ascent stage was sent into orbit round the Sun on May 23, 1969. Its path, from Horizons, ends on May 27." },
+              ] },
+
         // Apollo 11. Every time is the report's (MSC-00171) from range zero, 13:32:00 UTC; every fact is listed in APOLLO11-CREDITS.md under "Event sources".
         new Mission("apollo11", "Apollo 11", MoonGroup, "NASA", Utc("1969-07-16 13:32:00"), -911, Array.AsReadOnly(new[]
         {
@@ -1196,6 +1243,7 @@ public static class MissionCatalog
     private static MissionEvent Mascot(MissionEvent e) => e with { CraftId = "mascot" };
     private static MissionEvent Philae(MissionEvent e) => e with { CraftId = "philae" };
     private static MissionEvent Module(MissionEvent e) => e with { CraftId = "module" };
+    private static MissionEvent Snoopy(MissionEvent e) => e with { CraftId = "lm" };
     private static MissionEvent Eagle(MissionEvent e) => e with { CraftId = "lm" };
     private static MissionEvent Intrepid(MissionEvent e) => e with { CraftId = "lm" };
     private static MissionEvent Aquarius(MissionEvent e) => e with { CraftId = "lm" };

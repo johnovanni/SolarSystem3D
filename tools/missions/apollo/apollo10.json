@@ -17,8 +17,8 @@
   "lon": -164.65,
   "source": "Table 6-VII, recovery ship report; landing at 192:03:23 (Table 3-I)"
  },
- "siteRadiusKm": null,
- "moonHeightsFrom": "the Moon's mean radius, 1,737.4 km (no landing site)",
+ "siteRadiusKm": 1735.4,
+ "moonHeightsFrom": "the radius of the landing site Apollo 10 flew down toward, landing site 2, where Apollo 11 landed two months later: 937.04 n mi (1,735.40 km; TRW's trajectory reconstruction of Apollo 11, 1970, Table 7.11), up to the docking; and for the final separation's and transearth injection's rows the Moon's mean radius as then used, 938.49 n mi (1,738.09 km; those rows carry \"heightsFromKm\"). With 1,737.4 km throughout, the coast from the circularization to the undocking comes 256 km apart; with 1,735.4 km throughout, the coast from the final separation to the transearth injection, 14.6 times round, 725 to 834 km. Each row's orbit worked out from its height, speed and path angle alone agrees: within 1.5 n mi of the report's Table 6-IV with 1,735.4 km up to the docking, but the final separation's 2.6 n mi low at both ends, as if from 1,739.6 km",
  "maxBytes": 700000,
  "craft": [
   {
@@ -39,7 +39,7 @@
    "naif": -910510,
    "horizons": {
     "id": -399101,
-    "fromTdb": "1969-05-23T05:40:00",
+    "fromTdb": "1969-05-23T05:50:00",
     "toTdb": "1969-05-27T23:59:00",
     "origin": "Daniel R. Adamo's reconstruction for NASA (2012) of the ascent stage's departure, from 1969-05-23 05:38 to 05-28 00:06 UTC (its notes)"
    }
@@ -51,15 +51,16 @@
   "Moon, by Horizons' notes). **Snoopy's ascent stage** (-910510), from the staging to its docking, and from its jettison into orbit around the Sun."
  ],
  "notes": [
-  "**Three misprints in the report's Earth rows:** the S-IC center engine cutoff printed at 0:01:15.2, the S-IC outboard engine cutoff at 22.88 N, and the S-IVB restart preparation at 2:07:09; none is used.",
-  "The ascent stage after its jettison: JPL Horizons' object -399101 from 05:40 TDB on May 23, reached from the jettison by a coast."
+  "**Three misprints in the report's Earth rows, set right from Boeing's postflight trajectory of the Saturn V (AS-505):** the S-IC center engine cutoff printed at 0:01:15.2 (Boeing: 135.16 s, 0:02:15.2), the S-IC outboard engine cutoff at 22.88 N (28.85 to 28.88 N by Boeing's ranges: read as 28.88 N), and the S-IVB restart preparation at 2:07:09 (Boeing: 8,629.26 s, 2:23:49.3; the printed place is passed at 2:23:38, the time used). The rest of each row agrees with Boeing's to the digits printed, so the rows are used with those three figures set right.",
+  "**Three ways of counting in one table.** The rows at the Moon up to the circularization count headings from Earth's north; those from the undocking to the final separation from the Moon's own north, as Apollo 16's and 17's do; the transearth injection's from Earth's again. Heights count from landing site 2's radius, 1,735.4 km, as Apollo 11's do, up to the docking, and from the Moon's mean radius as then used, 1,738.09 km, for the final separation and the transearth injection. The table seems to join three solutions made for different parts of the flight. Read so, every coast at the Moon is within the owner's limits, the largest 186 km; read with one north and one radius throughout, some are hundreds of km over.",
+  "**The ascent stage after its jettison:** coasting from the command module's place to the report's two rows of its engine fired to depletion (Moon's north, heights from 1,738.09 km), then JPL Horizons' object -399101 (Daniel R. Adamo's reconstruction) from 05:50 TDB on May 23. Horizons' path begins at 05:40 TDB, but already at the speed after the burn (2.775 km/s from the Moon, where the orbit had 1.63), though the burn ran from 108:52:05.5 to 108:56:14.5 (05:41 to 05:45 UTC): its first minutes seem to be the departure traced back. The report's cutoff row, followed on to 05:50 TDB, is 0.4 km from it."
  ],
  "rows": [
   {
    "craft": "csm",
    "event": "S-IC center engine cutoff",
    "body": "Earth",
-   "get": "0:01:15.2",
+   "get": "0:02:15.2",
    "lat": "28.75 N",
    "lon": "80.16 W",
    "alt_nmi": 23.4,
@@ -67,25 +68,29 @@
    "fpa": 22.81,
    "hdg": 76.46,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "use": false,
-   "why": "printed 0:01:15.2, at 23.4 n mi and 6,473 ft/s: a minute too early for that height and speed (Apollo 8's was at 2:05.9); a misprint"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21; the time is printed 0:01:15.2, read as 0:02:15.2: Boeing's Apollo/Saturn V Postflight Trajectory AS-505 (D5-15560-5, July 1969), Table 3-I, gives the S-IC center engine cutoff at range time 135.16 s, and its Table 3-III the same height (23.43 n mi), speed (6,473.20 ft/s), path angle (22.807) and heading (76.461) as the report's row",
+   "printed": {
+    "get": "0:01:15.2"
+   },
+   "next": "powered"
   },
   {
    "craft": "csm",
    "event": "S-IC outboard engine cutoff",
    "body": "Earth",
    "get": "0:02:41.6",
-   "lat": "22.88 N",
+   "lat": "28.88 N",
    "lon": "79.71 W",
    "alt_nmi": 35.2,
    "v_fps": 9029,
    "fpa": 18.95,
    "hdg": 75.54,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "use": false,
-   "why": "printed 22.88 N, 6 degrees south of the rows before and after it (28.75 N and 31.12 N): a misprint"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21; the latitude is printed 22.88 N, read as 28.88 N: Boeing's Apollo/Saturn V Postflight Trajectory AS-505 (D5-15560-5, July 1969), Tables 3-I and 3-III, gives this cutoff at 161.63 s with the report's height (35.25 n mi), speed (9,028.58 ft/s), path angle (18.946) and heading (75.538), and 47.06 km further downrange than the center engine cutoff, which on a ground track heading 72 to 76 degrees east of north is 0.10 to 0.13 degree north (28.85 to 28.88 N) and 0.46 to 0.47 degree east (79.69 to 79.70 W; the report prints 79.71 W): the printed 22.88 with its first 2 read as an 8. Worked out from Boeing's ranges, not read from its time history",
+   "printed": {
+    "lat": "22.88 N"
+   },
+   "next": "powered"
   },
   {
    "craft": "csm",
@@ -151,7 +156,7 @@
    "craft": "csm",
    "event": "S-IVB restart preparation",
    "body": "Earth",
-   "get": "2:07:09",
+   "get": "2:23:38",
    "lat": "32.67 S",
    "lon": "92.37 E",
    "alt_nmi": 106.3,
@@ -159,9 +164,10 @@
    "fpa": 0.03,
    "hdg": 91.79,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "use": false,
-   "why": "printed at 2:07:09, but followed from the parking orbit insertion the craft is never within 6,946 km of its place then; its place is about 40 degrees of orbit, some ten minutes, before the S-IVB ignition at 2:33:27.6, as Apollo 8's was 9.6 minutes: the time looks misprinted"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21; the time is printed 2:07:09 (7,629 s), read as 2:23:38: Boeing's Apollo/Saturn V Postflight Trajectory AS-505 (D5-15560-5, July 1969), Table 3-I, puts the beginning of the S-IVB restart preparations at range time 8,629.26 s (2:23:49.3), and the parking orbit, followed on from its insertion, passes the printed place at about 2:23:38 (12.7 km from it; 89 km at Boeing's time, 6,946 km at the printed time). The row seems to be of a moment a few seconds before Boeing's event; the second is taken from where the craft was",
+   "printed": {
+    "get": "2:07:09"
+   }
   },
   {
    "craft": "csm",
@@ -353,7 +359,8 @@
    "fpa": -0.09,
    "hdg": -83.7,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
+   "north": "moon"
   },
   {
    "craft": "csm",
@@ -368,7 +375,8 @@
    "hdg": -90.84,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "next": "powered"
+   "next": "powered",
+   "north": "moon"
   },
   {
    "craft": "csm",
@@ -382,7 +390,8 @@
    "fpa": 0.15,
    "hdg": -90.84,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
+   "north": "moon"
   },
   {
    "craft": "lm",
@@ -397,7 +406,8 @@
    "hdg": -89.19,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "next": "powered"
+   "next": "powered",
+   "north": "moon"
   },
   {
    "craft": "lm",
@@ -411,7 +421,8 @@
    "fpa": -0.03,
    "hdg": -89.13,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
+   "north": "moon"
   },
   {
    "craft": "lm",
@@ -426,7 +437,8 @@
    "hdg": -91.09,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "next": "powered"
+   "next": "powered",
+   "north": "moon"
   },
   {
    "craft": "lm",
@@ -440,7 +452,8 @@
    "fpa": 1.88,
    "hdg": -91.05,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
+   "north": "moon"
   },
   {
    "craft": [
@@ -457,7 +470,8 @@
    "fpa": -3.06,
    "hdg": -90.75,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -472,7 +486,8 @@
    "hdg": -91.06,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "next": "powered"
+   "next": "powered",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -486,7 +501,8 @@
    "fpa": 0.49,
    "hdg": -91.06,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -501,7 +517,8 @@
    "hdg": -89.1,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "next": "powered"
+   "next": "powered",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -515,7 +532,8 @@
    "fpa": -0.19,
    "hdg": -89.08,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -530,7 +548,8 @@
    "hdg": -90.91,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "next": "powered"
+   "next": "powered",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -544,7 +563,8 @@
    "fpa": 0.17,
    "hdg": -90.92,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -559,7 +579,8 @@
    "hdg": -90.04,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "next": "powered"
+   "next": "powered",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -573,7 +594,8 @@
    "fpa": -0.1,
    "hdg": -90.34,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
+   "north": "moon"
   },
   {
    "craft": [
@@ -593,7 +615,8 @@
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
    "next": {
     "ascent": "docked"
-   }
+   },
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -602,7 +625,8 @@
    "stateOf": "csm",
    "body": "Moon",
    "page": "Table 3-I, PDF page 15 (report page 3-4)",
-   "read": "page image; the place and speed are the command module's then, from its path"
+   "read": "page image; the place and speed are the command module's then, from its path",
+   "north": "moon"
   },
   {
    "craft": "csm",
@@ -617,7 +641,9 @@
    "hdg": -90.95,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "next": "powered"
+   "next": "powered",
+   "north": "moon",
+   "heightsFromKm": 1738.09
   },
   {
    "craft": "csm",
@@ -631,7 +657,9 @@
    "fpa": 0.21,
    "hdg": -90.95,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
+   "north": "moon",
+   "heightsFromKm": 1738.09
   },
   {
    "craft": "ascent",
@@ -646,8 +674,9 @@
    "hdg": -91.15,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "use": false,
-   "why": "inside JPL Horizons' reconstruction of the ascent stage's departure, which is used from 05:40 TDB"
+   "north": "moon",
+   "heightsFromKm": 1738.09,
+   "next": "powered"
   },
   {
    "craft": "ascent",
@@ -662,8 +691,8 @@
    "hdg": -90.81,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "use": false,
-   "why": "inside JPL Horizons' reconstruction of the ascent stage's departure, which is used from 05:40 TDB"
+   "north": "moon",
+   "heightsFromKm": 1738.09
   },
   {
    "craft": "csm",
@@ -678,7 +707,8 @@
    "hdg": -73.6,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
    "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
-   "next": "powered"
+   "next": "powered",
+   "heightsFromKm": 1738.09
   },
   {
    "craft": "csm",
@@ -692,7 +722,8 @@
    "fpa": 2.53,
    "hdg": -76.68,
    "page": "Table 6-II, PDF page 50 (report page 6-9)",
-   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 4.5x, 2026-12-21",
+   "heightsFromKm": 1738.09
   },
   {
    "craft": "csm",
@@ -751,6 +782,25 @@
   {
    "page": 54,
    "what": "Table 6-VII, entry trajectory parameters: the entry interface and the landing point"
+  }
+ ],
+ "moonHeadingsFrom": "Earth's north up to the circularization and again for the transearth injection, and the Moon's own north from the undocking (98:11:57) to the final separation, as in Apollo 16's and 17's reports. Read with one north throughout, some coast at the Moon is far over the limit (with Earth's north the separation to the docking is 656 km apart; with the Moon's north the insertion to the circularization is 253 km apart, and the transearth injection's cutoff needs 591 m/s to reach the second midcourse correction, against 7 m/s with Earth's)",
+ "otherDocuments": [
+  {
+   "title": "Apollo/Saturn V Postflight Trajectory AS-505, D5-15560-5, The Boeing Company, July 17, 1969, for NASA",
+   "url": "https://www.ibiblio.org/apollo/Documents/as-505-postflight-trajectory.pdf",
+   "file": "a10/as-505-postflight-trajectory.pdf",
+   "prefix": "as505",
+   "pages": [
+    {
+     "page": 52,
+     "what": "Table 3-I, times of significant events: S-IC center engine cutoff 135.16 s, outboard 161.63 s, S-IVB restart preparations 8,629.26 s"
+    },
+    {
+     "page": 54,
+     "what": "Table 3-III, engine cutoff conditions (printed sideways): heights, speeds, path angles, headings and ranges at each cutoff"
+    }
+   ]
   }
  ]
 }

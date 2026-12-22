@@ -23,6 +23,11 @@ Apollo 10 Mission Report, MSC-00126, August 1969: https://www.ibiblio.org/apollo
 - [PDF page 50](apollo10/page-050.png): Table 6-II, trajectory parameters, all rows (three launch rows misprinted)
 - [PDF page 54](apollo10/page-054.png): Table 6-VII, entry trajectory parameters: the entry interface and the landing point
 
+Apollo/Saturn V Postflight Trajectory AS-505, D5-15560-5, The Boeing Company, July 17, 1969, for NASA: https://www.ibiblio.org/apollo/Documents/as-505-postflight-trajectory.pdf
+
+- [PDF page 52](apollo10/as505-page-052.png): Table 3-I, times of significant events: S-IC center engine cutoff 135.16 s, outboard 161.63 s, S-IVB restart preparations 8,629.26 s
+- [PDF page 54](apollo10/as505-page-054.png): Table 3-III, engine cutoff conditions (printed sideways): heights, speeds, path angles, headings and ranges at each cutoff
+
 ## Apollo 11
 
 Apollo 11 Mission Report, MSC-00171, November 1969 (1971 edition): https://apollojournals.org/alsj/a11/a11MIssionReport_1971015566.pdf

@@ -6,7 +6,7 @@ Run from the repository root, with Python that has pypdfium2 and Pillow (python 
 For each tools/missions/apollo/MISSION.json with "sourcePages" (and "reportFile", its name in tools/missions/.cache/apollo-reports/), each page is drawn
 in grey at 3x and written to docs/research/apollo-reports/MISSION/page-NNN.png; a web page ("reportFile" ending in .htm) is copied as it is. The index,
 docs/research/apollo-reports/README.md, says what each page gave. The whole report is copied to private/apollo-reports/, which git does not keep. The reports
-are works of the US government (NASA), in the public domain.
+are works of the US government (NASA), in the public domain; a contractor's report made for NASA and published by it ("otherDocuments") is kept the same way.
 """
 import glob, json, os, shutil
 
@@ -38,6 +38,15 @@ def keep(m):
         name = f"page-{p['page']:03d}.png"
         pdf[p["page"] - 1].render(scale=3.0, grayscale=True).to_pil().convert("L").save(os.path.join(folder, name), optimize=True)
         lines.append(f"- [PDF page {p['page']}]({m['mission']}/{name}): {p['what']}")
+    for doc in m.get("otherDocuments", []):
+        # another document that set a misprinted figure right (Apollo 10: Boeing's postflight trajectory of the Saturn V), its pages kept the same way
+        other = pdfium.PdfDocument(os.path.join(SOURCE, doc["file"]))
+        shutil.copy2(os.path.join(SOURCE, doc["file"]), os.path.join(WHOLE, f"{m['mission']}-{os.path.basename(doc['file'])}"))
+        lines += ["", f"{doc['title']}: {doc['url']}", ""]
+        for p in doc["pages"]:
+            name = f"{doc['prefix']}-page-{p['page']:03d}.png"
+            other[p["page"] - 1].render(scale=3.0, grayscale=True).to_pil().convert("L").save(os.path.join(folder, name), optimize=True)
+            lines.append(f"- [PDF page {p['page']}]({m['mission']}/{name}): {p['what']}")
     return lines
 
 

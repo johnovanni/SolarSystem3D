@@ -3,13 +3,12 @@
 **Date:** 2026-12-22. **Branch:** `missions-moon`, local only. Nothing is pushed, merged or released. Part 2 of the plan for the Moon
 (`2026-12-21-missions-stage3d-moon.md`), built after you said "Yes, those limits".
 
-The Missions tab now has thirty-eight missions. Under **"The Moon"** are eight Apollo missions: **Apollo 8, 11, 12, 13, 14, 15, 16 and 17**. Apollo 10 is not built
-yet (below).
+The Missions tab now has thirty-nine missions. Under **"The Moon"** are nine Apollo missions: **Apollo 8, 10, 11, 12, 13, 14, 15, 16 and 17**. Apollo 10 was
+added after your "Try the Moon's north" (2026-12-22, below).
 
-**Three things wait for you:**
-1. Try part 2.
-2. Decide what to do about Apollo 10.
-3. Say whether the whole Apollo reports should go into git.
+**Two things wait for you:**
+1. Try part 2, Apollo 10 included.
+2. Say whether the whole Apollo reports should go into git.
 
 Part 3 (Chang'e) is not started.
 
@@ -20,6 +19,7 @@ Part 3 (Chang'e) is not started.
   - the landers come down on the places where LRO has photographed them;
   - the ascent stages lift off from there.
 - **Apollo 8:** ten orbits and the Earthrise.
+- **Apollo 10:** the rehearsal. Snoopy comes down to 14 km above the Moon and back without landing; its ascent stage is then sent off round the Sun.
 - **Apollo 11:** the first landing.
 - **Apollo 12:** a landing beside Surveyor 3.
 - **Apollo 13:** around the Moon and home, and Aquarius let go an hour before the entry.
@@ -43,12 +43,13 @@ explorer.exe "C:\repos\SolarSystem3D\src\SolarSystem3D.App\bin\Release\net10.0-w
    1. Press **Start**, then go to **Landing** and watch Eagle come down at Tranquility Base.
    2. Go to **Lift-off**, then **Docking**.
    3. Press **Ascent stage**: its button says it is docked with Columbia, and until when.
-2. **Apollo 13:** go to **Around the Moon**, then **Aquarius cast off** and **Home**.
-3. **Apollo 15:** go to **Tracked**. From there for most of two days Endeavour's line is solid; it is NAIF's tracked path, not worked out. Go to **Landing**.
-4. **Apollo 17:**
+2. **Apollo 10:** go to **Lowest pass**, then **Staging**, **Docking** and **Snoopy leaves**; press **Ascent stage** and **Whole path** to see it head away from the Moon.
+3. **Apollo 13:** go to **Around the Moon**, then **Aquarius cast off** and **Home**.
+4. **Apollo 15:** go to **Tracked**. From there for most of two days Endeavour's line is solid; it is NAIF's tracked path, not worked out. Go to **Landing**.
+5. **Apollo 17:**
    1. Go to **Lift-off**, then **Docking**.
    2. Go to **Impact on the Moon**, and press **Whole path**.
-5. **Search:** type **rover**. It finds Apollo 15 to 17 (the Lunar Roving Vehicle) as well as Chandrayaan-3.
+6. **Search:** type **rover**. It finds Apollo 15 to 17 (the Lunar Roving Vehicle) as well as Chandrayaan-3.
 
 ## What is solid, and what is dashed
 
@@ -62,7 +63,7 @@ explorer.exe "C:\repos\SolarSystem3D\src\SolarSystem3D.App\bin\Release\net10.0-w
 
 ## Found while building
 
-These were found while building, and are logged in `docs/research/scientific-inconsistencies.md` (104 to 108):
+These were found while building, and are logged in `docs/research/scientific-inconsistencies.md` (104 to 111):
 
 - **The reports measure heights at the Moon from the landing site's radius, and never print it.** The reports' own orbits fit best at a radius between 1,736.1 km
   (Apollo 12) and 1,740.8 km (Apollo 15). For Apollo 15 NAIF's tracking gives the same, 1,740.8 to 1,742.1 km, though Hadley's real radius is about 1,735.5 km.
@@ -87,17 +88,40 @@ A fresh reviewer read all of part 2 and found two Critical and two Important pro
   - At **Apollo 13's Home**, with the clock stopped, the view kept rolling for 40 seconds. Looking almost straight along the ecliptic's axis, the guide rolled slowly on purpose; now, once the view has stopped turning, it rolls at the usual pace.
   - Two event names ("The ascent stage strikes the Moon" is now **Impact on the Moon**) and three messages were long enough to wrap the bar at 1,000 pixels; they are shortened.
 
+## Apollo 10, after your answer
+
+You said "Try the Moon's north", and that errata might explain the misprints, and that the sources differ because each was made for its own use. All three helped.
+
+- **No errata sheet** for any Apollo mission report turned up. But the launch rows of the reports were copied from Boeing's **postflight trajectories of the Saturn V**,
+  and Boeing's for Apollo 10 (AS-505) settles all three misprinted launch rows: the center engine cutoff at 0:02:15.2, not 0:01:15.2; the outboard cutoff at 28.88 N
+  (from Boeing's ranges), not 22.88 N; the restart preparation at about 2:23:38 (Boeing's event is 2:23:49), not at 2:07:09. They are used now, and Boeing's two pages are kept beside the report's.
+- **The table at the Moon counts three ways,** as if joined from three solutions made for different parts of the flight (inconsistency 109):
+  - headings from **Earth's north** up to the circularization, from the **Moon's north** from the undocking to the final separation, and Earth's again for the burn home;
+  - heights from **landing site 2's radius** (1,735.4 km, the same as Apollo 11's) up to the docking, and from the **Moon's mean radius as used then** (1,738.09 km) after it.
+  - Read so, every coast is within your limits (the largest 186 km); read one way throughout, some are hundreds of km over.
+- **Two independent checks agree with that reading:**
+  - Snoopy's lowest point on the path is 12.4 km above the mean radius at 100:43:00; the report's figure gives 12.3 km (40,411 feet) at 100:43:00. No row is at that moment.
+  - The ascent stage's burn to depletion, followed on, meets JPL Horizons' reconstruction of its way out within 0.4 km.
+- **Horizons' path of the ascent stage** starts six minutes before the burn but already at the speed after it, so its first minutes are not the real path. The app takes
+  the report's two burn rows and Horizons only from after the burn (inconsistency 111).
+- **SP-4029 gives the undocking at 98:29:20**; the report and its table say 98:11:57, and the row's place fits 98:11:57 (110). The app uses the report's.
+
 ## For you to decide
 
-**1. Apollo 10.** Its rows at the Moon disagree beyond your 200 km limit (inconsistency 97). A new finding probably explains it: like Apollo 14's, part of its rows seem to count from the Moon's north. With the Moon's north, two of its three bad stretches drop to 207 and 16 km. The choices:
-- **(a)** Try the Moon's north for its lunar-module rows, as for Apollo 14 (my recommendation).
-- **(b)** Give Apollo 10 a wider limit.
-- **(c)** Leave it out.
-
-**2. The whole reports in git.**
+**The whole reports in git.**
 - Now in git: the pages that were read, 4.5 MB.
 - Not in git: the whole reports, in `private/apollo-reports/`. Nine files, 61 MB together.
 - Shall I add the whole reports to git, or keep only the pages?
+
+## Measured for Apollo 10 (2026-12-22)
+
+- **Tests:** core 1,408 of 1,408 (Apollo 10's 8 among them); app 496 of 496 (38 minutes).
+- **Play-through of Apollo 10,** Release: 5.8 minutes on Auto, every phase at most 0.84 times Voyager 2's frame time (limit 1.5).
+  - The first run, straight after the 38-minute app suite and a fresh Release build, failed one check: a frame at the launch took 181 ms against the 100 ms stall limit.
+  - The same code passed twice right after (138 ms at worst there, inside the first second, which is not checked). I take it for a busy computer, not fixed.
+  - Charlie Brown's marker is hidden for 228 frames, behind the Earth or the Moon from the camera; Apollo 11 has 337 the same way.
+- **Paths:** Apollo 10's file is 25 KB; every row within 0.44 km of the path.
+- **Pictures:** `private/snapshots/apollo/apollo10-lowest-pass.png` and `apollo10-ascent-leaves.png`.
 
 ## Measured
 
