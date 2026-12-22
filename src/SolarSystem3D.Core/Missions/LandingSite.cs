@@ -203,6 +203,33 @@ public static class LandingSites
         ShownDecimals = 3,
     };
 
+    /// <summary>
+    /// Apollo 15's Falcon, at Hadley Rille: LRO's place, 26.13239 N, 3.63330 E, within 1.0 m (Wagner et al. 2017; LROC's ANTHROPOGENIC_OBJECTS, A15_LM). Landing at
+    /// 104:42:29 from range zero, 22:16:29 UTC on July 30, 1971 (the mission report, Table 3-I).
+    /// </summary>
+    public static LandingSite Falcon { get; } = new(GroundFacts.MoonId, 26.13239, 3.63330, Utc(1971, 7, 30, 22, 16, 29, 0), "Hadley Rille")
+    {
+        ShownDecimals = 3,
+    };
+
+    /// <summary>
+    /// Apollo 16's Orion, in the Descartes highlands: LRO's place, 8.97340 S, 15.50110 E, within 3.0 m (Wagner et al. 2017; LROC's ANTHROPOGENIC_OBJECTS, A16_LM). Landing
+    /// at 104:29:35 from range zero, 02:23:35 UTC on April 21, 1972 (the mission report, Table 3-I).
+    /// </summary>
+    public static LandingSite Orion { get; } = new(GroundFacts.MoonId, -8.97340, 15.50110, Utc(1972, 4, 21, 2, 23, 35, 0), "the Descartes highlands")
+    {
+        ShownDecimals = 3,
+    };
+
+    /// <summary>
+    /// Apollo 17's Challenger, in the valley of Taurus-Littrow: LRO's place, 20.19110 N, 30.77230 E, within 3.5 m (Wagner et al. 2017; LROC's ANTHROPOGENIC_OBJECTS,
+    /// A17_LM). Landing at 110:21:57 from range zero, 19:54:57 UTC on December 11, 1972 (the mission report, Table 3-I).
+    /// </summary>
+    public static LandingSite Challenger { get; } = new(GroundFacts.MoonId, 20.19110, 30.77230, Utc(1972, 12, 11, 19, 54, 57, 0), "Taurus-Littrow")
+    {
+        ShownDecimals = 3,
+    };
+
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);
 }

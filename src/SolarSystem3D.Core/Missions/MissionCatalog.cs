@@ -59,6 +59,9 @@ public static class MissionCatalog
 
     /// <summary>The ends of Apollo 14's paths: the splashdown, 216:01:58 after range zero, and the ascent stage's impact, 147:42:23.4 (the report's Tables 6-I and 6-III).</summary>
     private static readonly DateTime ApolloFourteenEnd = new(1971, 2, 9, 21, 5, 0, DateTimeKind.Utc), ApolloFourteenAscentEnd = new(1971, 2, 7, 0, 45, 25, 400, DateTimeKind.Utc);
+    private static readonly DateTime ApolloFifteenEnd = new(1971, 8, 7, 20, 45, 53, DateTimeKind.Utc), ApolloFifteenAscentEnd = new(1971, 8, 3, 3, 3, 37, DateTimeKind.Utc);
+    private static readonly DateTime ApolloSixteenEnd = new(1972, 4, 27, 19, 45, 5, DateTimeKind.Utc), ApolloSixteenAscentEnd = new(1972, 4, 24, 20, 54, 12, DateTimeKind.Utc);
+    private static readonly DateTime ApolloSeventeenEnd = new(1972, 12, 19, 19, 24, 59, DateTimeKind.Utc), ApolloSeventeenAscentEnd = new(1972, 12, 15, 6, 50, 21, DateTimeKind.Utc);
 
     /// <summary>The ends of Apollo 13's paths: the splashdown, 142:54:41 after range zero (the report's Table 3-I), and Aquarius meeting Earth's air, by its path.</summary>
     private static readonly DateTime ApolloThirteenEnd = new(1970, 4, 17, 18, 7, 41, DateTimeKind.Utc), ApolloThirteenAquariusEnd = new(1970, 4, 17, 17, 53, 43, DateTimeKind.Utc);
@@ -77,6 +80,13 @@ public static class MissionCatalog
     {
         [PathLabel.Calculated] = $"Worked out from the table of places and speeds in {mission}'s mission report. It passes through each of them; between them it may be off "
                                  + "by up to about 200 km around the Moon and 800 km on the way.",
+    };
+
+    /// <summary>Apollo 15's Endeavour: two days of it were tracked and kept by NAIF (apollo15-1.bsp), the only tracked path of an Apollo craft that was published.</summary>
+    private static readonly IReadOnlyDictionary<PathLabel, string> ApolloFifteenAccuracy = new Dictionary<PathLabel, string>
+    {
+        [PathLabel.Calculated] = ApolloAccuracy("Apollo 15")[PathLabel.Calculated],
+        [PathLabel.Tracked] = "Endeavour as tracked from Earth: A. Konopliv's fit of its orbit to the tracking, kept by NAIF. The report's own places are within about 7 km of it.",
     };
 
     /// <summary>The impacts of GRAIL, from Horizons' notes: Ebb at 22:29:54.430 TDB (22:28:48.2 UTC), Flow at 22:30:23.085 TDB (22:29:16.9 UTC), each the end of its path; to the second before.</summary>
@@ -936,6 +946,117 @@ public static class MissionCatalog
                       EndNote = "Antares's ascent stage struck the Moon at 00:45 UTC on February 7, 1971, 67 km from Fra Mauro." },
               ] },
 
+        // Apollo 15. Every time is the report's from range zero, 13:34:00 UTC; every fact is listed in APOLLO15-CREDITS.md under "Event sources".
+        new Mission("apollo15", "Apollo 15", MoonGroup, "NASA", Utc("1971-07-26 13:34:00"), -915, Array.AsReadOnly(new[]
+        {
+            Launch("1971-07-26 16:30:04", "Apollo 15 lifted off at 13:34 UTC with Scott, Worden and Irwin. The path starts after the burn toward the Moon."),
+            Event("Into orbit", "1971-07-29 20:05:47", "Behind the Moon, the engine fires for six and a half minutes, and Endeavour and Falcon are caught by the Moon.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Event("A lower orbit", "1971-07-30 00:13:49", "With Falcon still docked, Endeavour lowers both craft's orbit to 18 km at its lowest, to save the lander's fuel.",
+                SeparationSlow, "the burn", "301"),
+            Event("Tracked", "1971-07-30 01:00", "For the next two days the path is Endeavour as tracked from Earth, drawn solid, not worked out from the report's table.",
+                SmallOrbitSlow, "the tracked days", "301"),
+            Falcon(Event("Falcon separates", "1971-07-30 18:13:16.5", "Falcon, with David Scott and James Irwin, separates from Endeavour, where Alfred Worden stays in orbit.",
+                SeparationSlow, "the separation", "301")),
+            Falcon(Event("The way down", "1971-07-30 22:04:09", "Falcon fires its engine to brake, and comes down over 12 minutes, more steeply than the landings before it.",
+                EntrySlow, "the way down", "301")),
+            Falcon(Event("Landing", "1971-07-30 22:16:29", "Falcon lands at Hadley Rille, below the Apennine mountains. Scott and Irwin will drive the first car on the Moon.",
+                LandingSlow, "the landing", "301")),
+            AscentStage(Event("Lift-off", "1971-08-02 17:11:23.3", "After 67 hours on the Moon, Falcon's ascent stage lifts off. Its descent stage and the car stay at Hadley.",
+                SeparationSlow, "the lift-off", "301")),
+            Event("Docking", "1971-08-02 19:10:26", "Falcon's ascent stage docks with Endeavour, two hours after the lift-off.",
+                SeparationSlow, "the docking", "301"),
+            AscentStage(Event("The ascent stage strikes the Moon", "1971-08-03 03:03:36", "Sent down on purpose, the empty ascent stage strikes the Moon 91 km west of Hadley, for the seismometers left there.",
+                SeparationSlow, "the impact", "301")),
+            Event("A small satellite", "1971-08-04 20:13:29", "Endeavour sets free a small satellite, which stays in orbit to measure the Moon's gravity and the particles around it.",
+                SeparationSlow, "the satellite", "301"),
+            Event("Toward home", "1971-08-04 21:22:46", "After 74 orbits, the engine fires for over two minutes, and Apollo 15 heads home.",
+                MoonSlow, "the Moon", "301"),
+            Event("Home", "1971-08-07 20:32:55", "Endeavour meets Earth's air at 11 km/s, and splashes down north of Hawaii at 20:46 UTC, near the USS Okinawa.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "scott worden irwin hadley rille apennine endeavour falcon rover crew", Source = ApolloSource, EndUtc = ApolloFifteenEnd,
+              Craft = [
+                  new MissionCraft("csm", "Endeavour", -915) { Source = ApolloSource, EndUtc = ApolloFifteenEnd, AccuracyOf = ApolloFifteenAccuracy,
+                      EndNote = "Endeavour splashed down north of Hawaii at 20:45 UTC on August 7, 1971, and the crew were picked up by the USS Okinawa." },
+                  new MissionCraft("lm", "Falcon", -915500) { CarriedById = "csm", Landing = LandingSites.Falcon, Source = ApolloSource, EndUtc = ApolloFifteenEnd,
+                      AccuracyOf = ApolloAccuracy("Apollo 15") },
+                  new MissionCraft("ascent", "Ascent stage", -915510) { InSentence = "Falcon's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
+                      Source = ApolloSource, EndUtc = ApolloFifteenAscentEnd, AccuracyOf = ApolloAccuracy("Apollo 15"),
+                      EndNote = "Falcon's ascent stage struck the Moon at 03:03 UTC on August 3, 1971, 91 km west of Hadley." },
+              ] },
+
+        // Apollo 16. Every time is the report's (MSC-07230) from range zero, 17:54:00 UTC; every fact is listed in APOLLO16-CREDITS.md under "Event sources".
+        new Mission("apollo16", "Apollo 16", MoonGroup, "NASA", Utc("1972-04-16 17:54:00"), -916, Array.AsReadOnly(new[]
+        {
+            Launch("1972-04-16 20:33:28.1", "Apollo 16 lifted off at 17:54 UTC with Young, Mattingly and Duke. The path starts after the burn toward the Moon."),
+            Event("Into orbit", "1972-04-19 20:22:28", "Behind the Moon, the engine fires for six minutes, and Casper and Orion are caught by the Moon.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Event("A lower orbit", "1972-04-20 00:27:45", "With Orion still docked, Casper lowers both craft's orbit to 20 km at its lowest, to save the lander's fuel.",
+                SeparationSlow, "the burn", "301"),
+            Orion(Event("Orion separates", "1972-04-20 18:07:31.5", "Orion, with John Young and Charles Duke, separates from Casper, where Ken Mattingly stays in orbit.",
+                SeparationSlow, "the separation", "301")),
+            Event("A late burn", "1972-04-21 01:15:43", "Casper fires its engine at last. A fault in the engine's steering had held up the landing for nearly six hours.",
+                SeparationSlow, "the burn", "301"),
+            Orion(Event("The way down", "1972-04-21 02:11:25", "Orion fires its engine to brake, and comes down over 12 minutes.",
+                EntrySlow, "the way down", "301")),
+            Orion(Event("Landing", "1972-04-21 02:23:35", "Orion lands in the Descartes highlands, nearly six hours later than planned.",
+                LandingSlow, "the landing", "301")),
+            AscentStage(Event("Lift-off", "1972-04-24 01:25:48.1", "After 71 hours on the Moon, Orion's ascent stage lifts off. Its descent stage stays at Descartes.",
+                SeparationSlow, "the lift-off", "301")),
+            Event("Docking", "1972-04-24 03:35:18", "Orion's ascent stage docks with Casper, two hours after the lift-off.",
+                SeparationSlow, "the docking", "301"),
+            Event("A small satellite", "1972-04-24 21:56:09", "Casper sets free a small satellite to measure the Moon's gravity and the particles around it.",
+                SeparationSlow, "the satellite", "301"),
+            Event("Toward home", "1972-04-25 02:15:33", "After 64 orbits, the engine fires for nearly three minutes, and Apollo 16 heads home.",
+                MoonSlow, "the Moon", "301"),
+            Event("Home", "1972-04-27 19:31:31", "Casper meets Earth's air at 11 km/s, and splashes down in the Pacific at 19:45 UTC, near the USS Ticonderoga.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "young mattingly duke descartes casper orion rover crew", Source = ApolloSource, EndUtc = ApolloSixteenEnd,
+              Craft = [
+                  new MissionCraft("csm", "Casper", -916) { Source = ApolloSource, EndUtc = ApolloSixteenEnd, AccuracyOf = ApolloAccuracy("Apollo 16"),
+                      EndNote = "Casper splashed down in the Pacific at 19:45 UTC on April 27, 1972, and the crew were picked up by the USS Ticonderoga." },
+                  new MissionCraft("lm", "Orion", -916500) { CarriedById = "csm", Landing = LandingSites.Orion, Source = ApolloSource, EndUtc = ApolloSixteenEnd,
+                      AccuracyOf = ApolloAccuracy("Apollo 16") },
+                  new MissionCraft("ascent", "Ascent stage", -916510) { InSentence = "Orion's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
+                      Source = ApolloSource, EndUtc = ApolloSixteenAscentEnd, AccuracyOf = ApolloAccuracy("Apollo 16"),
+                      EndNote = "Orion's ascent stage was cast off at 20:54 UTC on April 24, 1972. It could not be steered, and stayed in lunar orbit for about a year." },
+              ] },
+
+        // Apollo 17. Every time is the report's (JSC-07904) from range zero, 05:33:00 UTC; every fact is listed in APOLLO17-CREDITS.md under "Event sources".
+        new Mission("apollo17", "Apollo 17", MoonGroup, "NASA", Utc("1972-12-07 05:33:00"), -917, Array.AsReadOnly(new[]
+        {
+            Launch("1972-12-07 08:51:28.1", "Apollo 17 lifted off at night, at 05:33 UTC, with Cernan, Evans and Schmitt. The path starts after the burn toward the Moon."),
+            Event("Into orbit", "1972-12-10 19:47:23", "Behind the Moon, the engine fires for six and a half minutes, and America and Challenger are caught by the Moon.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Event("A lower orbit", "1972-12-11 00:04:37", "With Challenger still docked, America lowers both craft's orbit to 27 km at its lowest, to save the lander's fuel.",
+                SeparationSlow, "the burn", "301"),
+            Challenger(Event("Challenger separates", "1972-12-11 17:20:56.5", "Challenger, with Eugene Cernan and Harrison Schmitt, separates from America, where Ronald Evans stays in orbit.",
+                SeparationSlow, "the separation", "301")),
+            Challenger(Event("The way down", "1972-12-11 19:42:53", "Challenger fires its engine to brake, and comes down over 12 minutes into the valley of Taurus-Littrow.",
+                EntrySlow, "the way down", "301")),
+            Challenger(Event("Landing", "1972-12-11 19:54:57", "Challenger lands in the valley of Taurus-Littrow. Schmitt, a geologist, is the first scientist on the Moon.",
+                LandingSlow, "the landing", "301")),
+            AscentStage(Event("Lift-off", "1972-12-14 22:54:37.1", "After 75 hours on the Moon, Challenger's ascent stage lifts off. Its descent stage stays at Taurus-Littrow.",
+                SeparationSlow, "the lift-off", "301")),
+            Event("Docking", "1972-12-15 01:10:15", "Challenger's ascent stage docks with America, two hours after the lift-off.",
+                SeparationSlow, "the docking", "301"),
+            AscentStage(Event("The ascent stage strikes the Moon", "1972-12-15 06:50:20", "Sent down on purpose, the empty ascent stage strikes the Moon about 10 km from the landing site, to shake the ground for the instruments there.",
+                SeparationSlow, "the impact", "301")),
+            Event("Toward home", "1972-12-16 23:35:09", "After 75 orbits, the engine fires for nearly two and a half minutes, and Apollo 17 heads home.",
+                MoonSlow, "the Moon", "301"),
+            Event("Home", "1972-12-19 19:11:38", "America meets Earth's air at 11 km/s, and splashes down in the Pacific at 19:25 UTC, near the USS Ticonderoga.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "cernan evans schmitt taurus littrow america challenger rover crew last", Source = ApolloSource, EndUtc = ApolloSeventeenEnd,
+              Craft = [
+                  new MissionCraft("csm", "America", -917) { Source = ApolloSource, EndUtc = ApolloSeventeenEnd, AccuracyOf = ApolloAccuracy("Apollo 17"),
+                      EndNote = "America splashed down in the Pacific at 19:25 UTC on December 19, 1972, and the crew were picked up by the USS Ticonderoga." },
+                  new MissionCraft("lm", "Challenger", -917500) { CarriedById = "csm", Landing = LandingSites.Challenger, Source = ApolloSource, EndUtc = ApolloSeventeenEnd,
+                      AccuracyOf = ApolloAccuracy("Apollo 17") },
+                  new MissionCraft("ascent", "Ascent stage", -917510) { InSentence = "Challenger's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
+                      Source = ApolloSource, EndUtc = ApolloSeventeenAscentEnd, AccuracyOf = ApolloAccuracy("Apollo 17"),
+                      EndNote = "Challenger's ascent stage struck the Moon at 06:50 UTC on December 15, 1972, about 10 km from the landing site." },
+              ] },
+
         // GRAIL. Every date and fact is from a page that was read, or from the path's own burns, listed in GRAIL-CREDITS.md under "Event sources".
         new Mission("grail", "GRAIL", MoonGroup, "NASA", Utc("2011-09-10 13:08:52"), -177, Array.AsReadOnly(new[]
         {
@@ -1079,6 +1200,9 @@ public static class MissionCatalog
     private static MissionEvent Intrepid(MissionEvent e) => e with { CraftId = "lm" };
     private static MissionEvent Aquarius(MissionEvent e) => e with { CraftId = "lm" };
     private static MissionEvent Antares(MissionEvent e) => e with { CraftId = "lm" };
+    private static MissionEvent Falcon(MissionEvent e) => e with { CraftId = "lm" };
+    private static MissionEvent Orion(MissionEvent e) => e with { CraftId = "lm" };
+    private static MissionEvent Challenger(MissionEvent e) => e with { CraftId = "lm" };
     private static MissionEvent AscentStage(MissionEvent e) => e with { CraftId = "ascent" };
     private static MissionEvent Huygens(MissionEvent e) => e with { CraftId = "huygens" };
 

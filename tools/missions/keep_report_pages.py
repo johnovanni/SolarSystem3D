@@ -26,7 +26,12 @@ def keep(m):
     lines = [f"## {m['title']}", "", f"{m['report']}: {m['url']}", ""]
     if path.endswith(".htm"):
         shutil.copy2(path, os.path.join(folder, os.path.basename(path)))
-        lines += [f"- [{os.path.basename(path)}]({m['mission']}/{os.path.basename(path)}): {p['what']}" for p in m["sourcePages"]]
+        for p in m["sourcePages"]:
+            # a table printed as a picture on the web page (Apollo 15): the picture is kept as it is
+            name = p.get("file", os.path.basename(path))
+            if "file" in p:
+                shutil.copy2(os.path.join(os.path.dirname(path), name), os.path.join(folder, name))
+            lines.append(f"- [{name}]({m['mission']}/{name}): {p['what']}")
         return lines
     pdf = pdfium.PdfDocument(path)
     for p in m["sourcePages"]:

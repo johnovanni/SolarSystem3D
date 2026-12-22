@@ -213,14 +213,16 @@ def seconds_of(get):
     return int(h) * 3600 + int(m) * 60 + float(s)
 
 
-def from_table(row, body, range_zero_utc, site_radius_km=None):
+def from_table(row, body, range_zero_utc, site_radius_km=None, moon_north=False):
     """A report's row as (time, state): row has get ('h:mm:ss.s' from range zero), lat, lon, alt_nmi, v_fps, fpa, hdg.
     Assumed where the reports are silent: on Earth, the latitude is geodetic and the height is above the ellipsoid (WGS84 for Fischer's); its axes are IAU_EARTH.
     On the Moon, the latitude and longitude are on the Moon's own grid (MOON_ME, DE440) and the height is above a ball through the landing site (site_radius_km), as
     the reports define them. The speed and angles are space-fixed: the angle up from the plane square to the line from the center, the heading east of north in that
     plane. North is toward Earth's pole on Earth AND on the Moon: the reports' axes at the Moon were parallel to Earth's equator. Measured 2026-12-21 on Apollo 11
     (measure_moon_method.py): with the Moon's own north the coast home from the Moon misses the next row by 25,207 km, with Earth's by 538 km; and an orbit along the
-    lunar equator, going west, has the heading of about -65 degrees that the tables print, not -90. Earth's pole of J2000 is taken; that of 1969 is 0.2 degrees off it."""
+    lunar equator, going west, has the heading of about -65 degrees that the tables print, not -90. Earth's pole of J2000 is taken; that of 1969 is 0.2 degrees off it.
+    moon_north: at the Moon, north is the Moon's own pole instead (Apollo 16 and 17: measured 2026-12-21, a coast from Apollo 16's SIM door jettison to its lunar
+    orbit insertion needs 0.3 m/s with the Moon's north and 62 m/s with Earth's)."""
     load()
     t = et(range_zero_utc) + seconds_of(row["get"])
     lat, lon, height = np.radians(angle(row["lat"])), np.radians(angle(row["lon"])), row["alt_nmi"] * KM_PER_NMI
@@ -233,6 +235,8 @@ def from_table(row, body, range_zero_utc, site_radius_km=None):
     km = turn @ fixed
     up = km / np.linalg.norm(km)
     pole = np.array([0.0, 0.0, 1.0])  # Earth's (J2000), also at the Moon
+    if moon_north and body != EARTH:
+        pole = sp.pxform("MOON_ME", "J2000", t) @ pole
     east = np.cross(pole, up)
     east /= np.linalg.norm(east)
     north = np.cross(up, east)

@@ -53,3 +53,30 @@ Apollo 13 Mission Report, MSC-02680, September 1970: https://apollojournals.org/
 Apollo 14 Mission Report, MSC-04112, March 1971, chapter 6 (Trajectory), in the Apollo Lunar Surface Journal's web edition: https://apollojournals.org/alsj/a14/a14mr06.htm
 
 - [a14mr06.htm](apollo14/a14mr06.htm): Table 6-I, sequence of events (range zero 21:03:02 G.m.t., January 31, 1971; firing times), and Table 6-III, trajectory parameters, all rows
+
+## Apollo 15
+
+Apollo 15 Mission Report, chapter 3 (Trajectory), in the Apollo Lunar Surface Journal's web edition: https://apollojournals.org/alsj/a15/a15mr-3.htm
+
+- [a15mr001.jpg](apollo15/a15mr001.jpg): Table 3-I, sequence of events (range zero 13:34:00 G.m.t., July 26, 1971)
+- [a15mr003.gif](apollo15/a15mr003.gif): Table 3-III, trajectory parameters, all rows
+- [a15mr004.jpg](apollo15/a15mr004.jpg): Table 3-IV, definitions (the height at the Moon above a ball through the landing site)
+- [a15mr005.jpg](apollo15/a15mr005.jpg): Table 3-V, maneuver summary (firing times and changes of speed)
+
+## Apollo 16
+
+Apollo 16 Mission Report, MSC-07230, August 1972, chapter 3 (Trajectory): https://apollojournals.org/alsj/a16/A16_MissionReport.pdf
+
+- [PDF page 15](apollo16/page-015.png): Table 3-I, sequence of events (range zero 17:54:00 G.m.t., April 16, 1972)
+- [PDF page 17](apollo16/page-017.png): Table 3-III, trajectory parameters, all rows
+- [PDF page 18](apollo16/page-018.png): Table 3-IV, definitions (the height at the Moon above a ball through the landing site)
+- [PDF page 19](apollo16/page-019.png): Table 3-V, maneuver summary (firing times and changes of speed)
+
+## Apollo 17
+
+Apollo 17 Mission Report, JSC-07904, chapter 3 (Trajectory): https://apollojournals.org/alsj/a17/A17_MissionReport.pdf
+
+- [PDF page 20](apollo17/page-020.png): Table 3-I, sequence of events (range zero 342:05:33:00 G.m.t., that is December 7, 1972, 05:33:00)
+- [PDF page 22](apollo17/page-022.png): Table 3-III, trajectory parameters, all rows
+- [PDF page 24](apollo17/page-024.png): Table 3-V, maneuver summary (firing times and changes of speed)
+- [PDF page 27](apollo17/page-027.png): Section 3.3.4, where the ascent stage struck the Moon; section 3.4, the landing place

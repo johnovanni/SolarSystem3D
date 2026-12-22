@@ -19,7 +19,9 @@ every burn and event (moon_gravity.from_table reads a row). Between two rows:
   A coast over its limits stops the build with its rows named, so that a misread digit is found, not hidden.
 Before the first row the craft rises from the launch pad, and after the last it comes down to the splashdown place, each on a smooth curve over the turning Earth.
 
-A craft is stored from Earth's center, and from the Moon's within MOON_KM of it, as build_moon_paths does. All of it is Calculated (dashed).
+A craft is stored from Earth's center, and from the Moon's within MOON_KM of it, as build_moon_paths does. All of it is Calculated (dashed), but where a craft has
+"tracked" (Apollo 15's command module, NAIF's apollo15-1.bsp): there the tracked path is taken as it is and is Tracked (solid), and the coasts on either side are
+aimed at its ends, through both places, so that the joins are exact.
 """
 import datetime, functools, json, os, sys
 
@@ -31,7 +33,7 @@ import build_inner_paths as inner
 import build_paths as base
 import moon_gravity as mg
 import small_worlds as sw
-from build_paths import CALCULATED, EARTH, text_of
+from build_paths import CALCULATED, EARTH, TRACKED, text_of
 
 MOON = mg.MOON
 MOON_KM = moon_paths.MOON_KM
@@ -164,7 +166,7 @@ def row_state(m, row):
     """(time, state from Earth's center, the row's own center) of a row."""
     body = MOON if row["body"] == "Moon" else EARTH
     t, s = mg.from_table(dict(get=row["get"], lat=row["lat"], lon=row["lon"], alt_nmi=row["alt_nmi"], v_fps=row["v_fps"], fpa=row["fpa"], hdg=row["hdg"]),
-                         body, m["rangeZeroUtc"], m.get("siteRadiusKm"))
+                         body, m["rangeZeroUtc"], m.get("siteRadiusKm"), m.get("moonNorth") == "moon")
     if body == EARTH and m.get("earthHeightsFrom") == "launchPad":
         # Apollo 13's table: "Altitude above launch pad": from Earth's center, the pad's distance from it and the height, not the height above the ellipsoid
         pad = m["launchPad"]
@@ -452,10 +454,56 @@ class FromHorizons:
         return self.series.at(np.clip(np.atleast_1d(t), self.ta, self.tb))
 
 
+class Tracked:
+    """A stretch of a tracked path in a file for NASA's toolkit, from Earth's center: one part of the file's cover (between its gaps). The file counts its own
+    seconds from UTC as its notes say ("fileEtMinusUtc": apollo15-1.bsp's begin at 1971 JUL 30 01:00:41.672 ET for 01:00 UTC, with the leap seconds of 1996); the
+    app counts them by Delta T (app_et). A UTC time is looked up in the file at the file's count of it."""
+    def __init__(self, spec, ta_file, tb_file):
+        self.spec, self.body = spec, spec["naif"]
+        utc = lambda e: sp.timout(e - spec["fileEtMinusUtc"], "YYYY-MM-DDTHR:MN:SC.### ::TDB")
+        middle = (ta_file + tb_file) / 2
+        self.shift = middle - app_et(utc(middle))       # the file's count minus the app's, for the same UTC
+        self.ta, self.tb = ta_file - self.shift, tb_file - self.shift
+        self.way = f"tracked: {spec['source']}"
+        self.names = (f"tracked from {utc(ta_file)[:16].replace('T', ' ')} UTC", f"to {utc(tb_file)[:16].replace('T', ' ')} UTC")
+
+    @staticmethod
+    def of(m, craft):
+        spec = craft["tracked"]
+        path = os.path.join(base.CACHE, f"{m['mission']}-kernels", spec["file"])
+        mg.load()
+        sp.furnsh(path)
+        cover = sp.spkcov(path, spec["naif"])
+        windows = [sp.wnfetd(cover, k) for k in range(sp.wncard(cover))]
+        out = [Tracked(spec, a + 0.01, b - 0.01) for a, b in windows]
+        zero = mg.et(m["rangeZeroUtc"])
+        for w in out:
+            w.path = path
+            for cut in spec.get("cutAt", []):
+                # a burn the file's fit does not have (apollo15-1.bsp coasts on through the circularization): the file is used up to its ignition
+                t = zero + mg.seconds_of(cut["get"])
+                if w.ta < t < w.tb:
+                    w.tb, w.names = t, (w.names[0], f"{cut['event']} ({cut['get']})")
+        return out
+
+    def state(self, t):
+        try:
+            own = sp.spkgeo(self.body, t + self.shift, "ECLIPJ2000", MOON)[0]
+        except sp.stypes.SpiceyError:       # another tool's step cleared the toolkit's files
+            mg.load()
+            sp.furnsh(self.path)
+            own = sp.spkgeo(self.body, t + self.shift, "ECLIPJ2000", MOON)[0]
+        return own + moon_state(t)
+
+    def at(self, t):
+        return np.array([self.state(x)[:3] for x in np.atleast_1d(np.asarray(t, float))])
+
+
 def build_craft(m, craft, built, place):
     """The craft's path as parts that join end to end, with a gap between parts where it is docked with another craft."""
     rows = rows_of(m, craft["id"])
     states = [state_at(m, r, built) for r in rows]
+    tracked = Tracked.of(m, craft) if craft.get("tracked") else []
     parts, pieces = [], []
     zero = mg.et(m["rangeZeroUtc"])
     if craft.get("liftsOffFrom"):
@@ -479,6 +527,23 @@ def build_craft(m, craft, built, place):
             print(f"  {names[0]:42} -> {names[1]:42} docked: no path of its own", flush=True)
             parts.append(pieces)
             pieces = []
+            continue
+        inside = [w for w in tracked if ta < w.ta and w.tb < tb]
+        if inside and how != "powered":
+            # the tracked stretches between these rows: coasts aimed at their ends, and each taken as it is
+            ends = [(ta, sa, names[0])]
+            for w in inside:
+                ends.append((w.ta, w.state(w.ta), w.names[0]))
+                ends.append((w.tb, w.state(w.tb), w.names[1]))
+            ends.append((tb, sb, names[1]))
+            for k in range(0, len(ends), 2):
+                (t0, s0, n0), (t1, s1, n1) = ends[k], ends[k + 1]
+                piece = Coast(t0, s0, t1, s1, (n0, n1))
+                pieces.append(piece)
+                print(f"  {n0:42} -> {n1:42} {piece.way}: start {piece.start_ms:.2f} m/s, end {piece.end_ms:.2f} m/s, halves meet {piece.meet_km:.1f} km", flush=True)
+                if k // 2 < len(inside):
+                    pieces.append(inside[k // 2])
+                    print(f"  {inside[k // 2].names[0]:42} -> {inside[k // 2].names[1]:42} {inside[k // 2].way}", flush=True)
             continue
         piece = Powered(ta, sa, tb, sb, names) if how == "powered" else Coast(ta, sa, tb, sb, names)
         pieces.append(piece)
@@ -543,7 +608,12 @@ def build(key):
             start, end = pieces[0].ta, pieces[-1].tb
             moon_samples = type("FromMoon", (), {"at": lambda self, t, flown=flown: flown.at(t, MOON)})()
             windows = [(MOON, a, b) for a, b in moon_paths.near_the_moon(moon_samples, start, end)] + [(EARTH, start, end)]
-            stretches = sw.stretches(place, craft["naif"], [(start, flown, CALCULATED, m["report"])], windows, end)
+            labels = [(start, flown, CALCULATED, m["report"])]
+            for p in pieces:
+                if isinstance(p, Tracked):
+                    labels += [(p.ta, flown, TRACKED, p.spec["source"]), (p.tb, flown, CALCULATED, m["report"])]
+            labels = [x for x in labels if x[0] < end - 1]
+            stretches = sw.stretches(place, craft["naif"], labels, windows, end)
             fitted += inner.fitted(stretches)
         built[craft["id"]] = Flown(m["report"], [p for pieces in parts for p in pieces])
         tracks.append((craft["naif"], fitted))
@@ -591,7 +661,11 @@ def write_credits(m, place, report, unused=()):
              f"`{place.key}.paths` is made by `tools/missions/{place.tool}` from `tools/missions/apollo/{m['mission']}.json`, and the tool also writes this page down to the event sources.",
              "Dates are TDB, about a minute ahead of UTC, unless marked UTC.", "",
              f"Credit: NASA. {m['report']} ({m['url']}).", "", *m["intro"], "",
-             "**All of it is calculated (dashed):** no tracked path of it was published. Between two rows of the report's table \"Trajectory Parameters\" a coast follows",
+             *([f"**All of it is calculated (dashed),** but {', '.join(c['name'] for c in m['craft'] if c.get('tracked'))} where it was tracked (solid): "
+                f"{'; '.join(c['tracked']['source'] for c in m['craft'] if c.get('tracked'))}. There the tracked path is taken as it is, and the coasts on either side are aimed",
+                "at its ends, through both places, so that they join it exactly. Elsewhere, between two rows of the report's table \"Trajectory Parameters\" a coast follows"]
+              if any(c.get("tracked") for c in m["craft"]) else
+               ["**All of it is calculated (dashed):** no tracked path of it was published. Between two rows of the report's table \"Trajectory Parameters\" a coast follows"]),
              "gravity (Earth, the Moon as GRAIL measured it, and the Sun) through both rows' places, its start speed changed by at most "
              f"{LIMIT_MS:.0f} m/s; or, where that does not work, it is drawn as two halves, one followed on from each row, eased together around where they come closest, which must",
              f"be within {LIMIT_MOON_KM:.0f} km near the Moon and {LIMIT_WAY_KM:.0f} km on the way (the limits the owner approved on 2026-12-21). A burn is a smooth curve from its first row to its last.",
