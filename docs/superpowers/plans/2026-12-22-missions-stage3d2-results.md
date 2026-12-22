@@ -6,9 +6,7 @@
 The Missions tab now has thirty-nine missions. Under **"The Moon"** are nine Apollo missions: **Apollo 8, 10, 11, 12, 13, 14, 15, 16 and 17**. Apollo 10 was
 added after your "Try the Moon's north" (2026-12-22, below).
 
-**Two things wait for you:**
-1. Try part 2, Apollo 10 included.
-2. Say whether the whole Apollo reports should go into git.
+**One thing waits for you:** try part 2, Apollo 10 included. (The whole reports stay out of git: your "Keep only the pages", 2026-12-22.)
 
 Part 3 (Chang'e) is not started.
 
@@ -106,12 +104,11 @@ You said "Try the Moon's north", and that errata might explain the misprints, an
   the report's two burn rows and Horizons only from after the burn (inconsistency 111).
 - **SP-4029 gives the undocking at 98:29:20**; the report and its table say 98:11:57, and the row's place fits 98:11:57 (110). The app uses the report's.
 
-## For you to decide
+## Decided
 
-**The whole reports in git.**
-- Now in git: the pages that were read, 4.5 MB.
-- Not in git: the whole reports, in `private/apollo-reports/`. Nine files, 61 MB together.
-- Shall I add the whole reports to git, or keep only the pages?
+**The whole reports stay out of git** (your "Keep only the pages", 2026-12-22):
+- in git: the pages that were read, now 5.0 MB with Boeing's two;
+- not in git: the whole reports and Boeing's document, in `private/apollo-reports/` on this computer only.
 
 ## Measured for Apollo 10 (2026-12-22)
 

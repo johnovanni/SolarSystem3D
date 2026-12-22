@@ -8,12 +8,13 @@ in grey at 3x and written to docs/research/apollo-reports/MISSION/page-NNN.png; 
 docs/research/apollo-reports/README.md, says what each page gave. The whole report is copied to private/apollo-reports/, which git does not keep. The reports
 are works of the US government (NASA), in the public domain; a contractor's report made for NASA and published by it ("otherDocuments") is kept the same way.
 """
-import glob, json, os, shutil
+import datetime, glob, hashlib, json, os, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SOURCE = os.path.join(ROOT, "tools", "missions", ".cache", "apollo-reports")
 KEPT = os.path.join(ROOT, "docs", "research", "apollo-reports")
 WHOLE = os.path.join(ROOT, "private", "apollo-reports")
+FILES = []      # (name in private/apollo-reports, where it came from, what it is): listed in the index with size, date and fingerprint
 
 
 def keep(m):
@@ -23,6 +24,7 @@ def keep(m):
     os.makedirs(WHOLE, exist_ok=True)
     path = os.path.join(SOURCE, m["reportFile"])
     shutil.copy2(path, os.path.join(WHOLE, f"{m['mission']}-{os.path.basename(path)}"))
+    FILES.append((f"{m['mission']}-{os.path.basename(path)}", m["url"], m["report"]))
     lines = [f"## {m['title']}", "", f"{m['report']}: {m['url']}", ""]
     if path.endswith(".htm"):
         shutil.copy2(path, os.path.join(folder, os.path.basename(path)))
@@ -42,6 +44,7 @@ def keep(m):
         # another document that set a misprinted figure right (Apollo 10: Boeing's postflight trajectory of the Saturn V), its pages kept the same way
         other = pdfium.PdfDocument(os.path.join(SOURCE, doc["file"]))
         shutil.copy2(os.path.join(SOURCE, doc["file"]), os.path.join(WHOLE, f"{m['mission']}-{os.path.basename(doc['file'])}"))
+        FILES.append((f"{m['mission']}-{os.path.basename(doc['file'])}", doc["url"], doc["title"]))
         lines += ["", f"{doc['title']}: {doc['url']}", ""]
         for p in doc["pages"]:
             name = f"{doc['prefix']}-page-{p['page']:03d}.png"
@@ -63,8 +66,18 @@ def main():
             "mission's credits page (src/SolarSystem3D.Core/Data/Embedded/Missions/APOLLO*-CREDITS.md) says why, and docs/research/scientific-inconsistencies.md",
             "lists what disagrees. The reports are works of the US government (NASA), in the public domain. The whole reports are kept outside git, in",
             "private/apollo-reports/. Written by tools/missions/keep_report_pages.py.", ""]
+    whole = ["## The whole files", "",
+             "Each whole report or document is kept outside git, in private/apollo-reports/ on the owner's computer, under the name below. To find it again,",
+             "download it from its address; its SHA-256 fingerprint (`Get-FileHash` in PowerShell, `sha256sum` elsewhere) shows whether the copy is the same file.",
+             "The date is when it was downloaded.", "",
+             "| File | Size | Downloaded | Address | What it is | SHA-256 |", "|---|---|---|---|---|---|"]
+    for name, url, what in FILES:
+        path = os.path.join(WHOLE, name)
+        digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        day = datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()
+        whole.append(f"| {name} | {os.path.getsize(path):,} bytes | {day} | {url} | {what} | `{digest}` |")
     with open(os.path.join(KEPT, "README.md"), "w", encoding="utf-8", newline="\n") as out:
-        out.write("\n".join(head + sections))
+        out.write("\n".join(head + sections + whole) + "\n")
 
 
 if __name__ == "__main__":

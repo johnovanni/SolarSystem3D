@@ -85,3 +85,22 @@ Apollo 17 Mission Report, JSC-07904, chapter 3 (Trajectory): https://apollojourn
 - [PDF page 22](apollo17/page-022.png): Table 3-III, trajectory parameters, all rows
 - [PDF page 24](apollo17/page-024.png): Table 3-V, maneuver summary (firing times and changes of speed)
 - [PDF page 27](apollo17/page-027.png): Section 3.3.4, where the ascent stage struck the Moon; section 3.4, the landing place
+
+## The whole files
+
+Each whole report or document is kept outside git, in private/apollo-reports/ on the owner's computer, under the name below. To find it again,
+download it from its address; its SHA-256 fingerprint (`Get-FileHash` in PowerShell, `sha256sum` elsewhere) shows whether the copy is the same file.
+The date is when it was downloaded.
+
+| File | Size | Downloaded | Address | What it is | SHA-256 |
+|---|---|---|---|---|---|
+| apollo8-A08_MissionReport.pdf | 4,326,428 bytes | 2026-12-21 | https://apollojournals.org/alsj/a410/A08_MissionReport.pdf | Apollo 8 Mission Report, MSC-PA-R-69-1, February 1969 | `355d0aedc55edc5b1549b67fd055f6e70604ffbbc341b4357a6d8791f3feb7f3` |
+| apollo10-A10_MissionReport.pdf | 5,984,457 bytes | 2026-12-21 | https://www.ibiblio.org/apollo/Documents/A10_MissionReport.pdf | Apollo 10 Mission Report, MSC-00126, August 1969 | `cfcaacc764b0bcc87e5b6c8e483a18161b4a120f00bb2bc56b5011e00ec8b644` |
+| apollo10-as-505-postflight-trajectory.pdf | 7,802,857 bytes | 2026-12-22 | https://www.ibiblio.org/apollo/Documents/as-505-postflight-trajectory.pdf | Apollo/Saturn V Postflight Trajectory AS-505, D5-15560-5, The Boeing Company, July 17, 1969, for NASA | `c2493b4a56eb380f06763f4fbb0d1d9fe891fa4dc0872756c13d1f3d2b02d2ae` |
+| apollo11-a11mr71.pdf | 5,675,547 bytes | 2026-12-21 | https://apollojournals.org/alsj/a11/a11MIssionReport_1971015566.pdf | Apollo 11 Mission Report, MSC-00171, November 1969 (1971 edition) | `ad1a4cf43e5435716374b5eb5218307b1f1885bfce15b6cdd65e32d22af6012e` |
+| apollo12-A12_MissionReport.pdf | 8,898,073 bytes | 2026-12-21 | https://apollojournals.org/alsj/a12/A12_MissionReport.pdf | Apollo 12 Mission Report, MSC-01855, March 1970 | `8e532702a383f61db463072d50c3c3ed6f92a3988e8aedf555d80c7d0f135934` |
+| apollo13-A13_MissionReport.pdf | 4,612,746 bytes | 2026-12-21 | https://apollojournals.org/alsj/a13/A13_MissionReport.pdf | Apollo 13 Mission Report, MSC-02680, September 1970 | `d97872e1a281bdc93435818b3be3b59edbbd67063c916a7b196fee82908b5778` |
+| apollo14-a14mr06.htm | 44,494 bytes | 2026-12-21 | https://apollojournals.org/alsj/a14/a14mr06.htm | Apollo 14 Mission Report, MSC-04112, March 1971, chapter 6 (Trajectory), in the Apollo Lunar Surface Journal's web edition | `64646e76b3ad9a4140500abbaac6890c7eb5c2eb38870e49cb726f2247344cdf` |
+| apollo15-a15mr-3.htm | 7,257 bytes | 2026-12-21 | https://apollojournals.org/alsj/a15/a15mr-3.htm | Apollo 15 Mission Report, chapter 3 (Trajectory), in the Apollo Lunar Surface Journal's web edition | `036b2059fc1a824c565268032b9875211649a65814be4c0a0f11f287115fe5a2` |
+| apollo16-A16_MissionReport.pdf | 8,603,793 bytes | 2026-12-21 | https://apollojournals.org/alsj/a16/A16_MissionReport.pdf | Apollo 16 Mission Report, MSC-07230, August 1972, chapter 3 (Trajectory) | `0c4ed56d991061e44088c1cef472531e74f646947808829fad10336e0052b19c` |
+| apollo17-A17_MissionReport.pdf | 25,571,538 bytes | 2026-12-21 | https://apollojournals.org/alsj/a17/A17_MissionReport.pdf | Apollo 17 Mission Report, JSC-07904, chapter 3 (Trajectory) | `f22280fdcce520e36a709d51cdbe4b1c052f435e0d7dbba4d4957d3894f58abb` |
