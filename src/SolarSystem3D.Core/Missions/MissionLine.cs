@@ -209,7 +209,9 @@ public sealed class MissionLine
             // On the way down to a small world, the orbits before it would turn with its ground, round and round.
             if (placed is not null && _landing!.IsOnASmallWorld && end >= _landing.FromJd) from = Math.Max(from, _landing.FromJd);
             double shortest = _landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu, kept = double.PositiveInfinity;
-            var stays = frame == _track.WholeFrameId && placed is null ? Stays(from, to, end, _track.Covers(end) ? craft : null, view, ref kept) : null;
+            // Over the ground of the body that the whole path is seen from (Chang'e 5 and 6 land on Earth), the kept stays are turned into its axes, which stand still in them.
+            Matrix3d? still = placed is not null && MissionPace.LongStays(_track).Count > 0 ? _landing!.StillGroundUntil(MissionPace.LongStays(_track)[^1].End) : null;
+            var stays = frame == _track.WholeFrameId && (placed is null || still is not null) ? Stays(from, to, end, _track.Covers(end) ? craft : null, view, ref kept, still) : null;
             var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known, shortest, placed, stays);
             clearance = Math.Min(clearance, kept);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
@@ -244,9 +246,10 @@ public sealed class MissionLine
     /// some 66,000 pieces, which took 300 ms and more to work out at every build while riding along in the cruise. A stay may end dashed, as Juno's does at
     /// Jupiter: its dashed stretches are kept too (<see cref="StayDashes"/>). While another thread still works them out, the stays have no pieces.
     /// </summary>
+    /// <param name="still">The axes that the craft, the view and the line are in, as a matrix to the ecliptic; null for the ecliptic's own, which the kept pieces are in.</param>
     /// <param name="clearance">Set to how near the camera is to any dash or part drawn with fewer pieces: the line is built again when it has moved by a fiftieth of that.</param>
     private List<(double From, double To, List<PathLines.Point> Past, List<PathLines.Point> Future)>? Stays(double from, double to, double end, Vector3d? craft,
-        PathView view, ref double clearance)
+        PathView view, ref double clearance, Matrix3d? still = null)
     {
         var stays = new List<(double, double, List<PathLines.Point>, List<PathLines.Point>)>();
         if (_stays.Ready() is not { } parts)
@@ -257,10 +260,16 @@ public sealed class MissionLine
             return stays;
         }
         if (parts.Count == 0) return null;
+        if (still is { } axes) (craft, view) = (craft is { } c ? axes * c : null, view with { Eye = axes * view.Eye });
         foreach (var stay in parts)
         {
             if (stay.From < from || stay.To > to) continue;
             var (past, future, away) = stay.Pieces(end, craft, view, FewerPiecesFarOff);
+            if (still is { } turned)
+            {
+                var into = turned.Transpose();
+                (past, future) = (past.ConvertAll(p => p with { At = into * p.At }), future.ConvertAll(p => p with { At = into * p.At }));
+            }
             stays.Add((stay.From, stay.To, past, future));
             clearance = Math.Min(clearance, away);
         }

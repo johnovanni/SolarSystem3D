@@ -72,4 +72,12 @@ public class ChangePanelTests(ITestOutputHelper output)
             Assert.InRange((heights.Min() + heights.Max()) / 2, 180, 220);
         }
     }
+
+    /// <summary>The clock stops a day after the landing, to the second. Chang'e 3's end was once 17 seconds too early, and the clock ran past it.</summary>
+    [Theory]
+    [InlineData("change3")]
+    [InlineData("change4")]
+    [InlineData("change5")]
+    [InlineData("change6")]
+    public void TheMissionEndsADayAfterTheLanding(string id) => Assert.Equal(M(id).Main.Landing!.TouchdownUtc.AddDays(1), M(id).EndUtc);
 }

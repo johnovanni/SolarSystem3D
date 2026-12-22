@@ -116,7 +116,7 @@ public static class MissionCatalog
     };
 
     /// <summary>The Chang'e landers' missions end here a day after the landing, when their rovers had driven off: the drives are not drawn.</summary>
-    private static readonly DateTime ChangeThreeEnd = new(2013, 12, 15, 13, 11, 0, DateTimeKind.Utc), ChangeFourEnd = new(2019, 1, 4, 2, 26, 0, DateTimeKind.Utc),
+    private static readonly DateTime ChangeThreeEnd = new(2013, 12, 15, 13, 11, 17, DateTimeKind.Utc), ChangeFourEnd = new(2019, 1, 4, 2, 26, 0, DateTimeKind.Utc),
         ChangeFiveEnd = new(2020, 12, 17, 17, 59, 0, DateTimeKind.Utc), ChangeFiveAscentEnd = new(2020, 12, 7, 23, 30, 0, DateTimeKind.Utc),
         ChangeSixEnd = new(2024, 6, 26, 6, 7, 0, DateTimeKind.Utc), ChangeSixAscentEnd = new(2024, 6, 6, 6, 48, 0, DateTimeKind.Utc);
 

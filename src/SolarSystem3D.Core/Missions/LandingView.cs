@@ -165,6 +165,9 @@ public sealed class LandingView
         return _site.AxesAt(into >= StartDays ? jdTT : FromJd - StartDays / 2 + Math.Pow(Math.Max(0, into), 2) / (2 * StartDays));
     }
 
+    /// <summary>The axes of <see cref="GroundAt"/> while they stand still, if they do until a date and after it; null if they turn by then.</summary>
+    internal Matrix3d? StillGroundUntil(double jdTT) => jdTT <= FromJd - StartDays ? GroundAt(jdTT) : null;
+
     /// <summary>The axes of <see cref="GroundAt"/> as the world is shown now.</summary>
     internal Matrix3d ShownGroundAt(double jdTT) => jdTT >= FromJd && WorldJd(jdTT) is var world && world != jdTT ? _site.AxesAt(world) * _site.AxesAt(jdTT).Transpose() * GroundAt(jdTT) : GroundAt(jdTT);
 
