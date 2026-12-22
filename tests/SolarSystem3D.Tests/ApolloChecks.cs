@@ -86,6 +86,27 @@ internal static class ApolloChecks
         Assert.InRange(km, 0, 0.1);
     }
 
+    /// <summary>
+    /// No craft goes under the Moon's lowest ground (1,727 km from its center), every minute of its path: a blend of two halves on different planes once cut the chord
+    /// (the final review of stage 3D part 2, C2). The landings, lift-offs and impacts are on the ground of their sites, well above that.
+    /// </summary>
+    public static void StaysAboveTheMoon(Mission m, ITestOutputHelper output)
+    {
+        foreach (var craft in m.Craft)
+        {
+            var track = PathData.Default.Track(craft.NaifId);
+            double least = double.MaxValue, at = 0;
+            for (double jd = track.StartJd; jd <= track.EndJd; jd += 1.0 / 1440)
+            {
+                if (!track.Covers(jd)) continue;
+                double km = From(craft, "301", jd).Length;
+                if (km < least) (least, at) = (km, jd);
+            }
+            output.WriteLine($"{craft.Name,-26} at least {least:N1} km from the Moon's center, {AstroTime.FromJulianDayUtc(at):yyyy-MM-dd HH:mm}");
+            Assert.True(least >= 1727, $"{craft.Name}: {least:N1} km from the Moon's center at {AstroTime.FromJulianDayUtc(at):yyyy-MM-dd HH:mm} UTC, under the ground");
+        }
+    }
+
     /// <summary>How many times a craft goes round the Moon between two times of a report.</summary>
     public static double Turns(MissionCraft craft, DateTime from, DateTime to) =>
         PathData.Default.Track(craft.NaifId).TurnsAround(AstroTime.ToJulianDayTT(from), AstroTime.ToJulianDayTT(to));

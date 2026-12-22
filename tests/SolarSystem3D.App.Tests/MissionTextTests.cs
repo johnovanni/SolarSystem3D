@@ -224,9 +224,9 @@ public class MissionTextTests
         Assert.Equal(MissionCatalog.All.Where(m => m.Group == "Mars"), mars);
         Assert.Equal("", missions.NothingFound);
 
-        missions.FindText = "rover"; // the kind of craft, and a place: Chandrayaan-3 carried the rover Pragyan
+        missions.FindText = "rover"; // the kind of craft, and a place: Chandrayaan-3 carried the rover Pragyan, Apollo 15 to 17 the Lunar Roving Vehicle
         Assert.Equal(["The Moon", "Mars"], missions.Groups.Select(g => g.Name));
-        Assert.Equal(["Chandrayaan-3"], missions.Groups[0].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Apollo 15", "Apollo 16", "Apollo 17", "Chandrayaan-3"], missions.Groups[0].Missions.Select(m => m.Mission.Name));
         Assert.Equal(["Mars Pathfinder", "Spirit", "Opportunity", "Curiosity", "Tianwen-1", "Perseverance"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
         missions.FindText = "China";
         Assert.Equal(["Tianwen-1"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));

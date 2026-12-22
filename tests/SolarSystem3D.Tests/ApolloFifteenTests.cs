@@ -17,6 +17,9 @@ public class ApolloFifteenTests(ITestOutputHelper output)
     private static double Jd(string utc) => AstroTime.ToJulianDayTT(DateTime.SpecifyKind(DateTime.Parse(utc, System.Globalization.CultureInfo.InvariantCulture), DateTimeKind.Utc));
 
     [Fact]
+    public void NoCraftGoesUnderTheMoon() => ApolloChecks.StaysAboveTheMoon(M, output);
+
+    [Fact]
     public void PassesThroughEveryRowOfItsTable() => PassesThroughEveryRow(M, output, 30);
 
     [Fact]
@@ -57,6 +60,24 @@ public class ApolloFifteenTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>The solid days are NAIF's file as it is: within 1 km of its places, kept every two hours in the reference by the tool (the final review of stage 3D part 2, I1).</summary>
+    [Fact]
+    public void TheTrackedDaysAreNaifsFile()
+    {
+        var csm = M.CraftFor("csm");
+        int count = 0;
+        foreach (var p in SmallWorldReference.Load(M.Id).GetProperty("tracked").EnumerateArray())
+        {
+            double jd = p.GetProperty("jdTdb").GetDouble();
+            var want = new AstroCore.Astronomy.Vector3d(p.GetProperty("xKm").GetDouble(), p.GetProperty("yKm").GetDouble(), p.GetProperty("zKm").GetDouble());
+            double km = (From(csm, "301", jd) - want).Length;
+            output.WriteLine($"{AstroTime.FromJulianDayUtc(jd):yyyy-MM-dd HH:mm}: {km * 1000:F0} m");
+            Assert.InRange(km, 0, 1);
+            count++;
+        }
+        Assert.InRange(count, 20, 40);
+    }
+
     /// <summary>SP-4029: "74 lunar orbits lasting 145 hours 12 minutes 41.68 seconds", from lunar orbit insertion to transearth injection.</summary>
     [Fact]
     public void EndeavourGoes74TimesRoundTheMoon()
@@ -69,7 +90,7 @@ public class ApolloFifteenTests(ITestOutputHelper output)
     [Fact]
     public void ItsEventsAreAsTheReportGives()
     {
-        Assert.Equal(["Launch", "Into orbit", "A lower orbit", "Tracked", "Falcon separates", "The way down", "Landing", "Lift-off", "Docking", "The ascent stage strikes the Moon",
+        Assert.Equal(["Launch", "Into orbit", "A lower orbit", "Tracked", "Falcon separates", "The way down", "Landing", "Lift-off", "Docking", "Impact on the Moon",
                       "A small satellite", "Toward home", "Home"], M.Events.Select(e => e.Name));
         Assert.Equal(LandingSites.Falcon.TouchdownUtc, M.Events.Single(e => e.Name == "Landing").Utc);
         foreach (string text in new[] { "apollo 15", "scott", "worden", "irwin", "hadley", "falcon", "endeavour" })

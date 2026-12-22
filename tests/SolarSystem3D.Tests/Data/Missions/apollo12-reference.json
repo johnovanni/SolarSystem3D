@@ -503,7 +503,7 @@
    "way": "in orbit, 2.0 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 80.669,
+   "meetKm": 89.364,
    "nearMoon": true
   },
   {
@@ -513,7 +513,7 @@
    "way": "in orbit, 10.2 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 10.23,
+   "meetKm": 13.45,
    "nearMoon": true
   },
   {
@@ -533,7 +533,7 @@
    "way": "in orbit, 5.7 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 2.936,
+   "meetKm": 7.228,
    "nearMoon": true
   },
   {
@@ -543,7 +543,7 @@
    "way": "in orbit, 13.0 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 69.443,
+   "meetKm": 82.291,
    "nearMoon": true
   },
   {
@@ -553,7 +553,7 @@
    "way": "in orbit, 1.2 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 0.273,
+   "meetKm": 5.718,
    "nearMoon": true
   },
   {
@@ -563,7 +563,7 @@
    "way": "in orbit, 5.6 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 1.002,
+   "meetKm": 2.74,
    "nearMoon": true
   },
   {
@@ -573,7 +573,7 @@
    "way": "in orbit, 6.8 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 8.762,
+   "meetKm": 26.249,
    "nearMoon": true
   },
   {
@@ -613,7 +613,7 @@
    "way": "two halves eased together",
    "startMs": 23.943,
    "endMs": 30.49,
-   "meetKm": 18.771,
+   "meetKm": 25.905,
    "nearMoon": false
   },
   {

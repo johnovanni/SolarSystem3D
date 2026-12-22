@@ -62,7 +62,9 @@
   "**Apollo 14 lowered its orbit with the lunar module still docked:** the descent orbit insertion is a row of both.",
   "**The docking row** (143:32:50.5) is not used: it is printed at 161.87 W, about 120 degrees from where the craft was; the ascent stage docks where Kitty Hawk's path is then.",
   "**The way out of lunar orbit:** the separation row and both transearth injection rows are not used. The burn's ignition is followed on from the lunar module jettison; its end is moved along the way the craft goes as the maneuver summary's 3,460.6 ft/s over 149.2 s would, with the speed that takes it to the third midcourse correction: the burn's result read from where the craft went next.",
-  "**The vernier adjustment** (141:56:49.4) is not used: it disagrees with terminal phase initiation 34 minutes later by 409 m/s; the ascent stage reaches orbit as followed back from that."
+  "**The vernier adjustment** (141:56:49.4) is not used: from it to terminal phase initiation 34 minutes later the craft would need 45.5 m/s at the start, over the limits; the ascent stage reaches orbit as followed back from that.",
+  "**The lunar module jettison row** (145:44:58.0) is not used: its heading is printed 281.9 where the plane change puts Kitty Hawk at 290.0; the ascent stage is cast off where Kitty Hawk's path is, and the transearth burn's ignition is followed on from the plane change.",
+  "**The ascent stage's rows** (from the vernier adjustment to the impact) count headings from the Moon's own north, as Apollo 16's and 17's do, while the command module's rows count from Earth's: with Earth's north the three disagree with each other by 377 to 409 m/s."
  ],
  "rows": [
   {
@@ -204,9 +206,9 @@
    "alt_nmi": 64.2,
    "v_fps": 5458.5,
    "fpa": 1.3,
-   "hdg": 338.18,
+   "hdg": 238.18,
    "page": "Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm)",
-   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report)"
+   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report); the heading is printed 338.18, read as 238.18: followed back from the descent orbit insertion the craft's heading is 238.19 at that place, with the other figures within 0.04 degree, 0.1 n mi and 0.8 ft/s (found by the final review's stricter check of 2026-12-22)"
   },
   {
    "craft": "csm",
@@ -347,9 +349,10 @@
    "fpa": 0.52,
    "hdg": 282.1,
    "page": "Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm)",
-   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report)",
+   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report); its heading counts from the Moon's own north, unlike the command module's rows: with Earth's north these three rows disagree with each other by 377 to 409 m/s, with the Moon's by 45 to 58 m/s, about the terminal phase burns (found 2026-12-22)",
    "use": false,
-   "why": "34 minutes before terminal phase initiation it disagrees with it by 409 m/s, or 404 km for two halves; printed to a decimal less than the other rows"
+   "why": "34 minutes before terminal phase initiation, even with the Moon's north (the ascent stage's rows count from it) the craft would need 45.5 m/s at the start and arrive 47.2 m/s off, over the limits; printed to a decimal less than the other rows",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -363,7 +366,8 @@
    "fpa": 0.73,
    "hdg": 265.0,
    "page": "Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm)",
-   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report)"
+   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report); its heading counts from the Moon's own north, unlike the command module's rows: with Earth's north these three rows disagree with each other by 377 to 409 m/s, with the Moon's by 45 to 58 m/s, about the terminal phase burns (found 2026-12-22)",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -377,7 +381,8 @@
    "fpa": -0.002,
    "hdg": 265.5,
    "page": "Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm)",
-   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report)"
+   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report); its heading counts from the Moon's own north, unlike the command module's rows: with Earth's north these three rows disagree with each other by 377 to 409 m/s, with the Moon's by 45 to 58 m/s, about the terminal phase burns (found 2026-12-22)",
+   "north": "moon"
   },
   {
    "craft": "csm",
@@ -422,7 +427,18 @@
    "fpa": 0.133,
    "hdg": 281.9,
    "page": "Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm)",
-   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report)"
+   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report)",
+   "use": false,
+   "why": "its heading is printed 281.9; followed on from the plane change Kitty Hawk's heading there is 290.0, with the other figures agreeing (within 0.4 degree, 0.2 n mi, 0.4 ft/s): two halves through it are 257 km apart where eased (found by the final review's stricter check of 2026-12-22)"
+  },
+  {
+   "craft": "ascent",
+   "event": "Lunar module jettison (from Kitty Hawk)",
+   "get": "145:44:58.0",
+   "stateOf": "csm",
+   "body": "Moon",
+   "page": "Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm)",
+   "read": "the printed row is not used: the ascent stage is cast off where Kitty Hawk's path is then"
   },
   {
    "craft": "csm",
@@ -452,8 +468,9 @@
    "fpa": 0.018,
    "hdg": 267.3,
    "page": "Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm)",
-   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report)",
-   "next": "powered"
+   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report); its heading counts from the Moon's own north, as the ascent stage's other rows (found 2026-12-22)",
+   "next": "powered",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -467,7 +484,8 @@
    "fpa": 0.019,
    "hdg": 267.7,
    "page": "Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm)",
-   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report)"
+   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report); its heading counts from the Moon's own north, as the ascent stage's other rows (found 2026-12-22)",
+   "north": "moon"
   },
   {
    "craft": "ascent",
@@ -481,7 +499,8 @@
    "fpa": -3.685,
    "hdg": 281.7,
    "page": "Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm)",
-   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report)"
+   "read": "text of the web page (typed by the Apollo Lunar Surface Journal from the report); its heading counts from the Moon's own north, as the ascent stage's other rows (found 2026-12-22)",
+   "north": "moon"
   },
   {
    "craft": "csm",
@@ -503,10 +522,10 @@
    "craft": "csm",
    "event": "Transearth injection, ignition (followed)",
    "get": "148:36:02.3",
-   "followedFrom": "Lunar module jettison",
+   "followedFrom": "Command and service module plane change, cutoff",
    "body": "Moon",
    "page": "Table 6-I: transearth injection 148:36:02, firing time 149.2 s",
-   "read": "text of the web page; the printed row is not used: the place and speed followed on from the lunar module jettison, under gravity",
+   "read": "text of the web page; the printed row is not used: the place and speed followed on from the plane change's cutoff, under gravity (the jettison row is not used)",
    "next": "powered"
   },
   {

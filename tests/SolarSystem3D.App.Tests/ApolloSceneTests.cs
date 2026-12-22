@@ -91,7 +91,7 @@ public class ApolloSceneTests(ITestOutputHelper output)
         s.Seconds(1);
         var ascent = s.Missions.CraftChoices.Single(c => c.Craft.Id == "ascent");
         Assert.False(ascent.CanFollow);
-        Assert.Equal("Eagle's ascent stage is docked with Columbia until 23:41 UTC on July 21, 1969.", ascent.Reason);
-        Assert.Equal("Eagle's ascent stage is docked with Columbia until 23:41 UTC on July 21, 1969.", s.Missions.CraftNote);
+        Assert.Equal("Eagle's ascent stage is docked with Columbia until 23:41 UTC.", ascent.Reason);
+        Assert.Equal("Eagle's ascent stage is docked with Columbia until 23:41 UTC.", s.Missions.CraftNote);
     });
 }

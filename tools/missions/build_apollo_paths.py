@@ -42,7 +42,8 @@ LIMIT_MS = 30.0             # the most a coast's start speed may change, and its
 LIMIT_MOON_KM = 200.0       # the most two halves may meet apart within MOON_KM of the Moon
 LIMIT_WAY_KM = 800.0        # and elsewhere
 STEP = 60.0                 # seconds between the places kept of a coast; cubic between them, under a meter off
-EASE_LEAST = 1800.0         # two halves are eased together over at least this many seconds
+EASE_LEAST = 1800.0
+GROUND_LEAST_KM = 1727.0    # the Moon's lowest ground is about 1,728.6 km from its center (LOLA, in the South Pole-Aitken basin); a coast may not go below         # two halves are eased together over at least this many seconds
 DAY = 86400.0
 
 
@@ -166,7 +167,7 @@ def row_state(m, row):
     """(time, state from Earth's center, the row's own center) of a row."""
     body = MOON if row["body"] == "Moon" else EARTH
     t, s = mg.from_table(dict(get=row["get"], lat=row["lat"], lon=row["lon"], alt_nmi=row["alt_nmi"], v_fps=row["v_fps"], fpa=row["fpa"], hdg=row["hdg"]),
-                         body, m["rangeZeroUtc"], m.get("siteRadiusKm"), m.get("moonNorth") == "moon")
+                         body, m["rangeZeroUtc"], m.get("siteRadiusKm"), row.get("north", m.get("moonNorth")) == "moon")
     if body == EARTH and m.get("earthHeightsFrom") == "launchPad":
         # Apollo 13's table: "Altitude above launch pad": from Earth's center, the pad's distance from it and the height, not the height above the ellipsoid
         pad = m["launchPad"]
@@ -283,6 +284,8 @@ class Coast:
         for way in (("halves", "through") if self.turns > 1 else ("through", "halves")):
             said = self.through() if way == "through" else self.two_halves()
             if said is None:
+                said = self.under_the_moon()
+            if said is None:
                 return
             tried.append(said)
         raise SystemExit(f"{names[0]} -> {names[1]}: {'; '.join(tried)}: stop.")
@@ -306,18 +309,35 @@ class Coast:
         t = np.linspace(ta, tb, 401)
         gaps = np.linalg.norm(halves[0].at(t) - halves[1].at(t), axis=1)
         k = int(np.argmin(gaps))
-        meet_t, meet_km = float(t[k]), float(gaps[k])
+        meet_t = float(t[k])
+        width = max(EASE_LEAST, min(meet_t - ta, tb - meet_t, (tb - ta) / 4))
+        ease = (max(ta, meet_t - width), min(tb, meet_t + width))
+        if ease[1] - ease[0] < min(EASE_LEAST, tb - ta):
+            ease = (ta, tb) if tb - ta <= EASE_LEAST else (ease[0], ease[0] + EASE_LEAST) if ease[0] + EASE_LEAST <= tb else (tb - EASE_LEAST, tb)
+        # the limit is on the largest gap where the two are eased together, where the drawn path may be that far from either: two orbits on different planes or at
+        # different places cross somewhere, and their closest point says nothing (the final review of stage 3D part 2, C1: Apollo 14's insertion coast came within
+        # 5.9 km at one moment and was 3,051 km apart where eased)
+        inside = (t >= ease[0]) & (t <= ease[1])
+        meet_km = float(gaps[inside].max())
         near = near_moon(np.r_[halves[0].at(meet_t)[0], 0, 0, 0], meet_t)
         limit = LIMIT_MOON_KM if near else LIMIT_WAY_KM
         if meet_km > limit:
-            return f"the two halves come no closer than {meet_km:.1f} km, over {limit:.0f} km"
-        self.halves, self.samples, self.meet_t, self.meet_km, self.near = halves, None, meet_t, meet_km, near
-        width = max(EASE_LEAST, min(meet_t - ta, tb - meet_t, (tb - ta) / 4))
-        self.ease = (max(ta, meet_t - width), min(tb, meet_t + width))
-        if self.ease[1] - self.ease[0] < min(EASE_LEAST, tb - ta):
-            self.ease = (ta, tb) if tb - ta <= EASE_LEAST else (self.ease[0], self.ease[0] + EASE_LEAST) if self.ease[0] + EASE_LEAST <= tb else (tb - EASE_LEAST, tb)
+            return f"the two halves are up to {meet_km:.1f} km apart where they are eased together, over {limit:.0f} km"
+        self.halves, self.samples, self.meet_t, self.meet_km, self.near, self.ease = halves, None, meet_t, meet_km, near, ease
         self.way = f"in orbit, {self.turns:.1f} times round: two halves eased together" if self.turns > 1 else "two halves eased together"
         self.miss_km = 0.0
+        return None
+
+    def under_the_moon(self):
+        """None, or how a coast goes below the Moon's lowest ground (GROUND_LEAST_KM from its center): a blend of halves on two planes cuts the chord (the final
+        review of stage 3D part 2, C2: Apollo 14's Kitty Hawk 103 km under the Moon)."""
+        t = np.arange(self.ta, self.tb, STEP)
+        if not len(t):
+            return None
+        least = min(np.linalg.norm(p - moon_state(x)[:3]) for x, p in zip(t, self.at(t)))
+        self.least_moon_km = float(least)
+        if least < GROUND_LEAST_KM:
+            return f"drawn so, it comes {least:,.1f} km from the Moon's center, under its lowest ground ({GROUND_LEAST_KM:,.0f} km)"
         return None
 
     @staticmethod
@@ -540,20 +560,20 @@ def build_craft(m, craft, built, place):
                 (t0, s0, n0), (t1, s1, n1) = ends[k], ends[k + 1]
                 piece = Coast(t0, s0, t1, s1, (n0, n1))
                 pieces.append(piece)
-                print(f"  {n0:42} -> {n1:42} {piece.way}: start {piece.start_ms:.2f} m/s, end {piece.end_ms:.2f} m/s, halves meet {piece.meet_km:.1f} km", flush=True)
+                print(f"  {n0:42} -> {n1:42} {piece.way}: start {piece.start_ms:.2f} m/s, end {piece.end_ms:.2f} m/s, halves apart {piece.meet_km:.1f} km", flush=True)
                 if k // 2 < len(inside):
                     pieces.append(inside[k // 2])
                     print(f"  {inside[k // 2].names[0]:42} -> {inside[k // 2].names[1]:42} {inside[k // 2].way}", flush=True)
             continue
         piece = Powered(ta, sa, tb, sb, names) if how == "powered" else Coast(ta, sa, tb, sb, names)
         pieces.append(piece)
-        print(f"  {names[0]:42} -> {names[1]:42} {piece.way}" + (f": start {piece.start_ms:.2f} m/s, end {piece.end_ms:.2f} m/s, halves meet {piece.meet_km:.1f} km"
+        print(f"  {names[0]:42} -> {names[1]:42} {piece.way}" + (f": start {piece.start_ms:.2f} m/s, end {piece.end_ms:.2f} m/s, halves apart {piece.meet_km:.1f} km"
                                                                    if isinstance(piece, Coast) else ""), flush=True)
     if craft.get("horizons"):
         tail = FromHorizons(place, f"{craft['id']}-horizons", craft["horizons"])
         names = (f"{rows[-1]['event']} ({rows[-1]['get']})", tail.names[0])
         join = Coast(states[-1][0], states[-1][1], tail.ta, tail.start_state(), names)
-        print(f"  {names[0]:42} -> {names[1]:42} {join.way}: start {join.start_ms:.2f} m/s, end {join.end_ms:.2f} m/s, halves meet {join.meet_km:.1f} km", flush=True)
+        print(f"  {names[0]:42} -> {names[1]:42} {join.way}: start {join.start_ms:.2f} m/s, end {join.end_ms:.2f} m/s, halves apart {join.meet_km:.1f} km", flush=True)
         pieces += [join, tail]
     if craft.get("landsAt"):
         site = craft["landsAt"]
@@ -669,7 +689,7 @@ def write_credits(m, place, report, unused=()):
              "gravity (Earth, the Moon as GRAIL measured it, and the Sun) through both rows' places, its start speed changed by at most "
              f"{LIMIT_MS:.0f} m/s; or, where that does not work, it is drawn as two halves, one followed on from each row, eased together around where they come closest, which must",
              f"be within {LIMIT_MOON_KM:.0f} km near the Moon and {LIMIT_WAY_KM:.0f} km on the way (the limits the owner approved on 2026-12-21). A burn is a smooth curve from its first row to its last.",
-             "\"Halves meet\" below is that least distance where the halves were used, and otherwise the distance between them halfway, for comparison.", "",
+             "\"Halves apart\" below is the largest distance between the two halves where they are eased together, where the halves were used, and otherwise the distance between them halfway, for comparison.", "",
              f"It is stored from Earth's center, and from the Moon's within {MOON_KM:,} km of it.", "",
              "## The rows", "", "Each as printed; the page, and how it was read.", "",
              "| Craft | Event | Ref. body | Time from launch | Latitude | Longitude | Height, n mi | Speed, ft/s | Path angle | Heading | Page | Read | Used |",
@@ -682,7 +702,7 @@ def write_credits(m, place, report, unused=()):
             continue
         lines.append(f"| {', '.join(names[c] for c in crew_of(r))} | {r['event']} | {r['body']} | {r['get']} | {r['lat']} | {r['lon']} | {r['alt_nmi']:,} | {r['v_fps']:,} | {r['fpa']} | {r['hdg']} | "
                      f"{r['page']} | {r['read']} | {used} |")
-    lines += ["", "## How each part was made", "", "| Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves meet |", "|---|---|---|---|---|---|---|"]
+    lines += ["", "## How each part was made", "", "| Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |", "|---|---|---|---|---|---|---|"]
     for craft, pieces in report:
         for p in pieces:
             if isinstance(p, Coast):
@@ -704,8 +724,11 @@ def write_reference(m, place, rows, report):
     coasts = [dict(craft=c["naif"], start=p.names[0], end=p.names[1], way=p.way, startMs=round(p.start_ms, 3) if np.isfinite(p.start_ms) else None,
                    endMs=round(p.end_ms, 3) if np.isfinite(p.end_ms) else None, meetKm=round(p.meet_km, 3), nearMoon=bool(p.near))
               for c, pieces in report for p in pieces if isinstance(p, Coast)]
+    # places of a tracked file, every two hours, from the Moon's center: the test compares the written path with the file itself
+    tracked = [dict(craft=c["naif"], jdTdb=base.jd_of(t), **dict(zip(("xKm", "yKm", "zKm"), map(float, from_earth(p.state(t), t, MOON)[:3]))))
+               for c, pieces in report for p in pieces if isinstance(p, Tracked) for t in np.arange(p.ta + 60, p.tb - 60, 7200.0)]
     doc = dict(source=f"written by tools/missions/{place.tool} build; the places of the report's rows, geometric, J2000 ecliptic, km, TDB, from the row's own center",
-               limits=dict(startMs=LIMIT_MS, moonKm=LIMIT_MOON_KM, wayKm=LIMIT_WAY_KM), rows=rows, coasts=coasts)
+               limits=dict(startMs=LIMIT_MS, moonKm=LIMIT_MOON_KM, wayKm=LIMIT_WAY_KM), rows=rows, coasts=coasts, tracked=tracked)
     with open(place.reference, "w", encoding="utf-8", newline="\n") as f:
         json.dump(doc, f, indent=1, ensure_ascii=False)
         f.write("\n")

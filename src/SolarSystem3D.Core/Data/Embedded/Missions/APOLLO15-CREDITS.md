@@ -13,7 +13,7 @@ where its descent stage stays. **Falcon's ascent stage** (-915510), from its lif
 at its ends, through both places, so that they join it exactly. Elsewhere, between two rows of the report's table "Trajectory Parameters" a coast follows
 gravity (Earth, the Moon as GRAIL measured it, and the Sun) through both rows' places, its start speed changed by at most 30 m/s; or, where that does not work, it is drawn as two halves, one followed on from each row, eased together around where they come closest, which must
 be within 200 km near the Moon and 800 km on the way (the limits the owner approved on 2026-12-21). A burn is a smooth curve from its first row to its last.
-"Halves meet" below is that least distance where the halves were used, and otherwise the distance between them halfway, for comparison.
+"Halves apart" below is the largest distance between the two halves where they are eased together, where the halves were used, and otherwise the distance between them halfway, for comparison.
 
 It is stored from Earth's center, and from the Moon's within 66,000 km of it.
 
@@ -66,7 +66,7 @@ Each as printed; the page, and how it was read.
 
 ## How each part was made
 
-| Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves meet |
+| Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |
 |---|---|---|---|---|---|---|
 | Endeavour | Translunar injection (2:56:03.6) | Command and service module/S-IVB separation (3:22:27.2) | through both places | 27.1 m/s | 11.0 m/s | 27.9 km apart |
 | Endeavour | Command and service module/S-IVB separation (3:22:27.2) | Command and service module/lunar module ejection from S-IVB (4:18:01.2) | through both places | 7.9 m/s | 1.2 m/s | 14.3 km apart |
@@ -77,17 +77,17 @@ Each as printed; the page, and how it was read.
 | Endeavour | Second midcourse correction, cutoff (73:31:15.7) | Scientific instrument module door jettison (74:06:47.1) | through both places | 9.1 m/s | 9.2 m/s | 19.5 km apart |
 | Endeavour | Scientific instrument module door jettison (74:06:47.1) | Lunar orbit insertion, ignition (78:31:46.7) | through both places | 0.2 m/s | 4.1 m/s | 22.3 km apart |
 | Endeavour | Lunar orbit insertion, ignition (78:31:46.7) | Lunar orbit insertion, cutoff (78:38:25.1) | a burn: smooth from one row to the next | | | |
-| Endeavour | Lunar orbit insertion, cutoff (78:38:25.1) | Descent orbit insertion, ignition (82:39:49.1) | in orbit, 1.9 times round: two halves eased together | not tried (in orbit) |  | 11.9 km apart |
+| Endeavour | Lunar orbit insertion, cutoff (78:38:25.1) | Descent orbit insertion, ignition (82:39:49.1) | in orbit, 1.9 times round: two halves eased together | not tried (in orbit) |  | 17.2 km apart |
 | Endeavour | Descent orbit insertion, ignition (82:39:49.1) | Descent orbit insertion, cutoff (82:40:13.6) | a burn: smooth from one row to the next | | | |
 | Endeavour | Descent orbit insertion, cutoff (82:40:13.6) | tracked from 1971-07-30 01:00 UTC | through both places | 1.8 m/s | 2.5 m/s | 4.9 km apart |
 | Endeavour | tracked from 1971-07-30 01:00 UTC | Circularization, ignition (101:38:59.0) | tracked: NAIF's apollo15-1.bsp (https://naif.jpl.nasa.gov/pub/naif/APOLLO/kernels/spk/), Endeavour in lunar orbit as fitted to its tracking by A. Konopliv (JPL) for M. Davies (RAND), 1971-07-30 01:00 to 08-01 14:30 UTC, but for half an hour from 20:00 on July 30 | | | |
 | Endeavour | Circularization, ignition (101:38:59.0) | tracked from 1971-07-30 20:30 UTC | through both places | 21.0 m/s | 2.1 m/s | 92.0 km apart |
 | Endeavour | tracked from 1971-07-30 20:30 UTC | to 1971-08-01 14:29 UTC | tracked: NAIF's apollo15-1.bsp (https://naif.jpl.nasa.gov/pub/naif/APOLLO/kernels/spk/), Endeavour in lunar orbit as fitted to its tracking by A. Konopliv (JPL) for M. Davies (RAND), 1971-07-30 01:00 to 08-01 14:30 UTC, but for half an hour from 20:00 on July 30 | | | |
-| Endeavour | to 1971-08-01 14:29 UTC | Command and service module plane change, ignition (165:11:32.7) | in orbit, 10.3 times round: two halves eased together | not tried (in orbit) |  | 21.9 km apart |
+| Endeavour | to 1971-08-01 14:29 UTC | Command and service module plane change, ignition (165:11:32.7) | in orbit, 10.3 times round: two halves eased together | not tried (in orbit) |  | 24.7 km apart |
 | Endeavour | Command and service module plane change, ignition (165:11:32.7) | Command and service module plane change, cutoff (165:11:51.0) | a burn: smooth from one row to the next | | | |
-| Endeavour | Command and service module plane change, cutoff (165:11:51.0) | Docking (173:36:25.5) | in orbit, 4.3 times round: two halves eased together | not tried (in orbit) |  | 34.9 km apart |
-| Endeavour | Docking (173:36:25.5) | Lunar module jettison (179:30:01.4) | in orbit, 3.0 times round: two halves eased together | not tried (in orbit) |  | 8.7 km apart |
-| Endeavour | Lunar module jettison (179:30:01.4) | Shaping maneuver, ignition (221:20:48.0) | in orbit, 21.2 times round: two halves eased together | not tried (in orbit) |  | 1.9 km apart |
+| Endeavour | Command and service module plane change, cutoff (165:11:51.0) | Docking (173:36:25.5) | in orbit, 4.3 times round: two halves eased together | not tried (in orbit) |  | 35.5 km apart |
+| Endeavour | Docking (173:36:25.5) | Lunar module jettison (179:30:01.4) | in orbit, 3.0 times round: two halves eased together | not tried (in orbit) |  | 15.0 km apart |
+| Endeavour | Lunar module jettison (179:30:01.4) | Shaping maneuver, ignition (221:20:48.0) | in orbit, 21.2 times round: two halves eased together | not tried (in orbit) |  | 13.3 km apart |
 | Endeavour | Shaping maneuver, ignition (221:20:48.0) | Shaping maneuver, cutoff (221:20:51.4) | a burn: smooth from one row to the next | | | |
 | Endeavour | Shaping maneuver, cutoff (221:20:51.4) | Subsatellite launch (222:39:29.1) | through both places | 29.0 m/s | 1.7 m/s | 102.7 km apart |
 | Endeavour | Subsatellite launch (222:39:29.1) | Transearth injection, ignition (223:48:45.8) | through both places | 1.7 m/s | 3.7 m/s | 3.1 km apart |
@@ -97,11 +97,11 @@ Each as printed; the page, and how it was read.
 | Endeavour | Third midcourse correction, cutoff (291:57:12.2) | Command module/service module separation (294:43:55.2) | through both places | 3.8 m/s | 9.2 m/s | 55.0 km apart |
 | Endeavour | Command module/service module separation (294:43:55.2) | Entry (294:58:54.7) | through both places | 13.5 m/s | 25.0 m/s | 16.5 km apart |
 | Endeavour | Entry | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
-| Falcon | Separation (from Endeavour) (100:39:16.2) | Powered descent initiation (104:30:09.4) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 11.0 km apart |
+| Falcon | Separation (from Endeavour) (100:39:16.2) | Powered descent initiation (104:30:09.4) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 14.5 km apart |
 | Falcon | Powered descent initiation | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |
 | Falcon's ascent stage | Lift-off | Ascent stage in orbit | the lift-off: from its landing place, smooth and over the turning Moon | | | |
 | Falcon's ascent stage | Ascent stage in orbit (171:44:34.2) | Terminal phase initiation (172:29:40.0) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
-| Falcon's ascent stage | Terminal phase initiation (172:29:40.0) | Docking (at Endeavour) (173:36:25.5) | two halves eased together | 34.3 m/s | 21.0 m/s | 48.9 km apart |
+| Falcon's ascent stage | Terminal phase initiation (172:29:40.0) | Docking (at Endeavour) (173:36:25.5) | two halves eased together | 34.3 m/s | 21.0 m/s | 170.4 km apart |
 | Falcon's ascent stage | Lunar module jettison (179:30:01.4) | Lunar module ascent stage deorbit, ignition (181:04:19.8) | through both places | 6.2 m/s | 1.5 m/s | 5.0 km apart |
 | Falcon's ascent stage | Lunar module ascent stage deorbit, ignition (181:04:19.8) | Lunar module ascent stage deorbit, cutoff (181:05:42.8) | a burn: smooth from one row to the next | | | |
 | Falcon's ascent stage | Lunar module ascent stage deorbit, cutoff (181:05:42.8) | Lunar module ascent stage impact (181:29:37.0) | through both places | 3.5 m/s | 9.4 m/s | 8.9 km apart |
@@ -123,7 +123,7 @@ Rows not used, and how far the path passes from them:
 **The docking on the S-IVB** (3:33:49.5) is not used: its latitude is printed 12.22 N, but the rows either side put the craft at 15.14 N then, and its other figures agree with them.
 **The ascent row** (171:37:23.2) is printed 54.8 miles up at 5,357.1 ft/s, Endeavour's orbit rather than Falcon on the ground, but it does not fit Endeavour's orbit within the limits either: it is not used.
 **NAIF's file and the circularization:** the file's first part (July 30, 01:00 to 20:00 UTC) coasts on through Endeavour's circularization at 19:12:59 UTC as if it had not happened; its second part (from 20:30) is where the burn took it. The file is used up to the ignition; from there a change of speed of 21.0 m/s, the report's 20.8 m/s, takes the craft to the file's second part, arriving 2.1 m/s from the file's speed.
-**The report against the tracking:** the report's rows inside the tracked days are within 6.0 to 7.3 km and 2.9 to 6.3 m/s of the file (the trim's and the circularization's ignition, and the separation); the two cutoffs printed half way round the Moon from their ignitions are not.
+**The report against the tracking:** the report's rows inside the tracked days are within 2.0 to 5.1 km of the file (the trim's and the circularization's ignition, and the separation; with heights from 1,740.8 km); the two cutoffs printed half way round the Moon from their ignitions are not.
 **The subsatellite launch** is printed at 40.23 W; it is read as 40.23 E, where the rows either side put the craft.
 
 ## Event sources
@@ -144,7 +144,7 @@ range zero, 13:34:00 G.m.t. on July 26, 1971; "SP-4029" is NASA's Apollo by the 
 | Landing | 1971-07-30 22:16:29 | Lunar landing 104:42:29: Table 3-I. Falcon's place is LRO's: 26.13239 N, 3.63330 E (Wagner et al. 2017; LROC's ANTHROPOGENIC_OBJECTS, A15_LM). The first car on the Moon: the Lunar Roving Vehicle, first carried by Apollo 15 (SP-4029). |
 | Lift-off | 1971-08-02 17:11:23.3 | Ascent 171:37:23.2, firing time 431 s: Table 3-V; "17:11:23 GMT": SP-4029. 66 hours 55 minutes after the landing. The event is a tenth of a second after the start of the ascent stage's path. |
 | Docking | 1971-08-02 19:10:26 | Docking 173:36:25.5: Table 3-III; SP-4029. |
-| The ascent stage strikes the Moon | 1971-08-03 03:03:36 | Lunar module ascent stage impact 181:29:37.0 at 26.20 N, 0.28 E: Table 3-III; "maneuvered to impact the lunar surface": SP-4029. 91 km from LRO's place of Falcon, along the ground. The event is a second before the path ends. |
+| Impact on the Moon | 1971-08-03 03:03:36 | Lunar module ascent stage impact 181:29:37.0 at 26.20 N, 0.28 E: Table 3-III; "maneuvered to impact the lunar surface": SP-4029. 91 km from LRO's place of Falcon, along the ground. The event is a second before the path ends. |
 | A small satellite | 1971-08-04 20:13:29 | Subsatellite launch 222:39:29.1: Tables 3-I and 3-III; "spring-ejected from the scientific instrument module bay ... during the 74th revolution": SP-4029. |
 | Toward home | 1971-08-04 21:22:46 | Transearth injection 223:48:45.8, firing time 141 s: Tables 3-III and 3-V; "74 lunar orbits lasting 145 hours 12 minutes 41.68 seconds": SP-4029. Endeavour's path goes 73.8 times round the Moon from the insertion's ignition to this burn's end. |
 | Home | 1971-08-07 20:32:55 | Entry 294:58:54.7 at 36,096.4 ft/s (11.0 km/s): Table 3-III; landing 295:11:53.0 at 26.13 N, 158.14 W: Table 3-III, north of Hawaii; "splashdown of the CM in the Pacific Ocean at 20:45:53 GMT ... 5 n mi from the recovery ship U.S.S. Okinawa": SP-4029. |

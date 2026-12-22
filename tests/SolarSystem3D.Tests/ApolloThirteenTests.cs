@@ -15,6 +15,9 @@ public class ApolloThirteenTests(ITestOutputHelper output)
     private static readonly DateTime RangeZero = new(1970, 4, 11, 19, 13, 0, DateTimeKind.Utc);
 
     [Fact]
+    public void NoCraftGoesUnderTheMoon() => ApolloChecks.StaysAboveTheMoon(M, output);
+
+    [Fact]
     public void PassesThroughEveryRowOfItsTable() => PassesThroughEveryRow(M, output, 20);
 
     [Fact]
@@ -54,7 +57,7 @@ public class ApolloThirteenTests(ITestOutputHelper output)
     [Fact]
     public void ItsEventsAreAsTheReportGives()
     {
-        Assert.Equal(["Launch", "Toward the Moon", "An oxygen tank fails", "Back on course", "Around the Moon", "Toward home", "The service module cast off", "Aquarius cast off", "Home"],
+        Assert.Equal(["Launch", "Toward the Moon", "An oxygen tank fails", "Back on course", "Around the Moon", "Toward home", "Service module cast off", "Aquarius cast off", "Home"],
             M.Events.Select(e => e.Name));
         Assert.Equal(Get(RangeZero, "55:54:53.555"), M.Events.Single(e => e.Name == "An oxygen tank fails").Utc, TimeSpan.FromSeconds(1));
         Assert.Equal(Get(RangeZero, "79:27:39.0"), M.Events.Single(e => e.Name == "Toward home").Utc, TimeSpan.FromSeconds(1));

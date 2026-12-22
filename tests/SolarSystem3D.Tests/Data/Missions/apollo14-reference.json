@@ -178,23 +178,13 @@
   },
   {
    "id": -914,
-   "event": "Lunar module jettison",
-   "get": "145:44:58.0",
-   "center": 301,
-   "jdTdb": 2440989.4504779605,
-   "xKm": -546.0706628685584,
-   "yKm": -1763.7701964660082,
-   "zKm": -56.5502567958647
-  },
-  {
-   "id": -914,
    "event": "Transearth injection, ignition (followed)",
    "get": "148:36:02.3",
    "center": 301,
    "jdTdb": 2440989.569277729,
-   "xKm": -136.8784548950207,
-   "yKm": 1838.9487246260978,
-   "zKm": 105.66480803231389
+   "xKm": -120.7808858211065,
+   "yKm": 1833.7744620896992,
+   "zKm": 196.3536434419184
   },
   {
    "id": -914,
@@ -202,9 +192,9 @@
    "get": "148:38:31.5",
    "center": 301,
    "jdTdb": 2440989.5710045807,
-   "xKm": 176.42930640788109,
-   "yKm": 1813.2904827320017,
-   "zKm": 69.9555299426429
+   "xKm": 179.94845126963628,
+   "yKm": 1813.1526288570021,
+   "zKm": 107.7159283845649
   },
   {
    "id": -914,
@@ -286,9 +276,9 @@
    "get": "141:52:52.1",
    "center": 301,
    "jdTdb": 2440989.2892985623,
-   "xKm": -710.5018426600654,
-   "yKm": -1625.7950124535128,
-   "zKm": 348.73383262440984
+   "xKm": -810.9560922141827,
+   "yKm": -1615.8984153094934,
+   "zKm": 8.94732506759101
   },
   {
    "id": -914510,
@@ -316,19 +306,19 @@
    "get": "143:32:50.5",
    "center": 301,
    "jdTdb": 2440989.358724488,
-   "xKm": 701.2605799623052,
-   "yKm": -1679.7541764143389,
-   "zKm": -299.98291940753916
+   "xKm": 701.2605711344368,
+   "yKm": -1679.7541642825236,
+   "zKm": -299.98291690955375
   },
   {
    "id": -914510,
-   "event": "Lunar module jettison",
+   "event": "Lunar module jettison (from Kitty Hawk)",
    "get": "145:44:58.0",
    "center": 301,
    "jdTdb": 2440989.4504779605,
-   "xKm": -546.0706628685584,
-   "yKm": -1763.7701964660082,
-   "zKm": -56.5502567958647
+   "xKm": -558.8470686995715,
+   "yKm": -1760.3382771954057,
+   "zKm": -52.66250260977904
   },
   {
    "id": -914510,
@@ -381,7 +371,7 @@
    "way": "two halves eased together",
    "startMs": 31.825,
    "endMs": 8.893,
-   "meetKm": 14.322,
+   "meetKm": 42.125,
    "nearMoon": false
   },
   {
@@ -401,7 +391,7 @@
    "way": "two halves eased together",
    "startMs": 45.673,
    "endMs": 37.871,
-   "meetKm": 113.746,
+   "meetKm": 128.129,
    "nearMoon": false
   },
   {
@@ -441,7 +431,7 @@
    "way": "in orbit, 1.9 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 5.916,
+   "meetKm": 4.016,
    "nearMoon": true
   },
   {
@@ -451,7 +441,7 @@
    "way": "in orbit, 9.2 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 1.387,
+   "meetKm": 8.227,
    "nearMoon": true
   },
   {
@@ -471,24 +461,14 @@
    "way": "in orbit, 6.2 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 4.543,
+   "meetKm": 8.035,
    "nearMoon": true
   },
   {
    "craft": -914,
    "start": "Command and service module plane change, cutoff (117:29:51.6)",
-   "end": "Lunar module jettison (145:44:58.0)",
-   "way": "in orbit, 14.3 times round: two halves eased together",
-   "startMs": null,
-   "endMs": null,
-   "meetKm": 13.789,
-   "nearMoon": true
-  },
-  {
-   "craft": -914,
-   "start": "Lunar module jettison (145:44:58.0)",
    "end": "Transearth injection, ignition (followed) (148:36:02.3)",
-   "way": "in orbit, 1.4 times round: two halves eased together",
+   "way": "in orbit, 15.7 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
    "meetKm": 0.0,
@@ -500,8 +480,8 @@
    "end": "Third midcourse correction (165:34:56.7)",
    "way": "through both places",
    "startMs": 0.0,
-   "endMs": 20.346,
-   "meetKm": 618.03,
+   "endMs": 19.122,
+   "meetKm": 580.913,
    "nearMoon": true
   },
   {
@@ -521,7 +501,7 @@
    "way": "two halves eased together",
    "startMs": 19.775,
    "endMs": 86.683,
-   "meetKm": 16.424,
+   "meetKm": 69.751,
    "nearMoon": false
   },
   {
@@ -531,7 +511,7 @@
    "way": "in orbit, 2.2 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 29.39,
+   "meetKm": 30.364,
    "nearMoon": true
   },
   {
@@ -549,9 +529,9 @@
    "start": "Terminal phase initiation (142:30:51.1)",
    "end": "Terminal phase finalization (143:13:29.1)",
    "way": "two halves eased together",
-   "startMs": 377.101,
-   "endMs": 641.076,
-   "meetKm": 197.665,
+   "startMs": 56.348,
+   "endMs": 44.279,
+   "meetKm": 180.18,
    "nearMoon": true
   },
   {
@@ -559,30 +539,31 @@
    "start": "Terminal phase finalization (143:13:29.1)",
    "end": "Docking (at Kitty Hawk) (143:32:50.5)",
    "way": "two halves eased together",
-   "startMs": 637.211,
+   "startMs": 88.743,
    "endMs": 88.332,
-   "meetKm": 94.27,
+   "meetKm": 95.292,
    "nearMoon": true
   },
   {
    "craft": -914510,
-   "start": "Lunar module jettison (145:44:58.0)",
+   "start": "Lunar module jettison (from Kitty Hawk) (145:44:58.0)",
    "end": "Ascent stage deorbit, ignition (147:14:16.9)",
-   "way": "two halves eased together",
-   "startMs": 224.214,
-   "endMs": 637.296,
-   "meetKm": 53.226,
+   "way": "through both places",
+   "startMs": 2.528,
+   "endMs": 11.525,
+   "meetKm": 18.514,
    "nearMoon": true
   },
   {
    "craft": -914510,
    "start": "Ascent stage deorbit, cutoff (147:15:33.1)",
    "end": "Ascent stage impact (147:42:23.4)",
-   "way": "two halves eased together",
-   "startMs": 582.098,
-   "endMs": 197.225,
-   "meetKm": 36.892,
+   "way": "through both places",
+   "startMs": 11.538,
+   "endMs": 3.303,
+   "meetKm": 10.636,
    "nearMoon": true
   }
- ]
+ ],
+ "tracked": []
 }

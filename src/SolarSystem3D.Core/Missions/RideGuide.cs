@@ -17,6 +17,12 @@ public sealed class RideGuide
     /// <summary>A roll of less than this, in degrees, is hardly seen.</summary>
     private const double SmallRoll = 1;
 
+    /// <summary>A turn of the view that is left, in degrees, under which the roll no longer slows near the poles.</summary>
+    private const double SmallTurn = 1;
+
+    /// <summary>How near a pole of the ecliptic (the cosine of the angle from it) the view must look for that: elsewhere the roll is not much slowed, and every view stays as it was.</summary>
+    private const double NearAPole = 0.9;
+
     /// <summary>The fastest the distance changes: by a factor of e to this power in a real second.</summary>
     private const double FastestZoom = 1.5;
 
@@ -66,6 +72,8 @@ public sealed class RideGuide
         // But not the last of it, which is hardly seen: the view would go on creeping for half a minute.
         double off = Math.Abs(RideCamera.RollToNorth(turned, up, north));
         if (levelsSoon) level = Math.Max(level, 1 - off / SmallRoll);
+        // Near a pole, once the view has stopped turning, nothing swings: the roll that is left goes at the usual pace (Apollo 13's Home rolled on for 40 seconds).
+        if (Math.Abs(along) > NearAPole) level = Math.Max(level, 1 - _toGo / SmallTurn);
         up = RideCamera.Level(turned, up, level * Step(ref _roll, off, FastestRoll, realSeconds), north);
 
         distance *= ZoomFactor(distance, aim.Distance, realSeconds);

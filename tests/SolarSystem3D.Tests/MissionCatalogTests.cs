@@ -150,8 +150,8 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Earthrise" => TimeSpan.FromHours(1), // Apollo 8
                 "Toward home" => TimeSpan.FromHours(3), // Apollo, behind the Moon
                 "Eagle undocks" or "First step" or "Lift-off" or "Docking" => TimeSpan.FromHours(1), // Apollo 11
-                "Intrepid undocks" or "The ascent stage strikes the Moon" => TimeSpan.FromHours(1), // Apollo 12
-                "An oxygen tank fails" or "Back on course" or "The service module cast off" or "Aquarius cast off" => TimeSpan.FromHours(1), // Apollo 13
+                "Intrepid undocks" or "Impact on the Moon" => TimeSpan.FromHours(1), // Apollo 12
+                "An oxygen tank fails" or "Back on course" or "Service module cast off" or "Aquarius cast off" => TimeSpan.FromHours(1), // Apollo 13
                 "Around the Moon" => TimeSpan.FromHours(6), // Apollo 13
                 "A lower orbit" or "Antares separates" => TimeSpan.FromHours(1), // Apollo 14
                 "Falcon separates" or "Orion separates" or "Challenger separates" or "A late burn" or "A small satellite" => TimeSpan.FromHours(1), // Apollo 15 to 17

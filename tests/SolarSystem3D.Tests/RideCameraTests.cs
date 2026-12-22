@@ -652,4 +652,23 @@ public class RideCameraTests(ITestOutputHelper output)
 
     private static DateTime Utc(string date) =>
         DateTime.SpecifyKind(DateTime.Parse(date, System.Globalization.CultureInfo.InvariantCulture), DateTimeKind.Utc);
+
+    /// <summary>
+    /// Looking almost straight north or south of the ecliptic the guide rolls slowly while the view turns, as a small turn swings north far round. Once the view has
+    /// stopped turning nothing swings, and the roll that is left is done at the usual pace: Apollo 13's Home, looking 11 degrees from the south pole with most of a
+    /// half turn of roll to go, went on rolling for 40 seconds with the clock stopped (stage 3D part 2).
+    /// </summary>
+    [Theory]
+    [InlineData(-0.982)]
+    [InlineData(0.982)]
+    public void TheRollSettlesNearAPoleOnceTheViewHasStoppedTurning(double z)
+    {
+        var d = new Vector3d(0.12, 0.15, z / Math.Sqrt(1 - z * z) * Math.Sqrt(0.12 * 0.12 + 0.15 * 0.15)).Normalized();
+        var level = RideCamera.Level(d, new Vector3d(0, 1, 0), 180);
+        var now = new CameraPose(-d * 2.8e-4, d * 2.8e-4, RideCamera.Roll(level, d, 170)); // nearly a half turn of roll to go
+        var guide = new RideGuide();
+        int frames = 0;
+        for (; frames < 600 && (guide.Next(now, (d, 2.8e-4), 1 / 30.0) is var next) && (next.Up - now.Up).Length > 1e-9; frames++) now = next;
+        Assert.True(frames < 450, $"{frames} frames"); // within 15 seconds
+    }
 }

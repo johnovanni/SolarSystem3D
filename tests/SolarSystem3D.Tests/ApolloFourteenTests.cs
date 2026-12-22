@@ -15,6 +15,9 @@ public class ApolloFourteenTests(ITestOutputHelper output)
     private static readonly DateTime RangeZero = new(1971, 1, 31, 21, 3, 2, DateTimeKind.Utc);
 
     [Fact]
+    public void NoCraftGoesUnderTheMoon() => ApolloChecks.StaysAboveTheMoon(M, output);
+
+    [Fact]
     public void PassesThroughEveryRowOfItsTable() => PassesThroughEveryRow(M, output, 30);
 
     [Fact]
@@ -39,7 +42,7 @@ public class ApolloFourteenTests(ITestOutputHelper output)
     [Fact]
     public void ItsEventsAreAsTheReportGives()
     {
-        Assert.Equal(["Launch", "Into orbit", "A lower orbit", "Antares separates", "The way down", "Landing", "Lift-off", "Docking", "The ascent stage strikes the Moon", "Toward home", "Home"],
+        Assert.Equal(["Launch", "Into orbit", "A lower orbit", "Antares separates", "The way down", "Landing", "Lift-off", "Docking", "Impact on the Moon", "Toward home", "Home"],
             M.Events.Select(e => e.Name));
         Assert.Equal(LandingSites.Antares.TouchdownUtc, M.Events.Single(e => e.Name == "Landing").Utc);
         foreach (string text in new[] { "apollo 14", "shepard", "roosa", "mitchell", "fra mauro", "antares", "kitty hawk" })

@@ -12,7 +12,7 @@ its release an hour before the entry until it met Earth's air, followed under gr
 **All of it is calculated (dashed):** no tracked path of it was published. Between two rows of the report's table "Trajectory Parameters" a coast follows
 gravity (Earth, the Moon as GRAIL measured it, and the Sun) through both rows' places, its start speed changed by at most 30 m/s; or, where that does not work, it is drawn as two halves, one followed on from each row, eased together around where they come closest, which must
 be within 200 km near the Moon and 800 km on the way (the limits the owner approved on 2026-12-21). A burn is a smooth curve from its first row to its last.
-"Halves meet" below is that least distance where the halves were used, and otherwise the distance between them halfway, for comparison.
+"Halves apart" below is the largest distance between the two halves where they are eased together, where the halves were used, and otherwise the distance between them halfway, for comparison.
 
 It is stored from Earth's center, and from the Moon's within 66,000 km of it.
 
@@ -45,14 +45,14 @@ Each as printed; the page, and how it was read.
 
 ## How each part was made
 
-| Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves meet |
+| Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |
 |---|---|---|---|---|---|---|
 | Odyssey | Lift-off | Earth parking orbit insertion | the launch: from the pad, smooth and over the turning Earth | | | |
 | Odyssey | Earth parking orbit insertion (0:12:40) | S-IVB second ignition (2:35:46.4) | in orbit, 1.6 times round: two halves eased together | not tried (in orbit) |  | 0.0 km apart |
 | Odyssey | S-IVB second ignition (2:35:46.4) | S-IVB second cutoff (2:41:37.2) | a burn: smooth from one row to the next | | | |
 | Odyssey | S-IVB second cutoff (2:41:37.2) | Translunar injection (2:41:47.2) | a burn: smooth from one row to the next | | | |
 | Odyssey | Translunar injection (2:41:47.2) | Command and service module/S-IVB separation (3:06:38.9) | through both places | 27.4 m/s | 12.6 m/s | 10.6 km apart |
-| Odyssey | Command and service module/S-IVB separation (3:06:38.9) | Docking (with Aquarius, on the S-IVB) (3:19:08.8) | two halves eased together | 47.5 m/s | 39.6 m/s | 29.4 km apart |
+| Odyssey | Command and service module/S-IVB separation (3:06:38.9) | Docking (with Aquarius, on the S-IVB) (3:19:08.8) | two halves eased together | 47.5 m/s | 39.6 m/s | 35.2 km apart |
 | Odyssey | Docking (with Aquarius, on the S-IVB) (3:19:08.8) | Spacecraft/S-IVB separation (4:01:00.8) | through both places | 17.0 m/s | 9.0 m/s | 32.3 km apart |
 | Odyssey | Spacecraft/S-IVB separation (4:01:00.8) | First midcourse correction, ignition (30:40:49.6) | through both places | 7.8 m/s | 1.3 m/s | 341.9 km apart |
 | Odyssey | First midcourse correction, ignition (30:40:49.6) | First midcourse correction, cutoff (30:40:53.1) | a burn: smooth from one row to the next | | | |
@@ -66,7 +66,7 @@ Each as printed; the page, and how it was read.
 | Odyssey | Fourth midcourse correction, ignition (137:39:51.5) | Fourth midcourse correction, cutoff (137:40:13.0) | a burn: smooth from one row to the next | | | |
 | Odyssey | Fourth midcourse correction, cutoff (137:40:13.0) | Service module separation (138:01:48.0) | through both places | 6.2 m/s | 6.5 m/s | 8.3 km apart |
 | Odyssey | Service module separation (138:01:48.0) | Undocking (141:30:00.2) | through both places | 1.8 m/s | 2.0 m/s | 23.4 km apart |
-| Odyssey | Undocking (141:30:00.2) | Entry interface (142:40:45.7) | two halves eased together | 1.6 m/s | 36.7 m/s | 8.7 km apart |
+| Odyssey | Undocking (141:30:00.2) | Entry interface (142:40:45.7) | two halves eased together | 1.6 m/s | 36.7 m/s | 49.3 km apart |
 | Odyssey | Entry interface | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
 | Aquarius | Undocking | Entry | followed on under gravity alone to Earth's air, 400,000 feet up | does not converge |  | 0.0 km apart |
 
@@ -85,6 +85,6 @@ on April 11, 1970 (Table 3-I, PDF page 13); "SP-4029" is NASA's Apollo by the Nu
 | Back on course | 1970-04-14 08:42:44 | Second midcourse correction, descent propulsion, 61:29:43.5, 34.2 s, 37.8 ft/s: Tables 4-II and 4-III; "to place the spacecraft once again on a free-return trajectory": report, section 1. |
 | Around the Moon | 1970-04-15 00:33:50 | The path's nearest point to the Moon, 268 km above its mean radius, at 77:20:50. The report's Table 4-III (PDF page 20) gives the pericynthion predicted after the second correction: 77:20:57, "136.?" miles above the landing site (about 252 km; scientific-inconsistencies.md, 102). |
 | Toward home | 1970-04-15 02:40:39 | Transearth injection ignition 79:27:39.0, cutoff 79:32:02.8 (263.8 s): Tables 4-II and 4-III; "2 hours after passing pericynthion", "moved the earth landing point from the Indian Ocean to the South Pacific": report, section 1. |
-| The service module cast off | 1970-04-17 13:14:48 | Service module separation 138:01:48.0: Table 4-II; "separated 4-3/4 hours before entry, affording the crew an opportunity to observe and photograph the damaged bay 4 area": report, section 3. |
+| Service module cast off | 1970-04-17 13:14:48 | Service module separation 138:01:48.0: Table 4-II; "separated 4-3/4 hours before entry, affording the crew an opportunity to observe and photograph the damaged bay 4 area": report, section 3. |
 | Aquarius cast off | 1970-04-17 16:43:01 | Undocking 141:30:00.2: Table 4-II; "The lunar module was jettisoned 1 hour before entry": report, section 1. Its path is followed under gravity alone until it meets Earth's air, at 17:53:43 UTC. "some pieces of the LM survived entry ... struck the open sea between Samoa and New Zealand": SP-4029. |
 | Home | 1970-04-17 17:53:46 | Entry interface 142:40:45.7 at 36,210.6 ft/s (11.0 km/s): Table 4-II; landing 142:54:41 "reported as 21 degrees 38 minutes 24 seconds south latitude and 165 degrees 21 minutes 42 seconds west longitude": report, section 1; "18:07:41 GMT", "U.S.S. Iwo Jima": SP-4029. |

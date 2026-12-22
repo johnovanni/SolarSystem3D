@@ -15,6 +15,9 @@ public class ApolloSixteenTests(ITestOutputHelper output)
     private static readonly DateTime RangeZero = new(1972, 4, 16, 17, 54, 0, DateTimeKind.Utc);
 
     [Fact]
+    public void NoCraftGoesUnderTheMoon() => ApolloChecks.StaysAboveTheMoon(M, output);
+
+    [Fact]
     public void PassesThroughEveryRowOfItsTable() => PassesThroughEveryRow(M, output, 25);
 
     [Fact]

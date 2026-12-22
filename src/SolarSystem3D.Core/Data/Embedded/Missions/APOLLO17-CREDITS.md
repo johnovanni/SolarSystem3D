@@ -13,7 +13,7 @@ its jettison to its impact on the Moon.
 **All of it is calculated (dashed):** no tracked path of it was published. Between two rows of the report's table "Trajectory Parameters" a coast follows
 gravity (Earth, the Moon as GRAIL measured it, and the Sun) through both rows' places, its start speed changed by at most 30 m/s; or, where that does not work, it is drawn as two halves, one followed on from each row, eased together around where they come closest, which must
 be within 200 km near the Moon and 800 km on the way (the limits the owner approved on 2026-12-21). A burn is a smooth curve from its first row to its last.
-"Halves meet" below is that least distance where the halves were used, and otherwise the distance between them halfway, for comparison.
+"Halves apart" below is the largest distance between the two halves where they are eased together, where the halves were used, and otherwise the distance between them halfway, for comparison.
 
 It is stored from Earth's center, and from the Moon's within 66,000 km of it.
 
@@ -57,25 +57,25 @@ Each as printed; the page, and how it was read.
 
 ## How each part was made
 
-| Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves meet |
+| Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |
 |---|---|---|---|---|---|---|
-| America | Translunar injection cutoff (3:18:28) | Command and service module/lunar module ejection from S-IVB (4:45:00) | two halves eased together | 36.3 m/s | 8.9 m/s | 2.3 km apart |
+| America | Translunar injection cutoff (3:18:28) | Command and service module/lunar module ejection from S-IVB (4:45:00) | two halves eased together | 36.3 m/s | 8.9 m/s | 45.8 km apart |
 | America | Command and service module/lunar module ejection from S-IVB (4:45:00) | First midcourse correction, ignition (35:30:00) | through both places | 7.1 m/s | 1.0 m/s | 341.6 km apart |
 | America | First midcourse correction, ignition (35:30:00) | First midcourse correction, cutoff (35:30:02) | a burn: smooth from one row to the next | | | |
 | America | First midcourse correction, cutoff (35:30:02) | Scientific instrument module door jettison (81:32:40) | through both places | 5.5 m/s | 3.0 m/s | 703.6 km apart |
 | America | Scientific instrument module door jettison (81:32:40) | Lunar orbit insertion, ignition (86:14:23) | through both places | 0.0 m/s | 0.2 m/s | 1.8 km apart |
 | America | Lunar orbit insertion, ignition (86:14:23) | Lunar orbit insertion, cutoff (86:20:56) | a burn: smooth from one row to the next | | | |
-| America | Lunar orbit insertion, cutoff (86:20:56) | First descent orbit insertion, ignition (90:31:37) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 4.2 km apart |
+| America | Lunar orbit insertion, cutoff (86:20:56) | First descent orbit insertion, ignition (90:31:37) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 7.0 km apart |
 | America | First descent orbit insertion, ignition (90:31:37) | First descent orbit insertion, cutoff (90:31:59) | a burn: smooth from one row to the next | | | |
-| America | First descent orbit insertion, cutoff (90:31:59) | Command and service module/lunar module separation (107:47:56) | in orbit, 9.1 times round: two halves eased together | not tried (in orbit) |  | 46.8 km apart |
+| America | First descent orbit insertion, cutoff (90:31:59) | Command and service module/lunar module separation (107:47:56) | in orbit, 9.1 times round: two halves eased together | not tried (in orbit) |  | 47.5 km apart |
 | America | Command and service module/lunar module separation (107:47:56) | Command and service module circularization, ignition (109:17:29) | through both places | 0.4 m/s | 0.6 m/s | 5.2 km apart |
 | America | Command and service module circularization, ignition (109:17:29) | Command and service module circularization, cutoff (109:17:33) | a burn: smooth from one row to the next | | | |
-| America | Command and service module circularization, cutoff (109:17:33) | Orbital trim maneuver ignition (178:54:05) | in orbit, 35.1 times round: two halves eased together | not tried (in orbit) |  | 0.8 km apart |
+| America | Command and service module circularization, cutoff (109:17:33) | Orbital trim maneuver ignition (178:54:05) | in orbit, 35.1 times round: two halves eased together | not tried (in orbit) |  | 128.0 km apart |
 | America | Orbital trim maneuver ignition (178:54:05) | Plane change, ignition (179:53:54) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
 | America | Plane change, ignition (179:53:54) | Command and service module plane change (cutoff) (179:54:14) | a burn: smooth from one row to the next | | | |
-| America | Command and service module plane change (cutoff) (179:54:14) | Docking (187:37:15) | in orbit, 3.9 times round: two halves eased together | not tried (in orbit) |  | 7.2 km apart |
-| America | Docking (187:37:15) | Lunar module jettison (191:18:31) | in orbit, 1.9 times round: two halves eased together | not tried (in orbit) |  | 2.1 km apart |
-| America | Lunar module jettison (191:18:31) | Transearth injection, ignition (234:02:09) | in orbit, 21.5 times round: two halves eased together | not tried (in orbit) |  | 1.0 km apart |
+| America | Command and service module plane change (cutoff) (179:54:14) | Docking (187:37:15) | in orbit, 3.9 times round: two halves eased together | not tried (in orbit) |  | 9.4 km apart |
+| America | Docking (187:37:15) | Lunar module jettison (191:18:31) | in orbit, 1.9 times round: two halves eased together | not tried (in orbit) |  | 7.3 km apart |
+| America | Lunar module jettison (191:18:31) | Transearth injection, ignition (234:02:09) | in orbit, 21.5 times round: two halves eased together | not tried (in orbit) |  | 1.7 km apart |
 | America | Transearth injection, ignition (234:02:09) | Transearth injection, cutoff (234:04:33) | a burn: smooth from one row to the next | | | |
 | America | Transearth injection, cutoff (234:04:33) | Second midcourse correction, ignition (298:38:01) | through both places | 2.5 m/s | 5.4 m/s | 581.6 km apart |
 | America | Second midcourse correction, ignition (298:38:01) | Second midcourse correction, cutoff (298:38:10) | a burn: smooth from one row to the next | | | |
@@ -113,6 +113,6 @@ https://apollojournals.org/alsj/a17/A17_MissionReport.pdf , PDF pages 20 to 27, 
 | Landing | 1972-12-11 19:54:57 | Lunar landing 110:21:57: Table 3-I. Challenger's place is LRO's: 20.19110 N, 30.77230 E (Wagner et al. 2017; LROC's ANTHROPOGENIC_OBJECTS, A17_LM). Harrison Schmitt was a geologist (NASA's crew biographies; not from the report). |
 | Lift-off | 1972-12-14 22:54:37.1 | Lunar ascent 185:21:37, firing time 441 s: Tables 3-I and 3-V. 75 hours after the landing. The event is a tenth of a second after the start of the ascent stage's path. |
 | Docking | 1972-12-15 01:10:15 | Docking 187:37:15: Tables 3-I and 3-III; SP-4029. |
-| The ascent stage strikes the Moon | 1972-12-15 06:50:20 | Lunar module impact 193:17:21: Table 3-I; "impact occurred at 19 degrees 57 minutes 58 seconds north latitude, and 30 degrees 29 minutes 23 seconds east longitude, about 9.9 kilometers from the Apollo 17 landing site": the report, section 3.3.4 (10.6 km from LRO's place of Challenger). "maneuvered by remote control to strike the lunar surface": SP-4029. The event is a second before the path ends. |
+| Impact on the Moon | 1972-12-15 06:50:20 | Lunar module impact 193:17:21: Table 3-I; "impact occurred at 19 degrees 57 minutes 58 seconds north latitude, and 30 degrees 29 minutes 23 seconds east longitude, about 9.9 kilometers from the Apollo 17 landing site": the report, section 3.3.4 (10.6 km from LRO's place of Challenger). "maneuvered by remote control to strike the lunar surface": SP-4029. The event is a second before the path ends. |
 | Toward home | 1972-12-16 23:35:09 | Transearth injection 234:02:09, firing time 143.7 s: Table 3-V; "75 lunar orbits lasting 147 hours 43 minutes 37.11 seconds": SP-4029. America's path goes 74.8 times round the Moon from the insertion's ignition to this burn's end. |
 | Home | 1972-12-19 19:11:38 | Entry 301:38:38 at 36,090.3 ft/s (11.0 km/s): Table 3-III; landing 301:51:59 at 17.88 S, 166.11 W: Tables 3-I and 3-III, 19:24:59 UTC; the recovery ship U.S.S. Ticonderoga: SP-4029. |

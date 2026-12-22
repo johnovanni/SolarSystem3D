@@ -42,6 +42,9 @@ public class ApolloElevenTests(ITestOutputHelper output)
 
     /// <summary>Every craft's path goes through the place of every row of the report's table that it uses, and its landing, lift-off and splashdown: within 1 km.</summary>
     [Fact]
+    public void NoCraftGoesUnderTheMoon() => ApolloChecks.StaysAboveTheMoon(M, output);
+
+    [Fact]
     public void PassesThroughEveryRowOfItsTable()
     {
         var doc = Load("apollo11");
@@ -56,7 +59,7 @@ public class ApolloElevenTests(ITestOutputHelper output)
             Assert.True(km < 1, $"{craft.Name}, {r.GetProperty("event").GetString()}: {km:F3} km from the row's place");
             count++;
         }
-        Assert.True(count >= 40, $"{count} rows");
+        Assert.True(count >= 35, $"{count} rows"); // 37 since the final review's stricter check left out the undocking and the final separation (2026-12-22)
     }
 
     /// <summary>Each coast is within the limits the owner approved on 2026-12-21 (as ApolloEightTests).</summary>
@@ -130,7 +133,7 @@ public class ApolloElevenTests(ITestOutputHelper output)
         var message = MissionMessages.Hidden(M, Ascent, MissionState.Carried, Get("129:00:00"));
         output.WriteLine($"{message.Title}: {message.Text}");
         Assert.Equal("Docked with Columbia", message.Title);
-        Assert.Equal("Eagle's ascent stage is docked with Columbia until 23:41 UTC on July 21, 1969.", message.Text);
+        Assert.Equal("Eagle's ascent stage is docked with Columbia until 23:41 UTC.", message.Text);
         Assert.Equal(MissionState.AfterEnd, session.StateAt(Ascent, Get("131:00:00")));
         Assert.Equal(MissionPace.At(M, Columbia, Get("129:00:00")), MissionPace.At(M, Ascent, Get("129:00:00")));
     }

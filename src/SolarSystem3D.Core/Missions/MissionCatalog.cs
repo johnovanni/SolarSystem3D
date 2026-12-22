@@ -86,7 +86,7 @@ public static class MissionCatalog
     private static readonly IReadOnlyDictionary<PathLabel, string> ApolloFifteenAccuracy = new Dictionary<PathLabel, string>
     {
         [PathLabel.Calculated] = ApolloAccuracy("Apollo 15")[PathLabel.Calculated],
-        [PathLabel.Tracked] = "Endeavour as tracked from Earth: A. Konopliv's fit of its orbit to the tracking, kept by NAIF. The report's own places are within about 7 km of it.",
+        [PathLabel.Tracked] = "Endeavour as tracked from Earth: A. Konopliv's fit of its orbit to the tracking, kept by NAIF. The report's own places are within about 5 km of it.",
     };
 
     /// <summary>The impacts of GRAIL, from Horizons' notes: Ebb at 22:29:54.430 TDB (22:28:48.2 UTC), Flow at 22:30:23.085 TDB (22:29:16.9 UTC), each the end of its path; to the second before.</summary>
@@ -866,7 +866,7 @@ public static class MissionCatalog
                 SeparationSlow, "the lift-off", "301")),
             Event("Docking", "1969-11-20 17:58:20", "Intrepid's ascent stage docks with Yankee Clipper, and Conrad and Bean join Gordon.",
                 SeparationSlow, "the docking", "301"),
-            AscentStage(Event("The ascent stage strikes the Moon", "1969-11-20 22:17:15", "Sent down on purpose, the empty ascent stage strikes the Moon 73 km from the landing site, for the seismometer left there.",
+            AscentStage(Event("Impact on the Moon", "1969-11-20 22:17:15", "Sent down on purpose, the empty ascent stage strikes the Moon 73 km away, for the seismometer left there.",
                 SeparationSlow, "the impact", "301")),
             Event("Toward home", "1969-11-21 20:49:17", "After 45 orbits, behind the Moon, the engine fires for two minutes, and Apollo 12 heads home.",
                 MoonSlow, "the Moon", "301"),
@@ -897,7 +897,7 @@ public static class MissionCatalog
                 MoonPassSlow, "the Moon", "301"),
             Event("Toward home", "1970-04-15 02:40:39", "Two hours past the Moon, the descent engine fires for four minutes to hurry home: the landing moves to the Pacific.",
                 MoonSlow, "the Moon", "301"),
-            Event("The service module cast off", "1970-04-17 13:14:48", "Odyssey casts off its service module, and the crew see and photograph its damaged side.",
+            Event("Service module cast off", "1970-04-17 13:14:48", "Odyssey casts off its service module, and the crew see and photograph its damaged side.",
                 SeparationSlow, "the separation", null),
             Aquarius(Event("Aquarius cast off", "1970-04-17 16:43:01", "An hour before the entry, the crew let Aquarius go. It burns up in Earth's air.",
                 SeparationSlow, "the release", null)),
@@ -914,7 +914,7 @@ public static class MissionCatalog
         // Apollo 14. Every time is the report's (MSC-04112) from range zero, 21:03:02 UTC; every fact is listed in APOLLO14-CREDITS.md under "Event sources".
         new Mission("apollo14", "Apollo 14", MoonGroup, "NASA", Utc("1971-01-31 21:03:02"), -914, Array.AsReadOnly(new[]
         {
-            Launch("1971-01-31 23:37:34", "After a 40-minute hold for the weather, Apollo 14 lifted off at 21:03 UTC with Shepard, Roosa and Mitchell. The path starts after the burn toward the Moon."),
+            Launch("1971-01-31 23:37:34", "After a 40-minute hold for the weather, Apollo 14 lifted off at 21:03 UTC. The path starts after the burn toward the Moon."),
             Event("Into orbit", "1971-02-04 06:59:43", "Behind the Moon, the engine fires for six minutes, and Kitty Hawk and Antares are caught by the Moon.",
                 SmallOrbitSlow, "the Moon", "301"),
             Event("A lower orbit", "1971-02-04 11:13:55", "With Antares still docked, Kitty Hawk lowers both craft's orbit, to save the lander's fuel for the landing.",
@@ -929,7 +929,7 @@ public static class MissionCatalog
                 SeparationSlow, "the lift-off", "301")),
             Event("Docking", "1971-02-06 20:35:53", "Antares's ascent stage docks with Kitty Hawk, less than two hours after the lift-off.",
                 SeparationSlow, "the docking", "301"),
-            AscentStage(Event("The ascent stage strikes the Moon", "1971-02-07 00:45:24", "Sent down on purpose, the empty ascent stage strikes the Moon 67 km from Fra Mauro, for the seismometers left there.",
+            AscentStage(Event("Impact on the Moon", "1971-02-07 00:45:24", "Sent down on purpose, the empty ascent stage strikes the Moon 67 km from Fra Mauro, for the seismometers left there.",
                 SeparationSlow, "the impact", "301")),
             Event("Toward home", "1971-02-07 01:39:04", "After 34 orbits, the engine fires for two and a half minutes, and Apollo 14 heads home.",
                 MoonSlow, "the Moon", "301"),
@@ -954,7 +954,7 @@ public static class MissionCatalog
                 SmallOrbitSlow, "the Moon", "301"),
             Event("A lower orbit", "1971-07-30 00:13:49", "With Falcon still docked, Endeavour lowers both craft's orbit to 18 km at its lowest, to save the lander's fuel.",
                 SeparationSlow, "the burn", "301"),
-            Event("Tracked", "1971-07-30 01:00", "For the next two days the path is Endeavour as tracked from Earth, drawn solid, not worked out from the report's table.",
+            Event("Tracked", "1971-07-30 01:00", "For most of the next two days the path is Endeavour as tracked from Earth, drawn solid, not worked out from the report's table.",
                 SmallOrbitSlow, "the tracked days", "301"),
             Falcon(Event("Falcon separates", "1971-07-30 18:13:16.5", "Falcon, with David Scott and James Irwin, separates from Endeavour, where Alfred Worden stays in orbit.",
                 SeparationSlow, "the separation", "301")),
@@ -966,7 +966,7 @@ public static class MissionCatalog
                 SeparationSlow, "the lift-off", "301")),
             Event("Docking", "1971-08-02 19:10:26", "Falcon's ascent stage docks with Endeavour, two hours after the lift-off.",
                 SeparationSlow, "the docking", "301"),
-            AscentStage(Event("The ascent stage strikes the Moon", "1971-08-03 03:03:36", "Sent down on purpose, the empty ascent stage strikes the Moon 91 km west of Hadley, for the seismometers left there.",
+            AscentStage(Event("Impact on the Moon", "1971-08-03 03:03:36", "Sent down on purpose, the empty ascent stage strikes the Moon 91 km from Hadley, for the seismometers left there.",
                 SeparationSlow, "the impact", "301")),
             Event("A small satellite", "1971-08-04 20:13:29", "Endeavour sets free a small satellite, which stays in orbit to measure the Moon's gravity and the particles around it.",
                 SeparationSlow, "the satellite", "301"),
@@ -977,7 +977,7 @@ public static class MissionCatalog
         })) { SearchWords = "scott worden irwin hadley rille apennine endeavour falcon rover crew", Source = ApolloSource, EndUtc = ApolloFifteenEnd,
               Craft = [
                   new MissionCraft("csm", "Endeavour", -915) { Source = ApolloSource, EndUtc = ApolloFifteenEnd, AccuracyOf = ApolloFifteenAccuracy,
-                      EndNote = "Endeavour splashed down north of Hawaii at 20:45 UTC on August 7, 1971, and the crew were picked up by the USS Okinawa." },
+                      EndNote = "Endeavour splashed down north of Hawaii at 20:46 UTC on August 7, 1971, and the crew were picked up by the USS Okinawa." },
                   new MissionCraft("lm", "Falcon", -915500) { CarriedById = "csm", Landing = LandingSites.Falcon, Source = ApolloSource, EndUtc = ApolloFifteenEnd,
                       AccuracyOf = ApolloAccuracy("Apollo 15") },
                   new MissionCraft("ascent", "Ascent stage", -915510) { InSentence = "Falcon's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
@@ -1040,7 +1040,7 @@ public static class MissionCatalog
                 SeparationSlow, "the lift-off", "301")),
             Event("Docking", "1972-12-15 01:10:15", "Challenger's ascent stage docks with America, two hours after the lift-off.",
                 SeparationSlow, "the docking", "301"),
-            AscentStage(Event("The ascent stage strikes the Moon", "1972-12-15 06:50:20", "Sent down on purpose, the empty ascent stage strikes the Moon about 10 km from the landing site, to shake the ground for the instruments there.",
+            AscentStage(Event("Impact on the Moon", "1972-12-15 06:50:20", "Sent down on purpose, the empty ascent stage strikes the Moon 10 km away, for the instruments left there.",
                 SeparationSlow, "the impact", "301")),
             Event("Toward home", "1972-12-16 23:35:09", "After 75 orbits, the engine fires for nearly two and a half minutes, and Apollo 17 heads home.",
                 MoonSlow, "the Moon", "301"),

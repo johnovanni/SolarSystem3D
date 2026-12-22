@@ -148,16 +148,6 @@
   },
   {
    "id": -911,
-   "event": "Undocking",
-   "get": "100:12:00.0",
-   "center": 301,
-   "jdTdb": 2440423.2393487757,
-   "xKm": -1195.795018075558,
-   "yKm": 1414.0627673764247,
-   "zKm": 0.5475308296281582
-  },
-  {
-   "id": -911,
    "event": "Separation, ignition",
    "get": "100:39:52.9",
    "center": 301,
@@ -195,26 +185,6 @@
    "xKm": 561.692432791926,
    "yKm": 1762.0825722858717,
    "zKm": -12.438909635588061
-  },
-  {
-   "id": -911,
-   "event": "Final separation, ignition",
-   "get": "130:30:01.0",
-   "center": 301,
-   "jdTdb": 2440424.50186035,
-   "xKm": 1820.7134637800045,
-   "yKm": 336.1950612634246,
-   "zKm": -10.15653525540256
-  },
-  {
-   "id": -911,
-   "event": "Final separation, cut-off",
-   "get": "130:30:08.1",
-   "center": 301,
-   "jdTdb": 2440424.501942526,
-   "xKm": 1822.9537811542978,
-   "yKm": 323.9257164085575,
-   "zKm": -6.279621054665768
   },
   {
    "id": -911,
@@ -290,13 +260,13 @@
   },
   {
    "id": -911500,
-   "event": "Undocking",
+   "event": "Undocking (from Columbia)",
    "get": "100:12:00.0",
    "center": 301,
    "jdTdb": 2440423.2393487757,
-   "xKm": -1195.795018075558,
-   "yKm": 1414.0627673764247,
-   "zKm": 0.5475308296281582
+   "xKm": -1216.4907142357551,
+   "yKm": 1394.148782751814,
+   "zKm": -2.5867076961312705
   },
   {
    "id": -911500,
@@ -431,17 +401,17 @@
    "way": "two halves eased together",
    "startMs": 41.743,
    "endMs": 19.03,
-   "meetKm": 30.764,
+   "meetKm": 64.65,
    "nearMoon": false
   },
   {
    "craft": -911,
    "start": "Command module/S-IVB separation (3:17:04.6)",
    "end": "Docking (with Eagle, on the S-IVB) (3:24:03.1)",
-   "way": "two halves eased together",
+   "way": "through both places",
    "startMs": 14.981,
-   "endMs": 597.38,
-   "meetKm": 5.396,
+   "endMs": 13.289,
+   "meetKm": 5.9,
    "nearMoon": false
   },
   {
@@ -449,9 +419,9 @@
    "start": "Docking (with Eagle, on the S-IVB) (3:24:03.1)",
    "end": "Separation maneuver, ignition (4:40:01.8)",
    "way": "two halves eased together",
-   "startMs": 564.439,
+   "startMs": 41.283,
    "endMs": 19.4,
-   "meetKm": 60.822,
+   "meetKm": 122.644,
    "nearMoon": false
   },
   {
@@ -481,27 +451,17 @@
    "way": "in orbit, 2.0 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 2.875,
+   "meetKm": 10.136,
    "nearMoon": true
   },
   {
    "craft": -911,
    "start": "Lunar orbit circularization, cut-off (80:11:53.5)",
-   "end": "Undocking (100:12:00.0)",
-   "way": "in orbit, 10.1 times round: two halves eased together",
+   "end": "Separation, ignition (100:39:52.9)",
+   "way": "in orbit, 10.3 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 33.612,
-   "nearMoon": true
-  },
-  {
-   "craft": -911,
-   "start": "Undocking (100:12:00.0)",
-   "end": "Separation, ignition (100:39:52.9)",
-   "way": "two halves eased together",
-   "startMs": 412.658,
-   "endMs": 4.234,
-   "meetKm": 4.879,
+   "meetKm": 36.91,
    "nearMoon": true
   },
   {
@@ -511,7 +471,7 @@
    "way": "in orbit, 13.9 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 1.07,
+   "meetKm": 12.208,
    "nearMoon": true
   },
   {
@@ -521,27 +481,17 @@
    "way": "in orbit, 1.1 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 1.428,
+   "meetKm": 4.656,
    "nearMoon": true
   },
   {
    "craft": -911,
    "start": "Ascent stage jettison (130:09:31.2)",
-   "end": "Final separation, ignition (130:30:01.0)",
-   "way": "two halves eased together",
-   "startMs": 5.101,
-   "endMs": 1623.381,
-   "meetKm": 2.561,
-   "nearMoon": true
-  },
-  {
-   "craft": -911,
-   "start": "Final separation, cut-off (130:30:08.1)",
    "end": "Transearth injection, ignition (135:23:42.3)",
-   "way": "in orbit, 2.5 times round: two halves eased together",
+   "way": "in orbit, 2.6 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 50.655,
+   "meetKm": 159.88,
    "nearMoon": true
   },
   {
@@ -571,17 +521,17 @@
    "way": "two halves eased together",
    "startMs": 25.784,
    "endMs": 36.861,
-   "meetKm": 20.718,
+   "meetKm": 29.378,
    "nearMoon": false
   },
   {
    "craft": -911500,
-   "start": "Undocking (100:12:00.0)",
+   "start": "Undocking (from Columbia) (100:12:00.0)",
    "end": "Descent orbit insertion, ignition (101:36:14.0)",
-   "way": "two halves eased together",
-   "startMs": 412.409,
-   "endMs": 4.5,
-   "meetKm": 5.729,
+   "way": "through both places",
+   "startMs": 19.272,
+   "endMs": 7.847,
+   "meetKm": 118.214,
    "nearMoon": true
   },
   {
@@ -591,7 +541,7 @@
    "way": "two halves eased together",
    "startMs": 149.183,
    "endMs": 157.265,
-   "meetKm": 6.28,
+   "meetKm": 13.236,
    "nearMoon": true
   },
   {
@@ -621,8 +571,9 @@
    "way": "two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 1.667,
+   "meetKm": 31.108,
    "nearMoon": true
   }
- ]
+ ],
+ "tracked": []
 }

@@ -10,6 +10,10 @@ public sealed record MissionMessage(string Title, string DateText, string Text);
 /// <summary>Which message to show, and what it says.</summary>
 public static class MissionMessages
 {
+    /// <summary>" until 23:41 UTC", with the date only when it is not the day shown: the note sits under the craft buttons in one line (Apollo 12's names are long).</summary>
+    private static string Until(DateTime end, DateTime now) =>
+        end.Date == now.Date ? string.Create(Inv, $" until {end:HH:mm} UTC") : string.Create(Inv, $" until {end:HH:mm} UTC on {end:MMMM d, yyyy}");
+
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     public static MissionMessage For(MissionEvent e)
@@ -68,9 +72,9 @@ public static class MissionMessages
                 {
                     var on = AstroTime.FromJulianDayUtc(next);
                     on = on.AddSeconds(-AstroTime.TtMinusUtcSeconds(on));
-                    until = string.Create(Inv, $" until {on:HH:mm} UTC on {on:MMMM d, yyyy}");
+                    until = Until(on, when);
                 }
-                else if (craft.EndUtc < MissionPace.PathEnd) until = string.Create(Inv, $" until {craft.EndUtc:HH:mm} UTC on {craft.EndUtc:MMMM d, yyyy}");
+                else if (craft.EndUtc < MissionPace.PathEnd) until = Until(craft.EndUtc, when);
                 return new MissionMessage($"Docked with {docked.Name}", "", $"{craft.InSentence} is docked with {docked.Name}{until}.");
             }
             case MissionState.Carried:

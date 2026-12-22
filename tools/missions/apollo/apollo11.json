@@ -58,7 +58,9 @@
  ],
  "notes": [
   "**A misprint in the report:** the spacecraft's ejection from the S-IVB (4:16:59.1) is printed 3,506.5 n mi up, between 5,317.6 and 16,620.8 n mi on a climbing path; not used.",
-  "**And:** terminal phase finalization (127:46:09.8) is printed 7.6 n mi up, between 44.0 and 60.6 n mi; not used."
+  "**And:** terminal phase finalization (127:46:09.8) is printed 7.6 n mi up, between 44.0 and 60.6 n mi; not used.",
+  "**The undocking row** (100:12:00.0) is not used: its heading is printed -89.13, where both its neighbours put the craft at -74.2 to -74.6; Eagle starts where Columbia's path is then.",
+  "**The final separation** (130:30:01.0 and 130:30:08.1) is not used: its headings are printed -52.86 and -52.73, where both neighbours put Columbia near -113 to -118 degrees."
  ],
  "rows": [
   {
@@ -138,10 +140,10 @@
    "lon": "81.71 W",
    "alt_nmi": 5317.6,
    "v_fps": 22662.5,
-   "fpa": 44.94,
+   "fpa": 49.94,
    "hdg": 99.57,
    "page": "Table 7-II, PDF page 86 (report page 74)",
-   "read": "page image, every digit checked by eye at 4.2x, 2026-12-21; the same as the research notes' transcription"
+   "read": "page image, every digit checked by eye at 4.2x, 2026-12-21; the same as the research notes' transcription; the path angle is printed 44.94, read as 49.94: followed on from the separation 7 minutes before the craft's angle is 49.94 there, and followed back from the separation maneuver 49.95, with every other figure the same (found by the final review's stricter check of 2026-12-22)"
   },
   {
    "craft": "csm",
@@ -290,7 +292,18 @@
    "fpa": 0.16,
    "hdg": -89.13,
    "page": "Table 7-II, PDF page 86 (report page 74)",
-   "read": "page image, every digit checked by eye at 4.2x, 2026-12-21; the same as the research notes' transcription"
+   "read": "page image, every digit checked by eye at 4.2x, 2026-12-21; the same as the research notes' transcription",
+   "use": false,
+   "why": "its heading is printed -89.13; followed on from the circularization the craft's heading there is -74.21, and followed back from the separation -74.56, with the other figures agreeing (within 0.3 degree, 1 n mi, 2.5 ft/s): two halves through it are 467 km apart where eased (found by the final review's stricter check of 2026-12-22)"
+  },
+  {
+   "craft": "lm",
+   "event": "Undocking (from Columbia)",
+   "get": "100:12:00.0",
+   "stateOf": "csm",
+   "body": "Moon",
+   "page": "Table 7-II, PDF page 86 (report page 74)",
+   "read": "the printed row is not used: Eagle starts where Columbia's path is then"
   },
   {
    "craft": "csm",
@@ -496,7 +509,9 @@
    "hdg": -52.86,
    "page": "Table 7-II, PDF page 86 (report page 74)",
    "read": "page image, every digit checked by eye at 4.2x, 2026-12-21; the same as the research notes' transcription",
-   "next": "powered"
+   "next": "powered",
+   "use": false,
+   "why": "its heading is printed -52.86; followed on from the jettison Columbia's heading there is -112.89, and followed back from the transearth ignition -117.56, with the other figures agreeing (within 0.2 degree, 0.1 n mi, 0.2 ft/s): through it the craft would arrive 1,623 m/s off (found by the final review's stricter check of 2026-12-22). The burn, a small separation from the ascent stage, is left out with it"
   },
   {
    "craft": "csm",
@@ -510,7 +525,9 @@
    "fpa": -0.02,
    "hdg": -52.73,
    "page": "Table 7-II, PDF page 86 (report page 74)",
-   "read": "page image, every digit checked by eye at 4.2x, 2026-12-21; the same as the research notes' transcription"
+   "read": "page image, every digit checked by eye at 4.2x, 2026-12-21; the same as the research notes' transcription",
+   "use": false,
+   "why": "its heading is printed -52.73; followed on from the jettison Columbia's heading there is -112.89, and followed back from the transearth ignition -117.56, with the other figures agreeing (within 0.2 degree, 0.1 n mi, 0.2 ft/s): through it the craft would arrive 1,623 m/s off (found by the final review's stricter check of 2026-12-22). The burn, a small separation from the ascent stage, is left out with it"
   },
   {
    "craft": "csm",

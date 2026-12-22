@@ -35,6 +35,9 @@ public class ApolloEightTests(ITestOutputHelper output)
 
     /// <summary>The path goes through the place of every row of the report's table that it uses, and ends at the splashdown: within 1 km.</summary>
     [Fact]
+    public void NoCraftGoesUnderTheMoon() => ApolloChecks.StaysAboveTheMoon(M, output);
+
+    [Fact]
     public void PassesThroughEveryRowOfItsTable()
     {
         var doc = Load("apollo8");

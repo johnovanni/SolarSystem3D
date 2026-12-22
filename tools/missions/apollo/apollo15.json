@@ -668,7 +668,7 @@
   "**The docking on the S-IVB** (3:33:49.5) is not used: its latitude is printed 12.22 N, but the rows either side put the craft at 15.14 N then, and its other figures agree with them.",
   "**The ascent row** (171:37:23.2) is printed 54.8 miles up at 5,357.1 ft/s, Endeavour's orbit rather than Falcon on the ground, but it does not fit Endeavour's orbit within the limits either: it is not used.",
   "**NAIF's file and the circularization:** the file's first part (July 30, 01:00 to 20:00 UTC) coasts on through Endeavour's circularization at 19:12:59 UTC as if it had not happened; its second part (from 20:30) is where the burn took it. The file is used up to the ignition; from there a change of speed of 21.0 m/s, the report's 20.8 m/s, takes the craft to the file's second part, arriving 2.1 m/s from the file's speed.",
-  "**The report against the tracking:** the report's rows inside the tracked days are within 6.0 to 7.3 km and 2.9 to 6.3 m/s of the file (the trim's and the circularization's ignition, and the separation); the two cutoffs printed half way round the Moon from their ignitions are not.",
+  "**The report against the tracking:** the report's rows inside the tracked days are within 2.0 to 5.1 km of the file (the trim's and the circularization's ignition, and the separation; with heights from 1,740.8 km); the two cutoffs printed half way round the Moon from their ignitions are not.",
   "**The subsatellite launch** is printed at 40.23 W; it is read as 40.23 E, where the rows either side put the craft."
  ]
 }
