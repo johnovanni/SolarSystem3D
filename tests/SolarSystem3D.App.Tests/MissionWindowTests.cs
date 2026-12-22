@@ -802,7 +802,7 @@ public class MissionWindowTests
                     // Around Magellan's last low orbits the whole path starts 29,000 km from Venus, about ten turns out from the camera's nearest to a planet,
                     // 1.5 times its radius, where the wheel rightly stops: there it goes in only eight turns. The same around the Moon, where Chang'e 3 and 4
                     // ended: from 8,100 km in to 2,606. Every other mission, eleven.
-                    int turns = m.Id is "magellan" or "change3" or "change4" or "change5" ? 8 : 11;
+                    int turns = m.Id is "magellan" or "change3" or "change4" or "change5" or "change6" ? 8 : 11;
                     Turn(120, turns);
                     Turn(-120, turns - 1);
                     Assert.True(Math.Abs(Far() / start - 1) < 1e-6, $"{at}: in and out again comes back to {Far():F0} AU");

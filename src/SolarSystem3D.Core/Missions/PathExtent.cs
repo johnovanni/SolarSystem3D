@@ -235,7 +235,8 @@ public sealed class PathExtent
             var samples = new List<Vector3d>();
             for (double jd = arrival; jd < end; jd += OrbitStepDays)
                 if (track.Covers(jd)) samples.Add(track.RelativeAt(jd)); // a gap has no position
-            samples.Add(track.RelativeAt(end));
+            // Just before the end: there the path may go on from another center, as from Earth's when a craft leaves the Moon.
+            samples.Add(track.RelativeAt(end >= track.EndJd ? end : Math.Max(arrival, end - 1.0 / 86_400)));
 
             var kept = new SortedSet<int> { Enumerable.Range(0, samples.Count).MaxBy(k => samples[k].LengthSquared) };
             double golden = Math.PI * (3 - Math.Sqrt(5));

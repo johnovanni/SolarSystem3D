@@ -116,7 +116,8 @@ public static class MissionCatalog
 
     /// <summary>The Chang'e landers' missions end here a day after the landing, when their rovers had driven off: the drives are not drawn.</summary>
     private static readonly DateTime ChangeThreeEnd = new(2013, 12, 15, 13, 11, 0, DateTimeKind.Utc), ChangeFourEnd = new(2019, 1, 4, 2, 26, 0, DateTimeKind.Utc),
-        ChangeFiveEnd = new(2020, 12, 17, 17, 59, 0, DateTimeKind.Utc), ChangeFiveAscentEnd = new(2020, 12, 7, 23, 30, 0, DateTimeKind.Utc);
+        ChangeFiveEnd = new(2020, 12, 17, 17, 59, 0, DateTimeKind.Utc), ChangeFiveAscentEnd = new(2020, 12, 7, 23, 30, 0, DateTimeKind.Utc),
+        ChangeSixEnd = new(2024, 6, 26, 6, 7, 0, DateTimeKind.Utc), ChangeSixAscentEnd = new(2024, 6, 6, 6, 48, 0, DateTimeKind.Utc);
 
     /// <summary>The impacts of GRAIL, from Horizons' notes: Ebb at 22:29:54.430 TDB (22:28:48.2 UTC), Flow at 22:30:23.085 TDB (22:29:16.9 UTC), each the end of its path; to the second before.</summary>
     private static readonly DateTime EbbEnd = new(2012, 12, 17, 22, 28, 48, DateTimeKind.Utc), FlowEnd = new(2012, 12, 17, 22, 29, 16, DateTimeKind.Utc);
@@ -1263,6 +1264,41 @@ public static class MissionCatalog
                       EndNote = "Vikram and Pragyan worked through one lunar day, as planned, and their instruments met all of the mission's aims (ISRO)." },
                   new MissionCraft("module", "Module", -169) { InSentence = "The propulsion module", InTimeline = "Module", CarriedById = "vikram", Source = ChandrayaanSource, EndUtc = ChandrayaanEnd, AccuracyOf = ChandrayaanAccuracy,
                       EndNote = "The propulsion module left the Moon's pull on November 10, 2023, for an orbit around Earth. Its path ends there." },
+              ] },
+
+        // Chang'e 6. Every time and figure is listed with its page in CHANGE6-CREDITS.md; Beijing time is eight hours ahead of UTC. When it braked into its lower orbits was not published,
+        // so those burns are drawn, at times of our own, and are no events.
+        new Mission("change6", "Chang'e 6", MoonGroup, "China (CNSA)", Utc("2024-05-03 09:27:29"), -36000, Array.AsReadOnly(new[]
+        {
+            FromThePad("2024-05-03 09:27:30", "A Long March 5 lifted off from Wenchang at 09:27 UTC with Chang'e 6, to fetch the first samples from the Moon's far side."),
+            Event("Into orbit", "2024-05-08 02:12", "Chang'e 6 ends its first braking burn, caught by the Moon in a long orbit of 12 hours, against the Moon's own turn.",
+                SmallOrbitSlow, "the Moon", "301"),
+            ChangeLander(Event("The lander separates", "2024-05-30 08:38:01", "The lander, with the ascent stage on top, separates from the orbiter, which carries the return capsule.",
+                SeparationSlow, "the separation", "301")),
+            ChangeLander(Event("The way down", "2024-06-01 22:09", "Low over the far side, the lander fires its engine to brake and come down. The relay satellite Queqiao-2 passes on its signals.",
+                EntrySlow, "the way down", "301")),
+            ChangeLander(Event("Landing", "2024-06-01 22:23:16", "The lander comes down in the south of the Apollo basin, on the far side. For two days it drills and scoops up samples.",
+                LandingSlow, "the landing", "301")),
+            AscentStage(Event("Lift-off", "2024-06-03 23:38:11", "The ascent stage lifts off with the samples: the first lift-off ever from the far side of the Moon.",
+                SeparationSlow, "the lift-off", "301")),
+            Event("Docking", "2024-06-06 06:47:59", "The orbiter reaches the ascent stage and docks with it. Half an hour later the samples are in the return capsule.",
+                SeparationSlow, "the docking", "301"),
+            Event("Toward home", "2024-06-20 16:00", "After 13 days of waiting in orbit for the right moment, the orbiter fires its engines a second time, and leaves the Moon for Earth.",
+                MoonSlow, "the Moon", "301"),
+            Event("The capsule is let go", "2024-06-25 05:21", "The orbiter lets go of the capsule, about 5,000 km above the South Atlantic. The view stays with the capsule.",
+                ReleaseSlow, "the release", "399"),
+            Event("Into the air", "2024-06-25 05:41", "The capsule meets the air at about 11.2 km/s, skips off it once like a stone on water, and then falls in for good.",
+                EntrySlow, "entry into the atmosphere", "399"),
+            Event("Home", "2024-06-25 06:07", "The capsule lands in Siziwang Banner, Inner Mongolia, with 1,935 grams of the Moon's far side, the first ever brought to Earth.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "change 6 china cnsa sample return lander ascender orbiter capsule far side apollo basin south pole-aitken queqiao", Source = ChangeSource, EndUtc = ChangeSixEnd, Craft = [
+                  new MissionCraft("main", "Chang'e 6", -36000) { Landing = LandingSites.ChangeSixCapsule, Source = ChangeSource, EndUtc = ChangeSixEnd, AccuracyOf = ChangeAccuracy("Chang'e 6"),
+                      EndNote = "The capsule was flown to Beijing and opened there. The clock stops here, a day after the landing." },
+                  new MissionCraft("lander", "Lander", -36001) { InSentence = "Chang'e 6's lander", CarriedById = "main", Landing = LandingSites.ChangeSix, Source = ChangeSource, EndUtc = ChangeSixEnd,
+                      AccuracyOf = ChangeAccuracy("Chang'e 6") },
+                  new MissionCraft("ascent", "Ascent stage", -36002) { InSentence = "Chang'e 6's ascent stage", InTimeline = "Ascent stage", CarriedById = "lander", DocksWithId = "main",
+                      Source = ChangeSource, EndUtc = ChangeSixAscentEnd, AccuracyOf = ChangeAccuracy("Chang'e 6"),
+                      EndNote = "The plan was to let the ascent stage go and bring it down on the Moon. When and where was not published, so its path ends at the docking." },
               ] },
 
         // Artemis II. Every date and fact is from a page that was read, listed in ARTEMIS2-CREDITS.md under "Event sources". The far side is at the second of the path's

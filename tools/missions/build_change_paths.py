@@ -34,6 +34,7 @@ MOON_BALL = moon_paths.MOON_RADIUS_KM
 STEP = 60.0                 # seconds between the places kept of a coast
 PART = 0.027                # near the Moon this makes steps of 30 s: 1 m or so a day off steps of 11 s
 WAY_DEGREE, ORBIT_DEGREE = 8, 50    # of the Moon's field: on the way, and in orbit
+HOME_KM = 12_000            # on the way home a path is stored from Earth's center this far from the Moon: the app then takes only the orbits for its stay at the Moon
 NEAR_HOURS = 16.0           # on the way, followed from the Moon's center for so long after or before the pass: to about 60,000 km
 WAY_STEP = 120.0            # seconds between the places kept on the way, but near Earth
 AIR_KM = 120.0
@@ -374,11 +375,22 @@ def compared(m, paths):
     return out
 
 
+def left_moon(samples, t):
+    """When a craft that leaves the Moon at t is HOME_KM from its center, to a second."""
+    a, z = t, t + 86400.0
+    while z - a > 1:
+        mid = (a + z) / 2
+        a, z = (mid, z) if np.linalg.norm(samples.at(np.array([mid]))[0]) < HOME_KM else (a, mid)
+    return round(z)
+
+
 def write(key):
     """The .paths file, its credits and the tests' reference, from the solution that 'solve' kept."""
     m = load_mission(key)
     place = place_of(m)
     flown, facts = pickle.load(open(solution_file(key), "rb"))
+    if m.get("checks", {}).get("padSetTheTilt"):     # then the pad in the plane is no check
+        facts = [f for f in facts if not f["what"].startswith("The launch pad")]
     tracks, paths, rows = [], {}, []
     for craft in m["craft"]:
         fitted = []
@@ -391,6 +403,8 @@ def write(key):
             start, end = pieces[0].ta, pieces[-1].tb
             samples = type("FromMoon", (), {"at": lambda self, t, path=path: path.at(t, MOON)})()
             windows = [(MOON, a, b) for a, b in moon_paths.near_the_moon(samples, start, end)] + [(EARTH, start, end)]
+            if craft["id"] == "main" and "home" in m:
+                windows[-2] = (MOON, windows[-2][1], left_moon(samples, mg.et(m["home"]["burns"][-1]["endUtc"])))
             fitted += inner.fitted(sw.stretches(place, craft["naif"], [(start, path, CALCULATED, m["title"])], windows, end))
             for p in pieces:
                 for t, name in ((p.ta, p.names[0]), (p.tb, p.names[1])):

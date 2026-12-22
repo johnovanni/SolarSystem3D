@@ -513,14 +513,22 @@ circularization the file does not have), with the coasts either side aimed at it
 Apollo 10's table counts three ways (inconsistencies 97, 109): built on the owner's "Try the Moon's north" (2026-12-22); its ascent stage's way out is JPL Horizons' from after its last burn (111). A mission's `otherDocuments` keep pages of another source that set a figure right. `keep_report_pages.py` (system Python with pypdfium2) keeps the
 pages that were read in `docs/research/apollo-reports/`, and the whole reports in `private/apollo-reports/` (not in git).
 
-## Chang'e: `build_change_paths.py`, `moon_orbits.py`
+## Chang'e: `build_change_paths.py`, `change_sampler.py`, `moon_orbits.py`
 
-No tracked path of China's landers was published; times, places and orbit sizes were. `build_change_paths.py change3|change4 build|solve|write|check` works a path out from them
+No tracked path of China's landers was published; times, places and orbit sizes were. `build_change_paths.py change3|change4|change5|change6 build|solve|write|check` works a path out from them
 (`change/MISSION.json`: every figure, whether it was used, and its source), all of it Calculated (dashed), to the owner's limits of 2026-12-21. It goes backward: from the published
 place, height and speed where the descent began, under gravity to the burn that lowered the orbit, through the orbits before it (their average height as published) to the braking. The
 way out is then solved by Newton's method: the place round the orbit, the speed and the angle out of the orbit's plane that lead back to the published height, tilt and time of the
 departure from Earth. Launch, braking and descent are smooth curves. Figures that were not used are checks, and are in the credits beside the path's. `solve` keeps its answer in
 `.cache/`, so that `write` can make the files again without it. What stays unknown is where along its orbit the craft was between the published moments.
+
+`change_sampler.py` has the steps that only Chang'e 5 and 6 took, with three craft each: the parting, the orbits before the landing, the ascent stage's lift-off and four burns, the
+orbiter's way to the docking, the wait, the two burns for home, and the capsule's skip through the air. Its slow steps are kept in `.cache/MISSION-steps.pickle`, each until one of its own
+inputs changes. What Chang'e 6 did not publish is Chang'e 5's, or is set so that what it did publish comes out: the table in `CHANGE6-CREDITS.md` says which.
+
+Earth is turned here as the app turns it (`AppEarth`: precession and sidereal time). The Apollo tool still uses SPICE's `IAU_EARTH`, which is 6 to 9 km behind on the ground.
+
+Where every page and paper came from, with its SHA-256, is in `docs/research/change-sources.md`; the files themselves belong to their publishers and are not in git.
 
 `moon_orbits.py` follows several craft at once with the forces of `moon_gravity.py`, about 20 times faster (Adams' method, one sum of the field per step); `test_moon_orbits.py`
 holds it to within 20 m of the original.

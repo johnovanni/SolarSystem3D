@@ -13,6 +13,7 @@ public class ChangeSceneTests(ITestOutputHelper output)
     [InlineData("change3")]
     [InlineData("change4")]
     [InlineData("change5")]
+    [InlineData("change6")]
     public void EveryEventHasItsBodyInViewAndNear(string id) => TestApp.OnUiThread(() =>
     {
         var m = MissionCatalog.All.Single(x => x.Id == id);
@@ -34,5 +35,27 @@ public class ChangeSceneTests(ITestOutputHelper output)
             Assert.InRange(km, 1, bodyId == "399" ? 80_000 : 12_000);
             Assert.InRange(off, 0, 89); // on the ground and just over it the view is from the side, and the body's center is far down
         }
+    });
+
+    /// <summary>While it circles the Moon for weeks, the whole path is its orbits there, near enough to see: the way home does not count among them.</summary>
+    [Theory]
+    [InlineData("change3", "2013-12-08")]
+    [InlineData("change4", "2018-12-20")]
+    [InlineData("change5", "2020-12-10")]
+    [InlineData("change6", "2024-05-20")]
+    public void TheWholePathAtTheMoonShowsTheOrbits(string id, string date) => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene();
+        s.Missions.StartCommand.Execute(MissionCatalog.All.Single(x => x.Id == id));
+        s.Vm.Clock.IsRunning = false;
+        Assert.True(s.Controller.Missions.OrbitsFound.Wait(TimeSpan.FromSeconds(60)), "the background work did not finish");
+        s.Vm.Clock.Utc = DateTime.SpecifyKind(DateTime.Parse(date, System.Globalization.CultureInfo.InvariantCulture), DateTimeKind.Utc);
+        s.Seconds(1);
+        s.Missions.WholePathCommand.Execute(null);
+        s.Seconds(4);
+        double km = s.Camera.LookDirection.Length * 149_597_870.7;
+        output.WriteLine($"{id}: {km:N0} km from {s.Controller.Center!.Name}. {s.Missions.OrbitsNote}");
+        Assert.Equal("Moon", s.Controller.Center!.Name);
+        Assert.InRange(km, 5_000, 80_000);
     });
 }

@@ -126,7 +126,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
         {
             var expected = e.Name switch
             {
-                "Launch" when m.Id is "change3" or "change4" or "change5" => TimeSpan.FromMinutes(30), // from the pad itself, half round Earth: time to see the climb
+                "Launch" when m.Id is "change3" or "change4" or "change5" or "change6" => TimeSpan.FromMinutes(30), // from the pad itself, half round Earth: time to see the climb
                 "Jupiter" or "Saturn" or "Uranus" or "Neptune" => TimeSpan.FromDays(1.5),
                 "Venus" or "Venus again" or "Earth" or "Arrival at Saturn" or "First dive inside the rings" => TimeSpan.FromDays(1.5), // Cassini's planets
                 "Earth again" or "Mars" or "Earth, the third time" => TimeSpan.FromDays(1.5), // Galileo and Rosetta
@@ -159,7 +159,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Falcon separates" or "Orion separates" or "Challenger separates" or "A late burn" or "A small satellite" => TimeSpan.FromHours(1), // Apollo 15 to 17
                 "Tracked" => TimeSpan.FromHours(12), // Apollo 15's tracked days begin, in orbit
                 "Yutu drives off" or "Yutu-2 drives off" => TimeSpan.FromHours(1), // Chang'e 3 and 4
-                "The lander separates" => TimeSpan.FromHours(1), // Chang'e 5
+                "The lander separates" => TimeSpan.FromHours(1), // Chang'e 5 and 6
                 "The capsule is let go" => TimeSpan.FromMinutes(20),
                 "Into the air" => TimeSpan.FromMinutes(5),
                 "Into orbit" when e.LookAtBodyId is null => TimeSpan.Zero, // Magellan: its first days of orbits are not drawn
@@ -350,14 +350,14 @@ public class MissionCatalogTests(ITestOutputHelper output)
 
     /// <summary>The same for the missions to the Moon, which come last in the catalog (the app lists their heading first).</summary>
     [Theory]
-    [InlineData("", "apollo8 apollo10 apollo11 apollo12 apollo13 apollo14 apollo15 apollo16 apollo17 grail change3 change4 change5 artemis1 chandrayaan3 artemis2")]
-    [InlineData("moon", "apollo8 apollo10 apollo11 apollo12 apollo13 apollo14 apollo15 apollo16 apollo17 grail change3 change4 change5 artemis1 chandrayaan3 artemis2")] // the group is "The Moon"
+    [InlineData("", "apollo8 apollo10 apollo11 apollo12 apollo13 apollo14 apollo15 apollo16 apollo17 grail change3 change4 change5 artemis1 chandrayaan3 change6 artemis2")]
+    [InlineData("moon", "apollo8 apollo10 apollo11 apollo12 apollo13 apollo14 apollo15 apollo16 apollo17 grail change3 change4 change5 artemis1 chandrayaan3 change6 artemis2")] // the group is "The Moon"
     [InlineData("artemis", "artemis1 artemis2")]
     [InlineData("orion", "apollo16 artemis1 artemis2")] // Apollo 16's lander was Orion too
     [InlineData("india", "chandrayaan3")]
-    [InlineData("china", "change3 change4 change5")]
-    [InlineData("chang'e", "change3 change4 change5")]
-    [InlineData("far side", "change4 artemis2")]
+    [InlineData("china", "change3 change4 change5 change6")]
+    [InlineData("chang'e", "change3 change4 change5 change6")]
+    [InlineData("far side", "change4 change6 artemis2")]
     public void SearchFindsTheMissionsToTheMoon(string text, string ids) =>
         Assert.Equal(ids, string.Join(' ', MissionCatalog.Search(text).Where(m => m.Group == "The Moon").Select(m => m.Id)));
 

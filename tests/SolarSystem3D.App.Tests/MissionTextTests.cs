@@ -229,7 +229,7 @@ public class MissionTextTests
         Assert.Equal(["Apollo 15", "Apollo 16", "Apollo 17", "Chang'e 3", "Chang'e 4", "Chandrayaan-3"], missions.Groups[0].Missions.Select(m => m.Mission.Name));
         Assert.Equal(["Mars Pathfinder", "Spirit", "Opportunity", "Curiosity", "Tianwen-1", "Perseverance"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
         missions.FindText = "China";
-        Assert.Equal(["Chang'e 3", "Chang'e 4", "Chang'e 5"], missions.Groups[0].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Chang'e 3", "Chang'e 4", "Chang'e 5", "Chang'e 6"], missions.Groups[0].Missions.Select(m => m.Mission.Name));
         Assert.Equal(["Tianwen-1"], missions.Groups[1].Missions.Select(m => m.Mission.Name));
         missions.FindText = "Saturn"; // the hint under the box
         Assert.Equal(["Pioneer 11", "Voyager 1", "Voyager 2", "Cassini–Huygens"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));

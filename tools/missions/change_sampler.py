@@ -279,18 +279,21 @@ def way_home_miss(t, normal, height, home):
 
 # ---- the mission
 
+# what a slow step does not depend on: the inputs of the steps after it
+LATER = {"plane": ("liftOff", "docking", "ascentLeaves", "phasing", "home"), "coming": ("liftOff", "docking", "ascentLeaves", "phasing", "home"), "rising": ("home",)}
+
+
 def keep(m, name, value):
-    """Solutions of the slow steps, kept in the cache while the rest is worked on: made again when the inputs change."""
+    """Solutions of the slow steps, kept in the cache while the rest is worked on: each is made again when its inputs change."""
     import hashlib, json, os, pickle
     import build_paths as base
     file = os.path.join(base.CACHE, f"{m['mission']}-steps.pickle")
-    key = hashlib.sha256(json.dumps({k: v for k, v in m.items() if k not in ("figures", "sources", "notes", "intro", "orbits", "heights", "checks")}, sort_keys=True).encode()
-                         + open(__file__, "rb").read()[:0]).hexdigest()
+    words = ("figures", "sources", "notes", "intro", "orbits", "heights", "checks") + LATER.get(name, ())
+    key = hashlib.sha256(json.dumps({k: v for k, v in m.items() if k not in words}, sort_keys=True).encode()).hexdigest()
     kept = pickle.load(open(file, "rb")) if os.path.exists(file) else {}
-    if kept.get("key") != key:
-        kept = {"key": key}
-    if name not in kept:
-        kept[name] = value()
+    keys = kept.setdefault("keys", {})
+    if name not in kept or keys.get(name) != key:
+        kept[name], keys[name] = value(), key
         pickle.dump(kept, open(file, "wb"))
     else:
         print(f"  ({name}: kept from the last run)", flush=True)
@@ -399,7 +402,7 @@ def rising(m, part, plane_at_lift):
     s1 = end(t_part, s_part, t1)
     print(f"  the orbiter before its phasing burns: {said(orbit(s1, t1))}; after them: {said(orbit(s4, t4))}, tilt to Earth's equator (J2000) "
           f"{np.degrees(np.arccos((mg.to_equator() @ normal_of(s4, t4))[2])):.2f}", flush=True)
-    x = newton(place_3d(t1, s1, t4, s4), [np.linalg.norm(from_earth(s1, t1, MOON)[3:]), 0.0, 0.0], (2e-5, 2e-4, 2e-4), (0.006, 0.02, 0.02), (2e-5, 2e-4, 2e-5), "phasing")
+    x = newton(place_3d(t1, s1, t4, s4), [np.linalg.norm(from_earth(s1, t1, MOON)[3:]) + ph.get("guessKmPerS", 0.0), 0.0, 0.0], (2e-5, 2e-4, 2e-4), (0.006, 0.02, 0.02), (2e-5, 2e-4, 2e-5), "phasing")
     s1b = with_speed(s1, t1, *x)
     print(f"  phasing orbit: {said(orbit(s1b, t1))}; burns of {1000 * np.linalg.norm(s1b[3:] - s1[3:]):.1f} and {1000 * np.linalg.norm(end(t1, s1b, t4)[3:] - s4[3:]):.1f} m/s", flush=True)
     docked = end(t, s, t_dock)
@@ -528,7 +531,7 @@ def sampler(m):
     t_dock, s_dock = rose["docked"]
     t_go, s_go = rose["go"]
     main += [piece(t_part, s_part, t_part, t1, ("The lander separates", "The first phasing burn"), gravity),
-             piece(t1, s1b, t1, t4, ("The first phasing burn", "The last phasing burn"), "one coast for the four published phasing burns, whose sizes are not published: solved so that the orbiter is where it must be at the meeting"),
+             piece(t1, s1b, t1, t4, ("The first phasing burn", "The last phasing burn"), m["phasing"].get("why", "one coast for the four published phasing burns, whose sizes are not published: solved so that the orbiter is where it must be at the meeting")),
              piece(t4, s4, t4, t_hand, ("The last phasing burn", "The approach begins"), gravity + ", back from the approach")]
     t, s, z = rose["legs"][-1]
     target = piece(t, s, t, t_dock, ("The fourth burn", "Docking"), gravity)

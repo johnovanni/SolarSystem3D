@@ -263,6 +263,24 @@ public static class LandingSites
     /// </summary>
     public static LandingSite ChangeFiveCapsule { get; } = new(GroundFacts.EarthId, 42.14747, 111.439, Utc(2020, 12, 16, 17, 59, 0), "Siziwang Banner, Inner Mongolia");
 
+    /// <summary>
+    /// Chang'e 6's lander, in the south of the Apollo basin on the far side: LRO's place, 41.6383 S, 206.0143 E, within 30 m, 5,252 m below the Moon's mean radius (LROC,
+    /// 2024-06-14). Landing at 22:23:16 UTC on June 1, 2024 (Wikipedia for the second; CNSA has 06:23 Beijing time on June 2).
+    /// </summary>
+    public static LandingSite ChangeSix { get; } = new(GroundFacts.MoonId, -41.6383, -153.9857, Utc(2024, 6, 1, 22, 23, 16), "the Apollo basin, on the far side")
+    {
+        ShownDecimals = 3,
+    };
+
+    /// <summary>
+    /// Chang'e 6's return capsule: only "Siziwang Banner, Inner Mongolia" was published, so it is shown where Chang'e 5's came down, in the same Banner. Landing at 14:07 Beijing
+    /// time, 06:07 UTC on June 25, 2024 (CNSA).
+    /// </summary>
+    public static LandingSite ChangeSixCapsule { get; } = new(GroundFacts.EarthId, 42.14747, 111.439, Utc(2024, 6, 25, 6, 7, 0), "Siziwang Banner, Inner Mongolia")
+    {
+        IsPublished = false,
+    };
+
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);
 }

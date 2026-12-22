@@ -1416,4 +1416,17 @@ public class MissionGeometryTests(ITestOutputHelper output)
         Assert.Equal(Vector3d.Zero, system.PositionAt("10", jd));
         Assert.Throws<ArgumentException>(() => system.PositionAt("12345", jd));
     }
+
+    /// <summary>The orbits that frame a stay are all measured from the body orbited. At its very end the path goes on from Earth's center, and that place was once taken for the Moon's.</summary>
+    [Theory]
+    [InlineData("apollo17", "1972-12-12", 70_000)]
+    [InlineData("change5", "2020-12-10", 13_000)]
+    [InlineData("change6", "2024-05-20", 13_000)]
+    public void AStayAtTheMoonIsFramedByWhatIsNearTheMoon(string id, string date, double mostKm)
+    {
+        var craft = Spacecraft.For(MissionCatalog.All.Single(m => m.Id == id).Main, SmallWorldReference.Sky);
+        var frame = new PathExtent(craft.Track, craft.BodyPositionAt).OrbitsAt(AstroTime.ToJulianDayTT(DateTime.SpecifyKind(DateTime.Parse(date, System.Globalization.CultureInfo.InvariantCulture), DateTimeKind.Utc)))!;
+        Assert.Equal("301", frame.BodyId);
+        Assert.InRange(frame.Points.Max(p => p.Length) * 149_597_870.7, 2_000, mostKm);
+    }
 }
