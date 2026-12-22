@@ -22,8 +22,8 @@ public class PathGapTests(ITestOutputHelper output)
     private static bool UpdateTransforms(ScreenSpaceVisual3D v) => (bool)v.GetType().GetMethod("UpdateTransforms", Any)!.Invoke(v, null)!;
     private static void UpdateGeometry(ScreenSpaceVisual3D v) => v.GetType().GetMethod("UpdateGeometry", Any)!.Invoke(v, null);
 
-    /// <summary>The longest part of a solid stretch of the line where nothing is drawn, in pixels, with only this line in the view.</summary>
-    private static double LongestGap(ThinLines line, PerspectiveCamera camera, double width, double height, double scale)
+    /// <summary>The longest part of a solid stretch of the line where nothing is drawn, in pixels, with only this line in the view, and how many pixels are drawn in all.</summary>
+    private static (double Gap, int Drawn) LongestGap(ThinLines line, PerspectiveCamera camera, double width, double height, double scale)
     {
         var view = new Viewport3D { Camera = camera.Clone(), Width = width, Height = height };
         view.Children.Add(new ModelVisual3D { Content = new AmbientLight(Colors.White) });
@@ -77,7 +77,7 @@ public class PathGapTests(ITestOutputHelper output)
                 else longest = Math.Max(longest, gap += step);
             }
         }
-        return longest;
+        return (longest, Enumerable.Range(0, w * h).Count(k => pixels[4 * k + 3] > 0));
     }
 
     /// <summary>
@@ -100,6 +100,8 @@ public class PathGapTests(ITestOutputHelper output)
         w.Vm.Clock.IsRunning = true;
         double longest = 0;
         int views = 0;
+        // This failed once in 52 runs, on 2026-12-22, with six test processes at once and a gap as long as the whole line. If it does again, this tells a line that is missing from a picture that WPF left empty.
+        string where = "";
         for (int k = 0; w.Vm.Clock.Utc < triton.Utc.AddMinutes(60); k++)
         {
             w.Controller.Frame(w.Now(1 / 75.0));
@@ -109,11 +111,17 @@ public class PathGapTests(ITestOutputHelper output)
             views++;
             foreach (var part in parts)
                 foreach (double scale in new[] { 1, 1.25 })
-                    longest = Math.Max(longest, LongestGap(part, (PerspectiveCamera)w.Viewport.Camera!, w.Viewport.ActualWidth, w.Viewport.ActualHeight, scale));
+                {
+                    (double Gap, int Drawn) Look() => LongestGap(part, (PerspectiveCamera)w.Viewport.Camera!, w.Viewport.ActualWidth, w.Viewport.ActualHeight, scale);
+                    var seen = Look();
+                    if (seen.Gap >= 1.2 && where == "")
+                        where = $" in frame {k}, line {Array.IndexOf(parts, part)}, scale {scale}, with {seen.Drawn} pixels drawn; a second picture has {Look()}";
+                    longest = Math.Max(longest, seen.Gap);
+                }
         }
         output.WriteLine($"{views} views, the longest gap is {longest:F1} pixels");
         Assert.True(views > 30);
-        Assert.True(longest < 1.2, $"a gap of {longest:F1} pixels");
+        Assert.True(longest < 1.2, $"a gap of {longest:F1} pixels{where}");
     });
 
     /// <summary>
