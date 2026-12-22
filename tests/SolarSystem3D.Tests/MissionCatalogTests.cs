@@ -147,6 +147,8 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "The two part" or "Leaves the Moon" => TimeSpan.FromHours(1), // Chandrayaan-3
                 "The way down" => TimeSpan.FromMinutes(5),
                 "Both in orbit" => TimeSpan.FromHours(12), // GRAIL
+                "Earthrise" => TimeSpan.FromHours(1), // Apollo 8
+                "Toward home" => TimeSpan.FromHours(3), // Apollo, behind the Moon
                 "Into orbit" when e.LookAtBodyId is null => TimeSpan.Zero, // Magellan: its first days of orbits are not drawn
                 "The radar map begins" or "Aerobraking" => TimeSpan.FromDays(1.5), // Magellan, around Venus
                 "Charon" => TimeSpan.FromHours(3),
@@ -335,8 +337,8 @@ public class MissionCatalogTests(ITestOutputHelper output)
 
     /// <summary>The same for the missions to the Moon, which come last in the catalog (the app lists their heading first).</summary>
     [Theory]
-    [InlineData("", "grail artemis1 chandrayaan3 artemis2")]
-    [InlineData("moon", "grail artemis1 chandrayaan3 artemis2")] // the group is "The Moon"
+    [InlineData("", "apollo8 grail artemis1 chandrayaan3 artemis2")]
+    [InlineData("moon", "apollo8 grail artemis1 chandrayaan3 artemis2")] // the group is "The Moon"
     [InlineData("artemis", "artemis1 artemis2")]
     [InlineData("orion", "artemis1 artemis2")]
     [InlineData("india", "chandrayaan3")]

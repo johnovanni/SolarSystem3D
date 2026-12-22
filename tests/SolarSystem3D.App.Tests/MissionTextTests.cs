@@ -236,9 +236,9 @@ public class MissionTextTests
         Assert.Equal(["Voyager 2"], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
         missions.FindText = " voyager ";
         Assert.Equal(2, missions.Groups.Single().Missions.Count);
-        missions.FindText = "Apollo ";
+        missions.FindText = "Sputnik "; // not in the app (it was "Apollo" until Apollo 8 came)
         Assert.Empty(missions.Groups);
-        Assert.Equal("No mission found for \"Apollo\".", missions.NothingFound);
+        Assert.Equal("No mission found for \"Sputnik\".", missions.NothingFound);
         missions.FindText = "";
         Assert.Equal([MissionCatalog.All.Count(m => m.Group == "The Moon"), 8, 8, MissionCatalog.All.Count(m => m.Group == "Asteroids and comets"), MissionCatalog.All.Count(m => m.Group == "Mercury and Venus")], missions.Groups.Select(g => g.Missions.Count));
         Assert.Equal("", missions.NothingFound);

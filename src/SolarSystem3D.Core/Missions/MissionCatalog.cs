@@ -52,6 +52,17 @@ public static class MissionCatalog
     private const string ChandrayaanSource = "ISRO's and JPL's navigation (ISRO/JPLNAV), by way of JPL Horizons";
     private const string ArtemisTwoSource = "NASA/JSC and JPL navigation (JPL Horizons)";
     private const string GrailSource = "JPL's navigation (JPL Horizons)";
+    private const string ApolloSource = "Worked out from NASA's mission report";
+
+    /// <summary>The end of Apollo 8's path: the splashdown, 147:00:42 after range zero (the report's Table 3-I).</summary>
+    private static readonly DateTime ApolloEightEnd = new(1968, 12, 27, 15, 51, 42, DateTimeKind.Utc);
+
+    /// <summary>What the panel says of an Apollo path, in the words the owner approved on 2026-12-21 (docs/superpowers/plans/2026-12-21-moon-method-results.md).</summary>
+    private static readonly IReadOnlyDictionary<PathLabel, string> ApolloAccuracy = new Dictionary<PathLabel, string>
+    {
+        [PathLabel.Calculated] = "Worked out from the mission report's table of places and speeds. It passes through each of them; between them it may be off by up to "
+                                 + "about 200 km around the Moon and 800 km on the way.",
+    };
 
     /// <summary>The impacts of GRAIL, from Horizons' notes: Ebb at 22:29:54.430 TDB (22:28:48.2 UTC), Flow at 22:30:23.085 TDB (22:29:16.9 UTC), each the end of its path; to the second before.</summary>
     private static readonly DateTime EbbEnd = new(2012, 12, 17, 22, 28, 48, DateTimeKind.Utc), FlowEnd = new(2012, 12, 17, 22, 29, 16, DateTimeKind.Utc);
@@ -755,6 +766,26 @@ public static class MissionCatalog
                       {
                           [PathLabel.Predicted] = "ESA's forecast of May 2026, before the arrival. Its orbit is the one Mio reached, read 93 minutes later so that Mio starts where it left MPO.",
                       } },
+              ] },
+
+        // Apollo 8. Every time is the report's (MSC-PA-R-69-1) from range zero, 12:51:00 UTC; every fact is listed in APOLLO8-CREDITS.md under "Event sources".
+        new Mission("apollo8", "Apollo 8", MoonGroup, "NASA", Utc("1968-12-21 12:51:00"), -908, Array.AsReadOnly(new[]
+        {
+            Launch("1968-12-21 12:51:01", "A Saturn V lifted off from Florida at 12:51 UTC with Frank Borman, Jim Lovell and Bill Anders: the first people to go to the Moon."),
+            Event("Toward the Moon", "1968-12-21 15:41:37", "Over the Pacific, the third stage fires again for five minutes, and Apollo 8 leaves Earth's orbit for the Moon.",
+                DaySlow, "the burn", "399"),
+            Event("Into orbit", "1968-12-24 09:59:20", "Behind the Moon, out of touch with Earth, Apollo 8 fires its engine for four minutes and goes into an orbit of about 306 by 111 km.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Event("Earthrise", "1968-12-24 16:37:19", "On their fourth orbit the crew see Earth rise over the Moon's edge, and Bill Anders takes the photograph \"Earthrise\".",
+                SeparationSlow, "Earthrise", "301"),
+            Event("Toward home", "1968-12-25 06:10:17", "After ten orbits, behind the Moon again, the engine fires for three minutes, and Apollo 8 heads home.",
+                MoonSlow, "the Moon", "301"),
+            Event("Home", "1968-12-27 15:37:13", "Apollo 8 meets Earth's air at 11 km/s, and splashes down in the Pacific at 15:51:42 UTC, near the USS Yorktown.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "borman lovell anders earthrise christmas crew", Source = ApolloSource, EndUtc = ApolloEightEnd,
+              Craft = [
+                  new MissionCraft("apollo8", "Apollo 8", -908) { Source = ApolloSource, EndUtc = ApolloEightEnd, AccuracyOf = ApolloAccuracy,
+                      EndNote = "Apollo 8 splashed down in the Pacific at 15:51:42 UTC on December 27, 1968, and the crew were picked up by the USS Yorktown." },
               ] },
 
         // GRAIL. Every date and fact is from a page that was read, or from the path's own burns, listed in GRAIL-CREDITS.md under "Event sources".
