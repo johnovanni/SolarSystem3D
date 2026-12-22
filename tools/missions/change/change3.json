@@ -65,8 +65,8 @@
   {"what": "Landing place", "value": "44.1214 N, 19.5117 W, 2,630 m below the mean radius, within 9 m", "used": "yes", "source": "LRO"}
  ],
  "orbits": [
-  {"craft": "change3", "utc": "2013-12-06 09:56:00", "what": "The first orbit", "lowKm": 100, "highKm": 100, "fedIn": true, "source": "Zhang 2014, p. 382"},
-  {"craft": "change3", "utc": "2013-12-10 13:25:00", "what": "The orbit after it was lowered", "lowKm": 15, "highKm": 100, "fedIn": false, "source": "Zhang 2014, p. 382"}
+  {"craft": "change3", "utc": "2013-12-06 09:56:00", "what": "The first orbit", "lowKm": 100, "highKm": 100, "nominal": true, "fedIn": true, "source": "Zhang 2014, p. 382"},
+  {"craft": "change3", "utc": "2013-12-10 13:25:00", "what": "The orbit after it was lowered", "lowKm": 15, "highKm": 100, "fedIn": "its low end, as the height where the descent began", "source": "Zhang 2014, p. 382"}
  ],
  "heights": [],
  "notes": [

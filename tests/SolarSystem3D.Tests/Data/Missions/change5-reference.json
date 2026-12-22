@@ -309,7 +309,7 @@
    "highKm": 200,
    "nominal": true,
    "within": 20,
-   "fedIn": false,
+   "fedIn": "in part: 200 km up, at the last braking and at the lander's first burn",
    "source": "Yang 2021",
    "path": {
     "lowKm": 155.85,
@@ -326,7 +326,7 @@
    "what": "The lander's orbit after its second lowering burn",
    "lowKm": 15,
    "highKm": 200,
-   "fedIn": false,
+   "fedIn": true,
    "source": "Yang 2021",
    "path": {
     "lowKm": 11.86,

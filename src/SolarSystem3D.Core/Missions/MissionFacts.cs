@@ -161,10 +161,11 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
             Asteroid = NearestOf(system.PassedSmallBodies.Where(a => a.Orbit is FlybyMoonOrbit orbit && orbit.IsPreciseAt(jd))) is { HeightKm: < AsteroidKm } asteroid ? asteroid : null,
         };
         // Coming down when low above the body it lands on, a planet or a moon, and only if the unbroken run of the path that holds the date ends at the
-        // touchdown: Tianwen-1 is just as near Mars, and low, in the minutes before its gap, three months before it lands. The body landed on takes the
+        // touchdown: Tianwen-1 is just as near Mars, and low, in the minutes before its gap, three months before it lands. And only when it is low for the
+        // last time: Chang'e 3 dips to 15 km on every turn for four days, and Chang'e 5 is low over Earth at its launch too. The body landed on takes the
         // place of the nearest planet; for a moon, its planet is its parent.
         if (craft.Landing is { } landing && system.Body(landing.BodyId) is var body && craft.Track.RunAt(jd).End >= landing.LandedFromJd(craft.Track)
-            && (landing.ComingDownFromJd(craft.Track) is { } from ? jd >= from : SurfaceHeight.Km(body, position, utc) < GroundFacts.For(landing).NearGroundKm))
+            && jd >= craft.ComingDownFromJd(at => SurfaceHeight.Km(body, craft.PositionAt(at), utc.AddDays(at - jd))))
         {
             double siteKm = (position - (craft.BodyPositionAt(landing.BodyId, jd) + landing.FromCenterAt(jd))).Length * AuKm;
             return facts with
@@ -362,7 +363,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         if (ground.IsSmallWorld) rows.Add(("Where", $"On {Called(Nearest.Body)}"));
         rows.AddRange(
         [
-            ("Landing place", $"{site.Place}, {Degrees(Math.Abs(site.LatitudeDeg))} {(site.LatitudeDeg < 0 ? "S" : "N")}, {Degrees(site.EastLongitudeDeg)} E"),
+            ("Landing place", !site.IsPlaceKnown ? $"{site.Place} (the exact place was not published)" : $"{site.Place}, {Degrees(Math.Abs(site.LatitudeDeg))} {(site.LatitudeDeg < 0 ? "S" : "N")}, {Degrees(site.EastLongitudeDeg)} E"),
             ("On the surface since", string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, {site.TouchdownUtc:HH:mm} UTC")),
             (ground.LocalTimeLabel, string.Create(Inv, $"{minutes / 60 % 24:00}:{minutes % 60:00}, {ground.LocalTimeWords}")),
             ("Distance from Earth", Distance(EarthKm)),

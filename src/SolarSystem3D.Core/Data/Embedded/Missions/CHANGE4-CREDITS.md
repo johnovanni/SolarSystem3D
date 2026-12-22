@@ -47,7 +47,7 @@ The whole files are kept outside git, as they are not free to copy: `docs/resear
 |---|---|---|---|---|---|---|
 | Chang'e 4 | 2018-12-12 08:48:00 | The first orbit | lowest 100 km | 99.5 x 120.5 km, tilt 85.2, 119 min | yes | Xinhua 2018-12-12 |
 | Chang'e 4 | 2018-12-15 12:22:00 | The orbit after its first correction | 100 x 100 km, by design | 79.3 x 121.8 km, tilt 85.3, 118 min | yes | Sun 2019 |
-| Chang'e 4 | 2018-12-30 00:58:00 | The orbit after it was lowered | 15.6 x 90 km | 15.2 x 91.7 km, tilt 85.6, 113 min | no | Sun 2019 |
+| Chang'e 4 | 2018-12-30 00:58:00 | The orbit after it was lowered | 15.6 x 90 km | 15.2 x 91.7 km, tilt 85.6, 113 min | its low end, as the height where the descent began | Sun 2019 |
 | Chang'e 4 | 2018-12-12 08:39:00 | Where the braking began | 129 km up | 128.6 km up | no | Xinhua 2018-12-12 |
 | Chang'e 4 | | The launch pad's distance from the plane of the way out | 0 degrees | 0.1 degrees | no | where the pad is |
 | Chang'e 4 | | How far out of the orbit's plane it came in | about 0 degrees (the braking was nearly all along the orbit) | 0.3 degrees | no | reasoned |

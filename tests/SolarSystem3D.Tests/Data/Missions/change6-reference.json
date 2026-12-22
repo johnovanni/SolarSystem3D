@@ -15,90 +15,90 @@
    "event": "On the way to the Moon",
    "center": 399,
    "jdTdb": 2460433.9204651094,
-   "xKm": -4270.729729284385,
-   "yKm": -4992.119366136733,
-   "zKm": -276.9190383485557
+   "xKm": -4269.9740082604585,
+   "yKm": -4992.956991420929,
+   "zKm": -273.54682257156065
   },
   {
    "id": -36000,
    "event": "The braking begins",
    "center": 301,
-   "jdTdb": 2460438.5806618677,
-   "xKm": 1384.2088794193114,
-   "yKm": 731.6694028946804,
-   "zKm": -1468.7663610241307
+   "jdTdb": 2460438.582108627,
+   "xKm": 1386.1367121695075,
+   "yKm": 555.139946780575,
+   "zKm": -1498.5766818423945
   },
   {
    "id": -36000,
    "event": "In the long orbit",
    "center": 301,
    "jdTdb": 2460438.5924674235,
-   "xKm": 1573.1104033578886,
-   "yKm": -1235.316009184753,
-   "zKm": -462.3229329055539
+   "xKm": 1550.6900589292927,
+   "yKm": -1175.4683091170155,
+   "zKm": -620.073676994798
   },
   {
    "id": -36000,
    "event": "The braking begins the second time",
    "center": 301,
-   "jdTdb": 2460439.5806618677,
-   "xKm": 1379.6462959781638,
-   "yKm": 605.2174591331859,
-   "zKm": -1368.737106436296
+   "jdTdb": 2460439.58137946,
+   "xKm": 1393.9689065994753,
+   "yKm": 597.3153236072394,
+   "zKm": -1378.4128618102295
   },
   {
    "id": -36000,
    "event": "In a shorter orbit",
    "center": 301,
-   "jdTdb": 2460439.592467423,
-   "xKm": 1552.5548813868954,
-   "yKm": -1125.562138638983,
-   "zKm": -494.0485829995123
+   "jdTdb": 2460439.593185016,
+   "xKm": 1511.6875892019307,
+   "yKm": -1164.4133792411885,
+   "zKm": -580.6100651218621
   },
   {
    "id": -36000,
    "event": "The braking begins the third time",
    "center": 301,
-   "jdTdb": 2460451.5596201983,
-   "xKm": 1433.3323597135022,
-   "yKm": 467.2164573800692,
-   "zKm": -1305.1767889385137
+   "jdTdb": 2460440.9123632563,
+   "xKm": 1397.6332074828097,
+   "yKm": 507.61576516355854,
+   "zKm": -1328.5955418501253
   },
   {
    "id": -36000,
    "event": "In the round orbit",
    "center": 301,
-   "jdTdb": 2460451.571425754,
-   "xKm": 1578.6952607589774,
-   "yKm": -1019.8374338536232,
-   "zKm": -490.9692412296954
+   "jdTdb": 2460440.9241688116,
+   "xKm": 1508.3569518867662,
+   "yKm": -1038.8438682587584,
+   "zKm": -627.1655230729993
   },
   {
    "id": -36000,
    "event": "The lander separates",
    "center": 301,
    "jdTdb": 2460460.860522974,
-   "xKm": 1647.334723515436,
-   "yKm": 42.562285085587064,
-   "zKm": -1049.1098826125817
+   "xKm": 1665.8434595074505,
+   "yKm": -61.5132300547848,
+   "zKm": -990.2182230758808
   },
   {
    "id": -36000,
    "event": "The first phasing burn",
    "center": 301,
    "jdTdb": 2460462.853578529,
-   "xKm": -1630.4970197176444,
-   "yKm": -24.31633079245148,
-   "zKm": 1012.9155259727459
+   "xKm": -1619.2864567409852,
+   "yKm": -98.86738829798924,
+   "zKm": 1058.0720689386744
   },
   {
    "id": -36000,
    "event": "The last phasing burn",
    "center": 301,
    "jdTdb": 2460464.9785785284,
-   "xKm": -1682.6255348349223,
-   "yKm": 928.1024537696794,
-   "zKm": 335.46573768539383
+   "xKm": -1682.625474700937,
+   "yKm": 928.1025745164952,
+   "zKm": 335.4656136564372
   },
   {
    "id": -36000,
@@ -186,9 +186,9 @@
    "event": "The lander separates",
    "center": 301,
    "jdTdb": 2460460.860522974,
-   "xKm": 1647.334723515436,
-   "yKm": 42.562285085587064,
-   "zKm": -1049.1098826125817
+   "xKm": 1665.8434595074505,
+   "yKm": -61.5132300547848,
+   "zKm": -990.2182230758808
   },
   {
    "id": -36001,
@@ -300,13 +300,13 @@
    "highKm": 8600,
    "nominal": true,
    "within": 10,
-   "fedIn": false,
+   "fedIn": "in part: as 200 km and 12 hours",
    "source": "CNSA braking",
    "path": {
-    "lowKm": 204.64,
-    "highKm": 8619.65,
-    "tilt": 137.57,
-    "periodMin": 721.23
+    "lowKm": 220.25,
+    "highKm": 8604.65,
+    "tilt": 137.87,
+    "periodMin": 721.28
    },
    "jdTdb": 2460438.6674674232
   },
@@ -319,20 +319,20 @@
    "highKm": 2200,
    "nominal": true,
    "within": 15,
-   "fedIn": false,
+   "fedIn": "in part: as 200 km and 4 hours",
    "source": "The plan",
    "path": {
-    "lowKm": 183.52,
-    "highKm": 2240.41,
-    "tilt": 137.55,
-    "periodMin": 239.55
+    "lowKm": 199.46,
+    "highKm": 2224.91,
+    "tilt": 137.91,
+    "periodMin": 239.58
    },
    "jdTdb": 2460440.667467423
   },
   {
    "kind": "orbit",
    "craft": "main",
-   "utc": "2024-05-21 02:30:00",
+   "utc": "2024-05-10 11:00:00",
    "what": "The round orbit",
    "lowKm": 200,
    "highKm": 200,
@@ -340,12 +340,12 @@
    "fedIn": true,
    "source": "The plan",
    "path": {
-    "lowKm": 187.46,
-    "highKm": 212.44,
-    "tilt": 137.47,
-    "periodMin": 127.53
+    "lowKm": 197.09,
+    "highKm": 204.79,
+    "tilt": 137.95,
+    "periodMin": 127.63
    },
-   "jdTdb": 2460451.6049674205
+   "jdTdb": 2460440.9591340898
   },
   {
    "kind": "orbit",
@@ -354,7 +354,7 @@
    "what": "The lander's orbit after its second lowering burn",
    "lowKm": 15,
    "highKm": 200,
-   "fedIn": false,
+   "fedIn": true,
    "source": "The plan",
    "path": {
     "lowKm": 13.31,
@@ -403,9 +403,11 @@
   {
    "what": "How far out of the orbit's plane it came in",
    "published": "about 0 degrees",
-   "path": "0.9 degrees",
-   "value": 0.941,
-   "source": "reasoned"
+   "path": "6.0 degrees",
+   "value": 5.954,
+   "source": "reasoned",
+   "expected": 0,
+   "within": 7
   },
   {
    "what": "The orbit's tilt to the Moon's equator at the landing",

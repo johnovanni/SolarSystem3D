@@ -73,7 +73,7 @@
  "orbits": [
   {"craft": "change4", "utc": "2018-12-12 08:48:00", "what": "The first orbit", "lowKm": 100, "fedIn": true, "source": "Xinhua 2018-12-12"},
   {"craft": "change4", "utc": "2018-12-15 12:22:00", "what": "The orbit after its first correction", "lowKm": 100, "highKm": 100, "nominal": true, "fedIn": true, "source": "Sun 2019"},
-  {"craft": "change4", "utc": "2018-12-30 00:58:00", "what": "The orbit after it was lowered", "lowKm": 15.6, "highKm": 90, "fedIn": false, "source": "Sun 2019"}
+  {"craft": "change4", "utc": "2018-12-30 00:58:00", "what": "The orbit after it was lowered", "lowKm": 15.6, "highKm": 90, "fedIn": "its low end, as the height where the descent began", "source": "Sun 2019"}
  ],
  "heights": [
   {"craft": "change4", "utc": "2018-12-12 08:39:00", "what": "Where the braking began", "km": 129, "fedIn": false, "source": "Xinhua 2018-12-12"}

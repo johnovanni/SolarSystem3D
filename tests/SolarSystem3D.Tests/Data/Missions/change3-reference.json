@@ -73,6 +73,7 @@
    "what": "The first orbit",
    "lowKm": 100,
    "highKm": 100,
+   "nominal": true,
    "fedIn": true,
    "source": "Zhang 2014, p. 382",
    "path": {
@@ -90,7 +91,7 @@
    "what": "The orbit after it was lowered",
    "lowKm": 15,
    "highKm": 100,
-   "fedIn": false,
+   "fedIn": "its low end, as the height where the descent began",
    "source": "Zhang 2014, p. 382",
    "path": {
     "lowKm": 15.51,

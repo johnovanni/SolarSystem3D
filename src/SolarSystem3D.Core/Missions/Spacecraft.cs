@@ -83,6 +83,30 @@ public sealed class Spacecraft : CelestialBody
     /// <summary>The craft's own names for some labels (<see cref="MissionCraft.NameOf"/>), or null.</summary>
     public IReadOnlyDictionary<PathLabel, string>? NameOf { get; init; }
 
+    private double _comingDownFromJd = double.NaN;
+
+    /// <summary>
+    /// From when the craft is coming down, as a TT Julian date: on a small world <see cref="LandingSite.ComingDownFromJd"/>; elsewhere the last time before the touchdown that it goes below
+    /// <see cref="NearGroundKm"/>, on the part of its path that ends there. Worked out once. Only for a craft with a <see cref="Landing"/>.
+    /// </summary>
+    /// <param name="heightKm">Its height above the body it lands on, at a TT Julian date.</param>
+    internal double ComingDownFromJd(Func<double, double> heightKm)
+    {
+        if (!double.IsNaN(_comingDownFromJd)) return _comingDownFromJd;
+        if (Landing!.ComingDownFromJd(Track) is { } small) return _comingDownFromJd = small;
+        const double step = 10 / 86400.0;
+        double end = Math.Min(Landing.LandedFromJd(Track), Track.EndJd), start = Track.RunAt(end).Start, low = end;
+        while (low > start && heightKm(low) < NearGroundKm) low = Math.Max(start, low - step);
+        if (low > start)
+            for (double high = low + step; high - low > 0.01 / 86400;)
+            {
+                double middle = (low + high) / 2;
+                if (heightKm(middle) < NearGroundKm) high = middle;
+                else low = middle;
+            }
+        return _comingDownFromJd = low;
+    }
+
     private readonly double _endJd;
 
     /// <summary>The TT Julian date after which a landed craft is no longer shown. Infinite if none was given.</summary>

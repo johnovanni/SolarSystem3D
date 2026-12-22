@@ -30,6 +30,9 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// <summary>False where no exact landing place was published, and the place is where the calculated path comes down.</summary>
     public bool IsPublished { get; init; } = true;
 
+    /// <summary>False where only the district was published: the place drawn is then a stand-in, and its latitude and longitude are not shown as the craft's own.</summary>
+    public bool IsPlaceKnown { get; init; } = true;
+
     /// <summary>
     /// For a craft on a small world: its place in the axes that turn with the world, in km from its center, on the measured shape. Latitude and longitude are then only for the text. Null on a
     /// planet or a large moon, where those say it all.
@@ -278,7 +281,7 @@ public static class LandingSites
     /// </summary>
     public static LandingSite ChangeSixCapsule { get; } = new(GroundFacts.EarthId, 42.14747, 111.439, Utc(2024, 6, 25, 6, 7, 0), "Siziwang Banner, Inner Mongolia")
     {
-        IsPublished = false,
+        IsPublished = false, IsPlaceKnown = false,
     };
 
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>

@@ -451,7 +451,7 @@ def write_credits(m, place, flown, facts, checks):
             ours = f"{c['path']['lowKm']:.1f} x {c['path']['highKm']:.1f} km, tilt {c['path']['tilt']:.1f}, {c['path']['periodMin']:.0f} min"
         else:
             told, ours = f"{c['km']:g} km up", f"{c['path']['km']:.1f} km up"
-        lines.append(f"| {names[c['craft']]} | {c['utc']} | {c['what']} | {told} | {ours} | {'yes' if c['fedIn'] else 'no'} | {c['source']} |")
+        lines.append(f"| {names[c['craft']]} | {c['utc']} | {c['what']} | {told} | {ours} | {c['fedIn'] if isinstance(c['fedIn'], str) else 'yes' if c['fedIn'] else 'no'} | {c['source']} |")
     lines += [f"| {m['craft'][0]['name']} | | {f['what']} | {f['published']} | {f['path']} | no | {f['source']} |" for f in facts]
     lines += ["", "Heights are above a ball of 1,737.4 km, the Moon's mean radius, as the app draws it.", "", "## How each part was made", "", "| Craft | From | To | How |", "|---|---|---|---|"]
     for c in m["craft"]:

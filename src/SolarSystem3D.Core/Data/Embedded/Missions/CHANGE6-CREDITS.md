@@ -16,8 +16,8 @@ meets them. **Where along its orbit round the Moon it was between those moments 
 | Launch | 2024-05-03 09:27:29 UTC | yes | Wikipedia for the second; NetEase launch has 17:27 Beijing time |
 | Launch pad | Wenchang, pad 101: 19.6144 N, 110.9511 E | yes | Wikipedia |
 | Let go by the rocket | about 2,210 s (37 minutes) after the lift-off; the way to the Moon starting about 200 km up | yes; its tilt, not published, is 23.4 degrees, chosen so that the launch pad lies in its plane | NetEase launch; CNSA launch |
-| First braking | ended May 8, 10:12 Beijing time; the orbit 200 x 8,600 km, 12 hours round | the time, 200 km and the 12 hours; its length, 17 minutes, is Chang'e 5's | CNSA braking |
-| Second and third braking | to 200 x 2,200 km, 4 hours round, and to 200 km round, 2 hours round | the 4 hours and the 200 km; the times, not published, are set by us: 2 turns and 72 turns later | The plan |
+| First braking | ended May 8, 10:12 Beijing time; the orbit 200 x 8,600 km, 12 hours round | the times, 200 km and the 12 hours; the 8,600 km follow from these | CNSA braking; The plan for the start, about 09:57, and the length, 895 s |
+| Second and third braking | to 200 x 2,200 km, 4 hours round, and to 200 km round, 2 hours round, to wait there for about 20 days | the 4 hours, the 200 km and the 20 days; the times, not published, are set by us: 2 turns of 12 hours, and then 8 turns of 4 hours, later. The 2,200 km follow from these. Their length, 17 minutes, is Chang'e 5's | The plan |
 | The orbit's tilt | about 137 degrees to the Moon's equator: it went round against the Moon's own turn | no: a check | Wikipedia |
 | The lander and the orbiter part | May 30 | yes; the hour, not confirmed, is 16:38 Beijing time | Xinhua timeline |
 | The lander's two lowering burns | after about a day; to 15 x 200 km; then about a day more | yes; the hours between the two, and the first orbit, are Chang'e 5's | The plan |
@@ -62,13 +62,13 @@ The whole files are kept outside git, as they are not free to copy: `docs/resear
 
 | Craft | When, UTC | What | Published | The path's | Fed in | Source |
 |---|---|---|---|---|---|---|
-| Chang'e 6 | 2024-05-08 04:00:00 | The first long orbit | 200 x 8600 km, by design | 204.6 x 8619.6 km, tilt 137.6, 721 min | no | CNSA braking |
-| Chang'e 6 | 2024-05-10 04:00:00 | The shorter orbit | 200 x 2200 km, by design | 183.5 x 2240.4 km, tilt 137.6, 240 min | no | The plan |
-| Chang'e 6 | 2024-05-21 02:30:00 | The round orbit | 200 x 200 km, by design | 187.5 x 212.4 km, tilt 137.5, 128 min | yes | The plan |
-| The lander | 2024-06-01 00:00:00 | The lander's orbit after its second lowering burn | 15 x 200 km | 13.3 x 203.0 km, tilt 138.1, 119 min | no | The plan |
+| Chang'e 6 | 2024-05-08 04:00:00 | The first long orbit | 200 x 8600 km, by design | 220.2 x 8604.6 km, tilt 137.9, 721 min | in part: as 200 km and 12 hours | CNSA braking |
+| Chang'e 6 | 2024-05-10 04:00:00 | The shorter orbit | 200 x 2200 km, by design | 199.5 x 2224.9 km, tilt 137.9, 240 min | in part: as 200 km and 4 hours | The plan |
+| Chang'e 6 | 2024-05-10 11:00:00 | The round orbit | 200 x 200 km, by design | 197.1 x 204.8 km, tilt 137.9, 128 min | yes | The plan |
+| The lander | 2024-06-01 00:00:00 | The lander's orbit after its second lowering burn | 15 x 200 km | 13.3 x 203.0 km, tilt 138.1, 119 min | yes | The plan |
 | The ascent stage | 2024-06-03 23:45:00 | The ascent stage's first orbit | 15 x 180 km | 15.0 x 180.0 km, tilt 137.5, 118 min | yes | NetEase launch |
 | The ascent stage | 2024-06-05 21:20:00 | The ascent stage's orbit after its fourth burn | 210 x 210 km | 205.2 x 213.9 km, tilt 137.6, 128 min | yes | NetEase launch |
-| Chang'e 6 | | How far out of the orbit's plane it came in | about 0 degrees | 0.9 degrees | no | reasoned |
+| Chang'e 6 | | How far out of the orbit's plane it came in | about 0 degrees | 6.0 degrees | no | reasoned |
 | Chang'e 6 | | The orbit's tilt to the Moon's equator at the landing | about 137 degrees | 137.8 degrees | no | Wikipedia |
 | Chang'e 6 | | How long before the entry it passed the height where the capsule was let go | up to about 20 minutes (about 5,000 km up, after 13:20 Beijing time; the entry at about 13:41) | 19.62 minutes | no | People's Daily |
 
@@ -109,10 +109,12 @@ Heights are above a ball of 1,737.4 km, the Moon's mean radius, as the app draws
 | The ascent stage | The fourth burn | Docking | followed under gravity alone |
 
 **What is not published is Chang'e 5's.** Chang'e 6 was built as its spare and flew the same steps. The table says at each figure what was taken over. So this path is less sure than Chang'e 5's.
-**The dates of the second and third braking** are set by us so that the published lengths of the orbits come out, 12 hours and then 4, and so that the round orbit is the published 200 km up at the lander's first burn. No source gives a time.
+**The dates of the second and third braking** are set by us so that the published lengths of the orbits come out, 12 hours and then 4, and so that the round orbit begins 20 days before the lander parts, as was planned. No source gives a time.
+**How it came in.** This path comes in 6.0 degrees out of the plane of its orbit, which a flight would avoid, as turning the plane costs fuel. Had the third braking been on May 21, it would be 0.9 degrees. So it may have waited in the round orbit for less than the 20 days of the plan; no source says so, and the plan is followed.
 **The tilt of the way to the Moon** is not published. 23.4 degrees is the one at which the launch pad lies in the plane of the path, as it does when a rocket does not turn aside.
 **The tilt of the way home** is not published. It is solved so that the capsule was heading for its landing place when it met the air.
 **Where the capsule met the air.** The reports say over the Atlantic, and out of it again over the Indian Ocean. With the published times it cannot be: from the Atlantic to Inner Mongolia is over 11,000 km, too far for the 26 minutes from the entry to the landing. This path meets the air over the Arabian Sea, near Oman, as Chang'e 5 did farther south-west.
+**The speed at the entry** comes out at 11.0 km/s, where the reports say about 11.2, which is the speed of escape from Earth, a round figure. From the Moon a craft comes in a little slower than that. The app says about 11.
 **The end of the ascent stage**: the plan was to let it go and bring it down on the Moon. When and where is not published, so its path ends at the docking.
 **The orbiter's burns while it waited** are not published. One coast is drawn before the docking and one after it: where along its orbit it was in those days is not known. The two burns drawn before the docking come out at 69 and 43 m/s, more than was probably spent: a sign that its true orbit was a little different.
 **The way through the air** is Chang'e 5's, with the speeds chosen so that it ends at the landing place at the published time.

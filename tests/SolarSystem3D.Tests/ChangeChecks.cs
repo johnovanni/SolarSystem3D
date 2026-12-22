@@ -15,7 +15,7 @@ internal static class ChangeChecks
     private const double MoonRadiusKm = 1737.4, AuKm = 149_597_870.7;
 
     /// <summary>
-    /// The lowest and highest the craft goes in one turn round the Moon after each published orbit was reached, within 1 % of the published distances from the Moon's center;
+    /// The lowest and highest the craft goes in one turn round the Moon after each published orbit was reached, within 5 km of the published heights;
     /// and its height at each published moment, within 5 km.
     /// </summary>
     public static void OrbitsAreAsPublished(Mission m, ITestOutputHelper output, int atLeast)
@@ -60,8 +60,7 @@ internal static class ChangeChecks
     private static void Near(JsonElement c, string name, double km, string what)
     {
         if (!c.TryGetProperty(name, out var value)) return; // only one end of the orbit was published
-        double ratio = (km + MoonRadiusKm) / (value.GetDouble() + MoonRadiusKm);
-        Assert.True(Math.Abs(ratio - 1) < 0.01, $"{what}: {name} {km:F1} km, published {value.GetDouble():F1}");
+        Assert.True(Math.Abs(km - value.GetDouble()) < 5, $"{what}: {name} {km:F1} km, published {value.GetDouble():F1}");
     }
 
     /// <summary>
@@ -74,10 +73,65 @@ internal static class ChangeChecks
         {
             output.WriteLine($"{f.GetProperty("what").GetString()}: {f.GetProperty("path").GetString()}, {f.GetProperty("published").GetString()}");
             double value = f.GetProperty("value").GetDouble();
+            if (OnThePath(m, f.GetProperty("what").GetString()!) is { } own) // the tool's figure is the app's path's too
+            {
+                output.WriteLine($"   on the app's path: {own.Value:F2}");
+                Assert.InRange(own.Value, value - own.Within, value + own.Within);
+                value = own.Value;
+            }
             if (f.TryGetProperty("expected", out var expected)) // Chang'e 5 and 6: a published figure, and how near the path must come to it
                 Assert.InRange(value, expected.GetDouble() - f.GetProperty("within").GetDouble(), expected.GetDouble() + f.GetProperty("within").GetDouble());
             else Assert.InRange(value, 0, 3);
         }
+    }
+
+    /// <summary>A figure that was not fed in, measured on the path in the app, and how near the tool's own figure must be. Null for the few that only the tool can work out.</summary>
+    private static (double Value, double Within)? OnThePath(Mission m, string what)
+    {
+        MissionCraft main = m.Main, lander = m.Craft.Count > 1 ? m.Craft[1] : m.Main;
+        double At(string name) => AstroTime.ToJulianDayTT(m.Events.Single(e => e.Name == name).Utc);
+        static Vector3d Normal(MissionCraft craft, string body, double jd) =>
+            Vector3d.Cross(ApolloChecks.From(craft, body, jd), ApolloChecks.From(craft, body, jd + 10.0 / 86_400) - ApolloChecks.From(craft, body, jd - 10.0 / 86_400)).Normalized();
+        Vector3d Axis(string body, double latitude, double longitude, double jd) => new LandingSite(body, latitude, longitude, m.LaunchUtc, "").FromCenterAt(jd).Normalized();
+        static double Degrees(Vector3d a, Vector3d b) => Math.Acos(Math.Clamp(Vector3d.Dot(a, b), -1, 1)) / Frames.Deg;
+
+        if (what.StartsWith("The orbit's tilt to the Moon's equator", StringComparison.Ordinal))
+        {
+            double jd = At("The way down") - 1.0 / 1440;
+            return (Degrees(Normal(lander, "301", jd), Axis("301", 90, 0, jd)), 0.3);
+        }
+        if (what.StartsWith("The orbiter's tilt to Earth's equator", StringComparison.Ordinal))
+        {
+            const double obliquity = 23.4392911 * Frames.Deg;
+            return (Degrees(Normal(main, "301", AstroTime.ToJulianDayTT(new DateTime(2020, 12, 3, 11, 0, 0, DateTimeKind.Utc))), new Vector3d(0, Math.Sin(obliquity), Math.Cos(obliquity))), 0.5);
+        }
+        if (what.StartsWith("The ascent stage's heading", StringComparison.Ordinal))
+        {
+            double jd = At("Lift-off");
+            Vector3d up = ApolloChecks.From(m.Craft[2], "301", jd).Normalized(), pole = Axis("301", 90, 0, jd);
+            Vector3d east = Vector3d.Cross(pole, up).Normalized(), north = Vector3d.Cross(up, east), along = Vector3d.Cross(Normal(m.Craft[2], "301", jd + 10.0 / 1440), up);
+            return (Math.Atan2(Vector3d.Dot(along, east), Vector3d.Dot(along, north)) / Frames.Deg, 0.5);
+        }
+        if (what.StartsWith("How far east or west", StringComparison.Ordinal))
+        {
+            double jd = PathData.Default.Track(m.Craft[2].NaifId).EndJd;
+            var at = ApolloChecks.From(m.Craft[2], "301", jd);
+            return (Math.Atan2(Vector3d.Dot(at, Axis("301", 0, 90, jd)), Vector3d.Dot(at, Axis("301", 0, 0, jd))) / Frames.Deg, 0.05); // the published place is at 0 degrees
+        }
+        if (what.StartsWith("How long before the entry", StringComparison.Ordinal))
+        {
+            double entry = At("Into the air"), km = m.Id == "change5" ? 5008 : 5000, jd = entry;
+            while (ApolloChecks.From(main, "399", jd).Length - 6378.137 < km) jd -= 1.0 / 86_400;
+            return ((entry - jd) * 1440, 0.1);
+        }
+        if (what.StartsWith("The way from the entry", StringComparison.Ordinal))
+        {
+            double entry = At("Into the air");
+            var from = ApolloChecks.From(main, "399", entry).Normalized();
+            var site = main.Landing!;
+            return (Degrees(from, Axis("399", site.LatitudeDeg, site.EastLongitudeDeg, entry)) * Frames.Deg * 6378.137, 40);
+        }
+        return null;
     }
 
     /// <summary>

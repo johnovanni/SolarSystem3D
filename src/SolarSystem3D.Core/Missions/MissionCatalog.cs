@@ -111,7 +111,8 @@ public static class MissionCatalog
     private static IReadOnlyDictionary<PathLabel, string> ChangeAccuracy(string mission) => new Dictionary<PathLabel, string>
     {
         [PathLabel.Calculated] = "Worked out from published times and orbit sizes, not tracked. Near the Moon it may be off by tens of km, on the way by hundreds. "
-                                 + $"Where along its orbit {mission} was between the published moments is not known.",
+                                 + $"Where along its orbit {mission} was between the published moments is not known."
+                                 + (mission == "Chang'e 6" ? " Much of what Chang'e 6 did was not published, and is drawn as Chang'e 5 did it, or as fits what was." : ""),
     };
 
     /// <summary>The Chang'e landers' missions end here a day after the landing, when their rovers had driven off: the drives are not drawn.</summary>
@@ -1287,7 +1288,7 @@ public static class MissionCatalog
                 MoonSlow, "the Moon", "301"),
             Event("The capsule is let go", "2024-06-25 05:21", "The orbiter lets go of the capsule, about 5,000 km above the South Atlantic. The view stays with the capsule.",
                 ReleaseSlow, "the release", "399"),
-            Event("Into the air", "2024-06-25 05:41", "The capsule meets the air at about 11.2 km/s, skips off it once like a stone on water, and then falls in for good.",
+            Event("Into the air", "2024-06-25 05:41", "The capsule meets the air at about 11 km/s, skips off it once like a stone on water, and then falls in for good.",
                 EntrySlow, "entry into the atmosphere", "399"),
             Event("Home", "2024-06-25 06:07", "The capsule lands in Siziwang Banner, Inner Mongolia, with 1,935 grams of the Moon's far side, the first ever brought to Earth.",
                 PlanetSlow, "the return", "399"),

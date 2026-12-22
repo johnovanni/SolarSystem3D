@@ -31,18 +31,18 @@
  },
  "brakings": [
   {
-   "startUtc": "2024-05-08 01:55:00",
+   "startUtc": "2024-05-08 01:57:05",
    "endUtc": "2024-05-08 02:12:00"
   },
   {
-   "startUtc": "2024-05-09 01:55:00",
-   "endUtc": "2024-05-09 02:12:00",
+   "startUtc": "2024-05-09 01:56:02",
+   "endUtc": "2024-05-09 02:13:02",
    "turnsBefore": 2
   },
   {
-   "startUtc": "2024-05-21 01:24:42",
-   "endUtc": "2024-05-21 01:41:42",
-   "turnsBefore": 72
+   "startUtc": "2024-05-10 09:52:39",
+   "endUtc": "2024-05-10 10:09:39",
+   "turnsBefore": 8
   }
  ],
  "guess": [
@@ -259,13 +259,13 @@
   {
    "what": "First braking",
    "value": "ended May 8, 10:12 Beijing time; the orbit 200 x 8,600 km, 12 hours round",
-   "used": "the time, 200 km and the 12 hours; its length, 17 minutes, is Chang'e 5's",
-   "source": "CNSA braking"
+   "used": "the times, 200 km and the 12 hours; the 8,600 km follow from these",
+   "source": "CNSA braking; The plan for the start, about 09:57, and the length, 895 s"
   },
   {
    "what": "Second and third braking",
-   "value": "to 200 x 2,200 km, 4 hours round, and to 200 km round, 2 hours round",
-   "used": "the 4 hours and the 200 km; the times, not published, are set by us: 2 turns and 72 turns later",
+   "value": "to 200 x 2,200 km, 4 hours round, and to 200 km round, 2 hours round, to wait there for about 20 days",
+   "used": "the 4 hours, the 200 km and the 20 days; the times, not published, are set by us: 2 turns of 12 hours, and then 8 turns of 4 hours, later. The 2,200 km follow from these. Their length, 17 minutes, is Chang'e 5's",
    "source": "The plan"
   },
   {
@@ -386,7 +386,7 @@
    "highKm": 8600,
    "nominal": true,
    "within": 10,
-   "fedIn": false,
+   "fedIn": "in part: as 200 km and 12 hours",
    "source": "CNSA braking"
   },
   {
@@ -397,12 +397,12 @@
    "highKm": 2200,
    "nominal": true,
    "within": 15,
-   "fedIn": false,
+   "fedIn": "in part: as 200 km and 4 hours",
    "source": "The plan"
   },
   {
    "craft": "main",
-   "utc": "2024-05-21 02:30:00",
+   "utc": "2024-05-10 11:00:00",
    "what": "The round orbit",
    "lowKm": 200,
    "highKm": 200,
@@ -416,7 +416,7 @@
    "what": "The lander's orbit after its second lowering burn",
    "lowKm": 15,
    "highKm": 200,
-   "fedIn": false,
+   "fedIn": true,
    "source": "The plan"
   },
   {
@@ -441,6 +441,10 @@
  "heights": [],
  "checks": {
   "padSetTheTilt": true,
+  "outOfPlane": {
+   "expected": 0,
+   "within": 7
+  },
   "tilt": {
    "published": "about 137 degrees",
    "source": "Wikipedia",
@@ -456,10 +460,12 @@
  },
  "notes": [
   "**What is not published is Chang'e 5's.** Chang'e 6 was built as its spare and flew the same steps. The table says at each figure what was taken over. So this path is less sure than Chang'e 5's.",
-  "**The dates of the second and third braking** are set by us so that the published lengths of the orbits come out, 12 hours and then 4, and so that the round orbit is the published 200 km up at the lander's first burn. No source gives a time.",
+  "**The dates of the second and third braking** are set by us so that the published lengths of the orbits come out, 12 hours and then 4, and so that the round orbit begins 20 days before the lander parts, as was planned. No source gives a time.",
+  "**How it came in.** This path comes in 6.0 degrees out of the plane of its orbit, which a flight would avoid, as turning the plane costs fuel. Had the third braking been on May 21, it would be 0.9 degrees. So it may have waited in the round orbit for less than the 20 days of the plan; no source says so, and the plan is followed.",
   "**The tilt of the way to the Moon** is not published. 23.4 degrees is the one at which the launch pad lies in the plane of the path, as it does when a rocket does not turn aside.",
   "**The tilt of the way home** is not published. It is solved so that the capsule was heading for its landing place when it met the air.",
   "**Where the capsule met the air.** The reports say over the Atlantic, and out of it again over the Indian Ocean. With the published times it cannot be: from the Atlantic to Inner Mongolia is over 11,000 km, too far for the 26 minutes from the entry to the landing. This path meets the air over the Arabian Sea, near Oman, as Chang'e 5 did farther south-west.",
+  "**The speed at the entry** comes out at 11.0 km/s, where the reports say about 11.2, which is the speed of escape from Earth, a round figure. From the Moon a craft comes in a little slower than that. The app says about 11.",
   "**The end of the ascent stage**: the plan was to let it go and bring it down on the Moon. When and where is not published, so its path ends at the docking.",
   "**The orbiter's burns while it waited** are not published. One coast is drawn before the docking and one after it: where along its orbit it was in those days is not known. The two burns drawn before the docking come out at 69 and 43 m/s, more than was probably spent: a sign that its true orbit was a little different.",
   "**The way through the air** is Chang'e 5's, with the speeds chosen so that it ends at the landing place at the published time."

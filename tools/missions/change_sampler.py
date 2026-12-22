@@ -584,7 +584,7 @@ def sampler(m):
     want = m["checks"]
     j2 = float(np.degrees(np.arccos((mg.to_equator() @ normal_of(s4, t4))[2])))
     facts = [dict(what="The launch pad's distance from the plane of the way out", published="0 degrees", path=f"{abs(off):.1f} degrees", value=abs(off), source="where the pad is"),
-             dict(what="How far out of the orbit's plane it came in", published="about 0 degrees", path=f"{abs(came['guess'][2]):.1f} degrees", value=abs(float(came["guess"][2])), source="reasoned"),
+             dict(what="How far out of the orbit's plane it came in", published="about 0 degrees", path=f"{abs(came['guess'][2]):.1f} degrees", value=abs(float(came["guess"][2])), source="reasoned", **want.get("outOfPlane", {})),
              dict(what="The height where the first braking began", unit="km", value=orbit(s0, spans[0][0])["heightKm"], **want["brakingKm"]) if "brakingKm" in want else None,
              dict(what="The orbit's tilt to the Moon's equator at the landing", unit="degrees", value=facts0["tilt"], **want["tilt"]) if "tilt" in want else None,
              dict(what="The orbiter's tilt to Earth's equator (J2000), after its phasing burns", unit="degrees", value=j2, **want["j2000"]) if "j2000" in want else None,

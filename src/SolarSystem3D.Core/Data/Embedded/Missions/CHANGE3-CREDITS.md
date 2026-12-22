@@ -42,8 +42,8 @@ The whole files are kept outside git, as they are not free to copy: `docs/resear
 
 | Craft | When, UTC | What | Published | The path's | Fed in | Source |
 |---|---|---|---|---|---|---|
-| Chang'e 3 | 2013-12-06 09:56:00 | The first orbit | 100 x 100 km | 87.6 x 109.0 km, tilt 89.7, 118 min | yes | Zhang 2014, p. 382 |
-| Chang'e 3 | 2013-12-10 13:25:00 | The orbit after it was lowered | 15 x 100 km | 15.5 x 99.3 km, tilt 90.6, 114 min | no | Zhang 2014, p. 382 |
+| Chang'e 3 | 2013-12-06 09:56:00 | The first orbit | 100 x 100 km, by design | 87.6 x 109.0 km, tilt 89.7, 118 min | yes | Zhang 2014, p. 382 |
+| Chang'e 3 | 2013-12-10 13:25:00 | The orbit after it was lowered | 15 x 100 km | 15.5 x 99.3 km, tilt 90.6, 114 min | its low end, as the height where the descent began | Zhang 2014, p. 382 |
 | Chang'e 3 | | The launch pad's distance from the plane of the way out | 0 degrees | 0.1 degrees | no | where the pad is |
 | Chang'e 3 | | How far out of the orbit's plane it came in | about 0 degrees (the braking was nearly all along the orbit) | 0.3 degrees | no | reasoned |
 

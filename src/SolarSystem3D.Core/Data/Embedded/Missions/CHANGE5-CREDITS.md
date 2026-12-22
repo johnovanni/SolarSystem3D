@@ -65,8 +65,8 @@ The whole files are kept outside git, as they are not free to copy: `docs/resear
 
 | Craft | When, UTC | What | Published | The path's | Fed in | Source |
 |---|---|---|---|---|---|---|
-| Chang'e 5 | 2020-11-29 12:42:00 | The round orbit | 200 x 200 km, by design | 155.8 x 210.4 km, tilt 43.3, 126 min | no | Yang 2021 |
-| The lander | 2020-11-30 18:20:00 | The lander's orbit after its second lowering burn | 15 x 200 km | 11.9 x 204.1 km, tilt 43.5, 119 min | no | Yang 2021 |
+| Chang'e 5 | 2020-11-29 12:42:00 | The round orbit | 200 x 200 km, by design | 155.8 x 210.4 km, tilt 43.3, 126 min | in part: 200 km up, at the last braking and at the lander's first burn | Yang 2021 |
+| The lander | 2020-11-30 18:20:00 | The lander's orbit after its second lowering burn | 15 x 200 km | 11.9 x 204.1 km, tilt 43.5, 119 min | yes | Yang 2021 |
 | The ascent stage | 2020-12-03 15:17:00 | The ascent stage's first orbit | 14.6 x 188 km | 14.6 x 188.2 km, tilt 44.2, 118 min | yes | Aerospace Control 2021 |
 | The ascent stage | 2020-12-04 12:00:00 | The ascent stage's orbit after its second burn | 153 x 208 km | 152.3 x 208.8 km, tilt 44.4, 126 min | yes | Li 2021 |
 | The ascent stage | 2020-12-05 12:10:00 | The ascent stage's orbit after its fourth burn | 210 x 210 km | 209.8 x 211.4 km, tilt 44.3, 129 min | yes | Li 2021 |
