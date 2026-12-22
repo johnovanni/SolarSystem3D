@@ -57,6 +57,12 @@ public static class MissionCatalog
     /// <summary>The ends of Apollo 11's paths: the splashdown, 195:18:35 after range zero, and the ascent stage cast off at 130:09:31.2 (the report's Table 3-I).</summary>
     private static readonly DateTime ApolloElevenEnd = new(1969, 7, 24, 16, 50, 35, DateTimeKind.Utc), ApolloElevenAscentEnd = new(1969, 7, 21, 23, 41, 31, DateTimeKind.Utc);
 
+    /// <summary>The ends of Apollo 14's paths: the splashdown, 216:01:58 after range zero, and the ascent stage's impact, 147:42:23.4 (the report's Tables 6-I and 6-III).</summary>
+    private static readonly DateTime ApolloFourteenEnd = new(1971, 2, 9, 21, 5, 0, DateTimeKind.Utc), ApolloFourteenAscentEnd = new(1971, 2, 7, 0, 45, 25, 400, DateTimeKind.Utc);
+
+    /// <summary>The ends of Apollo 13's paths: the splashdown, 142:54:41 after range zero (the report's Table 3-I), and Aquarius meeting Earth's air, by its path.</summary>
+    private static readonly DateTime ApolloThirteenEnd = new(1970, 4, 17, 18, 7, 41, DateTimeKind.Utc), ApolloThirteenAquariusEnd = new(1970, 4, 17, 17, 53, 43, DateTimeKind.Utc);
+
     /// <summary>The ends of Apollo 12's paths: the splashdown, 244:36:25 after range zero, and the ascent stage's impact, 149:55:16.4 (the report's Tables 5-I and 5-III).</summary>
     private static readonly DateTime ApolloTwelveEnd = new(1969, 11, 24, 20, 58, 25, DateTimeKind.Utc), ApolloTwelveAscentEnd = new(1969, 11, 20, 22, 17, 16, 400, DateTimeKind.Utc);
 
@@ -867,6 +873,69 @@ public static class MissionCatalog
                       EndNote = "Intrepid's ascent stage struck the Moon at 22:17 UTC on November 20, 1969, 73 km from the landing site." },
               ] },
 
+        // Apollo 13. Every time is the report's (MSC-02680) from range zero, 19:13:00 UTC; every fact is listed in APOLLO13-CREDITS.md under "Event sources".
+        new Mission("apollo13", "Apollo 13", MoonGroup, "NASA", Utc("1970-04-11 19:13:00"), -913, Array.AsReadOnly(new[]
+        {
+            Launch("1970-04-11 19:13:01", "A Saturn V lifted off from Florida at 19:13 UTC with Jim Lovell, Jack Swigert and Fred Haise, bound for Fra Mauro on the Moon."),
+            Event("Toward the Moon", "1970-04-11 21:48:46", "Over the Pacific, the third stage fires again for six minutes, and Apollo 13 leaves Earth's orbit for the Moon.",
+                DaySlow, "the burn", "399"),
+            Event("An oxygen tank fails", "1970-04-14 03:07:54", "An oxygen tank in the service module bursts and blows a panel off. The landing is called off, and Aquarius becomes the lifeboat.",
+                SeparationSlow, "the oxygen tank", null),
+            Event("Back on course", "1970-04-14 08:42:44", "Aquarius's descent engine fires for 34 seconds, back onto a course that swings round the Moon and home.",
+                SeparationSlow, "the burn", null),
+            Event("Around the Moon", "1970-04-15 00:33:50", "Apollo 13 swings round the far side of the Moon, about 270 km above it.",
+                MoonPassSlow, "the Moon", "301"),
+            Event("Toward home", "1970-04-15 02:40:39", "Two hours past the Moon, the descent engine fires for four minutes to hurry home: the landing moves to the Pacific.",
+                MoonSlow, "the Moon", "301"),
+            Event("The service module cast off", "1970-04-17 13:14:48", "Odyssey casts off its service module, and the crew see and photograph its damaged side.",
+                SeparationSlow, "the separation", null),
+            Aquarius(Event("Aquarius cast off", "1970-04-17 16:43:01", "An hour before the entry, the crew let Aquarius go. It burns up in Earth's air.",
+                SeparationSlow, "the release", null)),
+            Event("Home", "1970-04-17 17:53:46", "Odyssey meets Earth's air at 11 km/s, and splashes down in the Pacific at 18:07:41 UTC, near the USS Iwo Jima.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "lovell swigert haise oxygen lifeboat odyssey aquarius crew", Source = ApolloSource, EndUtc = ApolloThirteenEnd,
+              Craft = [
+                  new MissionCraft("csm", "Odyssey", -913) { Source = ApolloSource, EndUtc = ApolloThirteenEnd, AccuracyOf = ApolloAccuracy("Apollo 13"),
+                      EndNote = "Odyssey splashed down in the Pacific at 18:07:41 UTC on April 17, 1970, and the crew were picked up by the USS Iwo Jima." },
+                  new MissionCraft("lm", "Aquarius", -913500) { CarriedById = "csm", Source = ApolloSource, EndUtc = ApolloThirteenAquariusEnd, AccuracyOf = ApolloAccuracy("Apollo 13"),
+                      EndNote = "Aquarius met Earth's air at 17:53 UTC on April 17, 1970, and burned up. Some pieces fell into the sea between Samoa and New Zealand." },
+              ] },
+
+        // Apollo 14. Every time is the report's (MSC-04112) from range zero, 21:03:02 UTC; every fact is listed in APOLLO14-CREDITS.md under "Event sources".
+        new Mission("apollo14", "Apollo 14", MoonGroup, "NASA", Utc("1971-01-31 21:03:02"), -914, Array.AsReadOnly(new[]
+        {
+            Launch("1971-01-31 23:37:34", "After a 40-minute hold for the weather, Apollo 14 lifted off at 21:03 UTC with Shepard, Roosa and Mitchell. The path starts after the burn toward the Moon."),
+            Event("Into orbit", "1971-02-04 06:59:43", "Behind the Moon, the engine fires for six minutes, and Kitty Hawk and Antares are caught by the Moon.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Event("A lower orbit", "1971-02-04 11:13:55", "With Antares still docked, Kitty Hawk lowers both craft's orbit, to save the lander's fuel for the landing.",
+                SeparationSlow, "the burn", "301"),
+            Antares(Event("Antares separates", "1971-02-05 04:50:44", "Antares, with Alan Shepard and Edgar Mitchell, separates from Kitty Hawk, where Stuart Roosa stays in orbit.",
+                SeparationSlow, "the separation", "301")),
+            Antares(Event("The way down", "1971-02-05 09:05:29", "Antares fires its engine to brake, and comes down over 13 minutes.",
+                EntrySlow, "the way down", "301")),
+            Antares(Event("Landing", "1971-02-05 09:18:11.3", "Antares lands at Fra Mauro, in the highlands that Apollo 13 had been sent to.",
+                LandingSlow, "the landing", "301")),
+            AscentStage(Event("Lift-off", "1971-02-06 18:48:42", "After 33 hours on the Moon, Antares's ascent stage lifts off. Its descent stage stays at Fra Mauro.",
+                SeparationSlow, "the lift-off", "301")),
+            Event("Docking", "1971-02-06 20:35:53", "Antares's ascent stage docks with Kitty Hawk, less than two hours after the lift-off.",
+                SeparationSlow, "the docking", "301"),
+            AscentStage(Event("The ascent stage strikes the Moon", "1971-02-07 00:45:24", "Sent down on purpose, the empty ascent stage strikes the Moon 67 km from Fra Mauro, for the seismometers left there.",
+                SeparationSlow, "the impact", "301")),
+            Event("Toward home", "1971-02-07 01:39:04", "After 34 orbits, the engine fires for two and a half minutes, and Apollo 14 heads home.",
+                MoonSlow, "the Moon", "301"),
+            Event("Home", "1971-02-09 20:50:47", "Kitty Hawk meets Earth's air at 11 km/s, and splashes down in the Pacific at 21:05 UTC, near the USS New Orleans.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "shepard roosa mitchell fra mauro kitty hawk antares crew", Source = ApolloSource, EndUtc = ApolloFourteenEnd,
+              Craft = [
+                  new MissionCraft("csm", "Kitty Hawk", -914) { Source = ApolloSource, EndUtc = ApolloFourteenEnd, AccuracyOf = ApolloAccuracy("Apollo 14"),
+                      EndNote = "Kitty Hawk splashed down in the Pacific at 21:05 UTC on February 9, 1971, and the crew were picked up by the USS New Orleans." },
+                  new MissionCraft("lm", "Antares", -914500) { CarriedById = "csm", Landing = LandingSites.Antares, Source = ApolloSource, EndUtc = ApolloFourteenEnd,
+                      AccuracyOf = ApolloAccuracy("Apollo 14") },
+                  new MissionCraft("ascent", "Ascent stage", -914510) { InSentence = "Antares's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
+                      Source = ApolloSource, EndUtc = ApolloFourteenAscentEnd, AccuracyOf = ApolloAccuracy("Apollo 14"),
+                      EndNote = "Antares's ascent stage struck the Moon at 00:45 UTC on February 7, 1971, 67 km from Fra Mauro." },
+              ] },
+
         // GRAIL. Every date and fact is from a page that was read, or from the path's own burns, listed in GRAIL-CREDITS.md under "Event sources".
         new Mission("grail", "GRAIL", MoonGroup, "NASA", Utc("2011-09-10 13:08:52"), -177, Array.AsReadOnly(new[]
         {
@@ -1008,6 +1077,8 @@ public static class MissionCatalog
     private static MissionEvent Module(MissionEvent e) => e with { CraftId = "module" };
     private static MissionEvent Eagle(MissionEvent e) => e with { CraftId = "lm" };
     private static MissionEvent Intrepid(MissionEvent e) => e with { CraftId = "lm" };
+    private static MissionEvent Aquarius(MissionEvent e) => e with { CraftId = "lm" };
+    private static MissionEvent Antares(MissionEvent e) => e with { CraftId = "lm" };
     private static MissionEvent AscentStage(MissionEvent e) => e with { CraftId = "ascent" };
     private static MissionEvent Huygens(MissionEvent e) => e with { CraftId = "huygens" };
 

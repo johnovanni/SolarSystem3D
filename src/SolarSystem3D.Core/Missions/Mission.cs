@@ -68,7 +68,10 @@ public sealed record Mission(
     /// Whether every craft of the mission stays near Earth and the Moon, so that its whole path is drawn as seen from Earth (<see cref="PathTrack.WholeFrameId"/>), and the
     /// Moon is shown while it is on.
     /// </summary>
-    public bool StaysNearEarth => Craft.All(c => PathData.Default.Track(c.NaifId).WholeFrameId == PathLines.EarthId);
+    /// <para>The main craft decides, as long as no craft goes farther than Earth and the Moon: Apollo 13's Aquarius, let go near Earth an hour before the entry, has no piece at
+    /// the Moon, and so is seen from the Sun on its own (PathTrack.WholeFrameId), as OSIRIS-REx's capsule is.</para>
+    public bool StaysNearEarth => PathData.Default.Track(Main.NaifId).WholeFrameId == PathLines.EarthId
+                                  && Craft.All(c => PathData.Default.Track(c.NaifId).Stretches.All(s => s.CenterId is PathLines.EarthId or PathLines.MoonId));
 
     /// <summary>The main craft: the first of <see cref="Craft"/>.</summary>
     public MissionCraft Main => Craft[0];

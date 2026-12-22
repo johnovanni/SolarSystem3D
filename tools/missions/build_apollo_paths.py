@@ -165,6 +165,11 @@ def row_state(m, row):
     body = MOON if row["body"] == "Moon" else EARTH
     t, s = mg.from_table(dict(get=row["get"], lat=row["lat"], lon=row["lon"], alt_nmi=row["alt_nmi"], v_fps=row["v_fps"], fpa=row["fpa"], hdg=row["hdg"]),
                          body, m["rangeZeroUtc"], m.get("siteRadiusKm"))
+    if body == EARTH and m.get("earthHeightsFrom") == "launchPad":
+        # Apollo 13's table: "Altitude above launch pad": from Earth's center, the pad's distance from it and the height, not the height above the ellipsoid
+        pad = m["launchPad"]
+        r = np.linalg.norm(sp.georec(np.radians(pad["lon"]), np.radians(pad["lat"]), 0.0, mg.EARTH_KM, mg.EARTH_FLATTENING)) + row["alt_nmi"] * mg.KM_PER_NMI
+        s = np.r_[s[:3] * r / np.linalg.norm(s[:3]), s[3:]]
     return t, to_earth(s, t, body), body
 
 
@@ -184,6 +189,11 @@ class Ground:
             sp.furnsh(os.path.join(base.CACHE, "mars-kernels", "pck00011.tpc"))
         return mg.to_equator().T @ sp.pxform(self.frame, "J2000", t)
 
+    def height_of(self, km_from_earth, t):
+        """Height above the ground of a place from Earth's center."""
+        own = from_earth(np.r_[km_from_earth, 0, 0, 0], t, self.center)[:3]
+        return sp.recgeo(self.fixed_to_inertial(t).T @ own, self.radius, self.flattening)[2]
+
     def place(self, lat, lon, t):
         """A place on the ground, from Earth's center, J2000 ecliptic, km, with the speed it has from the body's turning."""
         fixed = sp.georec(np.radians(lon), np.radians(lat), 0.0, self.radius, self.flattening)
@@ -192,6 +202,7 @@ class Ground:
 
 
 EARTH_GROUND = Ground(EARTH, "IAU_EARTH", mg.EARTH_KM, mg.EARTH_FLATTENING, EARTH_SPIN)
+ENTRY_KM = 400_000 * mg.KM_PER_FOOT    # the reports' entry interface
 MOON_GROUND = Ground(MOON, "IAU_MOON", moon_paths.MOON_RADIUS_KM, 0.0, MOON_SPIN)
 
 
@@ -385,15 +396,31 @@ def state_at(m, row, built):
         # the end of a burn with no row (Apollo 12's first plane change): the ignition's place and speed, coasted for the burn's time, and the report's change of
         # speed across the orbit (a plane change), to the side that brings the craft nearer the craft's next row ("aimAt")
         source = next(r for r in m["rows"] if r["event"] == row["burnFrom"])
-        aim = next(r for r in m["rows"] if r["event"] == row["aimAt"])
-        ts, ss, center = row_state(m, source)
+        ts, ss, center = state_at(m, source, built)
         t = mg.et(m["rangeZeroUtc"]) + mg.seconds_of(row["get"])
         coast = propagate(ts, ss, t)
         own = from_earth(coast, t, center)
+        dv = row["dvFps"] * mg.KM_PER_FOOT
+        if row.get("direction") in ("along", "toward"):
+            # a burn along the way the craft goes: the speed gained, and half of it times the burn's length gained in place
+            along = own[3:] / np.linalg.norm(own[3:])
+            end = np.r_[coast[:3] + 0.5 * dv * (t - ts) * along, coast[3:] + dv * along]
+            if row["direction"] == "toward":
+                # and its speed at the end the one that takes the craft to the next row's place at its time (Apollo 14's transearth injection, whose rows are
+                # unusable): the burn's result read from where the craft went next; its change of speed is printed against the report's as a check
+                aim = next(r for r in m["rows"] if r["event"] == row["aimAt"])
+                ta, sa, _ = row_state(m, aim)
+                v, _, arrival_ms = Coast.shoot(t, end, ta, sa)
+                if v is None:
+                    raise SystemExit(f"{row['event']}: no speed takes the craft to {aim['event']}: stop.")
+                print(f"  {row['event']}: the change of speed {1000 * np.linalg.norm(v - coast[3:]):.1f} m/s (the report's {1000 * dv:.1f}); "
+                      f"arriving {arrival_ms:.1f} m/s from {aim['event']}'s printed speed", flush=True)
+                end = np.r_[end[:3], v]
+            return t, end, EARTH
         across = np.cross(own[:3], own[3:])
         across /= np.linalg.norm(across)
+        aim = next(r for r in m["rows"] if r["event"] == row["aimAt"])
         ta, sa, _ = row_state(m, aim)
-        dv = row["dvFps"] * mg.KM_PER_FOOT
         best = min((np.r_[coast[:3], coast[3:] + side * dv * across] for side in (1, -1)), key=lambda s: np.linalg.norm(propagate(t, s, ta)[:3] - sa[:3]))
         return t, best, EARTH
     if "followedFrom" in row:
@@ -468,6 +495,21 @@ def build_craft(m, craft, built, place):
         t1 = zero + mg.seconds_of(site["get"])
         piece = GroundCurve(states[-1][0], states[-1][1], t1, MOON_GROUND.place(site["lat"], site["lon"], t1), rising=False, ground=MOON_GROUND)
         piece.names, piece.way = (rows[-1]["event"], "Landing"), "the way down: smooth and over the turning Moon, to the landing place"
+        pieces.append(piece)
+    if craft.get("untilEntry"):
+        # followed on under gravity until it meets Earth's air, 400,000 feet up (Apollo 13's lunar module, cast off before the entry)
+        t0, s0 = states[-1][0], states[-1][1]
+        t1 = t0
+        while EARTH_GROUND.height_of(propagate(t0, s0, t1 + 60)[:3], t1 + 60) > ENTRY_KM:
+            t1 += 60
+        a, b = t1, t1 + 60
+        while b - a > 0.1:
+            c = (a + b) / 2
+            a, b = (c, b) if EARTH_GROUND.height_of(propagate(t0, s0, c)[:3], c) > ENTRY_KM else (a, c)
+        piece = Coast.__new__(Coast)
+        piece.ta, piece.tb, piece.names, piece.near, piece.turns = t0, a, (rows[-1]["event"], "Entry"), False, 0.0
+        piece.samples, piece.halves, piece.start_ms, piece.end_ms, piece.meet_km = Samples(*sampled(t0, s0, a)), None, float("nan"), float("nan"), 0.0
+        piece.way = "followed on under gravity alone to Earth's air, 400,000 feet up"
         pieces.append(piece)
     if craft.get("toSplashdown"):
         splash = m["splashdown"]

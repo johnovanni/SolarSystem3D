@@ -41,6 +41,13 @@ Apollo 12 Mission Report, MSC-01855, March 1970: https://apollojournals.org/alsj
 - [PDF page 91](apollo12/page-091.png): Table 5-VI, lunar orbit maneuver summary: the ascent stage in orbit at 142:10:59.9, firing times
 - [PDF page 96](apollo12/page-096.png): Table 5-IX, entry trajectory parameters: the entry interface
 
+## Apollo 13
+
+Apollo 13 Mission Report, MSC-02680, September 1970: https://apollojournals.org/alsj/a13/A13_MissionReport.pdf
+
+- [PDF page 13](apollo13/page-013.png): Table 3-I, sequence of events: range zero 19:13:00 G.m.t., April 11, 1970; S-IVB cutoff 00:12:30; landing 142:54:41
+- [PDF page 18](apollo13/page-018.png): Table 4-II, trajectory parameters, all rows (heights near Earth above the launch pad)
+
 ## Apollo 14
 
 Apollo 14 Mission Report, MSC-04112, March 1971, chapter 6 (Trajectory), in the Apollo Lunar Surface Journal's web edition: https://apollojournals.org/alsj/a14/a14mr06.htm

@@ -194,6 +194,15 @@ public static class LandingSites
         ShownDecimals = 3,
     };
 
+    /// <summary>
+    /// Apollo 14's Antares, at Fra Mauro: LRO's place, 3.64589 S, 17.47194 W, within 0.4 m (Wagner et al. 2017; LROC's ANTHROPOGENIC_OBJECTS, A14_LM). First touch at 108:15:09.3
+    /// from range zero, 09:18:11.3 UTC on February 5, 1971 (the mission report, Table 6-III).
+    /// </summary>
+    public static LandingSite Antares { get; } = new(GroundFacts.MoonId, -3.64589, -17.47194, Utc(1971, 2, 5, 9, 18, 11, 300), "Fra Mauro")
+    {
+        ShownDecimals = 3,
+    };
+
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);
 }

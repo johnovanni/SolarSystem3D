@@ -12,8 +12,8 @@
   "lon": -165.16666666666666,
   "source": "the report, section 2: 'landing coordinates, as determined from the onboard computer, were 15 degrees 52 minutes south latitude and 165 degrees 10 minutes west longitude'; landing 244:36:25 (Table 5-I)"
  },
- "siteRadiusKm": 1735.4,
- "moonHeightsFrom": "the landing site's radius: 'altitude above the lunar surface is referenced to the altitude of the landing site with respect to mean lunar radius' (Table 5-II); the report gives no radius, so Apollo 11's 1,735.40 km is taken",
+ "siteRadiusKm": 1736.1,
+ "moonHeightsFrom": "the landing site's radius ('altitude above the lunar surface is referenced to the altitude of the landing site with respect to mean lunar radius', Table 5-II), which the report does not print: 1,736.1 km, where the report's own coasts in orbit agree best (circularization to undocking, separation to plane change, plane change to transearth injection, within 10.2, 2.9 and 8.8 km; at Apollo 11's 1,735.4 km they were 140, 52 and 65 km apart)",
  "maxBytes": 700000,
  "craft": [
   {
