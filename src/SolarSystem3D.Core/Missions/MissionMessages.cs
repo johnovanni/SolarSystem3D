@@ -36,7 +36,8 @@ public static class MissionMessages
     /// path or the mission ends.
     /// </summary>
     /// <param name="craft">The craft that is hidden: the one the view follows.</param>
-    public static MissionMessage Hidden(Mission m, MissionCraft craft, MissionState state)
+    /// <param name="utc">The date, for a craft carried by one craft and later docked with another (an Apollo ascent stage): which of them it is with. Without it, the first.</param>
+    public static MissionMessage Hidden(Mission m, MissionCraft craft, MissionState state, DateTime? utc = null)
     {
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(craft);
@@ -56,9 +57,25 @@ public static class MissionMessages
                 };
                 return new MissionMessage("Before the path starts", "", string.Create(Inv,
                     $"{m.Name} is not shown on this date. Its path starts on {start:MMMM d, yyyy}, at {start:HH:mm} UTC, {after}."));
+            case MissionState.Carried when utc is { } when && craft.DocksWithId is { } dockedWith && m.CarrierAt(craft, when) is { } docked && docked.Id == dockedWith:
+            {
+                // Docked with it, in a gap of its path: until the path goes on, if it does.
+                var track = PathData.Default.Track(craft.NaifId);
+                double jd = AstroTime.ToJulianDayTT(when);
+                var next = track.Stretches.Where(s => s.Start > jd).Select(s => s.Start).DefaultIfEmpty(double.NaN).First();
+                string until = "";
+                if (!double.IsNaN(next))
+                {
+                    var on = AstroTime.FromJulianDayUtc(next);
+                    on = on.AddSeconds(-AstroTime.TtMinusUtcSeconds(on));
+                    until = string.Create(Inv, $" until {on:HH:mm} UTC on {on:MMMM d, yyyy}");
+                }
+                else if (craft.EndUtc < MissionPace.PathEnd) until = string.Create(Inv, $" until {craft.EndUtc:HH:mm} UTC on {craft.EndUtc:MMMM d, yyyy}");
+                return new MissionMessage($"Docked with {docked.Name}", "", $"{craft.InSentence} is docked with {docked.Name}{until}.");
+            }
             case MissionState.Carried:
                 // Where it is: aboard the other craft, until its own path starts.
-                var carrier = m.CraftFor(craft.CarriedById);
+                var carrier = m.CraftFor(craft.CarriedById ?? craft.DocksWithId);
                 var own = AstroTime.FromJulianDayUtc(PathData.Default.Track(craft.NaifId).StartJd); // TT, a minute ahead of UTC
                 own = own.AddSeconds(-AstroTime.TtMinusUtcSeconds(own));
                 return new MissionMessage($"Carried by {carrier.Name}", "", string.Create(Inv, $"{craft.InSentence} rides on {carrier.Name} until {own:MMMM d, yyyy}."));

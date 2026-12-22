@@ -180,7 +180,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         // A button for each craft of a mission with two, made once, so that the keyboard focus stays on the one pressed. Why a craft is carried is the same
         // sentence as long as the mission is on.
         CraftChoices = mission.Craft.Count < 2 ? [] : mission.Craft.Select(c => new CraftChoice(c,
-            c.CarriedById is null ? "" : MissionMessages.Hidden(mission, c, MissionState.Carried).Text)).ToArray();
+            c.CarriedById is null && c.DocksWithId is null ? "" : MissionMessages.Hidden(mission, c, MissionState.Carried).Text)).ToArray();
         Clock.PauseAt = mission.EndUtc;
         OnMissionChanged();
 
@@ -539,11 +539,11 @@ public sealed partial class MissionsViewModel : ObservableObject
                 var latest = EventIndex >= 0 ? Events[EventIndex] : null;
                 if (EndedInTheAir && reached is not null && reached == latest) Show(reached);
                 bool keep = Clock.IsMovingOn && (State == MissionState.InOrbit || EndedInTheAir) && Message is not null && latest is not null && _messageEvent == latest;
-                if (!keep) (Message, _messageEvent) = (MissionMessages.Hidden(Current, Session.Following!, State), null);
+                if (!keep) (Message, _messageEvent) = (MissionMessages.Hidden(Current, Session.Following!, State, Clock.Utc), null);
             }
             // With a later date set by hand, the message says why the craft is not shown.
             else if (EndedInTheAir && !Clock.IsMovingOn && _messageEvent is not null && Message is not null)
-                (Message, _messageEvent) = (MissionMessages.Hidden(Current, Session.Following!, State), null);
+                (Message, _messageEvent) = (MissionMessages.Hidden(Current, Session.Following!, State, Clock.Utc), null);
         }
         else if (Clock.IsMovingOn)
         {
@@ -581,8 +581,9 @@ public sealed partial class MissionsViewModel : ObservableObject
     private void FollowClock()
     {
         // A craft that goes back into the one that carries it, as Huygens does running backwards over its separation, has nothing to see: follow the
-        // carrier. So too before the launch, when both are on the ground.
-        if (Session.StateAt(Clock.Utc) is MissionState.Carried or MissionState.BeforeLaunch && Session.Following?.CarriedById is { } carrier) Session.Follow(carrier);
+        // carrier. So too before the launch, when both are on the ground, and while it is docked with another craft (an Apollo ascent stage).
+        if (Session.StateAt(Clock.Utc) is MissionState.Carried or MissionState.BeforeLaunch && Session.Following is { } following
+            && (Current!.CarrierAt(following, Clock.Utc)?.Id ?? following.CarriedById) is { } carrier) Session.Follow(carrier);
         FollowTheSessionsCraft();
         MarkCraftChoices();
         State = Session.StateAt(Clock.Utc);
@@ -738,7 +739,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         (_easeFrom, _easeElapsed) = (IsAuto ? Clock.AutoSecondsPerSecond : null, 0);
         Session.Follow(craft.Id);
         FollowClock();
-        if (State is not (MissionState.Flying or MissionState.Landed)) (Message, _messageEvent) = (MissionMessages.Hidden(Current, craft, State), null);
+        if (State is not (MissionState.Flying or MissionState.Landed)) (Message, _messageEvent) = (MissionMessages.Hidden(Current, craft, State, Clock.Utc), null);
         else if (Message is not null && !_stopShown && (_messageEvent is null || Current.CraftFor(_messageEvent.CraftId) != craft))
         {
             // It said why the other craft was not shown, as after Cassini's end, or was about an event of the other craft: now the latest event of this one,
@@ -762,6 +763,7 @@ public sealed partial class MissionsViewModel : ObservableObject
             bool can = followed || state is not (MissionState.Carried or MissionState.BeforeLaunch);
             changed |= can != choice.CanFollow;
             (choice.IsFollowed, choice.CanFollow, choice.IsCarried) = (followed, can, !followed && state == MissionState.Carried);
+            if (choice.IsCarried) choice.Carried = MissionMessages.Hidden(Current!, choice.Craft, MissionState.Carried, Clock.Utc).Text; // on which craft, on this date
         }
         CraftNote = CraftChoices.FirstOrDefault(c => c.Reason != "")?.Reason ?? "";
         if (changed) FollowCraftCommand.NotifyCanExecuteChanged();

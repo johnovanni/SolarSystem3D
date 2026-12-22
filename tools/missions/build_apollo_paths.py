@@ -168,30 +168,44 @@ def row_state(m, row):
     return t, to_earth(s, t, body), body
 
 
-def fixed_to_inertial(t):
-    """The turn from Earth's own axes to the J2000 ecliptic at a time, and Earth's spin (rad/s) about its pole there."""
-    mg.load()
-    return mg.to_equator().T @ sp.pxform("IAU_EARTH", "J2000", t)
-
-
 EARTH_SPIN = 7.2921159e-5
+MOON_SPIN = np.radians(13.17635815) / DAY   # IAU (pck00011), as AstroCore turns the Moon
+
+
+class Ground:
+    """A body's ground as the app has it: Earth's ellipsoid, or the app's Moon, a ball of 1,737.4 km turned as AstroCore turns it (IAU, pck00011)."""
+    def __init__(self, center, frame, radius, flattening, spin):
+        self.center, self.frame, self.radius, self.flattening, self.spin = center, frame, radius, flattening, spin
+
+    def fixed_to_inertial(self, t):
+        """The turn from the body's own axes to the J2000 ecliptic at a time."""
+        mg.load()
+        if self.center == MOON:
+            sp.furnsh(os.path.join(base.CACHE, "mars-kernels", "pck00011.tpc"))
+        return mg.to_equator().T @ sp.pxform(self.frame, "J2000", t)
+
+    def place(self, lat, lon, t):
+        """A place on the ground, from Earth's center, J2000 ecliptic, km, with the speed it has from the body's turning."""
+        fixed = sp.georec(np.radians(lon), np.radians(lat), 0.0, self.radius, self.flattening)
+        turn = self.fixed_to_inertial(t)
+        return to_earth(np.r_[turn @ fixed, turn @ np.cross([0, 0, self.spin], fixed)], t, self.center)
+
+
+EARTH_GROUND = Ground(EARTH, "IAU_EARTH", mg.EARTH_KM, mg.EARTH_FLATTENING, EARTH_SPIN)
+MOON_GROUND = Ground(MOON, "IAU_MOON", moon_paths.MOON_RADIUS_KM, 0.0, MOON_SPIN)
 
 
 def on_ground(lat, lon, t):
-    """A place on Earth's ellipsoid, from its center, J2000 ecliptic, km, with the speed it has from Earth's turning."""
-    fixed = sp.georec(np.radians(lon), np.radians(lat), 0.0, mg.EARTH_KM, mg.EARTH_FLATTENING)
-    turn = fixed_to_inertial(t)
-    spin = np.cross([0, 0, EARTH_SPIN], fixed)
-    return np.r_[turn @ fixed, turn @ spin]
+    return EARTH_GROUND.place(lat, lon, t)
 
 
 class GroundCurve:
-    """From a place on the ground to a state in flight, or back: over the turning Earth, the place goes along the great circle between the two points below and
-    the height changes, each smoothly, never below the ground: the launch to the first row, and the entry to the splashdown."""
-    def __init__(self, ta, sa, tb, sb, rising):
-        self.ta, self.tb, self.rising = ta, tb, rising
+    """From a place on the ground to a state in flight, or back: over the turning body, the place goes along the great circle between the two points below and
+    the height changes, each smoothly, never below the ground: the launch to the first row and the entry to the splashdown, and on the Moon the way down from
+    the powered descent and the lift-off to the ascent stage's orbit. States are from Earth's center."""
+    def __init__(self, ta, sa, tb, sb, rising, ground=EARTH_GROUND):
+        self.ta, self.tb, self.rising, self.ground = ta, tb, rising, ground
         fa, fb = self.fixed(sa, ta), self.fixed(sb, tb)
-        self.a, self.b = fa, fb
         ra, rb = np.linalg.norm(fa[:3]), np.linalg.norm(fb[:3])
         self.ua, self.ub = fa[:3] / ra, fb[:3] / rb
         self.angle = np.arccos(np.clip(self.ua @ self.ub, -1, 1))
@@ -206,16 +220,15 @@ class GroundCurve:
         self.k_angle = max(1.0, along * span / max(self.angle, 1e-9))
         self.k_height = max(1.0, abs(climb) * span / max(abs(self.hb - self.ha), 1e-9))
 
-    @staticmethod
-    def fixed(state, t):
-        turn = fixed_to_inertial(t).T
-        p = turn @ state[:3]
-        v = turn @ state[3:] - np.cross([0, 0, EARTH_SPIN], p)
-        return np.r_[p, v]
+    def fixed(self, state, t):
+        """A state from Earth's center as seen on the turning body, from its center."""
+        own = from_earth(state, t, self.ground.center)
+        turn = self.ground.fixed_to_inertial(t).T
+        p = turn @ own[:3]
+        return np.r_[p, turn @ own[3:] - np.cross([0, 0, self.ground.spin], p)]
 
-    @staticmethod
-    def height(p):
-        return sp.recgeo(p, mg.EARTH_KM, mg.EARTH_FLATTENING)[2]
+    def height(self, p):
+        return sp.recgeo(p, self.ground.radius, self.ground.flattening)[2]
 
     def at(self, t):
         t = np.atleast_1d(np.asarray(t, float))
@@ -226,56 +239,73 @@ class GroundCurve:
         out = np.empty((len(t), 3))
         axis = np.cross(self.ua, self.ub)
         axis = axis / np.linalg.norm(axis) if np.linalg.norm(axis) > 1e-12 else np.array([0, 0, 1.0])
-        for j, (g, r, tj) in enumerate(zip(go, rise, t)):
-            w = g * self.angle
+        g = self.ground
+        for j, (a, r, tj) in enumerate(zip(go, rise, t)):
+            w = a * self.angle
             direction = self.ua * np.cos(w) + np.cross(axis, self.ua) * np.sin(w) + axis * (axis @ self.ua) * (1 - np.cos(w))
             h = self.ha + (self.hb - self.ha) * r
-            lon, lat, _ = sp.recgeo(direction * 6378.0, mg.EARTH_KM, mg.EARTH_FLATTENING)
-            fixed = sp.georec(lon, lat, h, mg.EARTH_KM, mg.EARTH_FLATTENING)
-            out[j] = fixed_to_inertial(tj) @ fixed
+            lon, lat, _ = sp.recgeo(direction * g.radius, g.radius, g.flattening)
+            p = g.fixed_to_inertial(tj) @ sp.georec(lon, lat, h, g.radius, g.flattening)
+            out[j] = p + (moon_state(tj)[:3] if g.center == MOON else 0)
         return out
 
 
 # ---- a craft's path, piece by piece
 
 class Coast:
+    """A coast between two rows, within the owner's limits: through both places, or two halves. In orbit, round and round, the halves come first, as they keep each
+    row's own speed: passing through both places changes the speed for the whole coast and stretches every orbit (Apollo 8 after circularization: 62.9 by 58.3 n mi
+    instead of the report's 60.7 by 59.7, for 5.4 m/s). Elsewhere the path through both places comes first. Whichever is not within its limits gives way to the other;
+    if neither is, the build stops."""
     def __init__(self, ta, sa, tb, sb, names):
         self.ta, self.tb, self.names = ta, tb, names
-        self.near = near_moon(sa, ta) or near_moon(sb, tb)
+        self.sa, self.sb = sa, sb
         middle = (ta + tb) / 2
         fwd, back = propagate(ta, sa, middle), propagate(tb, sb, middle)
         self.meet_km = float(np.linalg.norm(fwd[:3] - back[:3]))
+        self.near = near_moon(sa, ta) or near_moon(sb, tb)
         self.turns = turns(ta, sa, tb)
-        # In orbit, round and round, each row's own speed is kept: two halves, eased where they come closest. Passing through both places would change the speed for
-        # the whole coast and stretch every orbit (Apollo 8 after circularization: 62.9 by 58.3 n mi instead of the report's 60.7 by 59.7, for 5.4 m/s).
-        v, start_ms, end_ms = (None, float("nan"), float("nan")) if self.turns > 1 else self.shoot(ta, sa, tb, sb)
+        self.start_ms = self.end_ms = float("nan")
+        tried = []
+        for way in (("halves", "through") if self.turns > 1 else ("through", "halves")):
+            said = self.through() if way == "through" else self.two_halves()
+            if said is None:
+                return
+            tried.append(said)
+        raise SystemExit(f"{names[0]} -> {names[1]}: {'; '.join(tried)}: stop.")
+
+    def through(self):
+        v, start_ms, end_ms = self.shoot(self.ta, self.sa, self.tb, self.sb)
         self.start_ms, self.end_ms = start_ms, end_ms
-        if v is not None and start_ms <= LIMIT_MS and end_ms <= LIMIT_MS:
-            self.way = "through both places"
-            times, states = sampled(ta, np.r_[sa[:3], v], tb)
-            self.samples = Samples(times, states)
-            self.halves = None
-            self.miss_km = float(np.linalg.norm(states[-1][:3] - sb[:3]))
-        else:
-            # Each half followed over the whole coast, one forward from its row and one back from the other; they are eased together around where they come
-            # closest: a half traced back from a steep entry into Earth's air, or past the Moon, soon goes astray, and in the middle they would be far apart.
-            self.samples = None
-            self.halves = (Samples(*sampled(ta, sa, tb)), Samples(*sampled(tb, sb, ta)))
-            t = np.linspace(ta, tb, 401)
-            gaps = np.linalg.norm(self.halves[0].at(t) - self.halves[1].at(t), axis=1)
-            k = int(np.argmin(gaps))
-            self.meet_t, self.meet_km = float(t[k]), float(gaps[k])
-            self.near = near_moon(np.r_[self.halves[0].at(self.meet_t)[0], 0, 0, 0], self.meet_t)
-            width = max(EASE_LEAST, min(self.meet_t - ta, tb - self.meet_t, (tb - ta) / 4))
-            self.ease = (max(ta, self.meet_t - width), min(tb, self.meet_t + width))
-            if self.ease[1] - self.ease[0] < min(EASE_LEAST, tb - ta):
-                self.ease = (ta, tb) if tb - ta <= EASE_LEAST else (self.ease[0], self.ease[0] + EASE_LEAST) if self.ease[0] + EASE_LEAST <= tb else (tb - EASE_LEAST, tb)
-            limit = LIMIT_MOON_KM if self.near else LIMIT_WAY_KM
-            if self.meet_km > limit:
-                said = f"goes round {self.turns:.1f} times" if self.turns > 1 else "does not converge" if v is None else f"{start_ms:.1f} m/s at the start, {end_ms:.1f} at the end"
-                raise SystemExit(f"{names[0]} -> {names[1]}: through both places {said}; the halves come no closer than {self.meet_km:.1f} km, over {limit:.0f} km: stop.")
-            self.way = f"in orbit, {self.turns:.1f} times round: two halves eased together" if self.turns > 1 else "two halves eased together"
-            self.miss_km = 0.0
+        if v is None or start_ms > LIMIT_MS or end_ms > LIMIT_MS:
+            return "through both places " + ("does not converge" if v is None else f"needs {start_ms:.1f} m/s at the start and {end_ms:.1f} at the end")
+        self.way = f"in orbit, {self.turns:.1f} times round: through both places" if self.turns > 1 else "through both places"
+        times, states = sampled(self.ta, np.r_[self.sa[:3], v], self.tb)
+        self.samples, self.halves = Samples(times, states), None
+        self.miss_km = float(np.linalg.norm(states[-1][:3] - self.sb[:3]))
+        return None
+
+    def two_halves(self):
+        # Each half followed over the whole coast, one forward from its row and one back from the other; they are eased together around where they come
+        # closest: a half traced back from a steep entry into Earth's air, or past the Moon, soon goes astray, and in the middle they would be far apart.
+        ta, tb = self.ta, self.tb
+        halves = (Samples(*sampled(ta, self.sa, tb)), Samples(*sampled(tb, self.sb, ta)))
+        t = np.linspace(ta, tb, 401)
+        gaps = np.linalg.norm(halves[0].at(t) - halves[1].at(t), axis=1)
+        k = int(np.argmin(gaps))
+        meet_t, meet_km = float(t[k]), float(gaps[k])
+        near = near_moon(np.r_[halves[0].at(meet_t)[0], 0, 0, 0], meet_t)
+        limit = LIMIT_MOON_KM if near else LIMIT_WAY_KM
+        if meet_km > limit:
+            return f"the two halves come no closer than {meet_km:.1f} km, over {limit:.0f} km"
+        self.halves, self.samples, self.meet_t, self.meet_km, self.near = halves, None, meet_t, meet_km, near
+        width = max(EASE_LEAST, min(meet_t - ta, tb - meet_t, (tb - ta) / 4))
+        self.ease = (max(ta, meet_t - width), min(tb, meet_t + width))
+        if self.ease[1] - self.ease[0] < min(EASE_LEAST, tb - ta):
+            self.ease = (ta, tb) if tb - ta <= EASE_LEAST else (self.ease[0], self.ease[0] + EASE_LEAST) if self.ease[0] + EASE_LEAST <= tb else (tb - EASE_LEAST, tb)
+        self.way = f"in orbit, {self.turns:.1f} times round: two halves eased together" if self.turns > 1 else "two halves eased together"
+        self.miss_km = 0.0
+        return None
 
     @staticmethod
     def shoot(ta, sa, tb, sb, tries=12):
@@ -339,11 +369,59 @@ class Flown:
         return out
 
 
-def build_craft(m, craft):
-    rows = [r for r in m["rows"] if r["craft"] == craft["id"] and r.get("use", True)]
-    states = [row_state(m, r) for r in rows]
-    pieces, log = [], []
+def crew_of(row):
+    return [row["craft"]] if isinstance(row["craft"], str) else row["craft"]
+
+
+def rows_of(m, craft_id):
+    """A craft's rows in order: those printed for it, and those of the whole stack while it was part of one (a row may name several craft)."""
+    return [r for r in m["rows"] if craft_id in crew_of(r) and r.get("use", True)]
+
+
+def state_at(m, row, built):
+    """(time, state from Earth's center, center) of a row: as printed, or, for a moment the table has no row for ("stateOf"), the other craft's own place and speed
+    then, from its path: the ascent stage cast off from the command module."""
+    if "followedFrom" in row:
+        # a moment with no row, in a coast: the craft followed there from a row under gravity alone (the parking orbit's insertion, back from the next burn)
+        source = next(r for r in m["rows"] if r["event"] == row["followedFrom"])
+        ts, ss, _ = row_state(m, source)
+        t = mg.et(m["rangeZeroUtc"]) + mg.seconds_of(row["get"])
+        return t, propagate(ts, ss, t), EARTH
+    if "stateOf" not in row:
+        return row_state(m, row)
+    t = mg.et(m["rangeZeroUtc"]) + mg.seconds_of(row["get"])
+    p = built[row["stateOf"]].from_earth(np.array([t - 0.5, t, t + 0.5]))
+    return t, np.r_[p[1], p[2] - p[0]], EARTH
+
+
+class FromHorizons:
+    """A piece taken whole from JPL Horizons, from Earth's center."""
+    def __init__(self, place, name, spec):
+        self.spec = spec
+        self.series = place.exact_series(name, spec["id"], EARTH, base.seconds(spec["fromTdb"]), base.seconds(spec["toTdb"]), 60.0, True)
+        self.ta, self.tb = float(self.series.start), float(self.series.end)
+        self.way = f"JPL Horizons, object {spec['id']}: {spec['origin']}"
+        self.names = (f"Horizons {spec['fromTdb']} TDB", f"{spec['toTdb']} TDB")
+
+    def start_state(self):
+        return np.r_[self.series.km[0], self.series.speed[0]]
+
+    def at(self, t):
+        return self.series.at(np.clip(np.atleast_1d(t), self.ta, self.tb))
+
+
+def build_craft(m, craft, built, place):
+    """The craft's path as parts that join end to end, with a gap between parts where it is docked with another craft."""
+    rows = rows_of(m, craft["id"])
+    states = [state_at(m, r, built) for r in rows]
+    parts, pieces = [], []
     zero = mg.et(m["rangeZeroUtc"])
+    if craft.get("liftsOffFrom"):
+        site = craft["liftsOffFrom"]
+        t0 = zero + mg.seconds_of(site["get"])
+        pieces.append(GroundCurve(t0, MOON_GROUND.place(site["lat"], site["lon"], t0), states[0][0], states[0][1], rising=True, ground=MOON_GROUND))
+        pieces[-1].names = ("Lift-off", rows[0]["event"])
+        pieces[-1].way = "the lift-off: from its landing place, smooth and over the turning Moon"
     if craft.get("fromLaunch"):
         pad = m["launchPad"]
         t0 = zero + m.get("liftoffSeconds", 0.0)
@@ -353,10 +431,29 @@ def build_craft(m, craft):
         pieces[-1].way = "the launch: from the pad, smooth and over the turning Earth"
     for (ra, (ta, sa, _)), (rb, (tb, sb, _)) in zip(zip(rows, states), zip(rows[1:], states[1:])):
         names = (f"{ra['event']} ({ra['get']})", f"{rb['event']} ({rb['get']})")
-        piece = Powered(ta, sa, tb, sb, names) if ra.get("next") == "powered" else Coast(ta, sa, tb, sb, names)
+        how = ra.get("next")
+        how = how.get(craft["id"]) if isinstance(how, dict) else how      # a row shared by two craft may go on differently for each
+        if how == "docked":
+            print(f"  {names[0]:42} -> {names[1]:42} docked: no path of its own", flush=True)
+            parts.append(pieces)
+            pieces = []
+            continue
+        piece = Powered(ta, sa, tb, sb, names) if how == "powered" else Coast(ta, sa, tb, sb, names)
         pieces.append(piece)
         print(f"  {names[0]:42} -> {names[1]:42} {piece.way}" + (f": start {piece.start_ms:.2f} m/s, end {piece.end_ms:.2f} m/s, halves meet {piece.meet_km:.1f} km"
                                                                    if isinstance(piece, Coast) else ""), flush=True)
+    if craft.get("horizons"):
+        tail = FromHorizons(place, f"{craft['id']}-horizons", craft["horizons"])
+        names = (f"{rows[-1]['event']} ({rows[-1]['get']})", tail.names[0])
+        join = Coast(states[-1][0], states[-1][1], tail.ta, tail.start_state(), names)
+        print(f"  {names[0]:42} -> {names[1]:42} {join.way}: start {join.start_ms:.2f} m/s, end {join.end_ms:.2f} m/s, halves meet {join.meet_km:.1f} km", flush=True)
+        pieces += [join, tail]
+    if craft.get("landsAt"):
+        site = craft["landsAt"]
+        t1 = zero + mg.seconds_of(site["get"])
+        piece = GroundCurve(states[-1][0], states[-1][1], t1, MOON_GROUND.place(site["lat"], site["lon"], t1), rising=False, ground=MOON_GROUND)
+        piece.names, piece.way = (rows[-1]["event"], "Landing"), "the way down: smooth and over the turning Moon, to the landing place"
+        pieces.append(piece)
     if craft.get("toSplashdown"):
         splash = m["splashdown"]
         t1 = zero + mg.seconds_of(splash["get"])
@@ -364,7 +461,8 @@ def build_craft(m, craft):
         piece = GroundCurve(states[-1][0], states[-1][1], t1, ground, rising=False)
         piece.ta, piece.names, piece.way = states[-1][0], (rows[-1]["event"], "Splashdown"), "the way down: smooth and over the turning Earth, to the splashdown"
         pieces.append(piece)
-    return rows, states, pieces
+    parts.append(pieces)
+    return rows, states, [p for p in parts if p]
 
 
 # ---- the commands
@@ -378,32 +476,52 @@ def place_of(m):
 def build(key):
     m = load_mission(key)
     place = place_of(m)
-    tracks, reference, report = [], [], []
+    tracks, reference, report, built = [], [], [], {}
     for craft in m["craft"]:
         print(f"{craft['name']} ({craft['naif']}):", flush=True)
-        rows, states, pieces = build_craft(m, craft)
-        flown = Flown(m["report"], pieces)
-        start, end = pieces[0].ta, pieces[-1].tb
-        moon_samples = type("FromMoon", (), {"at": lambda self, t: flown.at(t, MOON)})()
-        windows = [(MOON, a, b) for a, b in moon_paths.near_the_moon(moon_samples, start, end)] + [(EARTH, start, end)]
-        stretches = sw.stretches(place, craft["naif"], [(start, flown, CALCULATED, m["report"])], windows, end)
-        tracks.append((craft["naif"], inner.fitted(stretches)))
+        rows, states, parts = build_craft(m, craft, built, place)
+        fitted = []
+        for pieces in parts:
+            flown = Flown(m["report"], pieces)
+            start, end = pieces[0].ta, pieces[-1].tb
+            moon_samples = type("FromMoon", (), {"at": lambda self, t, flown=flown: flown.at(t, MOON)})()
+            windows = [(MOON, a, b) for a, b in moon_paths.near_the_moon(moon_samples, start, end)] + [(EARTH, start, end)]
+            stretches = sw.stretches(place, craft["naif"], [(start, flown, CALCULATED, m["report"])], windows, end)
+            fitted += inner.fitted(stretches)
+        built[craft["id"]] = Flown(m["report"], [p for pieces in parts for p in pieces])
+        tracks.append((craft["naif"], fitted))
         for r, (t, s, center) in zip(rows, states):
             p = from_earth(s, t, center)[:3]
             reference.append(dict(id=craft["naif"], event=r["event"], get=r["get"], center=center, jdTdb=base.jd_of(t),
                                   xKm=float(p[0]), yKm=float(p[1]), zKm=float(p[2])))
+        for key, piece, t in (("liftsOffFrom", parts[0][0], parts[0][0].ta), ("landsAt", parts[-1][-1], parts[-1][-1].tb)):
+            if craft.get(key):
+                p = from_earth(np.r_[piece.at(np.array([t]))[0], 0, 0, 0], t, MOON)[:3]
+                reference.append(dict(id=craft["naif"], event="Lift-off" if key == "liftsOffFrom" else "Landing", get=craft[key]["get"], center=MOON, jdTdb=base.jd_of(t),
+                                      xKm=float(p[0]), yKm=float(p[1]), zKm=float(p[2]), latitude=craft[key]["lat"], longitude=craft[key]["lon"]))
         if craft.get("toSplashdown"):
-            t = pieces[-1].tb
-            p = pieces[-1].at(np.array([t]))[0]
+            t = parts[-1][-1].tb
+            p = parts[-1][-1].at(np.array([t]))[0]
             reference.append(dict(id=craft["naif"], event="Splashdown", get=m["splashdown"]["get"], center=EARTH, jdTdb=base.jd_of(t),
                                   xKm=float(p[0]), yKm=float(p[1]), zKm=float(p[2]), latitude=m["splashdown"]["lat"], longitude=m["splashdown"]["lon"]))
-        report.append((craft, pieces))
+        report.append((craft, [p for pieces in parts for p in pieces]))
+    unused = []
+    for r in m["rows"]:
+        if r.get("use", True) or "lat" not in r:
+            continue
+        t, s, _ = row_state(m, r)
+        for cid in crew_of(r):
+            flown = built[cid]
+            if flown.pieces[0].ta <= t <= flown.pieces[-1].tb:
+                unused.append((r, cid, float(np.linalg.norm(flown.from_earth(np.array([t]))[0] - s[:3]))))
+    for r, cid, km in unused:
+        print(f"  not used: {r['event']} ({r['get']}), {cid}: the path passes {km:,.1f} km from its place", flush=True)
     sw.write(place, tracks)
-    write_credits(m, place, report)
+    write_credits(m, place, report, unused)
     write_reference(m, place, reference, report)
 
 
-def write_credits(m, place, report):
+def write_credits(m, place, report, unused=()):
     heading = sw.EVENT_HEADING
     events = heading + "\n\nTo be added with the mission events.\n"
     if os.path.exists(place.credits):
@@ -427,7 +545,10 @@ def write_credits(m, place, report):
     names = {c["id"]: c["name"] for c in m["craft"]}
     for r in m["rows"]:
         used = "yes" if r.get("use", True) else f"no: {r['why']}"
-        lines.append(f"| {names[r['craft']]} | {r['event']} | {r['body']} | {r['get']} | {r['lat']} | {r['lon']} | {r['alt_nmi']:,} | {r['v_fps']:,} | {r['fpa']} | {r['hdg']} | "
+        if "lat" not in r:      # a moment with no printed row: its source says how its place was found
+            lines.append(f"| {', '.join(names[c] for c in crew_of(r))} | {r['event']} | {r['body']} | {r['get']} | | | | | | | {r['page']} | {r['read']} | {used} |")
+            continue
+        lines.append(f"| {', '.join(names[c] for c in crew_of(r))} | {r['event']} | {r['body']} | {r['get']} | {r['lat']} | {r['lon']} | {r['alt_nmi']:,} | {r['v_fps']:,} | {r['fpa']} | {r['hdg']} | "
                      f"{r['page']} | {r['read']} | {used} |")
     lines += ["", "## How each part was made", "", "| Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves meet |", "|---|---|---|---|---|---|---|"]
     for craft, pieces in report:
@@ -438,6 +559,9 @@ def write_credits(m, place, report):
                 lines.append(f"| {craft['name']} | {p.names[0]} | {p.names[1]} | {p.way} | {start} | {end} | {p.meet_km:,.1f} km apart |")
             else:
                 lines.append(f"| {craft['name']} | {p.names[0]} | {p.names[1]} | {p.way} | | | |")
+    if unused:
+        lines += ["", "Rows not used, and how far the path passes from them:", ""]
+        lines += [f"- {r['event']} ({r['get']}), {names[cid]}: {km:,.1f} km" for r, cid, km in unused]
     lines += ["", *m.get("notes", [])]
     with open(place.credits, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n\n" + events)

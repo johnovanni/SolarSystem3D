@@ -69,8 +69,13 @@ public sealed partial class CraftChoice(MissionCraft craft, string carried) : Ob
     [NotifyPropertyChangedFor(nameof(SpokenName), nameof(Reason))]
     private bool _isCarried;
 
+    /// <summary>The sentence for <see cref="Reason"/> while it is carried: on which craft depends on the date for an Apollo ascent stage, carried by its lander and later docked.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SpokenName), nameof(Reason))]
+    private string _carried = carried;
+
     /// <summary>Why it cannot be followed, as a sentence ("Huygens rides on Cassini until December 25, 2004."), or empty: also before the launch, when that would not be true yet.</summary>
-    public string Reason => IsCarried ? carried : "";
+    public string Reason => IsCarried ? Carried : "";
 
     /// <summary>On the button: "✓ Cassini" for the craft followed, "Huygens" for the other.</summary>
     public string Text => IsFollowed ? $"✓ {Craft.Name}" : Craft.Name;

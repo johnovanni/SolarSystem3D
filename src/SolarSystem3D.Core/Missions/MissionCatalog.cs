@@ -54,14 +54,20 @@ public static class MissionCatalog
     private const string GrailSource = "JPL's navigation (JPL Horizons)";
     private const string ApolloSource = "Worked out from NASA's mission report";
 
+    /// <summary>The ends of Apollo 11's paths: the splashdown, 195:18:35 after range zero, and the ascent stage cast off at 130:09:31.2 (the report's Table 3-I).</summary>
+    private static readonly DateTime ApolloElevenEnd = new(1969, 7, 24, 16, 50, 35, DateTimeKind.Utc), ApolloElevenAscentEnd = new(1969, 7, 21, 23, 41, 31, DateTimeKind.Utc);
+
     /// <summary>The end of Apollo 8's path: the splashdown, 147:00:42 after range zero (the report's Table 3-I).</summary>
     private static readonly DateTime ApolloEightEnd = new(1968, 12, 27, 15, 51, 42, DateTimeKind.Utc);
 
-    /// <summary>What the panel says of an Apollo path, in the words the owner approved on 2026-12-21 (docs/superpowers/plans/2026-12-21-moon-method-results.md).</summary>
-    private static readonly IReadOnlyDictionary<PathLabel, string> ApolloAccuracy = new Dictionary<PathLabel, string>
+    /// <summary>
+    /// What the panel says of an Apollo path, in the words the owner approved on 2026-12-21 (docs/superpowers/plans/2026-12-21-moon-method-results.md), naming the mission's
+    /// own report.
+    /// </summary>
+    private static IReadOnlyDictionary<PathLabel, string> ApolloAccuracy(string mission) => new Dictionary<PathLabel, string>
     {
-        [PathLabel.Calculated] = "Worked out from the mission report's table of places and speeds. It passes through each of them; between them it may be off by up to "
-                                 + "about 200 km around the Moon and 800 km on the way.",
+        [PathLabel.Calculated] = $"Worked out from the table of places and speeds in {mission}'s mission report. It passes through each of them; between them it may be off "
+                                 + "by up to about 200 km around the Moon and 800 km on the way.",
     };
 
     /// <summary>The impacts of GRAIL, from Horizons' notes: Ebb at 22:29:54.430 TDB (22:28:48.2 UTC), Flow at 22:30:23.085 TDB (22:29:16.9 UTC), each the end of its path; to the second before.</summary>
@@ -784,8 +790,43 @@ public static class MissionCatalog
                 PlanetSlow, "the return", "399"),
         })) { SearchWords = "borman lovell anders earthrise christmas crew", Source = ApolloSource, EndUtc = ApolloEightEnd,
               Craft = [
-                  new MissionCraft("apollo8", "Apollo 8", -908) { Source = ApolloSource, EndUtc = ApolloEightEnd, AccuracyOf = ApolloAccuracy,
+                  new MissionCraft("apollo8", "Apollo 8", -908) { Source = ApolloSource, EndUtc = ApolloEightEnd, AccuracyOf = ApolloAccuracy("Apollo 8"),
                       EndNote = "Apollo 8 splashed down in the Pacific at 15:51:42 UTC on December 27, 1968, and the crew were picked up by the USS Yorktown." },
+              ] },
+
+        // Apollo 11. Every time is the report's (MSC-00171) from range zero, 13:32:00 UTC; every fact is listed in APOLLO11-CREDITS.md under "Event sources".
+        new Mission("apollo11", "Apollo 11", MoonGroup, "NASA", Utc("1969-07-16 13:32:00"), -911, Array.AsReadOnly(new[]
+        {
+            Launch("1969-07-16 13:32:01", "A Saturn V lifted off from Florida at 13:32 UTC with Neil Armstrong, Buzz Aldrin and Michael Collins."),
+            Event("Toward the Moon", "1969-07-16 16:16:16", "Over the Pacific, the third stage fires again for six minutes, and Apollo 11 leaves Earth's orbit for the Moon.",
+                DaySlow, "the burn", "399"),
+            Event("Into orbit", "1969-07-19 17:21:50", "Behind the Moon, out of touch with Earth, the engine fires for six minutes, and Columbia and Eagle are caught by the Moon.",
+                SmallOrbitSlow, "the Moon", "301"),
+            Eagle(Event("Eagle undocks", "1969-07-20 17:44:00", "Eagle, with Armstrong and Aldrin, undocks from Columbia, where Collins stays in orbit.",
+                SeparationSlow, "the undocking", "301")),
+            Eagle(Event("The way down", "1969-07-20 20:05:05", "Eagle fires its engine to brake, and comes down over 12 minutes.",
+                EntrySlow, "the way down", "301")),
+            Eagle(Event("Landing", "1969-07-20 20:17:39.9", "Eagle lands in the Sea of Tranquility. Armstrong: \"The Eagle has landed.\" Its fuel is nearly gone.",
+                LandingSlow, "the landing", "301")),
+            Eagle(Event("First step", "1969-07-21 02:56:15", "\"That's one small step for man, one giant leap for mankind,\" says Neil Armstrong, the first person on the Moon.",
+                SeparationSlow, "the first step", null)),
+            AscentStage(Event("Lift-off", "1969-07-21 17:54:01", "After 21 hours on the Moon, Eagle's ascent stage lifts off. Its descent stage stays at Tranquility Base.",
+                SeparationSlow, "the lift-off", "301")),
+            Event("Docking", "1969-07-21 21:35:00", "Eagle's ascent stage docks with Columbia, and Armstrong and Aldrin join Collins.",
+                SeparationSlow, "the docking", "301"),
+            Event("Toward home", "1969-07-22 04:55:42", "After 30 orbits, behind the Moon again, the engine fires for two and a half minutes, and Apollo 11 heads home.",
+                MoonSlow, "the Moon", "301"),
+            Event("Home", "1969-07-24 16:35:06", "Columbia meets Earth's air at 11 km/s, and splashes down in the Pacific at 16:50:35 UTC, near the USS Hornet.",
+                PlanetSlow, "the return", "399"),
+        })) { SearchWords = "armstrong aldrin collins tranquility first landing crew", Source = ApolloSource, EndUtc = ApolloElevenEnd,
+              Craft = [
+                  new MissionCraft("csm", "Columbia", -911) { Source = ApolloSource, EndUtc = ApolloElevenEnd, AccuracyOf = ApolloAccuracy("Apollo 11"),
+                      EndNote = "Columbia splashed down in the Pacific at 16:50:35 UTC on July 24, 1969, and the crew were picked up by the USS Hornet." },
+                  new MissionCraft("lm", "Eagle", -911500) { CarriedById = "csm", Landing = LandingSites.Tranquility, Source = ApolloSource, EndUtc = ApolloElevenEnd,
+                      AccuracyOf = ApolloAccuracy("Apollo 11") },
+                  new MissionCraft("ascent", "Ascent stage", -911510) { InSentence = "Eagle's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
+                      Source = ApolloSource, EndUtc = ApolloElevenAscentEnd, AccuracyOf = ApolloAccuracy("Apollo 11"),
+                      EndNote = "Eagle's ascent stage was cast off at 23:41 UTC on July 21, 1969, and left in lunar orbit. The report does not follow it further." },
               ] },
 
         // GRAIL. Every date and fact is from a page that was read, or from the path's own burns, listed in GRAIL-CREDITS.md under "Event sources".
@@ -927,6 +968,8 @@ public static class MissionCatalog
     private static MissionEvent Mascot(MissionEvent e) => e with { CraftId = "mascot" };
     private static MissionEvent Philae(MissionEvent e) => e with { CraftId = "philae" };
     private static MissionEvent Module(MissionEvent e) => e with { CraftId = "module" };
+    private static MissionEvent Eagle(MissionEvent e) => e with { CraftId = "lm" };
+    private static MissionEvent AscentStage(MissionEvent e) => e with { CraftId = "ascent" };
     private static MissionEvent Huygens(MissionEvent e) => e with { CraftId = "huygens" };
 
     /// <summary>An event of Galileo's probe.</summary>

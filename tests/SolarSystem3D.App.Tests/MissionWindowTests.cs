@@ -1328,7 +1328,7 @@ public class MissionWindowTests
     private static List<string> TabOrder()
     {
         var order = new List<UIElement>();
-        for (int k = 0; k < 80; k++)
+        for (int k = 0; k < 100; k++) // every mission in the list is a stop
         {
             var at = (UIElement)Keyboard.FocusedElement;
             if (order.Contains(at)) break;

@@ -176,6 +176,15 @@ public static class LandingSites
         ShownDecimals = 3,
     };
 
+    /// <summary>
+    /// Apollo 11's Eagle, at Tranquility Base, where LRO's cameras and laser ranging put its descent stage: 0.67416 N, 23.47314 E, within 0.3 m (Wagner et al. 2017, Icarus 283;
+    /// LROC's ANTHROPOGENIC_OBJECTS, A11_LM). Touchdown at 102:45:39.9 from range zero, 20:17:39.9 UTC on July 20, 1969 (the mission report, Table 3-I).
+    /// </summary>
+    public static LandingSite Tranquility { get; } = new(GroundFacts.MoonId, 0.67416, 23.47314, Utc(1969, 7, 20, 20, 17, 39, 900), "Tranquility Base, in the Sea of Tranquility")
+    {
+        ShownDecimals = 3,
+    };
+
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);
 }

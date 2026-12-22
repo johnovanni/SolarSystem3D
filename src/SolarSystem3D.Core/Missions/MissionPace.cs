@@ -96,6 +96,8 @@ public static class MissionPace
     /// </summary>
     private static MissionCraft PacedBy(Mission m, MissionCraft craft, DateTime utc)
     {
+        // Docked with another craft, in a gap of its path (an Apollo ascent stage): that one's pace.
+        if (craft.DocksWithId is not null && m.CarrierAt(craft, utc) is { } docked && docked.Id == craft.DocksWithId) return PacedBy(m, docked, utc);
         if (craft.CarriedById is not { } carrier || !PathData.Default.Contains(craft.NaifId)) return craft;
         var track = PathData.Default.Track(craft.NaifId);
         double jd = AstroTime.ToJulianDayTT(utc);

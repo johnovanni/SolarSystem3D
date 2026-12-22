@@ -12,7 +12,10 @@ public enum MissionState
     None,
     /// <summary>The path has not started. It starts about an hour after the real launch, so this includes that hour.</summary>
     BeforeLaunch,
-    /// <summary>The craft's own path has not started, as it is still carried by another craft, which is flying: Huygens before its separation from Cassini.</summary>
+    /// <summary>
+    /// The craft's own path has not started, as it is still carried by another craft, which is flying: Huygens before its separation from Cassini. Or it is docked with
+    /// another craft, in a gap of its path: an Apollo ascent stage back with its command module (<see cref="MissionCraft.DocksWithId"/>).
+    /// </summary>
     Carried,
     /// <summary>The path covers the date, so the spacecraft can be shown.</summary>
     Flying,
@@ -104,7 +107,11 @@ public sealed class MissionSession
                 ? MissionState.Carried : MissionState.BeforeLaunch;
         if (craft.Lands && jdTT >= craft.Landing.LandedFromJd(track)) return utc <= craft.EndUtc ? MissionState.Landed : MissionState.AfterEnd;
         // A craft that ends without a landing, as Cassini did in Saturn at 10:32 UTC, is gone from that moment, though its path reaches it.
-        if (jdTT <= track.EndJd && (craft.Lands || utc < craft.EndUtc)) return track.IsInGap(jdTT) ? MissionState.InOrbit : MissionState.Flying;
+        // In a gap the craft is in orbit with no path, or docked with another craft, which carries it.
+        if (jdTT <= track.EndJd && (craft.Lands || utc < craft.EndUtc))
+            return !track.IsInGap(jdTT) ? MissionState.Flying : craft.DocksWithId is null ? MissionState.InOrbit : MissionState.Carried;
+        // A path that ends at the craft it docks with: carried by it until the craft's end (Apollo 11's ascent stage, until it was cast off).
+        if (craft.DocksWithId is not null && jdTT > track.EndJd && utc < craft.EndUtc) return MissionState.Carried;
         return MissionState.AfterEnd;
     }
 

@@ -1,0 +1,628 @@
+{
+ "source": "written by tools/missions/build_apollo_paths.py apollo11 build; the places of the report's rows, geometric, J2000 ecliptic, km, TDB, from the row's own center",
+ "limits": {
+  "startMs": 30.0,
+  "moonKm": 200.0,
+  "wayKm": 800.0
+ },
+ "rows": [
+  {
+   "id": -911,
+   "event": "Earth parking orbit insertion",
+   "get": "0:11:49.3",
+   "center": 399,
+   "jdTdb": 2440419.0725582666,
+   "xKm": 132.87738422365214,
+   "yKm": 6491.129170264449,
+   "zKm": 1035.5267012900529
+  },
+  {
+   "id": -911,
+   "event": "S-IVB second ignition",
+   "get": "2:44:16.2",
+   "center": 399,
+   "jdTdb": 2440419.178425165,
+   "xKm": 6474.444161805593,
+   "yKm": -1133.7781843154225,
+   "zKm": -111.73789542735969
+  },
+  {
+   "id": -911,
+   "event": "S-IVB second cut-off",
+   "get": "2:50:03.2",
+   "center": 399,
+   "jdTdb": 2440419.1824413687,
+   "xKm": 6392.3849145061995,
+   "yKm": 1967.8284046585718,
+   "zKm": 367.5305329051775
+  },
+  {
+   "id": -911,
+   "event": "Translunar injection",
+   "get": "2:50:13.2",
+   "center": 399,
+   "jdTdb": 2440419.1825571093,
+   "xKm": 6372.182278621549,
+   "yKm": 2073.7108633932608,
+   "zKm": 381.53631958350564
+  },
+  {
+   "id": -911,
+   "event": "Command module/S-IVB separation",
+   "get": "3:17:04.6",
+   "center": 399,
+   "jdTdb": 2440419.201207572,
+   "xKm": -1723.1823569058088,
+   "yKm": 13748.039806091703,
+   "zKm": 1903.9842047404557
+  },
+  {
+   "id": -911,
+   "event": "Docking (with Eagle, on the S-IVB)",
+   "get": "3:24:03.1",
+   "center": 399,
+   "jdTdb": 2440419.206051322,
+   "xKm": -4118.718047531172,
+   "yKm": 15545.791779261597,
+   "zKm": 2117.4468420638063
+  },
+  {
+   "id": -911,
+   "event": "Separation maneuver, ignition",
+   "get": "4:40:01.8",
+   "center": 399,
+   "jdTdb": 2440419.2588140536,
+   "xKm": -26299.75311650218,
+   "yKm": 26049.252195791778,
+   "zKm": 3226.137697074425
+  },
+  {
+   "id": -911,
+   "event": "Separation maneuver, cut-off",
+   "get": "4:40:04.7",
+   "center": 399,
+   "jdTdb": 2440419.2588476185,
+   "xKm": -26313.05604072182,
+   "yKm": 26052.589446715203,
+   "zKm": 3229.3841499805358
+  },
+  {
+   "id": -911,
+   "event": "First midcourse correction, ignition",
+   "get": "26:44:58.7",
+   "center": 399,
+   "jdTdb": 2440420.178917063,
+   "xKm": -204021.85546307595,
+   "yKm": 45805.88032766107,
+   "zKm": 3264.151044237282
+  },
+  {
+   "id": -911,
+   "event": "First midcourse correction, cut-off",
+   "get": "26:45:01.8",
+   "center": 399,
+   "jdTdb": 2440420.1789529426,
+   "xKm": -204023.7564010576,
+   "yKm": 45810.76304925185,
+   "zKm": 3301.9856173346707
+  },
+  {
+   "id": -911,
+   "event": "Lunar orbit insertion, ignition",
+   "get": "75:49:50.4",
+   "center": 301,
+   "jdTdb": 2440422.223959887,
+   "xKm": -1860.139316536137,
+   "yKm": -364.8195044884342,
+   "zKm": -38.530845044324906
+  },
+  {
+   "id": -911,
+   "event": "Lunar orbit insertion, cut-off",
+   "get": "75:55:48.0",
+   "center": 301,
+   "jdTdb": 2440422.2280987757,
+   "xKm": -1805.1611240161583,
+   "yKm": 389.5001564698032,
+   "zKm": -1.743604806010012
+  },
+  {
+   "id": -911,
+   "event": "Lunar orbit circularization, ignition",
+   "get": "80:11:36.8",
+   "center": 301,
+   "jdTdb": 2440422.405746924,
+   "xKm": -1836.5603178525926,
+   "yKm": 221.3498737613445,
+   "zKm": -2.9620445436316913
+  },
+  {
+   "id": -911,
+   "event": "Lunar orbit circularization, cut-off",
+   "get": "80:11:53.5",
+   "center": 301,
+   "jdTdb": 2440422.405940211,
+   "xKm": -1832.3698900206364,
+   "yKm": 250.98709872156178,
+   "zKm": -3.7642400715321855
+  },
+  {
+   "id": -911,
+   "event": "Undocking",
+   "get": "100:12:00.0",
+   "center": 301,
+   "jdTdb": 2440423.2393487757,
+   "xKm": -1195.795018075558,
+   "yKm": 1414.0627673764247,
+   "zKm": 0.5475308296281582
+  },
+  {
+   "id": -911,
+   "event": "Separation, ignition",
+   "get": "100:39:52.9",
+   "center": 301,
+   "jdTdb": 2440423.2587110447,
+   "xKm": 1282.8654734291486,
+   "yKm": 1335.045137139583,
+   "zKm": -6.200846683228519
+  },
+  {
+   "id": -911,
+   "event": "Separation, cut-off",
+   "get": "100:40:01.9",
+   "center": 301,
+   "jdTdb": 2440423.2588152112,
+   "xKm": 1292.9980968654854,
+   "yKm": 1324.7249290647524,
+   "zKm": -4.013267578175146
+  },
+  {
+   "id": -911,
+   "event": "Docking",
+   "get": "128:03:00.0",
+   "center": 301,
+   "jdTdb": 2440424.3997654426,
+   "xKm": -212.91697817086242,
+   "yKm": 1835.2936281537404,
+   "zKm": -10.23279425828514
+  },
+  {
+   "id": -911,
+   "event": "Ascent stage jettison",
+   "get": "130:09:31.2",
+   "center": 301,
+   "jdTdb": 2440424.4876265535,
+   "xKm": 561.692432791926,
+   "yKm": 1762.0825722858717,
+   "zKm": -12.438909635588061
+  },
+  {
+   "id": -911,
+   "event": "Final separation, ignition",
+   "get": "130:30:01.0",
+   "center": 301,
+   "jdTdb": 2440424.50186035,
+   "xKm": 1820.7134637800045,
+   "yKm": 336.1950612634246,
+   "zKm": -10.15653525540256
+  },
+  {
+   "id": -911,
+   "event": "Final separation, cut-off",
+   "get": "130:30:08.1",
+   "center": 301,
+   "jdTdb": 2440424.501942526,
+   "xKm": 1822.9537811542978,
+   "yKm": 323.9257164085575,
+   "zKm": -6.279621054665768
+  },
+  {
+   "id": -911,
+   "event": "Transearth injection, ignition",
+   "get": "135:23:42.3",
+   "center": 301,
+   "jdTdb": 2440424.7058105813,
+   "xKm": -1748.939898382756,
+   "yKm": -546.7102120296913,
+   "zKm": 13.081320821242116
+  },
+  {
+   "id": -911,
+   "event": "Transearth injection, cut-off",
+   "get": "135:26:13.7",
+   "center": 301,
+   "jdTdb": 2440424.7075628964,
+   "xKm": -1827.5982641339651,
+   "yKm": -236.32688580435934,
+   "zKm": 26.22234127647971
+  },
+  {
+   "id": -911,
+   "event": "Second midcourse correction, ignition",
+   "get": "150:29:57.4",
+   "center": 399,
+   "jdTdb": 2440425.3351520165,
+   "xKm": -285322.7911457223,
+   "yKm": -142658.01114679093,
+   "zKm": -18352.024094678905
+  },
+  {
+   "id": -911,
+   "event": "Second midcourse correction, cut-off",
+   "get": "150:30:07.4",
+   "center": 399,
+   "jdTdb": 2440425.3352677575,
+   "xKm": -285308.035428116,
+   "yKm": -142660.69112494102,
+   "zKm": -18347.781446029472
+  },
+  {
+   "id": -911,
+   "event": "Command module/service module separation",
+   "get": "194:49:12.7",
+   "center": 399,
+   "jdTdb": 2440427.1818568776,
+   "xKm": 5145.7778807458,
+   "yKm": -7733.337939324315,
+   "zKm": -2668.1862818948093
+  },
+  {
+   "id": -911,
+   "event": "Entry interface (400,000 feet)",
+   "get": "195:03:05.7",
+   "center": 399,
+   "jdTdb": 2440427.1914980817,
+   "xKm": 6480.473168327589,
+   "yKm": 204.14883539402874,
+   "zKm": -459.25894319339034
+  },
+  {
+   "id": -911,
+   "event": "Splashdown",
+   "get": "195:18:35",
+   "center": 399,
+   "jdTdb": 2440427.2022538683,
+   "xKm": 5573.588431343986,
+   "yKm": 3086.963017636003,
+   "zKm": 268.4805110307915,
+   "latitude": 13.3,
+   "longitude": -169.15
+  },
+  {
+   "id": -911500,
+   "event": "Undocking",
+   "get": "100:12:00.0",
+   "center": 301,
+   "jdTdb": 2440423.2393487757,
+   "xKm": -1195.795018075558,
+   "yKm": 1414.0627673764247,
+   "zKm": 0.5475308296281582
+  },
+  {
+   "id": -911500,
+   "event": "Descent orbit insertion, ignition",
+   "get": "101:36:14.0",
+   "center": 301,
+   "jdTdb": 2440423.2978441464,
+   "xKm": -1065.86222171376,
+   "yKm": -1499.6525803841068,
+   "zKm": 6.179655210911733
+  },
+  {
+   "id": -911500,
+   "event": "Descent orbit insertion, cut-off",
+   "get": "101:36:44",
+   "center": 301,
+   "jdTdb": 2440423.2981913686,
+   "xKm": -1110.792178988806,
+   "yKm": -1469.9419663005174,
+   "zKm": 4.140019961443613
+  },
+  {
+   "id": -911500,
+   "event": "Powered descent initiation",
+   "get": "102:33:05",
+   "center": 301,
+   "jdTdb": 2440423.337323313,
+   "xKm": 1009.5040466685896,
+   "yKm": 1426.0833249423158,
+   "zKm": -8.959753848617765
+  },
+  {
+   "id": -911500,
+   "event": "Landing",
+   "get": "102:45:39.9",
+   "center": 301,
+   "jdTdb": 2440423.3460605815,
+   "xKm": 1352.0745116156177,
+   "yKm": 1091.0188793891066,
+   "zKm": -11.449011135364344,
+   "latitude": 0.67416,
+   "longitude": 23.47314
+  },
+  {
+   "id": -911510,
+   "event": "Lunar orbit engine cut-off",
+   "get": "124:29:15.7",
+   "center": 301,
+   "jdTdb": 2440424.2513360446,
+   "xKm": 1336.6920831491589,
+   "yKm": 1135.507546459543,
+   "zKm": -10.594960115273352
+  },
+  {
+   "id": -911510,
+   "event": "Coelliptic sequence initiation, ignition",
+   "get": "125:19:35.0",
+   "center": 301,
+   "jdTdb": 2440424.286281646,
+   "xKm": -892.2783643818693,
+   "yKm": -1589.8665541769296,
+   "zKm": 12.902531407522474
+  },
+  {
+   "id": -911510,
+   "event": "Coelliptic sequence initiation, cut-off",
+   "get": "125:20:22.0",
+   "center": 301,
+   "jdTdb": 2440424.2868256276,
+   "xKm": -960.2113897638628,
+   "yKm": -1551.9506363690307,
+   "zKm": 14.234837398496893
+  },
+  {
+   "id": -911510,
+   "event": "Terminal phase initiation, ignition",
+   "get": "127:03:51.8",
+   "center": 301,
+   "jdTdb": 2440424.358698313,
+   "xKm": 268.1376405603951,
+   "yKm": -1797.1521968941088,
+   "zKm": 10.059874334529013
+  },
+  {
+   "id": -911510,
+   "event": "Terminal phase initiation, cut-off",
+   "get": "127:04:14.5",
+   "center": 301,
+   "jdTdb": 2440424.3589610443,
+   "xKm": 231.16416792746168,
+   "yKm": -1802.09312176198,
+   "zKm": 10.271928180587565
+  },
+  {
+   "id": -911510,
+   "event": "Docking",
+   "get": "128:03:00.0",
+   "center": 301,
+   "jdTdb": 2440424.3997654426,
+   "xKm": -212.91697817086242,
+   "yKm": 1835.2936281537404,
+   "zKm": -10.23279425828514
+  },
+  {
+   "id": -911510,
+   "event": "Lift-off",
+   "get": "124:22:00.8",
+   "center": 301,
+   "jdTdb": 2440424.2463024794,
+   "xKm": 1098.9667754463735,
+   "yKm": 1345.5554024761223,
+   "zKm": -17.647813811581727,
+   "latitude": 0.67416,
+   "longitude": 23.47314
+  }
+ ],
+ "coasts": [
+  {
+   "craft": -911,
+   "start": "Earth parking orbit insertion (0:11:49.3)",
+   "end": "S-IVB second ignition (2:44:16.2)",
+   "way": "in orbit, 1.7 times round: two halves eased together",
+   "startMs": null,
+   "endMs": null,
+   "meetKm": 0.0,
+   "nearMoon": false
+  },
+  {
+   "craft": -911,
+   "start": "Translunar injection (2:50:13.2)",
+   "end": "Command module/S-IVB separation (3:17:04.6)",
+   "way": "two halves eased together",
+   "startMs": 41.743,
+   "endMs": 19.03,
+   "meetKm": 30.764,
+   "nearMoon": false
+  },
+  {
+   "craft": -911,
+   "start": "Command module/S-IVB separation (3:17:04.6)",
+   "end": "Docking (with Eagle, on the S-IVB) (3:24:03.1)",
+   "way": "two halves eased together",
+   "startMs": 14.981,
+   "endMs": 597.38,
+   "meetKm": 5.396,
+   "nearMoon": false
+  },
+  {
+   "craft": -911,
+   "start": "Docking (with Eagle, on the S-IVB) (3:24:03.1)",
+   "end": "Separation maneuver, ignition (4:40:01.8)",
+   "way": "two halves eased together",
+   "startMs": 564.439,
+   "endMs": 19.4,
+   "meetKm": 60.822,
+   "nearMoon": false
+  },
+  {
+   "craft": -911,
+   "start": "Separation maneuver, cut-off (4:40:04.7)",
+   "end": "First midcourse correction, ignition (26:44:58.7)",
+   "way": "through both places",
+   "startMs": 4.265,
+   "endMs": 0.27,
+   "meetKm": 150.577,
+   "nearMoon": false
+  },
+  {
+   "craft": -911,
+   "start": "First midcourse correction, cut-off (26:45:01.8)",
+   "end": "Lunar orbit insertion, ignition (75:49:50.4)",
+   "way": "through both places",
+   "startMs": 3.039,
+   "endMs": 1.47,
+   "meetKm": 139.978,
+   "nearMoon": true
+  },
+  {
+   "craft": -911,
+   "start": "Lunar orbit insertion, cut-off (75:55:48.0)",
+   "end": "Lunar orbit circularization, ignition (80:11:36.8)",
+   "way": "in orbit, 2.0 times round: two halves eased together",
+   "startMs": null,
+   "endMs": null,
+   "meetKm": 2.875,
+   "nearMoon": true
+  },
+  {
+   "craft": -911,
+   "start": "Lunar orbit circularization, cut-off (80:11:53.5)",
+   "end": "Undocking (100:12:00.0)",
+   "way": "in orbit, 10.1 times round: two halves eased together",
+   "startMs": null,
+   "endMs": null,
+   "meetKm": 33.612,
+   "nearMoon": true
+  },
+  {
+   "craft": -911,
+   "start": "Undocking (100:12:00.0)",
+   "end": "Separation, ignition (100:39:52.9)",
+   "way": "two halves eased together",
+   "startMs": 412.658,
+   "endMs": 4.234,
+   "meetKm": 4.879,
+   "nearMoon": true
+  },
+  {
+   "craft": -911,
+   "start": "Separation, cut-off (100:40:01.9)",
+   "end": "Docking (128:03:00.0)",
+   "way": "in orbit, 13.9 times round: two halves eased together",
+   "startMs": null,
+   "endMs": null,
+   "meetKm": 1.07,
+   "nearMoon": true
+  },
+  {
+   "craft": -911,
+   "start": "Docking (128:03:00.0)",
+   "end": "Ascent stage jettison (130:09:31.2)",
+   "way": "in orbit, 1.1 times round: two halves eased together",
+   "startMs": null,
+   "endMs": null,
+   "meetKm": 1.428,
+   "nearMoon": true
+  },
+  {
+   "craft": -911,
+   "start": "Ascent stage jettison (130:09:31.2)",
+   "end": "Final separation, ignition (130:30:01.0)",
+   "way": "two halves eased together",
+   "startMs": 5.101,
+   "endMs": 1623.381,
+   "meetKm": 2.561,
+   "nearMoon": true
+  },
+  {
+   "craft": -911,
+   "start": "Final separation, cut-off (130:30:08.1)",
+   "end": "Transearth injection, ignition (135:23:42.3)",
+   "way": "in orbit, 2.5 times round: two halves eased together",
+   "startMs": null,
+   "endMs": null,
+   "meetKm": 50.655,
+   "nearMoon": true
+  },
+  {
+   "craft": -911,
+   "start": "Transearth injection, cut-off (135:26:13.7)",
+   "end": "Second midcourse correction, ignition (150:29:57.4)",
+   "way": "through both places",
+   "startMs": 10.28,
+   "endMs": 9.282,
+   "meetKm": 531.126,
+   "nearMoon": true
+  },
+  {
+   "craft": -911,
+   "start": "Second midcourse correction, cut-off (150:30:07.4)",
+   "end": "Command module/service module separation (194:49:12.7)",
+   "way": "through both places",
+   "startMs": 0.39,
+   "endMs": 16.899,
+   "meetKm": 688.56,
+   "nearMoon": false
+  },
+  {
+   "craft": -911,
+   "start": "Command module/service module separation (194:49:12.7)",
+   "end": "Entry interface (400,000 feet) (195:03:05.7)",
+   "way": "two halves eased together",
+   "startMs": 25.784,
+   "endMs": 36.861,
+   "meetKm": 20.718,
+   "nearMoon": false
+  },
+  {
+   "craft": -911500,
+   "start": "Undocking (100:12:00.0)",
+   "end": "Descent orbit insertion, ignition (101:36:14.0)",
+   "way": "two halves eased together",
+   "startMs": 412.409,
+   "endMs": 4.5,
+   "meetKm": 5.729,
+   "nearMoon": true
+  },
+  {
+   "craft": -911500,
+   "start": "Descent orbit insertion, cut-off (101:36:44)",
+   "end": "Powered descent initiation (102:33:05)",
+   "way": "two halves eased together",
+   "startMs": 149.183,
+   "endMs": 157.265,
+   "meetKm": 6.28,
+   "nearMoon": true
+  },
+  {
+   "craft": -911510,
+   "start": "Lunar orbit engine cut-off (124:29:15.7)",
+   "end": "Coelliptic sequence initiation, ignition (125:19:35.0)",
+   "way": "through both places",
+   "startMs": 3.966,
+   "endMs": 5.143,
+   "meetKm": 7.487,
+   "nearMoon": true
+  },
+  {
+   "craft": -911510,
+   "start": "Coelliptic sequence initiation, cut-off (125:20:22.0)",
+   "end": "Terminal phase initiation, ignition (127:03:51.8)",
+   "way": "through both places",
+   "startMs": 9.455,
+   "endMs": 14.337,
+   "meetKm": 3.774,
+   "nearMoon": true
+  },
+  {
+   "craft": -911510,
+   "start": "Terminal phase initiation, cut-off (127:04:14.5)",
+   "end": "Docking (128:03:00.0)",
+   "way": "two halves eased together",
+   "startMs": null,
+   "endMs": null,
+   "meetKm": 1.667,
+   "nearMoon": true
+  }
+ ]
+}

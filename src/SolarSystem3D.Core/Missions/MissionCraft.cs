@@ -46,4 +46,10 @@ public sealed record MissionCraft(string Id, string Name, int NaifId)
 
     /// <summary>The craft it is carried by before its own path starts, such as "cassini" for Huygens. Null for none.</summary>
     public string? CarriedById { get; init; }
+
+    /// <summary>
+    /// The craft it docks with, such as "csm" for an Apollo ascent stage: a gap in its path is time docked with that one, which carries it (<see cref="MissionState.Carried"/>),
+    /// and the view follows that one. After the gap its path may go on: the ascent stage cast off. Null for none: a gap is time in orbit with no path.
+    /// </summary>
+    public string? DocksWithId { get; init; }
 }

@@ -63,7 +63,7 @@ public class ApolloEightTests(ITestOutputHelper output)
         {
             string way = c.GetProperty("way").GetString()!, name = $"{c.GetProperty("start").GetString()} -> {c.GetProperty("end").GetString()}";
             output.WriteLine($"{name}: {way}");
-            if (way == "through both places")
+            if (way.EndsWith("through both places", StringComparison.Ordinal))
             {
                 Assert.InRange(c.GetProperty("startMs").GetDouble(), 0, 30);
                 Assert.InRange(c.GetProperty("endMs").GetDouble(), 0, 30);

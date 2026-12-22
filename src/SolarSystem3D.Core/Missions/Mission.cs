@@ -1,3 +1,5 @@
+using AstroCore.Astronomy;
+
 namespace SolarSystem3D.Core.Missions;
 
 /// <summary>One thing that happened on a mission.</summary>
@@ -74,6 +76,21 @@ public sealed record Mission(
     /// <summary>The craft with this <see cref="MissionCraft.Id"/>, or the main one for null. Throws <see cref="ArgumentException"/> if there is none.</summary>
     public MissionCraft CraftFor(string? craftId) =>
         craftId is null ? Main : Craft.FirstOrDefault(c => c.Id == craftId) ?? throw new ArgumentException($"{Name} has no craft {craftId}.", nameof(craftId));
+
+    /// <summary>
+    /// The craft that carries one of its craft at a date, by the path alone: the one it rides on before its own path starts (<see cref="MissionCraft.CarriedById"/>),
+    /// or the one it is docked with in a gap of its path or after a path that ends at it, until the craft's end (<see cref="MissionCraft.DocksWithId"/>). Null otherwise,
+    /// and for a path not in <see cref="PathData.Default"/>.
+    /// </summary>
+    public MissionCraft? CarrierAt(MissionCraft craft, DateTime utc)
+    {
+        ArgumentNullException.ThrowIfNull(craft);
+        if (!PathData.Default.Contains(craft.NaifId)) return null;
+        var track = PathData.Default.Track(craft.NaifId);
+        double jdTT = AstroTime.ToJulianDayTT(utc);
+        if (jdTT < track.StartJd) return craft.CarriedById is { } carrier ? CraftFor(carrier) : null;
+        return craft.DocksWithId is { } other && (track.IsInGap(jdTT) || (jdTT > track.EndJd && utc < craft.EndUtc)) ? CraftFor(other) : null;
+    }
 
     /// <summary>Who flew it and when, such as "NASA, launched 1977".</summary>
     public string FlownBy => $"{Operator}, launched {LaunchUtc.Year}";

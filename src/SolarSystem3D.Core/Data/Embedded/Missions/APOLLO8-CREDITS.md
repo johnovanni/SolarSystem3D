@@ -73,6 +73,10 @@ Each as printed; the page, and how it was read.
 | Apollo 8 | Third midcourse correction, cutoff (104:00:08) | Entry interface (400,000 feet) (146:46:12.8) | two halves eased together | 15.9 m/s | 949.5 m/s | 373.5 km apart |
 | Apollo 8 | Entry interface (400,000 feet) | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
 
+Rows not used, and how far the path passes from them:
+
+- Third midcourse correction, ignition (103:59:54), Apollo 8: 3,704.5 km
+
 **A misprint in the report:** the third midcourse correction's ignition (103:59:54) is printed 165,561.5 n mi up, 1,990.5 n mi below its cutoff 14 seconds later
 (167,552.0 n mi), while the craft fell toward Earth at 4,299 ft/s. Followed from the Moon's rows, the craft passes about 2,000 n mi from the ignition's place, so
 the ignition is not used; the cutoff is, and the burn of 4.8 ft/s is left in the coast before it.
