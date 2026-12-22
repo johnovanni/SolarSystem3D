@@ -141,9 +141,17 @@ public static class MissionPace
     /// <summary>
     /// The long stays (<see cref="LongStays"/>) where nine in ten of the farthest points keep within <see cref="TightKm"/> of the planet: MPO's stay at Mercury begins with the
     /// loops of its capture, out to 200,000 km, and then comes in. Worked out once for each track.
+    /// <para>A stay at the Moon is tight without its farthest points: its paths are stored from the Moon only within 66,000 km of it (tools/missions/build_moon_paths.py, MOON_KM).
+    /// Finding GRAIL's 4,277 farthest points took 0.84 s on the thread that shows the mission, when it was started.</para>
     /// </summary>
     internal static IReadOnlyList<(double Start, double End, string CenterId)> TightStays(PathTrack track) => TightStaysOf.GetValue(track, t =>
-        LongStays(t).Where(s => t.ApoapsesIn((s.Start, s.End)) is { Count: > 0 } far && far.Count(jd => t.RelativeAt(jd).Length * 149_597_870.7 < TightKm) >= TightPart * far.Count).ToList());
+        LongStays(t).Where(s => IsTightAtOnce(s.CenterId) || (t.ApoapsesIn((s.Start, s.End)) is { Count: > 0 } far
+            && far.Count(jd => t.RelativeAt(jd).Length * 149_597_870.7 < TightKm) >= TightPart * far.Count)).ToList());
+
+    /// <summary>Whether every long stay around a body is tight, without its farthest points: the Moon's (<see cref="TightStays"/>).</summary>
+    internal static bool IsTightAtOnce(string centerId) => centerId == MoonId;
+
+    private const string MoonId = "301";
 
     /// <summary>The part of a stay's farthest points that must be near for it to be tight.</summary>
     private const double TightPart = 0.9;

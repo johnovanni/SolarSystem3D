@@ -369,8 +369,10 @@ public static class PathLines
             bool whole = frame == SunId || frame == track.WholeFrameId;
             _smallStays = whole ? MissionPace.SmallStays(track).Where(s => s.CenterId != frame).ToList() : [];
             _longStays = whole ? MissionPace.LongStays(track).Where(s => s.CenterId != frame).ToList() : [];
-            // A craft that stays at a small world, or in a tight orbit of a planet, goes round the Sun many times on its way (MESSENGER some fifteen).
-            _loops = _smallStays.Count > 0 || (_longStays.Count > 0 && PathExtent.HasOrbitsReady(track) && MissionPace.TightStays(track).Count > 0);
+            // A craft that stays at a small world, or in a tight orbit of a planet, goes round the Sun many times on its way (MESSENGER some fifteen). Whether a stay is
+            // tight waits for its farthest points, found on another thread, except at the Moon, where it is known at once (GRAIL's year, seen from Earth).
+            _loops = _smallStays.Count > 0 || (_longStays.Count > 0 && (_longStays.Any(s => MissionPace.IsTightAtOnce(s.CenterId))
+                || (PathExtent.HasOrbitsReady(track) && MissionPace.TightStays(track).Count > 0)));
             _maxTurn = maxTurnTangent ?? MaxTurnTangent;
             if (track.Covers(now)) _craft = At(now);
         }
