@@ -650,6 +650,7 @@ public class LandingTests(ITestOutputHelper output)
         Assert.Equal((400, 80), (ten.Count, two.Count));
         var groups = ten.Concat(two).GroupBy(r => (Mission: r.GetProperty("mission").GetString()!, Craft: CraftOf(r))).ToList();
         Assert.Equal(12, groups.Count);
+        var moved = new List<string>();
         foreach (var group in groups)
         {
             Assert.Equal(40, group.Count());
@@ -667,6 +668,13 @@ public class LandingTests(ITestOutputHelper output)
                 double jd = Tt(utc);
                 craft.UpdatePosition(jd);
                 var expected = new Vector3d(r.GetProperty("x").GetDouble(), r.GetProperty("y").GetDouble(), r.GetProperty("z").GetDouble());
+                // Since 2026-12-22 a craft that ended at a planet without a landing, as Cassini did, goes on with that planet (PathEndTests). The kept places are where it ended.
+                double end = craft.Track.EndJd;
+                if (!craft.Lands && jd > end && craft.Track.CenterIdAt(end) is var last && last != PathLines.SunId)
+                {
+                    expected += System.PositionAt(last, jd) - System.PositionAt(last, end);
+                    moved.Add(where);
+                }
                 Assert.True((craft.Position - expected).Length < 1e-12, $"{where}: {(craft.Position - expected).Length * AuKm:N6} km off");
                 Assert.Equal(r.GetProperty("hasPosition").GetBoolean(), craft.HasPosition);
                 Assert.Equal(r.GetProperty("isLanded").GetBoolean(), craft.IsLanded);
@@ -686,5 +694,7 @@ public class LandingTests(ITestOutputHelper output)
                 else Assert.Equal(stored.EnumerateArray().Select(f => f.GetString()!).ToArray(), facts);
             }
         }
+        output.WriteLine($"Moved with their planet after the end: {string.Join("; ", moved)}");
+        Assert.All(moved, w => Assert.StartsWith("Cassini at ", w));
     }
 }

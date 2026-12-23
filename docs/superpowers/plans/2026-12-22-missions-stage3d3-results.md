@@ -77,6 +77,12 @@ these papers belong to their publishers. Your copies are in `private\change-sour
 
 Most are in Chinese. I read them with the help of machine translation; no Chinese speaker has checked my reading.
 
+## Found by the owner
+
+- **After an ascent stage struck the Moon, the view drifted away** until the Moon and Earth were tiny, and rushed back at the next event. The craft stayed at one place beside the Sun while the
+  Moon went on. Now the view stays 5,000 to 9,000 km from the Moon until the next event. Apollo 12, 14, 15 and 17 did it too, in v1.5.0, and are put right here. The same goes for any craft whose
+  path ended at a planet or moon, if you set a date after its end. In your issues list as **SS-025**.
+
 ## Found on the way
 
 - **Apollo comes down 6 to 8 km too far west in the sea.** This is in v1.5.0. The tool that made Apollo's paths turned Earth by a rough formula. Found by a new test on Chang'e 5, where it is
@@ -96,12 +102,15 @@ round orbit, 156 x 210 km where 200 is published, which its credits say; and one
 
 ## Checks
 
-- **All tests, on the final code:** 1,980 of 1,980 pass (22 minutes on several cores).
+- **All tests, after the owner's find was fixed:** 2,021 of 2,022 passed. The one that failed guards the older missions: it held Cassini's place after its end still in space, and now asks that it
+  goes on with Saturn, exactly. After that change to the test, all core tests pass again. The app's own code did not change in between.
 - **Speed tests,** alone on a quiet computer: 9 of 9.
-- **Each of the four missions played from start to end,** alone: all pass now. The first time three of the four had something wrong, or seemed to:
+- **Each of the four missions played from start to end,** alone: all passed in the afternoon. The first time three of the four had something wrong, or seemed to:
   - **Chang'e 6 stuttered** at about 10 pictures a second at the launch and on the way home. Its 400 orbits were worked out again for every picture, because it goes to the Moon and also lands on
     Earth. Now each picture takes 4.5 thousandths of a second instead of 103. Chang'e 5 had the same fault, less badly.
   - **Chang'e 3's clock** ran 17 seconds past its end. Put right.
+  - **Chang'e 6 still pauses once,** 0.1 to 0.35 seconds, about a second after the mission starts, when all its orbits are laid out for the first time. On a slow or warm computer its play-through fails
+    on that, or passes the speed limit by a little. In your issues list as **SS-026**, not changed.
   - **Chang'e 4** had one slow picture at the launch, on a computer still warm from the tests. It did not come back.
 - **Pictures** drawn by the app itself: the way to the Moon, the orbits, landings and docking. They look right.
 
