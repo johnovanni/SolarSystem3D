@@ -1,0 +1,91 @@
+# Where the paths of Mariner 4, Viking, Venera and Vega can come from
+
+**Date:** 2026-12-23. For stage 4 of the missions. The owner suggested looking in the Russian archives as well as NASA's. The test scripts and downloads are in
+`tools/missions/.cache/stage4-planning/` (git ignores that folder).
+
+## What was found
+
+| Craft | Source | What it gives | Made from tracking? |
+|---|---|---|---|
+| Mariner 4 | JPL Technical Report 32-881 (1965), pages 8 and 9, [NTRS 19660026657](https://ntrs.nasa.gov/api/citations/19660026657/downloads/19660026657.pdf) | Table 4: the "actual Mars-encounter orbit". Table 3: its orbits around the Sun before and after Mars | Table 4: yes. Table 3: its orbit around the Sun, from the same work |
+| Viking 1 and 2, the cruise | JPL Publication 78-38, "Viking Navigation" (1979), pages 31 and 32, [NTRS 19800012912](https://ntrs.nasa.gov/api/citations/19800012912/downloads/19800012912.pdf) | Table 3: the orbit leaving Earth. Table 4: the orbit around the Sun before and after the first course correction | Yes, printed to 4 to 6 figures |
+| Viking orbiters | NAIF `VIKING/kernels/spk/vo1_rcon.bsp`, `vo2_rcon.bsp` | Alex Konopliv's reconstruction (JPL, 1995). Orbiter 1: 1976-06-21 to 1978-12-25, 913 of 917 days. Orbiter 2: 1976-08-07 to 1978-07-25, every day | Yes |
+| Viking landers | NAIF `vl1.bsp`, `vl2.bsp` | The landing places, to about 10 m | Yes |
+| Vega 1 and 2 at Venus | J. Ellis and T. McElrath, JPL TDA Progress Report 42-93 (1988), Table 3, [page](https://ipnpr.jpl.nasa.gov/progress_report/42-93/93Y.html) | The orbit past Venus, to 7 figures; stated error 4 to 6 km | Yes: **Soviet range and Doppler (IKI)** with NASA's radio telescopes |
+| Vega 1 and 2 at Halley | NAIF `VEGA/kernels/spk/vega.1-17.04.1984.bsp` | Both craft and the comet, 1986-03-01 to 03-17, by Don Yeomans (JPL) | The file does not say, so dashed |
+| Vega 1 between | NAIF `VEGA/misc/ducma/vega1_tr.res` | Hourly places, July to November 1985, in the plane of its orbit only | Not stated. Used as a check |
+| Venera 7, 9, 10, 13, 14 | [Beyond Earth](https://www.nasa.gov/wp-content/uploads/2018/09/beyond-earth-tagged.pdf) (NASA, 2018) | Launch, course corrections, landing times and places | No path was found |
+| Entry angles | [NTRS 20120006657](https://ntrs.nasa.gov/api/citations/20120006657/downloads/20120006657.pdf) | Angle and speed of entry of all seven Soviet landers | A check |
+
+Not found: a path of any Venera, in JPL Horizons, NAIF or SPDF, or in searches in Russian. Not reached from here: the Keldysh Institute (keldysh.ru) and Lavochkin
+(laspace.ru), whose security certificates are not trusted by this computer; epizodsspace.airbase.ru and epizodyspace.ru did not answer. A
+[Russian page](https://sovams.narod.ru/Venera/9-10/intro.html) and search results give the sizes and tilts of the orbits of Venera 9 and 10, but not which way they point.
+
+## A misprint in JPL's report on Mariner 4
+
+Table 4 prints the actual orbit past Mars with a = -22,092 km and e = 0.69753. That would be an arrival at 1.4 km/s, and an e under 1 is not a flyby at all. In both columns the
+decimal points have slipped: **a = -2,209.2 km and e = 6.9753**. Then 1 + 13,201/2,209.2 = 6.9755, as it must be. The proof is the orbit around the Sun that follows from it:
+
+| | a, million km | e | tilt | node |
+|---|---|---|---|---|
+| before Mars, from the corrected table | 191.107 | 0.22646 | 0.127° | 68.9° |
+| before Mars, JPL's Table 3 | 190.930 | 0.22750 | 0.126° | 68.7° |
+| after Mars, from the corrected table | 200.801 | 0.17215 | 2.539° | 226.5° |
+| after Mars, JPL's Table 3 | 200.588 | 0.17322 | 2.544° | 226.8° |
+
+Two smaller slips in the same report: the text calls 12,322 km the distance "to the surface", but Table 4 has it as the distance from the center; and February 28, 1965 was day
+92 of the flight, not 61.
+
+## How well it holds together
+
+Paths followed under the pull of the Sun, the planets and the Moon. Nothing was adjusted.
+
+| Test | Result |
+|---|---|
+| Viking 1's printed orbit of August 1975, followed 10 months | passes 11,100 km from the center of Mars on 1976-06-19, the day it arrived |
+| Viking 2's, 11 months | passes 52,100 km from the center of Mars on 1976-08-07, the day it arrived |
+| Mariner 4's orbit past Mars, followed back 7½ months | 525,000 km from Earth on launch day: 0.1% of the way |
+| Vega 2's path at Halley, followed back 9 months | 388,000 km from Venus on 1985-06-14; it passed on June 15 |
+| Vega 1's, followed back the same way | 381,000 km from Venus on 1985-06-07; it passed on June 11, and corrected its course on June 25 and in February |
+| Vega 1 on the way | its distance from the Sun agrees with the Russian file to 0.001 AU on all five dates compared |
+| Vega 1 and 2 pass Halley in JPL's file | 8,892 and 8,065 km (published: 8,890 and 8,030) |
+
+The table of Vega at Venus does not say how its frame is turned. Of 16 ways tried, the same one leads both craft nearest to Earth on launch day: seen from Venus toward Earth, with
+the node counted from ecliptic north. The 1 to 2 million km still missing are expected, as each craft fired its engine two days before Venus, after letting its lander go.
+
+## Paths from the dates alone
+
+For the Veneras: the ellipse from Earth on launch day to Venus on landing day. Measured on eight craft with known paths, center to center; the design's limit is 0.3%.
+
+| Craft | Worst error | Of the path's length |
+|---|---|---|
+| Phoenix, Opportunity, Perseverance, InSight | 70,000 to 213,000 km | 0.01 to 0.04% |
+| Curiosity | 765,000 km | 0.14% |
+| Venus Express, Akatsuki | 191,000 and 292,000 km | 0.04 and 0.06% |
+| Mariner 2 | 381,000 km | 0.13% |
+
+With the landing place, that ellipse also fixes how the capsule met the air of Venus. None of these published figures was used:
+
+| Lander | Speed, worked out | Published | Angle, worked out | Published |
+|---|---|---|---|---|
+| Venera 7 | 11.5 km/s | 11.2 or 11.5 | **49°** | **60 to 70°** |
+| Venera 9 | 10.7 | 10.7 | 19° | 20.5° |
+| Venera 10 | 10.7 | 10.7 | 20° | 23° |
+| Venera 13 | 11.2 | 11.2 | 18° | 18 to 21° |
+| Venera 14 | 11.0 | 11.2 | 18° | 18 to 21° |
+| Vega 1 | 10.7 | 10.7 | 18° | 18.2° |
+| Vega 2 | 10.8 | 10.8 | 19° | 19.1° |
+
+Venera 7 does not fit. Its landing place (5° S, 351° E) may be some degrees off: it is the oldest, and it fell with a torn parachute.
+
+## Where the sources disagree
+
+To be entered in `scientific-inconsistencies.md` when each mission is built.
+
+- **Venera 14's landing:** March 3, 1982 in Beyond Earth, March 5 elsewhere. It let its lander go on March 3, and the others took two days to fall, so March 5.
+- **Venera 14's pass of Venus:** 36,000 km in Beyond Earth, 26,050 km in Wikipedia. Its engine gave 56 m/s too little.
+- **Venera 9 and 10 into orbit:** October 20 and 23, 1975 in Western lists, October 22 and 25 in Russian ones. The landers were let go on the 20th and 23rd, so the Russian dates.
+- **Venera 7's landing:** 05:34:10 in Beyond Earth, 05:37:10 in Wikipedia.
+- **Venera 10's landing:** 05:17 UT, and 02:17 in one list.
+- **Landing places:** Vega 1 at 8.1° N, 176.7° E or 7.5° N, 177.7° E; Vega 2 at 7.2° S, 179.4° E, or 8.5° S, 164.5° E, or 7.1° S, 177.7° E.
+- **Mariner 4's nearest point:** 01:00:57 and 9,846 km up in Beyond Earth; 01:00:58 and 13,201 km from the center in JPL's report, about 9,810 km up.
