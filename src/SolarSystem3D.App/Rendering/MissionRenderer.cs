@@ -96,15 +96,18 @@ public sealed class MissionRenderer
         }
         bool left = _orbitsShown; // the view of the orbits has just ended: its lines go, but are kept for the next time
         if (left) (_orbits.Points, _orbitDashes.Points, _brightOrbit, _orbitsShown) = (new Point3DCollection(), new Point3DCollection(), null, false);
-        _line.StaysAfterTheEnd = _plain.Any(p => p.Craft != _followed && p.Craft.HasPosition);
         // At a small world the marker can rest on the line, while the clock runs too fast to show its trips.
         bool changed = _line.Update(jdTT, Frame, origin, view, Frame == PathFrame.Flyby ? _followed!.Lapse.CraftJd(jdTT) : null, Frame == PathFrame.Flyby ? _followed!.Lapse.BesideThePath : null) || left;
         // During a flyby the path can go behind the planet and its moons. Twice as far as the planet there is nothing more that would show.
         _past.ClearFrom = _future.ClearFrom = _others.ClearFrom =
             FrameBodyId is null or PathLines.SunId ? double.PositiveInfinity : 2 * (_line.CenterInScene - view.Eye).Length;
-        // After the end of the craft followed the others go on: each is drawn on the orbit that it is on now.
-        UpdateOthers(jdTT, _line.FrameBodyId, c => _line.EndedAt is { } body && body == _line.FrameBodyId && c.Track.Covers(jdTT) ? PathLines.Span(c.Track, body, jdTT) : _line.Span,
-            origin, view, except: _followed!, _line.Placed, _line.Ground);
+        // After the end of the craft followed the others go on: each is drawn on the orbit that it is on now. After a way home, not from before it set off.
+        UpdateOthers(jdTT, _line.FrameBodyId, c =>
+        {
+            if (_line.EndedAt is not { } body || body != _line.FrameBodyId || !c.Track.Covers(jdTT)) return _line.Span;
+            var its = PathLines.Span(c.Track, body, jdTT);
+            return _line.IsWayHome ? (Math.Max(its.From, _line.Span.From), its.To) : its;
+        }, origin, view, except: _followed!, _line.Placed, _line.Ground);
         if (!changed) return;
         _past.Points = Points(_line.InScene(_line.Past));
         _future.Points = Points(_line.InScene(_line.Future));

@@ -554,7 +554,7 @@ public class GalileoTests(ITestOutputHelper output)
 
     /// <summary>
     /// Seen from Jupiter, the probe's fall is drawn over the turning planet, so it ends at its last place over the clouds. Among the stars it would be some 45,000 km long,
-    /// as Jupiter turns by 37 degrees in that hour. Once the path has ended there is no line.
+    /// as Jupiter turns by 37 degrees in that hour. Once the path has ended it stays as it was then: there is no ground for it to turn with.
     /// </summary>
     [Fact]
     public void TheProbesPathTurnsWithJupiter()
@@ -574,8 +574,16 @@ public class GalileoTests(ITestOutputHelper output)
             // From the parachute on, all of what is left is within the wind's 575 km and the depth.
             if (utc >= E("Parachute").Utc) Assert.All(line.InScene(line.Future), p => Assert.True(p.Length * AuKm < 700, $"{utc:u}: {p.Length * AuKm:N0} km"));
         }
-        Assert.True(line.Update(Tt(Probe.EndUtc.AddSeconds(1)), PathFrame.Flyby, Vector3d.Zero, new PathView(new Vector3d(1, 1, 1), 1_400)));
-        Assert.Null(line.FrameBodyId);
+        foreach (var utc in new[] { Probe.EndUtc.AddSeconds(1), Probe.EndUtc.AddHours(3), Probe.EndUtc.AddDays(1) })
+        {
+            double jd = Tt(utc);
+            line.Update(jd, PathFrame.Flyby, Vector3d.Zero, new PathView(new Vector3d(1, 1, 1), 1_400));
+            Assert.Equal(Jupiter, line.FrameBodyId);
+            Assert.Empty(line.Future);
+            var end = line.InScene(line.Past).Last() - Bodies.PositionAt(Jupiter, jd);
+            double off = (end.Normalized() - site.FromCenterAt(Tt(Probe.EndUtc)).Normalized()).Length * 71_400;
+            Assert.True(off < 2, $"{utc:u}: {off:F1} km from its last place");
+        }
     }
 
     /// <summary>

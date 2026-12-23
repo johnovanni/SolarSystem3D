@@ -375,7 +375,9 @@ internal sealed class MissionController : IMissionScene
     public void ChooseFrame()
     {
         if (!Missions.IsOn || _renderer.Origin is not { } center) return;
-        _renderer.MissionFrame = Missions.Session.FrameFor(center, _vm.Clock.Utc);
+        // The whole path of a mission to the Moon is seen from Earth, as the ride is near Earth; but there it is all of it, not the way home alone.
+        _renderer.MissionFrame = Missions is { IsWholePath: true, Craft: { } whole } && center.Id == PathLines.EarthId && whole.Track.WholeFrameId == PathLines.EarthId
+            ? PathFrame.Sun : Missions.Session.FrameFor(center, _vm.Clock.Utc);
         _renderer.MissionAsteroids = Missions.Session.AsteroidsToShow(_vm.Clock.Utc);
         _renderer.MissionOrbits = Missions.IsWholePath && Missions.MainCraft is { } main && WholeOrbits is { } orbits && orbits.BodyId == center.Id
             ? (main, orbits, Extent()) : null;

@@ -31,6 +31,7 @@ public sealed class PathTrack
         }
         Stretches = stretches;
         WholeFrameId = stretches.All(s => s.CenterId is EarthId or MoonId) && stretches.Any(s => s.CenterId == MoonId) ? EarthId : SunId;
+        _wayHome = new Lazy<double?>(FindWayHome);
     }
 
     private const string EarthId = "399", MoonId = "301";
@@ -41,6 +42,27 @@ public sealed class PathTrack
     /// the Sun, a trip of days to the Moon would be a smear along Earth's own path.
     /// </summary>
     public string WholeFrameId { get; }
+
+    /// <summary>
+    /// For a craft that goes to the Moon and comes home to Earth: when it set off for home, its last closest pass of the Moon, as a TT Julian date. Null for any other, also for one that ends in a
+    /// high orbit of Earth, as Chandrayaan-3's propulsion module does.
+    /// </summary>
+    public double? WayHomeFromJd => _wayHome.Value;
+
+    private readonly Lazy<double?> _wayHome;
+
+    /// <summary>A path that ends this near Earth's center, in AU, has come home. Not on the ground: the files of Artemis I and II end some minutes before the splashdown, still above the air.</summary>
+    private const double HomeAu = 20_000 / 149_597_870.7;
+
+    private double? FindWayHome()
+    {
+        if (WholeFrameId != EarthId || Stretches[^1].CenterId != EarthId || RelativeAt(EndJd).Length > HomeAu) return null;
+        const double step = 1 / 1440.0;
+        var (start, end, _, _) = Stretches.Last(s => s.CenterId == MoonId);
+        double jd = end - step, away = RelativeAt(jd).Length;
+        for (double before = jd - step; before >= start && RelativeAt(before).Length is var nearer && nearer < away; before -= step) (jd, away) = (before, nearer);
+        return jd;
+    }
 
     /// <summary>The pieces in time order, for joining the tracks of a moon from several files.</summary>
     internal IReadOnlyList<Piece> Pieces => _pieces;

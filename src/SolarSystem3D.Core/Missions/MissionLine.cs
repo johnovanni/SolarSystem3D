@@ -67,6 +67,10 @@ public sealed class MissionLine
     private (double From, double To)? _orbit; // in a long stay, the orbit the craft was on at the last build: the line is only split again while it is on it
     private readonly LongStays _stays; // seen from the Sun, the solid and the dashed parts of each long stay in orbit, worked out once
     private bool _waits; // the line was built without them, as they were not ready
+    private bool _homeOnly; // the line was built for the way home alone
+
+    /// <summary>Whether the line is the way home from the Moon alone, without the launch and the way out.</summary>
+    public bool IsWayHome => FrameBodyId is not null && _homeOnly;
 
     /// <summary>Where on its path the craft is.</summary>
     private enum Part { Flying, InOrbit, Landed }
@@ -102,12 +106,9 @@ public sealed class MissionLine
     public bool TurnsWithTheGround => EndedAt is null && _ground is not null && _groundJd >= _landing!.FromJd;
 
     /// <summary>
-    /// Whether the craft's last path stays after its end, for a craft that ended at a planet or moon while the mission goes on with another one: an ascent stage that struck the Moon.
-    /// It stays as it was at the end, and if the craft struck the ground it turns with that, so that it goes on ending at the place struck. Without, nothing is drawn after the end.
+    /// The body that the craft ended at, while its last path is drawn after its end; null otherwise. The last path of a craft that ended at a planet or moon stays as it was at the end (an ascent
+    /// stage that struck the Moon, a splashdown), and if the craft came down to the ground it turns with that, so that it goes on ending at the place struck.
     /// </summary>
-    public bool StaysAfterTheEnd { get; set; }
-
-    /// <summary>The body that the craft ended at, while its last path is drawn after its end (<see cref="StaysAfterTheEnd"/>); null otherwise.</summary>
     public string? EndedAt { get; private set; }
 
     /// <summary>How much higher than the body's greatest radius, as a part of it, a path may end and still have struck the ground: the real ground is not the app's smooth ball.</summary>
@@ -166,7 +167,14 @@ public sealed class MissionLine
     /// </summary>
     public bool CanWait(double jdNow, PathFrame seenFrom) =>
         FrameBodyId is { } body && PartAt(jdNow) is var part && part == _part && (part != Part.Flying || _track.Covers(jdNow)) && body != _landing?.BodyId &&
-        body == (seenFrom == PathFrame.Flyby ? NearAt(part, jdNow) : _track.WholeFrameId);
+        body == (seenFrom == PathFrame.Flyby ? NearAt(part, jdNow) : _track.WholeFrameId) && _homeOnly == HomeOnly(seenFrom, body, jdNow);
+
+    /// <summary>
+    /// Riding along on the way home from the Moon to Earth, only that way is drawn: by the splashdown the launch and the way out are days old, and cross the view of Earth
+    /// (the owner, 2026-12-22: "Apollo 11 should only have one by splashdown"). The whole path has everything.
+    /// </summary>
+    private bool HomeOnly(PathFrame seenFrom, string frame, double jd) =>
+        seenFrom == PathFrame.Flyby && frame == PathLines.EarthId && _track.WayHomeFromJd is { } home && jd >= home;
 
     private Part PartAt(double jdNow) => _landing is not null && jdNow >= _landing.LandedJd && jdNow <= _endJd ? Part.Landed : _track.IsInGap(jdNow) ? Part.InOrbit : Part.Flying;
 
@@ -181,7 +189,7 @@ public sealed class MissionLine
     {
         double jdClock = jdNow;
         jdNow = onPathJd ?? jdNow;
-        EndedAt = StaysAfterTheEnd && jdNow > _track.EndJd && _landing is not { HasGround: true } && _track.CenterIdAt(_track.EndJd) is var last && last != PathLines.SunId ? last : null;
+        EndedAt = jdNow > _track.EndJd && _landing is not { HasGround: true } && _track.CenterIdAt(_track.EndJd) is var last && last != PathLines.SunId ? last : null;
         if (EndedAt is not null) jdNow = _track.EndJd;
         var part = PartAt(jdNow);
         if (part == Part.Flying && !_track.Covers(jdNow))
@@ -235,12 +243,15 @@ public sealed class MissionLine
         // the line is split again at the craft, and built again only when the pieces near it would show their corners.
         bool split = _orbit is { } orbit && orbit.From <= jdNow && jdNow < orbit.To && frame == FrameBodyId && part == _part && !viewChanged &&
                      moved <= SplitFor * away;
-        if (!split && (frame != FrameBodyId || part != _part || craftShows || viewChanged || HasMoreToDraw))
+        bool homeOnly = HomeOnly(seenFrom, frame, end);
+        if (!split && (frame != FrameBodyId || homeOnly != _homeOnly || part != _part || craftShows || viewChanged || HasMoreToDraw))
         {
             _waits = false;
             if (frame != FrameBodyId || _known.Count > MostKnown) _known.Clear();
             var (from, to) = PathLines.Span(_track, frame, part == Part.InOrbit ? jdNow : end);
             if (part == Part.Landed) to = end; // the file can end a millisecond later
+            if (homeOnly) from = Math.Max(from, _track.WayHomeFromJd!.Value);
+            _homeOnly = homeOnly;
             // On the way down to a small world, the orbits before it would turn with its ground, round and round.
             if (placed is not null && _landing!.IsOnASmallWorld && end >= _landing.FromJd) from = Math.Max(from, _landing.FromJd);
             double shortest = _landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu, kept = double.PositiveInfinity;
