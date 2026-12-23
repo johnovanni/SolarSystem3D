@@ -7,9 +7,10 @@
 
 | Craft | Source | What it gives | Made from tracking? |
 |---|---|---|---|
-| Mariner 4 | JPL Technical Report 32-881 (1965), pages 8 and 9, [NTRS 19660026657](https://ntrs.nasa.gov/api/citations/19660026657/downloads/19660026657.pdf) | Table 4: the "actual Mars-encounter orbit". Table 3: its orbits around the Sun before and after Mars | Table 4: yes. Table 3: its orbit around the Sun, from the same work |
+| Mariner 4 | JPL Technical Report 32-881 (1966), pages 6, 8 and 9, [NTRS 19660026657](https://ntrs.nasa.gov/api/citations/19660026657/downloads/19660026657.pdf) | Table 2: place and speed at injection and after the course correction, to 7 or 8 figures. Table 4: the "actual Mars-encounter orbit". Table 3: its orbits around the Sun before and after Mars | Table 4: yes. Table 3: its orbit around the Sun, from the same work |
 | Viking 1 and 2, the cruise | JPL Publication 78-38, "Viking Navigation" (1979), pages 31 and 32, [NTRS 19800012912](https://ntrs.nasa.gov/api/citations/19800012912/downloads/19800012912.pdf) | Table 3: the orbit leaving Earth. Table 4: the orbit around the Sun before and after the first course correction | Yes, printed to 4 to 6 figures |
 | Viking orbiters | NAIF `VIKING/kernels/spk/vo1_rcon.bsp`, `vo2_rcon.bsp` | Alex Konopliv's reconstruction (JPL, 1995). Orbiter 1: 1976-06-21 to 1978-12-25, 913 of 917 days. Orbiter 2: 1976-08-07 to 1978-07-25, every day | Yes |
+| Viking landers, on the way down | JPL 78-38, Tables 9, 16 and 17 (pages 239, 255, 256) | JPL's reconstruction: the place and speed when each was let go, the burn, and times, heights and places down to the ground | Yes |
 | Viking landers | NAIF `vl1.bsp`, `vl2.bsp` | The landing places, to about 10 m | Yes |
 | Vega 1 and 2 at Venus | J. Ellis and T. McElrath, JPL TDA Progress Report 42-93 (1988), Table 3, [page](https://ipnpr.jpl.nasa.gov/progress_report/42-93/93Y.html) | The orbit past Venus, to 7 figures; stated error 4 to 6 km | Yes: **Soviet range and Doppler (IKI)** with NASA's radio telescopes |
 | Vega 1 and 2 at Halley | NAIF `VEGA/kernels/spk/vega.1-17.04.1984.bsp` | Both craft and the comet, 1986-03-01 to 03-17, by Don Yeomans (JPL) | The file does not say, so dashed |
@@ -45,6 +46,7 @@ Paths followed under the pull of the Sun, the planets and the Moon. Nothing was 
 | Viking 1's printed orbit of August 1975, followed 10 months | passes 11,100 km from the center of Mars on 1976-06-19, the day it arrived |
 | Viking 2's, 11 months | passes 52,100 km from the center of Mars on 1976-08-07, the day it arrived |
 | Mariner 4's orbit past Mars, followed back 7½ months | 525,000 km from Earth on launch day: 0.1% of the way |
+| Mariner 4's place and speed after its correction (Table 2, 1964-12-05), followed 7 months | passes 9,494 km from the center of Mars at 03:22 on 1965-07-15; it passed at 13,201 km at 01:01 |
 | Vega 2's path at Halley, followed back 9 months | 388,000 km from Venus on 1985-06-14; it passed on June 15 |
 | Vega 1's, followed back the same way | 381,000 km from Venus on 1985-06-07; it passed on June 11, and corrected its course on June 25 and in February |
 | Vega 1 on the way | its distance from the Sun agrees with the Russian file to 0.001 AU on all five dates compared |

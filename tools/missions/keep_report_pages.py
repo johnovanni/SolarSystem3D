@@ -53,6 +53,22 @@ def keep(m):
     return lines
 
 
+def write_index(lines, folder):
+    """Writes the index: the lines, then every whole file with its size, day, address and fingerprint."""
+    whole = ["## The whole files", "",
+             f"Each whole report or document is kept outside git, in {folder} on the owner's computer, under the name below. To find it again,",
+             "download it from its address; its SHA-256 fingerprint (`Get-FileHash` in PowerShell, `sha256sum` elsewhere) shows whether the copy is the same file.",
+             "The date is when it was downloaded.", "",
+             "| File | Size | Downloaded | Address | What it is | SHA-256 |", "|---|---|---|---|---|---|"]
+    for name, url, what in FILES:
+        path = os.path.join(WHOLE, name)
+        digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        day = datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()
+        whole.append(f"| {name} | {os.path.getsize(path):,} bytes | {day} | {url} | {what} | `{digest}` |")
+    with open(os.path.join(KEPT, "README.md"), "w", encoding="utf-8", newline="\n") as out:
+        out.write("\n".join(lines + whole) + "\n")
+
+
 def main():
     sections = []
     for f in sorted(glob.glob(os.path.join(ROOT, "tools", "missions", "apollo", "*.json")), key=lambda f: int("".join(c for c in os.path.basename(f) if c.isdigit()) or 0)):
@@ -66,18 +82,7 @@ def main():
             "mission's credits page (src/SolarSystem3D.Core/Data/Embedded/Missions/APOLLO*-CREDITS.md) says why, and docs/research/scientific-inconsistencies.md",
             "lists what disagrees. The reports are works of the US government (NASA), in the public domain. The whole reports are kept outside git, in",
             "private/apollo-reports/. Written by tools/missions/keep_report_pages.py.", ""]
-    whole = ["## The whole files", "",
-             "Each whole report or document is kept outside git, in private/apollo-reports/ on the owner's computer, under the name below. To find it again,",
-             "download it from its address; its SHA-256 fingerprint (`Get-FileHash` in PowerShell, `sha256sum` elsewhere) shows whether the copy is the same file.",
-             "The date is when it was downloaded.", "",
-             "| File | Size | Downloaded | Address | What it is | SHA-256 |", "|---|---|---|---|---|---|"]
-    for name, url, what in FILES:
-        path = os.path.join(WHOLE, name)
-        digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
-        day = datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()
-        whole.append(f"| {name} | {os.path.getsize(path):,} bytes | {day} | {url} | {what} | `{digest}` |")
-    with open(os.path.join(KEPT, "README.md"), "w", encoding="utf-8", newline="\n") as out:
-        out.write("\n".join(head + sections + whole) + "\n")
+    write_index(head + sections, "private/apollo-reports/")
 
 
 if __name__ == "__main__":

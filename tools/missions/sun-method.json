@@ -1,0 +1,96 @@
+{
+ "source": "written by tools/missions/measure_sun_method.py",
+ "viking1": {
+  "whenUtc": "1976-06-19T18:38:17",
+  "kmFromMars": 11087
+ },
+ "viking2": {
+  "whenUtc": "1976-08-07T15:16:28",
+  "kmFromMars": 52105
+ },
+ "mariner4FromItsCorrection": {
+  "whenUtc": "1965-07-15T03:22:00",
+  "kmFromMars": 9494
+ },
+ "mariner4BeforeMars": {
+  "aKm": 191096430,
+  "e": 0.2265,
+  "tiltDeg": 0.1271,
+  "table3": {
+   "aKm": 190929830,
+   "e": 0.2275,
+   "tiltDeg": 0.1257
+  }
+ },
+ "datesAlone": {
+  "Phoenix": {
+   "worstKm": 70238,
+   "percentOfTheWay": 0.01
+  },
+  "Opportunity": {
+   "worstKm": 76634,
+   "percentOfTheWay": 0.017
+  },
+  "Perseverance": {
+   "worstKm": 106320,
+   "percentOfTheWay": 0.023
+  },
+  "InSight": {
+   "worstKm": 213370,
+   "percentOfTheWay": 0.044
+  },
+  "Curiosity": {
+   "worstKm": 761491,
+   "percentOfTheWay": 0.135
+  },
+  "Akatsuki": {
+   "worstKm": 291769,
+   "percentOfTheWay": 0.057
+  },
+  "Mariner 2": {
+   "worstKm": 381090,
+   "percentOfTheWay": 0.132
+  },
+  "Venus Express": {
+   "worstKm": 190725,
+   "percentOfTheWay": 0.044
+  }
+ },
+ "entries": {
+  "Venera 7": {
+   "kmPerSecond": 11.53,
+   "degrees": 49.4,
+   "published": 65
+  },
+  "Venera 9": {
+   "kmPerSecond": 10.65,
+   "degrees": 18.9,
+   "published": 20.5
+  },
+  "Venera 10": {
+   "kmPerSecond": 10.68,
+   "degrees": 20.1,
+   "published": 23
+  },
+  "Venera 13": {
+   "kmPerSecond": 11.18,
+   "degrees": 18.1,
+   "published": 19.5
+  },
+  "Venera 14": {
+   "kmPerSecond": 11.04,
+   "degrees": 18.3,
+   "published": 19.5
+  },
+  "Vega 1": {
+   "kmPerSecond": 10.74,
+   "degrees": 18.4,
+   "published": 18.2
+  },
+  "Vega 2": {
+   "kmPerSecond": 10.79,
+   "degrees": 18.7,
+   "published": 19.1
+  }
+ }
+}
