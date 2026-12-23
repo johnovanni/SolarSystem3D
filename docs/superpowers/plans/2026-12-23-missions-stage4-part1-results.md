@@ -70,6 +70,6 @@ Viking report, which the orbits themselves give away, and that today's zero of l
 - **By eye, on a real screen: nothing yet.** That is yours. I looked at pictures that the app made of itself, one moment at a time, and played each mission to its end in a test.
 - **The hours of some events** are not published: the first soil, the shut-downs and the last contacts are drawn at noon of the day.
 - **Viking 1's orbiter from December 1978 to August 1980:** I found no tracked orbit.
-- **NOVA's sentence:** the words are from you; I found no transcript to compare them with.
+- **NOVA's sentence by ear:** I cannot hear the broadcast. Your words were compared with a transcript that a computer made of the Internet Archive's copy.
 - **Viking 2's last digit, 150.584:** the digit itself is gone from the scan. The other numbers leave 150.581 to 150.584, and the last fits JPL's forecast best.
 - **NSSDC's pages against the originals they quote:** where it stands alone against NASA and JPL, I did not find out why.

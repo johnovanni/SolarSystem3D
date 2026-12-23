@@ -190,6 +190,8 @@ public class PlayThroughTests(ITestOutputHelper output)
                 plays++;
                 if (missions.State == MissionState.Landed) (untilStop, goOnAt) = (untilStop == 0 ? at : untilStop, at + 30);
             }
+            // Back on the ground for the last event, after an event of another craft (Viking's lander, after its orbiter is shut down): there it would stay until 2050.
+            if (goOnAt == double.PositiveInfinity && untilStop > 0 && missions.State == MissionState.Landed && !missions.NextEventCommand.CanExecute(null) && m.EndUtc - clock.Utc > TimeSpan.FromDays(1)) goOnAt = at + 40;
             if (at > goOnAt)
             {
                 bool more = missions.NextEventCommand.CanExecute(null);
