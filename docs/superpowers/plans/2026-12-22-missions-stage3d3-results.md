@@ -83,6 +83,12 @@ Most are in Chinese. I read them with the help of machine translation; no Chines
   Moon went on. Now the view stays 5,000 to 9,000 km from the Moon until the next event. Apollo 12, 14, 15 and 17 did it too, in v1.5.0, and are put right here. The same goes for any craft whose
   path ended at a planet or moon, if you set a date after its end. In your issues list as **SS-025**.
 
+- **At the same impact every flight path went,** the orbiter's too. Now Chang'e 5's own orbit stays, thin, and the stage's last path stays to the place it struck. That path turns with the Moon's
+  ground, about 13 degrees a day, so its end stays on the right place, and after some days it no longer lies along the orbiter's. The same for Apollo 12, 14, 15 and 17, and for Galileo after its
+  probe is lost. In your issues list as **SS-027**.
+- **Chang'e 5 going behind the Moon after the impact is right,** and not changed. The stage is gone, and the orbiter goes on round the Moon about every two hours until it leaves for home. The view
+  stays at the Moon, as the plan asks: "the view stays on something visible".
+
 ## Found on the way
 
 - **Apollo comes down 6 to 8 km too far west in the sea.** This is in v1.5.0. The tool that made Apollo's paths turned Earth by a rough formula. Found by a new test on Chang'e 5, where it is
@@ -102,8 +108,9 @@ round orbit, 156 x 210 km where 200 is published, which its credits say; and one
 
 ## Checks
 
-- **All tests, after the owner's find was fixed:** 2,021 of 2,022 passed. The one that failed guards the older missions: it held Cassini's place after its end still in space, and now asks that it
-  goes on with Saturn, exactly. After that change to the test, all core tests pass again. The app's own code did not change in between.
+- **All tests, after the owner's two finds were fixed:** 2,035 of 2,035 pass (13 minutes on several cores). One older test was changed on the way: it held Cassini's place after its end still in space,
+  and now asks that it goes on with Saturn, exactly.
+- **Played through again after that, alone:** Chang'e 5, Apollo 12, Apollo 17 and Galileo pass.
 - **Speed tests,** alone on a quiet computer: 9 of 9.
 - **Each of the four missions played from start to end,** alone: all passed in the afternoon. The first time three of the four had something wrong, or seemed to:
   - **Chang'e 6 stuttered** at about 10 pictures a second at the launch and on the way home. Its 400 orbits were worked out again for every picture, because it goes to the Moon and also lands on
