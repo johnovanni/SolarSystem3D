@@ -1,8 +1,8 @@
 {
  "source": "written by tools/missions/measure_sun_method.py",
  "viking1": {
-  "whenUtc": "1976-06-19T18:38:17",
-  "kmFromMars": 11087
+  "whenUtc": "1976-06-19T16:45:32",
+  "kmFromMars": 14810
  },
  "viking2": {
   "whenUtc": "1976-08-07T15:16:28",
@@ -13,9 +13,9 @@
   "kmFromMars": 9494
  },
  "mariner4BeforeMars": {
-  "aKm": 191096430,
+  "aKm": 191096695,
   "e": 0.2265,
-  "tiltDeg": 0.1271,
+  "tiltDeg": 0.127,
   "table3": {
    "aKm": 190929830,
    "e": 0.2275,

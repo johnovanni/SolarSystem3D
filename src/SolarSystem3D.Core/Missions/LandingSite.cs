@@ -120,9 +120,18 @@ public static class LandingSites
     /// <summary>The time is the published entry into the atmosphere, 23:08:54 UTC, and the published 537 seconds after it.</summary>
     public static LandingSite Tianwen1 { get; } = new(Mars, 25.066, 109.925, Utc(2021, 5, 14, 23, 17, 51), "Utopia Planitia");
 
-    /// <summary>The eight on Mars.</summary>
+    /// <summary>The eight on Mars whose missions are named for them: without the two Vikings, which are parts of a mission.</summary>
     public static IReadOnlyList<LandingSite> All { get; } =
         [Pathfinder, Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance, Tianwen1];
+
+    /// <summary>
+    /// Viking 1's lander: the place on today's grid of Mars, where the cameras of later orbiters found it (Washington University's list of landing sites), and the touchdown of JPL's
+    /// reconstruction, 3 h 20 min 50.8 s after the separation (JPL Publication 78-38, Table 16; VIKING1-CREDITS.md). It is not one of <see cref="All"/>: its mission is named for the orbiter too.
+    /// </summary>
+    public static LandingSite VikingOne { get; } = new(Mars, 22.269, 312.049, Utc(1976, 7, 20, 11, 53, 5, 800), "Chryse Planitia");
+
+    /// <summary>Viking 2's lander, from the same sources (Table 17; VIKING2-CREDITS.md).</summary>
+    public static LandingSite VikingTwo { get; } = new(Mars, 47.668, 134.280, Utc(1976, 9, 3, 22, 37, 49, 870), "Utopia Planitia");
 
     /// <summary>
     /// Huygens on Titan: the place published in 2011 on today's map of Titan, planetocentric, on AstroCore's rotation of Titan (IAU 2009/2015), and the

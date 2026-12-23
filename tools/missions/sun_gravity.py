@@ -20,6 +20,7 @@ GM = {SUN: 1.32712440041279419e11, 199: 22031.868551, VENUS: 324858.592, EARTH: 
 KERNELS = [os.path.join(cassini.KERNELS, cassini.LEAPS), os.path.join(cassini.KERNELS, cassini.SHAPES), os.path.join(base.CACHE, "mars-kernels", "de440s.bsp")]
 ECLIPTIC = sp.pxform("J2000", "ECLIPJ2000", 0.0)                   # from the J2000 equator
 VENUS_KM, VENUS_AIR_KM = 6051.8, 125.0
+MARS_KM, MARS_J2, MARS_FLAT_WITHIN_KM = 3396.19, 1.95661e-3, 100_000        # its flattening turns the Viking orbits; as in build_mars_paths.py
 
 
 def load():
@@ -28,7 +29,7 @@ def load():
     for k in KERNELS:
         if os.path.normcase(k) not in have:
             sp.furnsh(k)
-            cassini._loaded = None
+            cassini._loaded = "sun_gravity"          # so that the readers of other files know that theirs were closed
 
 
 def et(utc):
@@ -53,6 +54,10 @@ def pull(t, km):
             p = sp.spkgps(b, t, "ECLIPJ2000", SUN)[0]
             d = km - p
             a = a - gm * (d / np.linalg.norm(d) ** 3 + p / np.linalg.norm(p) ** 3)
+            if b == MARS and np.linalg.norm(d) < MARS_FLAT_WITHIN_KM:
+                far, north = np.linalg.norm(d), sp.pxform("IAU_MARS", "ECLIPJ2000", t)[:, 2]
+                up = d @ north
+                a = a - 1.5 * MARS_J2 * gm * MARS_KM ** 2 / far ** 5 * ((1 - 5 * (up / far) ** 2) * d + 2 * up * north)
     return a
 
 
@@ -258,6 +263,24 @@ def join(t0, state, days, t1, km, within=0.01):
         # the smallest whole, not the smallest step: from the burns as they are, back to none and on to those that also cover the miss
         burns = (np.linalg.pinv(slopes) @ (miss + slopes @ burns.ravel())).reshape(burns.shape)
     raise SystemExit(f"No way found from {date(t0)} to {date(t1)}: {np.linalg.norm(miss):,.0f} km short")
+
+
+def burn(t0, state0, t1, state1):
+    """A long burn of an engine, from one state to another: the push changes evenly from its start to its end, as a craft that turns slowly and grows lighter makes it. There is
+    just one such push that leads from the one state to the other. Returns (the path, the change of speed in km/s, the least and the greatest push in km/s2): how close the change comes
+    to the published one tells how good the two states are."""
+    long = t1 - t0
+    flown = lambda x: fall(t0, state0, t1, lambda t: x[:3] + x[3:] * (2 * (t - t0) / long - 1))
+    miss = lambda x: flown(x).state(t1) - state1
+    x = np.zeros(6)
+    x[:3] = -miss(x)[3:] / long
+    for _ in range(20):
+        m = miss(x)
+        if np.linalg.norm(m[:3]) < 1e-3 and np.linalg.norm(m[3:]) < 1e-6:
+            pushes = np.linalg.norm(x[:3] + np.outer(np.linspace(-1, 1, 2001), x[3:]), axis=1)
+            return flown(x), float(pushes.mean() * long), float(pushes.min()), float(pushes.max())
+        x = x - np.linalg.solve(np.array([(miss(x + h) - m) / 1e-7 for h in 1e-7 * np.eye(6)]).T, m)
+    raise SystemExit(f"No burn found from {date(t0)} to {date(t1)}")
 
 
 # ---- the way in to a landing place

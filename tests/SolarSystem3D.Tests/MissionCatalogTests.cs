@@ -139,7 +139,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "First science pass" or "Io again" or "Latest pass in the tracking" => TimeSpan.FromHours(3), // Juno
                 "Pluto" => TimeSpan.FromDays(1.5), // New Horizons
                 "Mercury" or "Mercury again" or "Mercury, the third time" => TimeSpan.FromDays(1.5), // MESSENGER
-                "Into orbit" when e.LookAtBodyId is "199" or "299" => TimeSpan.FromDays(1.5), // a planet, not a small world: MESSENGER, Akatsuki
+                "Into orbit" when e.LookAtBodyId is "199" or "299" or "499" => TimeSpan.FromDays(1.5), // a planet, not a small world: MESSENGER, Akatsuki
                 "The first try" => TimeSpan.FromDays(1.5), // Akatsuki at Venus
                 "Mercury, the fourth time" or "Mercury, the fifth time" or "Mercury, the sixth time" => TimeSpan.FromDays(1.5), // BepiColombo
                 "Mio separates" => TimeSpan.FromHours(1),
@@ -179,6 +179,8 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Landing" or "Last data" => TimeSpan.FromMinutes(10),
                 "Separation" or "The end" => TimeSpan.FromHours(1),
                 "Equinox" or "Photo of Earth" => TimeSpan.FromDays(1),
+                "First soil" => TimeSpan.FromDays(1), // Viking
+                "The orbiter is shut down" when m.Id == "viking-1" => TimeSpan.Zero, // hidden then: its last 19 months of orbits are not drawn
                 "Orbit around Mars" => TimeSpan.Zero, // none: the craft is hidden for three months after it
                 _ => TimeSpan.FromDays(10),
             };
@@ -264,7 +266,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("pale blue", "voyager-1")]
     [InlineData("pioneer", "pioneer-10 pioneer-11")]
     [InlineData("belt", "pioneer-10 new-horizons")]
-    [InlineData("first", "pioneer-10 pioneer-11 galileo cassini-huygens new-horizons juno mariner-4 perseverance")]
+    [InlineData("first", "pioneer-10 pioneer-11 galileo cassini-huygens new-horizons juno mariner-4 viking-1 viking-2 perseverance")]
     [InlineData("pluto", "new-horizons")]
     [InlineData("charon", "new-horizons")]
     [InlineData("jupiter", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno")]
@@ -274,16 +276,16 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("arrokoth", "new-horizons")]
     [InlineData("ultima thule", "new-horizons")]
     [InlineData(" uranus ", "voyager-2")]
-    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno mariner-4 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
-    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno mariner-4 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
-    [InlineData("landing", "cassini-huygens pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno mariner-4 viking-1 viking-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno mariner-4 viking-1 viking-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("landing", "cassini-huygens viking-1 viking-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("Apollo", "")]
-    [InlineData("mars", "mariner-4 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("mars", "mariner-4 viking-1 viking-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("China", "tianwen-1")]
     [InlineData("zhurong", "tianwen-1")]
     [InlineData("Ingenuity", "perseverance")]
     [InlineData("rover", "pathfinder spirit opportunity curiosity tianwen-1 perseverance")]
-    [InlineData("lander", "cassini-huygens pathfinder phoenix insight tianwen-1")]
+    [InlineData("lander", "cassini-huygens viking-1 viking-2 pathfinder phoenix insight tianwen-1")]
     [InlineData("titan", "voyager-1 cassini-huygens")]
     [InlineData("huygens", "cassini-huygens")]
     [InlineData("ESA", "cassini-huygens")]
@@ -298,7 +300,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("Gale", "curiosity")]
     [InlineData("Jezero", "perseverance")]
     [InlineData("Gusev", "spirit")]
-    [InlineData("Utopia", "tianwen-1")]
+    [InlineData("Utopia", "viking-2 tianwen-1")]
     public void SearchFindsNamesAndEvents(string text, string ids) =>
         Assert.Equal(ids, string.Join(' ', MissionCatalog.Search(text).Where(m => m.Group is not ("Asteroids and comets" or "Mercury and Venus" or "The Moon")).Select(m => m.Id)));
 
@@ -516,8 +518,8 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [Fact]
     public void TheEightMarsMissionsAreListedWithTheirEvents()
     {
-        Assert.Equal(["mariner-4", .. MarsIds], MissionCatalog.All.Where(m => m.Group == "Mars").Select(m => m.Id));
-        Assert.Equal(MarsIds.Length + 1 + 8 + MissionCatalog.All.Count(m => m.Group is "Asteroids and comets" or "Mercury and Venus" or "The Moon"), MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Galileo, Cassini–Huygens, New Horizons and Juno
+        Assert.Equal(["mariner-4", "viking-1", "viking-2", .. MarsIds], MissionCatalog.All.Where(m => m.Group == "Mars").Select(m => m.Id));
+        Assert.Equal(MarsIds.Length + 3 + 8 + MissionCatalog.All.Count(m => m.Group is "Asteroids and comets" or "Mercury and Venus" or "The Moon"), MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Galileo, Cassini–Huygens, New Horizons and Juno
         Assert.All(MarsIds.Select(Get), m => Assert.Equal(m.Id == "tianwen-1" ? "China (CNSA)" : "NASA", m.Operator));
         (string Id, string Name, DateTime Launch, int Naif)[] missions =
         [

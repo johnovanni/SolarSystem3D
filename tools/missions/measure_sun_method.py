@@ -10,7 +10,7 @@ from sun_gravity import DAY, EARTH, MARS, SUN, VENUS
 
 OUT = os.path.join(base.ROOT, "tools", "missions", "sun-method.json")
 # JPL Publication 78-38, "Viking Navigation" (1979), Table 4, page 32, the columns "Post-midcourse": epoch, periapsis radius (km), e, tilt, node, argument (degrees), days past periapsis
-VIKING = {"viking1": ("1975-08-27T18:59:12", 149.779e6, 0.25008, 4.48, 146.72, 198.68, -10.0076, "1976-06-19T22:54"),
+VIKING = {"viking1": ("1975-08-27T19:59:12", 149.779e6, 0.25008, 4.48, 146.72, 198.68, -10.0076, "1976-06-19T22:54"),
           "viking2": ("1975-09-19T16:59:12", 150.589e6, 0.24813, 2.92, 165.83, 184.97, 5.6439, "1976-08-07T11:45")}
 # TR 32-881, Table 2, "Pre-encounter (post-midcourse)", 1964-12-05 16:09:25 GMT: radius, latitude, right ascension, inertial speed, path angle, azimuth
 MARINER4_CORRECTED = ("1964-12-05T16:09:25", 2_022_402, 15.678090, 142.85406, 3.1515691, 89.557318, 47.958569)

@@ -85,7 +85,8 @@ internal sealed class ScreenQuads
             return true;
         }
         (_seen, _changed) = (now, Stopwatch.GetTimestamp());
-        if (_made is not null && (now.Width, now.Height, now.FieldOfView) == (_made.Width, _made.Height, _made.FieldOfView) && (EyeOf(visual) - _eye).Length <= MayMove * _nearest &&
+        // What was nearer than the near limit was cut away. When a flight from far off ends near a craft, the limit drops after the camera has come, and that must be made again at once.
+        if (_made is not null && now.Near >= _made.Near / 2 && (now.Width, now.Height, now.FieldOfView) == (_made.Width, _made.Height, _made.FieldOfView) && (EyeOf(visual) - _eye).Length <= MayMove * _nearest &&
             Vector3D.AngleBetween(now.Look, _made.Look) <= MayTurnDegrees && Vector3D.AngleBetween(now.Up, _made.Up) <= MayTurnDegrees)
         {
             _outOfDate = true;

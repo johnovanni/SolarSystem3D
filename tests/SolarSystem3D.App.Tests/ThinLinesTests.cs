@@ -126,6 +126,29 @@ public class ThinLinesTests(ITestOutputHelper output)
         Assert.True(theirs > 10);
     });
 
+    /// <summary>
+    /// The lines are there when the camera has come near to them and only then its near limit follows, while the last digits of its place still tremble. (Found on Viking 1's lander: made at the
+    /// limit for a view from far off, its path was cut away as too near, and stayed so for as long as the clock stood still.)
+    /// </summary>
+    [Fact]
+    public void LinesCutAwayByTheNearLimitComeBackWhenItDrops() => TestApp.OnUiThread(() =>
+    {
+        var camera = Camera(new Point3D(0, -1e-5, 0), new Vector3D(0, 1e-5, 0));
+        camera.NearPlaneDistance = 1e-3; // as for a view from 1 AU
+        var lines = new ThinLines { Points = [new Point3D(-1e-6, 0, 0), new Point3D(1e-6, 0, 1e-6)], Thickness = 2 };
+        View(lines, camera);
+        Assert.True(MeshOf(lines) is not { Positions.Count: > 0 }, "nothing is to show nearer than the limit");
+
+        camera.NearPlaneDistance = 1e-8;
+        for (int frame = 1; frame <= 5; frame++)
+        {
+            camera.Position = new Point3D(0, -1e-5 - frame * 1e-13, 0);
+            if ((bool)lines.GetType().GetMethod("UpdateTransforms", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(lines, null)!)
+                lines.GetType().GetMethod("UpdateGeometry", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(lines, null);
+        }
+        Assert.True(MeshOf(lines) is { Positions.Count: > 0 }, "the line is still cut away");
+    });
+
     private static byte[] Picture(ScreenSpaceVisual3D shapes, PerspectiveCamera camera)
     {
         (shapes.Color, shapes.Transform) = (Colors.Orange, new TranslateTransform3D(0.3, -0.2, 0.01));

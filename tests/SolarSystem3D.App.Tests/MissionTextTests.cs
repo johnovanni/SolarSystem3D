@@ -219,7 +219,7 @@ public class MissionTextTests
         Assert.Equal("NASA, launched 1972", missions.Groups[2].Missions[0].Mission.FlownBy);
         // Inside Mars, in order of launch, as the catalog has them.
         var mars = missions.Groups[1].Missions.Select(m => m.Mission).ToList();
-        Assert.Equal(["Mariner 4", "Mars Pathfinder", "Spirit", "Opportunity", "Phoenix", "Curiosity", "InSight", "Tianwen-1", "Perseverance"], mars.Select(m => m.Name));
+        Assert.Equal(["Mariner 4", "Viking 1", "Viking 2", "Mars Pathfinder", "Spirit", "Opportunity", "Phoenix", "Curiosity", "InSight", "Tianwen-1", "Perseverance"], mars.Select(m => m.Name));
         Assert.Equal(mars.OrderBy(m => m.LaunchUtc), mars);
         Assert.Equal(MissionCatalog.All.Where(m => m.Group == "Mars"), mars);
         Assert.Equal("", missions.NothingFound);
@@ -241,7 +241,7 @@ public class MissionTextTests
         Assert.Empty(missions.Groups);
         Assert.Equal("No mission found for \"Sputnik\".", missions.NothingFound);
         missions.FindText = "";
-        Assert.Equal([MissionCatalog.All.Count(m => m.Group == "The Moon"), 9, 8, MissionCatalog.All.Count(m => m.Group == "Asteroids and comets"), MissionCatalog.All.Count(m => m.Group == "Mercury and Venus")], missions.Groups.Select(g => g.Missions.Count));
+        Assert.Equal([MissionCatalog.All.Count(m => m.Group == "The Moon"), 11, 8, MissionCatalog.All.Count(m => m.Group == "Asteroids and comets"), MissionCatalog.All.Count(m => m.Group == "Mercury and Venus")], missions.Groups.Select(g => g.Missions.Count));
         Assert.Equal("", missions.NothingFound);
     }
 

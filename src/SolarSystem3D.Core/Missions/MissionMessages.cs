@@ -92,6 +92,12 @@ public static class MissionMessages
                 return new MissionMessage("After the path ends", "", craft.Landing is null
                     ? string.Create(Inv, $"{name} is not shown on this date. Its predicted path ends on {craft.EndUtc:MMMM d, yyyy} UTC.")
                     : string.Create(Inv, $"{name} is not shown on this date. The app shows it until {craft.EndUtc:MMMM d, yyyy} UTC."));
+            case MissionState.InOrbit when craft.GapNote is { } why:
+            {
+                var track = PathData.Default.Track(craft.NaifId);
+                string around = track.GapCenterIdAt(AstroTime.ToJulianDayTT(utc ?? craft.EndUtc.AddDays(-1)));
+                return new MissionMessage(around == GroundFacts.MarsId ? "In orbit around Mars" : "In orbit", "", why);
+            }
             case MissionState.InOrbit:
                 // Why no marker, where the craft is, and when the marker is back: the gap in the path ends on the day of the landing.
                 string? body = craft.Landing is { } landing ? GroundFacts.For(landing).Name : null;

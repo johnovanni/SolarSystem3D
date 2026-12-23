@@ -797,10 +797,10 @@ public class MissionsViewModelTests(ITestOutputHelper output)
     public void SearchFindsTheLandingPlace()
     {
         var missions = TestApp.ViewModel(out _).Missions;
-        foreach (var (text, name) in new[] { ("Gale", "Curiosity"), ("Jezero", "Perseverance"), ("Gusev", "Spirit"), ("Utopia", "Tianwen-1") })
+        foreach (var (text, name) in new[] { ("Gale", "Curiosity"), ("Jezero", "Perseverance"), ("Gusev", "Spirit"), ("Utopia", "Viking 2, Tianwen-1") })
         {
             missions.FindText = text;
-            Assert.Equal([name], missions.Groups.Single().Missions.Select(m => m.Mission.Name));
+            Assert.Equal(name, string.Join(", ", missions.Groups.Single().Missions.Select(m => m.Mission.Name)));
         }
     }
     /// <summary>The stop belongs to Auto running forward from before it: not backwards, not at another speed, not from a later date.</summary>

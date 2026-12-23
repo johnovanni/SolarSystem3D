@@ -79,6 +79,18 @@ def test_join_finds_the_burns():
     check(np.linalg.norm(path.at([end])[0] - target) < 0.1 and np.linalg.norm(np.ravel(burns)) <= np.linalg.norm(burn) + 1e-9, f"two burns, no larger together: {1000 * np.array(burns)} m/s")
 
 
+def test_burn_finds_the_push():
+    """A steady push at Mars, flown and then asked for from its two ends: the same change of speed comes back."""
+    sg.load()
+    t0, t1 = sg.et("1976-06-19T22:21"), sg.et("1976-06-19T22:31")
+    start, push = sg.body(sg.MARS, t0) + [8000.0, 0.0, 500.0, 0.0, 3.2, 0.3], np.array([1e-4, -4.5e-4, -1e-4])
+    end = sg.fall(t0, start, t1, lambda t: push).state(t1)
+    path, change, least, most = sg.burn(t0, start, t1, end)
+    known = float(np.linalg.norm(push)) * (t1 - t0)
+    check(abs(change - known) < 1e-6 and most - least < 1e-8, f"a burn found again: {1000 * change:.4f} m/s of {1000 * known:.4f}")
+    check(np.linalg.norm(path.state(t1)[:3] - end[:3]) < 0.01, "and it ends where it should")
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

@@ -44,6 +44,9 @@ public sealed record MissionCraft(string Id, string Name, int NaifId)
     /// <summary>What is said once its path has ended without a landing, such as "Cassini burned up in Saturn's atmosphere." Null: the usual words.</summary>
     public string? EndNote { get; init; }
 
+    /// <summary>What is said while it is in orbit and its orbit is not drawn (a gap in its path), such as why, and until when. Null: the usual words.</summary>
+    public string? GapNote { get; init; }
+
     /// <summary>The craft it is carried by before its own path starts, such as "cassini" for Huygens. Null for none.</summary>
     public string? CarriedById { get; init; }
 

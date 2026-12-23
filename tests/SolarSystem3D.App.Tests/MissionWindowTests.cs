@@ -760,10 +760,13 @@ public class MissionWindowTests
                     Assert.True((w.Viewport.Camera!.Position - camera).Length < 1e-3 * ((System.Windows.Media.Media3D.Vector3D)camera).Length, $"{width}x{height}, {m.Name}, {utc:u}: the view moves from {camera} to {w.Viewport.Camera!.Position} when the message closes.");
 
                     if (missions.State == MissionState.InOrbit) continue; // Dawn after its last signal: in orbit around Ceres, and not drawn
+                    if (missions.State == MissionState.AfterEnd && utc > missions.Session.Following!.EndUtc) continue; // Viking 1's orbiter was shut down in 1980; its lander worked on to 1982
                     if (BehindAPlanet(w)) continue; // Magellan, low around Venus, is behind it for a third of each turn, and its marker is rightly hidden
                     var overlay = w.Named<Canvas>("Overlay");
                     // The mission's name for a one-craft mission, and the followed craft's for Cassini–Huygens (controller's ruling on Task 3).
                     string label = m.Craft.Count == 1 ? m.Name : missions.Session.Following!.Name;
+                    var shownNames = TestWindow.Visible<Border>(overlay).Where(b => b.Child is TextBlock).Select(b => ((TextBlock)b.Child).Text).ToList();
+                    Assert.True(shownNames.Contains(label), $"{width}x{height}, {m.Name}, {utc:u}, {missions.State}: no {label} among {string.Join(", ", shownNames)}");
                     var name = w.Bounds(TestWindow.Visible<Border>(overlay).Single(b => b.Child is TextBlock t && t.Text == label));
                     var ring = w.Bounds(TestWindow.Visible<System.Windows.Shapes.Ellipse>(overlay).Single(e => e.ActualWidth is > 15 and < 17));
                     var craft = Rect.Union(name, ring);
@@ -1037,10 +1040,10 @@ public class MissionWindowTests
         var names = order.Select(TestWindow.NameOf).ToList();
         int first = names.IndexOf("Speed");
         // The Moon is listed first, then Mars, each in order of launch, and then the Pioneers and the Voyagers.
-        Assert.Equal(["Speed", "Missions", "Find a mission", .. MissionCatalog.All.Where(m => m.Group == "The Moon").Select(m => $"{m.Name}, {m.FlownBy}"), "Mariner 4, NASA, launched 1964", "Mars Pathfinder, NASA, launched 1996", "Spirit, NASA, launched 2003", "Opportunity, NASA, launched 2003",
+        Assert.Equal(["Speed", "Missions", "Find a mission", .. MissionCatalog.All.Where(m => m.Group == "The Moon").Select(m => $"{m.Name}, {m.FlownBy}"), "Mariner 4, NASA, launched 1964", "Viking 1, NASA, launched 1975", "Viking 2, NASA, launched 1975", "Mars Pathfinder, NASA, launched 1996", "Spirit, NASA, launched 2003", "Opportunity, NASA, launched 2003",
             "Phoenix, NASA, launched 2007", "Curiosity, NASA, launched 2011", "InSight, NASA, launched 2018", "Tianwen-1, China (CNSA), launched 2020",
             "Perseverance, NASA, launched 2020", "Pioneer 10, NASA, launched 1972", "Pioneer 11, NASA, launched 1973", "Voyager 1, NASA, launched 1977, showing now",
-            "Voyager 2, NASA, launched 1977"], names.Skip(first).Take(16 + MissionCatalog.All.Count(m => m.Group == "The Moon")));
+            "Voyager 2, NASA, launched 1977"], names.Skip(first).Take(18 + MissionCatalog.All.Count(m => m.Group == "The Moon")));
         int close = names.IndexOf("Close the message");
         Assert.True(close > first + 14);
         Assert.Equal(["Close the message", .. Voyager1.Events.Select((e, k) => $"{e.Name}, {e.DateText}, {(k == 0 ? "the latest event reached" : "still to come")}"),
@@ -1214,7 +1217,7 @@ public class MissionWindowTests
 
             // The names, in the order of the list: the Moon first, then Mars, then the outer planets, each in order of launch. (Voyager 1 comes before Voyager 2, as is usual,
             // though it left 16 days later.)
-            Assert.Equal([.. MissionCatalog.All.Where(m => m.Group == "The Moon").Select(m => $"{m.Name}, {m.FlownBy}"), "Mariner 4, NASA, launched 1964", "Mars Pathfinder, NASA, launched 1996", "Spirit, NASA, launched 2003", "Opportunity, NASA, launched 2003", "Phoenix, NASA, launched 2007",
+            Assert.Equal([.. MissionCatalog.All.Where(m => m.Group == "The Moon").Select(m => $"{m.Name}, {m.FlownBy}"), "Mariner 4, NASA, launched 1964", "Viking 1, NASA, launched 1975", "Viking 2, NASA, launched 1975", "Mars Pathfinder, NASA, launched 1996", "Spirit, NASA, launched 2003", "Opportunity, NASA, launched 2003", "Phoenix, NASA, launched 2007",
                 "Curiosity, NASA, launched 2011", "InSight, NASA, launched 2018", "Tianwen-1, China (CNSA), launched 2020", "Perseverance, NASA, launched 2020",
                 "Pioneer 10, NASA, launched 1972", "Pioneer 11, NASA, launched 1973", "Voyager 1, NASA, launched 1977", "Voyager 2, NASA, launched 1977",
                 "Galileo, NASA, launched 1989", "Cassini–Huygens, NASA, ESA and Italy (ASI), launched 1997", "New Horizons, NASA, launched 2006", "Juno, NASA, launched 2011",

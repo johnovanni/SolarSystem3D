@@ -626,3 +626,24 @@ The step of each cut piece is taken over its whole span (`Slice`): taken from it
 | Mio | 5,387 km from MPO where ESA's forecast begins; 14.1 km read 93.03 minutes later |
 | The file | 1,397,864 bytes: MPO 1,822 pieces, Mio 2,965; within 0.35 km of Horizons at Mercury, 0.96 km at Venus, 3.0 km around the Sun where no join reaches |
 
+## Mariner 4 and Viking: `build_early_paths.py`, `sun_gravity.py`
+
+`build_early_paths.py MISSION fetch|build|reference|check` (several may follow each other in one run), for `mariner4`, `viking1` and `viking2`. `sun_gravity.py` follows a craft under the pull of the Sun, the planets
+and the Moon; `test_sun_gravity.py` tests it, and `measure_sun_method.py` measures it on eight craft with known paths (`sun-method.json`). The sources, and why these: `docs/research/2026-12-23-early-planets-sources.md`.
+
+**Mariner 4**: from the states and orbits printed in JPL TR 32-881, joined at the course correction. Solid from July 11 to 19, 1965, dashed elsewhere.
+
+**Viking**: the orbits are NAIF's `vo1_rcon.bsp` and `vo2_rcon.bsp`. The cruise, the burn into orbit and the landers' way down are worked out from JPL Publication 78-38. A file is a string of orbits, and most were
+carried on past a trim, or begun before it, by hours. Where two are over 15 km apart (`Viking.seams`), the tool looks for the place where they cross and changes over there. A build with its references takes about 4 minutes.
+
+### Result (2026-12-23)
+
+| | |
+|---|---|
+| Mariner 4 at Mars | 13,201.0 km from the center at 01:00:58.1 (the report: 13,201); around the Sun within 0.11% of the report's Table 3, which was not used |
+| Mariner 4 on 1965-10-01 | 307,501,079 km from Earth (JPL TM 33-265: 307,415,414), 233,419,422 from the Sun (233,262,008); not used |
+| The burns into orbit | Viking 1: 1,096.2 m/s (published 1,097.3); Viking 2: 1,102.1 (1,100.8); not put in |
+| The burns that let the landers fall | 159.3 m/s (156.3) and 165.9 (156.1) |
+| The orbits on NSSDC's dates | 24.66 h and 1,511 km (24.66, 1,513); 298 km on 1977-03-13 (300); Viking 2: 27.32 h, 1,497 km, 55.2 degrees (27.3, 1,499, 55.2), then 74.9 degrees (75), 775 km and 80.1 (778, 80), 23.98 h and 297 km (24, 300) |
+| The landers' places | within 60 and 40 m of NAIF's, counted from today's zero of longitude |
+| The files | 5,600 bytes, 1,435,532 and 1,092,432 |

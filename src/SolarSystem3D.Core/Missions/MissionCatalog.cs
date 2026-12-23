@@ -41,6 +41,19 @@ public static class MissionCatalog
     private static readonly DateTime Mariner4End = new(1967, 12, 21, 23, 58, 0, DateTimeKind.Utc);
     private const string MagellanSource = "The navigation team's orbits (NASA's NAIF archive), with JPL's of 2006 for the first cycle of mapping";
     // A second after the loss of contact at 10:05:00 UTC, so that the moment of "The end" is on the path, as the path ends there (MAGELLAN-CREDITS.md).
+    /// <summary>Viking 1's orbiter worked until August 7, 1980 (NASA; the hour is not published); its tracked orbit ends in December 1978. Viking 2's ends with its path.</summary>
+    private static readonly DateTime VikingOneOrbiterEnd = new(1980, 8, 7, 23, 58, 0, DateTimeKind.Utc), VikingTwoOrbiterEnd = new(1978, 7, 25, 10, 28, 0, DateTimeKind.Utc);
+    private const string VikingSource = "NASA/JPL: the tracked orbits (NAIF archive); the way there and the way down worked out from JPL's report of 1979";
+    private static IReadOnlyDictionary<PathLabel, string> VikingOrbiterAccuracy(int n, int apart) => new Dictionary<PathLabel, string>
+    {
+        [PathLabel.Tracked] = $"The orbit that JPL fitted to the tracking again in 1995. Where its pieces meet, they are up to {apart} km apart, and are eased together.",
+        [PathLabel.Calculated] = $"Worked out from Viking {n}'s orbits as printed in JPL's report, or followed over some hours to the next tracked orbit, by the pull of the Sun and planets.",
+    };
+    private static IReadOnlyDictionary<PathLabel, string> VikingLanderAccuracy(int n) => new Dictionary<PathLabel, string>
+    {
+        [PathLabel.Calculated] = $"Worked out from JPL's reconstruction, made from the measurements of Viking {n}'s lander: a smooth curve through seven points on the way down.",
+    };
+
     private static readonly DateTime MagellanEnd = new(1994, 10, 13, 10, 5, 1, DateTimeKind.Utc);
     private const string AkatsukiSource = "The ISAS, JAXA and JPL navigation team's reconstruction, to April 2024, and JAXA's forecast (JPL Horizons)";
     // Where the path ends: Horizons' file jumps 456 million km on 2025-07-30 at 22:40 UTC (AKATSUKI-CREDITS.md).
@@ -479,6 +492,46 @@ public static class MissionCatalog
                           [PathLabel.Tracked] = "The orbit past Mars that JPL fitted to its tracking in 1965, from its report, with two slipped decimal points put right.",
                           [PathLabel.Calculated] = "Worked out from the places and speeds in JPL's report and the pull of the Sun and planets. It may be off by some ten thousand km.",
                       } },
+              ] },
+
+        // Viking 1 and Viking 2: each an orbiter with a lander aboard. Every time and figure is listed with its page in VIKING1-CREDITS.md and VIKING2-CREDITS.md, "Event sources".
+        new Mission("viking-1", "Viking 1", "Mars", "NASA", Utc("1975-08-20 21:22"), -27, Array.AsReadOnly(new[]
+        {
+            Launch("1975-08-20 21:53", "Viking 1, an orbiter with a lander aboard, lifted off from Cape Canaveral at 21:22 UTC. The path starts half an hour later."),
+            Planet("Into orbit", "1976-06-19 22:58:32", "499", "After a burn of 38 minutes Mars holds Viking 1. Its pictures show that the landing place is too rough, and another is chosen.") with { SlowedFor = "the arrival" },
+            VikingLander(Event("The lander separates", "1976-07-20 08:32:15", "The lander lets go of the orbiter. Small rockets slow it by about 156 m/s, and it falls toward Mars for three hours.",
+                SeparationSlow, "the separation", "499")),
+            VikingLander(Entry("1976-07-20 11:45:41.1", "The lander reaches the top of Mars's atmosphere, 125 km up. A heat shield, a parachute and three rocket engines slow it down.")),
+            VikingLander(Landing("1976-07-20 11:53:05.800", "Viking 1 lands in Chryse Planitia, the first craft to work on the ground of Mars. 25 seconds later it begins its first picture.")),
+            VikingLander(Event("First soil", "1976-07-28 12:00", "The arm scoops up soil to test it for life. The results could be a weak sign of life, but no organic matter is found in the soil.",
+                DaySlow, "the first soil", null)),
+            Event("The orbiter is shut down", "1980-08-07 12:00", "The gas that steadies the orbiter is used up, and it is shut down after 1,489 orbits. The lander works on.",
+                TimeSpan.Zero, "the end", null),
+            VikingLander(Later("Last contact", "1982-11-11 12:00", "the last contact", "A wrong command from Earth breaks off the contact with the lander, after more than six years on Mars.")),
+        })) { SearchWords = "orbiter lander life 1975 1976 chryse planitia first landing", Source = VikingSource,
+              Craft = [
+                  new MissionCraft("viking-1", "Viking 1", -27) { Source = VikingSource, EndUtc = VikingOneOrbiterEnd, AccuracyOf = VikingOrbiterAccuracy(1, 45),
+                      GapNote = "No tracked orbit of the orbiter after December 25, 1978, was found, so it is not drawn. It works on until August 7, 1980.",
+                      EndNote = "Viking 1's orbiter was shut down on August 7, 1980. It was expected to circle Mars until about 2019." },
+                  new MissionCraft("lander", "Lander", -327) { InSentence = "The lander", CarriedById = "viking-1", Landing = LandingSites.VikingOne, Source = VikingSource, AccuracyOf = VikingLanderAccuracy(1) },
+              ] },
+        new Mission("viking-2", "Viking 2", "Mars", "NASA", Utc("1975-09-09 18:39"), -30, Array.AsReadOnly(new[]
+        {
+            Launch("1975-09-09 19:13", "Viking 2, an orbiter with a lander aboard, lifted off from Cape Canaveral at 18:39 UTC. The path starts half an hour later."),
+            Planet("Into orbit", "1976-08-07 12:09:27", "499", "After a burn of 40 minutes Mars holds Viking 2. Its first landing place looks too rough as well, and another is chosen.") with { SlowedFor = "the arrival" },
+            VikingLander(Event("The lander separates", "1976-09-03 19:19:29", "The lander lets go of the orbiter. Small rockets slow it by about 156 m/s, and it falls toward Mars for three hours.",
+                SeparationSlow, "the separation", "499")),
+            VikingLander(Entry("1976-09-03 22:30:18.9", "The lander reaches the top of Mars's atmosphere, 125 km up. A heat shield, a parachute and three rocket engines slow it down.")),
+            VikingLander(Landing("1976-09-03 22:37:49.870", "Viking 2 lands in Utopia Planitia, about 6,500 km from Viking 1, among more rocks. It stands tilted by 8.5 degrees.")),
+            VikingLander(Event("First soil", "1976-09-12 12:00", "The arm scoops up soil to test it for life. As at Viking 1, the results do not settle whether anything lives there.",
+                DaySlow, "the first soil", null)),
+            Later("The orbiter is shut down", "1978-07-25 10:00", "the end", "The gas that steadies the orbiter has leaked away, and it is turned off after 706 orbits and almost 16,000 pictures."),
+            VikingLander(Later("Last contact", "1980-04-11 12:00", "the last contact", "The lander's batteries fail, and the contact ends, after more than three and a half years on Mars.")),
+        })) { SearchWords = "orbiter lander life 1975 1976 utopia planitia", Source = VikingSource,
+              Craft = [
+                  new MissionCraft("viking-2", "Viking 2", -30) { Source = VikingSource, EndUtc = VikingTwoOrbiterEnd, AccuracyOf = VikingOrbiterAccuracy(2, 148),
+                      EndNote = "Viking 2's orbiter was turned off on July 25, 1978. Its path ends there." },
+                  new MissionCraft("lander", "Lander", -330) { InSentence = "The lander", CarriedById = "viking-2", Landing = LandingSites.VikingTwo, Source = VikingSource, AccuracyOf = VikingLanderAccuracy(2) },
               ] },
 
         // The Mars missions that landed. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at
@@ -1394,6 +1447,7 @@ public static class MissionCatalog
     private static MissionEvent FromThePad(string utc, string message) => Event("Launch", utc, message, ClimbSlow, "launch", "399");
 
     private static MissionEvent ChangeLander(MissionEvent e) => e with { CraftId = "lander" };
+    private static MissionEvent VikingLander(MissionEvent e) => e with { CraftId = "lander" };
 
     private static MissionEvent Planet(string name, string utc, string bodyId, string message) => Event(name, utc, message, PlanetSlow, name, bodyId);
 
