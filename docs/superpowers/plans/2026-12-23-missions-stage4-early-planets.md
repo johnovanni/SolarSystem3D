@@ -20,7 +20,8 @@
 **Ten missions, in three parts.** Each part stops for you to try before the next begins. That makes 53 missions.
 
 **Part 1, Mars**
-- **Mariner 4 (1964).** The first close pictures of another planet, in July 1965.
+- **Mariner 4 (1964).** The first close pictures of another planet, in July 1965. Included for a thought from the TV program Nova, as the owner remembers it: centuries of
+  observations and science, overturned by a handful of fuzzy pictures. It gets a message of its own, below.
 - **Viking 1 and Viking 2 (1975).** The first long work on the ground of Mars. Buttons choose the orbiter or the lander.
 
 **Part 2, the Veneras at Venus**
@@ -71,7 +72,19 @@ From NASA's "Beyond Earth" (2018) and JPL's reports, read on December 23, 2026, 
 | 1964-11-28 14:22 | Launch |
 | 1964-12-05 | Course correction |
 | 1965-07-15 01:01 | Mars, 13,201 km from its center, about 9,810 km up. 21 pictures and part of a 22nd |
+| 1965-08-02 ? | The pictures are in: the last of them has been sent to Earth |
 | 1967-12 ? | Last contact |
+
+**Mariner 4's two main messages:**
+
+> **Mars** – Mariner 4 passes about 9,810 km above Mars and takes 21 pictures and part of a 22nd, the first ever taken close to another planet.
+
+> **The pictures are in** – Centuries of observing Mars, overturned by a handful of fuzzy pictures: craters like the Moon's, and no sign of the famous canals.
+
+The second is in our own words. The exact quote was not found in the Nova transcripts I could read, so it is not put in quotation marks or in Nova's name; the credits file tells where the
+thought came from. The facts hold: Galileo first turned a telescope on Mars in 1610, 355 years before; JPL's report of 1965 counts more than 70 craters and says "No clear evidence of
+the famous Martian canals"; and NASA says that the craft flew over places where canals had been drawn. The pictures showed under 1% of Mars. In 1971 and 1972 Mariner 9 found volcanoes
+and dry riverbeds, so that first picture of a Moon-like Mars was itself overturned.
 
 | Viking 1 | Craft | |
 |---|---|---|
@@ -173,8 +186,8 @@ From NASA's "Beyond Earth" (2018) and JPL's reports, read on December 23, 2026, 
 | 1965-07-11 to 07-19 | TR 32-881, Table 4, decimal points corrected | 4 | Tracked |
 | to the last contact, 1967-12 | the same orbit followed on | 10 | Calculated |
 
-- [ ] **Step 1:** build the data. Settle the last contact from a page of NASA.
-- [ ] **Step 2: Failing tests:** `MarsIsPassedAsMeasured` (13,201 km from the center within 1%, 01:00:58 within a minute); `TheCruiseMatchesTableThree`; `StartsAtEarthOnLaunchDay`; `OnlyTheDaysAtMarsAreSolid`; its events, the group "Mars" with Mariner 4 first, and search ("mariner", "mars", "1965").
+- [ ] **Step 1:** build the data. Settle the last contact, and the day the last picture came in (JPL's booklet EP-39 points to August 2), from a page of NASA.
+- [ ] **Step 2: Failing tests:** `MarsIsPassedAsMeasured` (13,201 km from the center within 1%, 01:00:58 within a minute); `TheCruiseMatchesTableThree`; `StartsAtEarthOnLaunchDay`; `OnlyTheDaysAtMarsAreSolid`; `ThePicturesHaveTheirOwnMessage` (the two texts above, word for word); its events, the group "Mars" with Mariner 4 first, and search ("mariner", "mars", "1965", "canals", "craters").
 - [ ] **Step 3:** the mission. **Step 4:** run everything; pictures at each event and of the whole path. **Step 5: Commit** "Mariner 4: the first close pictures of Mars".
 
 ### Task 3: Viking 1 and Viking 2
