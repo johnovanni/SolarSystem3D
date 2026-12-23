@@ -20,8 +20,8 @@
 **Ten missions, in three parts.** Each part stops for you to try before the next begins. That makes 53 missions.
 
 **Part 1, Mars**
-- **Mariner 4 (1964).** The first close pictures of another planet, in July 1965. Included for a thought from the TV program Nova, as the owner remembers it: centuries of
-  observations and science, overturned by a handful of fuzzy pictures. It gets a message of its own, below.
+- **Mariner 4 (1964).** The first close pictures of another planet, in July 1965. Included for a line in the TV program NOVA in 1977, which the owner
+  remembered and found. It gets a message of its own, below.
 - **Viking 1 and Viking 2 (1975).** The first long work on the ground of Mars. Buttons choose the orbiter or the lander.
 
 **Part 2, the Veneras at Venus**
@@ -79,10 +79,13 @@ From NASA's "Beyond Earth" (2018) and JPL's reports, read on December 23, 2026, 
 
 > **Mars** – Mariner 4 passes about 9,810 km above Mars and takes 21 pictures and part of a 22nd, the first ever taken close to another planet.
 
-> **The pictures are in** – Centuries of observing Mars, overturned by a handful of fuzzy pictures: craters like the Moon's, and no sign of the famous canals.
+> **The pictures are in** – “Three centuries of observations, overturned by a handful of fuzzy pictures” (NOVA, 1977): craters like the Moon's, and no canals.
 
-The second is in our own words. The exact quote was not found in the Nova transcripts I could read, so it is not put in quotation marks or in Nova's name; the credits file tells where the
-thought came from. The facts hold: Galileo first turned a telescope on Mars in 1610, 355 years before; JPL's report of 1965 counts more than 70 craters and says "No clear evidence of
+The quote is the narrator's, from "NOVA: The Red Planet" (WGBH Boston with the BBC, 1977), 14 minutes 8 seconds in. The owner found it
+([YouTube](https://www.youtube.com/watch?v=6yTsNwmrMOY&t=857s)), and the computer-made transcript of the [Internet Archive's copy](https://archive.org/details/TheRedPlanet) has the
+same words. The credits file names the program, the year and both links. Only this one sentence is quoted.
+
+The facts hold: Galileo first turned a telescope on Mars in 1610, 355 years before; JPL's report of 1965 counts more than 70 craters and says "No clear evidence of
 the famous Martian canals"; and NASA says that the craft flew over places where canals had been drawn. The pictures showed under 1% of Mars. In 1971 and 1972 Mariner 9 found volcanoes
 and dry riverbeds, so that first picture of a Moon-like Mars was itself overturned.
 
