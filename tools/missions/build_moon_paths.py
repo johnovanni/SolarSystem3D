@@ -101,9 +101,9 @@ def bisect(samples, a, b):
     return (a + b) / 2
 
 
-def without_mended(place, chain):
+def without_mended(place, *chains):
     """Leaves out of the reference the dates within five minutes of a seam between two solutions, and those where a swing was taken out: the path is not Horizons' there."""
-    edges, mended = np.array([t for t, *_ in chain.seams()] or [0.0]), [(m["start"], m["end"]) for m in chain.mended.values()]
+    edges, mended = np.array([t for c in chains for t, *_ in c.seams()] or [0.0]), [(m["start"], m["end"]) for c in chains for m in c.mended.values()]
     doc = json.load(open(place.reference, encoding="utf-8"))
     times = [inner.seconds_of_jd(r["jdTdb"]) for r in doc["rows"]]
     keep = [r for r, t in zip(doc["rows"], times) if np.abs(edges - t).min() > 300 and not any(a <= t <= b for a, b in mended)]
@@ -129,7 +129,7 @@ class Artemis1:
 
     @functools.lru_cache
     def orion(self):
-        out = Chain(self.place, self.CRAFT, self.START, self.END, self.WORDS, swings=lambda p: is_swing(p) and p["all"] > SWING_MS)
+        out = Chain(self.place, self.CRAFT, self.START, self.END, self.WORDS, swings=lambda p: is_swing(p) and p["all"] > 40)     # one of 41 m/s, on November 28, shows; Artemis II has one of 51 that does not, beside a burn
         out.LEAST_JUMP_KM = 1_000   # one file, that crosses over from solution to solution itself: a cut would only be made in a burn
         return out
 
@@ -193,14 +193,17 @@ class Chain(inner.Akatsuki):
     """A craft in JPL Horizons whose path is a chain of its team's solutions: sampled from Earth, and from the Moon within MOON_KM of it (an hour more on each
     side), cut where one solution ends and the next begins elsewhere (inner.Sliced), and joined there. Akatsuki's machinery, with Earth and the Moon."""
     LEAST_JUMP_KM = LEAST_JUMP_SUN_KM = 0.5
+    ORBITS, BURNS = {}, []
+    DOWN_S = 10
     JOINED = []
     EVENTS = []
 
-    def __init__(self, place, craft, start, end, words, step=60, moon_step=60, labeled=(), swings=None, mends=()):
+    def __init__(self, place, craft, start, end, words, step=60, moon_step=60, labeled=(), swings=None, mends=(), down=None):
         """labeled: (from, to, label, words) where the path is labeled otherwise than Tracked, such as a forecast. swings: tells of a place steady.find has found
-        whether the craft is to be followed under gravity there instead; mends: (from, to, UTC, words), other such places, chosen by hand."""
+        whether the craft is to be followed under gravity there instead; mends: (from, to, UTC, words), other such places, chosen by hand; a fourth value is the moment
+        of a burn just after one, where the two solutions meet (steady.met_early). down: from when the samples are every DOWN_S seconds, for a landing (TDB)."""
         self.place, self.CRAFT, self.START, self.END, self.WORDS, self.step, self.moon_step = place, craft, start, end, (words, words), step, moon_step
-        self.labeled, self.swings, self.mends, self.mended = labeled, swings, mends, {}
+        self.labeled, self.swings, self.mends, self.down, self.mended = labeled, swings, mends, down, {}
         self.key = f"{place.key}-{craft}"
 
     @functools.lru_cache
@@ -219,7 +222,11 @@ class Chain(inner.Akatsuki):
             s0, e0 = max(a, s - HOUR), min(b, e + HOUR)
             if s0 - edge > 0:
                 out.append((f"craft{self.CRAFT}-earth-{k}", EARTH, iso(edge), iso(min(b, s0 + HOUR)), self.step))
-            out.append((f"craft{self.CRAFT}-moon-{k}", MOON, iso(s0), iso(e0), self.moon_step))
+            if self.down and s0 < seconds(self.down) < e0:
+                down = seconds(self.down)
+                out += [(f"craft{self.CRAFT}-moon-{k}-to-down", MOON, iso(s0), iso(down + 600), self.moon_step), (f"craft{self.CRAFT}-moon-{k}-down", MOON, iso(down), iso(e0), self.DOWN_S)]
+            else:
+                out.append((f"craft{self.CRAFT}-moon-{k}", MOON, iso(s0), iso(e0), self.moon_step))
             edge = max(a, e0 - HOUR) if e0 < b else b
         if b - edge > 0:
             out.append((f"craft{self.CRAFT}-earth-last", EARTH, iso(edge), iso(b), self.step))
@@ -233,18 +240,18 @@ class Chain(inner.Akatsuki):
     def sampled(self, name):
         _, center, a, b, step = next(x for x in self.SAMPLES if x[0] == name)
         samples = self.place.exact_series(name, self.CRAFT, center, seconds(a), seconds(b), step, True)
-        return self.steadied(samples, center) if self.swings else samples
+        return self.steadied(samples, center) if self.swings or self.mends else samples
 
     def steadied(self, samples, center):
         """The samples with the craft followed under gravity where the file swings it from side to side (steady.py). The places are kept in self.mended."""
-        near, by_hand = self.windows(), [(utc(a), utc(b), words) for a, b, words in self.mends]
+        near, by_hand = self.windows(), [(utc(a), utc(b), words, *map(utc, burn)) for a, b, words, *burn in self.mends]
         meets = lambda a, b, spans: any(a < e and b > s for s, e in spans)
         own = near if center == MOON else [(s, e) for s, e in zip([samples.start] + [e for _, e in near], [s for s, _ in near] + [samples.end]) if s < e]
         by_hand = [m for m in by_hand if meets(m[0], m[1], own) and samples.start <= m[0] and m[1] <= samples.end]
-        places = [p for p in steady.find(samples, center) if not meets(p["start"], p["end"], [m[:2] for m in by_hand])]
+        places = [p for p in (steady.find(samples, center) if self.swings else []) if not meets(p["start"], p["end"], [m[:2] for m in by_hand])]
         found = [(a, b, "between its solutions, under gravity alone") for a, b in steady.spans(places, lambda p: self.swings(p) and meets(p["start"], p["end"], own))]
-        for a, b, words in sorted(by_hand + found):
-            apart, moved = steady.mend(samples, center, a, b)
+        for a, b, words, *burn in sorted(by_hand + found):
+            apart, moved = steady.mend(samples, center, a, b, *burn)
             self.mended[(round(a), round(b))] = dict(start=a, end=b, words=words, apart=apart, moved=moved, center=center)
         return samples
 
@@ -253,8 +260,10 @@ class Chain(inner.Akatsuki):
         if not self.mended:
             return []
         return ["", "## Swings taken out", "", "Horizons' file swings the craft to one side and back where one solution gives way to the next, though no engine was running. There it is followed under gravity",
-                "(`tools/missions/steady.py`) from the good places on both sides, the one eased into the other. A burn is left as it is.", "",
-                "| From (UTC) | To | The two sides come within | Moved by at most | From the center of | What it is |", "|---|---|---|---|---|---|"] + [
+                "(`tools/missions/steady.py`) from the good places on both sides, the one eased into the other. A burn is left as it is.", "", *self.mends_rows()]
+
+    def mends_rows(self):
+        return ["| From (UTC) | To | The two sides come within | Moved by at most | From the center of | What it is |", "|---|---|---|---|---|---|"] + [
             f"| {utc_text(m['start'], 0)} | {utc_text(m['end'], 0)} | {m['apart']:.1f} km | {m['moved']:.1f} km | {sw.NAMES[m['center']]} | {m['words']} |" for _, m in sorted(self.mended.items())]
 
     # Where two solutions meet more than JOIN_KM apart, the hour before is drawn dashed and eased onto the next; more than HOLE_KM apart in a low orbit (within
@@ -327,9 +336,21 @@ class Chandrayaan3:
     place = Place(key, 2_000_000)
     place.tool = "build_moon_paths.py chandrayaan3"
 
+    # Where solutions meet 30 to 160 km apart, mostly ahead or behind in the orbit, an hour is too short to ease the one onto the next (up to 110 m/s, and a corner of 2
+    # degrees; SS-037): the craft is followed under gravity from before and from after. The first burn for home, on October 9, comes at such a place.
+    WORDS = "where its solutions meet, under gravity alone"
+    # From here Vikram's samples are every 10 seconds: at every minute the braking looked like a jump of 4.9 km between solutions, and the way down was bent (SS-037).
+    DOWN = "2023-08-23T11:50:00"
+    LANDER_MENDS = [("2023-08-07T05:55:00", "2023-08-07T13:58:00", WORDS)]
+    MODULE_MENDS = [*((a, b, "where its solutions meet, under gravity alone") for a, b in (
+        ("2023-08-29T09:33:00", "2023-08-29T13:36:00"), ("2023-08-31T10:00:00", "2023-08-31T14:03:00"), ("2023-09-01T11:00:00", "2023-09-01T15:03:00"),
+        ("2023-09-08T17:00:00", "2023-09-08T21:03:00"), ("2023-09-10T20:00:00", "2023-09-11T00:03:00"), ("2023-09-15T22:00:00", "2023-09-16T02:03:00"),
+        ("2023-09-17T23:00:00", "2023-09-18T03:03:00"), ("2023-10-14T05:00:00", "2023-10-15T01:18:00"), ("2023-10-24T04:00:00", "2023-10-25T00:03:00"))),
+        ("2023-10-09T02:31:00", "2023-10-09T06:31:40", "just before the first burn for home, under gravity alone", "2023-10-09T06:31:40")]
+
     @functools.lru_cache
     def lander(self):
-        return Chain(self.place, self.LANDER, self.START, self.LANDED, "JPL Horizons: ISRO/JPLNAV navigation, Vikram")
+        return Chain(self.place, self.LANDER, self.START, self.LANDED, "JPL Horizons: ISRO/JPLNAV navigation, Vikram", mends=self.LANDER_MENDS, down=self.DOWN)
 
     # The two rode as one until 2023-08-17: Horizons has them within 60 m (two versions of a solution) to 07:08 UTC, and then they draw apart (inspect). The
     # module's own path starts at 07:10 UTC (07:11:09 TDB); before that it rides on Vikram.
@@ -337,7 +358,7 @@ class Chandrayaan3:
 
     @functools.lru_cache
     def module(self):
-        return Chain(self.place, self.MODULE, self.SEPARATION, self.MODULE_END, "JPL Horizons: ISRO/JPLNAV navigation, the propulsion module")
+        return Chain(self.place, self.MODULE, self.SEPARATION, self.MODULE_END, "JPL Horizons: ISRO/JPLNAV navigation, the propulsion module", mends=self.MODULE_MENDS)
 
     # Vikram's place in Horizons' notes, -69.373 S, 32.319 E (LandingSites.Vikram). Horizons' path ends 0.64 km from it as the app places it (most of it height: its
     # ground is 0.5 km above the app's ball): the last two minutes are eased onto it, so that the line ends at the marker on the ground.
@@ -376,7 +397,10 @@ class Chandrayaan3:
                     f"way to the next more than {Chain.JOIN_KM:.0f} km away, the hour before is **dashed** (Calculated) and eased onto the next. Where they are more than",
                     f"{Chain.HOLE_KM:.0f} km apart, the one before is a forecast that had drifted (as Magellan's): it is kept while its drift, taken to grow evenly from its",
                     "start, is under that, and the rest is a hole, \"in orbit, orbit not drawn\". That happens only to the module, around the Moon in September and October."],
-                   everything, {}, corrections, [])
+                   everything, {}, corrections, [], after=[
+                       "", "## Followed under gravity", "", "Where solutions meet 30 to 160 km apart, an hour is too short to ease the one onto the next. There the craft is followed under gravity",
+                       "(`tools/missions/steady.py`) from before and from after, the one eased into the other over hours. No engine was running, but for the burn right after the one of October 9.", "",
+                       *self.lander().mends_rows(), *self.module().mends_rows()[2:]])
 
     def reference(self):
         lander, module = self.lander(), self.module()
@@ -394,19 +418,7 @@ class Chandrayaan3:
         for x in stretches:
             x.reader = Asked(x.craft)
         sw.references(self.place, stretches, corrections, [], [], 20261223)
-        self.away_from_cuts()
-
-    def away_from_cuts(self):
-        """Leaves out of the reference the dates within five minutes of a seam between two solutions, where the move made there cannot be compared (as Akatsuki's)."""
-        import json
-        edges = np.array([t for c in (self.lander(), self.module()) for t, *_ in c.seams()])
-        doc = json.load(open(self.place.reference, encoding="utf-8"))
-        keep = [r for r in doc["rows"] if np.abs(edges - inner.seconds_of_jd(r["jdTdb"])).min() > 300]
-        print(f"{len(doc['rows']) - len(keep)} dates beside a seam left out of the reference")
-        doc["rows"] = keep
-        with open(self.place.reference, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(doc, f, indent=1, ensure_ascii=False)
-            f.write("\n")
+        without_mended(self.place, self.lander(), self.module())
 
     def check(self):
         _, failed, *_ = sw.check(self.place)
@@ -444,6 +456,7 @@ class Artemis2:
     # tracks cross at 01:35, in the middle of the hand flying. Beside the burn to the Moon the file swings too, up to 9 km just before it.
     MENDS = [("2026-04-02T23:34:00", "2026-04-02T23:48:45", "just before the burn to the Moon, under gravity alone"),
              ("2026-04-02T23:57:00", "2026-04-03T00:10:00", "just after the burn to the Moon, under gravity alone"),
+             ("2026-04-04T11:57:10", "2026-04-04T12:12:00", "where the forecast ends, under gravity alone"),
              ("2026-04-05T01:10:00", "2026-04-05T02:50:00", "from before the hand flying to after it, under gravity alone"),
              ("2026-04-05T04:10:00", "2026-04-05T15:20:00", "the track of the solutions before and after, under gravity: the one here leaves out the push of the hand flying")]
     EVENTS = [(MOON, "2026-04-06T23:01:00", [(8_282, 0, "JPL Horizons' notes on -1024: closest approach to Moon center", True)])]
@@ -511,8 +524,8 @@ class Artemis2:
 
 class Grail:
     """GRAIL-A, "Ebb" (-177), and GRAIL-B, "Flow" (-181), from JPL Horizons: "POST-LAUNCH TRAJECTORY (JPL Navigation)", five files each, from the launch to the impacts of
-    2012-12-17. Flow rides with Ebb until both files begin. Around the Moon, orbits of 113 minutes about 50 km up: samples every 5 minutes (a 22nd of a turn, which ten-point
-    interpolation follows to meters); on the way, by the Sun-Earth L1 point, every 10."""
+    2012-12-17. Flow rides with Ebb until both files begin. Around the Moon, orbits of 113 minutes about 50 km up. Samples every minute: at 5 and 10 minutes the burns, of 1 to
+    40 minutes, looked like jumps between solutions, and the path was cut and bent there (SS-037)."""
     key, EBB, FLOW = "grail", -177, -181
     START = "2011-09-10T14:30:00"   # TDB: an hour and a half after the launch, inside both files (checked in fetch)
     # The impacts, from Horizons' notes (MOON_ME_DE421): Ebb at 22:29:54.430 TDB, Flow at 22:30:23.085 TDB. Each path ends at its impact.
@@ -524,7 +537,7 @@ class Grail:
     @functools.lru_cache
     def craft(self, which):
         name = "Ebb (GRAIL-A)" if which == self.EBB else "Flow (GRAIL-B)"
-        return Chain(self.place, which, self.START, self.ENDS[which], f"JPL Horizons: JPL navigation, {name}", step=600, moon_step=300)
+        return Chain(self.place, which, self.START, self.ENDS[which], f"JPL Horizons: JPL navigation, {name}")
 
     def fetch(self):
         for which in (self.EBB, self.FLOW):

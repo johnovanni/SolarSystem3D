@@ -467,15 +467,36 @@ class Slice:
         return out
 
 
+def in_orbit(km, speed, seconds, gm):
+    """Where a craft is so many seconds later, by the pull of one world alone (Runge-Kutta, steps of 5 seconds: within a meter)."""
+    pull, x, v = lambda q: -gm * q / np.linalg.norm(q) ** 3, np.array(km), np.array(speed)
+    n = max(1, int(np.ceil(seconds / 5)))
+    h = seconds / n
+    for _ in range(n):
+        a = pull(x)
+        b = pull(x + h / 2 * v)
+        c = pull(x + h / 2 * v + h * h / 4 * a)
+        d = pull(x + h * v + h * h / 2 * b)
+        x, v = x + h * v + h * h / 6 * (a + b + c), v + h / 6 * (a + 2 * b + 2 * c + d)
+    return x
+
+
 class Sliced:
     """Evenly spaced samples of a chain of solutions, cut where one ends and the next begins somewhere else, so that no interpolation runs across a jump. A jump
     shows as a step whose change of place differs from what the speeds at its two ends make of it, and from its neighbors' (as in build_dawn_paths). Cuts
     closer than ten samples are not made: each part needs ten for its interpolation."""
-    def __init__(self, samples, least_km):
+    def __init__(self, samples, least_km, gm=0.0, burns=()):
+        """burns: moments of engine burns, which are not jumps either. gm: of the world it goes around, km3/s2. Where the samples are far apart for the turn the craft makes, as at the lowest part of an orbit, the turn itself looks like
+        a jump; with gm, only a step counts that the orbit around that world does not make either (Akatsuki, SS-036)."""
         t, p, v, step = samples.t, samples.km, samples.speed, samples.step
         miss = p[1:] - p[:-1] - (v[1:] + v[:-1]) / 2 * step
         apart = np.zeros(len(miss))
         apart[1:-1] = np.linalg.norm(miss[1:-1] - (miss[:-2] + miss[2:]) / 2, axis=1)
+        if gm:
+            off = [float(np.linalg.norm(p[k + 1] - in_orbit(p[k], v[k], step, gm))) if apart[k] > least_km else 0.0 for k in range(len(miss))]
+            apart = np.where(np.array(off) > least_km, apart, 0.0)
+        for burn in burns:
+            apart[:-1][np.abs(t[:-2] + step / 2 - burn) < step] = 0.0
         found = [int(k) + 1 for k in np.flatnonzero(apart > least_km) if apart[k] == apart[max(0, k - 2):k + 3].max()]
         cuts = [0]
         for k in found:
@@ -509,12 +530,14 @@ class Akatsuki:
     # Horizons' path is a chain of the team's solutions, and where one ends the next begins up to 75 km away: the samples are cut there (Sliced) and the pieces
     # joined, as for Dawn. A jump under these sizes is left to the interpolation.
     LEAST_JUMP_KM, LEAST_JUMP_SUN_KM = 1.0, 5.0
+    ORBITS = {"venus-2": 324_858.592}       # {series: GM}: where the lowest part of an orbit must not be taken for a jump
+    BURNS = ["2015-12-20T14:12:30"]         # nor the burn at the lowest point that brought the farthest one closer
     WINDOWS = [(EARTH, START, "2010-05-23T00:00:00"), (VENUS, "2010-12-03T00:00:00", "2010-12-11T00:00:00"), (VENUS, "2015-11-29T00:00:00", END)]
     EVENTS = [(VENUS, "2010-12-07T00:00:00", [(550, 6051.8, "Wikipedia, Akatsuki (spacecraft), its infobox", True)])]
     WORDS = ("JPL Horizons: the navigation team's reconstruction", "JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost")
     # The night of the insertion: three of the team's solutions meet at 23:02, 00:02 (25 km apart, 615 km above Venus) and 02:02 (118 km apart), and the joins bend
     # the path between them: dashed (Calculated), so that it is not taken for tracking (final review).
-    JOINED = [("2015-12-06T23:00:00", "2015-12-07T03:00:00")]
+    JOINED = [("2015-12-06T22:00:00", "2015-12-07T03:00:00")]
     place = Place(key, 1_500_000)
     place.tool = "build_inner_paths.py akatsuki"
 
@@ -526,7 +549,7 @@ class Akatsuki:
     @functools.lru_cache
     def sliced(self, name):
         _, center, *_ = next(x for x in self.SAMPLES if x[0] == name)
-        return Sliced(self.sampled(name), self.LEAST_JUMP_SUN_KM if center == SUN else self.LEAST_JUMP_KM)
+        return Sliced(self.sampled(name), self.LEAST_JUMP_SUN_KM if center == SUN else self.LEAST_JUMP_KM, self.ORBITS.get(name, 0.0), [seconds(b) for b in self.BURNS])
 
     def source(self):
         return Akatsuki.Source(self)
@@ -594,7 +617,7 @@ class Akatsuki:
                     "Horizons' path is a chain of the team's solutions, and where one ends the next can begin up to 118 km away (the largest at Venus, on 2015-12-07 at 02:00, as the",
                     f"approach gives way to the orbit). The samples are cut at every jump over {Akatsuki.LEAST_JUMP_KM:.0f} km ({Akatsuki.LEAST_JUMP_SUN_KM:.0f} km around the Sun), so that no",
                     "interpolation runs across one, and the pieces are joined below. On the night of the insertion three solutions meet within three hours, one of them 615 km above",
-                    "Venus, so from 23:00 to 03:00 TDB the joined path matches none of them: it is drawn **dashed** (Calculated)."],
+                    "Venus, so from 22:00 to 03:00 TDB the joined path matches none of them: it is drawn **dashed** (Calculated)."],
                    stretches, {}, corrections, approaches)
 
     def reference(self):
@@ -636,6 +659,7 @@ class BepiColombo(Akatsuki):
     """MPO from JPL Horizons, object -121 (ESA's file bc_mpo_fcp_00253, fitted to the tracking through 2026-12-14 and predicted to 2027-04-10), with Mio on it until
     the separation, and Mio from ESA's file of its forecast, made in May 2026 (dashed). Horizons' path is cut where its solutions meet, as Akatsuki's."""
     CRAFT, MIO, key = -121, -68, "bepicolombo"
+    ORBITS, BURNS = {}, []
     START, TRACKED_TO, END = "2018-10-20T02:14:00", "2026-12-14T00:00:00", "2027-04-10T23:00:00"
     MIO_FILE, MIO_SEPARATION = "bc_mmo_jlp_20261209_20271210_v01.bsp", "bc_mmo_separation_20261209_20261209_v01.bsp"
     ESA = "https://spiftp.esac.esa.int/data/SPICE/BEPICOLOMBO/kernels/spk/"

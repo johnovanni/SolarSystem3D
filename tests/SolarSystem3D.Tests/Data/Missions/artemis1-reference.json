@@ -42,11 +42,11 @@
    "craft": -1023,
    "jdTdb": 2459919.8121064813,
    "date": "2022-12-06 07:29",
-   "km": 0.00445437221089633,
-   "days": 0.054524001450174386,
+   "km": 1.134680311040925,
+   "days": 0.0029104472965829904,
    "after": false,
-   "file": "JPL Horizons: NASA/JSC navigation, as flown",
-   "ontoFile": "JPL Horizons: NASA/JSC navigation, as flown",
+   "file": "JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone",
+   "ontoFile": "JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone",
    "center": 301,
    "ontoCenter": 399
   }
@@ -57,10 +57,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459900.4078021874,
-   "xKm": -138060.6444489995,
-   "yKm": -23055.1299086569,
-   "zKm": 10158.98395482594,
+   "jdTdb": 2459900.455003148,
+   "xKm": -144964.5727061927,
+   "yKm": -26270.57619633055,
+   "zKm": 10420.20884608943,
    "movedKm": 0.0
   },
   {
@@ -68,10 +68,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459900.6517738192,
-   "xKm": -170814.3721030049,
-   "yKm": -39106.56025992616,
-   "zKm": 11302.69442485377,
+   "jdTdb": 2459900.584307141,
+   "xKm": -162426.8437164362,
+   "yKm": -34805.24051408829,
+   "zKm": 11032.73172677505,
    "movedKm": 0.0
   },
   {
@@ -79,10 +79,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459900.8242728934,
-   "xKm": -190408.7723716819,
-   "yKm": -49665.93513264188,
-   "zKm": 11871.92563791903,
+   "jdTdb": 2459900.6547809145,
+   "xKm": -171177.9306305129,
+   "yKm": -39295.95324114739,
+   "zKm": 11314.04128973205,
    "movedKm": 0.0
   },
   {
@@ -90,10 +90,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459900.918289016,
-   "xKm": -200126.9366936956,
-   "yKm": -55173.20070071792,
-   "zKm": 12121.70718685985,
+   "jdTdb": 2459900.7836457063,
+   "xKm": -186011.3644481975,
+   "yKm": -47233.39669828534,
+   "zKm": 11751.73473222291,
    "movedKm": 0.0
   },
   {
@@ -101,10 +101,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459901.0902021527,
-   "xKm": -216421.3674353631,
-   "yKm": -64828.62660873203,
-   "zKm": 12488.77894399304,
+   "jdTdb": 2459900.964289549,
+   "xKm": -204664.77453809,
+   "yKm": -57807.87425248999,
+   "zKm": 12230.73089908431,
    "movedKm": 0.0
   },
   {
@@ -112,10 +112,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459901.331191574,
-   "xKm": -236546.5370548622,
-   "yKm": -77535.07943420895,
-   "zKm": 12847.80466756031,
+   "jdTdb": 2459901.380729838,
+   "xKm": -240339.5054799934,
+   "yKm": -80034.77593660174,
+   "zKm": 12902.65578837623,
    "movedKm": 0.0
   },
   {
@@ -145,11 +145,11 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459904.174779294,
-   "xKm": -338099.7506549837,
-   "yKm": -171820.0037292595,
-   "zKm": 10800.78995224647,
-   "movedKm": 0.00261
+   "jdTdb": 2459903.645304861,
+   "xKm": -332830.3723756827,
+   "yKm": -161443.6757405637,
+   "zKm": 11651.83461987074,
+   "movedKm": 0.0
   },
   {
    "id": -1023,
@@ -244,10 +244,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459910.2136031017,
-   "xKm": 158972.0763680467,
-   "yKm": -376282.5315331321,
-   "zKm": -35246.61596477116,
+   "jdTdb": 2459911.2489436804,
+   "xKm": 233147.7046056628,
+   "yKm": -359436.2836581825,
+   "zKm": -38742.9955328699,
    "movedKm": 0.0
   },
   {
@@ -255,10 +255,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459911.5867220256,
-   "xKm": 254127.6100209481,
-   "yKm": -350076.4824343937,
-   "zKm": -39421.16197996729,
+   "jdTdb": 2459912.0054448727,
+   "xKm": 277753.5417483098,
+   "yKm": -335834.9914683814,
+   "zKm": -39929.15249263032,
    "movedKm": 0.0
   },
   {
@@ -266,10 +266,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459912.7350291437,
-   "xKm": 312504.3080644358,
-   "yKm": -303913.4777034234,
-   "zKm": -39938.38401818019,
+   "jdTdb": 2459912.8104298958,
+   "xKm": 315633.8500193197,
+   "yKm": -300096.6769069287,
+   "zKm": -39875.17932443882,
    "movedKm": 0.0
   },
   {
@@ -277,10 +277,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459914.119740116,
-   "xKm": 356474.6201302117,
-   "yKm": -219017.1908934644,
-   "zKm": -36931.59368857743,
+   "jdTdb": 2459914.879434549,
+   "xKm": 368323.3496502882,
+   "yKm": -159865.2831421668,
+   "zKm": -33705.30692780509,
    "movedKm": 0.0
   },
   {
@@ -288,10 +288,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459914.663852639,
-   "xKm": 365881.0797783349,
-   "yKm": -177513.6505688582,
-   "zKm": -34728.80178646321,
+   "jdTdb": 2459914.91456691,
+   "xKm": 368644.1243662574,
+   "yKm": -156939.4693633957,
+   "zKm": -33532.25415644327,
    "movedKm": 0.0
   },
   {
@@ -299,10 +299,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459915.160730463,
-   "xKm": 370306.9585934812,
-   "yKm": -135988.9927975355,
-   "zKm": -32239.30327177767,
+   "jdTdb": 2459915.990297037,
+   "xKm": 374539.2965627588,
+   "yKm": -60847.5845766165,
+   "zKm": -26866.28871061927,
    "movedKm": 0.0
   },
   {
@@ -310,10 +310,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459915.212988148,
-   "xKm": 370522.4640868439,
-   "yKm": -131448.4688381695,
-   "zKm": -31951.11255935837,
+   "jdTdb": 2459916.1104041087,
+   "xKm": 374469.6915334106,
+   "yKm": -49455.81739992631,
+   "zKm": -25973.54227826578,
    "movedKm": 0.0
   },
   {
@@ -321,10 +321,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459916.3822997455,
-   "xKm": 373210.8971540698,
-   "yKm": -23257.62601531864,
-   "zKm": -23861.23951544073,
+   "jdTdb": 2459916.12303603,
+   "xKm": 374445.2102373969,
+   "yKm": -48250.97956164827,
+   "zKm": -25878.19379620234,
    "movedKm": 0.0
   },
   {
@@ -398,6 +398,17 @@
    "center": 301,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
+   "jdTdb": 2459918.9647696298,
+   "xKm": -6546.274464697519,
+   "yKm": -16999.42948346986,
+   "zKm": 1326.239219133371,
+   "movedKm": 0.0
+  },
+  {
+   "id": -1023,
+   "center": 301,
+   "label": "Tracked",
+   "source": "JPL Horizons: NASA/JSC navigation, as flown",
    "jdTdb": 2459919.0467522107,
    "xKm": -6234.191589590919,
    "yKm": -11842.59880810964,
@@ -442,10 +453,10 @@
    "center": 301,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459919.7235998497,
-   "xKm": 45611.74761509176,
-   "yKm": -31532.63678016532,
-   "zKm": -14606.94133356578,
+   "jdTdb": 2459919.7225033683,
+   "xKm": 45529.97237547574,
+   "yKm": -31467.02645167731,
+   "zKm": -14580.49060459327,
    "movedKm": 0.0
   },
   {
@@ -453,21 +464,10 @@
    "center": 301,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459919.7440385763,
-   "xKm": 47133.82804082049,
-   "yKm": -32753.8110707067,
-   "zKm": -15099.22682593381,
-   "movedKm": 0.0
-  },
-  {
-   "id": -1023,
-   "center": 301,
-   "label": "Tracked",
-   "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459919.758536574,
-   "xKm": 48211.00888984906,
-   "yKm": -33617.99212717367,
-   "zKm": -15447.57088610877,
+   "jdTdb": 2459919.755575197,
+   "xKm": 47991.14636065508,
+   "yKm": -33441.60883109161,
+   "zKm": -15376.47390748706,
    "movedKm": 0.0
   },
   {
@@ -475,10 +475,10 @@
    "center": 399,
    "label": "Tracked",
    "source": "JPL Horizons: NASA/JSC navigation, as flown",
-   "jdTdb": 2459920.677405845,
-   "xKm": 290762.4244742761,
-   "yKm": 269810.691877278,
-   "zKm": -23799.43417234937,
+   "jdTdb": 2459920.3828176274,
+   "xKm": 292210.6162635226,
+   "yKm": 273382.992426371,
+   "zKm": -19437.92288334582,
    "movedKm": 0.0
   },
   {

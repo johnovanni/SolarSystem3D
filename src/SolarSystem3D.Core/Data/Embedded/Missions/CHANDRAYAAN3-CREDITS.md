@@ -26,14 +26,12 @@ start, is under that, and the rest is a hole, "in orbit, orbit not drawn". That 
 | -158 | 2023-08-04 20:39 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, Vikram | Moon |
 | -158 | 2023-08-05 13:36 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, Vikram, joined where its solutions meet | Moon |
 | -158 | 2023-08-05 14:36 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, Vikram | Moon |
-| -158 | 2023-08-07 12:56 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, Vikram, joined where its solutions meet | Moon |
-| -158 | 2023-08-07 13:56 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, Vikram | Moon |
+| -158 | 2023-08-07 05:56 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, Vikram, where its solutions meet, under gravity alone | Moon |
+| -158 | 2023-08-07 13:59 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, Vikram | Moon |
 | -158 | 2023-08-14 07:10 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, Vikram, joined where its solutions meet | Moon |
 | -158 | 2023-08-14 08:10 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, Vikram | Moon |
 | -158 | 2023-08-18 11:00 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, Vikram, joined where its solutions meet | Moon |
 | -158 | 2023-08-18 12:00 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, Vikram | Moon |
-| -158 | 2023-08-23 11:29 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, Vikram, joined where its solutions meet | Moon |
-| -158 | 2023-08-23 12:29 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, Vikram | Moon |
 | -169 | 2023-08-17 07:11 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
 | -169 | 2023-08-17 23:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
 | -169 | 2023-08-18 00:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
@@ -43,38 +41,36 @@ start, is under that, and the rest is a hole, "in orbit, orbit not drawn". That 
 | -169 | 2023-08-20 04:16 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
 | -169 | 2023-08-21 04:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
 | -169 | 2023-08-21 05:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
-| -169 | 2023-08-29 12:34 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
-| -169 | 2023-08-29 13:34 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
+| -169 | 2023-08-29 09:34 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, where its solutions meet, under gravity alone | Moon |
+| -169 | 2023-08-29 13:37 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
 | -169 | 2023-08-30 13:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
 | -169 | 2023-08-30 14:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
-| -169 | 2023-08-31 13:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
-| -169 | 2023-08-31 14:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
-| -169 | 2023-09-01 14:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
-| -169 | 2023-09-01 15:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
+| -169 | 2023-08-31 10:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, where its solutions meet, under gravity alone | Moon |
+| -169 | 2023-08-31 14:04 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
 | -169 | 2023-09-05 17:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
 | -169 | 2023-09-05 18:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
 | -169 | 2023-09-06 17:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
 | -169 | 2023-09-06 18:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
-| -169 | 2023-09-08 20:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
-| -169 | 2023-09-08 21:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
-| -169 | 2023-09-10 23:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
-| -169 | 2023-09-11 00:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
+| -169 | 2023-09-08 17:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, where its solutions meet, under gravity alone | Moon |
+| -169 | 2023-09-08 21:04 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
+| -169 | 2023-09-10 20:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, where its solutions meet, under gravity alone | Moon |
+| -169 | 2023-09-11 00:04 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
 | -169 | 2023-09-11 23:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
 | -169 | 2023-09-12 00:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
-| -169 | 2023-09-16 01:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
-| -169 | 2023-09-16 02:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
-| -169 | 2023-09-18 02:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
-| -169 | 2023-09-18 03:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
+| -169 | 2023-09-15 22:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, where its solutions meet, under gravity alone | Moon |
+| -169 | 2023-09-16 02:04 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
+| -169 | 2023-09-17 23:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, where its solutions meet, under gravity alone | Moon |
+| -169 | 2023-09-18 03:04 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
 | -169 | 2023-09-19 03:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
 | -169 | 2023-09-19 04:01 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
-| -169 | 2023-10-09 05:32 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
+| -169 | 2023-10-09 02:32 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, just before the first burn for home, under gravity alone | Moon |
 | -169 | 2023-10-09 06:32 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
 | -169 | 2023-10-13 03:14 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
 | -169 | 2023-10-13 04:14 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
-| -169 | 2023-10-15 00:15 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
-| -169 | 2023-10-15 01:15 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
-| -169 | 2023-10-24 23:00 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet | Moon |
-| -169 | 2023-10-25 00:00 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
+| -169 | 2023-10-14 05:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, where its solutions meet, under gravity alone | Moon |
+| -169 | 2023-10-15 01:19 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
+| -169 | 2023-10-24 04:01 | Calculated | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, where its solutions meet, under gravity alone | Moon |
+| -169 | 2023-10-25 00:04 | Tracked | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module | Moon |
 
 ## Files
 
@@ -92,36 +88,45 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2023-07-25 10:01 | JPL Horizons: ISRO/JPLNAV navigation, Vikram, joined where its solutions meet, from Earth | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Earth | 1.1 km | 0.0 days before |
 | 2023-08-04 20:39 | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Earth | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | 100 m | 1.0 days before |
 | 2023-08-05 14:36 | JPL Horizons: ISRO/JPLNAV navigation, Vikram, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | 5.3 km | 0.0 days before |
-| 2023-08-07 13:56 | JPL Horizons: ISRO/JPLNAV navigation, Vikram, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | 66.9 km | 0.0 days before |
 | 2023-08-14 08:10 | JPL Horizons: ISRO/JPLNAV navigation, Vikram, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | 1.2 km | 0.0 days before |
-| 2023-08-15 11:05 | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | 541 m | 0.6 days before |
+| 2023-08-15 11:05 | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | 545 m | 0.6 days before |
 | 2023-08-18 12:00 | JPL Horizons: ISRO/JPLNAV navigation, Vikram, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | 4.7 km | 0.0 days before |
-| 2023-08-23 12:29 | JPL Horizons: ISRO/JPLNAV navigation, Vikram, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | 4.9 km | 0.0 days before |
-| 2023-08-23 12:34 | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | the landing site, on the app's Moon, from Moon | 643 m | 0.0 days before |
+| 2023-08-23 12:34 | JPL Horizons: ISRO/JPLNAV navigation, Vikram, from Moon | the landing site, on the app's Moon, from Moon | 647 m | 0.0 days before |
 | 2023-08-18 00:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 2.8 km | 0.0 days before |
 | 2023-08-19 03:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 1.2 km | 0.0 days before |
 | 2023-08-20 04:16 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 2.7 km | 0.0 days before |
 | 2023-08-21 05:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 1.3 km | 0.0 days before |
 | 2023-08-22 06:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 692 m | 0.5 days before |
-| 2023-08-29 13:34 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 79.8 km | 0.0 days before |
 | 2023-08-30 14:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 6.3 km | 0.0 days before |
-| 2023-08-31 14:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 54.2 km | 0.0 days before |
-| 2023-09-01 15:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 64.3 km | 0.0 days before |
 | 2023-09-05 18:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 4.7 km | 0.0 days before |
 | 2023-09-06 18:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 8.5 km | 0.0 days before |
-| 2023-09-08 21:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 82.2 km | 0.0 days before |
-| 2023-09-11 00:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 70.0 km | 0.0 days before |
 | 2023-09-12 00:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 1.2 km | 0.0 days before |
 | 2023-09-13 00:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 666 m | 0.5 days before |
-| 2023-09-16 02:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 30.5 km | 0.0 days before |
-| 2023-09-18 03:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 52.6 km | 0.0 days before |
 | 2023-09-19 04:01 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 1.6 km | 0.0 days before |
-| 2023-10-09 06:32 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 102 km | 0.0 days before |
+| 2023-10-09 06:32 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, just before the first burn for home, under gravity alone, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 2.6 km | 0.1 days before |
 | 2023-10-13 04:14 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 4.8 km | 0.0 days before |
-| 2023-10-15 01:15 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 47.2 km | 0.0 days before |
-| 2023-10-25 00:00 | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, joined where its solutions meet, from Moon | JPL Horizons: ISRO/JPLNAV navigation, the propulsion module, from Moon | 159 km | 0.0 days before |
 
-Beside a world, 32 more joins were moved by 159 km at most; those of 10 m or less are not in the table.
+Beside a world, 21 more joins were moved by 131 km at most; those of 10 m or less are not in the table.
+
+
+## Followed under gravity
+
+Where solutions meet 30 to 160 km apart, an hour is too short to ease the one onto the next. There the craft is followed under gravity
+(`tools/missions/steady.py`) from before and from after, the one eased into the other over hours. No engine was running, but for the burn right after the one of October 9.
+
+| From (UTC) | To | The two sides come within | Moved by at most | From the center of | What it is |
+|---|---|---|---|---|---|
+| 2023-08-07T05:55:00Z | 2023-08-07T13:58:00Z | 44.2 km | 111.0 km | Moon | where its solutions meet, under gravity alone |
+| 2023-08-29T09:33:00Z | 2023-08-29T13:36:00Z | 61.2 km | 79.8 km | Moon | where its solutions meet, under gravity alone |
+| 2023-08-31T10:00:00Z | 2023-08-31T14:03:00Z | 44.9 km | 54.4 km | Moon | where its solutions meet, under gravity alone |
+| 2023-09-01T11:00:00Z | 2023-09-01T15:03:00Z | 63.9 km | 64.2 km | Moon | where its solutions meet, under gravity alone |
+| 2023-09-08T17:00:00Z | 2023-09-08T21:03:00Z | 66.0 km | 82.2 km | Moon | where its solutions meet, under gravity alone |
+| 2023-09-10T20:00:00Z | 2023-09-11T00:03:00Z | 50.5 km | 69.9 km | Moon | where its solutions meet, under gravity alone |
+| 2023-09-15T22:00:00Z | 2023-09-16T02:03:00Z | 29.8 km | 33.2 km | Moon | where its solutions meet, under gravity alone |
+| 2023-09-17T23:00:00Z | 2023-09-18T03:03:00Z | 44.6 km | 52.5 km | Moon | where its solutions meet, under gravity alone |
+| 2023-10-09T02:31:00Z | 2023-10-09T06:31:40Z | 102.4 km | 391.1 km | Moon | just before the first burn for home, under gravity alone |
+| 2023-10-14T05:00:00Z | 2023-10-15T01:18:00Z | 46.4 km | 47.2 km | Moon | where its solutions meet, under gravity alone |
+| 2023-10-24T04:00:00Z | 2023-10-25T00:03:00Z | 154.6 km | 177.5 km | Moon | where its solutions meet, under gravity alone |
 
 ## Where the worlds are
 

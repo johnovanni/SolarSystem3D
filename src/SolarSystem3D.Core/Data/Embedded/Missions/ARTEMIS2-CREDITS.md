@@ -34,6 +34,8 @@ solutions that left it 1.8 m/s faster to one side. The solution from 04:30 to 15
 | -1024 | 2026-04-03 15:43 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
 | -1024 | 2026-04-03 17:36 | Predicted | JPL Horizons: NoBurn_Orion_OEM_20260404_2046, a forecast made without a burn | Earth |
 | -1024 | 2026-04-04 11:58 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-04 11:58 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, where the forecast ends, under gravity alone | Earth |
+| -1024 | 2026-04-04 12:13 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
 | -1024 | 2026-04-05 01:11 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, from before the hand flying to after it, under gravity alone | Earth |
 | -1024 | 2026-04-05 02:51 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
 | -1024 | 2026-04-05 04:11 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, the track of the solutions before and after, under gravity: the one here leaves out the push of the hand flying | Earth |
@@ -68,11 +70,10 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | Join | What was moved | Moved onto | Size | Fades over |
 |---|---|---|---|---|
 | 2026-04-02 03:28 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 2.1 km | 0.0 days before |
-| 2026-04-04 11:59 | JPL Horizons: NASA/JSC and JPL navigation, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 901 m | 0.0 days before |
 | 2026-04-05 23:59 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 3.8 km | 0.0 days before |
 | 2026-04-10 06:25 | JPL Horizons: NASA/JSC and JPL navigation, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 636 m | 0.2 days before |
 
-Beside a world, 6 more joins were moved by 3.8 km at most; those of 10 m or less are not in the table.
+Beside a world, 5 more joins were moved by 3.8 km at most; those of 10 m or less are not in the table.
 
 ## Closest approaches
 
@@ -96,6 +97,7 @@ Horizons' file swings the craft to one side and back where one solution gives wa
 | 2026-04-02T23:57:00Z | 2026-04-03T00:10:00Z | 0.9 km | 0.5 km | Earth | just after the burn to the Moon, under gravity alone |
 | 2026-04-03T15:16:31Z | 2026-04-03T15:42:31Z | 1.3 km | 0.6 km | Earth | between its solutions, under gravity alone |
 | 2026-04-04T09:19:21Z | 2026-04-04T09:46:21Z | 4.6 km | 1.9 km | Earth | between its solutions, under gravity alone |
+| 2026-04-04T11:57:10Z | 2026-04-04T12:12:00Z | 0.9 km | 0.8 km | Earth | where the forecast ends, under gravity alone |
 | 2026-04-05T01:10:00Z | 2026-04-05T02:50:00Z | 0.9 km | 8.4 km | Earth | from before the hand flying to after it, under gravity alone |
 | 2026-04-05T04:10:00Z | 2026-04-05T15:20:00Z | 1.6 km | 89.5 km | Earth | the track of the solutions before and after, under gravity: the one here leaves out the push of the hand flying |
 | 2026-04-06T17:03:40Z | 2026-04-06T18:05:12Z | 11.9 km | 6.0 km | Moon | between its solutions, under gravity alone |

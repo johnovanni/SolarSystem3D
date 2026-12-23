@@ -29,7 +29,7 @@ Each as printed; the page, and how it was read.
 | Apollo 8 | S-IVB restart preparation | Earth | 2:40:59.5 | 11.67 S | 162.41 E | 105.3 | 25,562 | 0.04 | 59.38 | Table 5-II, PDF page 50 (report page 5-7) | page image, every digit checked by eye at 3x, 2026-12-21 | yes |
 | Apollo 8 | S-IVB ignition | Earth | 2:50:37.1 | 9.25 N | 166.55 W | 106.4 | 25,558 | 0.02 | 58.64 | Table 5-II, PDF page 50 (report page 5-7) | page image, every digit checked by eye at 3x, 2026-12-21 | yes |
 | Apollo 8 | S-IVB cutoff | Earth | 2:55:55.5 | 21.12 N | 144.79 W | 179.3 | 35,532 | 7.44 | 67.16 | Table 5-II, PDF page 50 (report page 5-7) | page image, every digit checked by eye at 3x, 2026-12-21 | yes |
-| Apollo 8 | Translunar injection | Earth | 2:56:05.5 | 21.48 N | 143.02 W | 187.1 | 35,505 | 7.9 | 67.49 | Table 5-II, PDF page 50 (report page 5-7) | page image, every digit checked by eye at 3x, 2026-12-21 | yes |
+| Apollo 8 | Translunar injection | Earth | 2:56:05.5 | 21.48 N | 143.92 W | 187.1 | 35,505 | 7.9 | 67.49 | Table 5-II, PDF page 50 (report page 5-7) | page image, every digit checked by eye at 3x, 2026-12-21; the longitude is printed 143.02 W, read as 143.92 W: NASA's Apollo by the Numbers (SP-4029), Translunar Injection, has 143.9242 W with the same latitude, height, speed, path angle and heading; at 143.02 W the craft would have gone 190 km in the 10 seconds from the cutoff's row, at 10.8 km/s | yes |
 | Apollo 8 | Spacecraft/S-IVB separation | Earth | 3:20:59 | 25.86 N | 66.23 W | 3,797.8 | 24,975 | 45.11 | 107.12 | Table 5-II, PDF page 50 (report page 5-7) | page image, every digit checked by eye at 3x, 2026-12-21 | yes |
 | Apollo 8 | First midcourse correction, ignition | Earth | 10:59:59.5 | 1.70 S | 123.74 W | 52,768.4 | 8,187 | 73.82 | 120.65 | Table 5-II, PDF page 50 (report page 5-7) | page image, every digit checked by eye at 3x, 2026-12-21 | yes |
 | Apollo 8 | First midcourse correction, cutoff | Earth | 11:00:01.9 | 1.71 S | 123.75 W | 52,771.7 | 8,172 | 73.75 | 120.54 | Table 5-II, PDF page 50 (report page 5-7) | page image, every digit checked by eye at 3x, 2026-12-21 | yes |
@@ -58,15 +58,15 @@ Each as printed; the page, and how it was read.
 | Apollo 8 | S-IVB restart preparation (2:40:59.5) | S-IVB ignition (2:50:37.1) | through both places | 20.6 m/s | 10.0 m/s | 8.7 km apart |
 | Apollo 8 | S-IVB ignition (2:50:37.1) | S-IVB cutoff (2:55:55.5) | a burn: smooth from one row to the next | | | |
 | Apollo 8 | S-IVB cutoff (2:55:55.5) | Translunar injection (2:56:05.5) | a burn: smooth from one row to the next | | | |
-| Apollo 8 | Translunar injection (2:56:05.5) | Spacecraft/S-IVB separation (3:20:59) | two halves eased together | 133.8 m/s | 77.0 m/s | 188.4 km apart |
-| Apollo 8 | Spacecraft/S-IVB separation (3:20:59) | First midcourse correction, ignition (10:59:59.5) | through both places | 18.9 m/s | 3.7 m/s | 266.3 km apart |
-| Apollo 8 | First midcourse correction, ignition (10:59:59.5) | First midcourse correction, cutoff (11:00:01.9) | a burn: smooth from one row to the next | | | |
-| Apollo 8 | First midcourse correction, cutoff (11:00:01.9) | Second midcourse correction, ignition (60:59:55) | through both places | 1.5 m/s | 1.3 m/s | 217.2 km apart |
-| Apollo 8 | Second midcourse correction, ignition (60:59:55) | Second midcourse correction, cutoff (61:00:07.8) | a burn: smooth from one row to the next | | | |
+| Apollo 8 | Translunar injection (2:56:05.5) | Spacecraft/S-IVB separation (3:20:59) | through both places | 1.9 m/s | 17.4 m/s | 13.3 km apart |
+| Apollo 8 | Spacecraft/S-IVB separation (3:20:59) | First midcourse correction, ignition (10:59:59.5) | through both places | 17.9 m/s | 3.4 m/s | 251.7 km apart |
+| Apollo 8 | First midcourse correction, ignition (10:59:59.5) | First midcourse correction, cutoff (11:00:01.9) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 17.4 km apart, less the way flown) | | | |
+| Apollo 8 | First midcourse correction, cutoff (11:00:01.9) | Second midcourse correction, ignition (60:59:55) | through both places | 1.5 m/s | 1.4 m/s | 221.3 km apart |
+| Apollo 8 | Second midcourse correction, ignition (60:59:55) | Second midcourse correction, cutoff (61:00:07.8) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 7.3 km apart, less the way flown) | | | |
 | Apollo 8 | Second midcourse correction, cutoff (61:00:07.8) | Lunar orbit insertion, ignition (69:08:20.4) | through both places | 0.5 m/s | 0.9 m/s | 2.4 km apart |
 | Apollo 8 | Lunar orbit insertion, ignition (69:08:20.4) | Lunar orbit insertion, cutoff (69:12:27.3) | a burn: smooth from one row to the next | | | |
-| Apollo 8 | Lunar orbit insertion, cutoff (69:12:27.3) | Lunar orbit circularization, ignition (73:35:07) | in orbit, 2.1 times round: two halves eased together | not tried (in orbit) |  | 75.2 km apart |
-| Apollo 8 | Lunar orbit circularization, ignition (73:35:07) | Lunar orbit circularization, cutoff (73:35:16) | a burn: smooth from one row to the next | | | |
+| Apollo 8 | Lunar orbit insertion, cutoff (69:12:27.3) | Lunar orbit circularization, ignition (73:35:07) | in orbit, 2.1 times round: two halves eased together | not tried (in orbit) |  | 62.0 km apart |
+| Apollo 8 | Lunar orbit circularization, ignition (73:35:07) | Lunar orbit circularization, cutoff (73:35:16) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 2.8 km apart, less the way flown) | | | |
 | Apollo 8 | Lunar orbit circularization, cutoff (73:35:16) | Transearth injection, ignition (89:19:16.6) | in orbit, 7.9 times round: two halves eased together | not tried (in orbit) |  | 84.0 km apart |
 | Apollo 8 | Transearth injection, ignition (89:19:16.6) | Transearth injection, cutoff (89:22:40.3) | a burn: smooth from one row to the next | | | |
 | Apollo 8 | Transearth injection, cutoff (89:22:40.3) | Third midcourse correction, cutoff (104:00:08) | through both places | 5.0 m/s | 1.3 m/s | 75.6 km apart |

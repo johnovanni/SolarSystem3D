@@ -581,6 +581,8 @@
    "alt_nmi": 183668.0,
    "v_fps": 3806.8,
    "fpa": -75.08,
+   "fpaUsed": -80.35,
+   "burnPlace": "start",
    "hdg": 165.08,
    "page": "Table 3-III, PDF page 17 (report page 3-4)",
    "read": "page image at 3 times, read by eye (the text layer, made by optical reading, only as a check)",
@@ -650,6 +652,7 @@
   "**Latitudes and longitudes** are printed in degrees and minutes.",
   "**Orion's ascent stage** is followed to its docking with Casper; it was cast off at 195:00:12 and lost its control of attitude, and the report does not follow it further.",
   "**The descent orbit insertion's ignition** is printed at 136:01 E; it is read as 136:01 W (its cutoff 24 seconds later is at 137:16 W).",
+  "**The second midcourse correction's ignition** has a path angle of -75.08 degrees, and its cutoff 22 seconds later -80.35. The burn, by the small thrusters, changed the speed by 3.4 ft/s (the report's table of maneuvers), which cannot turn the way by 5 degrees (that takes over 300); with -80.35 the coast from the Moon arrives 5 m/s from the printed speed, with -75.08 it is 103 m/s off. It is read as -80.35. The two rows' longitudes, in whole minutes, put it 353 km aside in the burn; the one at the ignition fits the coasts better, and is used for both.",
   "**The docking row** (177:41:18) is not used: it is printed at 55:39 W, but the rows either side put Casper near 15 to 17 W then; the ascent stage docks where Casper's path is."
  ],
  "moonNorth": "moon",

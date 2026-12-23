@@ -171,3 +171,84 @@ Where is the moon? Why didn't it move into the frame?"
 
 - Nobody has used the app by hand with this. The app drew your two moments and Artemis I farthest from Earth, and the Moon is there in all three.
 - Played on Auto by the tests, the Moon is in view from 170,000 km (Apollo 17) and 181,000 km (Artemis II), as the view needs a few seconds to turn.
+
+# Fifth round: is it a course correction?
+
+You tried the view of the Moon ("Much better, at least for Artemis II"). Then, on Artemis II on April 5, 2026: "But what is happening here? Course correction? Looks like a problem between predicted and table values.
+Another similar change occurs shortly after this one."
+
+## What it was (SS-034)
+
+You were right: it was not a course correction, but two sets of values that do not agree.
+
+- **NASA's file is a chain of 15 solutions.** Each is a best fit to the tracking of its time. Where one gives way to the next, the file swings to both sides for some minutes, by up to 97 km.
+- **One solution is off to the side.** From 04:30 to 15:00 on April 5 it is 17 to 86 km from the ones before and after it, which agree with each other. The night before, the crew had flown Orion by hand for 41 minutes,
+  firing its thrusters. That solution looks like one made without that push. This is my reading; the file does not say so.
+- **The app made it worse.** It carried the swing on to join the pieces, and drew a zigzag 818 km wide. The second change you saw was most likely the swing right after it, at 15:01 to 15:08.
+- **The real course correction** came about 12 hours later, at 03:03 UTC on April 6. It was a small one, about 3 m/s. It is still in the path.
+
+## What it does now
+
+- **Orion flies on under gravity** between the solutions that agree. Those parts are dashed, and the panel says "Calculated".
+- **Artemis I had the same.** Its largest was a step of 260 km on November 24, 2022. They are all out.
+
+## The Apollos had something like it (SS-035)
+
+I looked for the same thing on every flight to the Moon. At their small course corrections, the Apollos went to one side at once.
+
+| Flight | The largest step | Why |
+|---|---|---|
+| Apollo 13 | 680 km in 34 seconds, and 520 and 650 km at two more burns | The report seems to mix two kinds of latitude, 0.12 degrees apart |
+| Apollo 16 | 353 km in 22 seconds | Longitudes printed in whole minutes, and one angle that seems a misprint |
+| Apollo 17 | 62 km in 2 seconds | Rounding: 0.01 degrees is 40 km out there |
+| The others | 38 km or less | Rounding |
+
+Now each such burn has one place: the one printed at its end, or for that burn of Apollo 16's the one at its start. For Apollo 13 and 16 those are the ones that fit gravity better;
+for the others it hardly matters. The burns themselves are still there.
+
+In orbit around the Moon their short burns (2 to 47 seconds) had the same fault, smaller: steps of up to about 8 km. They have one place now too.
+
+# Sixth round: all the missions
+
+You asked: "Please check all the missions for this issue." So I checked every craft of all 43 missions, 70 craft, along their whole paths. The check asks at each moment: did the craft change its speed in a way that
+neither gravity nor an engine explains?
+
+## What was wrong (SS-036 and SS-037)
+
+| Mission | What it did | Why | Now |
+|---|---|---|---|
+| Cassini, around Saturn | It darted aside at some 55 moments between 2004 and 2017. The worst: 118 km on July 17, 2004, and 62 km on September 3, 2004 | JPL's path is a chain of solutions, and the app drew a curve through the step from one to the next | All 151 steps over 50 m are spread out over the time before them, at 2 m/s or less |
+| GRAIL (Ebb and Flow) | Some 25 sharp corners in their orbits of the Moon, up to 15 degrees, and dashed hours | **The app's fault:** its samples were 5 minutes apart, and it took the engine burns for steps of up to 25 km | Samples every minute. The real steps are 0.5 to 1.9 km, and the burns are drawn as burns |
+| Chandrayaan-3 | The propulsion module turned corners of up to 2.5 degrees at eight places, and Vikram's way down was bent by 5 km in its last minutes | Solutions 30 to 160 km apart, joined within one hour. On the way down, the same fault as GRAIL's | Followed under gravity from before and from after. The way down is sampled every 10 seconds |
+| Dawn | It swung aside on September 13, 2012, 50,000 km from Vesta, and in its last orbits of Ceres it was up to 5 km off | Two steps (41 and 15 km) within an hour and a half; samples too far apart at Ceres | The steps are spread over days. Samples every 2 minutes at Ceres |
+| Akatsuki | At the lowest point of about 35 of its orbits of Venus it shifted by a few km | **The app's fault,** as GRAIL's: the fast turn there was taken for a step | 118 such false steps are gone. The real burn of December 20, 2015 stays |
+| Chang'e 5 and 6 | Their long burns began and ended up to 80 m/s to the wrong side | The app eased one coast into the other, which pushes the wrong way at first | Drawn as a nearly steady push |
+| Apollo 8 | At the end of its burn for the Moon it darted some 85 km ahead within 10 seconds | **A misprint in the mission report:** 143.02 degrees west. NASA's later table has 143.92 | Read as 143.92. Gravity then takes it to the table's next row almost exactly (1.9 m/s off, instead of 134) |
+| All the Apollos | Small steps, mostly under 10 km, at short burns in orbit around the Moon | As at the course corrections: two rounded places for one short burn. For Apollo 17's change of plane the app had left out a small burn before it (12 km) | One place for the start and the end of each |
+| Artemis I and II | One small swing each was left (November 28, 2022, and April 4, 2026) | As before | Followed under gravity |
+
+## What is real, and stays
+
+- **Engine burns, landings and parachutes.** They are sharp, and should be.
+- **Close passes:** Cassini at Titan, the flights past planets, and OSIRIS-APEX when Apophis passes Earth in 2029.
+- **The other missions** had no such swing: the Voyagers, Pioneers, New Horizons, Galileo, Juno, the Mars landers, Magellan, Mariner 2, MESSENGER, BepiColombo, NEAR, Rosetta, Hayabusa2, OSIRIS-REx and Chang'e 3 and 4.
+
+## Try it
+
+1. **Artemis II, Toward the Moon:** set the time to 2026-04-05 14:00 and let it play. The path should run on smoothly to the Moon.
+2. **Apollo 13:** let it play through the three days. It should not jump aside anywhere.
+3. **Cassini:** set the time to 2004-07-17 11:30 and let it play slowly past 12:00. It should fly straight on.
+4. **GRAIL:** set the time to 2011-12-31 21:00, when Ebb goes into orbit. The path should bend smoothly.
+
+## Tests
+
+All 2,276 tests pass (December 23, 2026; 15 minutes). Two of them are new and go along every path of every craft: one looks for swings to one side and back, one for corners where two parts of a path
+meet. They led me to the places in the table above, and now find none. The rebuilt paths were also compared again with their sources (JPL Horizons, JPL's files, or the tables in the Apollo reports): all agree.
+
+## Not checked
+
+- Nobody has used the app by hand with this. The app drew three moments as pictures (yours on Artemis II, Cassini on July 17, 2004, and Ebb going into orbit), and they look right. The other places were
+  checked by numbers only, not by eye.
+- The play-through tests of speed and smoothness on screen were not run again; the paths have about as many curves as before.
+- NASA's pages on the hand flying and on the correction burn were read only as search results, not opened.
+- Where Orion really was between 04:30 and 15:00 on April 5 is not published. The dashed path is a calculation.

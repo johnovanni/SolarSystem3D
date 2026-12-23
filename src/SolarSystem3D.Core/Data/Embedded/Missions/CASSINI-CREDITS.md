@@ -193,6 +193,93 @@ meet a planet-centered one, using the planets the app uses; otherwise the earlie
 | Huygens | 2005-01-14 11:39 | `HUY_DTWG_ENTRY_EME2000_POS.TAB and HUY_DTWG_DESCENT_POS.TAB` | landing place | 0.778 km | 147.4 minutes before |
 | Huygens | 2004-12-25 02:01 | `050214R_SCPSE_04336_05015.bsp` | `Cassini at the separation (180628RU_SCPSE_04183_17258)`, from Saturn | 6.994 km | 10.1 days after |
 
+## Steps taken out
+
+Around Saturn, Horizons' path is a chain of the navigation team's solutions. Where one gives way to the next, the craft steps aside within 20 seconds: at 151 places by
+over 50 m. No engine did that. The path before each is moved onto the solution after it, by a move that grows smoothly from nothing and adds at most
+2 m/s to the speed. Those over 1 km:
+
+| UTC | Step | Spread over |
+|---|---|---|
+| 2004-07-17T11:58:46Z | 118.5 km | 24.7 hours before |
+| 2004-09-03T11:58:46Z | 62.5 km | 13.0 hours before |
+| 2004-12-01T11:58:46Z | 1.6 km | 0.3 hours before |
+| 2005-01-15T12:58:46Z | 4.0 km | 0.8 hours before |
+| 2005-02-03T11:59:06Z | 10.0 km | 2.1 hours before |
+| 2005-03-01T11:59:06Z | 3.5 km | 0.7 hours before |
+| 2005-03-22T00:59:06Z | 2.1 km | 0.4 hours before |
+| 2005-04-07T06:58:46Z | 3.5 km | 0.7 hours before |
+| 2005-09-02T00:59:06Z | 1.1 km | 0.2 hours before |
+| 2005-09-14T05:59:06Z | 4.3 km | 0.9 hours before |
+| 2005-10-02T11:58:46Z | 2.3 km | 0.5 hours before |
+| 2005-10-20T05:59:06Z | 4.0 km | 0.8 hours before |
+| 2005-11-16T05:59:06Z | 7.4 km | 1.5 hours before |
+| 2005-12-14T05:58:46Z | 3.0 km | 0.6 hours before |
+| 2006-02-05T05:58:45Z | 1.1 km | 0.2 hours before |
+| 2006-03-09T11:58:45Z | 2.2 km | 0.5 hours before |
+| 2006-05-10T11:58:45Z | 3.0 km | 0.6 hours before |
+| 2006-06-11T11:59:05Z | 4.4 km | 0.9 hours before |
+| 2006-09-17T11:59:05Z | 5.6 km | 1.2 hours before |
+| 2007-03-18T11:58:45Z | 1.3 km | 0.3 hours before |
+| 2007-04-16T11:58:45Z | 2.0 km | 0.4 hours before |
+| 2007-05-05T11:58:45Z | 2.0 km | 0.4 hours before |
+| 2007-05-20T11:58:45Z | 1.8 km | 0.4 hours before |
+| 2007-09-19T11:58:45Z | 3.1 km | 0.6 hours before |
+| 2007-11-25T05:58:45Z | 1.2 km | 0.3 hours before |
+| 2008-03-07T11:58:45Z | 1.4 km | 0.3 hours before |
+| 2008-03-18T11:58:45Z | 1.9 km | 0.4 hours before |
+| 2008-09-28T11:58:45Z | 1.9 km | 0.4 hours before |
+| 2009-10-02T19:58:44Z | 1.7 km | 0.3 hours before |
+| 2009-10-23T17:58:44Z | 2.3 km | 0.5 hours before |
+| 2009-11-13T22:58:44Z | 5.3 km | 1.1 hours before |
+| 2009-12-05T17:58:44Z | 1.7 km | 0.4 hours before |
+| 2009-12-21T17:58:44Z | 1.7 km | 0.4 hours before |
+| 2010-01-21T20:58:44Z | 2.4 km | 0.5 hours before |
+| 2010-02-24T21:58:44Z | 9.1 km | 1.9 hours before |
+| 2010-03-26T16:59:04Z | 5.7 km | 1.2 hours before |
+| 2010-04-20T05:59:04Z | 7.5 km | 1.6 hours before |
+| 2010-06-13T19:58:44Z | 4.3 km | 0.9 hours before |
+| 2010-06-27T11:58:44Z | 2.0 km | 0.4 hours before |
+| 2010-08-04T01:58:44Z | 4.3 km | 0.9 hours before |
+| 2010-09-13T04:58:44Z | 4.4 km | 0.9 hours before |
+| 2010-10-29T05:59:04Z | 4.5 km | 0.9 hours before |
+| 2010-11-22T05:59:04Z | 12.2 km | 2.5 hours before |
+| 2011-01-03T11:59:04Z | 10.6 km | 2.2 hours before |
+| 2011-02-10T05:59:04Z | 7.8 km | 1.6 hours before |
+| 2011-09-03T05:59:04Z | 4.9 km | 1.0 hours before |
+| 2011-10-30T05:58:44Z | 1.2 km | 0.3 hours before |
+| 2012-02-11T17:58:44Z | 2.2 km | 0.5 hours before |
+| 2012-04-07T02:59:04Z | 7.1 km | 1.5 hours before |
+| 2012-04-25T01:58:44Z | 2.7 km | 0.6 hours before |
+| 2012-05-15T01:58:44Z | 9.5 km | 2.0 hours before |
+| 2012-05-30T21:58:44Z | 4.5 km | 0.9 hours before |
+| 2012-07-17T15:58:43Z | 9.0 km | 1.9 hours before |
+| 2012-09-13T11:58:43Z | 3.1 km | 0.6 hours before |
+| 2012-10-30T07:58:43Z | 5.8 km | 1.2 hours before |
+| 2012-11-23T07:58:43Z | 3.2 km | 0.7 hours before |
+| 2013-02-07T20:58:43Z | 1.6 km | 0.3 hours before |
+| 2013-03-04T03:59:03Z | 2.1 km | 0.4 hours before |
+| 2013-03-28T04:58:43Z | 1.2 km | 0.2 hours before |
+| 2013-12-18T18:59:03Z | 1.8 km | 0.4 hours before |
+| 2014-09-08T17:58:43Z | 1.3 km | 0.3 hours before |
+| 2014-11-23T11:58:43Z | 2.5 km | 0.5 hours before |
+| 2014-12-31T09:59:03Z | 1.2 km | 0.2 hours before |
+| 2015-04-26T16:58:43Z | 2.2 km | 0.5 hours before |
+| 2015-06-10T05:59:03Z | 6.7 km | 1.4 hours before |
+| 2015-06-29T05:59:03Z | 7.1 km | 1.5 hours before |
+| 2015-08-10T17:59:02Z | 4.9 km | 1.0 hours before |
+| 2015-09-18T18:58:42Z | 5.0 km | 1.0 hours before |
+| 2015-10-22T01:58:42Z | 4.7 km | 1.0 hours before |
+| 2015-11-06T15:58:42Z | 5.0 km | 1.0 hours before |
+| 2015-12-13T13:58:42Z | 1.8 km | 0.4 hours before |
+| 2016-04-24T19:58:42Z | 6.9 km | 1.4 hours before |
+| 2016-05-25T09:59:02Z | 2.3 km | 0.5 hours before |
+| 2016-07-19T04:58:42Z | 1.2 km | 0.3 hours before |
+| 2016-08-04T04:58:42Z | 1.6 km | 0.3 hours before |
+| 2017-04-14T22:58:41Z | 2.4 km | 0.5 hours before |
+| 2017-04-27T19:58:41Z | 4.2 km | 0.9 hours before |
+| 2017-08-12T03:59:01Z | 2.4 km | 0.5 hours before |
+
 Storing the path as polynomials moves it by up to 10 km in cruise, 1 km near planets and moons, and
 0.1 km within 1,500 km of Titan's ground.
 

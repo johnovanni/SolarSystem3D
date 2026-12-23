@@ -92,9 +92,9 @@
    "get": "2:56:05.5",
    "center": 399,
    "jdTdb": 2440212.1581560727,
-   "xKm": -6248.946738843653,
-   "yKm": 523.030227113281,
-   "zKm": 2420.678113514297
+   "xKm": -6255.763240951809,
+   "yKm": 613.0258825593468,
+   "zKm": 2381.638938440184
   },
   {
    "id": -908,
@@ -112,9 +112,9 @@
    "get": "10:59:59.5",
    "center": 399,
    "jdTdb": 2440212.4941977393,
-   "xKm": 85260.9784664092,
-   "yKm": -55871.65019598197,
-   "zKm": 21138.01989882122
+   "xKm": 85260.1132101225,
+   "yKm": -55879.5020866969,
+   "zKm": 21122.550734766282
   },
   {
    "id": -908,
@@ -132,9 +132,9 @@
    "get": "60:59:55",
    "center": 301,
    "jdTdb": 2440214.5774789895,
-   "xKm": -6640.587664745923,
-   "yKm": 39213.67747796231,
-   "zKm": 8869.001997659734
+   "xKm": -6637.64546421601,
+   "yKm": 39220.21910156112,
+   "zKm": 8870.362097608886
   },
   {
    "id": -908,
@@ -172,9 +172,9 @@
    "get": "73:35:07",
    "center": 301,
    "jdTdb": 2440215.101923434,
-   "xKm": 1206.859640316572,
-   "yKm": -1358.177524769504,
-   "zKm": -333.2846353838977
+   "xKm": 1207.7623039447935,
+   "yKm": -1360.6464461021242,
+   "zKm": -334.332978864466
   },
   {
    "id": -908,
@@ -264,10 +264,10 @@
    "craft": -908,
    "start": "Translunar injection (2:56:05.5)",
    "end": "Spacecraft/S-IVB separation (3:20:59)",
-   "way": "two halves eased together",
-   "startMs": 133.752,
-   "endMs": 76.976,
-   "meetKm": 188.383,
+   "way": "through both places",
+   "startMs": 1.919,
+   "endMs": 17.373,
+   "meetKm": 13.279,
    "nearMoon": false
   },
   {
@@ -275,9 +275,9 @@
    "start": "Spacecraft/S-IVB separation (3:20:59)",
    "end": "First midcourse correction, ignition (10:59:59.5)",
    "way": "through both places",
-   "startMs": 18.871,
-   "endMs": 3.735,
-   "meetKm": 266.312,
+   "startMs": 17.945,
+   "endMs": 3.378,
+   "meetKm": 251.749,
    "nearMoon": false
   },
   {
@@ -285,9 +285,9 @@
    "start": "First midcourse correction, cutoff (11:00:01.9)",
    "end": "Second midcourse correction, ignition (60:59:55)",
    "way": "through both places",
-   "startMs": 1.454,
-   "endMs": 1.345,
-   "meetKm": 217.16,
+   "startMs": 1.495,
+   "endMs": 1.351,
+   "meetKm": 221.339,
    "nearMoon": true
   },
   {
@@ -307,7 +307,7 @@
    "way": "in orbit, 2.1 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 75.208,
+   "meetKm": 62.044,
    "nearMoon": true
   },
   {

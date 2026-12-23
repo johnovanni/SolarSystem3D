@@ -84,41 +84,41 @@ Each as printed; the page, and how it was read.
 | Charlie Brown | S-IVB ignition (2:33:27.6) | S-IVB cutoff (2:39:10.5) | a burn: smooth from one row to the next | | | |
 | Charlie Brown | S-IVB cutoff (2:39:10.5) | Translunar injection (2:39:20.5) | a burn: smooth from one row to the next | | | |
 | Charlie Brown | Translunar injection (2:39:20.5) | Command module/S-IVB separation (3:02:42.4) | two halves eased together | 71.0 m/s | 46.2 m/s | 94.5 km apart |
-| Charlie Brown | Command module/S-IVB separation (3:02:42.4) | Separation maneuver, ignition (4:39:09.8) | two halves eased together | 54.5 m/s | 16.7 m/s | 153.9 km apart |
-| Charlie Brown | Separation maneuver, ignition (4:39:09.8) | Separation maneuver, cutoff (4:39:12.7) | a burn: smooth from one row to the next | | | |
-| Charlie Brown | Separation maneuver, cutoff (4:39:12.7) | First midcourse correction, ignition (26:32:56.8) | through both places | 6.2 m/s | 0.9 m/s | 240.6 km apart |
-| Charlie Brown | First midcourse correction, ignition (26:32:56.8) | First midcourse correction, cutoff (26:33:03.9) | a burn: smooth from one row to the next | | | |
+| Charlie Brown | Command module/S-IVB separation (3:02:42.4) | Separation maneuver, ignition (4:39:09.8) | two halves eased together | 55.2 m/s | 17.1 m/s | 157.3 km apart |
+| Charlie Brown | Separation maneuver, ignition (4:39:09.8) | Separation maneuver, cutoff (4:39:12.7) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 4.0 km apart, less the way flown) | | | |
+| Charlie Brown | Separation maneuver, cutoff (4:39:12.7) | First midcourse correction, ignition (26:32:56.8) | through both places | 6.2 m/s | 0.9 m/s | 241.0 km apart |
+| Charlie Brown | First midcourse correction, ignition (26:32:56.8) | First midcourse correction, cutoff (26:33:03.9) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 3.5 km apart, less the way flown) | | | |
 | Charlie Brown | First midcourse correction, cutoff (26:33:03.9) | Lunar orbit insertion, ignition (75:55:54.0) | through both places | 1.0 m/s | 4.8 m/s | 339.2 km apart |
 | Charlie Brown | Lunar orbit insertion, ignition (75:55:54.0) | Lunar orbit insertion, cutoff (76:01:50.1) | a burn: smooth from one row to the next | | | |
-| Charlie Brown | Lunar orbit insertion, cutoff (76:01:50.1) | Lunar orbit circularization, ignition (80:25:08.1) | in orbit, 2.1 times round: two halves eased together | not tried (in orbit) |  | 33.8 km apart |
-| Charlie Brown | Lunar orbit circularization, ignition (80:25:08.1) | Lunar orbit circularization, cutoff (80:25:22.0) | a burn: smooth from one row to the next | | | |
+| Charlie Brown | Lunar orbit insertion, cutoff (76:01:50.1) | Lunar orbit circularization, ignition (80:25:08.1) | in orbit, 2.1 times round: two halves eased together | not tried (in orbit) |  | 68.1 km apart |
+| Charlie Brown | Lunar orbit circularization, ignition (80:25:08.1) | Lunar orbit circularization, cutoff (80:25:22.0) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 2.5 km apart, less the way flown) | | | |
 | Charlie Brown | Lunar orbit circularization, cutoff (80:25:22.0) | Undocking (98:11:57) | in orbit, 9.0 times round: two halves eased together | not tried (in orbit) |  | 186.0 km apart |
-| Charlie Brown | Undocking (98:11:57) | Separation, ignition (98:47:17.4) | two halves eased together | 155.8 m/s | 2.6 m/s | 175.1 km apart |
-| Charlie Brown | Separation, ignition (98:47:17.4) | Separation, cutoff (98:47:25.7) | a burn: smooth from one row to the next | | | |
+| Charlie Brown | Undocking (98:11:57) | Separation, ignition (98:47:17.4) | two halves eased together | 155.9 m/s | 2.9 m/s | 175.2 km apart |
+| Charlie Brown | Separation, ignition (98:47:17.4) | Separation, cutoff (98:47:25.7) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 1.7 km apart, less the way flown) | | | |
 | Charlie Brown | Separation, cutoff (98:47:25.7) | Docking (106:22:02) | in orbit, 3.8 times round: two halves eased together | not tried (in orbit) |  | 57.9 km apart |
-| Charlie Brown | Docking (106:22:02) | Final separation, ignition (108:43:23.3) | in orbit, 1.2 times round: two halves eased together | not tried (in orbit) |  | 10.6 km apart |
-| Charlie Brown | Final separation, ignition (108:43:23.3) | Final separation, cutoff (108:43:29.9) | a burn: smooth from one row to the next | | | |
+| Charlie Brown | Docking (106:22:02) | Final separation, ignition (108:43:23.3) | in orbit, 1.2 times round: two halves eased together | not tried (in orbit) |  | 17.7 km apart |
+| Charlie Brown | Final separation, ignition (108:43:23.3) | Final separation, cutoff (108:43:29.9) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.6 km apart, less the way flown) | | | |
 | Charlie Brown | Final separation, cutoff (108:43:29.9) | Transearth injection, ignition (137:36:28.9) | in orbit, 14.6 times round: two halves eased together | not tried (in orbit) |  | 30.2 km apart |
 | Charlie Brown | Transearth injection, ignition (137:36:28.9) | Transearth injection, cutoff (137:39:13.7) | a burn: smooth from one row to the next | | | |
-| Charlie Brown | Transearth injection, cutoff (137:39:13.7) | Second midcourse correction, ignition (188:49:58) | through both places | 7.2 m/s | 0.1 m/s | 327.8 km apart |
-| Charlie Brown | Second midcourse correction, ignition (188:49:58) | Second midcourse correction, cutoff (188:50:04.7) | a burn: smooth from one row to the next | | | |
+| Charlie Brown | Transearth injection, cutoff (137:39:13.7) | Second midcourse correction, ignition (188:49:58) | through both places | 7.3 m/s | 0.1 m/s | 325.8 km apart |
+| Charlie Brown | Second midcourse correction, ignition (188:49:58) | Second midcourse correction, cutoff (188:50:04.7) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 4.4 km apart, less the way flown) | | | |
 | Charlie Brown | Second midcourse correction, cutoff (188:50:04.7) | Entry interface (400,000 feet) (191:48:54.5) | two halves eased together | 0.1 m/s | 31.4 m/s | 43.4 km apart |
 | Charlie Brown | Entry interface (400,000 feet) | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
-| Snoopy | Undocking (98:11:57) | Descent orbit insertion, ignition (99:46:01.6) | two halves eased together | 155.5 m/s | 2.5 m/s | 174.8 km apart |
-| Snoopy | Descent orbit insertion, ignition (99:46:01.6) | Descent orbit insertion, cutoff (99:46:28.0) | a burn: smooth from one row to the next | | | |
-| Snoopy | Descent orbit insertion, cutoff (99:46:28.0) | Phasing maneuver, ignition (100:58:25.9) | through both places | 0.7 m/s | 1.0 m/s | 2.7 km apart |
-| Snoopy | Phasing maneuver, ignition (100:58:25.9) | Phasing maneuver, cutoff (100:59:05.9) | a burn: smooth from one row to the next | | | |
+| Snoopy | Undocking (98:11:57) | Descent orbit insertion, ignition (99:46:01.6) | two halves eased together | 154.0 m/s | 3.8 m/s | 174.0 km apart |
+| Snoopy | Descent orbit insertion, ignition (99:46:01.6) | Descent orbit insertion, cutoff (99:46:28.0) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 4.3 km apart, less the way flown) | | | |
+| Snoopy | Descent orbit insertion, cutoff (99:46:28.0) | Phasing maneuver, ignition (100:58:25.9) | through both places | 2.6 m/s | 6.3 m/s | 13.1 km apart |
+| Snoopy | Phasing maneuver, ignition (100:58:25.9) | Phasing maneuver, cutoff (100:59:05.9) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 8.6 km apart, less the way flown) | | | |
 | Snoopy | Phasing maneuver, cutoff (100:59:05.9) | Staging (102:45:16.9) | through both places | 2.1 m/s | 2.5 m/s | 36.0 km apart |
-| Snoopy's ascent stage | Staging (102:45:16.9) | Ascent orbit insertion, ignition (102:55:02.1) | two halves eased together | 59.0 m/s | 60.7 m/s | 34.3 km apart |
-| Snoopy's ascent stage | Ascent orbit insertion, ignition (102:55:02.1) | Ascent orbit insertion, cutoff (102:55:17.6) | a burn: smooth from one row to the next | | | |
-| Snoopy's ascent stage | Ascent orbit insertion, cutoff (102:55:17.6) | Coelliptic sequence initiation, ignition (103:45:55.3) | through both places | 3.6 m/s | 3.3 m/s | 12.2 km apart |
-| Snoopy's ascent stage | Coelliptic sequence initiation, ignition (103:45:55.3) | Coelliptic sequence initiation, cutoff (103:46:22.6) | a burn: smooth from one row to the next | | | |
-| Snoopy's ascent stage | Coelliptic sequence initiation, cutoff (103:46:22.6) | Constant differential height, ignition (104:43:53.3) | two halves eased together | 61.4 m/s | 61.8 m/s | 23.5 km apart |
-| Snoopy's ascent stage | Constant differential height, ignition (104:43:53.3) | Constant differential height, cutoff (104:43:55.0) | a burn: smooth from one row to the next | | | |
-| Snoopy's ascent stage | Constant differential height, cutoff (104:43:55.0) | Terminal phase initiation, ignition (105:22:55.6) | through both places | 0.5 m/s | 0.5 m/s | 1.0 km apart |
-| Snoopy's ascent stage | Terminal phase initiation, ignition (105:22:55.6) | Terminal phase initiation, cutoff (105:23:12.1) | a burn: smooth from one row to the next | | | |
+| Snoopy's ascent stage | Staging (102:45:16.9) | Ascent orbit insertion, ignition (102:55:02.1) | two halves eased together | 59.3 m/s | 60.7 m/s | 34.3 km apart |
+| Snoopy's ascent stage | Ascent orbit insertion, ignition (102:55:02.1) | Ascent orbit insertion, cutoff (102:55:17.6) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.4 km apart, less the way flown) | | | |
+| Snoopy's ascent stage | Ascent orbit insertion, cutoff (102:55:17.6) | Coelliptic sequence initiation, ignition (103:45:55.3) | through both places | 3.3 m/s | 6.8 m/s | 16.0 km apart |
+| Snoopy's ascent stage | Coelliptic sequence initiation, ignition (103:45:55.3) | Coelliptic sequence initiation, cutoff (103:46:22.6) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 4.9 km apart, less the way flown) | | | |
+| Snoopy's ascent stage | Coelliptic sequence initiation, cutoff (103:46:22.6) | Constant differential height, ignition (104:43:53.3) | two halves eased together | 64.9 m/s | 65.4 m/s | 16.3 km apart |
+| Snoopy's ascent stage | Constant differential height, ignition (104:43:53.3) | Constant differential height, cutoff (104:43:55.0) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.9 km apart, less the way flown) | | | |
+| Snoopy's ascent stage | Constant differential height, cutoff (104:43:55.0) | Terminal phase initiation, ignition (105:22:55.6) | through both places | 7.5 m/s | 12.2 m/s | 21.5 km apart |
+| Snoopy's ascent stage | Terminal phase initiation, ignition (105:22:55.6) | Terminal phase initiation, cutoff (105:23:12.1) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 19.8 km apart, less the way flown) | | | |
 | Snoopy's ascent stage | Terminal phase initiation, cutoff (105:23:12.1) | Docking (106:22:02) | two halves eased together | 416.5 m/s | 412.5 m/s | 45.2 km apart |
-| Snoopy's ascent stage | Ascent stage jettison (108:24:36) | Ascent engine firing to depletion, ignition (108:52:05.5) | through both places | 0.2 m/s | 0.2 m/s | 0.3 km apart |
+| Snoopy's ascent stage | Ascent stage jettison (108:24:36) | Ascent engine firing to depletion, ignition (108:52:05.5) | through both places | 0.2 m/s | 0.4 m/s | 0.5 km apart |
 | Snoopy's ascent stage | Ascent engine firing to depletion, ignition (108:52:05.5) | Ascent engine firing to depletion, cutoff (108:56:14.5) | a burn: smooth from one row to the next | | | |
 | Snoopy's ascent stage | Ascent engine firing to depletion, cutoff (108:56:14.5) | Horizons 1969-05-23T05:50:00 TDB | through both places | 1.3 m/s | 1.2 m/s | 0.4 km apart |
 | Snoopy's ascent stage | Horizons 1969-05-23T05:50:00 TDB | 1969-05-27T23:59:00 TDB | JPL Horizons, object -399101: Daniel R. Adamo's reconstruction for NASA (2012) of the ascent stage's departure, from 1969-05-23 05:38 to 05-28 00:06 UTC (its notes) | | | |

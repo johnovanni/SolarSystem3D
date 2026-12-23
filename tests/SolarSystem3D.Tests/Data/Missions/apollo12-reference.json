@@ -92,9 +92,9 @@
    "get": "30:52:44.4",
    "center": 399,
    "jdTdb": 2440541.4690331295,
-   "xKm": 210643.54978260607,
-   "yKm": -68339.08264775992,
-   "zKm": 25636.22952315838
+   "xKm": 210640.3641213468,
+   "yKm": -68345.79856280284,
+   "zKm": 25640.731489623395
   },
   {
    "id": -912,
@@ -132,9 +132,9 @@
    "get": "87:48:48.1",
    "center": 301,
    "jdTdb": 2440543.8412981755,
-   "xKm": 1302.0464037443744,
-   "yKm": -1314.1896680800564,
-   "zKm": -27.54182946402534
+   "xKm": 1302.5929459139006,
+   "yKm": -1314.0388124993624,
+   "zKm": -27.484530096041226
   },
   {
    "id": -912,
@@ -162,9 +162,9 @@
    "get": "108:24:36.8",
    "center": 301,
    "jdTdb": 2440544.699500722,
-   "xKm": -1787.4708156179986,
-   "yKm": 408.14931199251896,
-   "zKm": -212.3969483502715
+   "xKm": -1787.6007779561915,
+   "yKm": 407.69506841691964,
+   "zKm": -212.88287299659623
   },
   {
    "id": -912,
@@ -222,9 +222,9 @@
    "get": "159:04:45.5",
    "center": 301,
    "jdTdb": 2440546.8107125275,
-   "xKm": 1238.1046679262654,
-   "yKm": -1354.9628621452139,
-   "zKm": -185.75592765811234
+   "xKm": 1239.156525009079,
+   "yKm": -1354.7254988717032,
+   "zKm": -185.3296977926111
   },
   {
    "id": -912,
@@ -262,9 +262,9 @@
    "get": "188:27:15.8",
    "center": 399,
    "jdTdb": 2440548.034674333,
-   "xKm": 277401.4344971096,
-   "yKm": 195456.43968819728,
-   "zKm": 17472.236516538975
+   "xKm": 277406.6544606985,
+   "yKm": 195448.57652610115,
+   "zKm": 17475.6553808274
   },
   {
    "id": -912,
@@ -282,9 +282,9 @@
    "get": "241:21:59.7",
    "center": 399,
    "jdTdb": 2440550.2393491017,
-   "xKm": 23696.854736727542,
-   "yKm": 46838.61959870045,
-   "zKm": -5564.73979281315
+   "xKm": 23700.39052381218,
+   "yKm": 46836.7070530402,
+   "zKm": -5563.155320364634
   },
   {
    "id": -912,
@@ -344,9 +344,9 @@
    "get": "109:23:39.9",
    "center": 301,
    "jdTdb": 2440544.7405088237,
-   "xKm": 1791.0658975962433,
-   "yKm": -402.68948272707473,
-   "zKm": 213.4660822818032
+   "xKm": 1792.592953945219,
+   "yKm": -403.921475150098,
+   "zKm": 213.6962806484753
   },
   {
    "id": -912500,
@@ -396,9 +396,9 @@
    "get": "143:01:51",
    "center": 301,
    "jdTdb": 2440546.142026185,
-   "xKm": 1824.0220148487715,
-   "yKm": -56.68072623567423,
-   "zKm": 155.05692214292503
+   "xKm": 1824.0234620799893,
+   "yKm": -56.57512611511629,
+   "zKm": 154.59005135524058
   },
   {
    "id": -912510,
@@ -531,9 +531,9 @@
    "start": "Spacecraft/S-IVB separation (ejection) (4:13:00.9)",
    "end": "First midcourse correction, ignition (30:52:44.4)",
    "way": "through both places",
-   "startMs": 7.384,
-   "endMs": 0.508,
-   "meetKm": 302.795,
+   "startMs": 7.31,
+   "endMs": 0.467,
+   "meetKm": 299.344,
    "nearMoon": false
   },
   {
@@ -553,7 +553,7 @@
    "way": "in orbit, 2.0 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 89.364,
+   "meetKm": 80.477,
    "nearMoon": true
   },
   {
@@ -571,9 +571,9 @@
    "start": "Undocking (107:54:02.3)",
    "end": "Separation, ignition (108:24:36.8)",
    "way": "through both places",
-   "startMs": 5.638,
-   "endMs": 0.779,
-   "meetKm": 3.995,
+   "startMs": 5.966,
+   "endMs": 0.896,
+   "meetKm": 4.284,
    "nearMoon": true
   },
   {
@@ -613,7 +613,7 @@
    "way": "in orbit, 5.6 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 2.74,
+   "meetKm": 17.959,
    "nearMoon": true
   },
   {
@@ -631,9 +631,9 @@
    "start": "Transearth injection, cutoff (172:29:27.1)",
    "end": "Second midcourse correction, ignition (188:27:15.8)",
    "way": "through both places",
-   "startMs": 4.89,
-   "endMs": 0.336,
-   "meetKm": 103.03,
+   "startMs": 5.085,
+   "endMs": 0.401,
+   "meetKm": 112.578,
    "nearMoon": true
   },
   {
@@ -641,9 +641,9 @@
    "start": "Second midcourse correction, cutoff (188:27:20.2)",
    "end": "Third midcourse correction, ignition (241:21:59.7)",
    "way": "through both places",
-   "startMs": 0.338,
-   "endMs": 4.042,
-   "meetKm": 328.669,
+   "startMs": 0.333,
+   "endMs": 4.056,
+   "meetKm": 329.172,
    "nearMoon": false
   },
   {
@@ -671,9 +671,9 @@
    "start": "Undocking (107:54:02.3)",
    "end": "Descent orbit insertion, ignition (109:23:39.9)",
    "way": "through both places",
-   "startMs": 5.744,
-   "endMs": 0.746,
-   "meetKm": 5.213,
+   "startMs": 6.093,
+   "endMs": 1.987,
+   "meetKm": 11.373,
    "nearMoon": true
   },
   {
@@ -691,9 +691,9 @@
    "start": "Ascent stage in orbit (142:10:59.9)",
    "end": "Coelliptic sequence initiation, ignition (143:01:51)",
    "way": "through both places",
-   "startMs": 0.0,
-   "endMs": 0.0,
-   "meetKm": 0.0,
+   "startMs": 1.341,
+   "endMs": 1.216,
+   "meetKm": 0.146,
    "nearMoon": true
   },
   {

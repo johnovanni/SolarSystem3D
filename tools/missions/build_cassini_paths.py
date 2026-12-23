@@ -11,7 +11,7 @@ check      compares the written file with those references, with the landing pla
 The file format is described in build_paths.py, whose parts are used here. All times inside are seconds past J2000 TDB.
 Places on Titan and heights above Saturn use the rotations and radii of AstroCore, so the tool and the app agree.
 """
-import array, functools, hashlib, json, os, random, re, sys, time, urllib.parse, urllib.request
+import array, copy, functools, hashlib, json, os, random, re, sys, time, urllib.parse, urllib.request
 
 import numpy as np
 import spiceypy as sp
@@ -408,12 +408,50 @@ def dense_windows(coarse):
     return [(a, a + DENSE_STEP * np.ceil((b - a) / DENSE_STEP)) for a, b in windows]
 
 
+# Horizons' path is a chain of the navigation team's solutions, and where one gives way to the next it steps aside, by up to 118.5 km, within one of the 20-second
+# samples: interpolated as it was, Cassini went there and back at up to 6 km/s to one side (SS-036). LEAST_STEP_KM: smaller steps are left as they are.
+LEAST_STEP_KM, STEP_EASE_KM_S = 0.05, 0.002
+
+
+def take_out_steps(parts, near, ease, finest):
+    """Takes steps between two solutions out of series of samples that overlap, in place: before each the path is moved onto the solution after it, by a move that grows
+    smoothly from nothing and adds at most 'ease' (km/s) to the speed. near: the steps to look for, seconds, or None for all over LEAST_STEP_KM. Only series sampled every
+    'finest' seconds or oftener tell of steps, for there no solution misses what the speeds at the two ends of a sample's time make of it by over a few meters.
+    Returns [(time, km, seconds)]."""
+    steps = {}
+    for s in parts:
+        if s.step > finest + 1:
+            continue
+        miss = s.km[1:] - s.km[:-1] - (s.speed[1:] + s.speed[:-1]) / 2 * s.step
+        for k in np.flatnonzero(np.linalg.norm(miss, axis=1) > LEAST_STEP_KM):
+            t = float(s.t[k]) + s.step / 2
+            if not any(abs(t - x) < 60 for x in steps) and (near is None or any(abs(t - x) < 1800 for x in near)):
+                steps[t] = miss[k]
+    out = []
+    for t, km in sorted(steps.items()):
+        size = float(np.linalg.norm(km))
+        over = max(600.0, 1.5 * size / ease)
+        for s in parts:
+            u = (s.t - (t - over)) / over
+            here = (u > 0) & (u < 1)
+            s.km[here] += (u * u * (3 - 2 * u))[here][:, None] * km
+            s.speed[here] += (6 * u * (1 - u) / over)[here][:, None] * km
+        out.append((t, size, over))
+    return out
+
+
 @functools.lru_cache
-def tour():
-    """Cassini from Saturn after 2004-07-01 14:00 TDB, from all of Horizons' series."""
+def tour_and_steps():
+    """Cassini from Saturn after 2004-07-01 14:00 TDB, from all of Horizons' series, and the steps taken out of it."""
     parts = [series(name, True) for name, *_ in coarse_and_extras()]
     parts += [series(f"cassini-dense-{a:.0f}", True) for a, b in dense_windows(parts[0])]
-    return Mosaic(parts)
+    parts = [copy.deepcopy(s) for s in parts]           # the series themselves stay as Horizons gave them: dense_windows goes by them
+    steps = take_out_steps(parts, None, STEP_EASE_KM_S, DENSE_STEP)
+    return Mosaic(parts), steps
+
+
+def tour():
+    return tour_and_steps()[0]
 
 
 @functools.lru_cache
@@ -877,6 +915,12 @@ def write_credits(stretches, corrections, jumps, above, place, away, end_rows):
         onto = c["ontoFile"] if c["onto"] is None else f"`{c['ontoFile']}`, from {NAMES[c['ontoCenter']]}"
         fades = f"{c['days']:.1f} days" if c["days"] >= 1 else f"{c['days'] * 1440:.1f} minutes"
         lines.append(f"| {CRAFT[c['craft']]} | {c['date']} | `{c['file']}` | {onto} | {c['km']:,.{0 if c['km'] >= 100 else 3}f} km | {fades} {'after' if c['after'] else 'before'} |")
+    steps = tour_and_steps()[1]
+    lines += ["", "## Steps taken out", "",
+              f"Around Saturn, Horizons' path is a chain of the navigation team's solutions. Where one gives way to the next, the craft steps aside within 20 seconds: at {len(steps)} places by",
+              f"over {1000 * LEAST_STEP_KM:.0f} m. No engine did that. The path before each is moved onto the solution after it, by a move that grows smoothly from nothing and adds at most",
+              f"{1000 * STEP_EASE_KM_S:.0f} m/s to the speed. Those over 1 km:", "", "| UTC | Step | Spread over |", "|---|---|---|"]
+    lines += [f"| {utc_text(t, 0)} | {km:.1f} km | {over / 3600:.1f} hours before |" for t, km, over in steps if km > 1]
     lines += ["", f"Storing the path as polynomials moves it by up to {FIT_CRUISE_KM:.0f} km in cruise, {FIT_NEAR_KM:.0f} km near planets and moons, and",
               f"{FIT_LOW_KM} km within {LOW_KM:,.0f} km of Titan's ground.", "",
               "## Planets and moons", "", "Each of NASA's files brings its own planets and moons, and Cassini's path near a planet is taken from them. Where a path changes",

@@ -79,26 +79,26 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Casper | S-IVB second ignition (2:33:36.50) | S-IVB second cutoff (2:39:18.00) | a burn: smooth from one row to the next | | | |
 | Casper | S-IVB second cutoff (2:39:18.00) | Translunar injection (2:39:28) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
 | Casper | Translunar injection (2:39:28) | Command and service module/lunar module ejection from S-IVB (3:59:15) | two halves eased together | 41.8 m/s | 8.9 m/s | 54.4 km apart |
-| Casper | Command and service module/lunar module ejection from S-IVB (3:59:15) | First midcourse correction, ignition (30:39:01) | through both places | 4.6 m/s | 1.2 m/s | 220.2 km apart |
-| Casper | First midcourse correction, ignition (30:39:01) | First midcourse correction, cutoff (30:39:03) | a burn: smooth from one row to the next | | | |
+| Casper | Command and service module/lunar module ejection from S-IVB (3:59:15) | First midcourse correction, ignition (30:39:01) | through both places | 5.0 m/s | 1.3 m/s | 244.5 km apart |
+| Casper | First midcourse correction, ignition (30:39:01) | First midcourse correction, cutoff (30:39:03) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 30.4 km apart, less the way flown) | | | |
 | Casper | First midcourse correction, cutoff (30:39:03) | Scientific instrument module door jettison (69:59:01) | through both places | 8.0 m/s | 4.7 m/s | 877.0 km apart |
 | Casper | Scientific instrument module door jettison (69:59:01) | Lunar orbit insertion, ignition (74:28:28) | through both places | 0.1 m/s | 0.4 m/s | 5.1 km apart |
 | Casper | Lunar orbit insertion, ignition (74:28:28) | Lunar orbit insertion, cutoff (74:34:43) | a burn: smooth from one row to the next | | | |
-| Casper | Lunar orbit insertion, cutoff (74:34:43) | Descent orbit insertion, ignition (78:33:45) | in orbit, 1.8 times round: two halves eased together | not tried (in orbit) |  | 18.7 km apart |
-| Casper | Descent orbit insertion, ignition (78:33:45) | Descent orbit insertion, cutoff (78:34:09) | a burn: smooth from one row to the next | | | |
+| Casper | Lunar orbit insertion, cutoff (74:34:43) | Descent orbit insertion, ignition (78:33:45) | in orbit, 1.8 times round: two halves eased together | not tried (in orbit) |  | 15.2 km apart |
+| Casper | Descent orbit insertion, ignition (78:33:45) | Descent orbit insertion, cutoff (78:34:09) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.9 km apart, less the way flown) | | | |
 | Casper | Descent orbit insertion, cutoff (78:34:09) | Command and service module/lunar module separation (96:13:31) | in orbit, 9.2 times round: two halves eased together | not tried (in orbit) |  | 43.0 km apart |
-| Casper | Command and service module/lunar module separation (96:13:31) | Command and service module circularization, ignition (103:21:43) | in orbit, 3.7 times round: two halves eased together | not tried (in orbit) |  | 17.5 km apart |
-| Casper | Command and service module circularization, ignition (103:21:43) | Command and service module circularization, cutoff (103:21:48) | a burn: smooth from one row to the next | | | |
-| Casper | Command and service module circularization, cutoff (103:21:48) | Command and service module plane change, ignition (169:05:52) | in orbit, 33.2 times round: two halves eased together | not tried (in orbit) |  | 115.9 km apart |
-| Casper | Command and service module plane change, ignition (169:05:52) | Command and service module plane change, cutoff (169:05:59) | a burn: smooth from one row to the next | | | |
+| Casper | Command and service module/lunar module separation (96:13:31) | Command and service module circularization, ignition (103:21:43) | in orbit, 3.7 times round: two halves eased together | not tried (in orbit) |  | 38.2 km apart |
+| Casper | Command and service module circularization, ignition (103:21:43) | Command and service module circularization, cutoff (103:21:48) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 9.2 km apart, less the way flown) | | | |
+| Casper | Command and service module circularization, cutoff (103:21:48) | Command and service module plane change, ignition (169:05:52) | in orbit, 33.2 times round: two halves eased together | not tried (in orbit) |  | 84.0 km apart |
+| Casper | Command and service module plane change, ignition (169:05:52) | Command and service module plane change, cutoff (169:05:59) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.9 km apart, less the way flown) | | | |
 | Casper | Command and service module plane change, cutoff (169:05:59) | Lunar module jettison (195:00:12) | in orbit, 13.1 times round: two halves eased together | not tried (in orbit) |  | 23.5 km apart |
 | Casper | Lunar module jettison (195:00:12) | Subsatellite launch (196:02:09) | through both places | 4.7 m/s | 4.3 m/s | 4.5 km apart |
 | Casper | Subsatellite launch (196:02:09) | Transearth injection, ignition (200:21:33) | in orbit, 2.2 times round: two halves eased together | not tried (in orbit) |  | 5.8 km apart |
 | Casper | Transearth injection, ignition (200:21:33) | Transearth injection, cutoff (200:24:15) | a burn: smooth from one row to the next | | | |
-| Casper | Transearth injection, cutoff (200:24:15) | Second midcourse correction, ignition (214:35:03) | two halves eased together | 3.4 m/s | 102.9 m/s | 274.6 km apart |
-| Casper | Second midcourse correction, ignition (214:35:03) | Second midcourse correction, cutoff (214:35:25) | a burn: smooth from one row to the next | | | |
-| Casper | Second midcourse correction, cutoff (214:35:25) | Third midcourse correction, ignition (262:37:21) | through both places | 1.3 m/s | 7.5 m/s | 617.6 km apart |
-| Casper | Third midcourse correction, ignition (262:37:21) | Third midcourse correction, cutoff (262:37:27) | a burn: smooth from one row to the next | | | |
+| Casper | Transearth injection, cutoff (200:24:15) | Second midcourse correction, ignition (214:35:03) | through both places | 3.4 m/s | 5.0 m/s | 260.4 km apart |
+| Casper | Second midcourse correction, ignition (214:35:03) | Second midcourse correction, cutoff (214:35:25) | a burn: smooth, both ends placed by the row at its start (the two rows' places are 353.0 km apart, less the way flown) | | | |
+| Casper | Second midcourse correction, cutoff (214:35:25) | Third midcourse correction, ignition (262:37:21) | through both places | 1.2 m/s | 6.1 m/s | 483.3 km apart |
+| Casper | Third midcourse correction, ignition (262:37:21) | Third midcourse correction, cutoff (262:37:27) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 10.6 km apart, less the way flown) | | | |
 | Casper | Third midcourse correction, cutoff (262:37:27) | Entry interface (265:37:31) | through both places | 2.1 m/s | 29.3 m/s | 104.4 km apart |
 | Casper | Entry interface | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
 | Orion | Command and service module/lunar module separation (96:13:31) | Powered descent initiation (104:17:25) | in orbit, 4.2 times round: two halves eased together | not tried (in orbit) |  | 18.8 km apart |
@@ -118,6 +118,7 @@ Rows not used, and how far the path passes from them:
 **Latitudes and longitudes** are printed in degrees and minutes.
 **Orion's ascent stage** is followed to its docking with Casper; it was cast off at 195:00:12 and lost its control of attitude, and the report does not follow it further.
 **The descent orbit insertion's ignition** is printed at 136:01 E; it is read as 136:01 W (its cutoff 24 seconds later is at 137:16 W).
+**The second midcourse correction's ignition** has a path angle of -75.08 degrees, and its cutoff 22 seconds later -80.35. The burn, by the small thrusters, changed the speed by 3.4 ft/s (the report's table of maneuvers), which cannot turn the way by 5 degrees (that takes over 300); with -80.35 the coast from the Moon arrives 5 m/s from the printed speed, with -75.08 it is 103 m/s off. It is read as -80.35. The two rows' longitudes, in whole minutes, put it 353 km aside in the burn; the one at the ignition fits the coasts better, and is used for both.
 **The docking row** (177:41:18) is not used: it is printed at 55:39 W, but the rows either side put Casper near 15 to 17 W then; the ascent stage docks where Casper's path is.
 
 ## Event sources

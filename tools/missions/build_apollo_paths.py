@@ -197,7 +197,7 @@ def row_state(m, row):
     """(time, state from Earth's center, the row's own center) of a row. A row's heights at the Moon count from the mission's "siteRadiusKm", or from its own
     "heightsFromKm" where the table joins a solution that counted them from elsewhere (Apollo 10's last rows, from the Moon's mean radius as then used)."""
     body = MOON if row["body"] == "Moon" else EARTH
-    t, s = mg.from_table(dict(get=row["get"], lat=row["lat"], lon=row["lon"], alt_nmi=row["alt_nmi"], v_fps=row["v_fps"], fpa=row["fpa"], hdg=row["hdg"]),
+    t, s = mg.from_table(dict(get=row["get"], lat=row["lat"], lon=row["lon"], alt_nmi=row["alt_nmi"], v_fps=row["v_fps"], fpa=row.get("fpaUsed", row["fpa"]), hdg=row["hdg"]),
                          body, m["rangeZeroUtc"], row.get("heightsFromKm", m.get("siteRadiusKm")), row.get("north", m.get("moonNorth")) == "moon")
     if body == EARTH and m.get("earthHeightsFrom") == "launchPad":
         # Apollo 13's table: "Altitude above launch pad": from Earth's center, the pad's distance from it and the height, not the height above the ellipsoid
@@ -597,10 +597,35 @@ class Tracked:
         return np.array([self.state(x)[:3] for x in np.atleast_1d(np.asarray(t, float))])
 
 
+FAR_OUT_NMI, SHORT_S = 1_000, 60
+
+
+def one_place(rows, states):
+    """A burn far out, FAR_OUT_NMI and more above Earth or the Moon (the midcourse corrections, the separation maneuvers, Apollo 13's burn for home), and one of up to
+    SHORT_S in orbit around the Moon (the changes of orbit, the rendezvous), is short, and the table has a place for its start and one for its end. They are rounded (0.01 degrees, or a minute of arc: 60 and 100 km
+    near the Moon), and drawn as they are the craft went that far aside within the burn. Apollo 13's went 520 to 680 km aside at three burns: the latitude at the start is
+    that of the ground below, geodetic, and 0.13 degrees over the one at the end, the craft's own. With the end's place the coasts before and after fit gravity within
+    2 m/s, with the start's they are 4 to 12 m/s off (SS-035, inconsistency 124). So one place is used for both: the end's, carried back over the burn, or the
+    start's, carried forward, where the row says so ("burnPlace"). Returns the states, and by the index of the first row how far apart the two were, km."""
+    states, moved = list(states), {}
+    for k, (ra, rb) in enumerate(zip(rows, rows[1:])):
+        (ta, sa, ca), (tb, sb, cb) = states[k], states[k + 1]
+        short = ra.get("body") == rb.get("body") == "Moon" and tb - ta <= SHORT_S
+        if ra.get("next") != "powered" or not short and min(ra.get("alt_nmi", 0), rb.get("alt_nmi", 0)) < FAR_OUT_NMI:
+            continue
+        way = (sa[3:] + sb[3:]) / 2 * (tb - ta)
+        moved[k] = float(np.linalg.norm(sb[:3] - way - sa[:3]))
+        if ra.get("burnPlace") == "start":
+            states[k + 1] = (tb, np.r_[sa[:3] + way, sb[3:]], cb)
+        else:
+            states[k] = (ta, np.r_[sb[:3] - way, sa[3:]], ca)
+    return states, moved
+
+
 def build_craft(m, craft, built, place):
     """The craft's path as parts that join end to end, with a gap between parts where it is docked with another craft."""
     rows = rows_of(m, craft["id"])
-    states = [state_at(m, r, built) for r in rows]
+    states, moved = one_place(rows, [state_at(m, r, built) for r in rows])
     tracked = Tracked.of(m, craft) if craft.get("tracked") else []
     parts, pieces = [], []
     zero = mg.et(m["rangeZeroUtc"])
@@ -617,7 +642,7 @@ def build_craft(m, craft, built, place):
         pieces.append(GroundCurve(t0, ground, states[0][0], states[0][1], rising=True))
         pieces[-1].names = ("Lift-off", rows[0]["event"])
         pieces[-1].way = "the launch: from the pad, smooth and over the turning Earth"
-    for (ra, (ta, sa, _)), (rb, (tb, sb, _)) in zip(zip(rows, states), zip(rows[1:], states[1:])):
+    for k_row, ((ra, (ta, sa, _)), (rb, (tb, sb, _))) in enumerate(zip(zip(rows, states), zip(rows[1:], states[1:]))):
         names = (f"{ra['event']} ({ra['get']})", f"{rb['event']} ({rb['get']})")
         how = ra.get("next")
         how = how.get(craft["id"]) if isinstance(how, dict) else how      # a row shared by two craft may go on differently for each
@@ -644,6 +669,9 @@ def build_craft(m, craft, built, place):
                     print(f"  {inside[k // 2].names[0]:42} -> {inside[k // 2].names[1]:42} {inside[k // 2].way}", flush=True)
             continue
         piece = {"powered": Powered, "vented": Vented}.get(how, Coast)(ta, sa, tb, sb, names)
+        if k_row in moved:
+            which = "start" if ra.get("burnPlace") == "start" else "end"
+            piece.way = f"a burn: smooth, both ends placed by the row at its {which} (the two rows' places are {moved[k_row]:.1f} km apart, less the way flown)"
         pieces.append(piece)
         print(f"  {names[0]:42} -> {names[1]:42} {piece.way}" + (f": start {piece.start_ms:.2f} m/s, end {piece.end_ms:.2f} m/s, halves apart {piece.meet_km:.1f} km"
                                                                    if isinstance(piece, Coast) else ""), flush=True)

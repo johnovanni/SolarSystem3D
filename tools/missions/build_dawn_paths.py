@@ -27,14 +27,17 @@ CENTERS = {VESTA: 2000004, CERES: 2000001}
 START, TRACKED_TO = "2007-09-27T12:41:00", "2018-10-31T00:00:00"
 # Then JPL has a prediction to 2043, 8,000 orbits of 27 hours. Two months of them are kept, and the last days: in between the app says that the craft is in orbit, and draws none.
 PREDICTED_TO, LAST_FROM, LAST_TO = "2018-12-31T00:00:00", "2043-10-01T00:00:00", "2043-10-28T00:00:00"
-# (name, center, from, to, step in seconds): close enough together for the orbits of the time. The lowest took 4.3 hours at Vesta and 5.4 at Ceres; the last ones pass 35 km above the ground.
+# (name, center, from, to, step in seconds): close enough together for the orbits of the time. The lowest took 4.3 hours at Vesta and 5.4 at Ceres; the last ones pass 35 km above the ground. From late April
+# 2018 it came down to 440 km, where it turned by two thirds of a radian in half an hour: every 2 minutes from there (at 30 the path was up to 5 km off, SS-036).
 SAMPLES = [("earth", EARTH, START, "2007-10-02T00:00:00", 120), ("sun-1", SUN, "2007-09-29T00:00:00", "2009-02-18T00:00:00", 6 * HOUR), ("mars", MARS, "2009-02-15T00:00:00", "2009-02-21T00:00:00", 120),
            ("sun-2", SUN, "2009-02-19T00:00:00", "2011-06-20T00:00:00", 6 * HOUR), ("vesta-1", VESTA, "2011-06-10T00:00:00", "2011-08-03T00:00:00", 1800), ("vesta-2", VESTA, "2011-08-01T00:00:00", "2012-08-10T00:00:00", 300),
-           ("vesta-3", VESTA, "2012-08-08T00:00:00", "2012-10-05T00:00:00", 1800), ("sun-3", SUN, "2012-09-28T00:00:00", "2015-02-05T00:00:00", 6 * HOUR), ("ceres-1", CERES, "2015-01-30T00:00:00", "2015-10-25T00:00:00", 900),
-           ("ceres-2", CERES, "2015-10-22T00:00:00", "2016-09-12T00:00:00", 300), ("ceres-3", CERES, "2016-09-09T00:00:00", "2018-05-25T00:00:00", 1800), ("ceres-4", CERES, "2018-05-22T00:00:00", "2019-01-01T00:00:00", 120),
+           ("vesta-3", VESTA, "2012-08-08T00:00:00", "2012-10-05T00:00:00", 300), ("sun-3", SUN, "2012-09-28T00:00:00", "2015-02-05T00:00:00", 6 * HOUR), ("ceres-1", CERES, "2015-01-30T00:00:00", "2015-10-25T00:00:00", 900),
+           ("ceres-2", CERES, "2015-10-22T00:00:00", "2016-09-12T00:00:00", 300), ("ceres-3", CERES, "2016-09-09T00:00:00", "2018-04-26T00:00:00", 1800),
+           ("ceres-low", CERES, "2018-04-24T00:00:00", "2018-05-25T00:00:00", 120), ("ceres-4", CERES, "2018-05-22T00:00:00", "2019-01-01T00:00:00", 120),
            ("ceres-5", CERES, "2043-09-30T12:00:00", "2043-10-28T12:00:00", 120)]
 # (center, from, to) where the path is stored from a world
 LEAST_JUMP_KM, LEAST_JUMP_SUN_KM = 0.15, 5.0
+STEPS_TAKEN_OUT, EASE_KM_S = [utc("2012-09-13T07:47:00"), utc("2012-09-13T09:15:00")], 0.0003
 WINDOWS = [(EARTH, START, "2007-10-01T00:00:00"), (MARS, "2009-02-16T00:00:00", "2009-02-20T00:00:00"), (VESTA, "2011-06-15T00:00:00", "2012-10-01T00:00:00"), (CERES, "2015-02-01T00:00:00", PREDICTED_TO)]
 
 # body, around (UTC), [(published km, the radius to take off, where, whether it must agree within 1%)]
@@ -44,7 +47,12 @@ EVENTS = [(MARS, "2009-02-18T00:27:58", [(542, 3396.19, "NASA's catalog of space
 @functools.lru_cache
 def sampled(name):
     _, center, a, b, step = next(s for s in SAMPLES if s[0] == name)
-    return place.exact_series(f"craft-{name}", CRAFT, CENTERS.get(center, center), seconds(a), seconds(b), step, True)
+    samples = place.exact_series(f"craft-{name}", CRAFT, CENTERS.get(center, center), seconds(a), seconds(b), step, True)
+    if name == "vesta-3":
+        # On its way out from Vesta, 50,000 km away at 64 m/s, two steps within an hour and a half: too close together to be cut and joined (SS-036).
+        for t, km, over in sw.cassini.take_out_steps([samples], STEPS_TAKEN_OUT, EASE_KM_S, step):
+            print(f"  the step of {km:.1f} km at {utc_text(t)} is spread over the {over / DAY:.1f} days before it")
+    return samples
 
 
 class Slice:

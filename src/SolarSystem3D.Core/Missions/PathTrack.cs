@@ -61,7 +61,11 @@ public sealed class PathTrack
     {
         if (WholeFrameId != EarthId || Stretches[^1].CenterId != EarthId || RelativeAt(EndJd).Length > HomeAu) return null;
         const double step = 1 / 1440.0;
-        var (start, end, _, _) = Stretches.Last(s => s.CenterId == MoonId);
+        int last = Stretches.Count - 1;
+        while (Stretches[last].CenterId != MoonId) last--;
+        int first = last; // stretches with other labels before it are the same stay (Artemis I's last pass is in one, and a dashed one follows it)
+        while (first > 0 && Stretches[first - 1].CenterId == MoonId && Stretches[first - 1].End == Stretches[first].Start) first--;
+        double start = Stretches[first].Start, end = Stretches[last].End;
         double jd = end - step, away = RelativeAt(jd).Length;
         for (double before = jd - step; before >= start && RelativeAt(before).Length is var nearer && nearer < away; before -= step) (jd, away) = (before, nearer);
         return jd;

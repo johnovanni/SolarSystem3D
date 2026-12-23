@@ -165,13 +165,16 @@
    "body": "Earth",
    "get": "2:56:05.5",
    "lat": "21.48 N",
-   "lon": "143.02 W",
+   "lon": "143.92 W",
    "alt_nmi": 187.1,
    "v_fps": 35505,
    "fpa": 7.9,
    "hdg": 67.49,
    "page": "Table 5-II, PDF page 50 (report page 5-7)",
-   "read": "page image, every digit checked by eye at 3x, 2026-12-21"
+   "read": "page image, every digit checked by eye at 3x, 2026-12-21; the longitude is printed 143.02 W, read as 143.92 W: NASA's Apollo by the Numbers (SP-4029), Translunar Injection, has 143.9242 W with the same latitude, height, speed, path angle and heading; at 143.02 W the craft would have gone 190 km in the 10 seconds from the cutoff's row, at 10.8 km/s",
+   "printed": {
+    "lon": "143.02 W"
+   }
   },
   {
    "craft": "csm",

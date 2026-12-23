@@ -71,41 +71,41 @@ Each as printed; the page, and how it was read.
 | Columbia | S-IVB second cut-off (2:50:03.2) | Translunar injection (2:50:13.2) | a burn: smooth from one row to the next | | | |
 | Columbia | Translunar injection (2:50:13.2) | Command module/S-IVB separation (3:17:04.6) | two halves eased together | 41.7 m/s | 19.0 m/s | 64.6 km apart |
 | Columbia | Command module/S-IVB separation (3:17:04.6) | Docking (with Eagle, on the S-IVB) (3:24:03.1) | through both places | 15.0 m/s | 13.3 m/s | 5.9 km apart |
-| Columbia | Docking (with Eagle, on the S-IVB) (3:24:03.1) | Separation maneuver, ignition (4:40:01.8) | two halves eased together | 41.3 m/s | 19.4 m/s | 122.6 km apart |
-| Columbia | Separation maneuver, ignition (4:40:01.8) | Separation maneuver, cut-off (4:40:04.7) | a burn: smooth from one row to the next | | | |
-| Columbia | Separation maneuver, cut-off (4:40:04.7) | First midcourse correction, ignition (26:44:58.7) | through both places | 4.3 m/s | 0.3 m/s | 150.3 km apart |
-| Columbia | First midcourse correction, ignition (26:44:58.7) | First midcourse correction, cut-off (26:45:01.8) | a burn: smooth from one row to the next | | | |
+| Columbia | Docking (with Eagle, on the S-IVB) (3:24:03.1) | Separation maneuver, ignition (4:40:01.8) | two halves eased together | 41.4 m/s | 19.4 m/s | 122.7 km apart |
+| Columbia | Separation maneuver, ignition (4:40:01.8) | Separation maneuver, cut-off (4:40:04.7) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 3.2 km apart, less the way flown) | | | |
+| Columbia | Separation maneuver, cut-off (4:40:04.7) | First midcourse correction, ignition (26:44:58.7) | through both places | 3.6 m/s | 0.1 m/s | 115.0 km apart |
+| Columbia | First midcourse correction, ignition (26:44:58.7) | First midcourse correction, cut-off (26:45:01.8) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 38.3 km apart, less the way flown) | | | |
 | Columbia | First midcourse correction, cut-off (26:45:01.8) | Lunar orbit insertion, ignition (75:49:50.4) | through both places | 0.4 m/s | 1.9 m/s | 350.7 km apart |
 | Columbia | Lunar orbit insertion, ignition (75:49:50.4) | Lunar orbit insertion, cut-off (75:55:48.0) | a burn: smooth from one row to the next | | | |
-| Columbia | Lunar orbit insertion, cut-off (75:55:48.0) | Lunar orbit circularization, ignition (80:11:36.8) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 10.1 km apart |
-| Columbia | Lunar orbit circularization, ignition (80:11:36.8) | Lunar orbit circularization, cut-off (80:11:53.5) | a burn: smooth from one row to the next | | | |
-| Columbia | Lunar orbit circularization, cut-off (80:11:53.5) | Separation, ignition (100:39:52.9) | in orbit, 10.3 times round: two halves eased together | not tried (in orbit) |  | 36.9 km apart |
-| Columbia | Separation, ignition (100:39:52.9) | Separation, cut-off (100:40:01.9) | a burn: smooth from one row to the next | | | |
+| Columbia | Lunar orbit insertion, cut-off (75:55:48.0) | Lunar orbit circularization, ignition (80:11:36.8) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 23.2 km apart |
+| Columbia | Lunar orbit circularization, ignition (80:11:36.8) | Lunar orbit circularization, cut-off (80:11:53.5) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 2.6 km apart, less the way flown) | | | |
+| Columbia | Lunar orbit circularization, cut-off (80:11:53.5) | Separation, ignition (100:39:52.9) | in orbit, 10.3 times round: two halves eased together | not tried (in orbit) |  | 18.5 km apart |
+| Columbia | Separation, ignition (100:39:52.9) | Separation, cut-off (100:40:01.9) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 2.2 km apart, less the way flown) | | | |
 | Columbia | Separation, cut-off (100:40:01.9) | Docking (128:03:00.0) | in orbit, 13.9 times round: two halves eased together | not tried (in orbit) |  | 12.2 km apart |
 | Columbia | Docking (128:03:00.0) | Ascent stage jettison (130:09:31.2) | in orbit, 1.1 times round: two halves eased together | not tried (in orbit) |  | 4.7 km apart |
 | Columbia | Ascent stage jettison (130:09:31.2) | Transearth injection, ignition (135:23:42.3) | in orbit, 2.6 times round: two halves eased together | not tried (in orbit) |  | 159.9 km apart |
 | Columbia | Transearth injection, ignition (135:23:42.3) | Transearth injection, cut-off (135:26:13.7) | a burn: smooth from one row to the next | | | |
-| Columbia | Transearth injection, cut-off (135:26:13.7) | Second midcourse correction, ignition (150:29:57.4) | through both places | 2.4 m/s | 0.4 m/s | 69.3 km apart |
-| Columbia | Second midcourse correction, ignition (150:29:57.4) | Second midcourse correction, cut-off (150:30:07.4) | a burn: smooth from one row to the next | | | |
+| Columbia | Transearth injection, cut-off (135:26:13.7) | Second midcourse correction, ignition (150:29:57.4) | through both places | 2.2 m/s | 0.5 m/s | 61.2 km apart |
+| Columbia | Second midcourse correction, ignition (150:29:57.4) | Second midcourse correction, cut-off (150:30:07.4) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 8.2 km apart, less the way flown) | | | |
 | Columbia | Second midcourse correction, cut-off (150:30:07.4) | Command module/service module separation (194:49:12.7) | through both places | 0.4 m/s | 16.9 m/s | 689.4 km apart |
 | Columbia | Command module/service module separation (194:49:12.7) | Entry interface (400,000 feet) (195:03:05.7) | two halves eased together | 25.8 m/s | 36.9 m/s | 29.4 km apart |
 | Columbia | Entry interface (400,000 feet) | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
-| Eagle | Undocking (from Columbia) (100:12:00.0) | Descent orbit insertion, ignition (101:36:14.0) | through both places | 19.3 m/s | 7.8 m/s | 118.2 km apart |
-| Eagle | Descent orbit insertion, ignition (101:36:14.0) | Descent orbit insertion, cut-off (101:36:44) | a burn: smooth from one row to the next | | | |
+| Eagle | Undocking (from Columbia) (100:12:00.0) | Descent orbit insertion, ignition (101:36:14.0) | through both places | 1.9 m/s | 4.2 m/s | 2.4 km apart |
+| Eagle | Descent orbit insertion, ignition (101:36:14.0) | Descent orbit insertion, cut-off (101:36:44) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 6.1 km apart, less the way flown) | | | |
 | Eagle | Descent orbit insertion, cut-off (101:36:44) | Powered descent initiation (102:33:05) | two halves eased together | 149.2 m/s | 157.3 m/s | 13.2 km apart |
 | Eagle | Powered descent initiation | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |
 | Eagle's ascent stage | Lift-off | Lunar orbit engine cut-off | the lift-off: from its landing place, smooth and over the turning Moon | | | |
-| Eagle's ascent stage | Lunar orbit engine cut-off (124:29:15.7) | Coelliptic sequence initiation, ignition (125:19:35.0) | through both places | 4.0 m/s | 5.1 m/s | 7.5 km apart |
-| Eagle's ascent stage | Coelliptic sequence initiation, ignition (125:19:35.0) | Coelliptic sequence initiation, cut-off (125:20:22.0) | a burn: smooth from one row to the next | | | |
-| Eagle's ascent stage | Coelliptic sequence initiation, cut-off (125:20:22.0) | Terminal phase initiation, ignition (127:03:51.8) | through both places | 9.5 m/s | 14.3 m/s | 3.8 km apart |
-| Eagle's ascent stage | Terminal phase initiation, ignition (127:03:51.8) | Terminal phase initiation, cut-off (127:04:14.5) | a burn: smooth from one row to the next | | | |
+| Eagle's ascent stage | Lunar orbit engine cut-off (124:29:15.7) | Coelliptic sequence initiation, ignition (125:19:35.0) | through both places | 6.5 m/s | 7.7 m/s | 5.0 km apart |
+| Eagle's ascent stage | Coelliptic sequence initiation, ignition (125:19:35.0) | Coelliptic sequence initiation, cut-off (125:20:22.0) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 2.3 km apart, less the way flown) | | | |
+| Eagle's ascent stage | Coelliptic sequence initiation, cut-off (125:20:22.0) | Terminal phase initiation, ignition (127:03:51.8) | through both places | 9.5 m/s | 14.5 m/s | 3.7 km apart |
+| Eagle's ascent stage | Terminal phase initiation, ignition (127:03:51.8) | Terminal phase initiation, cut-off (127:04:14.5) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.2 km apart, less the way flown) | | | |
 | Eagle's ascent stage | Terminal phase initiation, cut-off (127:04:14.5) | Docking (128:03:00.0) | two halves eased together | does not converge |  | 31.1 km apart |
 
 Rows not used, and how far the path passes from them:
 
-- Spacecraft/S-IVB separation (ejection) (4:16:59.1), Columbia: 18,520.1 km
-- Undocking (100:12:00.0), Columbia: 28.9 km
-- Undocking (100:12:00.0), Eagle: 28.9 km
+- Spacecraft/S-IVB separation (ejection) (4:16:59.1), Columbia: 18,520.3 km
+- Undocking (100:12:00.0), Columbia: 5.0 km
+- Undocking (100:12:00.0), Eagle: 5.0 km
 - Terminal phase finalization (127:46:09.8), Eagle's ascent stage: 93.0 km
 - Final separation, ignition (130:30:01.0), Columbia: 5.1 km
 - Final separation, cut-off (130:30:08.1), Columbia: 9.0 km

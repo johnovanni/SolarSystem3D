@@ -16,6 +16,8 @@ where the file swings from side to side (below).
 | Craft | From | Label | Source | From the center of |
 |---|---|---|---|---|
 | -1023 | 2022-11-16 08:47 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
+| -1023 | 2022-11-17 17:40 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
+| -1023 | 2022-11-17 17:58 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
 | -1023 | 2022-11-18 04:39 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
 | -1023 | 2022-11-18 05:13 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
 | -1023 | 2022-11-19 03:17 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
@@ -44,6 +46,12 @@ where the file swings from side to side (below).
 | -1023 | 2022-11-26 12:07 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
 | -1023 | 2022-11-26 16:00 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
 | -1023 | 2022-11-26 17:04 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
+| -1023 | 2022-11-28 08:35 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
+| -1023 | 2022-11-28 08:49 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
+| -1023 | 2022-11-28 16:56 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
+| -1023 | 2022-11-28 17:12 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
+| -1023 | 2022-12-01 09:25 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
+| -1023 | 2022-12-01 09:56 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
 | -1023 | 2022-12-02 21:54 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
 | -1023 | 2022-12-02 22:23 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
 | -1023 | 2022-12-03 14:31 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
@@ -57,15 +65,21 @@ where the file swings from side to side (below).
 | -1023 | 2022-12-05 01:17 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Moon |
 | -1023 | 2022-12-06 03:32 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Moon |
 | -1023 | 2022-12-06 04:52 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Moon |
-| -1023 | 2022-12-06 07:29 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
+| -1023 | 2022-12-06 07:21 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Moon |
+| -1023 | 2022-12-06 07:29 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
+| -1023 | 2022-12-06 07:36 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
 | -1023 | 2022-12-06 08:19 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
 | -1023 | 2022-12-06 09:04 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
 | -1023 | 2022-12-06 16:39 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
 | -1023 | 2022-12-06 17:40 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
+| -1023 | 2022-12-07 05:01 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
+| -1023 | 2022-12-07 05:19 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
 | -1023 | 2022-12-08 03:51 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
 | -1023 | 2022-12-08 05:37 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
 | -1023 | 2022-12-08 18:57 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
 | -1023 | 2022-12-08 19:24 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
+| -1023 | 2022-12-09 17:09 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
+| -1023 | 2022-12-09 17:34 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
 | -1023 | 2022-12-10 01:19 | Calculated | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone | Earth |
 | -1023 | 2022-12-10 01:51 | Tracked | JPL Horizons: NASA/JSC navigation, as flown | Earth |
 
@@ -83,8 +97,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 |---|---|---|---|---|
 | 2022-11-23 03:44 | JPL Horizons: NASA/JSC navigation, as flown, from Moon | JPL Horizons: NASA/JSC navigation, as flown, from Earth | 13 m | 0.1 days before |
 | 2022-12-03 22:58 | JPL Horizons: NASA/JSC navigation, as flown, from Earth | JPL Horizons: NASA/JSC navigation, as flown, from Moon | 10 m | 0.2 days before |
+| 2022-12-06 07:29 | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone, from Moon | JPL Horizons: NASA/JSC navigation, as flown, between its solutions, under gravity alone, from Earth | 1.1 km | 0.0 days before |
 
-Beside a world, 4 more joins were moved by 13 m at most; those of 10 m or less are not in the table.
+Beside a world, 4 more joins were moved by 1.1 km at most; those of 10 m or less are not in the table.
 
 ## Closest approaches
 
@@ -103,6 +118,7 @@ Horizons' file swings the craft to one side and back where one solution gives wa
 
 | From (UTC) | To | The two sides come within | Moved by at most | From the center of | What it is |
 |---|---|---|---|---|---|
+| 2022-11-17T17:39:06Z | 2022-11-17T17:57:02Z | 3.5 km | 1.3 km | Earth | between its solutions, under gravity alone |
 | 2022-11-18T04:38:17Z | 2022-11-18T05:12:40Z | 6.8 km | 3.0 km | Earth | between its solutions, under gravity alone |
 | 2022-11-19T03:16:11Z | 2022-11-19T04:21:23Z | 12.7 km | 6.1 km | Earth | between its solutions, under gravity alone |
 | 2022-11-19T17:39:38Z | 2022-11-19T19:32:41Z | 22.0 km | 10.6 km | Earth | between its solutions, under gravity alone |
@@ -113,19 +129,26 @@ Horizons' file swings the craft to one side and back where one solution gives wa
 | 2022-11-22T17:09:06Z | 2022-11-22T17:36:30Z | 5.3 km | 2.3 km | Moon | between its solutions, under gravity alone |
 | 2022-11-22T23:45:58Z | 2022-11-23T01:12:26Z | 16.3 km | 8.0 km | Moon | between its solutions, under gravity alone |
 | 2022-11-23T14:14:17Z | 2022-11-24T09:24:05Z | 233.0 km | 154.7 km | Earth | between its solutions, under gravity alone |
+| 2022-11-24T09:22:49Z | 2022-11-24T09:46:21Z | 4.6 km | 1.7 km | Earth | between its solutions, under gravity alone |
 | 2022-11-24T14:57:32Z | 2022-11-24T15:32:36Z | 6.9 km | 2.9 km | Earth | between its solutions, under gravity alone |
 | 2022-11-26T11:38:55Z | 2022-11-26T12:06:01Z | 5.3 km | 2.2 km | Earth | between its solutions, under gravity alone |
 | 2022-11-26T15:58:51Z | 2022-11-26T17:03:04Z | 12.5 km | 6.1 km | Earth | between its solutions, under gravity alone |
+| 2022-11-28T08:34:07Z | 2022-11-28T08:48:37Z | 2.9 km | 1.3 km | Earth | between its solutions, under gravity alone |
+| 2022-11-28T16:55:22Z | 2022-11-28T17:11:20Z | 3.2 km | 1.1 km | Earth | between its solutions, under gravity alone |
+| 2022-12-01T09:24:24Z | 2022-12-01T09:55:01Z | 6.1 km | 2.4 km | Earth | between its solutions, under gravity alone |
 | 2022-12-02T21:53:46Z | 2022-12-02T22:22:28Z | 5.7 km | 2.3 km | Earth | between its solutions, under gravity alone |
 | 2022-12-03T14:30:46Z | 2022-12-03T15:17:24Z | 9.1 km | 4.1 km | Earth | between its solutions, under gravity alone |
 | 2022-12-04T09:38:42Z | 2022-12-04T10:45:18Z | 13.0 km | 5.9 km | Moon | between its solutions, under gravity alone |
 | 2022-12-04T18:24:51Z | 2022-12-04T19:07:04Z | 8.4 km | 3.7 km | Moon | between its solutions, under gravity alone |
 | 2022-12-05T00:38:42Z | 2022-12-05T01:16:10Z | 7.4 km | 3.3 km | Moon | between its solutions, under gravity alone |
 | 2022-12-06T03:31:21Z | 2022-12-06T04:51:15Z | 15.0 km | 7.3 km | Moon | between its solutions, under gravity alone |
+| 2022-12-06T07:19:54Z | 2022-12-06T07:35:40Z | 3.1 km | 1.1 km | Moon | between its solutions, under gravity alone |
 | 2022-12-06T08:18:44Z | 2022-12-06T09:03:49Z | 8.7 km | 4.2 km | Earth | between its solutions, under gravity alone |
 | 2022-12-06T16:38:14Z | 2022-12-06T17:39:15Z | 11.8 km | 5.6 km | Earth | between its solutions, under gravity alone |
+| 2022-12-07T05:00:06Z | 2022-12-07T05:18:19Z | 3.6 km | 1.5 km | Earth | between its solutions, under gravity alone |
 | 2022-12-08T03:49:54Z | 2022-12-08T05:36:22Z | 20.4 km | 10.0 km | Earth | between its solutions, under gravity alone |
 | 2022-12-08T18:56:00Z | 2022-12-08T19:23:09Z | 5.4 km | 2.3 km | Earth | between its solutions, under gravity alone |
+| 2022-12-09T17:08:36Z | 2022-12-09T17:33:25Z | 4.9 km | 2.2 km | Earth | between its solutions, under gravity alone |
 | 2022-12-10T01:18:22Z | 2022-12-10T01:50:35Z | 6.4 km | 2.7 km | Earth | between its solutions, under gravity alone |
 
 ## Where the worlds are

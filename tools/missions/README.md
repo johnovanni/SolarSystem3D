@@ -117,6 +117,8 @@ tools/missions/.cache/venv/Scripts/python tools/missions/build_cassini_paths.py 
   if a file has changed. From JPL Horizons it asks for Cassini from Saturn every 10 minutes for the 13 years, every 20 seconds around the
   506 places where 10 minutes are not enough (close passes of Titan, and burns: found from Horizons' own speeds), and the nine moons every
   hour (about 700,000 rows, into `.cache/cassini-horizons`).
+- **Steps taken out** (`take_out_steps`): around Saturn Horizons' path steps aside at 151 places, by up to 118.5 km within 20 seconds, where one solution gives way to
+  the next. Interpolated as it was, Cassini darted aside there (SS-036). The samples before each step are moved onto the solution after it, at most 2 m/s, and listed in the credits.
 - **build** checks Huygens' landing place on today's Titan and Cassini's last minutes, then joins, fits and writes the file, and
   `CASSINI-CREDITS.md` down to "Event sources". It stops if the table's touchdown is over 1 km from the published place on today's Titan, the
   move onto the ground is over 2 km, Cassini's speed falls before 10:32, or a correction is over 1,000 km.
@@ -165,7 +167,7 @@ descent is moved onto that place on Titan's ellipsoid, nothing at 150 km up and 
 | Moons | 1 km at most from Horizons |
 | Cassini at 10:32:00 UTC | 1,328 km above Saturn's 1-bar level, 34.46 km/s and still speeding up |
 
-The file is 1,497,216 bytes: 1.41 MB of them are Cassini.
+The file is 1,398,520 bytes, most of them Cassini.
 
 ## Pioneer 10 and 11: `build_pioneer_paths.py`
 
@@ -450,6 +452,7 @@ million positions, every 2 minutes to 6 hours.
 
 - **JPL's path is a chain of solutions,** and where one ends and the next begins somewhere else, samples on both sides must not be mixed. `slices` finds those places by Horizons' own speeds: a step that misses what the
   speeds at its ends make of it, though its neighbors do not. There the path is cut, and the earlier side eased onto the later one.
+  Two steps of 2012-09-13 are too close together for that: they are spread over the days before them (`take_out_steps`, SS-036). From April 24, 2018, the samples are every 2 minutes.
 - **After the last signal** JPL has a prediction for 25 years, 8,000 orbits of 27 hours. Two months of it are kept, and its last four weeks. In between the app says that Dawn is in orbit, and draws none.
 
 ### Result (2026-12-20)
@@ -475,10 +478,10 @@ center), the solution before is a drifted forecast, kept while its drift, taken 
 
 | Mission | What the tool found |
 |---|---|
-| Artemis I | One "as flown" file; 1,868 and 1,867 km from the Moon's center at the two passes (NASA: about 81 and 80.6 miles up); the file is 36 KB |
-| Chandrayaan-3 | Vikram's burns by the path: July 15, 16, 18, 20, 25 and 31, August 5, 18, 19 and the descent from 12:13:51 UTC, 29.9 km up; touchdown 12:33:16 UTC. The two parted at about 07:10 UTC on August 17, 161 km up. The module's solutions meet up to 2,213 km apart in September and October: three holes. Vikram's last 120 s eased 0.64 km onto its site. 207 KB |
-| Artemis II | 15 solutions; seams up to 818 km (far out, on April 5); 8,281.9 km from the Moon's center at the far side (Horizons 8,282); 17 KB |
-| GRAIL | Both craft from 1.5 hours after launch to the impacts; seams up to 24.8 km; 2.3 MB |
+| Artemis I | One "as flown" file; 1,868 and 1,867 km from the Moon's center at the two passes (NASA: about 81 and 80.6 miles up); 24 swings between its solutions taken out (`steady.py`); the file is 31 KB |
+| Chandrayaan-3 | Vikram's burns by the path: July 15, 16, 18, 20, 25 and 31, August 5, 18, 19 and the descent from 12:13:51 UTC, 29.9 km up; touchdown 12:33:16 UTC. The two parted at about 07:10 UTC on August 17, 161 km up. The module's solutions meet up to 2,213 km apart in September and October: three holes. Seams of 30 to 160 km are crossed under gravity (`steady.py`, `mends`; `met_early` before the burn of October 9), and Vikram's landing is sampled every 10 seconds (SS-037). Vikram's last 120 s eased 0.65 km onto its site. 207 KB |
+| Artemis II | 15 solutions; 12 swings, and one solution that leaves out the hand flying of April 5, taken out (`steady.py`); 8,281.9 km from the Moon's center at the far side (Horizons 8,282); 13 KB |
+| GRAIL | Both craft from 1.5 hours after launch to the impacts; seams up to 1.9 km; 2.3 MB. Sampled every minute: at 5 minutes the burns looked like seams of up to 24.8 km (SS-037) |
 
 `moon_gravity.py` follows a craft under the pull of Earth (J2 to J4), the Moon (GRAIL's field GRGM1200A from NASA's PDS, the first 1.5 MB of `gggrx_1200a_sha.tab`, to degree 50, in the
 principal axes of NAIF's `moon_pa_de440_200625.bpc` with `moon_de440_250416.tf`) and the Sun, by fourth-order Runge-Kutta. `from_table` reads a row of an Apollo mission report;
@@ -495,7 +498,8 @@ craft's path (`stateOf`), followed from another row (`followedFrom`), or be the 
 `why`) or read as the evidence says (`read`); the tool prints how far the path passes from each row not used. Per mission: `siteRadiusKm`, the radius the heights at the Moon count
 from (the reports do not print it; found where the report's own coasts in orbit agree best: Apollo 10 1,735.4 as Apollo 11's, Apollo 12 1,736.1, Apollo 13 and 14 1,736.3, Apollo 15 1,740.8, Apollo 16 1,738.2,
 Apollo 17 1,738.0 km); `moonNorth: "moon"` where the headings at the Moon count from the Moon's own north (Apollo 16 and 17; Earth's before, inconsistency 106), or a row's own `north` (Apollo 14's lunar module rows; Apollo 10's from the undocking to the final separation); a row's own `heightsFromKm` where its heights count from elsewhere (Apollo 10's last rows at the Moon, from the mean radius then used, 1,738.09 km);
-`earthHeightsFrom: "launchPad"` (Apollo 13). A craft's `tracked` takes a stretch from a file for NASA's toolkit as Tracked (Apollo 15: NAIF's `apollo15-1.bsp`, cut at the
+`earthHeightsFrom: "launchPad"` (Apollo 13). A burn 1,000 nautical miles out or more, or of up to 60 seconds in orbit around the Moon, has one place for its start and end, the row's at its end, or at its start with
+`burnPlace: "start"` (Apollo 16's second midcourse correction, whose `fpaUsed` stands in for a misprinted angle); inconsistencies 124 and 125. A craft's `tracked` takes a stretch from a file for NASA's toolkit as Tracked (Apollo 15: NAIF's `apollo15-1.bsp`, cut at the
 circularization the file does not have), with the coasts either side aimed at its ends. Earth is turned as the app turns it
 (`moon_gravity.earth_turn`: precession and sidereal time, with the app's own count of UTC before 1972), not by SPICE's `IAU_EARTH`, which is 0.07 to 0.08 degrees behind: 7 to 9 km on the
 ground and up to 440 km for a row on the way to the Moon (put right on 2026-12-22, SS-023). `check` compares the written file with every row (within 1 km).

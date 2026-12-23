@@ -54,16 +54,16 @@ Each as printed; the page, and how it was read.
 | Odyssey | Translunar injection (2:41:47.2) | Command and service module/S-IVB separation (3:06:38.9) | through both places | 27.3 m/s | 12.7 m/s | 10.5 km apart |
 | Odyssey | Command and service module/S-IVB separation (3:06:38.9) | Docking (with Aquarius, on the S-IVB) (3:19:08.8) | two halves eased together | 47.5 m/s | 39.6 m/s | 35.3 km apart |
 | Odyssey | Docking (with Aquarius, on the S-IVB) (3:19:08.8) | Spacecraft/S-IVB separation (4:01:00.8) | through both places | 17.0 m/s | 9.0 m/s | 32.3 km apart |
-| Odyssey | Spacecraft/S-IVB separation (4:01:00.8) | First midcourse correction, ignition (30:40:49.6) | through both places | 7.8 m/s | 1.3 m/s | 341.8 km apart |
-| Odyssey | First midcourse correction, ignition (30:40:49.6) | First midcourse correction, cutoff (30:40:53.1) | a burn: smooth from one row to the next | | | |
-| Odyssey | First midcourse correction, cutoff (30:40:53.1) | Second midcourse correction, ignition (61:29:43.5) | through both places | 6.3 m/s | 4.0 m/s | 565.6 km apart |
-| Odyssey | Second midcourse correction, ignition (61:29:43.5) | Second midcourse correction, cutoff (61:30:17.7) | a burn: smooth from one row to the next | | | |
-| Odyssey | Second midcourse correction, cutoff (61:30:17.7) | Transearth injection, ignition (79:27:39.0) | through both places | 1.2 m/s | 1.1 m/s | 89.1 km apart |
-| Odyssey | Transearth injection, ignition (79:27:39.0) | Transearth injection, cutoff (79:32:02.8) | a burn: smooth from one row to the next | | | |
-| Odyssey | Transearth injection, cutoff (79:32:02.8) | Third midcourse correction, ignition (105:18:28.0) | through both places | 7.5 m/s | 8.8 m/s | 735.3 km apart |
-| Odyssey | Third midcourse correction, ignition (105:18:28.0) | Third midcourse correction, cutoff (105:18:42.0) | a burn: smooth from one row to the next | | | |
-| Odyssey | Third midcourse correction, cutoff (105:18:42.0) | Fourth midcourse correction, ignition (137:39:51.5) | through both places | 0.4 m/s | 1.0 m/s | 76.6 km apart |
-| Odyssey | Fourth midcourse correction, ignition (137:39:51.5) | Fourth midcourse correction, cutoff (137:40:13.0) | a burn: smooth from one row to the next | | | |
+| Odyssey | Spacecraft/S-IVB separation (4:01:00.8) | First midcourse correction, ignition (30:40:49.6) | through both places | 15.1 m/s | 5.0 m/s | 772.2 km apart |
+| Odyssey | First midcourse correction, ignition (30:40:49.6) | First midcourse correction, cutoff (30:40:53.1) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 524.3 km apart, less the way flown) | | | |
+| Odyssey | First midcourse correction, cutoff (30:40:53.1) | Second midcourse correction, ignition (61:29:43.5) | through both places | 0.1 m/s | 1.7 m/s | 96.6 km apart |
+| Odyssey | Second midcourse correction, ignition (61:29:43.5) | Second midcourse correction, cutoff (61:30:17.7) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 679.6 km apart, less the way flown) | | | |
+| Odyssey | Second midcourse correction, cutoff (61:30:17.7) | Transearth injection, ignition (79:27:39.0) | through both places | 1.2 m/s | 0.7 m/s | 31.0 km apart |
+| Odyssey | Transearth injection, ignition (79:27:39.0) | Transearth injection, cutoff (79:32:02.8) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 9.9 km apart, less the way flown) | | | |
+| Odyssey | Transearth injection, cutoff (79:32:02.8) | Third midcourse correction, ignition (105:18:28.0) | through both places | 0.6 m/s | 2.2 m/s | 98.0 km apart |
+| Odyssey | Third midcourse correction, ignition (105:18:28.0) | Third midcourse correction, cutoff (105:18:42.0) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 652.7 km apart, less the way flown) | | | |
+| Odyssey | Third midcourse correction, cutoff (105:18:42.0) | Fourth midcourse correction, ignition (137:39:51.5) | through both places | 0.5 m/s | 1.0 m/s | 76.0 km apart |
+| Odyssey | Fourth midcourse correction, ignition (137:39:51.5) | Fourth midcourse correction, cutoff (137:40:13.0) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 9.5 km apart, less the way flown) | | | |
 | Odyssey | Fourth midcourse correction, cutoff (137:40:13.0) | Service module separation (138:01:48.0) | through both places | 6.2 m/s | 6.5 m/s | 8.3 km apart |
 | Odyssey | Service module separation (138:01:48.0) | Undocking (141:30:00.2) | through both places | 1.8 m/s | 2.0 m/s | 23.4 km apart |
 | Odyssey | Undocking (141:30:00.2) | Entry interface (142:40:45.7) | two halves eased together | 1.6 m/s | 36.7 m/s | 49.3 km apart |
@@ -71,6 +71,7 @@ Each as printed; the page, and how it was read.
 | Aquarius | Undocking | Entry | followed on under gravity alone to Earth's air, 400,000 feet up | does not converge |  | 0.0 km apart |
 
 **Heights near Earth** are "above launch pad" in this table: from Earth's center they are the pad's distance from it, 6,373.3 km, and the height.
+**Two kinds of latitude.** At the first three midcourse corrections the latitude at the ignition is 0.11 to 0.13 degrees over the one at the cutoff, seconds later: 520 to 680 km at that distance. The difference is that between the latitude of the ground below, geodetic, and the craft's own seen from Earth's center. With the cutoff's places the coasts around the second and third corrections fit gravity within 2.2 m/s; with the ignition's they are up to 12 m/s off. The cutoff's places are used.
 
 ## Event sources
 

@@ -106,8 +106,7 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2011-07-02 00:15 | JPL Horizons, final reconstruction, from Vesta | JPL Horizons, final reconstruction, from Vesta | 5.2 km | 1.0 days before |
 | 2011-08-02 08:15 | JPL Horizons, final reconstruction, from Vesta | JPL Horizons, final reconstruction, from Vesta | 176 m | 1.0 days before |
 | 2011-12-05 06:02 | JPL Horizons, final reconstruction, from Vesta | JPL Horizons, final reconstruction, from Vesta | 2.0 km | 1.0 days before |
-| 2012-08-17 06:15 | JPL Horizons, final reconstruction, from Vesta | JPL Horizons, final reconstruction, from Vesta | 711 m | 1.0 days before |
-| 2012-09-13 07:45 | JPL Horizons, final reconstruction, from Vesta | JPL Horizons, final reconstruction, from Vesta | 243 km | 1.0 days before |
+| 2012-08-17 06:02 | JPL Horizons, final reconstruction, from Vesta | JPL Horizons, final reconstruction, from Vesta | 714 m | 1.0 days before |
 | 2012-10-01 00:00 | JPL Horizons, final reconstruction, from Sun | JPL Horizons, final reconstruction, from Vesta | 3.2 km | 14.3 days after |
 | 2012-10-29 15:00 | JPL Horizons, final reconstruction, from Sun | JPL Horizons, final reconstruction, from Sun | 21.3 km | 14.3 days before |
 | 2013-01-07 21:00 | JPL Horizons, final reconstruction, from Sun | JPL Horizons, final reconstruction, from Sun | 38.8 km | 30.0 days before |
@@ -193,19 +192,8 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2017-07-14 09:15 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 8.1 km | 1.0 days before |
 | 2017-10-16 12:15 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 1.7 km | 1.0 days before |
 | 2018-02-09 03:15 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 3.0 km | 1.0 days before |
-| 2018-05-05 00:15 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 8.0 km | 1.0 days before |
-| 2018-05-06 21:45 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 165 m | 0.9 days before |
-| 2018-05-09 05:45 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 1.0 km | 1.0 days before |
-| 2018-05-11 06:15 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 3.8 km | 1.0 days before |
-| 2018-05-13 03:15 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 8.3 km | 0.9 days before |
-| 2018-05-14 18:45 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 6.8 km | 0.8 days before |
-| 2018-05-15 08:15 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 900 m | 0.3 days before |
-| 2018-05-16 07:45 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 7.2 km | 0.5 days before |
-| 2018-05-17 20:45 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 10.5 km | 0.8 days before |
-| 2018-05-19 10:15 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 8.2 km | 0.8 days before |
-| 2018-05-20 23:15 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 5.1 km | 0.8 days before |
-| 2018-05-22 12:15 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 6.9 km | 0.8 days before |
-| 2018-05-24 01:15 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 10.5 km | 0.8 days before |
+| 2018-05-05 00:01 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 8.0 km | 1.0 days before |
+| 2018-05-15 08:01 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 885 m | 1.0 days before |
 | 2018-05-31 12:01 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 247 m | 1.0 days before |
 | 2018-06-09 08:59 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 1.9 km | 1.0 days before |
 | 2018-06-25 00:01 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 1.0 km | 1.0 days before |
@@ -217,7 +205,7 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2018-09-29 06:01 | JPL Horizons, final reconstruction, from Ceres | JPL Horizons, final reconstruction, from Ceres | 3.8 km | 1.0 days before |
 | 2018-10-31 08:59 | JPL Horizons, prediction, from Ceres | JPL Horizons, prediction, from Ceres | 2.2 km | 0.2 days before |
 
-Beside a world, 99 more joins were moved by 243 km at most; those of 10 m or less are not in the table.
+Beside a world, 87 more joins were moved by 38.5 km at most; those of 10 m or less are not in the table.
 
 ## Closest approaches
 

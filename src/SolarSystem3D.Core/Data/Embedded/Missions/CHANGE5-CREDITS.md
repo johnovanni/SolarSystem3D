@@ -71,7 +71,7 @@ The whole files are kept outside git, as they are not free to copy: `docs/resear
 | The ascent stage | 2020-12-04 12:00:00 | The ascent stage's orbit after its second burn | 153 x 208 km | 152.3 x 208.8 km, tilt 44.4, 126 min | yes | Li 2021 |
 | The ascent stage | 2020-12-05 12:10:00 | The ascent stage's orbit after its fourth burn | 210 x 210 km | 209.8 x 211.4 km, tilt 44.3, 129 min | yes | Li 2021 |
 | Chang'e 5 | 2020-11-28 12:58:00 | Where the first braking began | 400 km up | 404.9 km up | no | Huanqiu |
-| Chang'e 5 | 2020-12-13 02:02:00 | The second burn for home, at its lowest | 230 km up | 237.8 km up | no | China Daily |
+| Chang'e 5 | 2020-12-13 02:02:00 | The second burn for home, at its lowest | 230 km up | 235.4 km up | no | China Daily |
 | Chang'e 5 | | The launch pad's distance from the plane of the way out | 0 degrees | 0.7 degrees | no | where the pad is |
 | Chang'e 5 | | How far out of the orbit's plane it came in | about 0 degrees | 2.2 degrees | no | reasoned |
 | Chang'e 5 | | The orbit's tilt to the Moon's equator at the landing | about 44 degrees | 43.65 degrees | no | Yang 2021 |

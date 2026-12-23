@@ -53,7 +53,8 @@
   "its release an hour before the entry until it met Earth's air, followed under gravity alone."
  ],
  "notes": [
-  "**Heights near Earth** are \"above launch pad\" in this table: from Earth's center they are the pad's distance from it, 6,373.3 km, and the height."
+  "**Heights near Earth** are \"above launch pad\" in this table: from Earth's center they are the pad's distance from it, 6,373.3 km, and the height.",
+  "**Two kinds of latitude.** At the first three midcourse corrections the latitude at the ignition is 0.11 to 0.13 degrees over the one at the cutoff, seconds later: 520 to 680 km at that distance. The difference is that between the latitude of the ground below, geodetic, and the craft's own seen from Earth's center. With the cutoff's places the coasts around the second and third corrections fit gravity within 2.2 m/s; with the ignition's they are up to 12 m/s off. The cutoff's places are used."
  ],
  "rows": [
   {

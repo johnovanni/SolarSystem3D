@@ -126,7 +126,7 @@ public static class MissionCatalog
     private static readonly IReadOnlyDictionary<PathLabel, string> GrailAccuracy = new Dictionary<PathLabel, string>
     {
         [PathLabel.Tracked] = "JPL's navigation, fitted to the tracking. It is shown to within 1 km.",
-        [PathLabel.Calculated] = "An hour where two of JPL's solutions meet, up to 25 km apart: the path is eased from one onto the next.",
+        [PathLabel.Calculated] = "An hour where two of JPL's solutions meet, up to 2 km apart: the path is eased from one onto the next.",
     };
 
     /// <summary>The end of Artemis II's path, minutes before the entry into Earth's air: its last second.</summary>
@@ -138,7 +138,7 @@ public static class MissionCatalog
     private static readonly IReadOnlyDictionary<PathLabel, string> ChandrayaanAccuracy = new Dictionary<PathLabel, string>
     {
         [PathLabel.Tracked] = "ISRO's and JPL's navigation, fitted to the tracking. It is shown to within 1 km.",
-        [PathLabel.Calculated] = "An hour where two of the teams' solutions meet, up to 159 km apart: the path is eased from one onto the next.",
+        [PathLabel.Calculated] = "Two of the teams' solutions meet here, up to 159 km apart: the path is eased from one onto the next, and where they are far apart it follows gravity.",
     };
 
     /// <summary>The end of Artemis I's path, 360 km up, 23 minutes before the splashdown: its last second (it ends 0.8 s later).</summary>
@@ -1248,6 +1248,7 @@ public static class MissionCatalog
                       AccuracyOf = new Dictionary<PathLabel, string>
                       {
                           [PathLabel.Tracked] = "NASA's navigation team's path, as flown, fitted to the tracking. It is shown to within 1 km.",
+                          [PathLabel.Calculated] = "Two of the navigation team's solutions meet here, 5 to 230 km apart. The path is worked out by gravity from the good places before and after.",
                       } },
               ] },
 
@@ -1330,7 +1331,7 @@ public static class MissionCatalog
                       AccuracyOf = new Dictionary<PathLabel, string>
                       {
                           [PathLabel.Tracked] = "NASA's and JPL's navigation, fitted to the tracking. It is shown to within 1 km.",
-                          [PathLabel.Calculated] = "An hour where two of the teams' solutions meet, up to 818 km apart on the way out: the path is eased from one onto the next.",
+                          [PathLabel.Calculated] = "The navigation solutions do not agree here, by up to 90 km, or one leaves out the crew's hand flying. The path is worked out by gravity from the good places before and after.",
                           [PathLabel.Predicted] = "April 3 and 4: a forecast made without a burn, as two course corrections were canceled.",
                       } },
               ] },

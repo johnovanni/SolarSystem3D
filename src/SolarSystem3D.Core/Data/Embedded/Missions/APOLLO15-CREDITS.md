@@ -91,30 +91,30 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Endeavour | S-IVB second cutoff (2:55:53.60) | Translunar injection (2:56:03.6) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
 | Endeavour | Translunar injection (2:56:03.6) | Command and service module/S-IVB separation (3:22:27.2) | through both places | 27.1 m/s | 11.0 m/s | 27.9 km apart |
 | Endeavour | Command and service module/S-IVB separation (3:22:27.2) | Command and service module/lunar module ejection from S-IVB (4:18:01.2) | through both places | 7.9 m/s | 1.2 m/s | 14.3 km apart |
-| Endeavour | Command and service module/lunar module ejection from S-IVB (4:18:01.2) | First midcourse correction, ignition (28:40:21.9) | through both places | 9.5 m/s | 0.6 m/s | 346.0 km apart |
-| Endeavour | First midcourse correction, ignition (28:40:21.9) | First midcourse correction, cutoff (28:40:22.7) | a burn: smooth from one row to the next | | | |
-| Endeavour | First midcourse correction, cutoff (28:40:22.7) | Second midcourse correction, ignition (73:31:14.8) | through both places | 4.3 m/s | 2.5 m/s | 529.8 km apart |
-| Endeavour | Second midcourse correction, ignition (73:31:14.8) | Second midcourse correction, cutoff (73:31:15.7) | a burn: smooth from one row to the next | | | |
+| Endeavour | Command and service module/lunar module ejection from S-IVB (4:18:01.2) | First midcourse correction, ignition (28:40:21.9) | through both places | 9.5 m/s | 0.6 m/s | 346.2 km apart |
+| Endeavour | First midcourse correction, ignition (28:40:21.9) | First midcourse correction, cutoff (28:40:22.7) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 25.0 km apart, less the way flown) | | | |
+| Endeavour | First midcourse correction, cutoff (28:40:22.7) | Second midcourse correction, ignition (73:31:14.8) | through both places | 4.3 m/s | 2.5 m/s | 527.0 km apart |
+| Endeavour | Second midcourse correction, ignition (73:31:14.8) | Second midcourse correction, cutoff (73:31:15.7) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 4.3 km apart, less the way flown) | | | |
 | Endeavour | Second midcourse correction, cutoff (73:31:15.7) | Scientific instrument module door jettison (74:06:47.1) | through both places | 9.1 m/s | 9.2 m/s | 19.5 km apart |
 | Endeavour | Scientific instrument module door jettison (74:06:47.1) | Lunar orbit insertion, ignition (78:31:46.7) | through both places | 0.2 m/s | 4.1 m/s | 22.3 km apart |
 | Endeavour | Lunar orbit insertion, ignition (78:31:46.7) | Lunar orbit insertion, cutoff (78:38:25.1) | a burn: smooth from one row to the next | | | |
-| Endeavour | Lunar orbit insertion, cutoff (78:38:25.1) | Descent orbit insertion, ignition (82:39:49.1) | in orbit, 1.9 times round: two halves eased together | not tried (in orbit) |  | 17.2 km apart |
-| Endeavour | Descent orbit insertion, ignition (82:39:49.1) | Descent orbit insertion, cutoff (82:40:13.6) | a burn: smooth from one row to the next | | | |
+| Endeavour | Lunar orbit insertion, cutoff (78:38:25.1) | Descent orbit insertion, ignition (82:39:49.1) | in orbit, 1.9 times round: two halves eased together | not tried (in orbit) |  | 60.3 km apart |
+| Endeavour | Descent orbit insertion, ignition (82:39:49.1) | Descent orbit insertion, cutoff (82:40:13.6) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 2.5 km apart, less the way flown) | | | |
 | Endeavour | Descent orbit insertion, cutoff (82:40:13.6) | tracked from 1971-07-30 01:00 UTC | through both places | 1.8 m/s | 2.5 m/s | 4.9 km apart |
 | Endeavour | tracked from 1971-07-30 01:00 UTC | Circularization, ignition (101:38:59.0) | tracked: NAIF's apollo15-1.bsp (https://naif.jpl.nasa.gov/pub/naif/APOLLO/kernels/spk/), Endeavour in lunar orbit as fitted to its tracking by A. Konopliv (JPL) for M. Davies (RAND), 1971-07-30 01:00 to 08-01 14:30 UTC, but for half an hour from 20:00 on July 30 | | | |
 | Endeavour | Circularization, ignition (101:38:59.0) | tracked from 1971-07-30 20:30 UTC | through both places | 21.0 m/s | 2.1 m/s | 92.0 km apart |
 | Endeavour | tracked from 1971-07-30 20:30 UTC | to 1971-08-01 14:29 UTC | tracked: NAIF's apollo15-1.bsp (https://naif.jpl.nasa.gov/pub/naif/APOLLO/kernels/spk/), Endeavour in lunar orbit as fitted to its tracking by A. Konopliv (JPL) for M. Davies (RAND), 1971-07-30 01:00 to 08-01 14:30 UTC, but for half an hour from 20:00 on July 30 | | | |
-| Endeavour | to 1971-08-01 14:29 UTC | Command and service module plane change, ignition (165:11:32.7) | in orbit, 10.3 times round: two halves eased together | not tried (in orbit) |  | 24.7 km apart |
-| Endeavour | Command and service module plane change, ignition (165:11:32.7) | Command and service module plane change, cutoff (165:11:51.0) | a burn: smooth from one row to the next | | | |
+| Endeavour | to 1971-08-01 14:29 UTC | Command and service module plane change, ignition (165:11:32.7) | in orbit, 10.3 times round: two halves eased together | not tried (in orbit) |  | 24.5 km apart |
+| Endeavour | Command and service module plane change, ignition (165:11:32.7) | Command and service module plane change, cutoff (165:11:51.0) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 2.3 km apart, less the way flown) | | | |
 | Endeavour | Command and service module plane change, cutoff (165:11:51.0) | Docking (173:36:25.5) | in orbit, 4.3 times round: two halves eased together | not tried (in orbit) |  | 35.5 km apart |
 | Endeavour | Docking (173:36:25.5) | Lunar module jettison (179:30:01.4) | in orbit, 3.0 times round: two halves eased together | not tried (in orbit) |  | 15.0 km apart |
-| Endeavour | Lunar module jettison (179:30:01.4) | Shaping maneuver, ignition (221:20:48.0) | in orbit, 21.2 times round: two halves eased together | not tried (in orbit) |  | 13.3 km apart |
-| Endeavour | Shaping maneuver, ignition (221:20:48.0) | Shaping maneuver, cutoff (221:20:51.4) | a burn: smooth from one row to the next | | | |
+| Endeavour | Lunar module jettison (179:30:01.4) | Shaping maneuver, ignition (221:20:48.0) | in orbit, 21.2 times round: two halves eased together | not tried (in orbit) |  | 38.5 km apart |
+| Endeavour | Shaping maneuver, ignition (221:20:48.0) | Shaping maneuver, cutoff (221:20:51.4) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.4 km apart, less the way flown) | | | |
 | Endeavour | Shaping maneuver, cutoff (221:20:51.4) | Subsatellite launch (222:39:29.1) | through both places | 29.0 m/s | 1.7 m/s | 102.7 km apart |
 | Endeavour | Subsatellite launch (222:39:29.1) | Transearth injection, ignition (223:48:45.8) | through both places | 1.7 m/s | 3.7 m/s | 3.1 km apart |
 | Endeavour | Transearth injection, ignition (223:48:45.8) | Transearth injection, cutoff (223:51:06.8) | a burn: smooth from one row to the next | | | |
-| Endeavour | Transearth injection, cutoff (223:51:06.8) | Third midcourse correction, ignition (291:56:49.9) | through both places | 9.2 m/s | 2.8 m/s | 631.8 km apart |
-| Endeavour | Third midcourse correction, ignition (291:56:49.9) | Third midcourse correction, cutoff (291:57:12.2) | a burn: smooth from one row to the next | | | |
+| Endeavour | Transearth injection, cutoff (223:51:06.8) | Third midcourse correction, ignition (291:56:49.9) | through both places | 9.1 m/s | 2.8 m/s | 632.3 km apart |
+| Endeavour | Third midcourse correction, ignition (291:56:49.9) | Third midcourse correction, cutoff (291:57:12.2) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 5.6 km apart, less the way flown) | | | |
 | Endeavour | Third midcourse correction, cutoff (291:57:12.2) | Command module/service module separation (294:43:55.2) | through both places | 3.8 m/s | 9.2 m/s | 54.9 km apart |
 | Endeavour | Command module/service module separation (294:43:55.2) | Entry (294:58:54.7) | through both places | 13.5 m/s | 24.9 m/s | 16.5 km apart |
 | Endeavour | Entry | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |

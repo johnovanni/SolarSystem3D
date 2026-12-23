@@ -14,7 +14,7 @@ import build_apollo_paths as ap
 import build_change_paths as b
 import moon_gravity as mg
 import moon_orbits as mo
-from build_apollo_paths import EARTH, MOON, MOON_GROUND, GroundCurve, hermite, smooth, moon_state
+from build_apollo_paths import EARTH, MOON, MOON_GROUND, GroundCurve, hermite, moon_state
 from build_change_paths import EARTH_GROUND, Coast, MOON_BALL, at_moon, fly_orbit, from_earth, moon_up, newton, orbit, orbits, place_miss, said, speed_for, to_earth, unit, way, way_near_earth, with_speed
 
 DEGREE = 30     # of the Moon's field, for orbits 200 km up
@@ -59,14 +59,16 @@ def in_orbit(t, up, normal, height, low, high, climbing):
 
 
 class Blend:
-    """A long burn: from the coast before it, followed on through it, over to the coast after it, followed back through it, smoothly."""
+    """A long burn: the coast before it, followed on through it, and added to it a cubic that takes it to the place and speed of the coast after it: nearly a steady push. (To ease
+    the one coast into the other instead pushed the craft the wrong way at first and too far at the end, by up to 80 m/s: SS-037.)"""
     def __init__(self, before, after, names, way_):
         self.before, self.after, self.ta, self.tb, self.names, self.way = before, after, before.ta, before.tb, names, way_
 
     def at(self, t):
         t = np.atleast_1d(np.asarray(t, float))
-        u = smooth((t - self.ta) / (self.tb - self.ta))[:, None]
-        return (1 - u) * self.before.at(t) + u * self.after.at(t)
+        apart = lambda x: (self.after.at(np.array([x])) - self.before.at(np.array([x])))[0]
+        nothing, end = np.zeros(3), apart(self.tb)
+        return self.before.at(t) + hermite(t, self.ta, nothing, nothing, self.tb, end, end - apart(self.tb - 1.0))
 
 
 def plane(m):

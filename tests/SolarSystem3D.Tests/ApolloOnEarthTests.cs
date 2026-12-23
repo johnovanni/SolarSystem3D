@@ -142,7 +142,7 @@ public class ApolloOnEarthTests(ITestOutputHelper output)
 
     /// <summary>The departure for the Moon, a midcourse correction and the entry, over the places that the reports print: within 0.01 degrees, their last digit.</summary>
     [Theory]
-    [InlineData("apollo8", "1968-12-21T12:51:00", "2:56:05.5", 21.48, -143.02)]
+    [InlineData("apollo8", "1968-12-21T12:51:00", "2:56:05.5", 21.48, -143.92)]
     [InlineData("apollo8", "1968-12-21T12:51:00", "104:00:08", -5.67, -57.33)]
     [InlineData("apollo8", "1968-12-21T12:51:00", "146:46:12.8", 20.83, -179.89)]
     [InlineData("apollo10", "1969-05-18T16:49:00", "2:39:20.5", -13.63, 159.92)]
@@ -164,7 +164,7 @@ public class ApolloOnEarthTests(ITestOutputHelper output)
     [InlineData("apollo15", "1971-07-26T13:34:00", "291:57:12.2", -38.44, 102.58)]
     [InlineData("apollo15", "1971-07-26T13:34:00", "294:58:54.7", 14.23, -175.02)]
     [InlineData("apollo16", "1972-04-16T17:54:00", "2:39:28", -11.98333, 162.48333)]
-    [InlineData("apollo16", "1972-04-16T17:54:00", "214:35:25", -3.76667, 74.50)]
+    [InlineData("apollo16", "1972-04-16T17:54:00", "214:35:03", -3.76667, 74.53333)] // the burn's start: its end, 22 s later, is printed 353 km aside (inconsistency 125)
     [InlineData("apollo16", "1972-04-16T17:54:00", "265:37:31", -19.86667, -162.13333)]
     [InlineData("apollo17", "1972-12-07T05:33:00", "3:18:28", 5.14, -53.86)]
     [InlineData("apollo17", "1972-12-07T05:33:00", "35:30:02", -17.04, -22.82)]

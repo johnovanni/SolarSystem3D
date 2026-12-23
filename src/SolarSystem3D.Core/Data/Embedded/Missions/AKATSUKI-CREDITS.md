@@ -14,7 +14,7 @@ Horizons' last file runs to 2025-08-24, but from 22:40 UTC on 2025-07-30 it puts
 Horizons' path is a chain of the team's solutions, and where one ends the next can begin up to 118 km away (the largest at Venus, on 2015-12-07 at 02:00, as the
 approach gives way to the orbit). The samples are cut at every jump over 1 km (5 km around the Sun), so that no
 interpolation runs across one, and the pieces are joined below. On the night of the insertion three solutions meet within three hours, one of them 615 km above
-Venus, so from 23:00 to 03:00 TDB the joined path matches none of them: it is drawn **dashed** (Calculated).
+Venus, so from 22:00 to 03:00 TDB the joined path matches none of them: it is drawn **dashed** (Calculated).
 
 ## Sources
 
@@ -25,7 +25,7 @@ Venus, so from 23:00 to 03:00 TDB the joined path matches none of them: it is dr
 | -5 | 2010-12-03 00:00 | Tracked | JPL Horizons: the navigation team's reconstruction | Venus |
 | -5 | 2010-12-11 00:00 | Tracked | JPL Horizons: the navigation team's reconstruction | Sun |
 | -5 | 2015-11-29 00:00 | Tracked | JPL Horizons: the navigation team's reconstruction | Venus |
-| -5 | 2015-12-06 23:00 | Calculated | JPL Horizons: the navigation team's reconstruction, joined where its solutions meet | Venus |
+| -5 | 2015-12-06 22:00 | Calculated | JPL Horizons: the navigation team's reconstruction, joined where its solutions meet | Venus |
 | -5 | 2015-12-07 03:00 | Tracked | JPL Horizons: the navigation team's reconstruction | Venus |
 | -5 | 2024-04-26 00:00 | Predicted | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost | Venus |
 
@@ -254,8 +254,6 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2015-12-07 02:02 | JPL Horizons: the navigation team's reconstruction, joined where its solutions meet, from Venus | JPL Horizons: the navigation team's reconstruction, joined where its solutions meet, from Venus | 118 km | 0.0 days before |
 | 2015-12-10 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.8 km | 1.0 days before |
 | 2015-12-17 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.2 km | 1.0 days before |
-| 2015-12-20 14:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 21.5 km | 1.0 days before |
-| 2015-12-31 00:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.5 km | 1.0 days before |
 | 2016-01-14 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.2 km | 1.0 days before |
 | 2016-01-20 17:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.4 km | 1.0 days before |
 | 2016-02-03 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.2 km | 1.0 days before |
@@ -264,28 +262,20 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2016-02-24 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 13.6 km | 1.0 days before |
 | 2016-03-02 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.2 km | 1.0 days before |
 | 2016-03-09 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 11.1 km | 1.0 days before |
-| 2016-03-14 10:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 915 m | 1.0 days before |
-| 2016-03-16 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.6 km | 0.9 days before |
+| 2016-03-16 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.6 km | 1.0 days before |
 | 2016-03-23 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 8.8 km | 1.0 days before |
-| 2016-03-24 21:27 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 13.0 km | 0.8 days before |
 | 2016-03-30 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 16.5 km | 1.0 days before |
-| 2016-04-04 07:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 22.4 km | 1.0 days before |
 | 2016-04-06 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.6 km | 1.0 days before |
 | 2016-04-13 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.6 km | 1.0 days before |
-| 2016-04-15 03:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 10.1 km | 0.9 days before |
 | 2016-04-20 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.9 km | 1.0 days before |
-| 2016-04-26 00:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 412 m | 1.0 days before |
 | 2016-05-11 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.4 km | 1.0 days before |
 | 2016-05-25 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.1 km | 1.0 days before |
 | 2016-05-28 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.0 km | 1.0 days before |
 | 2016-06-22 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.4 km | 1.0 days before |
 | 2016-07-05 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.5 km | 1.0 days before |
-| 2016-07-12 07:27 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.5 km | 1.0 days before |
 | 2016-07-20 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.3 km | 1.0 days before |
-| 2016-07-23 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 16.9 km | 1.0 days before |
 | 2016-07-27 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 34.0 km | 1.0 days before |
-| 2016-08-02 22:37 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.7 km | 1.0 days before |
-| 2016-08-04 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.8 km | 0.7 days before |
+| 2016-08-04 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.8 km | 1.0 days before |
 | 2016-08-10 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.9 km | 1.0 days before |
 | 2016-08-17 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.8 km | 1.0 days before |
 | 2016-08-24 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.1 km | 1.0 days before |
@@ -297,10 +287,7 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2016-10-05 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.7 km | 1.0 days before |
 | 2016-10-12 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.7 km | 1.0 days before |
 | 2016-10-27 05:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.0 km | 1.0 days before |
-| 2016-10-30 03:07 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.9 km | 1.0 days before |
-| 2016-11-09 22:52 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 10.2 km | 1.0 days before |
 | 2016-11-15 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.9 km | 1.0 days before |
-| 2016-11-20 18:27 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.0 km | 1.0 days before |
 | 2016-11-23 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.8 km | 1.0 days before |
 | 2016-12-07 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.0 km | 1.0 days before |
 | 2016-12-21 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.1 km | 1.0 days before |
@@ -310,10 +297,7 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2017-01-25 08:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.0 km | 1.0 days before |
 | 2017-02-01 10:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.2 km | 1.0 days before |
 | 2017-02-08 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 15.7 km | 1.0 days before |
-| 2017-02-16 22:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.1 km | 1.0 days before |
-| 2017-02-27 18:27 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.7 km | 1.0 days before |
-| 2017-02-28 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.9 km | 0.2 days before |
-| 2017-03-10 14:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.5 km | 1.0 days before |
+| 2017-02-28 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.9 km | 1.0 days before |
 | 2017-03-14 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.2 km | 1.0 days before |
 | 2017-03-28 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.4 km | 1.0 days before |
 | 2017-04-05 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.2 km | 1.0 days before |
@@ -323,12 +307,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2017-05-08 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.2 km | 1.0 days before |
 | 2017-05-17 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.2 km | 1.0 days before |
 | 2017-05-24 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.4 km | 1.0 days before |
-| 2017-06-06 18:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.6 km | 1.0 days before |
 | 2017-06-14 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.5 km | 1.0 days before |
-| 2017-06-17 14:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.4 km | 1.0 days before |
 | 2017-06-21 02:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.0 km | 1.0 days before |
 | 2017-06-28 01:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.1 km | 1.0 days before |
-| 2017-06-28 09:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.9 km | 0.2 days before |
 | 2017-07-12 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.4 km | 1.0 days before |
 | 2017-07-19 01:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.7 km | 1.0 days before |
 | 2017-07-27 02:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.8 km | 1.0 days before |
@@ -339,12 +320,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2017-08-30 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 21.5 km | 1.0 days before |
 | 2017-09-06 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.2 km | 1.0 days before |
 | 2017-09-20 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 26.8 km | 1.0 days before |
-| 2017-09-24 14:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.3 km | 1.0 days before |
 | 2017-09-27 02:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 10.4 km | 1.0 days before |
 | 2017-10-04 01:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.1 km | 1.0 days before |
-| 2017-10-05 09:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 10.2 km | 0.7 days before |
 | 2017-10-11 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.8 km | 1.0 days before |
-| 2017-10-16 05:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.1 km | 1.0 days before |
 | 2017-10-18 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.0 km | 1.0 days before |
 | 2017-10-23 05:42 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 17.6 km | 1.0 days before |
 | 2017-11-20 05:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.1 km | 1.0 days before |
@@ -353,13 +331,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2017-12-12 05:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.6 km | 1.0 days before |
 | 2017-12-20 05:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.2 km | 1.0 days before |
 | 2017-12-28 04:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.2 km | 1.0 days before |
-| 2018-01-12 09:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.0 km | 1.0 days before |
 | 2018-01-22 06:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.7 km | 1.0 days before |
-| 2018-01-23 05:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 13.7 km | 0.5 days before |
 | 2018-01-31 04:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 11.1 km | 1.0 days before |
-| 2018-02-03 00:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.6 km | 1.0 days before |
 | 2018-02-07 07:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.3 km | 1.0 days before |
-| 2018-02-13 21:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 131 m | 1.0 days before |
 | 2018-02-22 04:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 15.3 km | 1.0 days before |
 | 2018-03-01 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 15.0 km | 1.0 days before |
 | 2018-03-07 02:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.2 km | 1.0 days before |
@@ -369,13 +343,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2018-04-11 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.8 km | 1.0 days before |
 | 2018-04-18 10:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.9 km | 1.0 days before |
 | 2018-04-30 10:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.6 km | 1.0 days before |
-| 2018-05-02 04:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.6 km | 0.9 days before |
 | 2018-05-09 10:42 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.2 km | 1.0 days before |
-| 2018-05-13 00:37 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 21.9 km | 1.0 days before |
 | 2018-05-23 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 8.7 km | 1.0 days before |
-| 2018-05-23 20:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 16.3 km | 0.3 days before |
 | 2018-05-30 11:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.2 km | 1.0 days before |
-| 2018-06-03 16:27 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.3 km | 1.0 days before |
 | 2018-06-06 11:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.8 km | 1.0 days before |
 | 2018-06-18 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 33.0 km | 1.0 days before |
 | 2018-06-27 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 10.4 km | 1.0 days before |
@@ -384,13 +354,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2018-07-18 11:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.5 km | 1.0 days before |
 | 2018-07-25 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 16.0 km | 1.0 days before |
 | 2018-08-15 09:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.9 km | 1.0 days before |
-| 2018-08-20 00:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.1 km | 1.0 days before |
 | 2018-08-22 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.7 km | 1.0 days before |
 | 2018-08-28 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.9 km | 1.0 days before |
-| 2018-08-30 20:07 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 26.3 km | 1.0 days before |
 | 2018-09-05 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.4 km | 1.0 days before |
-| 2018-09-10 15:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 21.0 km | 1.0 days before |
-| 2018-09-21 11:52 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.0 km | 1.0 days before |
 | 2018-09-25 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.0 km | 1.0 days before |
 | 2018-10-03 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.0 km | 1.0 days before |
 | 2018-10-17 07:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.8 km | 1.0 days before |
@@ -399,12 +365,8 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2018-11-20 04:42 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.0 km | 1.0 days before |
 | 2018-11-28 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.8 km | 1.0 days before |
 | 2018-12-04 22:42 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.4 km | 1.0 days before |
-| 2018-12-07 19:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.0 km | 1.0 days before |
 | 2018-12-12 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.2 km | 1.0 days before |
-| 2018-12-18 15:27 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 22.4 km | 1.0 days before |
-| 2018-12-29 10:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 21.7 km | 1.0 days before |
 | 2019-01-09 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.2 km | 1.0 days before |
-| 2019-01-09 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.0 km | 0.1 days before |
 | 2019-01-16 02:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 21.9 km | 1.0 days before |
 | 2019-01-21 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.0 km | 1.0 days before |
 | 2019-01-28 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 35.7 km | 1.0 days before |
@@ -414,42 +376,30 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2019-03-04 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 11.8 km | 1.0 days before |
 | 2019-03-11 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 11.4 km | 1.0 days before |
 | 2019-03-19 05:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 12.8 km | 1.0 days before |
-| 2019-03-27 14:42 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.5 km | 1.0 days before |
 | 2019-04-03 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.2 km | 1.0 days before |
-| 2019-04-07 10:52 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 16.0 km | 1.0 days before |
 | 2019-04-10 03:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.1 km | 1.0 days before |
 | 2019-04-17 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.3 km | 1.0 days before |
-| 2019-04-18 06:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 16.9 km | 0.6 days before |
 | 2019-04-24 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.0 km | 1.0 days before |
-| 2019-04-29 02:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.4 km | 1.0 days before |
 | 2019-05-06 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.2 km | 1.0 days before |
 | 2019-05-15 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.3 km | 1.0 days before |
 | 2019-05-22 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.4 km | 1.0 days before |
 | 2019-06-19 07:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.2 km | 1.0 days before |
 | 2019-07-03 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 8.0 km | 1.0 days before |
 | 2019-07-10 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 14.1 km | 1.0 days before |
-| 2019-07-15 10:07 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 458 m | 1.0 days before |
 | 2019-07-17 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 31.5 km | 1.0 days before |
 | 2019-07-24 08:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 33.4 km | 1.0 days before |
-| 2019-07-26 06:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 10.5 km | 1.0 days before |
 | 2019-07-31 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 8.8 km | 1.0 days before |
-| 2019-08-06 01:42 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 12.1 km | 1.0 days before |
-| 2019-08-16 21:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.0 km | 1.0 days before |
 | 2019-09-11 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.2 km | 1.0 days before |
 | 2019-09-17 07:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.0 km | 1.0 days before |
 | 2019-10-09 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 8.8 km | 1.0 days before |
 | 2019-10-15 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.8 km | 1.0 days before |
 | 2019-10-23 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.3 km | 1.0 days before |
 | 2019-10-30 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.9 km | 1.0 days before |
-| 2019-11-02 05:27 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 404 m | 1.0 days before |
 | 2019-11-06 07:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.0 km | 1.0 days before |
 | 2019-11-12 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.8 km | 1.0 days before |
-| 2019-11-13 01:52 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.2 km | 0.5 days before |
 | 2019-11-20 07:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 10.9 km | 1.0 days before |
-| 2019-11-23 21:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.5 km | 1.0 days before |
 | 2019-11-27 07:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 12.9 km | 1.0 days before |
 | 2019-12-03 04:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.9 km | 1.0 days before |
-| 2019-12-04 17:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 526 m | 0.8 days before |
 | 2019-12-11 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.7 km | 1.0 days before |
 | 2020-01-07 07:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 8.2 km | 1.0 days before |
 | 2020-01-15 09:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.7 km | 1.0 days before |
@@ -458,12 +408,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2020-02-03 10:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 20.2 km | 1.0 days before |
 | 2020-02-11 10:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.8 km | 1.0 days before |
 | 2020-02-25 10:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.9 km | 1.0 days before |
-| 2020-03-01 21:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.0 km | 1.0 days before |
-| 2020-03-03 06:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.0 km | 0.7 days before |
+| 2020-03-03 06:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.0 km | 1.0 days before |
 | 2020-03-11 06:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.7 km | 1.0 days before |
-| 2020-03-12 16:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.1 km | 0.7 days before |
 | 2020-03-17 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.0 km | 1.0 days before |
-| 2020-03-23 12:42 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 628 m | 1.0 days before |
 | 2020-04-01 09:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 10.2 km | 1.0 days before |
 | 2020-04-07 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 34.4 km | 1.0 days before |
 | 2020-04-21 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.6 km | 1.0 days before |
@@ -471,11 +418,8 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2020-05-19 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.6 km | 1.0 days before |
 | 2020-06-03 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.0 km | 1.0 days before |
 | 2020-06-17 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.7 km | 1.0 days before |
-| 2020-06-19 16:52 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.5 km | 1.0 days before |
 | 2020-06-23 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.6 km | 1.0 days before |
-| 2020-06-30 12:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.8 km | 1.0 days before |
 | 2020-07-08 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 13.9 km | 1.0 days before |
-| 2020-07-11 08:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.0 km | 1.0 days before |
 | 2020-07-15 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 12.9 km | 1.0 days before |
 | 2020-07-21 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 13.2 km | 1.0 days before |
 | 2020-07-29 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.5 km | 1.0 days before |
@@ -488,10 +432,7 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2020-09-16 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.0 km | 1.0 days before |
 | 2020-09-25 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.5 km | 1.0 days before |
 | 2020-10-01 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.5 km | 1.0 days before |
-| 2020-10-07 12:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.6 km | 1.0 days before |
-| 2020-10-18 09:57 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 12.4 km | 1.0 days before |
 | 2020-10-28 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.4 km | 1.0 days before |
-| 2020-10-29 07:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.5 km | 0.6 days before |
 | 2020-11-04 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.2 km | 1.0 days before |
 | 2020-11-18 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.2 km | 1.0 days before |
 | 2020-11-25 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.7 km | 1.0 days before |
@@ -502,27 +443,19 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2020-12-25 03:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.1 km | 1.0 days before |
 | 2021-01-06 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 26.3 km | 1.0 days before |
 | 2021-01-12 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 20.9 km | 1.0 days before |
-| 2021-01-15 06:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 818 m | 1.0 days before |
 | 2021-01-19 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 38.5 km | 1.0 days before |
-| 2021-01-26 05:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 11.7 km | 1.0 days before |
 | 2021-01-28 04:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 41.9 km | 1.0 days before |
 | 2021-02-03 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.3 km | 1.0 days before |
-| 2021-02-06 03:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 19.2 km | 1.0 days before |
 | 2021-02-08 05:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 13.2 km | 1.0 days before |
 | 2021-02-16 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 8.8 km | 1.0 days before |
-| 2021-02-17 01:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.3 km | 0.4 days before |
 | 2021-03-03 06:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.3 km | 1.0 days before |
 | 2021-03-10 06:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.9 km | 1.0 days before |
 | 2021-03-17 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.5 km | 1.0 days before |
 | 2021-04-07 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.0 km | 1.0 days before |
 | 2021-04-14 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.4 km | 1.0 days before |
-| 2021-05-06 00:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 842 m | 1.0 days before |
 | 2021-05-12 02:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.3 km | 1.0 days before |
-| 2021-05-16 22:42 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 19.5 km | 1.0 days before |
 | 2021-05-26 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.4 km | 1.0 days before |
-| 2021-05-27 20:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 23.3 km | 0.9 days before |
 | 2021-06-02 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 40.8 km | 1.0 days before |
-| 2021-06-07 18:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.4 km | 1.0 days before |
 | 2021-06-10 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 15.9 km | 1.0 days before |
 | 2021-06-16 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 13.0 km | 1.0 days before |
 | 2021-06-23 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 69.5 km | 1.0 days before |
@@ -534,14 +467,10 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2021-08-03 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 23.9 km | 1.0 days before |
 | 2021-08-10 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 10.9 km | 1.0 days before |
 | 2021-08-17 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.4 km | 1.0 days before |
-| 2021-08-24 17:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.0 km | 1.0 days before |
-| 2021-08-25 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.6 km | 0.3 days before |
-| 2021-09-04 15:52 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 21.9 km | 1.0 days before |
-| 2021-09-06 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.4 km | 0.8 days before |
+| 2021-08-25 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.6 km | 1.0 days before |
+| 2021-09-06 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.4 km | 1.0 days before |
 | 2021-09-14 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.2 km | 1.0 days before |
-| 2021-09-15 13:27 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 24.9 km | 0.7 days before |
 | 2021-09-20 07:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 24.9 km | 1.0 days before |
-| 2021-09-26 11:27 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 8.2 km | 1.0 days before |
 | 2021-09-29 08:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 44.3 km | 1.0 days before |
 | 2021-10-06 05:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 17.7 km | 1.0 days before |
 | 2021-10-13 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 18.0 km | 1.0 days before |
@@ -552,14 +481,10 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2021-11-24 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.2 km | 1.0 days before |
 | 2021-12-01 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.0 km | 1.0 days before |
 | 2021-12-07 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.5 km | 1.0 days before |
-| 2021-12-13 10:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.2 km | 1.0 days before |
 | 2021-12-15 08:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.5 km | 1.0 days before |
-| 2021-12-24 09:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 18.8 km | 1.0 days before |
 | 2021-12-27 04:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 13.8 km | 1.0 days before |
-| 2022-01-04 06:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 22.2 km | 1.0 days before |
-| 2022-01-05 06:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.6 km | 0.5 days before |
+| 2022-01-05 06:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.6 km | 1.0 days before |
 | 2022-01-12 05:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.7 km | 1.0 days before |
-| 2022-01-15 04:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.1 km | 1.0 days before |
 | 2022-01-19 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.0 km | 1.0 days before |
 | 2022-01-25 02:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.4 km | 1.0 days before |
 | 2022-02-01 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.6 km | 1.0 days before |
@@ -570,15 +495,11 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2022-03-16 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.9 km | 1.0 days before |
 | 2022-03-22 03:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.2 km | 1.0 days before |
 | 2022-03-30 03:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 38.0 km | 1.0 days before |
-| 2022-04-03 03:37 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 510 m | 1.0 days before |
 | 2022-04-06 03:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 38.2 km | 1.0 days before |
 | 2022-04-13 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.3 km | 1.0 days before |
-| 2022-04-14 02:07 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 11.8 km | 0.5 days before |
 | 2022-04-19 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 42.6 km | 1.0 days before |
-| 2022-04-24 23:42 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 14.7 km | 1.0 days before |
 | 2022-04-27 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 21.8 km | 1.0 days before |
-| 2022-05-05 21:52 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.6 km | 1.0 days before |
-| 2022-05-06 02:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.1 km | 0.1 days before |
+| 2022-05-06 02:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.1 km | 1.0 days before |
 | 2022-05-24 01:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.0 km | 1.0 days before |
 | 2022-06-01 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.5 km | 1.0 days before |
 | 2022-06-15 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.0 km | 1.0 days before |
@@ -587,15 +508,11 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2022-07-06 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.0 km | 1.0 days before |
 | 2022-07-13 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.2 km | 1.0 days before |
 | 2022-07-19 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 24.5 km | 1.0 days before |
-| 2022-07-22 20:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 387 m | 1.0 days before |
 | 2022-07-27 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 21.6 km | 1.0 days before |
 | 2022-08-02 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.5 km | 1.0 days before |
-| 2022-08-02 19:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.9 km | 0.3 days before |
 | 2022-08-09 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 10.3 km | 1.0 days before |
-| 2022-08-13 16:52 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 10.6 km | 1.0 days before |
 | 2022-08-17 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 15.7 km | 1.0 days before |
 | 2022-08-24 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.8 km | 1.0 days before |
-| 2022-08-24 14:52 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 914 m | 0.2 days before |
 | 2022-08-30 02:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.7 km | 1.0 days before |
 | 2022-09-06 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.6 km | 1.0 days before |
 | 2022-09-14 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.0 km | 1.0 days before |
@@ -605,13 +522,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2022-10-10 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.5 km | 1.0 days before |
 | 2022-10-14 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 22.0 km | 1.0 days before |
 | 2022-11-09 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 21.9 km | 1.0 days before |
-| 2022-11-10 13:57 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 545 m | 0.7 days before |
-| 2022-11-21 12:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.8 km | 1.0 days before |
-| 2022-11-23 08:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 12.4 km | 0.9 days before |
+| 2022-11-23 08:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 12.4 km | 1.0 days before |
 | 2022-11-30 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 14.5 km | 1.0 days before |
-| 2022-12-02 09:57 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.7 km | 1.0 days before |
 | 2022-12-07 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 33.6 km | 1.0 days before |
-| 2022-12-13 08:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 628 m | 1.0 days before |
 | 2022-12-19 06:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.8 km | 1.0 days before |
 | 2022-12-26 06:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 28.0 km | 1.0 days before |
 | 2023-01-11 07:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.1 km | 1.0 days before |
@@ -620,13 +533,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2023-02-08 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.3 km | 1.0 days before |
 | 2023-02-21 09:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 11.3 km | 1.0 days before |
 | 2023-02-28 09:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.4 km | 1.0 days before |
-| 2023-03-01 07:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 346 m | 0.5 days before |
 | 2023-03-08 09:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.2 km | 1.0 days before |
-| 2023-03-12 05:52 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.8 km | 1.0 days before |
 | 2023-03-22 08:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.7 km | 1.0 days before |
-| 2023-03-23 03:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.9 km | 0.4 days before |
 | 2023-03-29 08:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.6 km | 1.0 days before |
-| 2023-04-03 01:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 49 m | 1.0 days before |
 | 2023-04-05 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.6 km | 1.0 days before |
 | 2023-04-11 11:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 8.9 km | 1.0 days before |
 | 2023-04-19 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 6.6 km | 1.0 days before |
@@ -637,14 +546,10 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2023-05-23 11:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.4 km | 1.0 days before |
 | 2023-06-07 03:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.7 km | 1.0 days before |
 | 2023-06-14 07:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 15.3 km | 1.0 days before |
-| 2023-06-20 00:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 318 m | 1.0 days before |
-| 2023-06-21 04:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.5 km | 0.6 days before |
-| 2023-06-30 23:07 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.0 km | 1.0 days before |
+| 2023-06-21 04:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.5 km | 1.0 days before |
 | 2023-07-04 06:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.0 km | 1.0 days before |
-| 2023-07-11 20:42 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.4 km | 1.0 days before |
-| 2023-07-13 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.5 km | 0.7 days before |
+| 2023-07-13 06:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.5 km | 1.0 days before |
 | 2023-07-19 08:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 8.0 km | 1.0 days before |
-| 2023-07-22 18:57 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 804 m | 1.0 days before |
 | 2023-08-01 05:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.7 km | 1.0 days before |
 | 2023-08-15 07:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 5.7 km | 1.0 days before |
 | 2023-08-30 04:42 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 11.7 km | 1.0 days before |
@@ -653,15 +558,11 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2023-09-18 02:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 43.6 km | 1.0 days before |
 | 2023-09-27 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.7 km | 1.0 days before |
 | 2023-10-02 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.3 km | 1.0 days before |
-| 2023-10-08 18:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 718 m | 1.0 days before |
 | 2023-10-11 04:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 15.3 km | 1.0 days before |
 | 2023-10-18 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.9 km | 1.0 days before |
-| 2023-10-19 16:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 12.2 km | 0.8 days before |
 | 2023-10-24 03:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.5 km | 1.0 days before |
-| 2023-10-30 13:52 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 13.0 km | 1.0 days before |
-| 2023-10-31 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.8 km | 0.3 days before |
+| 2023-10-31 03:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.8 km | 1.0 days before |
 | 2023-11-06 22:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.6 km | 1.0 days before |
-| 2023-11-10 12:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.9 km | 1.0 days before |
 | 2023-11-14 01:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 15.6 km | 1.0 days before |
 | 2023-11-20 01:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 9.9 km | 1.0 days before |
 | 2023-11-29 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.3 km | 1.0 days before |
@@ -672,15 +573,11 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2024-01-03 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 45.1 km | 1.0 days before |
 | 2024-01-17 01:22 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.8 km | 1.0 days before |
 | 2024-01-23 03:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.6 km | 1.0 days before |
-| 2024-01-27 11:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.0 km | 1.0 days before |
 | 2024-01-31 03:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.5 km | 1.0 days before |
 | 2024-02-06 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.8 km | 1.0 days before |
-| 2024-02-07 09:17 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 20.4 km | 0.6 days before |
 | 2024-02-14 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.4 km | 1.0 days before |
-| 2024-02-18 06:47 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 17.7 km | 1.0 days before |
-| 2024-02-19 03:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.2 km | 0.4 days before |
+| 2024-02-19 03:12 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.2 km | 1.0 days before |
 | 2024-02-28 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 1.4 km | 1.0 days before |
-| 2024-02-29 05:07 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.5 km | 0.5 days before |
 | 2024-03-05 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 4.7 km | 1.0 days before |
 | 2024-03-12 04:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 3.5 km | 1.0 days before |
 | 2024-03-18 05:02 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 2.6 km | 1.0 days before |
@@ -691,24 +588,8 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | 2024-04-24 04:32 | JPL Horizons: the navigation team's reconstruction, from Venus | JPL Horizons: the navigation team's reconstruction, from Venus | 7.1 km | 1.0 days before |
 | 2024-04-26 07:02 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 1.3 km | 0.1 days before |
 | 2024-05-09 00:02 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 11.4 km | 1.0 days before |
-| 2024-05-17 03:37 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 4.3 km | 1.0 days before |
-| 2024-05-28 01:52 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 22.1 km | 1.0 days before |
-| 2024-06-07 23:17 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 21.8 km | 1.0 days before |
-| 2024-06-18 21:27 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 4.3 km | 1.0 days before |
-| 2024-09-04 20:02 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 5.3 km | 1.0 days before |
-| 2024-09-15 18:12 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 25.2 km | 1.0 days before |
-| 2024-09-26 15:37 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 21.3 km | 1.0 days before |
-| 2024-10-07 14:02 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 3.1 km | 1.0 days before |
-| 2024-12-24 12:27 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 2.9 km | 1.0 days before |
-| 2025-01-04 10:37 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 19.5 km | 1.0 days before |
-| 2025-01-15 08:02 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 16.8 km | 1.0 days before |
-| 2025-01-26 06:17 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 1.6 km | 1.0 days before |
-| 2025-04-14 04:52 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 1.8 km | 1.0 days before |
-| 2025-04-25 02:57 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 11.4 km | 1.0 days before |
-| 2025-05-06 00:27 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 9.2 km | 1.0 days before |
-| 2025-05-16 22:52 | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | JPL Horizons: JAXA's preliminary solution and prediction, after contact was lost, from Venus | 380 m | 1.0 days before |
 
-Beside a world, 460 more joins were moved by 118 km at most; those of 10 m or less are not in the table.
+Beside a world, 341 more joins were moved by 118 km at most; those of 10 m or less are not in the table.
 
 ## Closest approaches
 

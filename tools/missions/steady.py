@@ -93,10 +93,30 @@ def spans(places, wrong):
     return out
 
 
-def mend(s, center, a, b):
-    """Replaces the samples between two moments by the craft followed under gravity from both, the one eased into the other. Returns how far the two are apart at
-    their closest (km), and the most the samples were moved."""
+def met_early(s, center, k, moment):
+    """For a burn at 'moment', between the samples k and k + 1, where the solution before it was early or late in its orbit: the craft at sample k as the solution after the
+    burn has its place, with the speed the solution before has where it passes closest to that place, a little earlier or later."""
+    place = s.km[k + 1] - s.speed[k + 1] * (s.t[k + 1] - moment) - s.speed[k] * (moment - s.t[k])
+    own, late = state(s, k), 0.0
+    for _ in range(20):
+        now = gravity.follow(s.t[k], own, s.t[k] + late, center) if late else own
+        more = float((place - now[:3]) @ now[3:] / (now[3:] @ now[3:]))
+        late += more
+        if abs(more) < 1e-3:
+            break
+    return np.r_[place, now[3:]]
+
+
+def mend(s, center, a, b, burn=None):
+    """Replaces the samples between two moments by the craft followed under gravity from both, the one eased into the other. burn: the moment of one just after b,
+    where the solutions meet: then the end is met_early's. Returns how far the two are apart at their closest (km), and the most the samples were moved."""
     ready()
+    if burn is not None:
+        k = int(np.searchsorted(s.t, burn)) - 1
+        was = state(s, k)
+        s.km[k], s.speed[k] = np.split(met_early(s, center, k, burn), 2)
+        apart, moved = mend(s, center, a, s.t[k])
+        return apart, max(moved, float(np.linalg.norm(s.km[k] - was[:3])))
     i, j = int(np.searchsorted(s.t, a - 1e-3)), int(np.searchsorted(s.t, b + 1e-3)) - 1
     if i < 1 or j > len(s.t) - 2 or j - i < 2:
         raise SystemExit("steady: a place at the end of the samples")

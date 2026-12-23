@@ -86,37 +86,37 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Yankee Clipper | S-IVB second cutoff (2:53:03.9) | Command and service module/S-IVB separation (3:18:04.9) | through both places | 8.4 m/s | 19.4 m/s | 19.0 km apart |
 | Yankee Clipper | Command and service module/S-IVB separation (3:18:04.9) | Docking (with Intrepid, on the S-IVB) (3:26:53.3) | through both places | 16.2 m/s | 13.7 m/s | 7.9 km apart |
 | Yankee Clipper | Docking (with Intrepid, on the S-IVB) (3:26:53.3) | Spacecraft/S-IVB separation (ejection) (4:13:00.9) | through both places | 15.0 m/s | 6.6 m/s | 29.4 km apart |
-| Yankee Clipper | Spacecraft/S-IVB separation (ejection) (4:13:00.9) | First midcourse correction, ignition (30:52:44.4) | through both places | 7.4 m/s | 0.5 m/s | 302.8 km apart |
-| Yankee Clipper | First midcourse correction, ignition (30:52:44.4) | First midcourse correction, cutoff (30:52:53.6) | a burn: smooth from one row to the next | | | |
+| Yankee Clipper | Spacecraft/S-IVB separation (ejection) (4:13:00.9) | First midcourse correction, ignition (30:52:44.4) | through both places | 7.3 m/s | 0.5 m/s | 299.3 km apart |
+| Yankee Clipper | First midcourse correction, ignition (30:52:44.4) | First midcourse correction, cutoff (30:52:53.6) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 8.7 km apart, less the way flown) | | | |
 | Yankee Clipper | First midcourse correction, cutoff (30:52:53.6) | Lunar orbit insertion, ignition (83:25:23.4) | through both places | 0.3 m/s | 3.4 m/s | 284.8 km apart |
 | Yankee Clipper | Lunar orbit insertion, ignition (83:25:23.4) | Lunar orbit insertion, cutoff (83:31:15.7) | a burn: smooth from one row to the next | | | |
-| Yankee Clipper | Lunar orbit insertion, cutoff (83:31:15.7) | Lunar orbit circularization, ignition (87:48:48.1) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 89.4 km apart |
-| Yankee Clipper | Lunar orbit circularization, ignition (87:48:48.1) | Lunar orbit circularization, cutoff (87:49:05) | a burn: smooth from one row to the next | | | |
+| Yankee Clipper | Lunar orbit insertion, cutoff (83:31:15.7) | Lunar orbit circularization, ignition (87:48:48.1) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 80.5 km apart |
+| Yankee Clipper | Lunar orbit circularization, ignition (87:48:48.1) | Lunar orbit circularization, cutoff (87:49:05) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.6 km apart, less the way flown) | | | |
 | Yankee Clipper | Lunar orbit circularization, cutoff (87:49:05) | Undocking (107:54:02.3) | in orbit, 10.2 times round: two halves eased together | not tried (in orbit) |  | 13.5 km apart |
-| Yankee Clipper | Undocking (107:54:02.3) | Separation, ignition (108:24:36.8) | through both places | 5.6 m/s | 0.8 m/s | 4.0 km apart |
-| Yankee Clipper | Separation, ignition (108:24:36.8) | Separation, cutoff (108:24:51.2) | a burn: smooth from one row to the next | | | |
+| Yankee Clipper | Undocking (107:54:02.3) | Separation, ignition (108:24:36.8) | through both places | 6.0 m/s | 0.9 m/s | 4.3 km apart |
+| Yankee Clipper | Separation, ignition (108:24:36.8) | Separation, cutoff (108:24:51.2) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.7 km apart, less the way flown) | | | |
 | Yankee Clipper | Separation, cutoff (108:24:51.2) | Command and service module plane change, ignition (119:47:13.2) | in orbit, 5.7 times round: two halves eased together | not tried (in orbit) |  | 7.2 km apart |
 | Yankee Clipper | Command and service module plane change, ignition (119:47:13.2) | Command and service module plane change, end of the burn (119:47:31.4) | a burn: smooth from one row to the next | | | |
 | Yankee Clipper | Command and service module plane change, end of the burn (119:47:31.4) | Docking (145:36:20.2) | in orbit, 13.0 times round: two halves eased together | not tried (in orbit) |  | 82.3 km apart |
 | Yankee Clipper | Docking (145:36:20.2) | Command and service module/ascent stage separation (148:04:30.9) | in orbit, 1.2 times round: two halves eased together | not tried (in orbit) |  | 5.7 km apart |
-| Yankee Clipper | Command and service module/ascent stage separation (148:04:30.9) | Plane change, ignition (159:04:45.5) | in orbit, 5.6 times round: two halves eased together | not tried (in orbit) |  | 2.7 km apart |
-| Yankee Clipper | Plane change, ignition (159:04:45.5) | Plane change, cutoff (159:05:04.8) | a burn: smooth from one row to the next | | | |
+| Yankee Clipper | Command and service module/ascent stage separation (148:04:30.9) | Plane change, ignition (159:04:45.5) | in orbit, 5.6 times round: two halves eased together | not tried (in orbit) |  | 18.0 km apart |
+| Yankee Clipper | Plane change, ignition (159:04:45.5) | Plane change, cutoff (159:05:04.8) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 1.2 km apart, less the way flown) | | | |
 | Yankee Clipper | Plane change, cutoff (159:05:04.8) | Transearth injection, ignition (172:27:16.8) | in orbit, 6.8 times round: two halves eased together | not tried (in orbit) |  | 26.2 km apart |
 | Yankee Clipper | Transearth injection, ignition (172:27:16.8) | Transearth injection, cutoff (172:29:27.1) | a burn: smooth from one row to the next | | | |
-| Yankee Clipper | Transearth injection, cutoff (172:29:27.1) | Second midcourse correction, ignition (188:27:15.8) | through both places | 4.9 m/s | 0.3 m/s | 103.0 km apart |
-| Yankee Clipper | Second midcourse correction, ignition (188:27:15.8) | Second midcourse correction, cutoff (188:27:20.2) | a burn: smooth from one row to the next | | | |
-| Yankee Clipper | Second midcourse correction, cutoff (188:27:20.2) | Third midcourse correction, ignition (241:21:59.7) | through both places | 0.3 m/s | 4.0 m/s | 328.7 km apart |
-| Yankee Clipper | Third midcourse correction, ignition (241:21:59.7) | Third midcourse correction, cutoff (241:22:05.4) | a burn: smooth from one row to the next | | | |
+| Yankee Clipper | Transearth injection, cutoff (172:29:27.1) | Second midcourse correction, ignition (188:27:15.8) | through both places | 5.1 m/s | 0.4 m/s | 112.6 km apart |
+| Yankee Clipper | Second midcourse correction, ignition (188:27:15.8) | Second midcourse correction, cutoff (188:27:20.2) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 10.0 km apart, less the way flown) | | | |
+| Yankee Clipper | Second midcourse correction, cutoff (188:27:20.2) | Third midcourse correction, ignition (241:21:59.7) | through both places | 0.3 m/s | 4.1 m/s | 329.2 km apart |
+| Yankee Clipper | Third midcourse correction, ignition (241:21:59.7) | Third midcourse correction, cutoff (241:22:05.4) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 4.3 km apart, less the way flown) | | | |
 | Yankee Clipper | Third midcourse correction, cutoff (241:22:05.4) | Command module/service module separation (244:07:20.1) | through both places | 5.6 m/s | 26.2 m/s | 135.4 km apart |
 | Yankee Clipper | Command module/service module separation (244:07:20.1) | Entry interface (400,000 feet) (244:22:19.1) | two halves eased together | 23.9 m/s | 30.5 m/s | 25.9 km apart |
 | Yankee Clipper | Entry interface (400,000 feet) | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
-| Intrepid | Undocking (107:54:02.3) | Descent orbit insertion, ignition (109:23:39.9) | through both places | 5.7 m/s | 0.7 m/s | 5.2 km apart |
-| Intrepid | Descent orbit insertion, ignition (109:23:39.9) | Descent orbit insertion, cutoff (109:24:08.9) | a burn: smooth from one row to the next | | | |
+| Intrepid | Undocking (107:54:02.3) | Descent orbit insertion, ignition (109:23:39.9) | through both places | 6.1 m/s | 2.0 m/s | 11.4 km apart |
+| Intrepid | Descent orbit insertion, ignition (109:23:39.9) | Descent orbit insertion, cutoff (109:24:08.9) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 2.0 km apart, less the way flown) | | | |
 | Intrepid | Descent orbit insertion, cutoff (109:24:08.9) | Powered descent initiation (110:20:38.1) | through both places | 9.2 m/s | 9.8 m/s | 0.7 km apart |
 | Intrepid | Powered descent initiation | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |
 | Intrepid's ascent stage | Lift-off | Ascent stage in orbit | the lift-off: from its landing place, smooth and over the turning Moon | | | |
-| Intrepid's ascent stage | Ascent stage in orbit (142:10:59.9) | Coelliptic sequence initiation, ignition (143:01:51) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
-| Intrepid's ascent stage | Coelliptic sequence initiation, ignition (143:01:51) | Coelliptic sequence initiation, cutoff (143:02:32.1) | a burn: smooth from one row to the next | | | |
+| Intrepid's ascent stage | Ascent stage in orbit (142:10:59.9) | Coelliptic sequence initiation, ignition (143:01:51) | through both places | 1.3 m/s | 1.2 m/s | 0.1 km apart |
+| Intrepid's ascent stage | Coelliptic sequence initiation, ignition (143:01:51) | Coelliptic sequence initiation, cutoff (143:02:32.1) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.5 km apart, less the way flown) | | | |
 | Intrepid's ascent stage | Coelliptic sequence initiation, cutoff (143:02:32.1) | Terminal phase initiation (144:36:26) | through both places | 5.8 m/s | 11.6 m/s | 5.9 km apart |
 | Intrepid's ascent stage | Terminal phase initiation (144:36:26) | Docking (145:36:20.2) | through both places | 11.5 m/s | 11.8 m/s | 37.7 km apart |
 | Intrepid's ascent stage | Ascent stage jettison (147:59:32) | Ascent stage deorbit, ignition (149:28:14.8) | through both places | 0.7 m/s | 2.4 m/s | 7.8 km apart |

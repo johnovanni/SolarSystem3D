@@ -82,9 +82,9 @@
    "get": "35:30:00",
    "center": 399,
    "jdTdb": 2441660.2109164726,
-   "xKm": 152585.64222109225,
-   "yKm": -190127.2746639295,
-   "zKm": 4998.455128307682
+   "xKm": 152643.26322352435,
+   "yKm": -190147.5007476435,
+   "zKm": 4990.648155349905
   },
   {
    "id": -917,
@@ -132,9 +132,9 @@
    "get": "90:31:37",
    "center": 301,
    "jdTdb": 2441662.5037058247,
-   "xKm": 1076.102879104321,
-   "yKm": -1434.8548096448649,
-   "zKm": -376.5014948791031
+   "xKm": 1075.9991369620548,
+   "yKm": -1435.08159582183,
+   "zKm": -376.0436109292641
   },
   {
    "id": -917,
@@ -162,9 +162,9 @@
    "get": "109:17:29",
    "center": 301,
    "jdTdb": 2441663.2855576766,
-   "xKm": 1713.804772073403,
-   "yKm": 119.44409860990709,
-   "zKm": -676.9556934287502
+   "xKm": 1714.029388836876,
+   "yKm": 122.02923405051115,
+   "zKm": -676.8067912031438
   },
   {
    "id": -917,
@@ -192,9 +192,9 @@
    "get": "179:53:54",
    "center": 301,
    "jdTdb": 2441666.227513695,
-   "xKm": -1259.2185541859362,
-   "yKm": 1275.4096683029202,
-   "zKm": 406.084325498814
+   "xKm": -1283.288058713195,
+   "yKm": 1266.3672742646668,
+   "zKm": 415.97521134102135
   },
   {
    "id": -917,
@@ -252,9 +252,9 @@
    "get": "298:38:01",
    "center": 399,
    "jdTdb": 2441671.174816936,
-   "xKm": 23610.1494906847,
-   "yKm": 40882.830463988954,
-   "zKm": 23413.041434966137
+   "xKm": 23612.006646880396,
+   "yKm": 40881.790013386635,
+   "zKm": 23412.816837005797
   },
   {
    "id": -917,
@@ -304,9 +304,9 @@
    "get": "109:22:42",
    "center": 301,
    "jdTdb": 2441663.2891803617,
-   "xKm": 1688.6897568716086,
-   "yKm": -381.0132611505978,
-   "zKm": -647.8128331986845
+   "xKm": 1689.6694392060162,
+   "yKm": -376.0208985503705,
+   "zKm": -648.2610641484098
   },
   {
    "id": -917500,
@@ -471,9 +471,9 @@
    "start": "Command and service module/lunar module ejection from S-IVB (4:45:00)",
    "end": "First midcourse correction, ignition (35:30:00)",
    "way": "through both places",
-   "startMs": 7.07,
-   "endMs": 0.993,
-   "meetKm": 341.492,
+   "startMs": 6.751,
+   "endMs": 1.069,
+   "meetKm": 326.982,
    "nearMoon": false
   },
   {
@@ -503,7 +503,7 @@
    "way": "in orbit, 2.0 times round: two halves eased together",
    "startMs": null,
    "endMs": null,
-   "meetKm": 6.987,
+   "meetKm": 5.057,
    "nearMoon": true
   },
   {
@@ -521,9 +521,9 @@
    "start": "Command and service module/lunar module separation (107:47:56)",
    "end": "Command and service module circularization, ignition (109:17:29)",
    "way": "through both places",
-   "startMs": 0.441,
-   "endMs": 0.612,
-   "meetKm": 5.217,
+   "startMs": 0.372,
+   "endMs": 1.582,
+   "meetKm": 3.69,
    "nearMoon": true
   },
   {
@@ -541,9 +541,9 @@
    "start": "Orbital trim maneuver ignition (178:54:05)",
    "end": "Plane change, ignition (179:53:54)",
    "way": "through both places",
-   "startMs": 0.0,
-   "endMs": 0.0,
-   "meetKm": 0.0,
+   "startMs": 3.843,
+   "endMs": 24.358,
+   "meetKm": 77.004,
    "nearMoon": true
   },
   {
@@ -581,9 +581,9 @@
    "start": "Transearth injection, cutoff (234:04:33)",
    "end": "Second midcourse correction, ignition (298:38:01)",
    "way": "through both places",
-   "startMs": 2.125,
-   "endMs": 5.859,
-   "meetKm": 616.333,
+   "startMs": 2.127,
+   "endMs": 5.899,
+   "meetKm": 618.329,
    "nearMoon": true
   },
   {
@@ -601,9 +601,9 @@
    "start": "Command and service module/lunar module separation (107:47:56)",
    "end": "Second descent orbit insertion, ignition (109:22:42)",
    "way": "through both places",
-   "startMs": 0.393,
-   "endMs": 0.556,
-   "meetKm": 5.142,
+   "startMs": 0.715,
+   "endMs": 4.135,
+   "meetKm": 8.948,
    "nearMoon": true
   },
   {
