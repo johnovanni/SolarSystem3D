@@ -4,8 +4,8 @@ using Xunit.Abstractions;
 namespace SolarSystem3D.App.Tests;
 
 /// <summary>
-/// Found by the owner on Apollo 8 (2026-12-22): its path went at the splashdown, where the clock stops, while Apollo 11's stayed. The path was kept only while another craft of the mission had
-/// a position: Eagle, on the Moon. The end of a mission is the one moment that everybody who plays it is left looking at.
+/// Found by the owner on Apollo 8 (2026-12-22): its path went at the splashdown, where the clock stops, while Apollo 11's stayed. The path was kept only while another craft of the
+/// mission still had a position: Eagle, on the Moon. The end of a mission is the one moment that everybody who plays it is left looking at.
 /// </summary>
 public class MissionEndSceneTests(ITestOutputHelper output)
 {

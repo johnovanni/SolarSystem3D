@@ -90,7 +90,7 @@ public sealed class TimeLapse
     {
         _backward = !_backward;
         _worldLag = _worldLag > 0 ? 1 - _worldLag : 0;
-        _craftLag = _craftLag > 0 && _craft!.Track.TripAt(jdTT) is { Trip: { GoesRound: true } trip } ? Math.Max(0, trip.TurnDays - _craftLag) : 0;
+        _craftLag = _craftLag > 0 && _craft!.Track.TripAt(jdTT) is { GoesRound: true, Trip: { GoesRound: true } trip } ? Math.Max(0, trip.TurnDays - _craftLag) : 0;
     }
 
     private double _saidHours, _saidFor = double.PositiveInfinity; // the length of a trip in the note, and for how many real seconds it has been there
@@ -117,7 +117,7 @@ public sealed class TimeLapse
         }
         var track = _craft.Track;
         var trip = Whole(now);
-        bool goesRound = trip.GoesRound;
+        bool goesRound = trip.GoesRound && now.GoesRound; // the way home from the Moon is no orbit, however long the last one took
         double days = trip.TurnDays, turnsASecond = goesRound ? speed / days : 0;
         if (goesRound) TripHours = 24 * days;
         if (turnsASecond > 1 / (HoldsCraft ? SlowAgainSeconds : FastestSeconds))
@@ -168,7 +168,7 @@ public sealed class TimeLapse
             return;
         }
         _spots.Clear();
-        if (_craftPlace is { } was && (_isBeside || (_world is not null && !now.Trip.GoesRound)))
+        if (_craftPlace is { } was && (_isBeside || (_world is not null && !(now.Trip.GoesRound && now.GoesRound))))
         {
             double seconds = Math.Max(0, realSeconds), turn = seconds / FastestSeconds * Math.Tau;
             Vector3d from = was.Normalized(), to = place.Normalized();
@@ -200,7 +200,7 @@ public sealed class TimeLapse
     public Vector3d? BesideThePath => _isBeside ? _craftPlace : null;
 
     /// <summary>The trip to go by: the last one of a stay is often only part of a trip (Cassini's ends after a quarter of one, in 10 hours), and then the one before it counts.</summary>
-    private static PathTrack.Trip Whole((PathTrack.Trip Trip, int Index, IReadOnlyList<PathTrack.Trip> All) now) =>
+    private static PathTrack.Trip Whole((PathTrack.Trip Trip, int Index, IReadOnlyList<PathTrack.Trip> All, bool GoesRound) now) =>
         now.Trip.Turns < 0.999 && now.Index == now.All.Count - 1 && now.Index > 0 ? now.All[now.Index - 1] with { From = now.Trip.From, To = now.Trip.To, Turns = (now.Trip.To - now.Trip.From) / now.All[now.Index - 1].TurnDays } : now.Trip;
 
     private static Vector3d Way(PathTrack track, double jdTT) => track.RelativeAt(jdTT).Normalized();

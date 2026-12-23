@@ -104,9 +104,16 @@ public sealed class MissionRenderer
         // After the end of the craft followed the others go on: each is drawn on the orbit that it is on now. After a way home, not from before it set off.
         UpdateOthers(jdTT, _line.FrameBodyId, c =>
         {
-            if (_line.EndedAt is not { } body || body != _line.FrameBodyId || !c.Track.Covers(jdTT)) return _line.Span;
-            var its = PathLines.Span(c.Track, body, jdTT);
-            return _line.IsWayHome ? (Math.Max(its.From, _line.Span.From), its.To) : its;
+            var span = _line.Span;
+            if (_line.EndedAt is { } body && body == _line.FrameBodyId && c.Track.Covers(jdTT))
+            {
+                var its = PathLines.Span(c.Track, body, jdTT);
+                span = _line.IsFromTheMoon ? (Math.Max(its.From, span.From), its.To) : its;
+            }
+            // Each without its own orbits of the Moon, as seen from Earth.
+            if (_line.FrameBodyId is not { } frame) return span;
+            var leg = MissionLine.LegOf(c.Track, Frame, frame, Math.Min(jdTT, c.Track.EndJd));
+            return (Math.Max(span.From, leg.From), Math.Min(span.To, leg.To));
         }, origin, view, except: _followed!, _line.Placed, _line.Ground);
         if (!changed) return;
         _past.Points = Points(_line.InScene(_line.Past));

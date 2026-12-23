@@ -52,7 +52,7 @@ public class TimeLapseTests(ITestOutputHelper output)
     [Fact]
     public void TheStayIsCutIntoTripsOnceAround()
     {
-        var (_, _, trips) = Circling().Track.TripAt(Start + 1)!.Value;
+        var (_, _, trips, _) = Circling().Track.TripAt(Start + 1)!.Value;
         Assert.InRange(trips.Count, 288, 289);
         Assert.All(trips.SkipLast(1), t =>
         {

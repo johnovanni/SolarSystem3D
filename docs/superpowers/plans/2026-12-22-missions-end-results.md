@@ -42,3 +42,41 @@ explorer.exe "C:\repos\SolarSystem3D\src\SolarSystem3D.App\bin\Release\net10.0-w
 - Nobody has used the app by hand with this. The app drew Apollo 8, 10 and 11 at the splashdown, and Apollo 11's whole path, and they look right.
 - The missions were not played from start to end again.
 - A mission seen from the Sun (Mariner 2, Hayabusa2), or one that landed, still loses its path if you go on past the mission's end by hand. At the end itself, where the clock stops, the path is there.
+
+# Second round: the way to the Moon, and the way off
+
+You tried the endings ("That looks fixed") and found two more: "Before orbiting the moon, each Apollo spacecraft shows a curly path but the moon itself isn't visible in the screen", and "After leaving the moon, with
+the Speed set to Auto, there is a point where the craft appears to stop moving and the moon stops shrinking."
+
+## What was wrong
+
+1. **The curly path** (SS-030). The curls were the orbits of the Moon still to come. Seen from Earth they are stretched into loops along the Moon's way, far from where the Moon is on that date.
+2. **The craft that stops** (SS-031). The app holds a craft still while its orbits go by too quickly to see. It took the way home for one more orbit of 2 hours. Apollo 17 was held at 18,468 km from the Moon and
+   then crept to 40,318 km, while it was really at 20,137 to 62,194 km; then it jumped. The same happened on Apollo 8, 10, 11, 12, 14, 15 and 16, and on Dawn leaving Vesta; with the clock running backward also on
+   GRAIL and MESSENGER.
+
+## What it does now
+
+- **Riding along, the path ahead ends where the craft reaches the Moon.** Near the Moon the path is seen from the Moon, with its orbits around it, as before. This is so for the eight Apollos that orbited the Moon, GRAIL,
+  Chandrayaan-3 and Chang'e 3 to 6. **Whole path** still shows everything.
+- **A craft on its way to an orbit, or away from one, is never held.**
+
+## For you to decide
+
+On the way out the view keeps Earth behind the craft. The Moon comes into view only 66,000 km from it. The view could turn to the Moon sooner, for example halfway. Not done.
+
+## Try it
+
+1. **Apollo 17, Launch:** let it play on Auto. No curls on the way out. Near the Moon the view turns to it.
+2. **Apollo 17, Toward home:** let it play on Auto. The craft keeps going, and the Moon keeps shrinking.
+
+## Tests
+
+- **New:** `LeavingOrbitTests` (every mission with a stay in orbit, leaving it, and coming to it backward) and `WayToTheMoonSceneTests` (17). They failed before the fix, except the two that play the way home in the app,
+  which were written after it.
+- **All tests:** 2,184 of 2,184 passed, in 14 minutes.
+
+## Not checked
+
+- Nobody has used the app by hand with this. The app drew Apollo 17 at the moment of your first picture, and the curls are gone.
+- The missions were not played from start to end, and the speed of the pictures was not measured again.

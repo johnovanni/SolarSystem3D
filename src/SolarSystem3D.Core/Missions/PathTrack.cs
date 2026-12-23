@@ -32,6 +32,7 @@ public sealed class PathTrack
         Stretches = stretches;
         WholeFrameId = stretches.All(s => s.CenterId is EarthId or MoonId) && stretches.Any(s => s.CenterId == MoonId) ? EarthId : SunId;
         _wayHome = new Lazy<double?>(FindWayHome);
+        _moonOrbits = new Lazy<IReadOnlyList<(double From, double To)>>(FindMoonOrbits);
     }
 
     private const string EarthId = "399", MoonId = "301";
@@ -62,6 +63,64 @@ public sealed class PathTrack
         double jd = end - step, away = RelativeAt(jd).Length;
         for (double before = jd - step; before >= start && RelativeAt(before).Length is var nearer && nearer < away; before -= step) (jd, away) = (before, nearer);
         return jd;
+    }
+
+    /// <summary>
+    /// The times that the craft goes round the Moon, each from its first closest pass there to its last one, as TT Julian dates, in order. Without the way there and the way off. Empty for a craft that only
+    /// passes the Moon (Apollo 13, Artemis II).
+    /// </summary>
+    internal IReadOnlyList<(double From, double To)> MoonOrbits => _moonOrbits.Value;
+
+    private readonly Lazy<IReadOnlyList<(double From, double To)>> _moonOrbits;
+
+    private IReadOnlyList<(double From, double To)> FindMoonOrbits() => WholeFrameId != EarthId ? [] :
+        MissionPace.LongStays(this).Where(s => s.CenterId == MoonId).Select(s => (ClosestAfter(s.Start, s.End, ShortestStepDays), ClosestBefore(s.End, s.Start, ShortestStepDays))).ToList().AsReadOnly();
+
+    /// <summary>Just inside a stretch: at its very end the path may already be told from another body.</summary>
+    private const double Inside = 1e-6;
+
+    /// <summary>From a date on, where the craft first stops coming nearer to what it goes round.</summary>
+    private double ClosestAfter(double jd, double latest, double step)
+    {
+        jd += Inside;
+        for (double away = RelativeAt(jd).Length; jd + step < latest && RelativeAt(jd + step).Length is var next && next < away; away = next) jd += step;
+        return jd;
+    }
+
+    /// <summary>The same back from a date: the last closest pass before it, or the date itself if the craft was coming nearer.</summary>
+    private double ClosestBefore(double jd, double earliest, double step)
+    {
+        jd -= Inside;
+        for (double away = RelativeAt(jd).Length; jd - step > earliest && RelativeAt(jd - step).Length is var next && next < away; away = next) jd -= step;
+        return jd;
+    }
+
+    /// <summary>
+    /// Within a stay in orbit, from when to when the craft goes round: without the way there and the way off, which a stay begins and ends with as long as the path is told from the body (the Moon: from 66,000 km).
+    /// A way off is one from the last closest pass to <see cref="LeavesAt"/> times as far as the orbit before it reached; a stay that ends while the craft still goes round has none, as Cassini's.
+    /// </summary>
+    internal (double From, double To) RoundIn((double Start, double End) run) => _round.GetOrAdd(run, FindRound);
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(double Start, double End), (double From, double To)> _round = new();
+
+    private const double LeavesAt = 1.5;
+
+    private (double From, double To) FindRound((double Start, double End) run)
+    {
+        var whole = TripsIn(run).Where(t => t.GoesRound && t.Turns > 0.999).ToList();
+        if (whole.Count < 2) return run;
+        double Reach(double from, double to) => Enumerable.Range(0, 65).Max(k => RelativeAt(from + k * (to - from) / 64).Length);
+        double Step(Trip t) => Math.Clamp(t.TurnDays / 64, ShortestStepDays, LongestStepDays);
+
+        // The trip at the very end can have a part of the way off in it, so the one next to it says how long an orbit is. A craft that winds its way out goes round until its last whole trip is over.
+        var (first, last) = (whole[1], whole[^2]);
+        double off = ClosestBefore(run.End, run.Start, Step(last));
+        if (off < whole[^1].From) off = whole[^1].To;
+        double on = ClosestAfter(run.Start, run.End, Step(first));
+        if (on > whole[0].To) on = whole[0].From;
+        bool leaves = RelativeAt(run.End - Inside).Length > LeavesAt * Reach(Math.Max(run.Start, off - last.TurnDays), off);
+        bool comes = RelativeAt(run.Start + Inside).Length > LeavesAt * Reach(on, Math.Min(run.End, on + first.TurnDays));
+        return (comes ? on : run.Start, leaves ? off : run.End);
     }
 
     /// <summary>The pieces in time order, for joining the tracks of a moon from several files.</summary>
@@ -110,7 +169,8 @@ public sealed class PathTrack
     private readonly System.Collections.Concurrent.ConcurrentDictionary<(double Start, double End), IReadOnlyList<Trip>> _trips = new();
 
     /// <summary>The trip that the craft is on at a date, with its place in the list of them, or null outside a stay at a small world or a long stay at a planet.</summary>
-    internal (Trip Trip, int Index, IReadOnlyList<Trip> All)? TripAt(double jdTT)
+    /// <returns>Also whether the craft goes round at that date: not on its way there or off (<see cref="RoundIn"/>), nor while it hovers.</returns>
+    internal (Trip Trip, int Index, IReadOnlyList<Trip> All, bool GoesRound)? TripAt(double jdTT)
     {
         foreach (var (start, end, _) in MissionPace.SmallStays(this).Concat(MissionPace.LongStays(this)))
         {
@@ -123,7 +183,8 @@ public sealed class PathTrack
                 if (trips[middle].From <= jdTT) low = middle;
                 else high = middle - 1;
             }
-            return (trips[low], low, trips);
+            var (from, to) = RoundIn((start, end));
+            return (trips[low], low, trips, from <= jdTT && jdTT <= to && (trips[low].GoesRound || (low == trips.Count - 1 && low > 0 && trips[low - 1].GoesRound)));
         }
         return null;
     }
