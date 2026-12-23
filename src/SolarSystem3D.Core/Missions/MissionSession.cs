@@ -152,7 +152,7 @@ public sealed class MissionSession
         string passed;
         switch (StateAt(utc))
         {
-            case MissionState.Flying: passed = track!.CenterIdAt(jdTT); break;
+            case MissionState.Flying: passed = track!.SeenFromIdAt(jdTT); break;
             case MissionState.InOrbit: passed = track!.GapCenterIdAt(jdTT); break;
             case MissionState.Landed: passed = Following!.Landing!.BodyId; break;
             case MissionState.AfterEnd: passed = track!.CenterIdAt(track.EndJd); break;
@@ -194,14 +194,18 @@ public sealed class MissionSession
 
     /// <summary>
     /// The Horizons id of the planet, moon or asteroid to keep in view while riding along: the one of the nearest event in whose slow window the clock is,
-    /// or else the planet whose flyby window it is in. Null between flybys, outside the path, and with no mission.
+    /// or else the planet whose flyby window it is in. On the way to the Moon, from halfway on, always the Moon (<see cref="PathTrack.WaysToTheMoon"/>), as the path is seen from it: the day of "Toward the Moon", which
+    /// looks at Earth, can still run then. Null between flybys, outside the path, and with no mission.
     /// </summary>
     public string? BodyToWatch(DateTime utc)
     {
         if (StateAt(utc) != MissionState.Flying) return null;
+        var track = PathData.Default.Track(Following!.NaifId);
+        double jdTT = AstroTime.ToJulianDayTT(utc);
+        if (track.WayToTheMoonAt(jdTT) is not null) return PathLines.MoonId;
         var near = Current!.Events.Where(e => e.LookAtBodyId is not null && (utc - e.Utc).Duration() <= e.SlowHalfWidth).MinBy(e => (utc - e.Utc).Duration());
         if (near is not null) return near.LookAtBodyId;
-        string center = PathData.Default.Track(Following!.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc));
+        string center = track.CenterIdAt(jdTT);
         return center == PathLines.SunId ? null : center;
     }
 }

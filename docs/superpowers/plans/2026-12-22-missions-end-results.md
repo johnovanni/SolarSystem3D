@@ -136,3 +136,38 @@ ten-thousandth of its weight on the ground, explains it (inconsistency 121).
 - Nobody has used the app by hand with this. The app drew Apollo 14, 15 and 17 at four moments. The play from a launch to the burn was run by tests, not watched.
 - The numbers were read from the page pictures by eye, by R. Claude alone. Printed meters and feet, and actual and nominal figures, agree with each other.
 - The thin air's drag on the orbits of Earth was not worked out by itself.
+
+# Fourth round: where is the Moon?
+
+You tried the launches ("Apollo 17 clearly lifted off from Florida") and the way home ("No hesitation"). Then, on Apollo 17 and Artemis II on their way out: "The flight path is changing due to the moon's gravity.
+Where is the moon? Why didn't it move into the frame?"
+
+## What was wrong (SS-033)
+
+- **The Moon was behind the camera.** Riding along, Earth was kept behind the craft until 66,000 km from the Moon. Your pictures are at 91,000 and 110,000 km.
+- **The path bent at an empty place.** Seen from Earth, it leads to where the Moon will be when the craft gets there. In your Apollo 17 picture that is 24 hours later, and the Moon still has 84,000 km to go to that
+  place. For Artemis II it is 32 hours and 111,000 km. So the bend is the Moon's pull, as you said, but the Moon was not there yet.
+
+## What it does now
+
+- **Halfway there, the view turns to the Moon and stays on it.** Halfway is where the craft becomes nearer to the Moon than to Earth, about 200,000 km from it for Apollo.
+- **From there on the path is seen from the Moon**, so it leads to the Moon. The label at the bottom left says so.
+- This is so for all 18 craft that fly to the Moon: the nine Apollos, both of GRAIL's, Chang'e 3 to 6, Chandrayaan-3, and Artemis I and II.
+- **Artemis I's wide orbit of the Moon** is now seen from the Moon too. It is up to 94,000 km out, so it was seen from Earth before.
+- The way home is as it was.
+
+## Try it
+
+1. **Apollo 17, Toward the Moon:** let it play on Auto. After about a day the view turns to the Moon. The Moon looks dark, as the craft came toward its night side.
+2. **Artemis II, Toward the Moon:** the same, with a sunlit Moon.
+3. **Artemis I, Past the Moon:** let it play. The wide orbit goes round the Moon.
+
+## Tests
+
+- **New:** `HalfwayToTheMoonTests` (14) and 20 more in `WayToTheMoonSceneTests`. 30 of these 34 failed before the change; the other four check what had to stay as it was.
+- **All tests:** 2,257 of 2,257 passed, in 15 minutes.
+
+## Not checked
+
+- Nobody has used the app by hand with this. The app drew your two moments and Artemis I farthest from Earth, and the Moon is there in all three.
+- Played on Auto by the tests, the Moon is in view from 170,000 km (Apollo 17) and 181,000 km (Artemis II), as the view needs a few seconds to turn.

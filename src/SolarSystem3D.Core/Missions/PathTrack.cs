@@ -1,4 +1,5 @@
 using AstroCore.Astronomy;
+using AstroCore.Orbits;
 
 namespace SolarSystem3D.Core.Missions;
 
@@ -33,6 +34,7 @@ public sealed class PathTrack
         WholeFrameId = stretches.All(s => s.CenterId is EarthId or MoonId) && stretches.Any(s => s.CenterId == MoonId) ? EarthId : SunId;
         _wayHome = new Lazy<double?>(FindWayHome);
         _moonOrbits = new Lazy<IReadOnlyList<(double From, double To)>>(FindMoonOrbits);
+        _waysToTheMoon = new Lazy<IReadOnlyList<(double From, double To)>>(FindWaysToTheMoon);
     }
 
     private const string EarthId = "399", MoonId = "301";
@@ -75,6 +77,52 @@ public sealed class PathTrack
 
     private IReadOnlyList<(double From, double To)> FindMoonOrbits() => WholeFrameId != EarthId ? [] :
         MissionPace.LongStays(this).Where(s => s.CenterId == MoonId).Select(s => (ClosestAfter(s.Start, s.End, ShortestStepDays), ClosestBefore(s.End, s.Start, ShortestStepDays))).ToList().AsReadOnly();
+
+    /// <summary>
+    /// The last part of each way to the Moon, as TT Julian dates, in order: from where the craft is nearer to the Moon than to Earth, and stays so, to where its path is stored from the Moon. There the Moon is
+    /// what matters: it is kept in view and the path is seen from it (the owner, 2026-12-23: "The flight path is changing due to the moon's gravity. Where is the moon?"). A path is stored from the Moon only within
+    /// 66,000 km of it. Artemis I went round farther out, so its time there between two close passes is one of these too. The way home has none. Empty for any craft but one of a mission to the Moon.
+    /// </summary>
+    internal IReadOnlyList<(double From, double To)> WaysToTheMoon => _waysToTheMoon.Value;
+
+    private readonly Lazy<IReadOnlyList<(double From, double To)>> _waysToTheMoon;
+
+    private IReadOnlyList<(double From, double To)> FindWaysToTheMoon()
+    {
+        var ways = new List<(double From, double To)>();
+        if (WholeFrameId != EarthId) return ways;
+        const double step = 1 / 144.0; // ten minutes
+        bool Nearer(double jd) => RelativeAt(jd) is var fromEarth && (fromEarth - EarthMoonSystem.Moon.PositionAt(jd)).Length < fromEarth.Length;
+        for (int k = 1; k < Stretches.Count; k++)
+        {
+            if (Stretches[k].CenterId != MoonId || Stretches[k - 1].CenterId != EarthId || Stretches[k - 1].End != Stretches[k].Start) continue;
+            int first = k - 1; // stretches with other labels before it are the same way
+            while (first > 0 && Stretches[first - 1].CenterId == EarthId && Stretches[first - 1].End == Stretches[first].Start) first--;
+            double start = Stretches[first].Start, to = Stretches[k].Start, near = to - Inside, far = near;
+            if (!Nearer(near)) continue;
+            while (near > start && Nearer(far = Math.Max(start, near - step))) near = far;
+            if (near > start)
+                while (near - far > 1e-6)
+                    if ((near + far) / 2 is var middle && Nearer(middle)) near = middle;
+                    else far = middle;
+            ways.Add((Math.Max(start, near), to));
+        }
+        return ways.AsReadOnly();
+    }
+
+    /// <summary>
+    /// The body that the craft is watched beside, and its path seen from, at a date, by its Horizons id: the Moon on the last part of the way there (<see cref="WaysToTheMoon"/>), and otherwise the one that the path is
+    /// stored from (<see cref="CenterIdAt"/>).
+    /// </summary>
+    public string SeenFromIdAt(double jdTT) => CenterIdAt(jdTT) is var center && center == EarthId && WayToTheMoonAt(jdTT) is not null ? MoonId : center;
+
+    /// <summary>The last part of a way to the Moon that holds a date, without its very end, or null.</summary>
+    internal (double From, double To)? WayToTheMoonAt(double jdTT)
+    {
+        foreach (var way in WaysToTheMoon)
+            if (way.From <= jdTT && jdTT < way.To) return way;
+        return null;
+    }
 
     /// <summary>Just inside a stretch: at its very end the path may already be told from another body.</summary>
     private const double Inside = 1e-6;

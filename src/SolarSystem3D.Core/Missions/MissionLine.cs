@@ -8,7 +8,7 @@ public enum PathFrame
 {
     /// <summary>The whole path, as seen from the Sun, or from Earth for a mission that stays near it (<see cref="PathTrack.WholeFrameId"/>).</summary>
     Sun,
-    /// <summary>While the craft is in a planet's flyby window (or Earth's, after launch), that window only, as seen from the planet. Otherwise as <see cref="Sun"/>.</summary>
+    /// <summary>While the craft is in a planet's flyby window (or Earth's, after launch, or nearer to the Moon on the way there), that window only, as seen from the planet. Otherwise as <see cref="Sun"/>.</summary>
     Flyby,
 }
 
@@ -174,7 +174,7 @@ public sealed class MissionLine
     /// <summary>
     /// Riding along on the way home from the Moon to Earth, only that way is drawn: by the splashdown the launch and the way out are days old, and cross the view of Earth
     /// (the owner, 2026-12-22: "Apollo 11 should only have one by splashdown"). And on the way out only the way as far as the Moon: seen from Earth, the orbits there would be curls strung out along the
-    /// Moon's way for days, far from where the Moon is now ("a curly path but the moon itself isn't visible"). Near the Moon the line is seen from it, with its orbits. The whole path has everything.
+    /// Moon's way for days, far from where the Moon is now ("a curly path but the moon itself isn't visible"). From halfway on the line is seen from the Moon (<see cref="PathTrack.WaysToTheMoon"/>), with its orbits. The whole path has everything.
     /// </summary>
     private (double From, double To) Leg(PathFrame seenFrom, string frame, double jd) => LegOf(_track, seenFrom, frame, jd);
 
@@ -193,7 +193,7 @@ public sealed class MissionLine
 
     private Part PartAt(double jdNow) => _landing is not null && jdNow >= _landing.LandedJd && jdNow <= _endJd ? Part.Landed : _track.IsInGap(jdNow) ? Part.InOrbit : Part.Flying;
 
-    private string NearAt(Part part, double jdNow) => part switch { Part.Landed => _landing!.BodyId, Part.InOrbit => _track.GapCenterIdAt(jdNow), _ => _track.CenterIdAt(jdNow) };
+    private string NearAt(Part part, double jdNow) => part switch { Part.Landed => _landing!.BodyId, Part.InOrbit => _track.GapCenterIdAt(jdNow), _ => _track.SeenFromIdAt(jdNow) };
 
     /// <summary>Brings the line up to date. Returns whether anything changed: the points, the frame, <see cref="CenterInScene"/>, or how far a planet has turned.</summary>
     /// <param name="origin">What is at the scene's (0,0,0), in AU from the Sun.</param>

@@ -111,6 +111,9 @@ public static class PathLines
     /// The dates to draw in a frame: the whole track for the Sun, or the time around the planet that holds the date (none: an empty span). That is every
     /// stretch centered on the planet that touches the next, whatever their labels. In a gap, with the craft in orbit, it is the time before the gap.
     /// <para>
+    /// Around the Moon, the last part of the way there belongs to it (<see cref="PathTrack.WaysToTheMoon"/>).
+    /// </para>
+    /// <para>
     /// In a long stay in orbit (<see cref="PathTrack.ApoapsesIn"/>) it is only the orbit that the craft is on and the one before: from the second apoapsis
     /// behind to the next one ahead, or the start or end of the stay where there is none. Thirteen years of orbits at once would hide the planet.
     /// </para>
@@ -121,11 +124,37 @@ public static class PathLines
         if (frameBodyId == SunId) return (track.StartJd, track.EndJd);
         // Seen from Earth, the whole path of a mission to the Moon is all of it, as seen from the Sun, but in a long stay around Earth.
         if (frameBodyId == track.WholeFrameId && StayAround(track, frameBodyId, jdNow) is null) return (track.StartJd, track.EndJd);
+        if (frameBodyId == MoonId && track.WaysToTheMoon.Count > 0) return SpanAtTheMoon(track, jdNow);
+        return SpanAround(track, frameBodyId, jdNow);
+    }
+
+    private static (double From, double To) SpanAround(PathTrack track, string frameBodyId, double jdNow)
+    {
         if (Around(track, frameBodyId, jdNow) is not { } run) return (jdNow, jdNow);
         var apoapses = track.ApoapsesIn(run);
         if (apoapses.Count == 0) return run;
         int behind = Behind(apoapses, jdNow);
         return (behind >= 2 ? apoapses[behind - 2] : run.Start, behind < apoapses.Count ? apoapses[behind] : run.End);
+    }
+
+    /// <summary>
+    /// The dates to draw as seen from the Moon: on the way there, that and what is drawn on arriving. There, the last part of the way too as long as the line goes back to the arrival. Artemis I's two
+    /// close passes, and its time farther out between them, are one.
+    /// </summary>
+    private static (double From, double To) SpanAtTheMoon(PathTrack track, double jdNow)
+    {
+        var ways = track.WaysToTheMoon;
+        var (from, to) = track.WayToTheMoonAt(jdNow) ?? SpanAround(track, MoonId, jdNow);
+        if (from == to) return (from, to);
+        for (int k = ways.Count - 1; k >= 0; k--) // back
+            if (ways[k].To == from) from = ways[k].From;
+            else if (ways[k].From == from && SpanAround(track, MoonId, from) is var before && before.To == from) from = before.From;
+        for (int k = 0; k < ways.Count; k++) // and on
+        {
+            if (ways[k].From == to) to = ways[k].To;
+            if (ways[k].To == to) to = Math.Max(to, SpanAround(track, MoonId, to).To);
+        }
+        return (from, to);
     }
 
     /// <summary>
@@ -272,6 +301,9 @@ public static class PathLines
             }
             double from = Math.Max(start, jdFrom), to = Math.Min(end, jdTo);
             if (from < to && Shows(frameBodyId, center)) builder.Add(from, to, label.IsSolid());
+            else if (from < to && frameBodyId == MoonId && center == EarthId)
+                foreach (var way in track.WaysToTheMoon)
+                    if (Math.Max(from, way.From) is var first && Math.Min(to, way.To) is var last && first < last) builder.Add(first, last, label.IsSolid());
         }
         return (builder.Past, builder.Future, builder.Clearance);
     }
