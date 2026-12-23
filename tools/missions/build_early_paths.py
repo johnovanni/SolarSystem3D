@@ -416,29 +416,40 @@ class Viking:
     def credits(self, craft, lander, corrections, facts):
         found = self.seams()[1]
         speeds = [f"| {name} | {ours:,.1f} m/s | " + (f"{published:,.1f} m/s |" if published else "not given |") for name, (ours, published) in self.cruise()[1].items()]
-        crossed = [f"| {text_of(t)} | {km:,.1f} km | " + (f"{text_of(at)} | {least:.1f} km |" if at else f"no crossing | {least:.1f} km at best |") for t, km, at, least in found]
+        crossed = [f"| {text_of(t)} | {km:,.1f} km | " + (f"{text_of(at)} | {least:.1f} km |" if at else f"nowhere much nearer | {least:.1f} km at best |") for t, km, at, least in found]
         after = [
             "## The way to Mars, and into orbit", "",
             "No file has the way there. It is **worked out** (dashed) from the orbits that JPL printed after the mission, to four to six figures: the one leaving Earth (Table 3), the one around the Sun",
             "after the first course correction (Table 4), and those past Mars after each later one (Table 5). `sun_gravity.py` follows the craft under the pull of the Sun, the planets and the Moon,",
             "with the smallest changes of speed that lead from each printed orbit to the next. They hold the craft's real corrections and the rounding of the printed figures together:", "",
             "| Change of speed | Here | Published |", "|---|---|---|", *speeds, "",
-            "The burn into orbit pushes evenly from the orbit before it to the orbit after it, for as long as the report says. Its size was not put in: that it comes out as published shows",
-            "that both orbits are right.", "",
+            "Most of the first two rows is rounding: Table 4 gives angles to 0.01 degrees, which is 26,000 km at the Earth's distance from the Sun, and the days between the two orbits turn that into tens of m/s.", "",
+            f"**How far off it may be.** Followed to Mars with nothing adjusted, Table 4's orbit passes {self.PASSES[0]} km from the center of Mars at {self.PASSES[1]} UTC on the day of arrival. JPL's own forecast after the",
+            f"same correction (page 156) was {self.PASSES[2]} km at {self.PASSES[3]}. So take the way to Mars as good to some ten thousand km. Within the last days it is much better, from the orbits of Table 5.", "",
+            "The burn into orbit pushes evenly from the orbit before it to the orbit after it, for as long as the report says. " + ("Its size came out as published, but that is no check here: it helped to choose the"
+            if self.FIRST_ORBIT else "Its size was not put in, so that it comes out as published is a check"),
+            "orbit after it (below)." if self.FIRST_ORBIT else "on both orbits.", "",
             *(["The hour of the orbit in Table 4 is smudged in the scan: 18:59 or 19:59. With 19:59:12 the orbit meets the others four times as closely, so that is used.", "",
-               "The first orbit around Mars, for two days until the first trim, is Table 6's, revolution 2. The table prints its eccentricity as 0.8327. With 0.8332 its highest point comes at the time that",
-               "the same table gives for it, and the burn comes out as published, so 0.8332 is used. It was moved by under a minute, 1.4 km and 0.17 degrees, to meet the tracked orbit at the trim.", ""] if self.FIRST_ORBIT else []),
+               "The first orbit around Mars, for two days until the first trim, is Table 6's, revolution 2. That table has no eccentricity, and Table 7 on page 167 gives it to three figures, 0.833. With 0.8332",
+               "at the lowest point, its highest point comes within half a minute of the time in Table 6, and the burn has the published size, so 0.8332 is used. (The period in the table, 42.35 hours, would give",
+               "0.8327 for a simple ellipse. Mars is flattened, so the numbers of one orbit differ a little between its highest and its lowest point.) The orbit was moved by under a minute, 1.4 km and",
+               "0.17 degrees, to meet the tracked orbit at the trim.", ""] if self.FIRST_ORBIT else
+              ["Two last digits of the orbit in Table 4 are broken in the scan: the least distance from the Sun, 150.58?, and the eccentricity, 0.2481?. The third number in the column is 200.291 million km for",
+               "half the long axis (of its last digit only the lower part is left, where a 1 stands). That fits 0.24818 and not 0.24813, and leaves 150.581 to 150.584 for the distance. Of these 150.584 leads",
+               "nearest to JPL's own forecast at Mars, so that is used.", ""]),
             "## The tracked orbit and its trims", "",
             f"NAIF's file is a string of {len(self.orbiter.parts)} orbits, each fitted to the tracking of about a day or more. Next to a trim of the orbit, most were carried on past it, or begun before it, by hours,",
-            f"and there one orbit does not meet the next. The app changes over where the two orbits cross, which is where the engine fired, and follows the missing hours under the pull of Mars and the Sun",
-            f"(dashed). Wherever two orbits were more than {self.TRIM_KM} km apart:", "",
-            "| Where the file changes over | Apart there | Where the orbits cross | Apart there |", "|---|---|---|---|", *crossed, "",
+            f"and there one orbit does not meet the next. The app changes over where the two orbits come nearest to each other, and follows the missing hours under the pull of Mars and the Sun",
+            f"(dashed). The report lists when the engine fired up to September 30, 1976 (page 47), and those times were not used: {self.trims(found)}",
+            f"Wherever two orbits were more than {self.TRIM_KM} km apart:", "",
+            "| Where the file changes over | Apart there | Where the orbits come nearest | Apart there |", "|---|---|---|---|", *crossed, "",
             f"What is left is eased over a day at most. The path is kept within {1000 * self.ORBITER_KM:.0f} m of its source.", "",
             *(["The file ends on 1978-12-25. The orbiter worked until 1980-08-07, in an orbit whose elements were not found: until then it is in orbit, and its orbit is not drawn. The last minute in",
                "the file, after 1980-08-07, is no path: it only tells the app how long the orbiter worked, and is never shown.", ""] if self.SHUT else []),
             "## The way down", "",
             "The lander's path is **worked out** (dashed) from JPL's reconstruction of the flight: the time of the separation, the state at the top of the air, and the heights and places of Tables 16 and",
-            "17, from the lander's own gyroscopes, radar and pressure gauges. It falls from there in a smooth curve through seven points. The report's Mars of 1976 had its ground and its grid a little",
+            "17, from the lander's own gyroscopes, radar and pressure gauges. It falls from there in a smooth curve through the last five of the six points that the report has, from 78 km up to the ground. At the",
+            "first of them the fall from the top of the air is " f"{abs(facts['off'][1][0]):.1f} km off the report's height, and the curve starts where the fall is. The report's Mars of 1976 had its ground and its grid a little",
             f"elsewhere: the heights are moved by {facts['off'][0][0]:.1f} km, the latitudes by {facts['off'][0][1]:.3f} and the east longitudes by {facts['off'][0][2]:.3f} degrees, so that the end is on the lander's place, which cameras in orbit have found since.",
             f"The burn that takes the lander out of orbit comes out at {facts['change']:.1f} m/s; the report has {self.DEORBIT[2]:.1f}. When it began was not found: {self.DEORBIT[0] // 60} minutes after the separation is an estimate.",
         ]
@@ -449,9 +460,29 @@ class Viking:
                    [*craft, *lander], {self.FILE: (self.FOLDER, self.SHA[self.FILE], "Viking orbiter ephemeris, Konopliv, 1995"),
                                        f"vl{self.number}.bsp": (self.FOLDER, self.SHA[f"vl{self.number}.bsp"], "The lander's place on Mars; used as a check only")}, corrections, [], after)
 
+    def trims(self, found):
+        """The engine's times in the report against where the orbits come nearest: a sentence for the credits."""
+        t = [x[2] for x in found if x[2]]
+        off = [(name, min(abs(utc(name) - x) for x in t) / 60) for name in self.TRIMS]
+        met = [(name, m) for name, m in off if m < 10]
+        last = utc("1976-10-01T00:00:00")
+        more = [text_of(x) for x in t if x < last and min(abs(utc(name) - x) for name in self.TRIMS) > 600]
+        return (f"{len(met)} of the {len(off)} are where two orbits come nearest, within {(lambda k: 'a minute' if k <= 1 else f'{k} minutes')(max(round(m) for _, m in met))}; at the others the file's orbits are less than {self.TRIM_KM} km apart. "
+                + (f"On {' and '.join(more)} the orbits come near with no firing in the list." if more else ""))
+
+    def naif_place(self):
+        """The lander's place in NAIF's own file: (latitude, east longitude) on today's grid. Today's is laid so that Viking 1's lander is at 47.95137 W (IAU, 2015); on the older one the
+        file has that lander at 311.7359 E. So Viking 1's longitude agrees by the way the grid is laid, and only its latitude and Viking 2's place are a check."""
+        named = Spk(self.place, f"vl{self.number}.bsp", self.LANDER)
+        t = utc(self.PARTS) + DAY                       # before the file is loaded: it loads the leap seconds, and puts away the rest
+        named.load()
+        km = sp.spkgeo(self.LANDER, t, "IAU_MARS", 499)[0][:3]
+        la, lo = np.degrees([np.arcsin(km[2] / np.linalg.norm(km)), np.arctan2(km[1], km[0])])
+        return float(la), float(lo + 312.04863 - 311.7359) % 360
+
     def reference(self):
         craft, lander, corrections, _ = self.path()
-        (la, lo), down = self.SITE, self.way_down()[1]
+        (la, lo), down = self.naif_place(), self.way_down()[1]
         sw.references(self.place, [*(s for s in craft if s.reader.file != "none"), *lander], corrections, [], [], 19750820 + self.number,
                       dict(landing=dict(utc=utc_text(down, 1), latitudeDeg=la, eastLongitudeDeg=lo), orbits=self.orbits()), dates=200)
 
@@ -472,13 +503,7 @@ class Viking:
             hours, low, tilt = o["published"]
             judge((hours is None or abs(o["hours"] - hours) < 0.1) and (low is None or abs(o["lowKm"] - low) < 25) and (tilt is None or abs(o["tiltDeg"] - tilt) < 1),
                   f"{o['utc'][:10]}: {o['hours']:.2f} h, lowest {o['lowKm']:,.0f} km, tilt {o['tiltDeg']:.1f}; NASA has {hours} h, {low} km, {tilt}")
-        named = Spk(self.place, f"vl{self.number}.bsp", self.LANDER)
-        named.load()
-        t = utc(self.PARTS) + DAY
-        named.load()
-        km = sp.spkgeo(self.LANDER, t, "IAU_MARS", 499)[0][:3]          # as stored: on the grid of the IAU's rotation of 1994, by the file's own notes
-        la, lo = np.degrees([np.arcsin(km[2] / np.linalg.norm(km)), np.arctan2(km[1], km[0])])
-        lo += 312.04863 - 311.7359                                      # today's grid is laid so that Viking 1's lander is at 47.95137 W (IAU, 2015); on the old one the file has it at 311.7359 E
+        la, lo = self.naif_place()
         off = 59.3 * np.hypot(la - self.SITE[0], (lo - self.SITE[1] + 180) % 360 - 180)
         judge(off < 1, f"the lander's place in NAIF's file: {la:.3f} N, {lo % 360:.3f} E, {off:.2f} km from the app's")
         if failed:
@@ -495,8 +520,9 @@ VIKINGS = [
            # Table 5: the orbits past Mars, in Mars's equator and equinox of date, each from the correction before it
            APPROACH=[("1976-06-10T11:00:00", (5_510.5, 1.9175, 38.44, 132.18, 12.98, "1976-06-19T20:37:50")), ("1976-06-15T14:00:00", (5_561.6, 1.8856, 38.01, 129.87, 15.38, "1976-06-19T22:54:09"))],
            LATE_MPS=(50.540, 60.142), MARS_FROM="1976-06-16T00:00:00", FIRES="1976-06-19T22:20:43", BURN_SECONDS=2_269, BURN_MPS=1_097.27,
-           # Table 6, revolution 2. It prints e = 0.8327; 0.8332 has its highest point when the same table has it, and makes the burn the size that was published
+           # Table 6, revolution 2, which has no e; Table 7 on page 167 has 0.833. 0.8332 has its highest point within half a minute of the table's, and makes the burn the size that was published
            FIRST_ORBIT=(4_907.19, 0.8332, 37.87, 129.796, 39.7596, "1976-06-21T17:28:15"), TRIM="1976-06-21T17:27:40",
+           PASSES=("14,800", "16:45", "5,200", "16:28"), TRIMS=[f"1976-{x}:00" for x in ("07-09T00:40", "07-14T07:12", "08-03T03:00", "09-11T19:04", "09-20T22:15", "09-24T15:10")],
            SEAM_KM=150, SHUT="1980-08-08T00:00:00",
            # NSSDC: (date, hours, lowest point in km, tilt)
            PUBLISHED=[("1976-06-23T00:00:00", 24.66, 1513, 37.9), ("1977-03-13T00:00:00", None, 300, None)],
@@ -505,9 +531,11 @@ VIKINGS = [
     Viking(2, CRAFT=-30, LANDER=-330, FILE="vo2_rcon.bsp",
            SHA={"vo2_rcon.bsp": "e55d25483ddef3b9919a0aaa38d55a86f5d0e734b0a89c65276dc527e8abdb9a", "vl2.bsp": "c038d3e463e03aa40c2cc7a2efb5533be7bbf409ed81b676640070544349d883"},
            INJECTED=("1975-09-09T19:12:24.0", 6_557.1, 1.2474, 29.31, 83.56, -148.66, 130.9),
-           CORRECTED=("1975-09-19T16:59:12", 150.589e6, 0.24813, 2.92, 165.83, 184.97, 5.6439), FIRST_MPS=8.108,
+           # Two last digits are broken in the scan: see measure_sun_method.py
+           CORRECTED=("1975-09-19T16:59:12", 150.584e6, 0.24818, 2.92, 165.83, 184.97, 5.6439), FIRST_MPS=8.108,
            APPROACH=[("1976-07-28T01:00:00", (5_050.7, 1.8190, 55.18, 36.52, 81.98, "1976-08-07T11:45:05"))],
            LATE_MPS=(9.223,), MARS_FROM="1976-08-03T00:00:00", FIRES="1976-08-07T11:29:52", BURN_SECONDS=2_375, BURN_MPS=1_100.81, FIRST_ORBIT=None,
+           PASSES=("16,700", "12:32", "10,600", "12:18"), TRIMS=[f"1976-{x}:00" for x in ("08-09T17:16", "08-14T08:31", "08-25T17:48", "08-27T20:26", "09-29T04:33", "09-30T21:08")],
            SEAM_KM=150, SHUT=None,
            PUBLISHED=[("1976-08-11T00:00:00", 27.3, 1499, 55.2), ("1976-10-03T00:00:00", None, None, 75), ("1976-12-23T00:00:00", None, 778, 80), ("1977-10-25T00:00:00", 24.0, 300, None)],
            PARTS="1976-09-03T19:19:29", DEORBIT=(420, 1_757, 156.086), ENTRY=(11_357, 3_628.77, 36.476, 243.131, 4.61216, -17.084, 44.754), SITE=(47.668, 134.280),

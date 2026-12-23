@@ -44,7 +44,7 @@ Paths followed under the pull of the Sun, the planets and the Moon. Nothing was 
 | Test | Result |
 |---|---|
 | Viking 1's printed orbit of August 1975, followed 10 months | passes 14,800 km from the center of Mars on 1976-06-19 at 16:45; JPL's own orbit before the late corrections (Table 5) passes at 16:31, 5,171 km from it |
-| Viking 2's, 11 months | passes 52,100 km from the center of Mars on 1976-08-07, the day it arrived |
+| Viking 2's, 11 months | passes 16,700 km from the center of Mars on 1976-08-07 at 12:32; JPL's own forecast after the same correction was 12:18 and 10,600 km (two broken digits in the scan read as 0.24818 and 150.584: inconsistency 133) |
 | Mariner 4's orbit past Mars, followed back 7½ months | 525,000 km from Earth on launch day: 0.1% of the way |
 | Mariner 4's place and speed after its correction (Table 2, 1964-12-05), followed 7 months | passes 9,494 km from the center of Mars at 03:22 on 1965-07-15; it passed at 13,201 km at 01:01 |
 | Vega 2's path at Halley, followed back 9 months | 388,000 km from Venus on 1985-06-14; it passed on June 15 |

@@ -13361,8 +13361,8 @@
  "events": [],
  "landing": {
   "utc": "1976-07-20T11:53:05.8Z",
-  "latitudeDeg": 22.269,
-  "eastLongitudeDeg": 312.049
+  "latitudeDeg": 22.269930326065243,
+  "eastLongitudeDeg": 312.04863182148307
  },
  "orbits": [
   {

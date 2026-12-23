@@ -642,8 +642,10 @@ carried on past a trim, or begun before it, by hours. Where two are over 15 km a
 |---|---|
 | Mariner 4 at Mars | 13,201.0 km from the center at 01:00:58.1 (the report: 13,201); around the Sun within 0.11% of the report's Table 3, which was not used |
 | Mariner 4 on 1965-10-01 | 307,501,079 km from Earth (JPL TM 33-265: 307,415,414), 233,419,422 from the Sun (233,262,008); not used |
-| The burns into orbit | Viking 1: 1,096.2 m/s (published 1,097.3); Viking 2: 1,102.1 (1,100.8); not put in |
+| The burns into orbit | Viking 2: 1,102.1 m/s (published 1,100.8), not put in; Viking 1: 1,096.2 (1,097.3), which helped to choose the orbit after it |
+| The printed orbits of Table 4, followed to Mars | Viking 1 passes at 14,800 km at 16:45 (JPL's forecast: 5,200 at 16:28), Viking 2 at 16,700 km at 12:32 (10,600 at 12:18) |
+| Where the tracked orbits are joined | 8 of the 12 times at which the report has an engine firing, July to September 1976, within 5 minutes; not used |
 | The burns that let the landers fall | 159.3 m/s (156.3) and 165.9 (156.1) |
 | The orbits on NSSDC's dates | 24.66 h and 1,511 km (24.66, 1,513); 298 km on 1977-03-13 (300); Viking 2: 27.32 h, 1,497 km, 55.2 degrees (27.3, 1,499, 55.2), then 74.9 degrees (75), 775 km and 80.1 (778, 80), 23.98 h and 297 km (24, 300) |
-| The landers' places | within 60 and 40 m of NAIF's, counted from today's zero of longitude |
+| The landers' places | within 60 and 40 m of NAIF's, counted from today's zero of longitude, which is laid by Viking 1's lander: its longitude is no check |
 | The files | 5,600 bytes, 1,435,532 and 1,092,432 |

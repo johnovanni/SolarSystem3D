@@ -28,10 +28,11 @@ def test_there_and_back():
 
 
 def test_viking_reaches_mars():
-    """Table 4 of JPL 78-38, printed to 4 to 6 figures and followed for ten months: near Mars on the day of arrival."""
-    for name, day, km in (("viking1", "1976-06-19", 20_000), ("viking2", "1976-08-07", 60_000)):
+    """Table 4 of JPL 78-38, printed to 4 to 6 figures and followed for ten months: past Mars within half an hour and 10,000 km of where JPL had each going after its first correction. (The report,
+    page 156: at 16:28 and 12:18, aimed 9,296 and 15,598 km beside the center; the pull of Mars brings those down to 5,200 and 10,600 km.)"""
+    for name, then, km in (("viking1", "1976-06-19T16:28", 5_200), ("viking2", "1976-08-07T12:18", 10_600)):
         when, far = measure.printed_viking(name)
-        check(sg.date(when).startswith(day) and far < km, f"{name} passes {far:,.0f} km from the center of Mars at {sg.date(when)}")
+        check(abs(when - sg.et(then)) < 1800 and abs(far - km) < 10_000, f"{name} passes {far:,.0f} km from the center of Mars at {sg.date(when)}; JPL had {km:,} at {then[-5:]}")
 
 
 def test_mariner4_from_its_correction():

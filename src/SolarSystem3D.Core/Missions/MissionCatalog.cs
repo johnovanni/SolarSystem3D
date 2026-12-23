@@ -47,11 +47,11 @@ public static class MissionCatalog
     private static IReadOnlyDictionary<PathLabel, string> VikingOrbiterAccuracy(int n, int apart) => new Dictionary<PathLabel, string>
     {
         [PathLabel.Tracked] = $"The orbit that JPL fitted to the tracking again in 1995. Where its pieces meet, they are up to {apart} km apart, and are eased together.",
-        [PathLabel.Calculated] = $"Worked out from Viking {n}'s orbits as printed in JPL's report, or followed over some hours to the next tracked orbit, by the pull of the Sun and planets.",
+        [PathLabel.Calculated] = $"Worked out from Viking {n}'s orbits as printed in JPL's report, or followed over some hours to the next tracked orbit, by the pull of the Sun and planets. On the way to Mars it may be off by some ten thousand km.",
     };
     private static IReadOnlyDictionary<PathLabel, string> VikingLanderAccuracy(int n) => new Dictionary<PathLabel, string>
     {
-        [PathLabel.Calculated] = $"Worked out from JPL's reconstruction, made from the measurements of Viking {n}'s lander: a smooth curve through seven points on the way down.",
+        [PathLabel.Calculated] = $"Worked out from JPL's reconstruction, made from the measurements of Viking {n}'s lander: a smooth curve through five points, from 78 km up to the ground.",
     };
 
     private static readonly DateTime MagellanEnd = new(1994, 10, 13, 10, 5, 1, DateTimeKind.Utc);
@@ -512,7 +512,7 @@ public static class MissionCatalog
               Craft = [
                   new MissionCraft("viking-1", "Viking 1", -27) { Source = VikingSource, EndUtc = VikingOneOrbiterEnd, AccuracyOf = VikingOrbiterAccuracy(1, 45),
                       GapNote = "No tracked orbit of the orbiter after December 25, 1978, was found, so it is not drawn. It works on until August 7, 1980.",
-                      EndNote = "Viking 1's orbiter was shut down on August 7, 1980. It was expected to circle Mars until about 2019." },
+                      EndNote = "Viking 1's orbiter ran out of steadying gas and was shut down on August 7, 1980. The lander worked on until November 11, 1982." },
                   new MissionCraft("lander", "Lander", -327) { InSentence = "The lander", CarriedById = "viking-1", Landing = LandingSites.VikingOne, Source = VikingSource, AccuracyOf = VikingLanderAccuracy(1) },
               ] },
         new Mission("viking-2", "Viking 2", "Mars", "NASA", Utc("1975-09-09 18:39"), -30, Array.AsReadOnly(new[]
@@ -530,7 +530,7 @@ public static class MissionCatalog
         })) { SearchWords = "orbiter lander life 1975 1976 utopia planitia", Source = VikingSource,
               Craft = [
                   new MissionCraft("viking-2", "Viking 2", -30) { Source = VikingSource, EndUtc = VikingTwoOrbiterEnd, AccuracyOf = VikingOrbiterAccuracy(2, 148),
-                      EndNote = "Viking 2's orbiter was turned off on July 25, 1978. Its path ends there." },
+                      EndNote = "Viking 2's orbiter lost its steadying gas and was turned off on July 25, 1978. The lander worked on until April 11, 1980." },
                   new MissionCraft("lander", "Lander", -330) { InSentence = "The lander", CarriedById = "viking-2", Landing = LandingSites.VikingTwo, Source = VikingSource, AccuracyOf = VikingLanderAccuracy(2) },
               ] },
 

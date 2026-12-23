@@ -81,7 +81,7 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | Join | What was moved | Moved onto | Size | Fades over |
 |---|---|---|---|---|
 | 1975-09-12 19:13 | worked out from the orbit at injection (78-38, Table 3), from Sun | worked out from the orbit at injection (78-38, Table 3), from Earth | 878 m | 3.5 days after |
-| 1975-09-19 16:59 | worked out from the orbit at injection (78-38, Table 3), from Sun | worked out from the orbit after the first correction (78-38, Table 4), from Sun | 9 m | 3.5 days before |
+| 1975-09-19 16:59 | worked out from the orbit at injection (78-38, Table 3), from Sun | worked out from the orbit after the first correction (78-38, Table 4), from Sun | 1 m | 3.5 days before |
 | 1976-07-28 01:00 | worked out from the orbit after the first correction (78-38, Table 4), from Sun | the orbit past Mars, from the approach (78-38, Table 5), from Sun | 0 m | 30.0 days before |
 | 1976-08-03 00:00 | the orbit past Mars, from the approach (78-38, Table 5), from Sun | the orbit past Mars, from the approach (78-38, Table 5), from Mars | 165 m | 3.0 days before |
 | 1976-08-09 17:22 | the orbit after a trim, followed back to it, from Mars | `vo2_rcon.bsp`: the orbit fitted to the tracking (A. S. Konopliv, JPL, 1995), from Mars | 2.2 km | 0.0 days after |
@@ -227,21 +227,31 @@ with the smallest changes of speed that lead from each printed orbit to the next
 
 | Change of speed | Here | Published |
 |---|---|---|
-| at the injection | 21.5 m/s | not given |
-| 1975-09-19, the first correction | 11.4 m/s | 8.1 m/s |
-| 1976-07-28, a late correction | 14.5 m/s | 9.2 m/s |
+| at the injection | 9.2 m/s | not given |
+| 1975-09-19, the first correction | 11.3 m/s | 8.1 m/s |
+| 1976-07-28, a late correction | 14.8 m/s | 9.2 m/s |
 | the burn into orbit | 1,102.1 m/s | 1,100.8 m/s |
 
-The burn into orbit pushes evenly from the orbit before it to the orbit after it, for as long as the report says. Its size was not put in: that it comes out as published shows
-that both orbits are right.
+Most of the first two rows is rounding: Table 4 gives angles to 0.01 degrees, which is 26,000 km at the Earth's distance from the Sun, and the days between the two orbits turn that into tens of m/s.
+
+**How far off it may be.** Followed to Mars with nothing adjusted, Table 4's orbit passes 16,700 km from the center of Mars at 12:32 UTC on the day of arrival. JPL's own forecast after the
+same correction (page 156) was 10,600 km at 12:18. So take the way to Mars as good to some ten thousand km. Within the last days it is much better, from the orbits of Table 5.
+
+The burn into orbit pushes evenly from the orbit before it to the orbit after it, for as long as the report says. Its size was not put in, so that it comes out as published is a check
+on both orbits.
+
+Two last digits of the orbit in Table 4 are broken in the scan: the least distance from the Sun, 150.58?, and the eccentricity, 0.2481?. The third number in the column is 200.291 million km for
+half the long axis (of its last digit only the lower part is left, where a 1 stands). That fits 0.24818 and not 0.24813, and leaves 150.581 to 150.584 for the distance. Of these 150.584 leads
+nearest to JPL's own forecast at Mars, so that is used.
 
 ## The tracked orbit and its trims
 
 NAIF's file is a string of 133 orbits, each fitted to the tracking of about a day or more. Next to a trim of the orbit, most were carried on past it, or begun before it, by hours,
-and there one orbit does not meet the next. The app changes over where the two orbits cross, which is where the engine fired, and follows the missing hours under the pull of Mars and the Sun
-(dashed). Wherever two orbits were more than 15 km apart:
+and there one orbit does not meet the next. The app changes over where the two orbits come nearest to each other, and follows the missing hours under the pull of Mars and the Sun
+(dashed). The report lists when the engine fired up to September 30, 1976 (page 47), and those times were not used: 4 of the 6 are where two orbits come nearest, within 5 minutes; at the others the file's orbits are less than 15 km apart. On 1976-09-05 10:26 the orbits come near with no firing in the list.
+Wherever two orbits were more than 15 km apart:
 
-| Where the file changes over | Apart there | Where the orbits cross | Apart there |
+| Where the file changes over | Apart there | Where the orbits come nearest | Apart there |
 |---|---|---|---|
 | 1976-08-09 18:40 | 16.2 km | 1976-08-09 17:22 | 2.2 km |
 | 1976-08-25 19:30 | 563.3 km | 1976-08-25 17:50 | 1.1 km |
@@ -260,21 +270,22 @@ and there one orbit does not meet the next. The app changes over where the two o
 | 1978-01-27 07:00 | 17.7 km | 1978-01-27 16:30 | 3.5 km |
 | 1978-02-08 09:00 | 96.0 km | 1978-02-08 06:37 | 11.3 km |
 | 1978-02-11 16:00 | 74.1 km | 1978-02-12 06:37 | 2.0 km |
-| 1978-02-27 05:00 | 22.5 km | no crossing | 11.2 km at best |
+| 1978-02-27 05:00 | 22.5 km | nowhere much nearer | 11.2 km at best |
 | 1978-03-23 03:00 | 21.4 km | 1978-03-23 15:24 | 3.1 km |
 | 1978-04-21 01:00 | 102.9 km | 1978-04-21 05:19 | 2.2 km |
 | 1978-04-27 22:00 | 39.9 km | 1978-04-26 19:42 | 6.4 km |
 | 1978-04-29 11:00 | 21.4 km | 1978-04-29 05:18 | 1.1 km |
-| 1978-05-07 13:00 | 25.9 km | no crossing | 10.3 km at best |
-| 1978-07-01 14:00 | 49.3 km | no crossing | 21.3 km at best |
-| 1978-07-12 17:00 | 17.6 km | no crossing | 6.9 km at best |
+| 1978-05-07 13:00 | 25.9 km | nowhere much nearer | 10.3 km at best |
+| 1978-07-01 14:00 | 49.3 km | nowhere much nearer | 21.3 km at best |
+| 1978-07-12 17:00 | 17.6 km | nowhere much nearer | 6.9 km at best |
 
 What is left is eased over a day at most. The path is kept within 100 m of its source.
 
 ## The way down
 
 The lander's path is **worked out** (dashed) from JPL's reconstruction of the flight: the time of the separation, the state at the top of the air, and the heights and places of Tables 16 and
-17, from the lander's own gyroscopes, radar and pressure gauges. It falls from there in a smooth curve through seven points. The report's Mars of 1976 had its ground and its grid a little
+17, from the lander's own gyroscopes, radar and pressure gauges. It falls from there in a smooth curve through the last five of the six points that the report has, from 78 km up to the ground. At the
+first of them the fall from the top of the air is 3.8 km off the report's height, and the curve starts where the fall is. The report's Mars of 1976 had its ground and its grid a little
 elsewhere: the heights are moved by 2.8 km, the latitudes by 0.022 and the east longitudes by -0.040 degrees, so that the end is on the lander's place, which cameras in orbit have found since.
 The burn that takes the lander out of orbit comes out at 165.9 m/s; the report has 156.1. When it began was not found: 7 minutes after the separation is an estimate.
 

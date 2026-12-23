@@ -25,6 +25,7 @@ REPORTS = [
              dict(page=64, what="Table 5, the orbits past Mars before the burn, and when the corrections and the burns were"),
              dict(page=65, what="Table 6, orbiter 1's orbits, from the first"),
              dict(page=71, what="Table 7, orbiter 2's orbits, from the first"),
+             dict(page=74, what="Table 8, when the engines fired to trim the orbits: the check on where the tracked orbits are joined"),
              dict(page=183, what="Table 2 of its chapter, the corrections, their size, and where each led"),
              dict(page=194, what="Tables 6 and 7 of its chapter, the burns into orbit: start, length and size"),
              dict(page=261, what="the landers let go: the time for Viking 2, 247/19:19:29"),

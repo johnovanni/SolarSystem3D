@@ -79,18 +79,46 @@ public class VikingTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>The app's places against JPL's reference file for each lander, which the tool read: within a kilometer (viking1-reference.json, "landing").</summary>
+    /// <summary>
+    /// The app's places against those in NAIF's own file for each lander, counted on today's grid of Mars (viking1-reference.json, "landing"): within 0.0025 degrees, 150 m. Viking 1's longitude agrees
+    /// by the way today's grid is laid; its latitude and Viking 2's place are the check.
+    /// </summary>
     [Theory]
     [InlineData(1, "1976-07-20 11:53:05", "Chryse Planitia")]
     [InlineData(2, "1976-09-03 22:37:49", "Utopia Planitia")]
     public void TheyLandWhereAndWhenJplHasIt(int n, string utc, string place)
     {
         var landing = Load($"viking{n}").GetProperty("landing");
-        Assert.Equal(landing.GetProperty("latitudeDeg").GetDouble(), Site(n).LatitudeDeg, 1e-9);
-        Assert.Equal(landing.GetProperty("eastLongitudeDeg").GetDouble(), Site(n).EastLongitudeDeg, 1e-9);
+        Assert.Equal(landing.GetProperty("latitudeDeg").GetDouble(), Site(n).LatitudeDeg, 0.0025);
+        Assert.Equal(landing.GetProperty("eastLongitudeDeg").GetDouble(), Site(n).EastLongitudeDeg, 0.0025);
         Assert.InRange((Site(n).TouchdownUtc - Utc(utc)).TotalSeconds, 0, 1);
         Assert.Equal(Site(n).TouchdownUtc, Event(n, "Landing").Utc);
         Assert.Equal(place, Site(n).Place);
+    }
+
+    /// <summary>
+    /// On Auto the event of an orbiter's end is over in a moment, and the end note takes its place: so the note itself says why the orbiter was shut down, and until when its lander worked.
+    /// </summary>
+    [Theory]
+    [InlineData(1, "August 7, 1980", "November 11, 1982")]
+    [InlineData(2, "July 25, 1978", "April 11, 1980")]
+    public void TheEndNoteOfTheOrbiterSaysWhyItEnded(int n, string end, string landerEnd)
+    {
+        string note = M(n).Main.EndNote!;
+        Assert.Contains("gas", note);
+        Assert.Contains(end, note);
+        Assert.Contains($"The lander worked on until {landerEnd}", note);
+        Assert.InRange(note.Length, 20, 138);
+    }
+
+    /// <summary>The panel says how far off the way to Mars may be (measured: VIKING1-CREDITS.md), and does not count more points on the way down than there are.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void TheAccuracyIsSaidAsItWasMeasured(int n)
+    {
+        Assert.EndsWith("On the way to Mars it may be off by some ten thousand km.", M(n).Main.AccuracyOf![PathLabel.Calculated]);
+        Assert.Contains("a smooth curve through five points, from 78 km up to the ground", M(n).CraftFor("lander")!.AccuracyOf![PathLabel.Calculated]);
     }
 
     /// <summary>Until its separation the lander has no path of its own and rides on the orbiter; it starts within a few hundred meters of it.</summary>

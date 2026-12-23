@@ -18,7 +18,7 @@
    "craft": -30,
    "jdTdb": 2442675.2083122963,
    "date": "1975-09-19 16:59",
-   "km": 0.008803998972804164,
+   "km": 0.0005668516659859565,
    "days": 3.4537499994363774,
    "after": false,
    "file": "worked out from the orbit at injection (78-38, Table 3)",
@@ -30,7 +30,7 @@
    "craft": -30,
    "jdTdb": 2442987.5422127703,
    "date": "1976-07-28 01:00",
-   "km": 1.2479758119409975e-06,
+   "km": 7.85365856221937e-06,
    "days": 30.0,
    "after": false,
    "file": "worked out from the orbit after the first correction (78-38, Table 4)",
@@ -3854,9 +3854,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.3197671873,
-   "xKm": 12142.037162572145,
-   "yKm": 4324.605456419289,
-   "zKm": -8701.699500567333,
+   "xKm": 12126.341909319162,
+   "yKm": 4334.3411355391145,
+   "zKm": -8709.779952203873,
    "movedKm": 0.0
   },
   {
@@ -3865,9 +3865,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.3384584724,
-   "xKm": 16046.259503901005,
-   "yKm": 13920.8636739254,
-   "zKm": -14511.03909743984,
+   "xKm": 16014.875084012747,
+   "yKm": 13937.147773943841,
+   "zKm": -14521.553640054783,
    "movedKm": 0.0
   },
   {
@@ -3876,9 +3876,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.345912697,
-   "xKm": 17243.266352564096,
-   "yKm": 17485.15552224964,
-   "zKm": -16520.45506936856,
+   "xKm": 17206.02439853549,
+   "yKm": 17503.53633233905,
+   "zKm": -16531.499790479982,
    "movedKm": 0.0
   },
   {
@@ -3887,9 +3887,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.351941794,
-   "xKm": 18128.424861371517,
-   "yKm": 20285.19641392678,
-   "zKm": -18066.67570322932,
+   "xKm": 18086.58280301094,
+   "yKm": 20305.145342685282,
+   "zKm": -18078.057965036554,
    "movedKm": 0.0
   },
   {
@@ -3898,9 +3898,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.354701852,
-   "xKm": 18513.970343202353,
-   "yKm": 21545.426605187356,
-   "zKm": -18755.066159604707,
+   "xKm": 18470.0588824749,
+   "yKm": 21566.062707923353,
+   "zKm": -18766.58227287136,
    "movedKm": 0.0
   },
   {
@@ -3909,9 +3909,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.3692548266,
-   "xKm": 20391.839313030243,
-   "yKm": 28001.779694899917,
-   "zKm": -22224.754024784215,
+   "xKm": 20337.33893314004,
+   "yKm": 28025.794740773737,
+   "zKm": -22236.82189590487,
    "movedKm": 0.0
   },
   {
@@ -3920,9 +3920,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.3708628356,
-   "xKm": 20586.335322260857,
-   "yKm": 28698.165511250496,
-   "zKm": -22594.27775607242,
+   "xKm": 20530.694219827652,
+   "yKm": 28722.53331808746,
+   "zKm": -22606.394256632262,
    "movedKm": 0.0
   },
   {
@@ -3931,9 +3931,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.4015359953,
-   "xKm": 23970.624087512493,
-   "yKm": 41495.16626301408,
-   "zKm": -29273.50081615609,
+   "xKm": 23894.06832280755,
+   "yKm": 41525.744629733264,
+   "zKm": -29286.26432342166,
    "movedKm": 0.0
   },
   {
@@ -3942,9 +3942,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.426164884,
-   "xKm": 26390.41977879405,
-   "yKm": 51270.55466174334,
-   "zKm": -34278.67457410015,
+   "xKm": 26297.94059881568,
+   "yKm": 51305.64705775678,
+   "zKm": -34291.726606893935,
    "movedKm": 0.0
   },
   {
@@ -3953,9 +3953,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.426861227,
-   "xKm": 26456.199627041817,
-   "yKm": 51542.00219269097,
-   "zKm": -34416.83130507813,
+   "xKm": 26363.27882730961,
+   "yKm": 51577.21805104613,
+   "zKm": -34429.88967774667,
    "movedKm": 0.0
   },
   {
@@ -3964,9 +3964,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.428059028,
-   "xKm": 26569.05862569809,
-   "yKm": 52008.36027958244,
-   "zKm": -34654.100254711135,
+   "xKm": 26475.37916868925,
+   "yKm": 52043.78805138171,
+   "zKm": -34667.16934205153,
    "movedKm": 0.0
   },
   {
@@ -3975,9 +3975,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.4324769676,
-   "xKm": 26982.245601773262,
-   "yKm": 53722.4103377983,
-   "zKm": -35525.21041304198,
+   "xKm": 26885.778456747532,
+   "yKm": 53758.614880003035,
+   "zKm": -35538.317022921685,
    "movedKm": 0.0
   },
   {
@@ -3986,9 +3986,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.451666308,
-   "xKm": 28727.104453921318,
-   "yKm": 61066.53895134479,
-   "zKm": -39242.660490193965,
+   "xKm": 28618.70418575406,
+   "yKm": 61106.039241448045,
+   "zKm": -39255.899031951136,
    "movedKm": 0.0
   },
   {
@@ -3997,9 +3997,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.456569514,
-   "xKm": 29161.591237038374,
-   "yKm": 62919.344902701676,
-   "zKm": -40177.16119573321,
+   "xKm": 29050.183060526848,
+   "yKm": 62959.66956438124,
+   "zKm": -40190.426699439566,
    "movedKm": 0.0
   },
   {
@@ -4008,9 +4008,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.4737639814,
-   "xKm": 30654.77184829116,
-   "yKm": 69350.24075552076,
-   "zKm": -43411.98195670079,
+   "xKm": 30532.930813372135,
+   "yKm": 69393.40895477682,
+   "zKm": -43425.32508455167,
    "movedKm": 0.0
   },
   {
@@ -4019,9 +4019,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.48816272,
-   "xKm": 31873.607854425907,
-   "yKm": 74664.35882246494,
-   "zKm": -46076.216100742684,
+   "xKm": 31743.153412282467,
+   "yKm": 74709.85939009488,
+   "zKm": -46089.60766269605,
    "movedKm": 0.0
   },
   {
@@ -4030,9 +4030,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.499061794,
-   "xKm": 32779.89759159088,
-   "yKm": 78648.78432250023,
-   "zKm": -48069.36012103408,
+   "xKm": 32642.989051818848,
+   "yKm": 78696.02529540658,
+   "zKm": -48082.780343060556,
    "movedKm": 0.0
   },
   {
@@ -4041,9 +4041,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.508231065,
-   "xKm": 33532.70334774256,
-   "yKm": 81977.71932294965,
-   "zKm": -49732.02626812131,
+   "xKm": 33390.40494051576,
+   "yKm": 82026.4097110182,
+   "zKm": -49745.46611396168,
    "movedKm": 0.0
   },
   {
@@ -4052,9 +4052,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.5203594905,
-   "xKm": 34516.27268379927,
-   "yKm": 86351.1298256591,
-   "zKm": -51913.16836316567,
+   "xKm": 34366.896425545216,
+   "yKm": 86401.71881075203,
+   "zKm": -51926.62876665674,
    "movedKm": 0.0
   },
   {
@@ -4063,9 +4063,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.5324735646,
-   "xKm": 35486.18647685647,
-   "yKm": 90688.10613000393,
-   "zKm": -54072.92501434229,
+   "xKm": 35329.79456600547,
+   "yKm": 90740.57250561565,
+   "zKm": -54086.40068743131,
    "movedKm": 0.0
   },
   {
@@ -4074,9 +4074,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.5431067823,
-   "xKm": 36328.25485804677,
-   "yKm": 94471.20994757861,
-   "zKm": -55954.5171891242,
+   "xKm": 36165.74568232894,
+   "yKm": 94525.3101850152,
+   "zKm": -55968.0025541838,
    "movedKm": 0.0
   },
   {
@@ -4085,9 +4085,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.5465433216,
-   "xKm": 36598.68018525839,
-   "yKm": 95689.40321282297,
-   "zKm": -56559.977507494164,
+   "xKm": 36434.20164847374,
+   "yKm": 95744.02890199423,
+   "zKm": -56573.46534323087,
    "movedKm": 0.0
   },
   {
@@ -4096,9 +4096,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.5501677776,
-   "xKm": 36883.024810671806,
-   "yKm": 96971.93750866503,
-   "zKm": -57197.20184412581,
+   "xKm": 36716.47312691808,
+   "yKm": 97027.1160774231,
+   "zKm": -57210.69196091603,
    "movedKm": 0.0
   },
   {
@@ -4107,9 +4107,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.5625633914,
-   "xKm": 37849.08301529288,
-   "yKm": 101341.28306528181,
-   "zKm": -59366.53905335313,
+   "xKm": 37675.47021430731,
+   "yKm": 101398.34287663549,
+   "zKm": -59380.034645017266,
    "movedKm": 0.0
   },
   {
@@ -4118,9 +4118,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.5742478124,
-   "xKm": 38751.26995626092,
-   "yKm": 105437.31821619719,
-   "zKm": -61398.14811371039,
+   "xKm": 38571.03996741772,
+   "yKm": 105496.1387116313,
+   "zKm": -61411.645919507726,
    "movedKm": 0.0
   },
   {
@@ -4129,9 +4129,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.591727662,
-   "xKm": 40087.12647488713,
-   "yKm": 111527.25974843279,
-   "zKm": -64415.46913101722,
+   "xKm": 39897.061808496714,
+   "yKm": 111588.69366535544,
+   "zKm": -64428.965718384294,
    "movedKm": 0.0
   },
   {
@@ -4140,9 +4140,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.600727662,
-   "xKm": 40769.02990040183,
-   "yKm": 114646.46159563214,
-   "zKm": -65959.54264642671,
+   "xKm": 40573.92960289121,
+   "yKm": 114709.23236569017,
+   "zKm": -65973.03677969707,
    "movedKm": 0.0
   },
   {
@@ -4151,9 +4151,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.6104796412,
-   "xKm": 41503.7383492291,
-   "yKm": 118014.53429012373,
-   "zKm": -67625.86375784072,
+   "xKm": 41303.20176771283,
+   "yKm": 118078.74745672941,
+   "zKm": -67639.35401075218,
    "movedKm": 0.0
   },
   {
@@ -4162,9 +4162,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.61093691,
-   "xKm": 41538.08663839102,
-   "yKm": 118172.172917068,
-   "zKm": -67703.83089125933,
+   "xKm": 41337.2956456542,
+   "yKm": 118236.45356711745,
+   "zKm": -67717.32093321484,
    "movedKm": 0.0
   },
   {
@@ -4173,9 +4173,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.6134881596,
-   "xKm": 41729.56369417906,
-   "yKm": 119051.22455534339,
-   "zKm": -68138.5679924029,
+   "xKm": 41527.354054033756,
+   "yKm": 119115.88147751242,
+   "zKm": -68152.05681188323,
    "movedKm": 0.0
   },
   {
@@ -4184,9 +4184,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.6193281133,
-   "xKm": 42166.842467963696,
-   "yKm": 121060.49568232894,
-   "zKm": -69132.02926127437,
+   "xKm": 41961.39046511054,
+   "yKm": 121126.01240790263,
+   "zKm": -69145.51500111131,
    "movedKm": 0.0
   },
   {
@@ -4195,9 +4195,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.633106447,
-   "xKm": 43193.134580761194,
-   "yKm": 125785.4687773101,
-   "zKm": -71467.04711829613,
+   "xKm": 42980.059342741966,
+   "yKm": 125853.00615404174,
+   "zKm": -71480.524159788,
    "movedKm": 0.0
   },
   {
@@ -4206,9 +4206,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.663515093,
-   "xKm": 45433.881252497435,
-   "yKm": 136142.2564282827,
-   "zKm": -76579.990356363,
+   "xKm": 45204.10302451253,
+   "yKm": 136214.21795394644,
+   "zKm": -76593.4422231344,
    "movedKm": 0.0
   },
   {
@@ -4217,9 +4217,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.726048854,
-   "xKm": 49955.3093355,
-   "yKm": 157178.51753224805,
-   "zKm": -86947.31541198074,
+   "xKm": 49691.628149569035,
+   "yKm": 157259.45203637704,
+   "zKm": -86960.69742136313,
    "movedKm": 0.0
   },
   {
@@ -4228,9 +4228,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.7349388194,
-   "xKm": 50590.156623363495,
-   "yKm": 160144.39735209942,
-   "zKm": -88407.41553221337,
+   "xKm": 50321.6976544559,
+   "yKm": 160226.5961279124,
+   "zKm": -88420.78622724974,
    "movedKm": 0.0
   },
   {
@@ -4239,9 +4239,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.768995995,
-   "xKm": 53006.785907268524,
-   "yKm": 171457.21797773242,
-   "zKm": -93973.75091462764,
+   "xKm": 52720.10714030266,
+   "yKm": 171544.23822579905,
+   "zKm": -93987.07607177053,
    "movedKm": 0.0
   },
   {
@@ -4250,9 +4250,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.7846215395,
-   "xKm": 54108.01402267814,
-   "yKm": 176623.21045462415,
-   "zKm": -96514.2012008102,
+   "xKm": 53813.01724407077,
+   "yKm": 176712.4321796745,
+   "zKm": -96527.5045171166,
    "movedKm": 0.0
   },
   {
@@ -4261,9 +4261,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.7939304053,
-   "xKm": 54761.99682563543,
-   "yKm": 179694.05022077635,
-   "zKm": -98023.94896271838,
+   "xKm": 54462.05610367656,
+   "yKm": 179784.5805584006,
+   "zKm": -98037.23903948227,
    "movedKm": 0.0
   },
   {
@@ -4272,9 +4272,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.83926191,
-   "xKm": 57926.57318264246,
-   "yKm": 194581.31898090616,
-   "zKm": -105339.50205722955,
+   "xKm": 57602.66993942857,
+   "yKm": 194678.193748679,
+   "zKm": -105352.72578719526,
    "movedKm": 0.0
   },
   {
@@ -4283,9 +4283,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.839921134,
-   "xKm": 57972.36398380995,
-   "yKm": 194797.04472811148,
-   "zKm": -105445.46827098988,
+   "xKm": 57648.11357092857,
+   "yKm": 194894.01143898815,
+   "zKm": -105458.69101776232,
    "movedKm": 0.0
   },
   {
@@ -4294,9 +4294,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.8583962154,
-   "xKm": 59253.20560827851,
-   "yKm": 200834.49251464754,
-   "zKm": -108410.68150259434,
+   "xKm": 58919.2397339046,
+   "yKm": 200934.03255247697,
+   "zKm": -108423.87653391638,
    "movedKm": 0.0
   },
   {
@@ -4305,9 +4305,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.8691794793,
-   "xKm": 59998.66382998228,
-   "yKm": 204351.09980280325,
-   "zKm": -110137.45024697063,
+   "xKm": 59659.03960388899,
+   "yKm": 204452.1388639696,
+   "zKm": -110150.62897685898,
    "movedKm": 0.0
   },
   {
@@ -4316,9 +4316,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.8895963193,
-   "xKm": 61406.054470568895,
-   "yKm": 210995.47946896031,
-   "zKm": -113399.36792477332,
+   "xKm": 61055.74027886987,
+   "yKm": 211099.35117424652,
+   "zKm": -113412.51559405409,
    "movedKm": 0.0
   },
   {
@@ -4327,9 +4327,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.8909500465,
-   "xKm": 61499.19036179781,
-   "yKm": 211435.4085890241,
-   "zKm": -113615.31134987813,
+   "xKm": 61148.16842824221,
+   "yKm": 211539.46786303446,
+   "zKm": -113628.45695217891,
    "movedKm": 0.0
   },
   {
@@ -4338,9 +4338,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.8928056946,
-   "xKm": 61626.82277113199,
-   "yKm": 212038.32729740813,
-   "zKm": -113911.25381617616,
+   "xKm": 61274.83089363575,
+   "yKm": 212142.64363628626,
+   "zKm": -113924.3965838156,
    "movedKm": 0.0
   },
   {
@@ -4349,9 +4349,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.9066402544,
-   "xKm": 62577.101952165365,
-   "yKm": 216528.90718676895,
-   "zKm": -116115.2414299911,
+   "xKm": 62217.886205494404,
+   "yKm": 216635.13830071315,
+   "zKm": -116128.3630215651,
    "movedKm": 0.0
   },
   {
@@ -4360,9 +4360,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.9104062733,
-   "xKm": 62835.405986726284,
-   "yKm": 217750.0035306178,
-   "zKm": -116714.49538657402,
+   "xKm": 62474.22599822283,
+   "yKm": 217856.7553609982,
+   "zKm": -116727.61120229238,
    "movedKm": 0.0
   },
   {
@@ -4371,9 +4371,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.918931377,
-   "xKm": 63419.54404121637,
-   "yKm": 220512.15178766102,
-   "zKm": -118069.92537611605,
+   "xKm": 63053.921047747135,
+   "yKm": 220620.08156196773,
+   "zKm": -118083.02810259916,
    "movedKm": 0.0
   },
   {
@@ -4382,9 +4382,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.92168088,
-   "xKm": 63607.76968356967,
-   "yKm": 221402.40097187832,
-   "zKm": -118506.75682774237,
+   "xKm": 63240.71474072337,
+   "yKm": 221510.71042289212,
+   "zKm": -118519.85532898425,
    "movedKm": 0.0
   },
   {
@@ -4393,9 +4393,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.932671956,
-   "xKm": 64359.39084854722,
-   "yKm": 224958.31711920723,
-   "zKm": -120251.45740243996,
+   "xKm": 63986.61649519205,
+   "yKm": 225068.14321803302,
+   "zKm": -120264.53899896245,
    "movedKm": 0.0
   },
   {
@@ -4404,9 +4404,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.9331633565,
-   "xKm": 64392.965416014194,
-   "yKm": 225117.19414214045,
-   "zKm": -120329.40512815368,
+   "xKm": 64019.93552941084,
+   "yKm": 225227.0880083032,
+   "zKm": -120342.4859684269,
    "movedKm": 0.0
   },
   {
@@ -4415,9 +4415,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.9399433564,
-   "xKm": 64855.94931721687,
-   "yKm": 227308.36968501657,
-   "zKm": -121404.39109021843,
+   "xKm": 64479.3952742815,
+   "yKm": 227419.19821045175,
+   "zKm": -121417.46149323783,
    "movedKm": 0.0
   },
   {
@@ -4426,9 +4426,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.9572741436,
-   "xKm": 66037.30860123038,
-   "yKm": 232901.92286832258,
-   "zKm": -124148.23586901999,
+   "xKm": 65651.75877806544,
+   "yKm": 233015.13767291978,
+   "zKm": -124161.27957676303,
    "movedKm": 0.0
   },
   {
@@ -4437,9 +4437,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.963275301,
-   "xKm": 66445.6962673068,
-   "yKm": 234836.38087334856,
-   "zKm": -125097.04923182975,
+   "xKm": 66057.03555077314,
+   "yKm": 234950.42104976997,
+   "zKm": -125110.08369417378,
    "movedKm": 0.0
   },
   {
@@ -4448,9 +4448,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.963720104,
-   "xKm": 66475.95212805271,
-   "yKm": 234979.7133582011,
-   "zKm": -125167.34879319646,
+   "xKm": 66087.06091535091,
+   "yKm": 235093.8146922961,
+   "zKm": -125180.38257029979,
    "movedKm": 0.0
   },
   {
@@ -4459,9 +4459,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.971457697,
-   "xKm": 67001.97177255154,
-   "yKm": 237471.9966986552,
-   "zKm": -126389.67900960789,
+   "xKm": 66609.07274246216,
+   "yKm": 237587.16150038317,
+   "zKm": -126402.70086785199,
    "movedKm": 0.0
   },
   {
@@ -4470,9 +4470,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442665.977088403,
-   "xKm": 67384.41156643629,
-   "yKm": 239284.40220469236,
-   "zKm": -127278.51044670626,
+   "xKm": 66988.59811604023,
+   "yKm": 239400.34042764083,
+   "zKm": -127291.52363380931,
    "movedKm": 0.0
   },
   {
@@ -4481,9 +4481,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.025355486,
-   "xKm": 70651.3697937131,
-   "yKm": 254779.59415946156,
-   "zKm": -134875.80741717125,
+   "xKm": 70230.64243113995,
+   "yKm": 254902.14689935,
+   "zKm": -134888.7464616681,
    "movedKm": 0.0
   },
   {
@@ -4492,9 +4492,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.0503050233,
-   "xKm": 72332.66949477792,
-   "yKm": 262762.18880726397,
-   "zKm": -138788.52999897825,
+   "xKm": 71899.10925978422,
+   "yKm": 262888.1506666951,
+   "zKm": -138801.4309323527,
    "movedKm": 0.0
   },
   {
@@ -4503,9 +4503,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.0978122107,
-   "xKm": 75521.5608381033,
-   "yKm": 277915.92575376853,
-   "zKm": -146214.34029956599,
+   "xKm": 75063.64256507158,
+   "yKm": 278048.3622867316,
+   "zKm": -146227.16925098377,
    "movedKm": 0.0
   },
   {
@@ -4514,9 +4514,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.1119141667,
-   "xKm": 76465.212893188,
-   "yKm": 282403.226075653,
-   "zKm": -148412.82098320837,
+   "xKm": 76000.08250159025,
+   "yKm": 282537.58063786104,
+   "zKm": -148425.6287409459,
    "movedKm": 0.0
   },
   {
@@ -4525,9 +4525,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.1171691203,
-   "xKm": 76816.53087443113,
-   "yKm": 284074.15858856216,
-   "zKm": -149231.41945494365,
+   "xKm": 76348.71499362588,
+   "yKm": 284209.22745521367,
+   "zKm": -149244.21933726623,
    "movedKm": 0.0
   },
   {
@@ -4536,9 +4536,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.1298006596,
-   "xKm": 77660.3054124713,
-   "yKm": 288088.0071018152,
-   "zKm": -151197.7210387248,
+   "xKm": 77186.03873062134,
+   "yKm": 288224.7920387909,
+   "zKm": -151210.50204139063,
    "movedKm": 0.0
   },
   {
@@ -4547,9 +4547,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.1370836226,
-   "xKm": 78146.35844695568,
-   "yKm": 290400.6073597856,
-   "zKm": -152330.55127657417,
+   "xKm": 77668.3752117157,
+   "yKm": 290538.38114577904,
+   "zKm": -152343.32142720112,
    "movedKm": 0.0
   },
   {
@@ -4558,9 +4558,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.1666158447,
-   "xKm": 80114.10581171513,
-   "yKm": 299766.09689158946,
-   "zKm": -156917.78355319123,
+   "xKm": 79621.07219392061,
+   "yKm": 299907.876230184,
+   "zKm": -156930.50995995512,
    "movedKm": 0.0
   },
   {
@@ -4569,9 +4569,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.1685537384,
-   "xKm": 80243.05535927415,
-   "yKm": 300379.999224443,
-   "zKm": -157218.44873932868,
+   "xKm": 79749.03524038196,
+   "yKm": 300522.0411775969,
+   "zKm": -157231.17229065936,
    "movedKm": 0.0
   },
   {
@@ -4580,9 +4580,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.188581146,
-   "xKm": 81574.49938035011,
-   "yKm": 306719.8712976612,
-   "zKm": -160323.29477882112,
+   "xKm": 81070.29179304838,
+   "yKm": 306864.62569545954,
+   "zKm": -160335.98893203525,
    "movedKm": 0.0
   },
   {
@@ -4591,9 +4591,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.20686522,
-   "xKm": 82788.18847477436,
-   "yKm": 312500.7747350447,
-   "zKm": -163154.12822381186,
+   "xKm": 82274.69206878543,
+   "yKm": 312648.0030305162,
+   "zKm": -163166.79571922502,
    "movedKm": 0.0
   },
   {
@@ -4602,9 +4602,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.219973692,
-   "xKm": 83657.27378040552,
-   "yKm": 316641.2689741254,
-   "zKm": -165181.52429568022,
+   "xKm": 83137.12463477254,
+   "yKm": 316790.2695161477,
+   "zKm": -165194.17278790244,
    "movedKm": 0.0
   },
   {
@@ -4613,9 +4613,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.223166354,
-   "xKm": 83868.8163048923,
-   "yKm": 317649.2174435742,
-   "zKm": -165675.04853801487,
+   "xKm": 83347.04766878486,
+   "yKm": 317798.64945979416,
+   "zKm": -165687.69241579922,
    "movedKm": 0.0
   },
   {
@@ -4624,9 +4624,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.2288819905,
-   "xKm": 84247.40394297242,
-   "yKm": 319453.2079759985,
-   "zKm": -166558.32302502354,
+   "xKm": 83722.73682960868,
+   "yKm": 319603.4122726247,
+   "zKm": -166570.9586555702,
    "movedKm": 0.0
   },
   {
@@ -4635,9 +4635,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.2457811576,
-   "xKm": 85365.83890926838,
-   "yKm": 324783.43589482084,
-   "zKm": -169167.99244061008,
+   "xKm": 84832.6079185605,
+   "yKm": 324935.92236018926,
+   "zKm": -169180.60379049066,
    "movedKm": 0.0
   },
   {
@@ -4646,9 +4646,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.2460508333,
-   "xKm": 85383.67588633299,
-   "yKm": 324868.45297428966,
-   "zKm": -169209.61508763555,
+   "xKm": 84850.30830442905,
+   "yKm": 325020.97584410384,
+   "zKm": -169222.22605130746,
    "movedKm": 0.0
   },
   {
@@ -4657,9 +4657,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.292824699,
-   "xKm": 88472.43061426282,
-   "yKm": 339594.85340134054,
-   "zKm": -176418.66159427905,
+   "xKm": 87915.40427207947,
+   "yKm": 339753.6839636341,
+   "zKm": -176431.20617945257,
    "movedKm": 0.0
   },
   {
@@ -4668,9 +4668,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.297475405,
-   "xKm": 88779.02234962583,
-   "yKm": 341057.05422671884,
-   "zKm": -177134.38249535722,
+   "xKm": 88219.64702177048,
+   "yKm": 341216.5112830028,
+   "zKm": -177146.92054702138,
    "movedKm": 0.0
   },
   {
@@ -4679,9 +4679,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.31081147,
-   "xKm": 89657.68416073918,
-   "yKm": 345248.0006355606,
-   "zKm": -179185.70488678446,
+   "xKm": 89091.57630446553,
+   "yKm": 345409.2535370141,
+   "zKm": -179198.22427050112,
    "movedKm": 0.0
   },
   {
@@ -4690,9 +4690,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.3112606946,
-   "xKm": 89687.26905715466,
-   "yKm": 345389.1221985407,
-   "zKm": -179254.77719110632,
+   "xKm": 89120.93449959159,
+   "yKm": 345550.4355763942,
+   "zKm": -179267.29594773005,
    "movedKm": 0.0
   },
   {
@@ -4701,9 +4701,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.3197680903,
-   "xKm": 90247.39173513651,
-   "yKm": 348061.06678103656,
-   "zKm": -180562.54553319953,
+   "xKm": 89676.76493173838,
+   "yKm": 348223.5252582319,
+   "zKm": -180575.0524353559,
    "movedKm": 0.0
   },
   {
@@ -4712,9 +4712,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.370410127,
-   "xKm": 93575.7788002789,
-   "yKm": 363943.2081329189,
-   "zKm": -188335.15413637465,
+   "xKm": 92979.64000290632,
+   "yKm": 364112.4755031131,
+   "zKm": -188347.59131473352,
    "movedKm": 0.0
   },
   {
@@ -4723,9 +4723,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.3938902547,
-   "xKm": 95115.75158917904,
-   "yKm": 371294.10564244166,
-   "zKm": -191932.18287512002,
+   "xKm": 94507.80549699068,
+   "yKm": 371466.5257992558,
+   "zKm": -191944.58821541138,
    "movedKm": 0.0
   },
   {
@@ -4734,9 +4734,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.4014594327,
-   "xKm": 95611.77094307542,
-   "yKm": 373662.1236712821,
-   "zKm": -193090.87218121174,
+   "xKm": 95000.02133494616,
+   "yKm": 373835.55964641646,
+   "zKm": -193103.26732389902,
    "movedKm": 0.0
   },
   {
@@ -4745,9 +4745,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.421547697,
-   "xKm": 96927.23464497924,
-   "yKm": 379942.9310597442,
-   "zKm": -196163.9876134301,
+   "xKm": 96305.39698299766,
+   "yKm": 380119.06175804883,
+   "zKm": -196176.3558474781,
    "movedKm": 0.0
   },
   {
@@ -4756,9 +4756,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.422551377,
-   "xKm": 96992.92428660393,
-   "yKm": 380256.59950993955,
-   "zKm": -196317.45648298552,
+   "xKm": 96370.58282646537,
+   "yKm": 380432.8648007214,
+   "zKm": -196329.82337848976,
    "movedKm": 0.0
   },
   {
@@ -4767,9 +4767,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.424325035,
-   "xKm": 97108.99978986382,
-   "yKm": 380810.8669118546,
-   "zKm": -196588.6423063864,
+   "xKm": 96485.76809549332,
+   "yKm": 380987.37003775686,
+   "zKm": -196601.00683784985,
    "movedKm": 0.0
   },
   {
@@ -4778,9 +4778,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.4355221065,
-   "xKm": 97841.54393821955,
-   "yKm": 384308.9875372574,
-   "zKm": -198300.1310194155,
+   "xKm": 97212.69379964471,
+   "yKm": 384486.9918082841,
+   "zKm": -198312.480667089,
    "movedKm": 0.0
   },
   {
@@ -4789,9 +4789,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.471358785,
-   "xKm": 100183.38838273287,
-   "yKm": 395493.99316741526,
-   "zKm": -203772.1285976865,
+   "xKm": 99536.57416963577,
+   "yKm": 395676.7984880693,
+   "zKm": -203784.43107561255,
    "movedKm": 0.0
   },
   {
@@ -4800,9 +4800,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.4818325117,
-   "xKm": 100867.07287988067,
-   "yKm": 398759.9180954993,
-   "zKm": -205369.8008564551,
+   "xKm": 100215.01345443726,
+   "yKm": 398944.125632938,
+   "zKm": -205382.08968185686,
    "movedKm": 0.0
   },
   {
@@ -4811,9 +4811,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.5142946644,
-   "xKm": 102984.01775997877,
-   "yKm": 408873.91046353057,
-   "zKm": -210317.22440385565,
+   "xKm": 102315.71521440148,
+   "yKm": 409062.4614079073,
+   "zKm": -210329.4712941441,
    "movedKm": 0.0
   },
   {
@@ -4822,9 +4822,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.520754421,
-   "xKm": 103404.91463601589,
-   "yKm": 410885.0546232611,
-   "zKm": -211300.95814170077,
+   "xKm": 102733.38224756718,
+   "yKm": 411074.4694205113,
+   "zKm": -211313.1967551769,
    "movedKm": 0.0
   },
   {
@@ -4833,9 +4833,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.536317442,
-   "xKm": 104418.4727371335,
-   "yKm": 415728.40120213106,
-   "zKm": -213669.97283997285,
+   "xKm": 103739.16214832664,
+   "yKm": 415919.89661416784,
+   "zKm": -213682.19160473617,
    "movedKm": 0.0
   },
   {
@@ -4844,9 +4844,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.6153340624,
-   "xKm": 109554.63467946649,
-   "yKm": 440278.418256592,
-   "zKm": -225676.69167864363,
+   "xKm": 108835.89945584536,
+   "yKm": 440480.464967452,
+   "zKm": -225688.81164089878,
    "movedKm": 0.0
   },
   {
@@ -4855,9 +4855,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.6296873265,
-   "xKm": 110485.93849262595,
-   "yKm": 444730.9749641605,
-   "zKm": -227854.07760325464,
+   "xKm": 109760.05320370197,
+   "yKm": 444934.9362109937,
+   "zKm": -227866.17996548346,
    "movedKm": 0.0
   },
   {
@@ -4866,9 +4866,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.6336984257,
-   "xKm": 110746.1090862155,
-   "yKm": 445974.9032461606,
-   "zKm": -228462.37020563424,
+   "xKm": 110018.22626763582,
+   "yKm": 446179.3994116746,
+   "zKm": -228474.46766819013,
    "movedKm": 0.0
   },
   {
@@ -4877,9 +4877,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.6340851854,
-   "xKm": 110771.19332113862,
-   "yKm": 446094.83729333803,
-   "zKm": -228521.01879919367,
+   "xKm": 110043.11790987849,
+   "yKm": 446299.3850344233,
+   "zKm": -228533.11578974372,
    "movedKm": 0.0
   },
   {
@@ -4888,9 +4888,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.661140127,
-   "xKm": 112525.04945394397,
-   "yKm": 454480.9935586564,
-   "zKm": -232621.7873723867,
+   "xKm": 111783.50748714805,
+   "yKm": 454689.14809213206,
+   "zKm": -232633.85153208717,
    "movedKm": 0.0
   },
   {
@@ -4899,9 +4899,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.6635801853,
-   "xKm": 112683.14587002993,
-   "yKm": 455236.9899684265,
-   "zKm": -232991.45247468623,
+   "xKm": 111940.38992893696,
+   "yKm": 455445.46969285235,
+   "zKm": -233003.51369145833,
    "movedKm": 0.0
   },
   {
@@ -4910,9 +4910,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.7127899537,
-   "xKm": 115868.75872454047,
-   "yKm": 470471.83294063434,
-   "zKm": -240440.5503445894,
+   "xKm": 115101.53910297155,
+   "yKm": 470686.8674855232,
+   "zKm": -240452.5528376821,
    "movedKm": 0.0
   },
   {
@@ -4921,9 +4921,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.7415856714,
-   "xKm": 117730.48733353615,
-   "yKm": 479376.72151966393,
-   "zKm": -244794.27046719316,
+   "xKm": 116948.9687525928,
+   "yKm": 479595.5887696259,
+   "zKm": -244806.23914334155,
    "movedKm": 0.0
   },
   {
@@ -4932,9 +4932,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.7469513775,
-   "xKm": 118077.2100110352,
-   "yKm": 481035.2461443171,
-   "zKm": -245605.1188673778,
+   "xKm": 117293.02828454971,
+   "yKm": 481254.82733985037,
+   "zKm": -245617.08128596414,
    "movedKm": 0.0
   },
   {
@@ -4943,9 +4943,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.774109294,
-   "xKm": 119831.23589497805,
-   "yKm": 489425.99480379,
-   "zKm": -249707.2087380968,
+   "xKm": 119033.58095487952,
+   "yKm": 489649.1884843558,
+   "zKm": -249719.13969311846,
    "movedKm": 0.0
   },
   {
@@ -4954,9 +4954,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.7835908914,
-   "xKm": 120443.27955052257,
-   "yKm": 492354.01756301895,
-   "zKm": -251138.6191415481,
+   "xKm": 119640.92304626107,
+   "yKm": 492578.4720520787,
+   "zKm": -251150.53919300472,
    "movedKm": 0.0
   },
   {
@@ -4965,9 +4965,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.826524572,
-   "xKm": 123212.57559037209,
-   "yKm": 505603.48052658886,
-   "zKm": -257615.52379122388,
+   "xKm": 122388.94439864159,
+   "yKm": 505833.6415214911,
+   "zKm": -257627.39498755912,
    "movedKm": 0.0
   },
   {
@@ -4976,9 +4976,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.856854259,
-   "xKm": 125166.8905133903,
-   "yKm": 514954.77870375663,
-   "zKm": -262186.5454439786,
+   "xKm": 124328.24403813481,
+   "yKm": 515188.9685134962,
+   "zKm": -262198.38262932206,
    "movedKm": 0.0
   },
   {
@@ -4987,9 +4987,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.8709593057,
-   "xKm": 126075.21559354663,
-   "yKm": 519301.34421197325,
-   "zKm": -264311.1161494881,
+   "xKm": 125229.58990547061,
+   "yKm": 519537.406992387,
+   "zKm": -264322.93765671423,
    "movedKm": 0.0
   },
   {
@@ -4998,9 +4998,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.888156065,
-   "xKm": 127182.18352091312,
-   "yKm": 524598.6925330423,
-   "zKm": -266900.3552254894,
+   "xKm": 126328.05197691917,
+   "yKm": 524837.0382740758,
+   "zKm": -266912.15773576655,
    "movedKm": 0.0
   },
   {
@@ -5009,9 +5009,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.9054841436,
-   "xKm": 128297.10944506526,
-   "yKm": 529934.3665106036,
-   "zKm": -269508.2531518653,
+   "xKm": 127434.41051745415,
+   "yKm": 530175.0120477751,
+   "zKm": -269520.03664950887,
    "movedKm": 0.0
   },
   {
@@ -5020,9 +5020,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.9165425347,
-   "xKm": 129008.37525814772,
-   "yKm": 533338.3774626665,
-   "zKm": -271171.9809103911,
+   "xKm": 128140.21058267355,
+   "yKm": 533580.490370933,
+   "zKm": -271183.7523418306,
    "movedKm": 0.0
   },
   {
@@ -5031,9 +5031,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.932458947,
-   "xKm": 130031.76229459047,
-   "yKm": 538236.3170205206,
-   "zKm": -273565.8222721901,
+   "xKm": 129155.73310384154,
+   "yKm": 538480.54151351,
+   "zKm": -273577.5764277431,
    "movedKm": 0.0
   },
   {
@@ -5042,9 +5042,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.9339039237,
-   "xKm": 130124.65106254816,
-   "yKm": 538680.8928609826,
-   "zKm": -273783.1033078995,
+   "xKm": 129247.9080260098,
+   "yKm": 538925.3090311624,
+   "zKm": -273794.85590034636,
    "movedKm": 0.0
   },
   {
@@ -5053,9 +5053,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.9386743405,
-   "xKm": 130431.28896167874,
-   "yKm": 540148.5063992478,
-   "zKm": -274500.37806423334,
+   "xKm": 129552.18940982223,
+   "yKm": 540393.5553407557,
+   "zKm": -274512.1255024971,
    "movedKm": 0.0
   },
   {
@@ -5064,9 +5064,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.9522063774,
-   "xKm": 131300.92369312048,
-   "yKm": 544310.7942940071,
-   "zKm": -276534.6065156087,
+   "xKm": 130415.14084413648,
+   "yKm": 544557.6379608363,
+   "zKm": -276546.33938496106,
    "movedKm": 0.0
   },
   {
@@ -5075,9 +5075,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.9539132407,
-   "xKm": 131410.59507539868,
-   "yKm": 544835.7180690803,
-   "zKm": -276791.14864438714,
+   "xKm": 130523.9693672657,
+   "yKm": 545082.7880896293,
+   "zKm": -276802.8796814977,
    "movedKm": 0.0
   },
   {
@@ -5086,9 +5086,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.9731529513,
-   "xKm": 132646.50196188688,
-   "yKm": 550751.3206859753,
-   "zKm": -279682.19078644435,
+   "xKm": 131750.37768793106,
+   "yKm": 551000.9417929314,
+   "zKm": -279693.901253693,
    "movedKm": 0.0
   },
   {
@@ -5097,9 +5097,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.974514005,
-   "xKm": 132733.9112699926,
-   "yKm": 551169.710316632,
-   "zKm": -279886.6607308482,
+   "xKm": 131837.11519563198,
+   "yKm": 551419.5118670426,
+   "zKm": -279898.36974869936,
    "movedKm": 0.0
   },
   {
@@ -5108,9 +5108,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.9809095487,
-   "xKm": 133144.60783553123,
-   "yKm": 553135.5495221801,
-   "zKm": -280847.3744521314,
+   "xKm": 132244.65524870157,
+   "yKm": 553386.1989263594,
+   "zKm": -280859.076669433,
    "movedKm": 0.0
   },
   {
@@ -5119,9 +5119,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.9822716434,
-   "xKm": 133232.06836342812,
-   "yKm": 553554.191413872,
-   "zKm": -281051.9652642813,
+   "xKm": 132331.44357067347,
+   "yKm": 553805.0213808902,
+   "zKm": -281063.6660353838,
    "movedKm": 0.0
   },
   {
@@ -5130,9 +5130,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442666.988275972,
-   "xKm": 133617.5755558014,
-   "yKm": 555399.489476189,
-   "zKm": -281953.7596906621,
+   "xKm": 132713.98779913783,
+   "yKm": 555651.1153537631,
+   "zKm": -281965.45409567753,
    "movedKm": 0.0
   },
   {
@@ -5141,9 +5141,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.0608519907,
-   "xKm": 138273.23714354634,
-   "yKm": 577686.423114378,
-   "zKm": -292844.71685606905,
+   "xKm": 137333.86342787743,
+   "yKm": 577947.6645487286,
+   "zKm": -292856.3354502167,
    "movedKm": 0.0
   },
   {
@@ -5152,9 +5152,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.062092581,
-   "xKm": 138352.75604885817,
-   "yKm": 578067.1121442541,
-   "zKm": -293030.73820935853,
+   "xKm": 137412.77105936408,
+   "yKm": 578328.5178686529,
+   "zKm": -293042.3555255658,
    "movedKm": 0.0
   },
   {
@@ -5163,9 +5163,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.071213692,
-   "xKm": 138937.33430060744,
-   "yKm": 580865.7502544522,
-   "zKm": -294398.2654268261,
+   "xKm": 137992.85552182794,
+   "yKm": 581128.3638031073,
+   "zKm": -294409.8733654983,
    "movedKm": 0.0
   },
   {
@@ -5174,9 +5174,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.0997781483,
-   "xKm": 140767.33788397908,
-   "yKm": 589627.0923004039,
-   "zKm": -298679.2960100064,
+   "xKm": 139808.79089906812,
+   "yKm": 589893.4875372611,
+   "zKm": -298690.8747865104,
    "movedKm": 0.0
   },
   {
@@ -5185,9 +5185,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.0999523494,
-   "xKm": 140778.49496340752,
-   "yKm": 589680.5093734339,
-   "zKm": -298705.39652387035,
+   "xKm": 139819.86220565438,
+   "yKm": 589946.927669216,
+   "zKm": -298716.97512347484,
    "movedKm": 0.0
   },
   {
@@ -5196,9 +5196,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.1291584605,
-   "xKm": 142648.51143410802,
-   "yKm": 598633.8619499244,
-   "zKm": -303080.0721596822,
+   "xKm": 141675.5020326078,
+   "yKm": 598904.1455982886,
+   "zKm": -303091.62126110937,
    "movedKm": 0.0
   },
   {
@@ -5207,9 +5207,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.132196609,
-   "xKm": 142842.97696000338,
-   "yKm": 599564.9577602334,
-   "zKm": -303535.00255362544,
+   "xKm": 141868.47246453166,
+   "yKm": 599835.6434272937,
+   "zKm": -303546.5486046857,
    "movedKm": 0.0
   },
   {
@@ -5218,9 +5218,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.1683012964,
-   "xKm": 145153.09259188175,
-   "yKm": 610626.0705611631,
-   "zKm": -308939.2837131666,
+   "xKm": 144160.82674396038,
+   "yKm": 610901.5327169374,
+   "zKm": -308950.79377234913,
    "movedKm": 0.0
   },
   {
@@ -5229,9 +5229,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.2107841433,
-   "xKm": 147869.30994316936,
-   "yKm": 623632.4101136439,
-   "zKm": -315293.64012273686,
+   "xKm": 146856.15886753798,
+   "yKm": 623913.4902438819,
+   "zKm": -315305.10843074706,
    "movedKm": 0.0
   },
   {
@@ -5240,9 +5240,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.2519840277,
-   "xKm": 150501.52018108964,
-   "yKm": 636237.2202506512,
-   "zKm": -321451.4924418831,
+   "xKm": 149468.12824851274,
+   "yKm": 636523.7464139499,
+   "zKm": -321462.92086201377,
    "movedKm": 0.0
   },
   {
@@ -5251,9 +5251,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.2592194444,
-   "xKm": 150963.58714288473,
-   "yKm": 638449.9808214009,
-   "zKm": -322532.4633553932,
+   "xKm": 149926.64190611243,
+   "yKm": 638737.4631789066,
+   "zKm": -322543.8848304991,
    "movedKm": 0.0
   },
   {
@@ -5262,9 +5262,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.2892532293,
-   "xKm": 152880.99308878183,
-   "yKm": 647632.3274217099,
-   "zKm": -327018.0900168246,
+   "xKm": 151829.30246812105,
+   "yKm": 647923.778191179,
+   "zKm": -327029.48285196436,
    "movedKm": 0.0
   },
   {
@@ -5273,9 +5273,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.29506662,
-   "xKm": 153252.01816233993,
-   "yKm": 649409.183883924,
-   "zKm": -327886.0747951979,
+   "xKm": 152197.47416451573,
+   "yKm": 649701.402659107,
+   "zKm": -327897.4621214941,
    "movedKm": 0.0
   },
   {
@@ -5284,9 +5284,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.322403611,
-   "xKm": 154996.25861620903,
-   "yKm": 657762.5954812095,
-   "zKm": -331966.5880560572,
+   "xKm": 153928.30010187626,
+   "yKm": 658058.4252010249,
+   "zKm": -331977.949626608,
    "movedKm": 0.0
   },
   {
@@ -5295,9 +5295,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.3344240044,
-   "xKm": 155762.97750002146,
-   "yKm": 661434.6020282134,
-   "zKm": -333760.263791149,
+   "xKm": 154689.1221383214,
+   "yKm": 661732.019246161,
+   "zKm": -333771.61411366327,
    "movedKm": 0.0
   },
   {
@@ -5306,9 +5306,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.335799514,
-   "xKm": 155850.7047600448,
-   "yKm": 661854.752733659,
-   "zKm": -333965.4943648343,
+   "xKm": 154776.17467862368,
+   "yKm": 662152.3516004868,
+   "zKm": -333976.84340319503,
    "movedKm": 0.0
   },
   {
@@ -5317,9 +5317,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.375369178,
-   "xKm": 158373.5687675178,
-   "yKm": 673937.7309990264,
-   "zKm": -339867.5089804401,
+   "xKm": 157279.6343767643,
+   "yKm": 674240.5544975214,
+   "zKm": -339878.8213357687,
    "movedKm": 0.0
   },
   {
@@ -5328,9 +5328,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.422773808,
-   "xKm": 161393.96331518888,
-   "yKm": 688404.2248861156,
-   "zKm": -346933.40458137996,
+   "xKm": 160276.79616636038,
+   "yKm": 688713.3052662611,
+   "zKm": -346944.67363615055,
    "movedKm": 0.0
   },
   {
@@ -5339,9 +5339,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.44823228,
-   "xKm": 163015.18207630515,
-   "yKm": 696169.4947396517,
-   "zKm": -350726.0485501217,
+   "xKm": 161885.54379293323,
+   "yKm": 696481.9343828931,
+   "zKm": -350737.2946342054,
    "movedKm": 0.0
   },
   {
@@ -5350,9 +5350,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.4636969212,
-   "xKm": 163999.69478473067,
-   "yKm": 700885.1762186177,
-   "zKm": -353029.1856180362,
+   "xKm": 162862.48292651772,
+   "yKm": 701199.6561114527,
+   "zKm": -353040.4178436064,
    "movedKm": 0.0
   },
   {
@@ -5361,9 +5361,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.4843319096,
-   "xKm": 165313.02817565203,
-   "yKm": 707175.9653731845,
-   "zKm": -356101.5415948614,
+   "xKm": 164165.71290653944,
+   "yKm": 707493.1672704928,
+   "zKm": -356112.7554389053,
    "movedKm": 0.0
   },
   {
@@ -5372,9 +5372,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.4947769674,
-   "xKm": 165977.6698347926,
-   "yKm": 710359.6027240306,
-   "zKm": -357656.36964799,
+   "xKm": 164825.24137312174,
+   "yKm": 710678.182292603,
+   "zKm": -357667.574235247,
    "movedKm": 0.0
   },
   {
@@ -5383,9 +5383,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.5155309956,
-   "xKm": 167298.01078349352,
-   "yKm": 716684.1272616386,
-   "zKm": -360745.09332374664,
+   "xKm": 166135.42446047068,
+   "yKm": 717005.4439135157,
+   "zKm": -360756.2796120165,
    "movedKm": 0.0
   },
   {
@@ -5394,9 +5394,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.532994641,
-   "xKm": 168408.73501467705,
-   "yKm": 722004.6575251669,
-   "zKm": -363343.43849250965,
+   "xKm": 167237.60320803523,
+   "yKm": 722328.2770044692,
+   "zKm": -363354.6094788615,
    "movedKm": 0.0
   },
   {
@@ -5405,9 +5405,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.533836968,
-   "xKm": 168462.30216047168,
-   "yKm": 722261.2538376711,
-   "zKm": -363468.74912687985,
+   "xKm": 167290.75822240114,
+   "yKm": 722584.9843824133,
+   "zKm": -363479.91937736963,
    "movedKm": 0.0
   },
   {
@@ -5416,9 +5416,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.534064676,
-   "xKm": 168476.78300625086,
-   "yKm": 722330.6197365075,
-   "zKm": -363502.62443692505,
+   "xKm": 167305.1276563108,
+   "yKm": 722654.3803057559,
+   "zKm": -363513.7944885218,
    "movedKm": 0.0
   },
   {
@@ -5427,9 +5427,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.5844212268,
-   "xKm": 171678.08567535877,
-   "yKm": 737665.7497845255,
-   "zKm": -370991.43177149625,
+   "xKm": 170481.79926037788,
+   "yKm": 737996.1489693001,
+   "zKm": -371002.5581964267,
    "movedKm": 0.0
   },
   {
@@ -5438,9 +5438,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.616870995,
-   "xKm": 173739.90946269035,
-   "yKm": 747542.7682538182,
-   "zKm": -375814.590030121,
+   "xKm": 172527.75808942318,
+   "yKm": 747877.4441827945,
+   "zKm": -375825.68871278537,
    "movedKm": 0.0
   },
   {
@@ -5449,9 +5449,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.6315589235,
-   "xKm": 174672.8898922205,
-   "yKm": 752012.2199673541,
-   "zKm": -377997.0631444488,
+   "xKm": 173453.5592932701,
+   "yKm": 752348.8314099982,
+   "zKm": -378008.1493636267,
    "movedKm": 0.0
   },
   {
@@ -5460,9 +5460,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.666664213,
-   "xKm": 176902.10679361224,
-   "yKm": 762691.4901291095,
-   "zKm": -383211.7078965347,
+   "xKm": 175665.6217700243,
+   "yKm": 763032.7268783525,
+   "zKm": -383222.7645596164,
    "movedKm": 0.0
   },
   {
@@ -5471,9 +5471,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.679124977,
-   "xKm": 177693.1499491036,
-   "yKm": 766481.1167802475,
-   "zKm": -385062.1209106838,
+   "xKm": 176450.577383101,
+   "yKm": 766823.9950612038,
+   "zKm": -385073.167160544,
    "movedKm": 0.0
   },
   {
@@ -5482,9 +5482,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.6913629975,
-   "xKm": 178469.9391453266,
-   "yKm": 770202.4877905063,
-   "zKm": -386879.1822753135,
+   "xKm": 177221.38860034943,
+   "yKm": 770546.9781401902,
+   "zKm": -386890.2183372858,
    "movedKm": 0.0
   },
   {
@@ -5493,9 +5493,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.713580509,
-   "xKm": 179879.87661871314,
-   "yKm": 776957.1633976921,
-   "zKm": -390177.27845468454,
+   "xKm": 178620.47521296144,
+   "yKm": 777304.5800787546,
+   "zKm": -390188.29611939244,
    "movedKm": 0.0
   },
   {
@@ -5504,9 +5504,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.7160042245,
-   "xKm": 180033.6651725471,
-   "yKm": 777693.9336347505,
-   "zKm": -390537.0156413155,
+   "xKm": 178773.08018636703,
+   "yKm": 778041.6695272326,
+   "zKm": -390548.0313066798,
    "movedKm": 0.0
   },
   {
@@ -5515,9 +5515,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.7198681943,
-   "xKm": 180278.83128222823,
-   "yKm": 778868.4778174609,
-   "zKm": -391110.49950759637,
+   "xKm": 179016.3594494164,
+   "yKm": 779216.722598467,
+   "zKm": -391121.51198862254,
    "movedKm": 0.0
   },
   {
@@ -5526,9 +5526,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.72279787,
-   "xKm": 180464.7098619938,
-   "yKm": 779758.9886276983,
-   "zKm": -391545.29948794446,
+   "xKm": 179200.80746245384,
+   "yKm": 780107.6192422509,
+   "zKm": -391556.3095571125,
    "movedKm": 0.0
   },
   {
@@ -5537,9 +5537,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.7274283334,
-   "xKm": 180758.48523369431,
-   "yKm": 781166.4168740846,
-   "zKm": -392232.4864108106,
+   "xKm": 179492.321852386,
+   "yKm": 781515.6572998092,
+   "zKm": -392243.4926723629,
    "movedKm": 0.0
   },
   {
@@ -5548,9 +5548,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.7308368287,
-   "xKm": 180974.72409692407,
-   "yKm": 782202.3833844885,
-   "zKm": -392738.30238174315,
+   "xKm": 179706.89646580815,
+   "yKm": 782552.0726833977,
+   "zKm": -392749.3058439508,
    "movedKm": 0.0
   },
   {
@@ -5559,9 +5559,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.732831574,
-   "xKm": 181101.2691422403,
-   "yKm": 782808.641885139,
-   "zKm": -393034.31038476806,
+   "xKm": 179832.46757158637,
+   "yKm": 783158.5938729458,
+   "zKm": -393045.3122100772,
    "movedKm": 0.0
   },
   {
@@ -5570,9 +5570,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.7345204283,
-   "xKm": 181208.40645214915,
-   "yKm": 783321.921395801,
-   "zKm": -393284.9205691648,
+   "xKm": 179938.78030872345,
+   "yKm": 783672.0957872272,
+   "zKm": -393295.9210093725,
    "movedKm": 0.0
   },
   {
@@ -5581,9 +5581,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.7416871297,
-   "xKm": 181663.0238981545,
-   "yKm": 785499.9344305433,
-   "zKm": -394348.33679722674,
+   "xKm": 180389.898804456,
+   "yKm": 785851.0525744185,
+   "zKm": -394359.33136767073,
    "movedKm": 0.0
   },
   {
@@ -5592,9 +5592,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.756110648,
-   "xKm": 182577.86394271255,
-   "yKm": 789882.8429752104,
-   "zKm": -396488.2709245563,
+   "xKm": 181297.69767346978,
+   "yKm": 790235.8603755124,
+   "zKm": -396499.25372052664,
    "movedKm": 0.0
   },
   {
@@ -5603,9 +5603,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.7575773844,
-   "xKm": 182670.88628429174,
-   "yKm": 790328.505996678,
-   "zKm": -396705.8619921011,
+   "xKm": 181390.004047364,
+   "yKm": 790681.7165249139,
+   "zKm": -396716.84359361406,
    "movedKm": 0.0
   },
   {
@@ -5614,9 +5614,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.763373322,
-   "xKm": 183038.45741927624,
-   "yKm": 792089.5154202022,
-   "zKm": -397565.65623177803,
+   "xKm": 181754.74606889486,
+   "yKm": 792443.4890951887,
+   "zKm": -397576.6331184942,
    "movedKm": 0.0
   },
   {
@@ -5625,9 +5625,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.7665395485,
-   "xKm": 183239.24557855725,
-   "yKm": 793051.4810245782,
-   "zKm": -398035.3236234018,
+   "xKm": 181953.98879387975,
+   "yKm": 793405.871583961,
+   "zKm": -398046.2979380037,
    "movedKm": 0.0
   },
   {
@@ -5636,9 +5636,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.783899803,
-   "xKm": 184340.03166341782,
-   "yKm": 798325.3218620382,
-   "zKm": -400610.1819998131,
+   "xKm": 183046.30214893818,
+   "yKm": 798681.9980479889,
+   "zKm": -400621.1422554017,
    "movedKm": 0.0
   },
   {
@@ -5647,9 +5647,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.7863583914,
-   "xKm": 184495.90984258056,
-   "yKm": 799072.1349868141,
-   "zKm": -400974.79646923917,
+   "xKm": 183200.98051533103,
+   "yKm": 799429.1348495334,
+   "zKm": -400985.75473972113,
    "movedKm": 0.0
   },
   {
@@ -5658,9 +5658,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.8071429166,
-   "xKm": 185813.51352655888,
-   "yKm": 805384.8232322969,
-   "zKm": -404056.7862562006,
+   "xKm": 184508.44223555923,
+   "yKm": 805744.5592380315,
+   "zKm": -404067.72780342586,
    "movedKm": 0.0
   },
   {
@@ -5669,9 +5669,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.8119940623,
-   "xKm": 186121.00203561783,
-   "yKm": 806858.0229449719,
-   "zKm": -404776.0246530827,
+   "xKm": 184813.56386476755,
+   "yKm": 807218.397527881,
+   "zKm": -404786.9623120492,
    "movedKm": 0.0
   },
   {
@@ -5680,9 +5680,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.820378924,
-   "xKm": 186652.43641221523,
-   "yKm": 809404.1730767898,
-   "zKm": -406019.08541519986,
+   "xKm": 185340.9074985087,
+   "yKm": 809765.6513565667,
+   "zKm": -406030.0163668625,
    "movedKm": 0.0
   },
   {
@@ -5691,9 +5691,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.823860324,
-   "xKm": 186873.07438594103,
-   "yKm": 810461.2730860338,
-   "zKm": -406535.17113347497,
+   "xKm": 185559.84708201885,
+   "yKm": 810823.2096073255,
+   "zKm": -406546.0993051855,
    "movedKm": 0.0
   },
   {
@@ -5702,9 +5702,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.8354777084,
-   "xKm": 187609.28122228384,
-   "yKm": 813988.5332640298,
-   "zKm": -408257.1982150588,
+   "xKm": 186290.38679009676,
+   "yKm": 814351.9988708422,
+   "zKm": -408268.11713092827,
    "movedKm": 0.0
   },
   {
@@ -5713,9 +5713,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.8377778935,
-   "xKm": 187755.03585273027,
-   "yKm": 814686.864856556,
-   "zKm": -408598.12502210995,
+   "xKm": 186435.01942515373,
+   "yKm": 815050.6332039349,
+   "zKm": -408609.0421091559,
    "movedKm": 0.0
   },
   {
@@ -5724,9 +5724,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.841734433,
-   "xKm": 188005.73955872655,
-   "yKm": 815888.0247810632,
-   "zKm": -409184.5317434646,
+   "xKm": 186683.79324379563,
+   "yKm": 816252.3138629161,
+   "zKm": -409195.4456876784,
    "movedKm": 0.0
   },
   {
@@ -5735,9 +5735,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.8428028356,
-   "xKm": 188073.43646338582,
-   "yKm": 816212.3714884929,
-   "zKm": -409342.87752984825,
+   "xKm": 186750.9690233469,
+   "yKm": 816576.8011849001,
+   "zKm": -409353.79062602087,
    "movedKm": 0.0
   },
   {
@@ -5746,9 +5746,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.8459,
-   "xKm": 188269.67693260312,
-   "yKm": 817152.5920672826,
-   "zKm": -409801.8914633182,
+   "xKm": 186945.6988440156,
+   "yKm": 817517.4293831289,
+   "zKm": -409812.8021026446,
    "movedKm": 0.0
   },
   {
@@ -5757,9 +5757,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.8957629283,
-   "xKm": 191428.19281849265,
-   "yKm": 832285.7811491787,
-   "zKm": -417189.6922559692,
+   "xKm": 190079.89945793152,
+   "yKm": 832657.1800796911,
+   "zKm": -417200.5636484577,
    "movedKm": 0.0
   },
   {
@@ -5768,9 +5768,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.9244265854,
-   "xKm": 193243.1387335658,
-   "yKm": 840981.7918734066,
-   "zKm": -421434.7930767736,
+   "xKm": 191880.87231355906,
+   "yKm": 841356.9620186538,
+   "zKm": -421445.64216613636,
    "movedKm": 0.0
   },
   {
@@ -5779,9 +5779,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.95023772,
-   "xKm": 194877.02513584495,
-   "yKm": 848810.3951036893,
-   "zKm": -425256.3532085672,
+   "xKm": 193502.1789663732,
+   "yKm": 849188.960726019,
+   "zKm": -425267.1823721144,
    "movedKm": 0.0
   },
   {
@@ -5790,9 +5790,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442667.977192037,
-   "xKm": 196582.83856081963,
-   "yKm": 856983.7372273281,
-   "zKm": -429246.09699311684,
+   "xKm": 195194.85819509625,
+   "yKm": 857365.8482817933,
+   "zKm": -429256.9055053192,
    "movedKm": 0.0
   },
   {
@@ -5801,9 +5801,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.0006803703,
-   "xKm": 198068.94705975056,
-   "yKm": 864104.4592861123,
-   "zKm": -432721.9294473191,
+   "xKm": 196669.52359706163,
+   "yKm": 864489.6595242508,
+   "zKm": -432732.7200926341,
    "movedKm": 0.0
   },
   {
@@ -5812,9 +5812,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.0291017015,
-   "xKm": 199866.72746360302,
-   "yKm": 872718.6716708392,
-   "zKm": -436926.6739471043,
+   "xKm": 198453.46031853557,
+   "yKm": 873107.6094544306,
+   "zKm": -436937.44313133287,
    "movedKm": 0.0
   },
   {
@@ -5823,9 +5823,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.0381506365,
-   "xKm": 200439.01479002833,
-   "yKm": 875460.8577123694,
-   "zKm": -438265.1580609386,
+   "xKm": 199021.34062445164,
+   "yKm": 875850.9853797592,
+   "zKm": -438275.9204482334,
    "movedKm": 0.0
   },
   {
@@ -5834,9 +5834,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.041081134,
-   "xKm": 200624.33981981874,
-   "yKm": 876348.8681842983,
-   "zKm": -438698.6009965089,
+   "xKm": 199205.23850250244,
+   "yKm": 876739.3811857589,
+   "zKm": -438709.3611863124,
    "movedKm": 0.0
   },
   {
@@ -5845,9 +5845,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.0574547453,
-   "xKm": 201659.7174973786,
-   "yKm": 881310.0456434377,
-   "zKm": -441120.1577009594,
+   "xKm": 200232.6427872181,
+   "yKm": 881702.7115398906,
+   "zKm": -441130.90564578155,
    "movedKm": 0.0
   },
   {
@@ -5856,9 +5856,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.060993611,
-   "xKm": 201883.47573006153,
-   "yKm": 882382.2238986716,
-   "zKm": -441643.48428715876,
+   "xKm": 200454.67783463,
+   "yKm": 882775.3550858386,
+   "zKm": -441654.22959279007,
    "movedKm": 0.0
   },
   {
@@ -5867,9 +5867,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.0633677198,
-   "xKm": 202033.58375534415,
-   "yKm": 883101.4947770089,
-   "zKm": -441994.55699713895,
+   "xKm": 200603.62985566258,
+   "yKm": 883494.938108597,
+   "zKm": -442005.3005336804,
    "movedKm": 0.0
   },
   {
@@ -5878,9 +5878,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.0972159375,
-   "xKm": 204173.3600511551,
-   "yKm": 893354.7210842371,
-   "zKm": -446999.02315173513,
+   "xKm": 202726.9268182218,
+   "yKm": 893752.6144000478,
+   "zKm": -447009.74159217504,
    "movedKm": 0.0
   },
   {
@@ -5889,9 +5889,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.097599861,
-   "xKm": 204197.6267696023,
-   "yKm": 893471.0015080236,
-   "zKm": -447055.777202293,
+   "xKm": 202751.00664183497,
+   "yKm": 893868.9452942982,
+   "zKm": -447066.4953594235,
    "movedKm": 0.0
   },
   {
@@ -5900,9 +5900,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.099949977,
-   "xKm": 204346.16909641027,
-   "yKm": 894182.7819416746,
-   "zKm": -447403.18194911454,
+   "xKm": 202898.40493798256,
+   "yKm": 894581.0346716456,
+   "zKm": -447413.898372672,
    "movedKm": 0.0
   },
   {
@@ -5911,9 +5911,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.119928229,
-   "xKm": 205608.7979848683,
-   "yKm": 900233.0376003683,
-   "zKm": -450356.15112037386,
+   "xKm": 204151.30919840932,
+   "yKm": 900633.916533012,
+   "zKm": -450366.85285196506,
    "movedKm": 0.0
   },
   {
@@ -5922,9 +5922,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.1289499886,
-   "xKm": 206178.902261734,
-   "yKm": 902964.8767358959,
-   "zKm": -451689.4713140685,
+   "xKm": 204717.02246534824,
+   "yKm": 903366.9415385872,
+   "zKm": -451700.16643736826,
    "movedKm": 0.0
   },
   {
@@ -5933,9 +5933,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.1372708566,
-   "xKm": 206704.67608600855,
-   "yKm": 905484.3018757403,
-   "zKm": -452919.10939179227,
+   "xKm": 205238.74664604664,
+   "yKm": 905887.4603824392,
+   "zKm": -452929.79843460367,
    "movedKm": 0.0
   },
   {
@@ -5944,9 +5944,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.13822581,
-   "xKm": 206765.01468151808,
-   "yKm": 905773.4354912825,
-   "zKm": -453060.22419282724,
+   "xKm": 205298.62049391866,
+   "yKm": 906176.7195158824,
+   "zKm": -453070.91253868677,
    "movedKm": 0.0
   },
   {
@@ -5955,9 +5955,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.149715891,
-   "xKm": 207490.9746284783,
-   "yKm": 909252.1376314797,
-   "zKm": -454758.03278979764,
+   "xKm": 206018.98878794909,
+   "yKm": 909656.9318615086,
+   "zKm": -454768.7127640506,
    "movedKm": 0.0
   },
   {
@@ -5966,9 +5966,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.172150579,
-   "xKm": 208908.22471687198,
-   "yKm": 916043.4594773762,
-   "zKm": -458072.54030300234,
+   "xKm": 207425.3222284019,
+   "yKm": 916451.2022326067,
+   "zKm": -458083.204006394,
    "movedKm": 0.0
   },
   {
@@ -5977,9 +5977,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.1915606945,
-   "xKm": 210134.1883224845,
-   "yKm": 921918.2090159617,
-   "zKm": -460939.6592469318,
+   "xKm": 208641.84219548106,
+   "yKm": 922328.5025855191,
+   "zKm": -460950.3089522889,
    "movedKm": 0.0
   },
   {
@@ -5988,9 +5988,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.2021077084,
-   "xKm": 210800.2652631402,
-   "yKm": 925110.0334051847,
-   "zKm": -462497.37924251385,
+   "xKm": 209302.7881615758,
+   "yKm": 925521.7129523642,
+   "zKm": -462508.0213721979,
    "movedKm": 0.0
   },
   {
@@ -5999,9 +5999,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.2318428126,
-   "xKm": 212677.81655919552,
-   "yKm": 934107.2909344733,
-   "zKm": -466888.26960302715,
+   "xKm": 211165.87554377317,
+   "yKm": 934522.8776708506,
+   "zKm": -466898.8904891614,
    "movedKm": 0.0
   },
   {
@@ -6010,9 +6010,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.234726516,
-   "xKm": 212859.8766401112,
-   "yKm": 934979.7319844328,
-   "zKm": -467314.03670691873,
+   "xKm": 211346.533056885,
+   "yKm": 935395.697617013,
+   "zKm": -467324.655541774,
    "movedKm": 0.0
   },
   {
@@ -6021,9 +6021,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.272210914,
-   "xKm": 215226.0333611071,
-   "yKm": 946318.5705587715,
-   "zKm": -472847.4953266583,
+   "xKm": 213694.4604126215,
+   "yKm": 946739.4610005543,
+   "zKm": -472858.08763907384,
    "movedKm": 0.0
   },
   {
@@ -6032,9 +6032,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.277010706,
-   "xKm": 215528.96279367805,
-   "yKm": 947770.248907391,
-   "zKm": -473555.9143670057,
+   "xKm": 213995.0559065044,
+   "yKm": 948191.7699136212,
+   "zKm": -473566.503302108,
    "movedKm": 0.0
   },
   {
@@ -6043,9 +6043,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442668.2844177317,
-   "xKm": 215996.419927001,
-   "yKm": 950010.3717185631,
-   "zKm": -474649.0883210817,
+   "xKm": 214458.91143915057,
+   "yKm": 950432.8657898977,
+   "zKm": -474659.6720526369,
    "movedKm": 0.0
   },
   {
@@ -6054,9 +6054,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442669.5150769562,
-   "xKm": 148907316.26054624,
-   "yKm": -22419450.695548832,
-   "zKm": -656678.5761960488,
+   "xKm": 148905181.8316239,
+   "yKm": -22418866.774246506,
+   "zKm": -656688.4096375041,
    "movedKm": 0.62877
   },
   {
@@ -6065,9 +6065,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit at injection (78-38, Table 3)",
    "jdTdb": 2442670.7863216437,
-   "xKm": 149413335.25675213,
-   "yKm": -18814961.395534597,
-   "zKm": -842149.0111622427,
+   "xKm": 149410585.3780362,
+   "yKm": -18814210.997525975,
+   "zKm": -842158.2315092718,
    "movedKm": 0.16834
   },
   {
@@ -6076,9 +6076,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442675.7089139004,
-   "xKm": 150708975.88288578,
-   "yKm": -4797225.351210378,
-   "zKm": -1551822.3029105777,
+   "xKm": 150704078.0938226,
+   "yKm": -4795863.862759331,
+   "zKm": -1551831.5694483703,
    "movedKm": 0.0
   },
   {
@@ -6087,9 +6087,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442676.923673912,
-   "xKm": 150866061.5226826,
-   "yKm": -1329037.3487160997,
-   "zKm": -1724956.520922727,
+   "xKm": 150861174.90818828,
+   "yKm": -1327595.8427437646,
+   "zKm": -1724969.9919431251,
    "movedKm": 0.0
   },
   {
@@ -6098,9 +6098,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442677.026453588,
-   "xKm": 150876402.80034778,
-   "yKm": -1035562.6365624435,
-   "zKm": -1739566.6605869227,
+   "xKm": 150871516.95702288,
+   "yKm": -1034114.3853274963,
+   "zKm": -1739580.485442477,
    "movedKm": 0.0
   },
   {
@@ -6109,9 +6109,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442679.250343449,
-   "xKm": 150987613.9412538,
-   "yKm": 5313370.554679802,
-   "zKm": -2054135.237300237,
+   "xKm": 150982738.0556587,
+   "yKm": 5314963.53113994,
+   "zKm": -2054156.626225213,
    "movedKm": 0.0
   },
   {
@@ -6120,9 +6120,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442680.9143216433,
-   "xKm": 150930441.99799597,
-   "yKm": 10058994.569184301,
-   "zKm": -2287427.710253521,
+   "xKm": 150925565.152992,
+   "yKm": 10060693.91274282,
+   "zKm": -2287454.617556561,
    "movedKm": 0.0
   },
   {
@@ -6131,9 +6131,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442681.3631670023,
-   "xKm": 150894510.51282862,
-   "yKm": 11337834.30545437,
-   "zKm": -2350030.508241402,
+   "xKm": 150889632.18631825,
+   "yKm": 11339561.997515338,
+   "zKm": -2350058.8794027185,
    "movedKm": 0.0
   },
   {
@@ -6142,9 +6142,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442683.9232268636,
-   "xKm": 150523789.1395638,
-   "yKm": 18616925.850722816,
-   "zKm": -2704250.0339615257,
+   "xKm": 150518892.61597887,
+   "yKm": 18618811.918830737,
+   "zKm": -2704286.522334524,
    "movedKm": 0.0
   },
   {
@@ -6153,9 +6153,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442687.9994124537,
-   "xKm": 149357075.59395197,
-   "yKm": 30129243.042570878,
-   "zKm": -3257194.6200159523,
+   "xKm": 149352117.2898258,
+   "yKm": 30131366.994140062,
+   "zKm": -3257243.070025736,
    "movedKm": 0.0
   },
   {
@@ -6164,9 +6164,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442689.9849975696,
-   "xKm": 148536120.3179015,
-   "yKm": 35689282.77670027,
-   "zKm": -3521059.099765324,
+   "xKm": 148531118.27491903,
+   "yKm": 35691514.92149102,
+   "zKm": -3521112.8792786617,
    "movedKm": 0.0
   },
   {
@@ -6175,9 +6175,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442690.4307661573,
-   "xKm": 148329377.56876096,
-   "yKm": 36932338.2057352,
-   "zKm": -3579765.768050084,
+   "xKm": 148324364.5522926,
+   "yKm": 36934593.8660805,
+   "zKm": -3579820.695306381,
    "movedKm": 0.0
   },
   {
@@ -6186,9 +6186,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442691.76068456,
-   "xKm": 147664133.81384736,
-   "yKm": 40628522.704391,
-   "zKm": -3753708.7999386387,
+   "xKm": 147659085.64675856,
+   "yKm": 40630846.7411265,
+   "zKm": -3753767.0409282767,
    "movedKm": 0.0
   },
   {
@@ -6197,9 +6197,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442692.10339419,
-   "xKm": 147481011.41498747,
-   "yKm": 41577849.778218135,
-   "zKm": -3798234.138960038,
+   "xKm": 147475953.61887747,
+   "yKm": 41580190.99067639,
+   "zKm": -3798293.2065233067,
    "movedKm": 0.0
   },
   {
@@ -6208,9 +6208,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442694.3466299535,
-   "xKm": 146165295.16932902,
-   "yKm": 47757192.77558784,
-   "zKm": -4086546.1351704467,
+   "xKm": 146160168.84732533,
+   "yKm": 47759641.70409467,
+   "zKm": -4086610.327365505,
    "movedKm": 0.0
   },
   {
@@ -6219,9 +6219,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442695.833776736,
-   "xKm": 145182426.7476227,
-   "yKm": 51818120.94797152,
-   "zKm": -4274577.589347369,
+   "xKm": 145177250.0257743,
+   "yKm": 51820636.589594975,
+   "zKm": -4274644.897810371,
    "movedKm": 0.0
   },
   {
@@ -6230,9 +6230,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442696.2809856827,
-   "xKm": 144869838.4533127,
-   "yKm": 53033341.305613875,
-   "zKm": -4330620.771168157,
+   "xKm": 144864645.84730566,
+   "yKm": 53035876.24804034,
+   "zKm": -4330688.971817817,
    "movedKm": 0.0
   },
   {
@@ -6241,9 +6241,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442697.943798669,
-   "xKm": 143639355.70357808,
-   "yKm": 57526196.56989151,
-   "zKm": -4536912.4513004115,
+   "xKm": 143634101.2518537,
+   "yKm": 57528800.10201592,
+   "zKm": -4536983.783921124,
    "movedKm": 0.0
   },
   {
@@ -6252,9 +6252,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442699.806355741,
-   "xKm": 142135193.321586,
-   "yKm": 62508107.628082834,
-   "zKm": -4763964.454981438,
+   "xKm": 142129864.7349786,
+   "yKm": 62510781.88655163,
+   "zKm": -4764038.94364727,
    "movedKm": 0.0
   },
   {
@@ -6263,9 +6263,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442703.5174222915,
-   "xKm": 138752621.3550867,
-   "yKm": 72259577.28313413,
-   "zKm": -5203085.326618434,
+   "xKm": 138747131.79728013,
+   "yKm": 72262372.48109432,
+   "zKm": -5203164.973742192,
    "movedKm": 0.0
   },
   {
@@ -6274,9 +6274,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442708.8592309607,
-   "xKm": 133023635.86370674,
-   "yKm": 85837805.75054425,
-   "zKm": -5802230.19267402,
+   "xKm": 133017890.84585938,
+   "yKm": 85840726.61074606,
+   "zKm": -5802314.6028473135,
    "movedKm": 0.0
   },
   {
@@ -6285,9 +6285,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442712.641232442,
-   "xKm": 128391087.96715437,
-   "yKm": 95086641.09820732,
-   "zKm": -6201545.22078472,
+   "xKm": 128385151.09877697,
+   "yKm": 95089615.82630393,
+   "zKm": -6201631.131748329,
    "movedKm": 0.0
   },
   {
@@ -6296,9 +6296,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442717.416875463,
-   "xKm": 121909312.65049587,
-   "yKm": 106291976.37118183,
-   "zKm": -6674883.725475855,
+   "xKm": 121903127.77165349,
+   "yKm": 106294978.06838,
+   "zKm": -6674969.410946505,
    "movedKm": 0.0
   },
   {
@@ -6307,9 +6307,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442720.2121519214,
-   "xKm": 117810220.85185932,
-   "yKm": 112590473.5542898,
-   "zKm": -6935476.0056435475,
+   "xKm": 117803890.6657255,
+   "yKm": 112593470.4259123,
+   "zKm": -6935560.521208166,
    "movedKm": 0.0
   },
   {
@@ -6318,9 +6318,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442722.1971893404,
-   "xKm": 114770944.64478199,
-   "yKm": 116941701.01095133,
-   "zKm": -7113014.009505455,
+   "xKm": 114764512.19361743,
+   "yKm": 116944685.56667358,
+   "zKm": -7113097.256305689,
    "movedKm": 0.0
   },
   {
@@ -6329,9 +6329,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442723.562518831,
-   "xKm": 112621276.11680916,
-   "yKm": 119874571.98638006,
-   "zKm": -7231468.530484844,
+   "xKm": 112614774.05449815,
+   "yKm": 119877543.91882238,
+   "zKm": -7231550.702949116,
    "movedKm": 0.0
   },
   {
@@ -6340,9 +6340,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442725.3224758683,
-   "xKm": 109781718.10023046,
-   "yKm": 123581855.53334756,
-   "zKm": -7379735.132596399,
+   "xKm": 109775127.44667283,
+   "yKm": 123584806.34837206,
+   "zKm": -7379815.6877287915,
    "movedKm": 0.0
   },
   {
@@ -6351,9 +6351,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442725.917463345,
-   "xKm": 108804776.47313218,
-   "yKm": 124816298.6596157,
-   "zKm": -7428728.044191763,
+   "xKm": 108798156.20664942,
+   "yKm": 124819241.13015337,
+   "zKm": -7428807.995252722,
    "movedKm": 0.0
   },
   {
@@ -6362,9 +6362,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442725.9236823265,
-   "xKm": 108794520.73221295,
-   "yKm": 124829150.71805581,
-   "zKm": -7429237.10689354,
+   "xKm": 108787900.15718305,
+   "yKm": 124832093.09820904,
+   "zKm": -7429317.051490978,
    "movedKm": 0.0
   },
   {
@@ -6373,9 +6373,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442729.1181491897,
-   "xKm": 103408560.82149218,
-   "yKm": 131290814.94320345,
-   "zKm": -7682429.593228253,
+   "xKm": 103401784.74276774,
+   "yKm": 131293702.47356829,
+   "zKm": -7682505.823553294,
    "movedKm": 0.0
   },
   {
@@ -6384,9 +6384,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442729.8045879053,
-   "xKm": 102221439.84283602,
-   "yKm": 132642519.58653767,
-   "zKm": -7734670.818232302,
+   "xKm": 102214631.20775746,
+   "yKm": 132645393.20039384,
+   "zKm": -7734746.151743665,
    "movedKm": 0.0
   },
   {
@@ -6395,9 +6395,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442730.6508021993,
-   "xKm": 100744082.9347585,
-   "yKm": 134290750.36334997,
-   "zKm": -7798015.412436774,
+   "xKm": 100737234.62909824,
+   "yKm": 134293605.8235919,
+   "zKm": -7798089.594768224,
    "movedKm": 0.0
   },
   {
@@ -6406,9 +6406,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442731.8011193285,
-   "xKm": 98711727.3877401,
-   "yKm": 136499095.1334397,
-   "zKm": -7882252.469481781,
+   "xKm": 98704826.01876967,
+   "yKm": 136501924.18971416,
+   "zKm": -7882325.008603245,
    "movedKm": 0.0
   },
   {
@@ -6417,9 +6417,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442736.277058345,
-   "xKm": 90554572.29332285,
-   "yKm": 144734984.53626174,
-   "zKm": -8189498.4804331,
+   "xKm": 90547474.95646228,
+   "yKm": 144737693.02463198,
+   "zKm": -8189563.832368647,
    "movedKm": 0.0
   },
   {
@@ -6428,9 +6428,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442738.608185185,
-   "xKm": 86160605.84263803,
-   "yKm": 148797107.1589162,
-   "zKm": -8336605.360998021,
+   "xKm": 86153413.77408138,
+   "yKm": 148799742.4947865,
+   "zKm": -8336666.520738573,
    "movedKm": 0.0
   },
   {
@@ -6439,9 +6439,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442738.6178510995,
-   "xKm": 86142192.53730106,
-   "yKm": 148813624.2453834,
-   "zKm": -8337196.975776175,
+   "xKm": 86135000.08717027,
+   "yKm": 148816259.26424435,
+   "zKm": -8337258.117555731,
    "movedKm": 0.0
   },
   {
@@ -6450,9 +6450,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442739.968694271,
-   "xKm": 83553714.73272412,
-   "yKm": 151095356.76354077,
-   "zKm": -8418389.291592766,
+   "xKm": 83546469.89808476,
+   "yKm": 151097946.41581225,
+   "zKm": -8418447.878999503,
    "movedKm": 0.0
   },
   {
@@ -6461,9 +6461,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442740.681393449,
-   "xKm": 82176178.84416556,
-   "yKm": 152277886.21860656,
-   "zKm": -8460037.186187094,
+   "xKm": 82168907.13768922,
+   "yKm": 152280451.10629424,
+   "zKm": -8460094.391702047,
    "movedKm": 0.0
   },
   {
@@ -6472,9 +6472,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442741.1510174074,
-   "xKm": 81264110.50321385,
-   "yKm": 153049043.81590006,
-   "zKm": -8487032.558925755,
+   "xKm": 81256821.38455598,
+   "yKm": 153051592.08216372,
+   "zKm": -8487088.841496982,
    "movedKm": 0.0
   },
   {
@@ -6483,9 +6483,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442741.98072522,
-   "xKm": 79644436.67325014,
-   "yKm": 154395830.58588824,
-   "zKm": -8533858.289092079,
+   "xKm": 79637117.37167573,
+   "yKm": 154398348.9131364,
+   "zKm": -8533912.917895515,
    "movedKm": 0.0
   },
   {
@@ -6494,9 +6494,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442742.5713150348,
-   "xKm": 78485239.35265836,
-   "yKm": 155342288.51672107,
-   "zKm": -8566514.56690394,
+   "xKm": 78477899.02355713,
+   "yKm": 155344785.09855646,
+   "zKm": -8566568.001145713,
    "movedKm": 0.0
   },
   {
@@ -6505,9 +6505,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442743.7216055207,
-   "xKm": 76212852.30173251,
-   "yKm": 157156571.95680785,
-   "zKm": -8628512.817591526,
+   "xKm": 76205472.1246881,
+   "yKm": 157159025.18386438,
+   "zKm": -8628563.885628566,
    "movedKm": 0.0
   },
   {
@@ -6516,9 +6516,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442743.7556684953,
-   "xKm": 76145272.6847689,
-   "yKm": 157209710.2568587,
-   "zKm": -8630316.4374319,
+   "xKm": 76137891.3502561,
+   "yKm": 157212162.18040588,
+   "zKm": -8630367.434630161,
    "movedKm": 0.0
   },
   {
@@ -6527,9 +6527,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442744.1900397683,
-   "xKm": 75282068.97731291,
-   "yKm": 157884367.62605843,
-   "zKm": -8653153.557922548,
+   "xKm": 75274672.99734913,
+   "yKm": 157886802.8303775,
+   "zKm": -8653203.648028191,
    "movedKm": 0.0
   },
   {
@@ -6538,9 +6538,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442745.100436979,
-   "xKm": 73464430.92287062,
-   "yKm": 159280550.01422644,
-   "zKm": -8700040.62211667,
+   "xKm": 73457004.94172259,
+   "yKm": 159282949.60578978,
+   "zKm": -8700088.789087988,
    "movedKm": 0.0
   },
   {
@@ -6549,9 +6549,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442747.321628287,
-   "xKm": 68983755.94204263,
-   "yKm": 162585630.0743169,
-   "zKm": -8808906.86771977,
+   "xKm": 68976260.77079296,
+   "yKm": 162587939.70683312,
+   "zKm": -8808950.227093084,
    "movedKm": 0.0
   },
   {
@@ -6560,9 +6560,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442749.054283484,
-   "xKm": 65445965.31248299,
-   "yKm": 165063997.68683937,
-   "zKm": -8888416.49516345,
+   "xKm": 65438420.18895191,
+   "yKm": 165066234.35223347,
+   "zKm": -8888456.002760416,
    "movedKm": 0.0
   },
   {
@@ -6571,9 +6571,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442751.3788897106,
-   "xKm": 60645524.506485075,
-   "yKm": 168251876.9438627,
-   "zKm": -8987703.32027248,
+   "xKm": 60637918.00465069,
+   "yKm": 168254012.2698291,
+   "zKm": -8987737.541394247,
    "movedKm": 0.0
   },
   {
@@ -6582,9 +6582,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442751.788598692,
-   "xKm": 59793427.66696901,
-   "yKm": 168797463.4831225,
-   "zKm": -9004330.946089888,
+   "xKm": 59785811.02420435,
+   "yKm": 168799580.57258487,
+   "zKm": -9004364.223101791,
    "movedKm": 0.0
   },
   {
@@ -6593,9 +6593,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442753.819537176,
-   "xKm": 55544693.18866831,
-   "yKm": 171430105.39256638,
-   "zKm": -9082927.499720028,
+   "xKm": 55537029.297078624,
+   "yKm": 171432130.57638475,
+   "zKm": -9082956.04992844,
    "movedKm": 0.0
   },
   {
@@ -6604,9 +6604,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442755.3746993286,
-   "xKm": 52264962.42284722,
-   "yKm": 173365366.1694954,
-   "zKm": -9138834.901870904,
+   "xKm": 52257265.765406094,
+   "yKm": 173367319.42560145,
+   "zKm": -9138859.787162919,
    "movedKm": 0.0
   },
   {
@@ -6615,9 +6615,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442756.131334838,
-   "xKm": 50661569.27165696,
-   "yKm": 174281710.02478775,
-   "zKm": -9164704.47795021,
+   "xKm": 50653857.747305535,
+   "yKm": 174283627.846842,
+   "zKm": -9164727.568304686,
    "movedKm": 0.0
   },
   {
@@ -6626,9 +6626,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442756.76649331,
-   "xKm": 49311894.815415636,
-   "yKm": 175038217.4516614,
-   "zKm": -9185751.618105179,
+   "xKm": 49304171.35488123,
+   "yKm": 175040105.3228436,
+   "zKm": -9185773.196518032,
    "movedKm": 0.0
   },
   {
@@ -6637,9 +6637,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442758.5837643864,
-   "xKm": 45432636.38964367,
-   "yKm": 177138734.73647305,
-   "zKm": -9242617.469948927,
+   "xKm": 45424881.52097179,
+   "yKm": 177140535.9639163,
+   "zKm": -9242634.700684229,
    "movedKm": 0.0
   },
   {
@@ -6648,9 +6648,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442758.9272511923,
-   "xKm": 44696611.65824257,
-   "yKm": 177525135.4115057,
-   "zKm": -9252810.51444619,
+   "xKm": 44688851.30964528,
+   "yKm": 177526920.11632627,
+   "zKm": -9252826.920393733,
    "movedKm": 0.0
   },
   {
@@ -6659,9 +6659,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442760.457594433,
-   "xKm": 41407309.19162538,
-   "yKm": 179205773.4884635,
-   "zKm": -9296094.070151478,
+   "xKm": 41399526.1896765,
+   "yKm": 179207484.078075,
+   "zKm": -9296106.792759532,
    "movedKm": 0.0
   },
   {
@@ -6670,9 +6670,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442760.847956331,
-   "xKm": 40565749.87527131,
-   "yKm": 179623803.568251,
-   "zKm": -9306580.645236405,
+   "xKm": 40557961.55473004,
+   "yKm": 179625495.13104704,
+   "zKm": -9306592.42650653,
    "movedKm": 0.0
   },
   {
@@ -6681,9 +6681,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442760.8611352895,
-   "xKm": 40537320.91575967,
-   "yKm": 179637841.10384884,
-   "zKm": -9306930.765621787,
+   "xKm": 40529532.41891476,
+   "yKm": 179639532.0234802,
+   "zKm": -9306942.515101677,
    "movedKm": 0.0
   },
   {
@@ -6692,9 +6692,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442765.4083138197,
-   "xKm": 30668123.24199625,
-   "yKm": 184188435.59960768,
-   "zKm": -9412628.921060074,
+   "xKm": 30660286.538287953,
+   "yKm": 184189902.04009676,
+   "zKm": -9412629.690500336,
    "movedKm": 0.0
   },
   {
@@ -6703,9 +6703,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442766.9901377778,
-   "xKm": 27210569.757190656,
-   "yKm": 185635578.40642545,
-   "zKm": -9442432.450855263,
+   "xKm": 27202722.129775938,
+   "yKm": 185636965.87389076,
+   "zKm": -9442429.410357447,
    "movedKm": 0.0
   },
   {
@@ -6714,9 +6714,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442767.1824906943,
-   "xKm": 26789401.631095573,
-   "yKm": 185806810.85485873,
-   "zKm": -9445814.989661029,
+   "xKm": 26781552.87867282,
+   "yKm": 185808188.69899434,
+   "zKm": -9445811.486726569,
    "movedKm": 0.0
   },
   {
@@ -6725,9 +6725,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442767.734502257,
-   "xKm": 25579927.410949476,
-   "yKm": 186292519.126552,
-   "zKm": -9455232.830233995,
+   "xKm": 25572075.6735483,
+   "yKm": 186293869.3343541,
+   "zKm": -9455228.00145846,
    "movedKm": 0.0
   },
   {
@@ -6736,9 +6736,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442769.592306308,
-   "xKm": 21501269.88847067,
-   "yKm": 187865393.74235424,
-   "zKm": -9483796.256959127,
+   "xKm": 21493410.741975125,
+   "yKm": 187866650.7836276,
+   "zKm": -9483786.982266108,
    "movedKm": 0.0
   },
   {
@@ -6747,9 +6747,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442769.802766204,
-   "xKm": 21038497.174104646,
-   "yKm": 188037591.76965746,
-   "zKm": -9486729.43234423,
+   "xKm": 21030637.44293701,
+   "yKm": 188038838.2468396,
+   "zKm": -9486719.655822469,
    "movedKm": 0.0
   },
   {
@@ -6758,9 +6758,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442769.928145567,
-   "xKm": 20762740.245708056,
-   "yKm": 188139600.08789998,
-   "zKm": -9488447.7283007,
+   "xKm": 20754880.190717198,
+   "yKm": 188140840.27111152,
+   "zKm": -9488437.65301543,
    "movedKm": 0.0
   },
   {
@@ -6769,9 +6769,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442771.1074947338,
-   "xKm": 18166671.238013186,
-   "yKm": 189078082.52106756,
-   "zKm": -9503550.583078962,
+   "xKm": 18158809.02812745,
+   "yKm": 189079263.49321195,
+   "zKm": -9503537.70518855,
    "movedKm": 0.0
   },
   {
@@ -6780,9 +6780,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442771.732720347,
-   "xKm": 16788867.58726486,
-   "yKm": 189560238.53504628,
-   "zKm": -9510783.93666634,
+   "xKm": 16781004.884647377,
+   "yKm": 189561388.12030616,
+   "zKm": -9510769.57902966,
    "movedKm": 0.0
   },
   {
@@ -6791,9 +6791,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442772.22872956,
-   "xKm": 15695144.218480647,
-   "yKm": 189935195.69436985,
-   "zKm": -9516143.40496409,
+   "xKm": 15687281.442964006,
+   "yKm": 189936320.3868933,
+   "zKm": -9516127.876632664,
    "movedKm": 0.0
   },
   {
@@ -6802,9 +6802,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442776.637513449,
-   "xKm": 5954004.630575536,
-   "yKm": 192977111.1690328,
-   "zKm": -9549257.832421793,
+   "xKm": 5946153.346916979,
+   "yKm": 192978015.3905659,
+   "zKm": -9549232.046235215,
    "movedKm": 0.0
   },
   {
@@ -6813,9 +6813,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442780.177496528,
-   "xKm": -1880387.3435212867,
-   "yKm": 195046638.91278276,
-   "zKm": -9557373.324476978,
+   "xKm": -1888214.0863951794,
+   "yKm": 195047368.0701207,
+   "zKm": -9557339.535087373,
    "movedKm": 0.0
   },
   {
@@ -6824,9 +6824,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442782.5876436806,
-   "xKm": -7213346.107005863,
-   "yKm": 196269213.13913676,
-   "zKm": -9553752.297599474,
+   "xKm": -7221148.662909091,
+   "yKm": 196269824.64390415,
+   "zKm": -9553713.2011826,
    "movedKm": 0.0
   },
   {
@@ -6835,9 +6835,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442782.615600428,
-   "xKm": -7275181.930146687,
-   "yKm": 196282518.6918741,
-   "zKm": -9553667.564432947,
+   "xKm": -7282984.170890069,
+   "yKm": 196283128.8405839,
+   "zKm": -9553628.40718746,
    "movedKm": 0.0
   },
   {
@@ -6846,9 +6846,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442782.996885509,
-   "xKm": -8118446.590089947,
-   "yKm": 196461991.384477,
-   "zKm": -9552414.92301781,
+   "xKm": -8126244.45440079,
+   "yKm": 196462583.05996895,
+   "zKm": -9552374.93789788,
    "movedKm": 0.0
   },
   {
@@ -6857,9 +6857,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442783.0532731945,
-   "xKm": -8243143.111405715,
-   "yKm": 196488218.31145415,
-   "zKm": -9552214.348232314,
+   "xKm": -8250940.316158327,
+   "yKm": 196488807.2583621,
+   "zKm": -9552174.24095433,
    "movedKm": 0.0
   },
   {
@@ -6868,9 +6868,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442784.772654097,
-   "xKm": -12043539.17383008,
-   "yKm": 197249131.39741495,
-   "zKm": -9544214.683691574,
+   "xKm": -12051314.75733373,
+   "yKm": 197249637.5836302,
+   "zKm": -9544170.886391312,
    "movedKm": 0.0
   },
   {
@@ -6879,9 +6879,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442785.119915162,
-   "xKm": -12810591.790183317,
-   "yKm": 197393731.42628855,
-   "zKm": -9542159.021432111,
+   "xKm": -12818362.655700333,
+   "yKm": 197394221.00528795,
+   "zKm": -9542114.487233121,
    "movedKm": 0.0
   },
   {
@@ -6890,9 +6890,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442787.696802419,
-   "xKm": -18495687.43940331,
-   "yKm": 198372332.98836213,
-   "zKm": -9522349.201644128,
+   "xKm": -18503419.6943754,
+   "yKm": 198372700.56343403,
+   "zKm": -9522299.291040167,
    "movedKm": 0.0
   },
   {
@@ -6901,9 +6901,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442790.89587125,
-   "xKm": -25531636.243377097,
-   "yKm": 199358715.05929706,
-   "zKm": -9486792.439374322,
+   "xKm": -25539312.023397103,
+   "yKm": 199358934.49182114,
+   "zKm": -9486736.091033094,
    "movedKm": 0.0
   },
   {
@@ -6912,9 +6912,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442794.204084942,
-   "xKm": -32774157.55380956,
-   "yKm": 200117846.19849083,
-   "zKm": -9437606.424795063,
+   "xKm": -32781765.48331234,
+   "yKm": 200117916.77203155,
+   "zKm": -9437543.712702325,
    "movedKm": 0.0
   },
   {
@@ -6923,9 +6923,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442795.3214293984,
-   "xKm": -35211130.45915821,
-   "yKm": 200315348.1592512,
-   "zKm": -9418210.602250962,
+   "xKm": -35218713.400026426,
+   "yKm": 200315369.5341178,
+   "zKm": -9418145.811225424,
    "movedKm": 0.0
   },
   {
@@ -6934,9 +6934,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442796.9602054167,
-   "xKm": -38775946.231058955,
-   "yKm": 200551984.17440447,
-   "zKm": -9387270.704420721,
+   "xKm": -38783490.70080157,
+   "yKm": 200551934.42965752,
+   "zKm": -9387202.93047714,
    "movedKm": 0.0
   },
   {
@@ -6945,9 +6945,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442797.1355749303,
-   "xKm": -39156728.22140413,
-   "yKm": 200573597.5158197,
-   "zKm": -9383785.85809486,
+   "xKm": -39164268.4484314,
+   "yKm": 200573540.2352491,
+   "zKm": -9383717.76966176,
    "movedKm": 0.0
   },
   {
@@ -6956,9 +6956,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442797.313429294,
-   "xKm": -39542763.25858389,
-   "yKm": 200594788.0657671,
-   "zKm": -9380217.522686295,
+   "xKm": -39550299.158262335,
+   "yKm": 200594723.15759963,
+   "zKm": -9380149.11624696,
    "movedKm": 0.0
   },
   {
@@ -6967,9 +6967,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442797.8954776158,
-   "xKm": -40805089.19892645,
-   "yKm": 200659015.3067302,
-   "zKm": -9368300.328426914,
+   "xKm": -40812610.76534098,
+   "yKm": 200658925.54273683,
+   "zKm": -9368230.887913242,
    "movedKm": 0.0
   },
   {
@@ -6978,9 +6978,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442806.2060397104,
-   "xKm": -58635792.44754107,
-   "yKm": 200739162.10806194,
-   "zKm": -9159339.29319952,
+   "xKm": -58643082.45126694,
+   "yKm": 200738736.2407106,
+   "zKm": -9159256.228552496,
    "movedKm": 0.0
   },
   {
@@ -6989,9 +6989,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442808.4130574884,
-   "xKm": -63302041.39621566,
-   "yKm": 200504817.5943835,
-   "zKm": -9092112.99406322,
+   "xKm": -63309262.118363924,
+   "yKm": 200504308.70999,
+   "zKm": -9092026.679070046,
    "movedKm": 0.0
   },
   {
@@ -7000,9 +7000,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442808.7188746873,
-   "xKm": -63946081.875853986,
-   "yKm": 200464116.37231538,
-   "zKm": -9082423.847118927,
+   "xKm": -63953292.76142276,
+   "yKm": 200463596.20047295,
+   "zKm": -9082337.094143845,
    "movedKm": 0.0
   },
   {
@@ -7011,9 +7011,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442810.3206618405,
-   "xKm": -67308915.6308473,
-   "yKm": 200218566.7776528,
-   "zKm": -9030209.816583838,
+   "xKm": -67316074.08616586,
+   "yKm": 200217988.35497138,
+   "zKm": -9030120.819128674,
    "movedKm": 0.0
   },
   {
@@ -7022,9 +7022,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442810.35917853,
-   "xKm": -67389558.47110859,
-   "yKm": 200211996.4648615,
-   "zKm": -9028924.195828795,
+   "xKm": -67396715.6471981,
+   "yKm": 200211416.65956286,
+   "zKm": -9028835.145429062,
    "movedKm": 0.0
   },
   {
@@ -7033,9 +7033,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442812.2583927084,
-   "xKm": -71352777.8979552,
-   "yKm": 199849603.169171,
-   "zKm": -8963801.914725177,
+   "xKm": -71359870.95202282,
+   "yKm": 199848956.25232223,
+   "zKm": -8963710.313634593,
    "movedKm": 0.0
   },
   {
@@ -7044,9 +7044,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442812.810095544,
-   "xKm": -72499115.52606364,
-   "yKm": 199730309.70254558,
-   "zKm": -8944254.705400493,
+   "xKm": -72506189.57773174,
+   "yKm": 199729643.68372652,
+   "zKm": -8944162.385417147,
    "movedKm": 0.0
   },
   {
@@ -7055,9 +7055,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442814.636361053,
-   "xKm": -76277398.92992367,
-   "yKm": 199290904.6166074,
-   "zKm": -8877557.46524703,
+   "xKm": -76284408.91806017,
+   "yKm": 199290176.641103,
+   "zKm": -8877462.836528646,
    "movedKm": 0.0
   },
   {
@@ -7066,9 +7066,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442815.4821630553,
-   "xKm": -78018535.31702405,
-   "yKm": 199064438.34857777,
-   "zKm": -8845643.745358765,
+   "xKm": -78025515.04852949,
+   "yKm": 199063682.3469139,
+   "zKm": -8845548.08434995,
    "movedKm": 0.0
   },
   {
@@ -7077,9 +7077,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442820.598439838,
-   "xKm": -88427150.67162584,
-   "yKm": 197391180.6884206,
-   "zKm": -8639169.990019377,
+   "xKm": -88433940.02051158,
+   "yKm": 197390264.28467953,
+   "zKm": -8639068.583181456,
    "movedKm": 0.0
   },
   {
@@ -7088,9 +7088,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442822.242094178,
-   "xKm": -91723959.26723869,
-   "yKm": 196745459.62921554,
-   "zKm": -8568086.327375252,
+   "xKm": -91730684.96761596,
+   "yKm": 196744495.05025616,
+   "zKm": -8567983.255675167,
    "movedKm": 0.0
   },
   {
@@ -7099,9 +7099,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442822.8176969793,
-   "xKm": -92872861.85031569,
-   "yKm": 196507150.57554322,
-   "zKm": -8542661.942775188,
+   "xKm": -92879564.99643964,
+   "yKm": 196506169.5140035,
+   "zKm": -8542558.308760036,
    "movedKm": 0.0
   },
   {
@@ -7110,9 +7110,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442825.5779425926,
-   "xKm": -98340704.97322144,
-   "yKm": 195277818.450755,
-   "zKm": -8416987.030225893,
+   "xKm": -98347298.15471727,
+   "yKm": 195276761.15399107,
+   "zKm": -8416880.848294765,
    "movedKm": 0.0
   },
   {
@@ -7121,9 +7121,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442827.466260162,
-   "xKm": -102040669.33763139,
-   "yKm": 194355552.0597596,
-   "zKm": -8327504.452972054,
+   "xKm": -102047185.66567318,
+   "yKm": 194354445.28756785,
+   "zKm": -8327396.668812967,
    "movedKm": 0.0
   },
   {
@@ -7132,9 +7132,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442829.222433368,
-   "xKm": -105451210.38722722,
-   "yKm": 193439673.81883618,
-   "zKm": -8241791.223840875,
+   "xKm": -105457654.140862,
+   "yKm": 193438522.986579,
+   "zKm": -8241682.0513969315,
    "movedKm": 0.0
   },
   {
@@ -7143,9 +7143,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442830.167256493,
-   "xKm": -107273687.3604436,
-   "yKm": 192924056.54998416,
-   "zKm": -8194701.724726492,
+   "xKm": -107280091.65467954,
+   "yKm": 192922882.79141447,
+   "zKm": -8194591.845700864,
    "movedKm": 0.0
   },
   {
@@ -7154,9 +7154,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442833.2226040973,
-   "xKm": -113106422.6511875,
-   "yKm": 191148982.93490282,
-   "zKm": -8037859.9718174655,
+   "xKm": -113112697.49870609,
+   "yKm": 191147738.75518855,
+   "zKm": -8037747.999077795,
    "movedKm": 0.0
   },
   {
@@ -7165,9 +7165,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442834.5335609145,
-   "xKm": -115580046.29345131,
-   "yKm": 190337721.2392348,
-   "zKm": -7968472.218478566,
+   "xKm": -115586264.79493137,
+   "yKm": 190336448.57939735,
+   "zKm": -7968359.436063563,
    "movedKm": 0.0
   },
   {
@@ -7176,9 +7176,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442837.5031190743,
-   "xKm": -121117105.93939011,
-   "yKm": 188392284.1226513,
-   "zKm": -7806790.982840732,
+   "xKm": -121123195.19651678,
+   "yKm": 188390950.7808537,
+   "zKm": -7806676.560347739,
    "movedKm": 0.0
   },
   {
@@ -7187,9 +7187,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442842.2002044674,
-   "xKm": -129682352.96748398,
-   "yKm": 185018096.1819037,
-   "zKm": -7538765.024200795,
+   "xKm": -129688233.81449464,
+   "yKm": 185016677.60135397,
+   "zKm": -7538648.545876142,
    "movedKm": 0.0
   },
   {
@@ -7198,9 +7198,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442842.3135114354,
-   "xKm": -129885980.16716282,
-   "yKm": 184932314.24039486,
-   "zKm": -7532119.657237328,
+   "xKm": -129891855.93389861,
+   "yKm": 184930893.7646072,
+   "zKm": -7532003.13731232,
    "movedKm": 0.0
   },
   {
@@ -7209,9 +7209,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442843.3500653817,
-   "xKm": -131742150.50849864,
-   "yKm": 184138147.59527066,
-   "zKm": -7470943.308232154,
+   "xKm": -131747979.69607201,
+   "yKm": 184136710.13035056,
+   "zKm": -7470826.424945581,
    "movedKm": 0.0
   },
   {
@@ -7220,9 +7220,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442847.188945058,
-   "xKm": -138510633.78253055,
-   "yKm": 181051414.0620795,
-   "zKm": -7238490.061403831,
+   "xKm": -138516288.9842147,
+   "yKm": 181049919.1093817,
+   "zKm": -7238372.098802124,
    "movedKm": 0.0
   },
   {
@@ -7231,9 +7231,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442848.760829132,
-   "xKm": -141233179.2431239,
-   "yKm": 179722734.8735472,
-   "zKm": -7140710.340152747,
+   "xKm": -141238762.61727464,
+   "yKm": 179721218.8205639,
+   "zKm": -7140592.05437444,
    "movedKm": 0.0
   },
   {
@@ -7242,9 +7242,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442848.77877537,
-   "xKm": -141264096.33303007,
-   "yKm": 179707351.84614348,
-   "zKm": -7139585.48403092,
+   "xKm": -141269678.8853925,
+   "yKm": 179705835.56035173,
+   "zKm": -7139467.194954674,
    "movedKm": 0.0
   },
   {
@@ -7253,9 +7253,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442849.3101273035,
-   "xKm": -142177779.43171114,
-   "yKm": 179249722.8957747,
-   "zKm": -7106194.629652442,
+   "xKm": -142183337.63578275,
+   "yKm": 179248199.79942542,
+   "zKm": -7106076.246911574,
    "movedKm": 0.0
   },
   {
@@ -7264,9 +7264,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442850.792410891,
-   "xKm": -144709065.56197244,
-   "yKm": 177951072.12223336,
-   "zKm": -7012173.410488193,
+   "xKm": -144714555.68002343,
+   "yKm": 177949530.86613223,
+   "zKm": -7012054.806896324,
    "movedKm": 0.0
   },
   {
@@ -7275,9 +7275,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442851.2002692707,
-   "xKm": -145401000.48509118,
-   "yKm": 177588097.29289368,
-   "zKm": -6986080.126385897,
+   "xKm": -145406471.8295176,
+   "yKm": 177586551.2556542,
+   "zKm": -6985961.472387432,
    "movedKm": 0.0
   },
   {
@@ -7286,9 +7286,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442851.655005833,
-   "xKm": -146170130.9866951,
-   "yKm": 177180553.61177674,
-   "zKm": -6956875.607672751,
+   "xKm": -146175581.3809737,
+   "yKm": 177179002.3529961,
+   "zKm": -6956756.902705045,
    "movedKm": 0.0
   },
   {
@@ -7297,9 +7297,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442851.7093350347,
-   "xKm": -146261857.21804616,
-   "yKm": 177131662.43553826,
-   "zKm": -6953378.553961432,
+   "xKm": -146267305.1080415,
+   "yKm": 177130110.56059742,
+   "zKm": -6953259.8432719065,
    "movedKm": 0.0
   },
   {
@@ -7308,9 +7308,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442852.254676609,
-   "xKm": -147180625.83145875,
-   "yKm": 176638546.21546754,
-   "zKm": -6918183.465106188,
+   "xKm": -147186048.5694348,
+   "yKm": 176636988.2462465,
+   "zKm": -6918064.701314526,
    "movedKm": 0.0
   },
   {
@@ -7319,9 +7319,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442853.1851895372,
-   "xKm": -148740081.82067677,
-   "yKm": 175787285.0049374,
-   "zKm": -6857744.146206068,
+   "xKm": -148745461.58304206,
+   "yKm": 175785717.01603207,
+   "zKm": -6857625.309902087,
    "movedKm": 0.0
   },
   {
@@ -7330,9 +7330,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442853.679527442,
-   "xKm": -149564307.05395144,
-   "yKm": 175330026.01211113,
-   "zKm": -6825439.3625585055,
+   "xKm": -149569663.95709348,
+   "yKm": 175328452.8936587,
+   "zKm": -6825320.496949649,
    "movedKm": 0.0
   },
   {
@@ -7341,9 +7341,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442856.476626852,
-   "xKm": -154172080.2220929,
-   "yKm": 172677993.64916864,
-   "zKm": -6640136.967145272,
+   "xKm": -154177307.4636969,
+   "yKm": 172676394.00835788,
+   "zKm": -6640018.054401917,
    "movedKm": 0.0
   },
   {
@@ -7352,9 +7352,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442864.0209417245,
-   "xKm": -166116112.97537756,
-   "yKm": 164996301.4847475,
-   "zKm": -6120144.285764958,
+   "xKm": -166120988.86974138,
+   "yKm": 164994650.9044971,
+   "zKm": -6120026.211641808,
    "movedKm": 0.0
   },
   {
@@ -7363,9 +7363,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442870.1128863543,
-   "xKm": -175230206.9092036,
-   "yKm": 158262122.72107357,
-   "zKm": -5680484.249049713,
+   "xKm": -175234798.94305408,
+   "yKm": 158260451.8945255,
+   "zKm": -5680367.814342947,
    "movedKm": 0.0
   },
   {
@@ -7374,9 +7374,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442870.8094371064,
-   "xKm": -176241407.73087174,
-   "yKm": 157463434.2307132,
-   "zKm": -5629172.084834081,
+   "xKm": -176245967.37081233,
+   "yKm": 157461762.22359413,
+   "zKm": -5629055.889019204,
    "movedKm": 0.0
   },
   {
@@ -7385,9 +7385,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442871.205062118,
-   "xKm": -176812892.9819874,
-   "yKm": 157007243.5180938,
-   "zKm": -5599936.520280623,
+   "xKm": -176817434.23163295,
+   "yKm": 157005570.9415119,
+   "zKm": -5599820.464697901,
    "movedKm": 0.0
   },
   {
@@ -7396,9 +7396,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442872.1608445947,
-   "xKm": -178184976.8748465,
-   "yKm": 155897566.05501798,
-   "zKm": -5529036.795248822,
+   "xKm": -178189473.7242097,
+   "yKm": 155895892.40258774,
+   "zKm": -5528921.091911178,
    "movedKm": 0.0
   },
   {
@@ -7407,9 +7407,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442872.9255089583,
-   "xKm": -179273959.15536284,
-   "yKm": 155002125.1064984,
-   "zKm": -5472042.372980187,
+   "xKm": -179278420.51420897,
+   "yKm": 155000450.8964386,
+   "zKm": -5471926.965024849,
    "movedKm": 0.0
   },
   {
@@ -7418,9 +7418,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442873.520222373,
-   "xKm": -180115521.0311917,
-   "yKm": 154301038.2833486,
-   "zKm": -5427550.4819229,
+   "xKm": -180119954.80849504,
+   "yKm": 154299363.82425466,
+   "zKm": -5427435.311946925,
    "movedKm": 0.0
   },
   {
@@ -7429,9 +7429,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442874.3380068867,
-   "xKm": -181265023.24641135,
-   "yKm": 153330373.7203521,
-   "zKm": -5366137.630691543,
+   "xKm": -181269419.12880445,
+   "yKm": 153328699.18050313,
+   "zKm": -5366022.799617956,
    "movedKm": 0.0
   },
   {
@@ -7440,9 +7440,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442875.9201716436,
-   "xKm": -183463478.95698687,
-   "yKm": 151430961.85006544,
-   "zKm": -5246571.540230001,
+   "xKm": -183467801.63968155,
+   "yKm": 151429288.004407,
+   "zKm": -5246457.402592246,
    "movedKm": 0.0
   },
   {
@@ -7451,9 +7451,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442876.1436427315,
-   "xKm": -183771280.1918022,
-   "yKm": 151160422.94425532,
-   "zKm": -5229605.010094869,
+   "xKm": -183775592.5486319,
+   "yKm": 151158749.28610313,
+   "zKm": -5229490.974361115,
    "movedKm": 0.0
   },
   {
@@ -7462,9 +7462,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442876.8756128936,
-   "xKm": -184774745.48897243,
-   "yKm": 150270407.97308266,
-   "zKm": -5173897.779010583,
+   "xKm": -184779024.04808274,
+   "yKm": 150268735.0826013,
+   "zKm": -5173784.083835375,
    "movedKm": 0.0
   },
   {
@@ -7473,9 +7473,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442878.2064507524,
-   "xKm": -186580604.67302993,
-   "yKm": 148637139.4430301,
-   "zKm": -5072094.1834361125,
+   "xKm": -186584821.88253483,
+   "yKm": 148635468.5453789,
+   "zKm": -5071981.133739565,
    "movedKm": 0.0
   },
   {
@@ -7484,9 +7484,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442879.829629155,
-   "xKm": -188750516.1200445,
-   "yKm": 146619137.06938633,
-   "zKm": -4947041.640700755,
+   "xKm": -188754658.69171572,
+   "yKm": 146617469.62970597,
+   "zKm": -4946929.42331671,
    "movedKm": 0.0
   },
   {
@@ -7495,9 +7495,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442883.581466516,
-   "xKm": -193627729.47227356,
-   "yKm": 141848401.66360393,
-   "zKm": -4654421.335457145,
+   "xKm": -193631700.41494194,
+   "yKm": 141846746.41839084,
+   "zKm": -4654311.224679089,
    "movedKm": 0.0
   },
   {
@@ -7506,9 +7506,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442883.8003639583,
-   "xKm": -193906284.53389597,
-   "yKm": 141565578.9920533,
-   "zKm": -4637200.22643546,
+   "xKm": -193910245.50474432,
+   "yKm": 141563924.63510153,
+   "zKm": -4637090.246205347,
    "movedKm": 0.0
   },
   {
@@ -7517,9 +7517,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442884.271562014,
-   "xKm": -194503645.12448853,
-   "yKm": 140955130.5532117,
-   "zKm": -4600076.199744392,
+   "xKm": -194507584.64658067,
+   "yKm": 140953478.1731819,
+   "zKm": -4599966.50331914,
    "movedKm": 0.0
   },
   {
@@ -7528,9 +7528,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442886.640495845,
-   "xKm": -197460018.49120915,
-   "yKm": 137852511.06501022,
-   "zKm": -4412343.732227901,
+   "xKm": -197463850.53575692,
+   "yKm": 137850869.9473924,
+   "zKm": -4412235.519303795,
    "movedKm": 0.0
   },
   {
@@ -7539,9 +7539,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442896.020783993,
-   "xKm": -208389553.7146908,
-   "yKm": 125044312.06265256,
-   "zKm": -3652560.171703637,
+   "xKm": -208392966.75862604,
+   "yKm": 125042736.0155591,
+   "zKm": -3652458.696911206,
    "movedKm": 0.0
   },
   {
@@ -7550,9 +7550,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442896.5623247456,
-   "xKm": -208982215.3266304,
-   "yKm": 124280734.70549648,
-   "zKm": -3607967.562108828,
+   "xKm": -208985604.53470072,
+   "yKm": 124279163.35410604,
+   "zKm": -3607866.5153179,
    "movedKm": 0.0
   },
   {
@@ -7561,9 +7561,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442896.779592662,
-   "xKm": -209218806.54684362,
-   "yKm": 123973678.08015655,
-   "zKm": -3590056.2778821103,
+   "xKm": -209222186.20347986,
+   "yKm": 123972108.64001717,
+   "zKm": -3589955.403925654,
    "movedKm": 0.0
   },
   {
@@ -7572,9 +7572,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442898.2442986225,
-   "xKm": -210796015.55055258,
-   "yKm": 121893209.98883718,
-   "zKm": -3469006.007962278,
+   "xKm": -210799330.9918011,
+   "yKm": 121891653.83670928,
+   "zKm": -3468906.315634031,
    "movedKm": 0.0
   },
   {
@@ -7583,9 +7583,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442900.390404109,
-   "xKm": -213050904.73152152,
-   "yKm": 118812589.77272953,
-   "zKm": -3290723.3783058627,
+   "xKm": -213054126.64606982,
+   "yKm": 118811054.3327613,
+   "zKm": -3290625.4677713574,
    "movedKm": 0.0
   },
   {
@@ -7594,9 +7594,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442903.5956248264,
-   "xKm": -216293828.38709462,
-   "yKm": 114142502.00404358,
-   "zKm": -3022546.4387622466,
+   "xKm": -216296911.9033847,
+   "yKm": 114141000.14423952,
+   "zKm": -3022451.295788489,
    "movedKm": 0.0
   },
   {
@@ -7605,9 +7605,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442903.7770933216,
-   "xKm": -216472941.52887994,
-   "yKm": 113875686.490091,
-   "zKm": -3007298.237017489,
+   "xKm": -216476017.25660238,
+   "yKm": 113874186.62330627,
+   "zKm": -3007203.25439678,
    "movedKm": 0.0
   },
   {
@@ -7616,9 +7616,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442904.6854611808,
-   "xKm": -217362263.02218717,
-   "yKm": 112536300.31272325,
-   "zKm": -2930870.8089969116,
+   "xKm": -217365299.84005535,
+   "yKm": 112534810.5664822,
+   "zKm": -2930776.6347625037,
    "movedKm": 0.0
   },
   {
@@ -7627,9 +7627,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442905.2106618867,
-   "xKm": -217870926.13179898,
-   "yKm": 111759026.09020683,
-   "zKm": -2886606.941677846,
+   "xKm": -217873940.51161268,
+   "yKm": 111757542.30406387,
+   "zKm": -2886513.2391305175,
    "movedKm": 0.0
   },
   {
@@ -7638,9 +7638,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442906.473165787,
-   "xKm": -219077079.8475916,
-   "yKm": 109882099.04493481,
-   "zKm": -2779984.581115763,
+   "xKm": -219080040.4676488,
+   "yKm": 109880629.90620518,
+   "zKm": -2779892.0250427965,
    "movedKm": 0.0
   },
   {
@@ -7649,9 +7649,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442908.371801146,
-   "xKm": -220846720.63055187,
-   "yKm": 107037343.36059368,
-   "zKm": -2619079.974572288,
+   "xKm": -220849600.88147184,
+   "yKm": 107035897.08195145,
+   "zKm": -2618989.175228758,
    "movedKm": 0.0
   },
   {
@@ -7660,9 +7660,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442908.823509549,
-   "xKm": -221259891.82797056,
-   "yKm": 106356704.41907082,
-   "zKm": -2580703.816683378,
+   "xKm": -221262753.04350343,
+   "yKm": 106355263.7230398,
+   "zKm": -2580613.4408891965,
    "movedKm": 0.0
   },
   {
@@ -7671,9 +7671,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442912.6040206715,
-   "xKm": -224599098.38060263,
-   "yKm": 100604252.1902692,
-   "zKm": -2258186.740772616,
+   "xKm": -224601801.5868154,
+   "yKm": 100602860.30189411,
+   "zKm": -2258099.9901625467,
    "movedKm": 0.0
   },
   {
@@ -7682,9 +7682,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442912.6892884374,
-   "xKm": -224671958.68311536,
-   "yKm": 100473383.0025368,
-   "zKm": -2250886.4677112224,
+   "xKm": -224674658.35259676,
+   "yKm": 100471992.25673388,
+   "zKm": -2250799.8004625156,
    "movedKm": 0.0
   },
   {
@@ -7693,9 +7693,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442913.0098803937,
-   "xKm": -224944929.36488092,
-   "yKm": 99980903.90863833,
-   "zKm": -2223428.9744534157,
+   "xKm": -224947615.74763918,
+   "yKm": 99979517.47472127,
+   "zKm": -2223342.621237203,
    "movedKm": 0.0
   },
   {
@@ -7704,9 +7704,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442913.6104806946,
-   "xKm": -225452182.386354,
-   "yKm": 99056454.77795549,
-   "zKm": -2171948.968330968,
+   "xKm": -225454843.92349282,
+   "yKm": 99055076.48959254,
+   "zKm": -2171863.2059906954,
    "movedKm": 0.0
   },
   {
@@ -7715,9 +7715,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442913.7644005558,
-   "xKm": -225581311.34505412,
-   "yKm": 98819157.48076503,
-   "zKm": -2158747.3907372104,
+   "xKm": -225583966.5244813,
+   "yKm": 98817781.29400726,
+   "zKm": -2158661.7803579327,
    "movedKm": 0.0
   },
   {
@@ -7726,9 +7726,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442914.2082359954,
-   "xKm": -225951676.20418382,
-   "yKm": 98134031.31514335,
-   "zKm": -2120661.003976709,
+   "xKm": -225954313.07289863,
+   "yKm": 98132661.22038649,
+   "zKm": -2120575.832989943,
    "movedKm": 0.0
   },
   {
@@ -7737,9 +7737,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442915.1041869675,
-   "xKm": -226690326.5441756,
-   "yKm": 96747105.02270687,
-   "zKm": -2043693.5374074976,
+   "xKm": -226692926.54985175,
+   "yKm": 96745747.36852373,
+   "zKm": -2043609.2587866115,
    "movedKm": 0.0
   },
   {
@@ -7748,9 +7748,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442918.9642927432,
-   "xKm": -229734799.19001314,
-   "yKm": 90713963.05919279,
-   "zKm": -1710894.446289017,
+   "xKm": -229737241.91201755,
+   "yKm": 90712661.11039028,
+   "zKm": -1710814.090943556,
    "movedKm": 0.0
   },
   {
@@ -7759,9 +7759,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442919.069901817,
-   "xKm": -229814937.63182104,
-   "yKm": 90547623.26425122,
-   "zKm": -1701764.1318280175,
+   "xKm": -229817376.08585644,
+   "yKm": 90546322.88587578,
+   "zKm": -1701683.8855350837,
    "movedKm": 0.0
   },
   {
@@ -7770,9 +7770,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442924.1996052545,
-   "xKm": -233504044.40614474,
-   "yKm": 82390688.41392742,
-   "zKm": -1256901.4634177564,
+   "xKm": -233506277.8143406,
+   "yKm": 82389467.09079632,
+   "zKm": -1256826.6149517742,
    "movedKm": 0.0
   },
   {
@@ -7781,9 +7781,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442925.952960324,
-   "xKm": -234673225.62266284,
-   "yKm": 79569413.19421746,
-   "zKm": -1104306.8320698775,
+   "xKm": -234675389.95941544,
+   "yKm": 79568220.0726012,
+   "zKm": -1104233.8708893373,
    "movedKm": 0.0
   },
   {
@@ -7792,9 +7792,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442928.9674312617,
-   "xKm": -236573477.77761343,
-   "yKm": 74682020.69907857,
-   "zKm": -841452.2881825328,
+   "xKm": -236575524.56253308,
+   "yKm": 74680877.35726221,
+   "zKm": -841382.6171285493,
    "movedKm": 0.0
   },
   {
@@ -7803,9 +7803,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442930.256402442,
-   "xKm": -237343478.3029436,
-   "yKm": 72578583.16558874,
-   "zKm": -728894.3097337564,
+   "xKm": -237345475.28323445,
+   "yKm": 72577461.5830895,
+   "zKm": -728826.0619138643,
    "movedKm": 0.0
   },
   {
@@ -7814,9 +7814,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442930.432460845,
-   "xKm": -237446669.02512798,
-   "yKm": 72290666.42957371,
-   "zKm": -713513.7320900817,
+   "xKm": -237448659.22393814,
+   "yKm": 72289547.84029941,
+   "zKm": -713445.6793918423,
    "movedKm": 0.0
   },
   {
@@ -7825,9 +7825,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442934.5302446065,
-   "xKm": -239713485.02926934,
-   "yKm": 65549623.447552,
-   "zKm": -355181.3357042766,
+   "xKm": -239715318.81680134,
+   "yKm": 65548575.890349284,
+   "zKm": -355117.8706042855,
    "movedKm": 0.0
   },
   {
@@ -7836,9 +7836,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442937.440873299,
-   "xKm": -241165861.03204125,
-   "yKm": 60717911.8584964,
-   "zKm": -100393.78711761531,
+   "xKm": -241167585.36014456,
+   "yKm": 60716916.23767654,
+   "zKm": -100333.62980728371,
    "movedKm": 0.0
   },
   {
@@ -7847,9 +7847,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442937.510376007,
-   "xKm": -241198935.51886392,
-   "yKm": 60602120.01778582,
-   "zKm": -94308.40428594792,
+   "xKm": -241200657.2495387,
+   "yKm": 60601125.6511624,
+   "zKm": -94248.32641898512,
    "movedKm": 0.0
   },
   {
@@ -7858,9 +7858,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442938.311872037,
-   "xKm": -241574921.86990282,
-   "yKm": 59265471.085272275,
-   "zKm": -24130.571214460735,
+   "xKm": -241576613.70187595,
+   "yKm": 59264491.22725615,
+   "zKm": -24071.410942945397,
    "movedKm": 0.0
   },
   {
@@ -7869,9 +7869,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442941.262799352,
-   "xKm": -242873039.43272007,
-   "yKm": 54323549.49790165,
-   "zKm": 234240.62223568573,
+   "xKm": -242874622.03848302,
+   "yKm": 54322623.74811694,
+   "zKm": 234296.3820481585,
    "movedKm": 0.0
   },
   {
@@ -7880,9 +7880,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442944.127500903,
-   "xKm": -244003206.87876654,
-   "yKm": 49496929.83559543,
-   "zKm": 484947.9040654255,
+   "xKm": -244004684.70538533,
+   "yKm": 49496057.578326754,
+   "zKm": 485000.3324661866,
    "movedKm": 0.0
   },
   {
@@ -7891,9 +7891,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442944.2379459026,
-   "xKm": -244044208.49701956,
-   "yKm": 49310307.170646265,
-   "zKm": 494609.5461680513,
+   "xKm": -244045682.30820915,
+   "yKm": 49309436.99347301,
+   "zKm": 494661.845581836,
    "movedKm": 0.0
   },
   {
@@ -7902,9 +7902,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442944.4352233796,
-   "xKm": -244116970.30739233,
-   "yKm": 48976864.78098083,
-   "zKm": 511866.29572216666,
+   "xKm": -244118436.9506115,
+   "yKm": 48975998.32244219,
+   "zKm": 511918.36464204476,
    "movedKm": 0.0
   },
   {
@@ -7913,9 +7913,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442945.8177019907,
-   "xKm": -244609751.46434495,
-   "yKm": 46636787.26924917,
-   "zKm": 632761.0642559571,
+   "xKm": -244611168.0334766,
+   "yKm": 46635946.981324986,
+   "zKm": 632811.5145338508,
    "movedKm": 0.0
   },
   {
@@ -7924,9 +7924,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442949.753686678,
-   "xKm": -245848302.09863314,
-   "yKm": 39944143.70287612,
-   "zKm": 976494.3154865268,
+   "xKm": -245849577.57507116,
+   "yKm": 39943378.918017656,
+   "zKm": 976540.1275449254,
    "movedKm": 0.0
   },
   {
@@ -7935,9 +7935,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442952.490056956,
-   "xKm": -246565532.43984434,
-   "yKm": 35267527.91013682,
-   "zKm": 1214927.1104993168,
+   "xKm": -246566711.05515063,
+   "yKm": 35266816.39451566,
+   "zKm": 1214969.6750683838,
    "movedKm": 0.0
   },
   {
@@ -7946,9 +7946,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442953.064673322,
-   "xKm": -246701118.7544439,
-   "yKm": 34283250.83966937,
-   "zKm": 1264927.4832218958,
+   "xKm": -246702277.15236968,
+   "yKm": 34282550.58319129,
+   "zKm": 1264969.3637293398,
    "movedKm": 0.0
   },
   {
@@ -7957,9 +7957,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442953.166208264,
-   "xKm": -246724534.04834774,
-   "yKm": 34109252.70837629,
-   "zKm": 1273759.876612963,
+   "xKm": -246725688.87818527,
+   "yKm": 34108554.443895325,
+   "zKm": 1273801.6361744844,
    "movedKm": 0.0
   },
   {
@@ -7968,9 +7968,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442953.2920400114,
-   "xKm": -246753326.2154702,
-   "yKm": 33893586.44873246,
-   "zKm": 1284704.6745952175,
+   "xKm": -246754476.62518898,
+   "yKm": 33892890.653953455,
+   "zKm": 1284746.2842394812,
    "movedKm": 0.0
   },
   {
@@ -7979,9 +7979,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442953.4383417247,
-   "xKm": -246786487.269157,
-   "yKm": 33642792.98537856,
-   "zKm": 1297428.3380171133,
+   "xKm": -246787632.542196,
+   "yKm": 33642100.06349077,
+   "zKm": 1297469.7733150898,
    "movedKm": 0.0
   },
   {
@@ -7990,9 +7990,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442955.7385859955,
-   "xKm": -247263309.84720144,
-   "yKm": 29693824.035941403,
-   "zKm": 1497237.4273110763,
+   "xKm": -247264374.70419663,
+   "yKm": 29693176.476841435,
+   "zKm": 1497276.1158980806,
    "movedKm": 0.0
   },
   {
@@ -8001,9 +8001,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442956.7477018633,
-   "xKm": -247446021.72316092,
-   "yKm": 27958158.280064065,
-   "zKm": 1584740.5283944965,
+   "xKm": -247447051.50185502,
+   "yKm": 27957530.730149593,
+   "zKm": 1584778.0089074655,
    "movedKm": 0.0
   },
   {
@@ -8012,9 +8012,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442957.246624155,
-   "xKm": -247530386.27926987,
-   "yKm": 27099337.747106936,
-   "zKm": 1627966.295655703,
+   "xKm": -247531398.7585109,
+   "yKm": 27098720.112976275,
+   "zKm": 1628003.1782263538,
    "movedKm": 0.0
   },
   {
@@ -8023,9 +8023,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442957.8033194095,
-   "xKm": -247619853.18879405,
-   "yKm": 26140560.11011676,
-   "zKm": 1676167.3247949458,
+   "xKm": -247620846.39902118,
+   "yKm": 26139953.5572578,
+   "zKm": 1676203.5396928794,
    "movedKm": 0.0
   },
   {
@@ -8034,9 +8034,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442961.4008688657,
-   "xKm": -248079166.17138454,
-   "yKm": 19932940.27838705,
-   "zKm": 1986829.6837056486,
+   "xKm": -248080035.68067375,
+   "yKm": 19932405.740863495,
+   "zKm": 1986861.5723304006,
    "movedKm": 0.0
   },
   {
@@ -8045,9 +8045,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442962.9670070834,
-   "xKm": -248214698.0183841,
-   "yKm": 17225078.6814139,
-   "zKm": 2121581.223681954,
+   "xKm": -248215514.09785962,
+   "yKm": 17224575.690961234,
+   "zKm": 2121611.223246089,
    "movedKm": 0.0
   },
   {
@@ -8056,9 +8056,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442963.1150239236,
-   "xKm": -248225482.88642696,
-   "yKm": 16969010.01131958,
-   "zKm": 2134300.0708523444,
+   "xKm": -248226293.92873865,
+   "yKm": 16968510.00792545,
+   "zKm": 2134329.8917164234,
    "movedKm": 0.0
   },
   {
@@ -8067,9 +8067,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442964.767089676,
-   "xKm": -248322106.92679945,
-   "yKm": 14109406.544799604,
-   "zKm": 2276055.5589010604,
+   "xKm": -248322861.8890653,
+   "yKm": 14108939.941165488,
+   "zKm": 2276083.383409442,
    "movedKm": 0.0
   },
   {
@@ -8078,9 +8078,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442965.703284896,
-   "xKm": -248357496.12693194,
-   "yKm": 12487794.049551912,
-   "zKm": 2356213.6872239364,
+   "xKm": -248358219.42126787,
+   "yKm": 12487346.41907292,
+   "zKm": 2356240.3790026624,
    "movedKm": 0.0
   },
   {
@@ -8089,9 +8089,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442967.196623009,
-   "xKm": -248384917.62195405,
-   "yKm": 9899723.026866723,
-   "zKm": 2483803.9935520166,
+   "xKm": -248385590.56111848,
+   "yKm": 9899305.723456154,
+   "zKm": 2483828.8764606984,
    "movedKm": 0.0
   },
   {
@@ -8100,9 +8100,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442968.4480793867,
-   "xKm": -248380387.83283225,
-   "yKm": 7729747.924168311,
-   "zKm": 2590460.008567873,
+   "xKm": -248381018.716103,
+   "yKm": 7729356.089800397,
+   "zKm": 2590483.3737409934,
    "movedKm": 0.0
   },
   {
@@ -8111,9 +8111,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442971.576356713,
-   "xKm": -248259174.2953396,
-   "yKm": 2302537.923420028,
-   "zKm": 2855928.112990176,
+   "xKm": -248259700.57389367,
+   "yKm": 2302209.9387497837,
+   "zKm": 2855947.677184907,
    "movedKm": 0.0
   },
   {
@@ -8122,9 +8122,9 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442975.050729398,
-   "xKm": -247940209.29604387,
-   "yKm": -3726591.901887335,
-   "zKm": 3148696.406503964,
+   "xKm": -247940620.1607781,
+   "yKm": -3726848.7294463436,
+   "zKm": 3148711.737583703,
    "movedKm": 0.0
   },
   {
@@ -8133,10 +8133,10 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442975.61022022,
-   "xKm": -247870679.41561794,
-   "yKm": -4697325.903025375,
-   "zKm": 3195624.2170194066,
-   "movedKm": 0.0
+   "xKm": -247871071.75962263,
+   "yKm": -4697571.253387366,
+   "zKm": 3195638.8652642914,
+   "movedKm": 1e-05
   },
   {
    "id": -30,
@@ -8144,10 +8144,10 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442977.0184108913,
-   "xKm": -247673349.55926925,
-   "yKm": -7140100.017378583,
-   "zKm": 3313457.315378171,
-   "movedKm": 0.0
+   "xKm": -247673695.35769716,
+   "yKm": -7140316.462539872,
+   "zKm": 3313470.243507103,
+   "movedKm": 1e-05
   },
   {
    "id": -30,
@@ -8155,10 +8155,10 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442978.566906377,
-   "xKm": -247419436.54164347,
-   "yKm": -9825158.555421269,
-   "zKm": 3442554.2931603594,
-   "movedKm": 0.0
+   "xKm": -247419731.26083392,
+   "yKm": -9825343.190130198,
+   "zKm": 3442565.3272613254,
+   "movedKm": 1e-05
   },
   {
    "id": -30,
@@ -8166,10 +8166,10 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442985.9262235533,
-   "xKm": -245682969.10949704,
-   "yKm": -22557253.420660634,
-   "zKm": 4048753.0712908087,
-   "movedKm": 0.0
+   "xKm": -245683022.08119303,
+   "yKm": -22557286.676417664,
+   "zKm": 4048755.064368,
+   "movedKm": 1e-05
   },
   {
    "id": -30,
@@ -8177,10 +8177,10 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442986.8014318636,
-   "xKm": -245418118.4558564,
-   "yKm": -24066871.557042394,
-   "zKm": 4119992.115586754,
-   "movedKm": 0.0
+   "xKm": -245418142.7373624,
+   "yKm": -24066886.801752195,
+   "zKm": 4119993.0293935006,
+   "movedKm": 1e-05
   },
   {
    "id": -30,
@@ -8188,10 +8188,10 @@
    "label": "Calculated",
    "source": "worked out from the orbit after the first correction (78-38, Table 4)",
    "jdTdb": 2442986.9628593866,
-   "xKm": -245367911.52071515,
-   "yKm": -24345178.866890043,
-   "zKm": 4133111.309154329,
-   "movedKm": 0.0
+   "xKm": -245367930.51081997,
+   "yKm": -24345190.789546147,
+   "zKm": 4133112.0238436996,
+   "movedKm": 1e-05
   },
   {
    "id": -30,
@@ -12653,8 +12653,8 @@
  "events": [],
  "landing": {
   "utc": "1976-09-03T22:37:49.9Z",
-  "latitudeDeg": 47.668,
-  "eastLongitudeDeg": 134.28
+  "latitudeDeg": 47.668647844077185,
+  "eastLongitudeDeg": 134.28032730864516
  },
  "orbits": [
   {

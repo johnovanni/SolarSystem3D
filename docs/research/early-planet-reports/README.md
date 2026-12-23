@@ -23,6 +23,7 @@ Viking Navigation, JPL Publication 78-38, W. J. O'Neil and others, November 15, 
 - [PDF page 64](viking/page-064.png): Table 5, the orbits past Mars before the burn, and when the corrections and the burns were
 - [PDF page 65](viking/page-065.png): Table 6, orbiter 1's orbits, from the first
 - [PDF page 71](viking/page-071.png): Table 7, orbiter 2's orbits, from the first
+- [PDF page 74](viking/page-074.png): Table 8, when the engines fired to trim the orbits: the check on where the tracked orbits are joined
 - [PDF page 183](viking/page-183.png): Table 2 of its chapter, the corrections, their size, and where each led
 - [PDF page 194](viking/page-194.png): Tables 6 and 7 of its chapter, the burns into orbit: start, length and size
 - [PDF page 261](viking/page-261.png): the landers let go: the time for Viking 2, 247/19:19:29
