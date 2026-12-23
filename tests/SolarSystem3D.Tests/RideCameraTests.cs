@@ -543,7 +543,7 @@ public class RideCameraTests(ITestOutputHelper output)
                 double now = AstroTime.ToJulianDayTT(new DateTime(year, 12, 1, 0, 0, 0, DateTimeKind.Utc));
                 double distance = RideCamera.FitDistance(extent.FlownBy(now), direction, up, across, upward);
                 // The orbit that frames the path: Jupiter's for the Voyagers, and Mars's (1.666 AU at its farthest) for the missions that stay inside it.
-                double ring = m.StaysNearEarth ? 406_000 / 149_597_870.7 : m.Group == "Asteroids and comets" ? Farthest(m) : m.Group == "Mercury and Venus" ? 1.017 : m.Landing is null ? 5.2 : 1.666; // and for those that stay at an asteroid or a comet, as far as they go; Earth's for the inner planets; the Moon's, seen from Earth, for the missions to it
+                double ring = m.StaysNearEarth ? 406_000 / 149_597_870.7 : m.Group == "Asteroids and comets" ? Farthest(m) : m.Group == "Mercury and Venus" ? 1.017 : m.Landing is null && m.Group != "Mars" ? 5.2 : 1.666; // and for those that stay at an asteroid or a comet, as far as they go; Earth's for the inner planets; the Moon's, seen from Earth, for the missions to it
                 var flown = Enumerable.Range(0, 3000).Select(k => track.StartJd + k * (m.StaysNearEarth ? 0.5 : 9.0)).Where(jd => jd <= now && jd < track.EndJd && track.Covers(jd))
                     .Select(jd => CraftInWholeFrame(m, jd)).Concat(Enumerable.Range(0, 90).Select(k => Direction(4 * k, 0) * ring)).ToList();
                 double widest = flown.Max(p => Math.Max(Math.Abs(Vector3d.Dot(p, right)) / across, Math.Abs(Vector3d.Dot(p, up)) / upward)

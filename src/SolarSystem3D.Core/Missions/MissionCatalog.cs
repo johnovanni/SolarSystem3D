@@ -32,9 +32,13 @@ public static class MissionCatalog
 
     private const string Mariner2Source = "John D. Anderson's path, fitted to the tracking at Venus (JPL Horizons)";
 
+    private const string Mariner4Source = "Worked out for this app from the numbers in JPL's mission report of 1966 (Technical Report 32-881)";
+
     /// <summary>The last whole second of JPL's plan for Juno, where its path ends (JUNO-CREDITS.md).</summary>
     private static readonly DateTime DawnEnd = new(2043, 10, 27, 23, 58, 0, DateTimeKind.Utc);
     private static readonly DateTime Mariner2End = new(1962, 12, 31, 23, 58, 0, DateTimeKind.Utc);
+    // The day of the last contact (MARINER4-CREDITS.md).
+    private static readonly DateTime Mariner4End = new(1967, 12, 21, 23, 58, 0, DateTimeKind.Utc);
     private const string MagellanSource = "The navigation team's orbits (NASA's NAIF archive), with JPL's of 2006 for the first cycle of mapping";
     // A second after the loss of contact at 10:05:00 UTC, so that the moment of "The end" is on the path, as the path ends there (MAGELLAN-CREDITS.md).
     private static readonly DateTime MagellanEnd = new(1994, 10, 13, 10, 5, 1, DateTimeKind.Utc);
@@ -457,7 +461,27 @@ public static class MissionCatalog
                       } },
               ] },
 
-        // The Mars missions. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at
+        // Mariner 4. Every date and fact is from a page that was read, listed in MARINER4-CREDITS.md under "Event sources". The owner asked for it because of what a program on
+        // television, "NOVA: The Red Planet", said of its pictures: so they have a message of their own, nine days after the pass, with nothing close after it.
+        new Mission("mariner-4", "Mariner 4", "Mars", "NASA", Utc("1964-11-28 14:22:01"), -64077, Array.AsReadOnly(new[]
+        {
+            Launch("1964-11-28 15:05", "Mariner 4 lifted off from Cape Canaveral at 14:22 UTC. The path starts 42 minutes later, as its rocket sends it out of orbit toward Mars."),
+            Other("Course correction", "1964-12-05 16:09:25", "the course correction", "Mariner 4 turns and fires its engine to aim better at Mars. Without this it would pass about 250,000 km from the planet."),
+            Planet("Mars", "1965-07-15 01:00:58", "499", "Mariner 4 passes about 9,800 km above Mars and takes 21 pictures and part of a 22nd, the first ever taken close to another planet."),
+            Later("The pictures are in", "1965-07-24 19:26:33", "the pictures", "“Three centuries of observations, overturned by a handful of fuzzy pictures” (NOVA, 1977): craters like the Moon's, and no canals."),
+            Later("Last contact", "1967-12-21 12:00", "the last contact", "Mariner 4 has gone around the Sun twice. The gas that steadied it is used up, tiny meteoroids have knocked it, and contact ends."),
+        })) { SearchWords = "flyby first pictures 1965 craters canals", Source = Mariner4Source, EndUtc = Mariner4End,
+              Craft = [
+                  new MissionCraft("mariner-4", "Mariner 4", -64077) { Source = Mariner4Source, EndUtc = Mariner4End,
+                      EndNote = "The path ends on December 21, 1967, the day of the last contact with Mariner 4. It still goes around the Sun.",
+                      AccuracyOf = new Dictionary<PathLabel, string>
+                      {
+                          [PathLabel.Tracked] = "The orbit past Mars that JPL fitted to its tracking in 1965, from its report, with two slipped decimal points put right.",
+                          [PathLabel.Calculated] = "Worked out from the places and speeds in JPL's report and the pull of the Sun and planets. It may be off by some ten thousand km.",
+                      } },
+              ] },
+
+        // The Mars missions that landed. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at
         // the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second;
         // the landing is the published touchdown. Every date and time is from a page that was read, listed in MARS-CREDITS.md under "Event sources".
         new Mission("pathfinder", "Mars Pathfinder", "Mars", "NASA", Utc("1996-12-04 06:58"), -530, Array.AsReadOnly(new[]
@@ -1339,7 +1363,7 @@ public static class MissionCatalog
 
     /// <summary>
     /// The missions with this text in their name, group, operator, search words (rover, lander, helicopter), in the name or landing place of one of their
-    /// craft (Huygens, Gale Crater, Adiri), or in the name of one of their events, ignoring case: "mars" finds the eight Mars missions and "china"
+    /// craft (Huygens, Gale Crater, Adiri), or in the name of one of their events, ignoring case: "mars" finds the nine Mars missions and "china"
     /// Tianwen-1. All of them for no text.
     /// </summary>
     public static IReadOnlyList<Mission> Search(string text)

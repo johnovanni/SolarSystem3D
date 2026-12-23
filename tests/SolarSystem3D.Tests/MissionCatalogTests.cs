@@ -264,7 +264,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("pale blue", "voyager-1")]
     [InlineData("pioneer", "pioneer-10 pioneer-11")]
     [InlineData("belt", "pioneer-10 new-horizons")]
-    [InlineData("first", "pioneer-10 pioneer-11 galileo cassini-huygens new-horizons juno perseverance")]
+    [InlineData("first", "pioneer-10 pioneer-11 galileo cassini-huygens new-horizons juno mariner-4 perseverance")]
     [InlineData("pluto", "new-horizons")]
     [InlineData("charon", "new-horizons")]
     [InlineData("jupiter", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno")]
@@ -274,11 +274,11 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("arrokoth", "new-horizons")]
     [InlineData("ultima thule", "new-horizons")]
     [InlineData(" uranus ", "voyager-2")]
-    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
-    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno mariner-4 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno mariner-4 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("landing", "cassini-huygens pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("Apollo", "")]
-    [InlineData("mars", "pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("mars", "mariner-4 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("China", "tianwen-1")]
     [InlineData("zhurong", "tianwen-1")]
     [InlineData("Ingenuity", "perseverance")]
@@ -516,8 +516,8 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [Fact]
     public void TheEightMarsMissionsAreListedWithTheirEvents()
     {
-        Assert.Equal(MarsIds, MissionCatalog.All.Where(m => m.Group == "Mars").Select(m => m.Id));
-        Assert.Equal(MarsIds.Length + 8 + MissionCatalog.All.Count(m => m.Group is "Asteroids and comets" or "Mercury and Venus" or "The Moon"), MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Galileo, Cassini–Huygens, New Horizons and Juno
+        Assert.Equal(["mariner-4", .. MarsIds], MissionCatalog.All.Where(m => m.Group == "Mars").Select(m => m.Id));
+        Assert.Equal(MarsIds.Length + 1 + 8 + MissionCatalog.All.Count(m => m.Group is "Asteroids and comets" or "Mercury and Venus" or "The Moon"), MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Galileo, Cassini–Huygens, New Horizons and Juno
         Assert.All(MarsIds.Select(Get), m => Assert.Equal(m.Id == "tianwen-1" ? "China (CNSA)" : "NASA", m.Operator));
         (string Id, string Name, DateTime Launch, int Naif)[] missions =
         [
