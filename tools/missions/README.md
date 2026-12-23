@@ -496,7 +496,9 @@ craft's path (`stateOf`), followed from another row (`followedFrom`), or be the 
 from (the reports do not print it; found where the report's own coasts in orbit agree best: Apollo 10 1,735.4 as Apollo 11's, Apollo 12 1,736.1, Apollo 13 and 14 1,736.3, Apollo 15 1,740.8, Apollo 16 1,738.2,
 Apollo 17 1,738.0 km); `moonNorth: "moon"` where the headings at the Moon count from the Moon's own north (Apollo 16 and 17; Earth's before, inconsistency 106), or a row's own `north` (Apollo 14's lunar module rows; Apollo 10's from the undocking to the final separation); a row's own `heightsFromKm` where its heights count from elsewhere (Apollo 10's last rows at the Moon, from the mean radius then used, 1,738.09 km);
 `earthHeightsFrom: "launchPad"` (Apollo 13). A craft's `tracked` takes a stretch from a file for NASA's toolkit as Tracked (Apollo 15: NAIF's `apollo15-1.bsp`, cut at the
-circularization the file does not have), with the coasts either side aimed at its ends. `check` compares the written file with every row (within 1 km).
+circularization the file does not have), with the coasts either side aimed at its ends. Earth is turned as the app turns it
+(`moon_gravity.earth_turn`: precession and sidereal time, with the app's own count of UTC before 1972), not by SPICE's `IAU_EARTH`, which is 0.07 to 0.08 degrees behind: 7 to 9 km on the
+ground and up to 440 km for a row on the way to the Moon (put right on 2026-12-22, SS-023). `check` compares the written file with every row (within 1 km).
 
 | Mission | Rows used | Size | Worst row |
 |---|---|---|---|
@@ -526,7 +528,7 @@ departure from Earth. Launch, braking and descent are smooth curves. Figures tha
 orbiter's way to the docking, the wait, the two burns for home, and the capsule's skip through the air. Its slow steps are kept in `.cache/MISSION-steps.pickle`, each until one of its own
 inputs changes. What Chang'e 6 did not publish is Chang'e 5's, or is set so that what it did publish comes out: the table in `CHANGE6-CREDITS.md` says which.
 
-Earth is turned here as the app turns it (`AppEarth`: precession and sidereal time). The Apollo tool still uses SPICE's `IAU_EARTH`, which is 6 to 9 km behind on the ground.
+Earth is turned as for Apollo, by `moon_gravity.earth_turn`.
 
 Where every page and paper came from, with its SHA-256, is in `docs/research/change-sources.md`; the files themselves belong to their publishers and are not in git.
 

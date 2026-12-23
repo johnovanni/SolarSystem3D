@@ -59,10 +59,10 @@ Each as printed; the page, and how it was read.
 
 | Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |
 |---|---|---|---|---|---|---|
-| America | Translunar injection cutoff (3:18:28) | Command and service module/lunar module ejection from S-IVB (4:45:00) | two halves eased together | 36.3 m/s | 8.9 m/s | 45.8 km apart |
-| America | Command and service module/lunar module ejection from S-IVB (4:45:00) | First midcourse correction, ignition (35:30:00) | through both places | 7.1 m/s | 1.0 m/s | 341.6 km apart |
+| America | Translunar injection cutoff (3:18:28) | Command and service module/lunar module ejection from S-IVB (4:45:00) | two halves eased together | 36.2 m/s | 8.9 m/s | 45.8 km apart |
+| America | Command and service module/lunar module ejection from S-IVB (4:45:00) | First midcourse correction, ignition (35:30:00) | through both places | 7.1 m/s | 1.0 m/s | 341.5 km apart |
 | America | First midcourse correction, ignition (35:30:00) | First midcourse correction, cutoff (35:30:02) | a burn: smooth from one row to the next | | | |
-| America | First midcourse correction, cutoff (35:30:02) | Scientific instrument module door jettison (81:32:40) | through both places | 5.5 m/s | 3.0 m/s | 703.6 km apart |
+| America | First midcourse correction, cutoff (35:30:02) | Scientific instrument module door jettison (81:32:40) | through both places | 4.8 m/s | 2.7 m/s | 604.2 km apart |
 | America | Scientific instrument module door jettison (81:32:40) | Lunar orbit insertion, ignition (86:14:23) | through both places | 0.0 m/s | 0.2 m/s | 1.8 km apart |
 | America | Lunar orbit insertion, ignition (86:14:23) | Lunar orbit insertion, cutoff (86:20:56) | a burn: smooth from one row to the next | | | |
 | America | Lunar orbit insertion, cutoff (86:20:56) | First descent orbit insertion, ignition (90:31:37) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 7.0 km apart |
@@ -77,7 +77,7 @@ Each as printed; the page, and how it was read.
 | America | Docking (187:37:15) | Lunar module jettison (191:18:31) | in orbit, 1.9 times round: two halves eased together | not tried (in orbit) |  | 7.3 km apart |
 | America | Lunar module jettison (191:18:31) | Transearth injection, ignition (234:02:09) | in orbit, 21.5 times round: two halves eased together | not tried (in orbit) |  | 1.7 km apart |
 | America | Transearth injection, ignition (234:02:09) | Transearth injection, cutoff (234:04:33) | a burn: smooth from one row to the next | | | |
-| America | Transearth injection, cutoff (234:04:33) | Second midcourse correction, ignition (298:38:01) | through both places | 2.5 m/s | 5.4 m/s | 581.6 km apart |
+| America | Transearth injection, cutoff (234:04:33) | Second midcourse correction, ignition (298:38:01) | through both places | 2.1 m/s | 5.9 m/s | 616.3 km apart |
 | America | Second midcourse correction, ignition (298:38:01) | Second midcourse correction, cutoff (298:38:10) | a burn: smooth from one row to the next | | | |
 | America | Second midcourse correction, cutoff (298:38:10) | Entry (301:38:38) | through both places | 2.5 m/s | 18.1 m/s | 87.4 km apart |
 | America | Entry | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |

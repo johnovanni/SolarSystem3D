@@ -70,9 +70,9 @@ Each as printed; the page, and how it was read.
 |---|---|---|---|---|---|---|
 | Endeavour | Translunar injection (2:56:03.6) | Command and service module/S-IVB separation (3:22:27.2) | through both places | 27.1 m/s | 11.0 m/s | 27.9 km apart |
 | Endeavour | Command and service module/S-IVB separation (3:22:27.2) | Command and service module/lunar module ejection from S-IVB (4:18:01.2) | through both places | 7.9 m/s | 1.2 m/s | 14.3 km apart |
-| Endeavour | Command and service module/lunar module ejection from S-IVB (4:18:01.2) | First midcourse correction, ignition (28:40:21.9) | through both places | 9.5 m/s | 0.6 m/s | 346.2 km apart |
+| Endeavour | Command and service module/lunar module ejection from S-IVB (4:18:01.2) | First midcourse correction, ignition (28:40:21.9) | through both places | 9.5 m/s | 0.6 m/s | 346.0 km apart |
 | Endeavour | First midcourse correction, ignition (28:40:21.9) | First midcourse correction, cutoff (28:40:22.7) | a burn: smooth from one row to the next | | | |
-| Endeavour | First midcourse correction, cutoff (28:40:22.7) | Second midcourse correction, ignition (73:31:14.8) | through both places | 5.2 m/s | 2.7 m/s | 620.1 km apart |
+| Endeavour | First midcourse correction, cutoff (28:40:22.7) | Second midcourse correction, ignition (73:31:14.8) | through both places | 4.3 m/s | 2.5 m/s | 529.8 km apart |
 | Endeavour | Second midcourse correction, ignition (73:31:14.8) | Second midcourse correction, cutoff (73:31:15.7) | a burn: smooth from one row to the next | | | |
 | Endeavour | Second midcourse correction, cutoff (73:31:15.7) | Scientific instrument module door jettison (74:06:47.1) | through both places | 9.1 m/s | 9.2 m/s | 19.5 km apart |
 | Endeavour | Scientific instrument module door jettison (74:06:47.1) | Lunar orbit insertion, ignition (78:31:46.7) | through both places | 0.2 m/s | 4.1 m/s | 22.3 km apart |
@@ -92,10 +92,10 @@ Each as printed; the page, and how it was read.
 | Endeavour | Shaping maneuver, cutoff (221:20:51.4) | Subsatellite launch (222:39:29.1) | through both places | 29.0 m/s | 1.7 m/s | 102.7 km apart |
 | Endeavour | Subsatellite launch (222:39:29.1) | Transearth injection, ignition (223:48:45.8) | through both places | 1.7 m/s | 3.7 m/s | 3.1 km apart |
 | Endeavour | Transearth injection, ignition (223:48:45.8) | Transearth injection, cutoff (223:51:06.8) | a burn: smooth from one row to the next | | | |
-| Endeavour | Transearth injection, cutoff (223:51:06.8) | Third midcourse correction, ignition (291:56:49.9) | through both places | 8.5 m/s | 4.6 m/s | 642.2 km apart |
+| Endeavour | Transearth injection, cutoff (223:51:06.8) | Third midcourse correction, ignition (291:56:49.9) | through both places | 9.2 m/s | 2.8 m/s | 631.8 km apart |
 | Endeavour | Third midcourse correction, ignition (291:56:49.9) | Third midcourse correction, cutoff (291:57:12.2) | a burn: smooth from one row to the next | | | |
-| Endeavour | Third midcourse correction, cutoff (291:57:12.2) | Command module/service module separation (294:43:55.2) | through both places | 3.8 m/s | 9.2 m/s | 55.0 km apart |
-| Endeavour | Command module/service module separation (294:43:55.2) | Entry (294:58:54.7) | through both places | 13.5 m/s | 25.0 m/s | 16.5 km apart |
+| Endeavour | Third midcourse correction, cutoff (291:57:12.2) | Command module/service module separation (294:43:55.2) | through both places | 3.8 m/s | 9.2 m/s | 54.9 km apart |
+| Endeavour | Command module/service module separation (294:43:55.2) | Entry (294:58:54.7) | through both places | 13.5 m/s | 24.9 m/s | 16.5 km apart |
 | Endeavour | Entry | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
 | Falcon | Separation (from Endeavour) (100:39:16.2) | Powered descent initiation (104:30:09.4) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 14.5 km apart |
 | Falcon | Powered descent initiation | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |

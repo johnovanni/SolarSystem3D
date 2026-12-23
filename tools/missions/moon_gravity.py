@@ -138,6 +138,30 @@ def to_equator():
     return ECLIPTIC
 
 
+def utc_days(t):
+    """Days of UTC past J2000 at a time, as NAIF's toolkit counts them. build_apollo_paths puts the app's own count before 1972 in its place."""
+    load()
+    return (t - sp.deltet(t, "ET")) / 86400
+
+
+def _turned(axis, degrees):
+    """The axes turned about one of them, as in Meeus: a matrix from the old axes to the new."""
+    c, s = np.cos(np.radians(degrees)), np.sin(np.radians(degrees))
+    return np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]]) if axis == 1 else np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
+
+
+def earth_turn(t):
+    """The turn from the axes that turn with Earth to J2000's equator, as the app turns it (AstroCore's EarthRotationModel: precession and Greenwich mean sidereal time, Meeus
+    21.2 and 12.4, UT1 taken as UTC). SPICE's IAU_EARTH, which the Apollo paths were first made with, is 0.07 to 0.08 degrees behind it: 7 to 9 km on the ground, and up to
+    440 km for a row printed on the way to the Moon (SS-023, inconsistency 119)."""
+    c = t / 86400 / 36525
+    zeta, z, theta = 2306.2181 * c + 0.30188 * c ** 2 + 0.017998 * c ** 3, 2306.2181 * c + 1.09468 * c ** 2 + 0.018203 * c ** 3, 2004.3109 * c - 0.42665 * c ** 2 - 0.041833 * c ** 3
+    precession = _turned(2, -z / 3600) @ _turned(1, theta / 3600) @ _turned(2, -zeta / 3600)
+    d = utc_days(t)
+    sidereal = 280.46061837 + 360.98564736629 * d + 0.000387933 * (d / 36525) ** 2 - (d / 36525) ** 3 / 38710000
+    return (_turned(2, sidereal) @ precession).T
+
+
 def _from(center, body, t):
     return sp.spkpos(str(body), t, "J2000", "NONE", str(center))[0]
 
@@ -215,7 +239,7 @@ def seconds_of(get):
 
 def from_table(row, body, range_zero_utc, site_radius_km=None, moon_north=False):
     """A report's row as (time, state): row has get ('h:mm:ss.s' from range zero), lat, lon, alt_nmi, v_fps, fpa, hdg.
-    Assumed where the reports are silent: on Earth, the latitude is geodetic and the height is above the ellipsoid (WGS84 for Fischer's); its axes are IAU_EARTH.
+    Assumed where the reports are silent: on Earth, the latitude is geodetic and the height is above the ellipsoid (WGS84 for Fischer's); its axes are earth_turn's.
     On the Moon, the latitude and longitude are on the Moon's own grid (MOON_ME, DE440) and the height is above a ball through the landing site (site_radius_km), as
     the reports define them. The speed and angles are space-fixed: the angle up from the plane square to the line from the center, the heading east of north in that
     plane. North is toward Earth's pole on Earth AND on the Moon: the reports' axes at the Moon were parallel to Earth's equator. Measured 2026-12-21 on Apollo 11
@@ -227,11 +251,10 @@ def from_table(row, body, range_zero_utc, site_radius_km=None, moon_north=False)
     t = et(range_zero_utc) + seconds_of(row["get"])
     lat, lon, height = np.radians(angle(row["lat"])), np.radians(angle(row["lon"])), row["alt_nmi"] * KM_PER_NMI
     if body == EARTH:
-        fixed, frame = sp.georec(lon, lat, height, EARTH_KM, EARTH_FLATTENING), "IAU_EARTH"
+        fixed, turn = sp.georec(lon, lat, height, EARTH_KM, EARTH_FLATTENING), earth_turn(t)
     else:
         r = (site_radius_km or 1737.4) + height
-        fixed, frame = r * np.array([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)]), "MOON_ME"
-    turn = sp.pxform(frame, "J2000", t)
+        fixed, turn = r * np.array([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)]), sp.pxform("MOON_ME", "J2000", t)
     km = turn @ fixed
     up = km / np.linalg.norm(km)
     pole = np.array([0.0, 0.0, 1.0])  # Earth's (J2000), also at the Moon
@@ -249,5 +272,5 @@ def from_table(row, body, range_zero_utc, site_radius_km=None, moon_north=False)
 def geodetic_height(km_ecliptic, t):
     """Height above Earth's ellipsoid of a place from its center, J2000 ecliptic, km."""
     load()
-    fixed = sp.pxform("J2000", "IAU_EARTH", t) @ (to_equator() @ km_ecliptic)
+    fixed = earth_turn(t).T @ (to_equator() @ km_ecliptic)
     return sp.recgeo(fixed, EARTH_KM, EARTH_FLATTENING)[2]

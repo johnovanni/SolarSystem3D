@@ -40,26 +40,8 @@ WAY_STEP = 120.0            # seconds between the places kept on the way, but ne
 AIR_KM = 120.0
 
 
-def _turn(axis, degrees):
-    """The axes turned about one of them, as in Meeus: a matrix from the old axes to the new."""
-    c, s = np.cos(np.radians(degrees)), np.sin(np.radians(degrees))
-    return np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]]) if axis == 1 else np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
-
-
-class AppEarth(ap.Ground):
-    """Earth turned as the app turns it (AstroCore's EarthRotationModel: Meeus 21.2 and 12.4, UT1 taken as UTC). SPICE's IAU_EARTH, which the Apollo tool uses, is 0.07 to 0.08 degrees
-    behind it: 6 to 9 km on the ground, more than a launch pad or a capsule's landing place may be off."""
-    def fixed_to_inertial(self, t):
-        mg.load()
-        c = t / 86400 / 36525
-        zeta, z, theta = 2306.2181 * c + 0.30188 * c ** 2 + 0.017998 * c ** 3, 2306.2181 * c + 1.09468 * c ** 2 + 0.018203 * c ** 3, 2004.3109 * c - 0.42665 * c ** 2 - 0.041833 * c ** 3
-        precession = _turn(2, -z / 3600) @ _turn(1, theta / 3600) @ _turn(2, -zeta / 3600)
-        d = (t - sp.deltet(t, "ET")) / 86400
-        sidereal = 280.46061837 + 360.98564736629 * d + 0.000387933 * (d / 36525) ** 2 - (d / 36525) ** 3 / 38710000
-        return mg.to_equator().T @ (_turn(2, sidereal) @ precession).T
-
-
-EARTH_GROUND = AppEarth(EARTH, "", mg.EARTH_KM, mg.EARTH_FLATTENING, ap.EARTH_SPIN)
+EARTH_GROUND = ap.EARTH_GROUND
+AppEarth = ap.Ground        # the solutions kept in the cache were written with this name
 
 
 def way(t0, states, t1):

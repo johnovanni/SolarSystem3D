@@ -80,15 +80,15 @@ Each as printed; the page, and how it was read.
 | Charlie Brown | S-II outboard engine cutoff (0:09:12.6) | S-IVB engine cutoff (0:11:43.8) | a burn: smooth from one row to the next | | | |
 | Charlie Brown | S-IVB engine cutoff (0:11:43.8) | Parking orbit insertion (0:11:54) | a burn: smooth from one row to the next | | | |
 | Charlie Brown | Parking orbit insertion (0:11:54) | S-IVB restart preparation (2:23:38) | in orbit, 1.5 times round: two halves eased together | not tried (in orbit) |  | 26.4 km apart |
-| Charlie Brown | S-IVB restart preparation (2:23:38) | S-IVB ignition (2:33:27.6) | two halves eased together | 51.3 m/s | 35.6 m/s | 28.0 km apart |
+| Charlie Brown | S-IVB restart preparation (2:23:38) | S-IVB ignition (2:33:27.6) | two halves eased together | 51.3 m/s | 35.5 m/s | 28.0 km apart |
 | Charlie Brown | S-IVB ignition (2:33:27.6) | S-IVB cutoff (2:39:10.5) | a burn: smooth from one row to the next | | | |
 | Charlie Brown | S-IVB cutoff (2:39:10.5) | Translunar injection (2:39:20.5) | a burn: smooth from one row to the next | | | |
 | Charlie Brown | Translunar injection (2:39:20.5) | Command module/S-IVB separation (3:02:42.4) | two halves eased together | 71.0 m/s | 46.2 m/s | 94.5 km apart |
 | Charlie Brown | Command module/S-IVB separation (3:02:42.4) | Separation maneuver, ignition (4:39:09.8) | two halves eased together | 54.5 m/s | 16.7 m/s | 153.9 km apart |
 | Charlie Brown | Separation maneuver, ignition (4:39:09.8) | Separation maneuver, cutoff (4:39:12.7) | a burn: smooth from one row to the next | | | |
-| Charlie Brown | Separation maneuver, cutoff (4:39:12.7) | First midcourse correction, ignition (26:32:56.8) | through both places | 6.2 m/s | 0.9 m/s | 240.7 km apart |
+| Charlie Brown | Separation maneuver, cutoff (4:39:12.7) | First midcourse correction, ignition (26:32:56.8) | through both places | 6.2 m/s | 0.9 m/s | 240.6 km apart |
 | Charlie Brown | First midcourse correction, ignition (26:32:56.8) | First midcourse correction, cutoff (26:33:03.9) | a burn: smooth from one row to the next | | | |
-| Charlie Brown | First midcourse correction, cutoff (26:33:03.9) | Lunar orbit insertion, ignition (75:55:54.0) | through both places | 2.8 m/s | 5.6 m/s | 227.0 km apart |
+| Charlie Brown | First midcourse correction, cutoff (26:33:03.9) | Lunar orbit insertion, ignition (75:55:54.0) | through both places | 1.0 m/s | 4.8 m/s | 339.2 km apart |
 | Charlie Brown | Lunar orbit insertion, ignition (75:55:54.0) | Lunar orbit insertion, cutoff (76:01:50.1) | a burn: smooth from one row to the next | | | |
 | Charlie Brown | Lunar orbit insertion, cutoff (76:01:50.1) | Lunar orbit circularization, ignition (80:25:08.1) | in orbit, 2.1 times round: two halves eased together | not tried (in orbit) |  | 33.8 km apart |
 | Charlie Brown | Lunar orbit circularization, ignition (80:25:08.1) | Lunar orbit circularization, cutoff (80:25:22.0) | a burn: smooth from one row to the next | | | |
@@ -100,9 +100,9 @@ Each as printed; the page, and how it was read.
 | Charlie Brown | Final separation, ignition (108:43:23.3) | Final separation, cutoff (108:43:29.9) | a burn: smooth from one row to the next | | | |
 | Charlie Brown | Final separation, cutoff (108:43:29.9) | Transearth injection, ignition (137:36:28.9) | in orbit, 14.6 times round: two halves eased together | not tried (in orbit) |  | 30.2 km apart |
 | Charlie Brown | Transearth injection, ignition (137:36:28.9) | Transearth injection, cutoff (137:39:13.7) | a burn: smooth from one row to the next | | | |
-| Charlie Brown | Transearth injection, cutoff (137:39:13.7) | Second midcourse correction, ignition (188:49:58) | through both places | 6.8 m/s | 3.9 m/s | 346.4 km apart |
+| Charlie Brown | Transearth injection, cutoff (137:39:13.7) | Second midcourse correction, ignition (188:49:58) | through both places | 7.2 m/s | 0.1 m/s | 327.8 km apart |
 | Charlie Brown | Second midcourse correction, ignition (188:49:58) | Second midcourse correction, cutoff (188:50:04.7) | a burn: smooth from one row to the next | | | |
-| Charlie Brown | Second midcourse correction, cutoff (188:50:04.7) | Entry interface (400,000 feet) (191:48:54.5) | two halves eased together | 0.1 m/s | 31.5 m/s | 43.4 km apart |
+| Charlie Brown | Second midcourse correction, cutoff (188:50:04.7) | Entry interface (400,000 feet) (191:48:54.5) | two halves eased together | 0.1 m/s | 31.4 m/s | 43.4 km apart |
 | Charlie Brown | Entry interface (400,000 feet) | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
 | Snoopy | Undocking (98:11:57) | Descent orbit insertion, ignition (99:46:01.6) | two halves eased together | 155.5 m/s | 2.5 m/s | 174.8 km apart |
 | Snoopy | Descent orbit insertion, ignition (99:46:01.6) | Descent orbit insertion, cutoff (99:46:28.0) | a burn: smooth from one row to the next | | | |

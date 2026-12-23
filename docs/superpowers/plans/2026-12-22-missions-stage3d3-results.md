@@ -92,7 +92,7 @@ Most are in Chinese. I read them with the help of machine translation; no Chines
 ## Found on the way
 
 - **Apollo comes down 6 to 8 km too far west in the sea.** This is in v1.5.0. The tool that made Apollo's paths turned Earth by a rough formula. Found by a new test on Chang'e 5, where it is
-  put right. It is in your issues list as **SS-023**, and I have not changed Apollo.
+  put right. It is in your issues list as **SS-023**; put right afterwards (`2026-12-22-apollo-splashdowns-results.md`).
 - **The whole path at the Moon was seen from too far away**, about 930,000 km for Apollo 17: at the end of its stay the app measured from Earth instead of the Moon. Put right, so **Whole
   path** now stands nearer for the Apollo missions while they are at the Moon.
 - **The panel's height on the Moon can be a few km less than the published one** (Chang'e 3: "About 15 km up" in the message, about 12 in the panel), as the app's Moon is a smooth ball and the

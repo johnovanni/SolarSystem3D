@@ -49,7 +49,8 @@ DAY = 86400.0
 
 # ---- the app's clock
 
-_toolkit_et = mg.et
+_toolkit_et, _toolkit_utc_days = mg.et, mg.utc_days
+LEAP_SECONDS_BEGIN, J2000 = datetime.datetime(1972, 1, 1), datetime.datetime(2000, 1, 1, 12)
 
 
 def app_et(utc):
@@ -57,18 +58,30 @@ def app_et(utc):
     Delta T (AstroCore's AstroTime.TtMinusUtcSeconds, Espenak and Meeus), about 40 s in 1969; the toolkit takes the 1972 value, 42.184 s. The year's true value was
     about 41.2 s, between them. What matters is to keep the app's clock: two seconds move the Moon 2 km, and a craft near Earth 15 km."""
     when = datetime.datetime.fromisoformat(utc.replace(" ", "T"))
-    if when >= datetime.datetime(1972, 1, 1):
+    if when >= LEAP_SECONDS_BEGIN:
         return _toolkit_et(utc)
+    mg.load()
+    return sp.str2et(utc.replace("T", " ") + " TDB") + app_tt_minus_utc(when)
+
+
+def app_tt_minus_utc(when):
+    """The app's Delta T, for a date before 1972."""
     year = when.year + (when.timetuple().tm_yday - 0.5) / 365.25
     if not 1961 <= year < 1986:
-        raise SystemExit(f"{utc}: the app's Delta T for this year is not in the tool")
+        raise SystemExit(f"{when}: the app's Delta T for this year is not in the tool")
     t = year - 1975
-    tt_minus_utc = 45.45 + 1.067 * t - t * t / 260 - t * t * t / 718
-    mg.load()
-    return sp.str2et(utc.replace("T", " ") + " TDB") + tt_minus_utc
+    return 45.45 + 1.067 * t - t * t / 260 - t * t * t / 718
+
+
+def app_utc_days(t):
+    """Days of UTC past J2000 at a time: app_et the other way. Two seconds turn Earth by nearly 1 km."""
+    days = _toolkit_utc_days(t)
+    when = J2000 + datetime.timedelta(days=days)
+    return days if when >= LEAP_SECONDS_BEGIN else (t - app_tt_minus_utc(when)) / DAY
 
 
 mg.et = app_et      # moon_gravity.from_table counts a row's time from range zero by it
+mg.utc_days = app_utc_days      # and turns Earth by it
 
 
 # ---- places and speeds from Earth's center, J2000 ecliptic, km and km/s
@@ -182,15 +195,16 @@ MOON_SPIN = np.radians(13.17635815) / DAY   # IAU (pck00011), as AstroCore turns
 
 
 class Ground:
-    """A body's ground as the app has it: Earth's ellipsoid, or the app's Moon, a ball of 1,737.4 km turned as AstroCore turns it (IAU, pck00011)."""
+    """A body's ground as the app has it: Earth's ellipsoid, turned as moon_gravity.earth_turn says, or the app's Moon, a ball of 1,737.4 km turned as AstroCore turns it (IAU, pck00011)."""
     def __init__(self, center, frame, radius, flattening, spin):
         self.center, self.frame, self.radius, self.flattening, self.spin = center, frame, radius, flattening, spin
 
     def fixed_to_inertial(self, t):
         """The turn from the body's own axes to the J2000 ecliptic at a time."""
         mg.load()
-        if self.center == MOON:
-            sp.furnsh(os.path.join(base.CACHE, "mars-kernels", "pck00011.tpc"))
+        if self.center == EARTH:
+            return mg.to_equator().T @ mg.earth_turn(t)
+        sp.furnsh(os.path.join(base.CACHE, "mars-kernels", "pck00011.tpc"))
         return mg.to_equator().T @ sp.pxform(self.frame, "J2000", t)
 
     def height_of(self, km_from_earth, t):
@@ -205,7 +219,7 @@ class Ground:
         return to_earth(np.r_[turn @ fixed, turn @ np.cross([0, 0, self.spin], fixed)], t, self.center)
 
 
-EARTH_GROUND = Ground(EARTH, "IAU_EARTH", mg.EARTH_KM, mg.EARTH_FLATTENING, EARTH_SPIN)
+EARTH_GROUND = Ground(EARTH, None, mg.EARTH_KM, mg.EARTH_FLATTENING, EARTH_SPIN)
 ENTRY_KM = 400_000 * mg.KM_PER_FOOT    # the reports' entry interface
 MOON_GROUND = Ground(MOON, "IAU_MOON", moon_paths.MOON_RADIUS_KM, 0.0, MOON_SPIN)
 

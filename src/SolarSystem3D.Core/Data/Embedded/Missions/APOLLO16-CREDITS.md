@@ -58,9 +58,9 @@ Each as printed; the page, and how it was read.
 | Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |
 |---|---|---|---|---|---|---|
 | Casper | Translunar injection (2:39:28) | Command and service module/lunar module ejection from S-IVB (3:59:15) | two halves eased together | 41.8 m/s | 8.9 m/s | 54.4 km apart |
-| Casper | Command and service module/lunar module ejection from S-IVB (3:59:15) | First midcourse correction, ignition (30:39:01) | through both places | 4.6 m/s | 1.2 m/s | 220.3 km apart |
+| Casper | Command and service module/lunar module ejection from S-IVB (3:59:15) | First midcourse correction, ignition (30:39:01) | through both places | 4.6 m/s | 1.2 m/s | 220.2 km apart |
 | Casper | First midcourse correction, ignition (30:39:01) | First midcourse correction, cutoff (30:39:03) | a burn: smooth from one row to the next | | | |
-| Casper | First midcourse correction, cutoff (30:39:03) | Scientific instrument module door jettison (69:59:01) | through both places | 8.2 m/s | 4.9 m/s | 911.2 km apart |
+| Casper | First midcourse correction, cutoff (30:39:03) | Scientific instrument module door jettison (69:59:01) | through both places | 8.0 m/s | 4.7 m/s | 877.0 km apart |
 | Casper | Scientific instrument module door jettison (69:59:01) | Lunar orbit insertion, ignition (74:28:28) | through both places | 0.1 m/s | 0.4 m/s | 5.1 km apart |
 | Casper | Lunar orbit insertion, ignition (74:28:28) | Lunar orbit insertion, cutoff (74:34:43) | a burn: smooth from one row to the next | | | |
 | Casper | Lunar orbit insertion, cutoff (74:34:43) | Descent orbit insertion, ignition (78:33:45) | in orbit, 1.8 times round: two halves eased together | not tried (in orbit) |  | 18.7 km apart |
@@ -74,11 +74,11 @@ Each as printed; the page, and how it was read.
 | Casper | Lunar module jettison (195:00:12) | Subsatellite launch (196:02:09) | through both places | 4.7 m/s | 4.3 m/s | 4.5 km apart |
 | Casper | Subsatellite launch (196:02:09) | Transearth injection, ignition (200:21:33) | in orbit, 2.2 times round: two halves eased together | not tried (in orbit) |  | 5.8 km apart |
 | Casper | Transearth injection, ignition (200:21:33) | Transearth injection, cutoff (200:24:15) | a burn: smooth from one row to the next | | | |
-| Casper | Transearth injection, cutoff (200:24:15) | Second midcourse correction, ignition (214:35:03) | two halves eased together | 11.4 m/s | 106.1 m/s | 338.7 km apart |
+| Casper | Transearth injection, cutoff (200:24:15) | Second midcourse correction, ignition (214:35:03) | two halves eased together | 3.4 m/s | 102.9 m/s | 274.6 km apart |
 | Casper | Second midcourse correction, ignition (214:35:03) | Second midcourse correction, cutoff (214:35:25) | a burn: smooth from one row to the next | | | |
-| Casper | Second midcourse correction, cutoff (214:35:25) | Third midcourse correction, ignition (262:37:21) | through both places | 1.2 m/s | 7.5 m/s | 618.5 km apart |
+| Casper | Second midcourse correction, cutoff (214:35:25) | Third midcourse correction, ignition (262:37:21) | through both places | 1.3 m/s | 7.5 m/s | 617.6 km apart |
 | Casper | Third midcourse correction, ignition (262:37:21) | Third midcourse correction, cutoff (262:37:27) | a burn: smooth from one row to the next | | | |
-| Casper | Third midcourse correction, cutoff (262:37:27) | Entry interface (265:37:31) | through both places | 2.1 m/s | 29.3 m/s | 104.5 km apart |
+| Casper | Third midcourse correction, cutoff (262:37:27) | Entry interface (265:37:31) | through both places | 2.1 m/s | 29.3 m/s | 104.4 km apart |
 | Casper | Entry interface | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
 | Orion | Command and service module/lunar module separation (96:13:31) | Powered descent initiation (104:17:25) | in orbit, 4.2 times round: two halves eased together | not tried (in orbit) |  | 18.8 km apart |
 | Orion | Powered descent initiation | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |

@@ -67,9 +67,9 @@ Each as printed; the page, and how it was read.
 | Kitty Hawk | Translunar injection (2:34:31.9) | Command and service module/S-IVB separation (3:02:29.4) | two halves eased together | 31.8 m/s | 8.9 m/s | 42.1 km apart |
 | Kitty Hawk | Command and service module/S-IVB separation (3:02:29.4) | Docking (with Antares, on the S-IVB) (4:56:56) | through both places | 5.8 m/s | 4.8 m/s | 13.5 km apart |
 | Kitty Hawk | Docking (with Antares, on the S-IVB) (4:56:56) | Command and service module/lunar module ejection from S-IVB (5:47:14.4) | two halves eased together | 45.7 m/s | 37.9 m/s | 128.1 km apart |
-| Kitty Hawk | Command and service module/lunar module ejection from S-IVB (5:47:14.4) | First midcourse correction, ignition (30:36:07.9) | through both places | 1.9 m/s | 1.0 m/s | 111.6 km apart |
+| Kitty Hawk | Command and service module/lunar module ejection from S-IVB (5:47:14.4) | First midcourse correction, ignition (30:36:07.9) | through both places | 1.9 m/s | 1.0 m/s | 111.7 km apart |
 | Kitty Hawk | First midcourse correction, ignition (30:36:07.9) | First midcourse correction, cutoff (30:36:18.1) | a burn: smooth from one row to the next | | | |
-| Kitty Hawk | First midcourse correction, cutoff (30:36:18.1) | Second midcourse correction, ignition (76:58:12.0) | through both places | 13.8 m/s | 4.6 m/s | 1,459.8 km apart |
+| Kitty Hawk | First midcourse correction, cutoff (30:36:18.1) | Second midcourse correction, ignition (76:58:12.0) | through both places | 12.0 m/s | 4.2 m/s | 1,255.0 km apart |
 | Kitty Hawk | Second midcourse correction, ignition (76:58:12.0) | Second midcourse correction, cutoff (76:58:12.6) | a burn: smooth from one row to the next | | | |
 | Kitty Hawk | Second midcourse correction, cutoff (76:58:12.6) | Lunar orbit insertion, ignition (81:56:40.7) | through both places | 1.1 m/s | 7.1 m/s | 30.1 km apart |
 | Kitty Hawk | Lunar orbit insertion, ignition (81:56:40.7) | Lunar orbit insertion, cutoff (82:02:51.5) | a burn: smooth from one row to the next | | | |
@@ -82,9 +82,9 @@ Each as printed; the page, and how it was read.
 | Kitty Hawk | Command and service module plane change, ignition (117:29:33.1) | Command and service module plane change, cutoff (117:29:51.6) | a burn: smooth from one row to the next | | | |
 | Kitty Hawk | Command and service module plane change, cutoff (117:29:51.6) | Transearth injection, ignition (followed) (148:36:02.3) | in orbit, 15.7 times round: two halves eased together | not tried (in orbit) |  | 0.0 km apart |
 | Kitty Hawk | Transearth injection, ignition (followed) (148:36:02.3) | Transearth injection, end of the burn (148:38:31.5) | a burn: smooth from one row to the next | | | |
-| Kitty Hawk | Transearth injection, end of the burn (148:38:31.5) | Third midcourse correction (165:34:56.7) | through both places | 0.0 m/s | 19.1 m/s | 580.9 km apart |
-| Kitty Hawk | Third midcourse correction (165:34:56.7) | Command module/service module separation (215:32:42.2) | through both places | 1.4 m/s | 20.5 m/s | 1,008.4 km apart |
-| Kitty Hawk | Command module/service module separation (215:32:42.2) | Entry interface (215:47:45.3) | two halves eased together | 19.8 m/s | 86.7 m/s | 69.8 km apart |
+| Kitty Hawk | Transearth injection, end of the burn (148:38:31.5) | Third midcourse correction (165:34:56.7) | through both places | 0.0 m/s | 17.4 m/s | 529.3 km apart |
+| Kitty Hawk | Third midcourse correction (165:34:56.7) | Command module/service module separation (215:32:42.2) | through both places | 1.4 m/s | 20.4 m/s | 1,005.0 km apart |
+| Kitty Hawk | Command module/service module separation (215:32:42.2) | Entry interface (215:47:45.3) | two halves eased together | 19.8 m/s | 86.7 m/s | 69.7 km apart |
 | Kitty Hawk | Entry interface | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
 | Antares | Command and service module/lunar module separation (103:47:41.6) | Powered descent initiation (108:02:26.5) | in orbit, 2.2 times round: two halves eased together | not tried (in orbit) |  | 30.4 km apart |
 | Antares | Powered descent initiation | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |

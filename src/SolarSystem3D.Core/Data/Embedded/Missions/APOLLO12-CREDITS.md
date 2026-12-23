@@ -66,12 +66,12 @@ Each as printed; the page, and how it was read.
 
 | Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |
 |---|---|---|---|---|---|---|
-| Yankee Clipper | S-IVB second cutoff (2:53:03.9) | Command and service module/S-IVB separation (3:18:04.9) | through both places | 8.3 m/s | 19.4 m/s | 18.9 km apart |
+| Yankee Clipper | S-IVB second cutoff (2:53:03.9) | Command and service module/S-IVB separation (3:18:04.9) | through both places | 8.4 m/s | 19.4 m/s | 19.0 km apart |
 | Yankee Clipper | Command and service module/S-IVB separation (3:18:04.9) | Docking (with Intrepid, on the S-IVB) (3:26:53.3) | through both places | 16.2 m/s | 13.7 m/s | 7.9 km apart |
 | Yankee Clipper | Docking (with Intrepid, on the S-IVB) (3:26:53.3) | Spacecraft/S-IVB separation (ejection) (4:13:00.9) | through both places | 15.0 m/s | 6.6 m/s | 29.4 km apart |
-| Yankee Clipper | Spacecraft/S-IVB separation (ejection) (4:13:00.9) | First midcourse correction, ignition (30:52:44.4) | through both places | 7.4 m/s | 0.5 m/s | 303.1 km apart |
+| Yankee Clipper | Spacecraft/S-IVB separation (ejection) (4:13:00.9) | First midcourse correction, ignition (30:52:44.4) | through both places | 7.4 m/s | 0.5 m/s | 302.8 km apart |
 | Yankee Clipper | First midcourse correction, ignition (30:52:44.4) | First midcourse correction, cutoff (30:52:53.6) | a burn: smooth from one row to the next | | | |
-| Yankee Clipper | First midcourse correction, cutoff (30:52:53.6) | Lunar orbit insertion, ignition (83:25:23.4) | through both places | 3.1 m/s | 6.3 m/s | 439.9 km apart |
+| Yankee Clipper | First midcourse correction, cutoff (30:52:53.6) | Lunar orbit insertion, ignition (83:25:23.4) | through both places | 0.3 m/s | 3.4 m/s | 284.8 km apart |
 | Yankee Clipper | Lunar orbit insertion, ignition (83:25:23.4) | Lunar orbit insertion, cutoff (83:31:15.7) | a burn: smooth from one row to the next | | | |
 | Yankee Clipper | Lunar orbit insertion, cutoff (83:31:15.7) | Lunar orbit circularization, ignition (87:48:48.1) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 89.4 km apart |
 | Yankee Clipper | Lunar orbit circularization, ignition (87:48:48.1) | Lunar orbit circularization, cutoff (87:49:05) | a burn: smooth from one row to the next | | | |
@@ -86,9 +86,9 @@ Each as printed; the page, and how it was read.
 | Yankee Clipper | Plane change, ignition (159:04:45.5) | Plane change, cutoff (159:05:04.8) | a burn: smooth from one row to the next | | | |
 | Yankee Clipper | Plane change, cutoff (159:05:04.8) | Transearth injection, ignition (172:27:16.8) | in orbit, 6.8 times round: two halves eased together | not tried (in orbit) |  | 26.2 km apart |
 | Yankee Clipper | Transearth injection, ignition (172:27:16.8) | Transearth injection, cutoff (172:29:27.1) | a burn: smooth from one row to the next | | | |
-| Yankee Clipper | Transearth injection, cutoff (172:29:27.1) | Second midcourse correction, ignition (188:27:15.8) | through both places | 13.3 m/s | 9.1 m/s | 568.3 km apart |
+| Yankee Clipper | Transearth injection, cutoff (172:29:27.1) | Second midcourse correction, ignition (188:27:15.8) | through both places | 4.9 m/s | 0.3 m/s | 103.0 km apart |
 | Yankee Clipper | Second midcourse correction, ignition (188:27:15.8) | Second midcourse correction, cutoff (188:27:20.2) | a burn: smooth from one row to the next | | | |
-| Yankee Clipper | Second midcourse correction, cutoff (188:27:20.2) | Third midcourse correction, ignition (241:21:59.7) | through both places | 0.3 m/s | 4.1 m/s | 323.3 km apart |
+| Yankee Clipper | Second midcourse correction, cutoff (188:27:20.2) | Third midcourse correction, ignition (241:21:59.7) | through both places | 0.3 m/s | 4.0 m/s | 328.7 km apart |
 | Yankee Clipper | Third midcourse correction, ignition (241:21:59.7) | Third midcourse correction, cutoff (241:22:05.4) | a burn: smooth from one row to the next | | | |
 | Yankee Clipper | Third midcourse correction, cutoff (241:22:05.4) | Command module/service module separation (244:07:20.1) | through both places | 5.6 m/s | 26.2 m/s | 135.4 km apart |
 | Yankee Clipper | Command module/service module separation (244:07:20.1) | Entry interface (400,000 feet) (244:22:19.1) | two halves eased together | 23.9 m/s | 30.5 m/s | 25.9 km apart |
