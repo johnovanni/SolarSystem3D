@@ -5,7 +5,7 @@ Dates are TDB, about a minute ahead of UTC, unless marked UTC.
 
 Credit: NASA. Apollo 16 Mission Report, MSC-07230, August 1972, chapter 3 (Trajectory) (https://apollojournals.org/alsj/a16/A16_MissionReport.pdf).
 
-**Casper** (here -916), the command and service module, with Ken Mattingly: from the burn toward the Moon, 2:39:28 after the launch on April 16, 1972,
+**Casper** (here -916), the command and service module, with Ken Mattingly: from the launch on April 16, 1972,
 to the splashdown on April 27. **Orion** (-916500), the lunar module, with John Young and Charles Duke, from its separation to its landing in the Descartes
 highlands, where its descent stage stays. **Orion's ascent stage** (-916510), from its lift-off to its docking with Casper; it was cast off in lunar orbit,
 and the report does not follow it further.
@@ -23,6 +23,13 @@ Each as printed; the page, and how it was read.
 
 | Craft | Event | Ref. body | Time from launch | Latitude | Longitude | Height, n mi | Speed, ft/s | Path angle | Heading | Page | Read | Used |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Casper | S-IC/S-II separation | Earth | 0:02:43.50 | 28.872 N | 79.667 W | 36.6 | 8,980.0 | 19.642 | 75.335 | NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 4-3, PDF page 58 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree; faded print, read at 3.2 times | yes |
+| Casper | S-II/S-IVB separation | Earth | 0:09:20.50 | 31.949 N | 63.746 W | 93.4 | 22,868.4 | 0.36 | 82.63 | NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 4-3, PDF page 58 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | yes |
+| Casper | Earth parking orbit insertion | Earth | 0:11:56.21 | 32.695 N | 52.53 W | 93.4 | 25,605.0 | 0.003 | 88.94 | NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 4-4, PDF page 60 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | no: the same moment is used along the guidance axes, to the meter |
+| Casper | Earth parking orbit insertion (guidance axes) | Earth | 0:11:56.21 | | | | | | | NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 9-2, PDF page 153 | page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree | yes |
+| Casper | S-IVB restart preparation (Time Base 6) | Earth | 2:23:58.50 | | | | | | | NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 9-2, PDF page 153 | page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree | yes |
+| Casper | S-IVB second ignition | Earth | 2:33:36.50 | | | | | | | NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 2-2, PDF page 41 | the time (second ignition, STDV open) read from the page image; the place followed on from the row before under gravity alone | yes |
+| Casper | S-IVB second cutoff | Earth | 2:39:18.00 | | | | | | | Table 3-III, PDF page 17 (report page 3-4) | ten seconds before the translunar injection, which the reports count from the cutoff so; the place followed back from it under gravity alone | yes |
 | Casper | Translunar injection | Earth | 2:39:28 | 11:59 S | 162:29 E | 171.0 | 35,565.7 | 7.47 | 59.5 | Table 3-III, PDF page 17 (report page 3-4) | page image at 3 times, read by eye (the text layer, made by optical reading, only as a check) | yes |
 | Casper | Command and service module/lunar module ejection from S-IVB | Earth | 3:59:15 | 32:38 N | 111:13 W | 12,492.7 | 16,533.5 | 61.07 | 88.39 | Table 3-III, PDF page 17 (report page 3-4) | page image at 3 times, read by eye (the text layer, made by optical reading, only as a check) | yes |
 | Casper | First midcourse correction, ignition | Earth | 30:39:01 | 25:13 N | 106:29 W | 119,343.8 | 4,514.8 | 76.86 | 111.56 | Table 3-III, PDF page 17 (report page 3-4) | page image at 3 times, read by eye (the text layer, made by optical reading, only as a check) | yes |
@@ -53,10 +60,24 @@ Each as printed; the page, and how it was read.
 | Casper | Third midcourse correction, cutoff | Earth | 262:37:27 | 29:38 S | 82:10 E | 25,305.2 | 12,258.3 | -69.02 | 157.1 | Table 3-III, PDF page 17 (report page 3-4) | page image at 3 times, read by eye (the text layer, made by optical reading, only as a check) | yes |
 | Casper | Entry interface | Earth | 265:37:31 | 19:52 S | 162:08 W | 65.8 | 36,196.1 | -6.55 | 21.08 | Table 3-III, PDF page 17 (report page 3-4) | page image at 3 times, read by eye (the text layer, made by optical reading, only as a check) | yes |
 
+The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up at the launch pad, z level toward 72.034 degrees east of north, y = z cross x, held still in space from -16.97 s (AS-511: the flight azimuth and the guidance reference release). Places in m, speeds in m/s:
+
+| Event | x | y | z | Speed x | Speed y | Speed z |
+|---|---|---|---|---|---|---|
+| Earth parking orbit insertion (guidance axes) (0:11:56.21) | 5,831,648.5 | 92,835.3 | 2,969,641.3 | -3,541.87 | 78.07 | 6,953.95 |
+| S-IVB restart preparation (Time Base 6) (2:23:58.50) | -5,781,637.3 | -93,654.8 | -3,078,104.0 | 3,665.11 | -125.98 | -6,887.26 |
+
 ## How each part was made
 
 | Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |
 |---|---|---|---|---|---|---|
+| Casper | Lift-off | S-IC/S-II separation | the launch: from the pad, smooth and over the turning Earth | | | |
+| Casper | S-IC/S-II separation (0:02:43.50) | S-II/S-IVB separation (0:09:20.50) | a burn: smooth from one row to the next | | | |
+| Casper | S-II/S-IVB separation (0:09:20.50) | Earth parking orbit insertion (guidance axes) (0:11:56.21) | a burn: smooth from one row to the next | | | |
+| Casper | Earth parking orbit insertion (guidance axes) (0:11:56.21) | S-IVB restart preparation (Time Base 6) (2:23:58.50) | in the parking orbit, 1.5 times round: gravity and a steady push of 0.88 mm/s2 from the vent, arriving 0.7 km and 2.1 m/s from the row (79 km under gravity alone); two halves eased together |  |  | 28.3 km apart |
+| Casper | S-IVB restart preparation (Time Base 6) (2:23:58.50) | S-IVB second ignition (2:33:36.50) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
+| Casper | S-IVB second ignition (2:33:36.50) | S-IVB second cutoff (2:39:18.00) | a burn: smooth from one row to the next | | | |
+| Casper | S-IVB second cutoff (2:39:18.00) | Translunar injection (2:39:28) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
 | Casper | Translunar injection (2:39:28) | Command and service module/lunar module ejection from S-IVB (3:59:15) | two halves eased together | 41.8 m/s | 8.9 m/s | 54.4 km apart |
 | Casper | Command and service module/lunar module ejection from S-IVB (3:59:15) | First midcourse correction, ignition (30:39:01) | through both places | 4.6 m/s | 1.2 m/s | 220.2 km apart |
 | Casper | First midcourse correction, ignition (30:39:01) | First midcourse correction, cutoff (30:39:03) | a burn: smooth from one row to the next | | | |
@@ -89,9 +110,11 @@ Each as printed; the page, and how it was read.
 
 Rows not used, and how far the path passes from them:
 
+- Earth parking orbit insertion (0:11:56.21), Casper: 0.1 km
 - Docking (177:41:18), Casper: 1,272.3 km
 
-**The report's table has no row for the launch and the parking orbit,** so the path starts at the translunar injection.
+**The launch and the parking orbit are not in the mission report's table.** They are from NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1): https://www.ibiblio.org/apollo/Documents/lvfea-AS511-Apollo16.pdf . From the pad to the first stage's separation, and between the separations and the insertion, the path is a smooth curve; the second stage's center engine cutoff, which it does not use, was printed 3 to 5 km lower than the curve.
+**In the parking orbit** the third stage's hydrogen tank was vented backward all the time, to keep the fuel settled for the restart. That small push is in the path: without it the stage arrives at the next printed place about a hundred km too early.
 **Latitudes and longitudes** are printed in degrees and minutes.
 **Orion's ascent stage** is followed to its docking with Casper; it was cast off at 195:00:12 and lost its control of attitude, and the report does not follow it further.
 **The descent orbit insertion's ignition** is printed at 136:01 E; it is read as 136:01 W (its cutoff 24 seconds later is at 137:16 W).
@@ -105,7 +128,8 @@ Apollo by the Numbers, https://www.nasa.gov/wp-content/uploads/static/history/SP
 
 | Event | In the app | Page |
 |---|---|---|
-| Launch | 1972-04-16 20:33:28.1 | Range zero 17:54:00, lift-off 00:00:00.6: Table 3-I. The path starts at the translunar injection, 2:39:28, the table's first row; the event is a tenth of a second later. |
+| Launch | 1972-04-16 17:54:01 | Range zero 17:54:00, lift-off 00:00:00.6: Table 3-I. The path starts at lift-off, at Launch Complex 39A. |
+| Toward the Moon | 1972-04-16 20:27:37 | S-IVB second ignition 9,216.5 s (2:33:36.5): AS-511, Table 2-2, PDF page 41; over 24.7 S, 137.5 E (Australia). AS-511 is NASA's Saturn V flight evaluation report, https://www.ibiblio.org/apollo/Documents/lvfea-AS511-Apollo16.pdf . |
 | Into orbit | 1972-04-19 20:22:28 | Lunar orbit insertion ignition 74:28:28 at 166:38 W on the Moon (its far side), 374.9 s: Tables 3-III and 3-V. |
 | A lower orbit | 1972-04-20 00:27:45 | Descent orbit insertion 78:33:45, service propulsion, to 58.5 by 10.9 miles (20 km): Table 3-V; both craft docked. |
 | Orion separates | 1972-04-20 18:07:31.5 | Command and service module/lunar module separation 96:13:31: Table 3-III; the event is half a second after the start of Orion's path. |

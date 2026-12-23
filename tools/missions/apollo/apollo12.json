@@ -6,6 +6,16 @@
  "rangeZeroUtc": "1969-11-14T16:22:00",
  "liftoffSeconds": 0.7,
  "rangeZeroSource": "Table 5-I: range zero 16:22:00 G.m.t., Nov. 14, 1969; lift-off 00:00:00.7",
+ "launchPad": {
+  "lat": 28.60839,
+  "lon": -80.60433,
+  "source": "Launch Complex 39A, Kennedy Space Center: 28 36 30.2 N, 80 36 15.6 W (Wikipedia, Kennedy Space Center Launch Complex 39)"
+ },
+ "guidanceAxes": {
+  "azimuth": 72.029,
+  "referenceRelease": -16.97,
+  "source": "AS-507: the flight azimuth and the guidance reference release"
+ },
  "splashdown": {
   "get": "244:36:25",
   "lat": -15.866666666666667,
@@ -20,6 +30,7 @@
    "id": "csm",
    "name": "Yankee Clipper",
    "naif": -912,
+   "fromLaunch": true,
    "toSplashdown": true
   },
   {
@@ -52,16 +63,105 @@
   }
  ],
  "intro": [
-  "**Yankee Clipper** (here -912), the command and service module, with Dick Gordon: from the end of the burn toward the Moon, 2:53:03.9 after the launch on",
+  "**Yankee Clipper** (here -912), the command and service module, with Dick Gordon: from the launch on",
   "November 14, 1969, to the splashdown on November 24. **Intrepid** (-912500), the lunar module, with Pete Conrad and Alan Bean, from its undocking to its landing in",
   "the Ocean of Storms, where its descent stage stays. **Intrepid's ascent stage** (-912510), from its lift-off to its docking with Yankee Clipper, and from its jettison",
   "to its impact on the Moon, sent down so that the seismometers left there would record it."
  ],
  "notes": [
-  "**The report's table has no row for the launch and the parking orbit,** so the path starts at the end of the burn toward the Moon, as Artemis I's does.",
+  "**The launch and the parking orbit are not in the mission report's table.** They are from NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1): https://www.ibiblio.org/apollo/Documents/lvfea-AS507-Apollo12.pdf . From the pad to the first stage's separation, and between the separations and the insertion, the path is a smooth curve; the second stage's center engine cutoff, which it does not use, was printed 3 to 5 km lower than the curve.",
+  "**In the parking orbit** the third stage's hydrogen tank was vented backward all the time, to keep the fuel settled for the restart. That small push is in the path: without it the stage arrives at the next printed place about a hundred km too early.",
   "**The first plane change** has an ignition row only: its end is the ignition coasted for the burn's 18.2 s, with the report's 349.9 ft/s added across the orbit."
  ],
  "rows": [
+  {
+   "craft": "csm",
+   "event": "S-IC/S-II separation",
+   "body": "Earth",
+   "get": "0:02:42.40",
+   "lat": "28.871 N",
+   "lon": "79.677 W",
+   "alt_nmi": 37.1,
+   "v_fps": 9054.1,
+   "fpa": 20.43,
+   "hdg": 75.228,
+   "page": "NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1), Table 4-3, PDF page 61",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree",
+   "next": "powered"
+  },
+  {
+   "craft": "csm",
+   "event": "S-II/S-IVB separation",
+   "body": "Earth",
+   "get": "0:09:13.20",
+   "lat": "31.925 N",
+   "lon": "63.934 W",
+   "alt_nmi": 102.8,
+   "v_fps": 22840.9,
+   "fpa": 0.432,
+   "hdg": 82.533,
+   "page": "NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1), Table 4-3, PDF page 61",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree",
+   "next": "powered"
+  },
+  {
+   "craft": "csm",
+   "event": "Earth parking orbit insertion",
+   "body": "Earth",
+   "get": "0:11:43.91",
+   "lat": "32.682 N",
+   "lon": "53.131 W",
+   "alt_nmi": 103.1,
+   "v_fps": 25565.9,
+   "fpa": -0.014,
+   "hdg": 88.58,
+   "page": "NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1), Table 4-5, PDF page 63",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree",
+   "use": false,
+   "why": "the same moment is used along the guidance axes, to the meter"
+  },
+  {
+   "craft": "csm",
+   "event": "Earth parking orbit insertion (guidance axes)",
+   "body": "Earth",
+   "get": "0:11:43.91",
+   "guidance": {
+    "m": [
+     5876007,
+     92730,
+     2921533
+    ],
+    "ms": [
+     -3471.73,
+     78.28,
+     6975.96
+    ]
+   },
+   "page": "NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1), Table 10-3, PDF page 149",
+   "read": "page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree",
+   "next": "vented"
+  },
+  {
+   "craft": "csm",
+   "event": "S-IVB second ignition",
+   "body": "Earth",
+   "get": "2:47:22.70",
+   "guidance": {
+    "m": [
+     3468449,
+     -107758,
+     -5584270
+    ],
+    "ms": [
+     6619.21,
+     115.03,
+     4104.56
+    ]
+   },
+   "page": "NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1), Table 10-3, PDF page 149",
+   "read": "page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree",
+   "next": "powered"
+  },
   {
    "craft": "csm",
    "event": "S-IVB second cutoff",
@@ -626,6 +726,44 @@
   {
    "page": 96,
    "what": "Table 5-IX, entry trajectory parameters: the entry interface"
+  }
+ ],
+ "otherDocuments": [
+  {
+   "title": "Saturn V Launch Vehicle Flight Evaluation Report, AS-507, Apollo 12 Mission, MPR-SAT-FE-70-1, NASA George C. Marshall Space Flight Center, January 30, 1970",
+   "url": "https://www.ibiblio.org/apollo/Documents/lvfea-AS507-Apollo12.pdf",
+   "file": "a12/lvfea-AS507-Apollo12.pdf",
+   "prefix": "as507",
+   "pages": [
+    {
+     "page": 42,
+     "what": "Table 2-2, times: guidance reference release, separations, parking orbit insertion, the restart (second ignition, STDV open)"
+    },
+    {
+     "page": 53,
+     "what": "Section 4, the flight azimuth, 72.029 degrees"
+    },
+    {
+     "page": 60,
+     "what": "Table 4-2, cutoffs: the second stage's center engine, the check on the middle of the climb"
+    },
+    {
+     "page": 61,
+     "what": "Table 4-3, separations: the places used"
+    },
+    {
+     "page": 63,
+     "what": "Table 4-5, parking orbit insertion"
+    },
+    {
+     "page": 149,
+     "what": "Table 10-3, guidance: insertion and second ignition along the guidance axes"
+    },
+    {
+     "page": 153,
+     "what": "Figure 10-4, the hydrogen vent's thrust in the parking orbit"
+    }
+   ]
   }
  ]
 }

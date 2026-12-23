@@ -8,6 +8,56 @@
  "rows": [
   {
    "id": -917,
+   "event": "S-IC/S-II separation",
+   "get": "0:02:42.90",
+   "center": 399,
+   "jdTdb": 2441658.733635223,
+   "xKm": 904.8729913541381,
+   "yKm": 6350.113466179662,
+   "zKm": 590.9810223706987
+  },
+  {
+   "id": -917,
+   "event": "S-II/S-IVB separation",
+   "get": "0:09:20.60",
+   "center": 399,
+   "jdTdb": 2441658.738238232,
+   "xKm": -841.1625054336421,
+   "yKm": 6480.064842579252,
+   "zKm": 395.7577944906939
+  },
+  {
+   "id": -917,
+   "event": "Earth parking orbit insertion (guidance axes)",
+   "get": "0:11:52.66",
+   "center": 399,
+   "jdTdb": 2441658.739998186,
+   "xKm": -1930.7666082735461,
+   "yKm": 6248.765919138208,
+   "zKm": 247.91288991665806
+  },
+  {
+   "id": -917,
+   "event": "S-IVB restart preparation (Time Base 6)",
+   "get": "3:02:58.60",
+   "center": 399,
+   "jdTdb": 2441658.8588169357,
+   "xKm": 128.41652138437723,
+   "yKm": 6534.309315821661,
+   "zKm": 503.97294474799037
+  },
+  {
+   "id": -917,
+   "event": "S-IVB second ignition",
+   "get": "3:12:36.60",
+   "center": 399,
+   "jdTdb": 2441658.8655067505,
+   "xKm": -4026.9890849182275,
+   "yKm": 5169.8940567845375,
+   "zKm": -126.64365670039157
+  },
+  {
+   "id": -917,
    "event": "Translunar injection cutoff",
    "get": "3:18:28",
    "center": 399,
@@ -386,6 +436,26 @@
   }
  ],
  "coasts": [
+  {
+   "craft": -917,
+   "start": "Earth parking orbit insertion (guidance axes) (0:11:52.66)",
+   "end": "S-IVB restart preparation (Time Base 6) (3:02:58.60)",
+   "way": "in the parking orbit, 2.0 times round: gravity and a steady push of 0.71 mm/s2 from the vent, arriving 2.3 km and 1.7 m/s from the row (113 km under gravity alone); two halves eased together",
+   "startMs": null,
+   "endMs": null,
+   "meetKm": 31.572,
+   "nearMoon": false
+  },
+  {
+   "craft": -917,
+   "start": "S-IVB restart preparation (Time Base 6) (3:02:58.60)",
+   "end": "S-IVB second ignition (3:12:36.60)",
+   "way": "through both places",
+   "startMs": 0.0,
+   "endMs": 0.0,
+   "meetKm": 0.0,
+   "nearMoon": false
+  },
   {
    "craft": -917,
    "start": "Translunar injection cutoff (3:18:28)",

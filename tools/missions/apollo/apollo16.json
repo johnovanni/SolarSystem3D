@@ -22,9 +22,57 @@
    "what": "Table 3-V, maneuver summary (firing times and changes of speed)"
   }
  ],
+ "otherDocuments": [
+  {
+   "title": "Saturn V Launch Vehicle Flight Evaluation Report, AS-511, Apollo 16 Mission, MPR-SAT-FE-72-1, NASA George C. Marshall Space Flight Center, June 19, 1972",
+   "url": "https://www.ibiblio.org/apollo/Documents/lvfea-AS511-Apollo16.pdf",
+   "file": "a16/lvfea-AS511-Apollo16.pdf",
+   "prefix": "as511",
+   "pages": [
+    {
+     "page": 40,
+     "what": "Table 2-2, times: guidance reference release, separations, parking orbit insertion"
+    },
+    {
+     "page": 41,
+     "what": "Table 2-2, continued: Time Base 6 (restart preparation) and the second ignition (STDV open)"
+    },
+    {
+     "page": 57,
+     "what": "Table 4-2, cutoffs: the second stage's center engine, the check on the middle of the climb"
+    },
+    {
+     "page": 58,
+     "what": "Table 4-3, separations: the places used"
+    },
+    {
+     "page": 60,
+     "what": "Table 4-4, parking orbit insertion"
+    },
+    {
+     "page": 153,
+     "what": "Table 9-2, guidance: insertion, Time Base 6 and translunar injection along the guidance axes"
+    },
+    {
+     "page": 158,
+     "what": "Figure 9-11, the hydrogen vent's thrust in the parking orbit"
+    }
+   ]
+  }
+ ],
  "rangeZeroUtc": "1972-04-16T17:54:00",
  "liftoffSeconds": 0.6,
  "rangeZeroSource": "Table 3-I: range zero 17:54:00 G.m.t., April 16, 1972; lift-off 00:00:00.6",
+ "launchPad": {
+  "lat": 28.60839,
+  "lon": -80.60433,
+  "source": "Launch Complex 39A, Kennedy Space Center: 28 36 30.2 N, 80 36 15.6 W (Wikipedia, Kennedy Space Center Launch Complex 39)"
+ },
+ "guidanceAxes": {
+  "azimuth": 72.034,
+  "referenceRelease": -16.97,
+  "source": "AS-511: the flight azimuth and the guidance reference release"
+ },
  "splashdown": {
   "get": "265:51:05",
   "lat": -0.7,
@@ -35,7 +83,7 @@
  "moonHeightsFrom": "the landing site's radius (Table 3-IV), which the report does not print: 1,738.2 km, where the report's own coasts in orbit agree best",
  "maxBytes": 700000,
  "intro": [
-  "**Casper** (here -916), the command and service module, with Ken Mattingly: from the burn toward the Moon, 2:39:28 after the launch on April 16, 1972,",
+  "**Casper** (here -916), the command and service module, with Ken Mattingly: from the launch on April 16, 1972,",
   "to the splashdown on April 27. **Orion** (-916500), the lunar module, with John Young and Charles Duke, from its separation to its landing in the Descartes",
   "highlands, where its descent stage stays. **Orion's ascent stage** (-916510), from its lift-off to its docking with Casper; it was cast off in lunar orbit,",
   "and the report does not follow it further."
@@ -45,6 +93,7 @@
    "id": "csm",
    "name": "Casper",
    "naif": -916,
+   "fromLaunch": true,
    "toSplashdown": true
   },
   {
@@ -71,6 +120,112 @@
   }
  ],
  "rows": [
+  {
+   "craft": "csm",
+   "event": "S-IC/S-II separation",
+   "body": "Earth",
+   "get": "0:02:43.50",
+   "lat": "28.872 N",
+   "lon": "79.667 W",
+   "alt_nmi": 36.6,
+   "v_fps": 8980.0,
+   "fpa": 19.642,
+   "hdg": 75.335,
+   "page": "NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 4-3, PDF page 58",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree; faded print, read at 3.2 times",
+   "next": "powered"
+  },
+  {
+   "craft": "csm",
+   "event": "S-II/S-IVB separation",
+   "body": "Earth",
+   "get": "0:09:20.50",
+   "lat": "31.949 N",
+   "lon": "63.746 W",
+   "alt_nmi": 93.4,
+   "v_fps": 22868.4,
+   "fpa": 0.36,
+   "hdg": 82.63,
+   "page": "NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 4-3, PDF page 58",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree",
+   "next": "powered"
+  },
+  {
+   "craft": "csm",
+   "event": "Earth parking orbit insertion",
+   "body": "Earth",
+   "get": "0:11:56.21",
+   "lat": "32.695 N",
+   "lon": "52.53 W",
+   "alt_nmi": 93.4,
+   "v_fps": 25605.0,
+   "fpa": 0.003,
+   "hdg": 88.94,
+   "page": "NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 4-4, PDF page 60",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree",
+   "use": false,
+   "why": "the same moment is used along the guidance axes, to the meter"
+  },
+  {
+   "craft": "csm",
+   "event": "Earth parking orbit insertion (guidance axes)",
+   "body": "Earth",
+   "get": "0:11:56.21",
+   "guidance": {
+    "m": [
+     5831648.5,
+     92835.3,
+     2969641.3
+    ],
+    "ms": [
+     -3541.87,
+     78.07,
+     6953.95
+    ]
+   },
+   "page": "NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 9-2, PDF page 153",
+   "read": "page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree",
+   "next": "vented"
+  },
+  {
+   "craft": "csm",
+   "event": "S-IVB restart preparation (Time Base 6)",
+   "body": "Earth",
+   "get": "2:23:58.50",
+   "guidance": {
+    "m": [
+     -5781637.3,
+     -93654.8,
+     -3078104.0
+    ],
+    "ms": [
+     3665.11,
+     -125.98,
+     -6887.26
+    ]
+   },
+   "page": "NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 9-2, PDF page 153",
+   "read": "page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree"
+  },
+  {
+   "craft": "csm",
+   "event": "S-IVB second ignition",
+   "body": "Earth",
+   "get": "2:33:36.50",
+   "followedFrom": "S-IVB restart preparation (Time Base 6)",
+   "page": "NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1), Table 2-2, PDF page 41",
+   "read": "the time (second ignition, STDV open) read from the page image; the place followed on from the row before under gravity alone",
+   "next": "powered"
+  },
+  {
+   "craft": "csm",
+   "event": "S-IVB second cutoff",
+   "body": "Earth",
+   "get": "2:39:18.00",
+   "followedFrom": "Translunar injection",
+   "page": "Table 3-III, PDF page 17 (report page 3-4)",
+   "read": "ten seconds before the translunar injection, which the reports count from the cutoff so; the place followed back from it under gravity alone"
+  },
   {
    "craft": "csm",
    "event": "Translunar injection",
@@ -490,7 +645,8 @@
   }
  ],
  "notes": [
-  "**The report's table has no row for the launch and the parking orbit,** so the path starts at the translunar injection.",
+  "**The launch and the parking orbit are not in the mission report's table.** They are from NASA's Saturn V flight evaluation report AS-511 (MPR-SAT-FE-72-1): https://www.ibiblio.org/apollo/Documents/lvfea-AS511-Apollo16.pdf . From the pad to the first stage's separation, and between the separations and the insertion, the path is a smooth curve; the second stage's center engine cutoff, which it does not use, was printed 3 to 5 km lower than the curve.",
+  "**In the parking orbit** the third stage's hydrogen tank was vented backward all the time, to keep the fuel settled for the restart. That small push is in the path: without it the stage arrives at the next printed place about a hundred km too early.",
   "**Latitudes and longitudes** are printed in degrees and minutes.",
   "**Orion's ascent stage** is followed to its docking with Casper; it was cast off at 195:00:12 and lost its control of attitude, and the report does not follow it further.",
   "**The descent orbit insertion's ignition** is printed at 136:01 E; it is read as 136:01 W (its cutoff 24 seconds later is at 137:16 W).",

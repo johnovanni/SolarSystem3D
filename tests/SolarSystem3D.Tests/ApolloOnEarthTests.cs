@@ -33,17 +33,111 @@ public class ApolloOnEarthTests(ITestOutputHelper output)
         Assert.InRange(off, 0, 1);
     }
 
-    /// <summary>The four whose reports print the way up to orbit start at their launch pads (39A, and 39B for Apollo 10): within 1 km.</summary>
+    /// <summary>
+    /// Every one starts at its launch pad (39A, and 39B for Apollo 10), at its lift-off: within 1 km. The mission reports of Apollo 12 and 14 to 17 do not print the way up to orbit, and their
+    /// paths once began with the burn toward the Moon: "Apollo 17 appears to launch from South America" (the owner, 2026-12-22).
+    /// </summary>
     [Theory]
     [InlineData("apollo8", "1968-12-21T12:51:00", "0:00:00.7", 28.60839, -80.60433)]
     [InlineData("apollo10", "1969-05-18T16:49:00", "0:00:00.6", 28.62728, -80.62072)]
     [InlineData("apollo11", "1969-07-16T13:32:00", "0:00:00.6", 28.60839, -80.60433)]
     [InlineData("apollo13", "1970-04-11T19:13:00", "0:00:00.65", 28.60839, -80.60433)]
+    [InlineData("apollo12", "1969-11-14T16:22:00", "0:00:00.7", 28.60839, -80.60433)]
+    [InlineData("apollo14", "1971-01-31T21:03:02", "0:00:00.6", 28.60839, -80.60433)]
+    [InlineData("apollo15", "1971-07-26T13:34:00", "0:00:00.6", 28.60839, -80.60433)]
+    [InlineData("apollo16", "1972-04-16T17:54:00", "0:00:00.6", 28.60839, -80.60433)]
+    [InlineData("apollo17", "1972-12-07T05:33:00", "0:00:00.6", 28.60839, -80.60433)]
     public void LiftsOffFromItsPad(string mission, string rangeZero, string get, double latitude, double longitude)
     {
         double off = KmFrom(mission, rangeZero, get, latitude, longitude);
         output.WriteLine($"{mission} {off:F3} km from its pad");
         Assert.InRange(off, 0, 1);
+    }
+
+    /// <summary>
+    /// The launches whose mission reports have none, by the Saturn V flight evaluation reports: where the first and the second stage were let go, and where each came into orbit, over the
+    /// place printed (0.01 degrees) and at the height printed (0.2 km).
+    /// </summary>
+    [Theory]
+    [InlineData("apollo12", "1969-11-14T16:22:00", "0:02:42.40", 28.871, -79.677, 68.7)]
+    [InlineData("apollo12", "1969-11-14T16:22:00", "0:09:13.20", 31.925, -63.934, 190.4)]
+    [InlineData("apollo12", "1969-11-14T16:22:00", "0:11:43.91", 32.682, -53.131, 190.9)]
+    [InlineData("apollo14", "1971-01-31T21:03:02", "0:02:44.80", 28.815, -79.649, 67.9)]
+    [InlineData("apollo14", "1971-01-31T21:03:02", "0:09:20.00", 31.030, -63.681, 188.2)]
+    [InlineData("apollo14", "1971-01-31T21:03:02", "0:11:50.56", 31.246, -52.983, 190.9)]
+    [InlineData("apollo15", "1971-07-26T13:34:00", "0:02:41.20", 28.748, -79.661, 70.1)]
+    [InlineData("apollo15", "1971-07-26T13:34:00", "0:09:10.10", 29.843, -63.922, 176.3)]
+    [InlineData("apollo15", "1971-07-26T13:34:00", "0:11:44.67", 29.365, -53.081, 172.6)]
+    [InlineData("apollo16", "1972-04-16T17:54:00", "0:02:43.50", 28.872, -79.667, 67.7)]
+    [InlineData("apollo16", "1972-04-16T17:54:00", "0:09:20.50", 31.949, -63.746, 173.0)]
+    [InlineData("apollo16", "1972-04-16T17:54:00", "0:11:56.21", 32.695, -52.530, 172.9)]
+    [InlineData("apollo17", "1972-12-07T05:33:00", "0:02:42.90", 28.580, -79.637, 68.1)]
+    [InlineData("apollo17", "1972-12-07T05:33:00", "0:09:20.60", 26.865, -63.831, 172.6)]
+    [InlineData("apollo17", "1972-12-07T05:33:00", "0:11:52.66", 24.680, -53.810, 170.5)]
+    public void ClimbsAsTheSaturnReportsPrint(string mission, string rangeZero, string get, double latitude, double longitude, double heightKm)
+    {
+        PassesOverThePlacesPrinted(mission, rangeZero, get, latitude, longitude);
+        double height = Height(mission, rangeZero, get);
+        output.WriteLine($"{height:F2} km up, {heightKm} printed");
+        Assert.InRange(height, heightKm - 0.2, heightKm + 0.2);
+    }
+
+    /// <summary>Between those rows the climb is a smooth curve. The height printed for the second stage's center engine cutoff, which the paths do not use, says how good it is: within 6 km.</summary>
+    [Theory]
+    [InlineData("apollo12", "1969-11-14T16:22:00", "0:07:40.75", 186.1)]
+    [InlineData("apollo14", "1971-01-31T21:03:02", "0:07:43.09", 181.7)]
+    [InlineData("apollo15", "1971-07-26T13:34:00", "0:07:39.56", 178.2)]
+    [InlineData("apollo16", "1972-04-16T17:54:00", "0:07:41.77", 171.1)]
+    [InlineData("apollo17", "1972-12-07T05:33:00", "0:07:41.21", 173.0)]
+    public void TheMiddleOfTheClimbIsNearTheHeightPrinted(string mission, string rangeZero, string get, double heightKm)
+    {
+        double height = Height(mission, rangeZero, get);
+        output.WriteLine($"{mission} {height:F1} km up, {heightKm} printed");
+        Assert.InRange(height, heightKm - 6, heightKm + 6);
+    }
+
+    /// <summary>From the insertion to the burn toward the Moon each goes round Earth in its parking orbit, 160 to 205 km up over the ellipsoid.</summary>
+    [Theory]
+    [InlineData("apollo12", "1969-11-14T16:22:00", "0:11:43.91", "2:47:22.7")]
+    [InlineData("apollo14", "1971-01-31T21:03:02", "0:11:50.56", "2:28:32.4")]
+    [InlineData("apollo15", "1971-07-26T13:34:00", "0:11:44.67", "2:50:02.9")]
+    [InlineData("apollo16", "1972-04-16T17:54:00", "0:11:56.21", "2:33:36.5")]
+    [InlineData("apollo17", "1972-12-07T05:33:00", "0:11:52.66", "3:12:36.6")]
+    public void GoesRoundEarthUntilTheBurn(string mission, string rangeZero, string insertion, string ignition)
+    {
+        var zero = DateTime.SpecifyKind(DateTime.Parse(rangeZero, CultureInfo.InvariantCulture), DateTimeKind.Utc);
+        double from = AstroTime.ToJulianDayTT(ApolloChecks.Get(zero, insertion)), to = AstroTime.ToJulianDayTT(ApolloChecks.Get(zero, ignition));
+        var craft = MissionCatalog.All.Single(m => m.Id == mission).Main;
+        double least = double.MaxValue, most = 0;
+        for (double jd = from; jd <= to; jd += 20.0 / 86_400)
+        {
+            double height = HeightOf(ApolloChecks.From(craft, "399", jd), jd);
+            (least, most) = (Math.Min(least, height), Math.Max(most, height));
+        }
+        output.WriteLine($"{mission} {least:F1} to {most:F1} km up for {(to - from) * 24:F2} hours");
+        Assert.InRange(least, 160, 205);
+        Assert.InRange(most, 160, 205);
+    }
+
+    /// <summary>The launch is at the lift-off, on the pad, and the burn toward the Moon is an event of its own, when the third stage fires again: within a second.</summary>
+    [Theory]
+    [InlineData("apollo8", "1968-12-21T12:51:00", "0:00:00.7", "2:50:37.1")]
+    [InlineData("apollo10", "1969-05-18T16:49:00", "0:00:00.6", "2:33:27.6")]
+    [InlineData("apollo11", "1969-07-16T13:32:00", "0:00:00.6", "2:44:16.2")]
+    [InlineData("apollo12", "1969-11-14T16:22:00", "0:00:00.7", "2:47:22.7")]
+    [InlineData("apollo13", "1970-04-11T19:13:00", "0:00:00.65", "2:35:46.4")]
+    [InlineData("apollo14", "1971-01-31T21:03:02", "0:00:00.6", "2:28:32.4")]
+    [InlineData("apollo15", "1971-07-26T13:34:00", "0:00:00.6", "2:50:02.9")]
+    [InlineData("apollo16", "1972-04-16T17:54:00", "0:00:00.6", "2:33:36.5")]
+    [InlineData("apollo17", "1972-12-07T05:33:00", "0:00:00.6", "3:12:36.6")]
+    public void LaunchesAndLeavesForTheMoonAtTheTimesPrinted(string mission, string rangeZero, string liftOff, string ignition)
+    {
+        var m = MissionCatalog.All.Single(m => m.Id == mission);
+        var zero = DateTime.SpecifyKind(DateTime.Parse(rangeZero, CultureInfo.InvariantCulture), DateTimeKind.Utc);
+        Assert.Equal(["Launch", "Toward the Moon"], m.Events.Take(2).Select(e => e.Name));
+        Assert.InRange((m.Events[0].Utc - ApolloChecks.Get(zero, liftOff)).TotalSeconds, 0, 1);
+        Assert.InRange((m.Events[1].Utc - ApolloChecks.Get(zero, ignition)).TotalSeconds, -1, 1);
+        Assert.DoesNotContain("path starts", m.Events[0].Message, StringComparison.Ordinal);
     }
 
     /// <summary>The departure for the Moon, a midcourse correction and the entry, over the places that the reports print: within 0.01 degrees, their last digit.</summary>
@@ -85,6 +179,20 @@ public class ApolloOnEarthTests(ITestOutputHelper output)
         output.WriteLine($"{mission} {get,-12} {fixedKm.Length,10:N0} km out: {eastOff,8:F4} degrees east, {north - latitude,8:F4} north of the place printed");
         Assert.InRange(eastOff, -0.01, 0.01);
         Assert.InRange(north - latitude, -0.01, 0.01);
+    }
+
+    private static double Height(string mission, string rangeZero, string get)
+    {
+        var (km, jd) = Place(mission, rangeZero, get);
+        return HeightOf(km, jd);
+    }
+
+    /// <summary>The height over the ellipsoid of a place from Earth's center.</summary>
+    private static double HeightOf(Vector3d km, double jd)
+    {
+        var own = Earth.ToBodyFixedKm(km / GlobeGeometry.AuKm, jd);
+        double e2 = Flattening * (2 - Flattening), latitude = MapLatitude(own) * Frames.Deg, sin = Math.Sin(latitude);
+        return Math.Sqrt(own.X * own.X + own.Y * own.Y) * Math.Cos(latitude) + own.Z * sin - 6378.137 * Math.Sqrt(1 - e2 * sin * sin);
     }
 
     private static readonly LandingSite Earth = new(GroundFacts.EarthId, 0, 0, DateTime.UnixEpoch, "Earth");

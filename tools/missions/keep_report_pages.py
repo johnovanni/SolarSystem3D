@@ -34,14 +34,14 @@ def keep(m):
             if "file" in p:
                 shutil.copy2(os.path.join(os.path.dirname(path), name), os.path.join(folder, name))
             lines.append(f"- [{name}]({m['mission']}/{name}): {p['what']}")
-        return lines
-    pdf = pdfium.PdfDocument(path)
-    for p in m["sourcePages"]:
-        name = f"page-{p['page']:03d}.png"
-        pdf[p["page"] - 1].render(scale=3.0, grayscale=True).to_pil().convert("L").save(os.path.join(folder, name), optimize=True)
-        lines.append(f"- [PDF page {p['page']}]({m['mission']}/{name}): {p['what']}")
+    else:
+        pdf = pdfium.PdfDocument(path)
+        for p in m["sourcePages"]:
+            name = f"page-{p['page']:03d}.png"
+            pdf[p["page"] - 1].render(scale=3.0, grayscale=True).to_pil().convert("L").save(os.path.join(folder, name), optimize=True)
+            lines.append(f"- [PDF page {p['page']}]({m['mission']}/{name}): {p['what']}")
     for doc in m.get("otherDocuments", []):
-        # another document that set a misprinted figure right (Apollo 10: Boeing's postflight trajectory of the Saturn V), its pages kept the same way
+        # another document that set a misprinted figure right (Apollo 10: Boeing's postflight trajectory of the Saturn V) or has the launch (Apollo 12 and 14 to 17: the Saturn V's flight evaluation reports), its pages kept the same way
         other = pdfium.PdfDocument(os.path.join(SOURCE, doc["file"]))
         shutil.copy2(os.path.join(SOURCE, doc["file"]), os.path.join(WHOLE, f"{m['mission']}-{os.path.basename(doc['file'])}"))
         FILES.append((f"{m['mission']}-{os.path.basename(doc['file'])}", doc["url"], doc["title"]))

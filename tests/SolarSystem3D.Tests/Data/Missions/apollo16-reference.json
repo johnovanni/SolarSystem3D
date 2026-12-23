@@ -8,6 +8,66 @@
  "rows": [
   {
    "id": -916,
+   "event": "S-IC/S-II separation",
+   "get": "0:02:43.50",
+   "center": 399,
+   "jdTdb": 2441424.248213954,
+   "xKm": 4628.286151963766,
+   "yKm": 4196.466912417676,
+   "zKm": 1566.7411083514107
+  },
+  {
+   "id": -916,
+   "event": "S-II/S-IVB separation",
+   "get": "0:09:20.50",
+   "center": 399,
+   "jdTdb": 2441424.2528088614,
+   "xKm": 3384.158251425337,
+   "yKm": 5420.143220200223,
+   "zKm": 1417.270164248456
+  },
+  {
+   "id": -916,
+   "event": "Earth parking orbit insertion (guidance axes)",
+   "get": "0:11:56.21",
+   "center": 399,
+   "jdTdb": 2441424.2546110605,
+   "xKm": 2385.113669481453,
+   "yKm": 5963.809065225796,
+   "zKm": 1256.8716276244606
+  },
+  {
+   "id": -916,
+   "event": "S-IVB restart preparation (Time Base 6)",
+   "get": "2:23:58.50",
+   "center": 399,
+   "jdTdb": 2441424.346304232,
+   "xKm": -2278.6892044536585,
+   "yKm": -6015.158370659412,
+   "zKm": -1239.4638399415624
+  },
+  {
+   "id": -916,
+   "event": "S-IVB second ignition",
+   "get": "2:33:36.50",
+   "center": 399,
+   "jdTdb": 2441424.3529940466,
+   "xKm": 2027.8833639211716,
+   "yKm": -6225.646317679647,
+   "zKm": -262.15338484558777
+  },
+  {
+   "id": -916,
+   "event": "S-IVB second cutoff",
+   "get": "2:39:18.00",
+   "center": 399,
+   "jdTdb": 2441424.3569465927,
+   "xKm": 4655.113218830992,
+   "yKm": -4763.070209253557,
+   "zKm": 518.3484235219589
+  },
+  {
+   "id": -916,
    "event": "Translunar injection",
    "get": "2:39:28",
    "center": 399,
@@ -334,6 +394,36 @@
   }
  ],
  "coasts": [
+  {
+   "craft": -916,
+   "start": "Earth parking orbit insertion (guidance axes) (0:11:56.21)",
+   "end": "S-IVB restart preparation (Time Base 6) (2:23:58.50)",
+   "way": "in the parking orbit, 1.5 times round: gravity and a steady push of 0.88 mm/s2 from the vent, arriving 0.7 km and 2.1 m/s from the row (79 km under gravity alone); two halves eased together",
+   "startMs": null,
+   "endMs": null,
+   "meetKm": 28.333,
+   "nearMoon": false
+  },
+  {
+   "craft": -916,
+   "start": "S-IVB restart preparation (Time Base 6) (2:23:58.50)",
+   "end": "S-IVB second ignition (2:33:36.50)",
+   "way": "through both places",
+   "startMs": 0.0,
+   "endMs": 0.0,
+   "meetKm": 0.0,
+   "nearMoon": false
+  },
+  {
+   "craft": -916,
+   "start": "S-IVB second cutoff (2:39:18.00)",
+   "end": "Translunar injection (2:39:28)",
+   "way": "through both places",
+   "startMs": 0.0,
+   "endMs": 0.0,
+   "meetKm": 0.0,
+   "nearMoon": false
+  },
   {
    "craft": -916,
    "start": "Translunar injection (2:39:28)",

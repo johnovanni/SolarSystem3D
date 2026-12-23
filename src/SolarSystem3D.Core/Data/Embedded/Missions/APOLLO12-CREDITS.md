@@ -5,7 +5,7 @@ Dates are TDB, about a minute ahead of UTC, unless marked UTC.
 
 Credit: NASA. Apollo 12 Mission Report, MSC-01855, March 1970 (https://apollojournals.org/alsj/a12/A12_MissionReport.pdf).
 
-**Yankee Clipper** (here -912), the command and service module, with Dick Gordon: from the end of the burn toward the Moon, 2:53:03.9 after the launch on
+**Yankee Clipper** (here -912), the command and service module, with Dick Gordon: from the launch on
 November 14, 1969, to the splashdown on November 24. **Intrepid** (-912500), the lunar module, with Pete Conrad and Alan Bean, from its undocking to its landing in
 the Ocean of Storms, where its descent stage stays. **Intrepid's ascent stage** (-912510), from its lift-off to its docking with Yankee Clipper, and from its jettison
 to its impact on the Moon, sent down so that the seismometers left there would record it.
@@ -23,6 +23,11 @@ Each as printed; the page, and how it was read.
 
 | Craft | Event | Ref. body | Time from launch | Latitude | Longitude | Height, n mi | Speed, ft/s | Path angle | Heading | Page | Read | Used |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Yankee Clipper | S-IC/S-II separation | Earth | 0:02:42.40 | 28.871 N | 79.677 W | 37.1 | 9,054.1 | 20.43 | 75.228 | NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1), Table 4-3, PDF page 61 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | yes |
+| Yankee Clipper | S-II/S-IVB separation | Earth | 0:09:13.20 | 31.925 N | 63.934 W | 102.8 | 22,840.9 | 0.432 | 82.533 | NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1), Table 4-3, PDF page 61 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | yes |
+| Yankee Clipper | Earth parking orbit insertion | Earth | 0:11:43.91 | 32.682 N | 53.131 W | 103.1 | 25,565.9 | -0.014 | 88.58 | NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1), Table 4-5, PDF page 63 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | no: the same moment is used along the guidance axes, to the meter |
+| Yankee Clipper | Earth parking orbit insertion (guidance axes) | Earth | 0:11:43.91 | | | | | | | NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1), Table 10-3, PDF page 149 | page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree | yes |
+| Yankee Clipper | S-IVB second ignition | Earth | 2:47:22.70 | | | | | | | NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1), Table 10-3, PDF page 149 | page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree | yes |
 | Yankee Clipper | S-IVB second cutoff | Earth | 2:53:03.9 | 15.83 N | 154.98 W | 192.1 | 35,427 | 8.21 | 63.69 | Table 5-III, PDF page 87 (report page 5-5) | page image, every digit checked by eye at 5x, 2026-12-21 | yes |
 | Yankee Clipper | Translunar injection | Earth | 2:53:14 | 15.83 N | 154.98 W | 192.1 | 35,427 | 8.21 | 63.69 | Table 5-III, PDF page 87 (report page 5-5) | page image, every digit checked by eye at 5x, 2026-12-21 | no: printed with the same numbers as the cutoff ten seconds before; NASA's SP-4029 has 35,389.9 ft/s at the injection: a copy of the cutoff's row |
 | Yankee Clipper | Command and service module/S-IVB separation | Earth | 3:18:04.9 | 28.82 N | 79.57 W | 3,820.0 | 24,861 | 45.09 | 100.18 | Table 5-III, PDF page 87 (report page 5-5) | page image, every digit checked by eye at 5x, 2026-12-21 | yes |
@@ -62,10 +67,22 @@ Each as printed; the page, and how it was read.
 | Yankee Clipper | Command module/service module separation | Earth | 244:07:20.1 | 0.32 N | 117.25 E | 1,949.5 | 29,029 | -36.45 | 105.92 | Table 5-III, PDF page 87 (report page 5-5) | page image, every digit checked by eye at 5x, 2026-12-21 | yes |
 | Yankee Clipper | Entry interface (400,000 feet) | Earth | 244:22:19.1 | 13.80 S | 173.52 E | 65.8 | 36,116 | -6.48 | 98.16 | Table 5-IX, PDF page 96 (report page 5-14) | page image, checked by eye, 2026-12-21 | yes |
 
+The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up at the launch pad, z level toward 72.029 degrees east of north, y = z cross x, held still in space from -16.97 s (AS-507: the flight azimuth and the guidance reference release). Places in m, speeds in m/s:
+
+| Event | x | y | z | Speed x | Speed y | Speed z |
+|---|---|---|---|---|---|---|
+| Earth parking orbit insertion (guidance axes) (0:11:43.91) | 5,876,007 | 92,730 | 2,921,533 | -3,471.73 | 78.28 | 6,975.96 |
+| S-IVB second ignition (2:47:22.70) | 3,468,449 | -107,758 | -5,584,270 | 6,619.21 | 115.03 | 4,104.56 |
+
 ## How each part was made
 
 | Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |
 |---|---|---|---|---|---|---|
+| Yankee Clipper | Lift-off | S-IC/S-II separation | the launch: from the pad, smooth and over the turning Earth | | | |
+| Yankee Clipper | S-IC/S-II separation (0:02:42.40) | S-II/S-IVB separation (0:09:13.20) | a burn: smooth from one row to the next | | | |
+| Yankee Clipper | S-II/S-IVB separation (0:09:13.20) | Earth parking orbit insertion (guidance axes) (0:11:43.91) | a burn: smooth from one row to the next | | | |
+| Yankee Clipper | Earth parking orbit insertion (guidance axes) (0:11:43.91) | S-IVB second ignition (2:47:22.70) | in the parking orbit, 1.8 times round: gravity and a steady push of 0.87 mm/s2 from the vent, arriving 1.3 km and 2.8 m/s from the row (113 km under gravity alone); two halves eased together |  |  | 12.3 km apart |
+| Yankee Clipper | S-IVB second ignition (2:47:22.70) | S-IVB second cutoff (2:53:03.9) | a burn: smooth from one row to the next | | | |
 | Yankee Clipper | S-IVB second cutoff (2:53:03.9) | Command and service module/S-IVB separation (3:18:04.9) | through both places | 8.4 m/s | 19.4 m/s | 19.0 km apart |
 | Yankee Clipper | Command and service module/S-IVB separation (3:18:04.9) | Docking (with Intrepid, on the S-IVB) (3:26:53.3) | through both places | 16.2 m/s | 13.7 m/s | 7.9 km apart |
 | Yankee Clipper | Docking (with Intrepid, on the S-IVB) (3:26:53.3) | Spacecraft/S-IVB separation (ejection) (4:13:00.9) | through both places | 15.0 m/s | 6.6 m/s | 29.4 km apart |
@@ -108,9 +125,11 @@ Each as printed; the page, and how it was read.
 
 Rows not used, and how far the path passes from them:
 
+- Earth parking orbit insertion (0:11:43.91), Yankee Clipper: 0.0 km
 - Translunar injection (2:53:14), Yankee Clipper: 104.7 km
 
-**The report's table has no row for the launch and the parking orbit,** so the path starts at the end of the burn toward the Moon, as Artemis I's does.
+**The launch and the parking orbit are not in the mission report's table.** They are from NASA's Saturn V flight evaluation report AS-507 (MPR-SAT-FE-70-1): https://www.ibiblio.org/apollo/Documents/lvfea-AS507-Apollo12.pdf . From the pad to the first stage's separation, and between the separations and the insertion, the path is a smooth curve; the second stage's center engine cutoff, which it does not use, was printed 3 to 5 km lower than the curve.
+**In the parking orbit** the third stage's hydrogen tank was vented backward all the time, to keep the fuel settled for the restart. That small push is in the path: without it the stage arrives at the next printed place about a hundred km too early.
 **The first plane change** has an ignition row only: its end is the ignition coasted for the burn's 18.2 s, with the report's 349.9 ft/s added across the orbit.
 
 ## Event sources
@@ -120,7 +139,8 @@ on November 14, 1969 (Table 5-I, PDF page 59); "SP-4029" is NASA's Apollo by the
 
 | Event | In the app | Page |
 |---|---|---|
-| Launch | 1969-11-14 19:15:04 | Range zero 16:22:00, lift-off 00:00:00.7: Table 5-I; "lightning striking the space vehicle at 36.5 seconds and 52 seconds": report, section 2. The path starts at the S-IVB second cutoff, 2:53:03.9, the table's first row with a place. |
+| Launch | 1969-11-14 16:22:01 | Range zero 16:22:00, lift-off 00:00:00.7: Table 5-I; "lightning striking the space vehicle at 36.5 seconds and 52 seconds": report, section 2; "the first Saturn vehicle launched in the rain": AS-507, PDF page 194. The path starts at lift-off, at Launch Complex 39A. |
+| Toward the Moon | 1969-11-14 19:09:23 | S-IVB second ignition 10,042.7 s (2:47:22.7): AS-507, Table 10-3, PDF page 149; over 2.1 N, 177.1 W (the Pacific); cutoff 2:53:03.9. AS-507 is NASA's Saturn V flight evaluation report, https://www.ibiblio.org/apollo/Documents/lvfea-AS507-Apollo12.pdf . |
 | Into orbit | 1969-11-18 03:47:23 | Lunar orbit insertion ignition 83:25:23.4 at 175.61 E on the Moon (its far side): Table 5-III; 352.3 s: Table 5-VI. |
 | Intrepid undocks | 1969-11-19 04:16:03 | Undocking 107:54:02.3: Table 5-III; the event is at the start of Intrepid's path, 0.7 s later. |
 | The way down | 1969-11-19 06:42:38 | Powered descent initiation 110:20:38.1: Tables 5-III and 5-VI; "achieve a precision landing near the Surveyor III spacecraft": report, section 2. |

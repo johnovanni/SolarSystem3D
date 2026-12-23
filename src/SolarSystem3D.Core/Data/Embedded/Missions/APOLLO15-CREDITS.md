@@ -5,7 +5,7 @@ Dates are TDB, about a minute ahead of UTC, unless marked UTC.
 
 Credit: NASA. Apollo 15 Mission Report, chapter 3 (Trajectory), in the Apollo Lunar Surface Journal's web edition (https://apollojournals.org/alsj/a15/a15mr-3.htm).
 
-**Endeavour** (here -915), the command and service module, with Alfred Worden: from the burn toward the Moon, 2:56:03.6 after the launch on July 26, 1971,
+**Endeavour** (here -915), the command and service module, with Alfred Worden: from the launch on July 26, 1971,
 to the splashdown on August 7. **Falcon** (-915500), the lunar module, with David Scott and James Irwin, from its separation to its landing at Hadley Rille,
 where its descent stage stays. **Falcon's ascent stage** (-915510), from its lift-off to its docking with Endeavour, and from its jettison to its impact on the Moon.
 
@@ -23,6 +23,13 @@ Each as printed; the page, and how it was read.
 
 | Craft | Event | Ref. body | Time from launch | Latitude | Longitude | Height, n mi | Speed, ft/s | Path angle | Heading | Page | Read | Used |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Endeavour | S-IC/S-II separation | Earth | 0:02:41.20 | 28.748 N | 79.661 W | 37.9 | 9,062.3 | 21.021 | 82.144 | NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 4-3, PDF page 53 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | yes |
+| Endeavour | S-II/S-IVB separation | Earth | 0:09:10.10 | 29.843 N | 63.922 W | 95.2 | 22,962.6 | 0.047 | 89.9 | NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 4-3, PDF page 53 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | yes |
+| Endeavour | Earth parking orbit insertion | Earth | 0:11:44.67 | 29.365 N | 53.081 W | 93.2 | 25,602.7 | 0.015 | 95.531 | NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 4-4, PDF page 54 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | no: the same moment is used along the guidance axes, to the meter |
+| Endeavour | Earth parking orbit insertion (guidance axes) | Earth | 0:11:44.67 | | | | | | | NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 9-2, PDF page 136 | page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree | yes |
+| Endeavour | S-IVB restart preparation (Time Base 6) | Earth | 2:40:24.90 | | | | | | | NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 9-2, PDF page 136 | page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree | yes |
+| Endeavour | S-IVB second ignition | Earth | 2:50:02.90 | | | | | | | NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 2-2, PDF page 37 | the time (second ignition, STDV open) read from the page image; the place followed on from the row before under gravity alone | yes |
+| Endeavour | S-IVB second cutoff | Earth | 2:55:53.60 | | | | | | | Table 3-III, ALSJ's web edition of the report's chapter 3 (a15mr003.gif) | ten seconds before the translunar injection, which the reports count from the cutoff so; the place followed back from it under gravity alone | yes |
 | Endeavour | Translunar injection | Earth | 2:56:03.6 | 24.97 N | 142.13 W | 173.0 | 35,582.6 | 7.48 | 73.19 | Table 3-III, ALSJ's web edition of the report's chapter 3 (a15mr003.gif) | the table's picture on the web page (a15mr003.gif, 750 by 1036), read by eye enlarged 2.2 times | yes |
 | Endeavour | Command and service module/S-IVB separation | Earth | 3:22:27.2 | 19.96 N | 62.50 W | 4,028.0 | 24,587.0 | 46.01 | 112.49 | Table 3-III, ALSJ's web edition of the report's chapter 3 (a15mr003.gif) | the table's picture on the web page (a15mr003.gif, 750 by 1036), read by eye enlarged 2.2 times | yes |
 | Endeavour | Docking (with Falcon, on the S-IVB) | Earth | 3:33:49.5 | 12.22 N | 54.22 W | 5,985.4 | 21,811.0 | 51.66 | 115.86 | Table 3-III, ALSJ's web edition of the report's chapter 3 (a15mr003.gif) | the table's picture on the web page (a15mr003.gif, 750 by 1036), read by eye enlarged 2.2 times | no: its latitude is printed 12.22 N; followed from the separation 11 minutes before, or back from the ejection, the craft is at 15.14 N then, and the row's other figures agree with that (height within 0.5 n mi, speed within 0.4 ft/s, path angle within 0.01 degree) |
@@ -64,10 +71,24 @@ Each as printed; the page, and how it was read.
 | Endeavour | Command module/service module separation | Earth | 294:43:55.2 | 23.85 S | 139.91 E | 1,951.8 | 29,001.7 | -36.44 | 56.65 | Table 3-III, ALSJ's web edition of the report's chapter 3 (a15mr003.gif) | the table's picture on the web page (a15mr003.gif, 750 by 1036), read by eye enlarged 2.2 times | yes |
 | Endeavour | Entry | Earth | 294:58:54.7 | 14.23 N | 175.02 W | 65.9 | 36,096.4 | -6.51 | 52.06 | Table 3-III, ALSJ's web edition of the report's chapter 3 (a15mr003.gif) | the table's picture on the web page (a15mr003.gif, 750 by 1036), read by eye enlarged 2.2 times; the heading's first figure is damaged ("?2.06"): 52.06 is where the coast from the separation arrives (see the notes) | yes |
 
+The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up at the launch pad, z level toward 80.088 degrees east of north, y = z cross x, held still in space from -16.94 s (AS-510: the flight azimuth and the guidance reference release). Places in m, speeds in m/s:
+
+| Event | x | y | z | Speed x | Speed y | Speed z |
+|---|---|---|---|---|---|---|
+| Earth parking orbit insertion (guidance axes) (0:11:44.67) | 5,849,555.2 | 58,757.4 | 2,936,888.9 | -3,499.89 | 38.95 | 6,974.72 |
+| S-IVB restart preparation (Time Base 6) (2:40:24.90) | 676,024.7 | -96,101.1 | -6,516,395.7 | 7,763.27 | 36.72 | 800.72 |
+
 ## How each part was made
 
 | Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |
 |---|---|---|---|---|---|---|
+| Endeavour | Lift-off | S-IC/S-II separation | the launch: from the pad, smooth and over the turning Earth | | | |
+| Endeavour | S-IC/S-II separation (0:02:41.20) | S-II/S-IVB separation (0:09:10.10) | a burn: smooth from one row to the next | | | |
+| Endeavour | S-II/S-IVB separation (0:09:10.10) | Earth parking orbit insertion (guidance axes) (0:11:44.67) | a burn: smooth from one row to the next | | | |
+| Endeavour | Earth parking orbit insertion (guidance axes) (0:11:44.67) | S-IVB restart preparation (Time Base 6) (2:40:24.90) | in the parking orbit, 1.7 times round: gravity and a steady push of 0.89 mm/s2 from the vent, arriving 1.8 km and 2.3 m/s from the row (104 km under gravity alone); two halves eased together |  |  | 37.8 km apart |
+| Endeavour | S-IVB restart preparation (Time Base 6) (2:40:24.90) | S-IVB second ignition (2:50:02.90) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
+| Endeavour | S-IVB second ignition (2:50:02.90) | S-IVB second cutoff (2:55:53.60) | a burn: smooth from one row to the next | | | |
+| Endeavour | S-IVB second cutoff (2:55:53.60) | Translunar injection (2:56:03.6) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
 | Endeavour | Translunar injection (2:56:03.6) | Command and service module/S-IVB separation (3:22:27.2) | through both places | 27.1 m/s | 11.0 m/s | 27.9 km apart |
 | Endeavour | Command and service module/S-IVB separation (3:22:27.2) | Command and service module/lunar module ejection from S-IVB (4:18:01.2) | through both places | 7.9 m/s | 1.2 m/s | 14.3 km apart |
 | Endeavour | Command and service module/lunar module ejection from S-IVB (4:18:01.2) | First midcourse correction, ignition (28:40:21.9) | through both places | 9.5 m/s | 0.6 m/s | 346.0 km apart |
@@ -108,6 +129,7 @@ Each as printed; the page, and how it was read.
 
 Rows not used, and how far the path passes from them:
 
+- Earth parking orbit insertion (0:11:44.67), Endeavour: 0.1 km
 - Docking (with Falcon, on the S-IVB) (3:33:49.5), Endeavour: 896.1 km
 - Descent orbit insertion trim, ignition (95:56:44.7), Endeavour: 2.3 km
 - Descent orbit insertion trim, cutoff (95:57:15.1), Endeavour: 1,704.9 km
@@ -117,7 +139,8 @@ Rows not used, and how far the path passes from them:
 - Command and service module circularization, cutoff (101:39:02.7), Endeavour: 3,688.7 km
 - Ascent (Endeavour's place, it seems) (171:37:23.2), Endeavour: 693.4 km
 
-**The report's table has no row for the launch and the parking orbit,** so the path starts at the translunar injection.
+**The launch and the parking orbit are not in the mission report's table.** They are from NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2): https://www.ibiblio.org/apollo/Documents/lvfea-AS510-Apollo15.pdf . From the pad to the first stage's separation, and between the separations and the insertion, the path is a smooth curve; the second stage's center engine cutoff, which it does not use, was printed 3 to 5 km lower than the curve.
+**In the parking orbit** the third stage's hydrogen tank was vented backward all the time, to keep the fuel settled for the restart. That small push is in the path: without it the stage arrives at the next printed place about a hundred km too early.
 **Two days are tracked:** NAIF's apollo15-1.bsp, the only tracked path of an Apollo craft that was published, gives Endeavour from 1971-07-30 01:00 to 08-01 14:30 UTC (but for half an hour). There it is taken as it is, solid; the rows inside those days are not used, and how far the path passes from them is a check of the report.
 **The entry's heading** is printed with its first figure damaged ("?2.06"). Followed from the separation 15 minutes before, the craft arrives at the entry's place 18.5 m/s from the printed speed with 52.06; with 32.06, 72.06 or 92.06 it would be 3,813, 3,780 or 7,462 m/s off. It is read as 52.06.
 **The docking on the S-IVB** (3:33:49.5) is not used: its latitude is printed 12.22 N, but the rows either side put the craft at 15.14 N then, and its other figures agree with them.
@@ -135,7 +158,8 @@ range zero, 13:34:00 G.m.t. on July 26, 1971; "SP-4029" is NASA's Apollo by the 
 
 | Event | In the app | Page |
 |---|---|---|
-| Launch | 1971-07-26 16:30:04 | Range zero 13:34:00, lift-off 00:00:00.6: Table 3-I. The path starts at the translunar injection, 2:56:03.6, the table's first row. |
+| Launch | 1971-07-26 13:34:01 | Range zero 13:34:00, lift-off 00:00:00.6: Table 3-I. The car is the Lunar Roving Vehicle, the first of three. The path starts at lift-off, at Launch Complex 39A. |
+| Toward the Moon | 1971-07-26 16:24:03 | S-IVB second ignition 10,202.9 s (2:50:02.9): AS-510, Table 2-2, PDF page 37; over 14.1 N, 168.9 W (the Pacific). AS-510 is NASA's Saturn V flight evaluation report, https://www.ibiblio.org/apollo/Documents/lvfea-AS510-Apollo15.pdf . |
 | Into orbit | 1971-07-29 20:05:47 | Lunar orbit insertion ignition 78:31:46.7 at 172.05 W on the Moon (its far side), 398.4 s: Tables 3-III and 3-V. |
 | A lower orbit | 1971-07-30 00:13:49 | Descent orbit insertion 82:39:49.1, service propulsion, to 58.5 by 9.6 miles (18 km): Table 3-V and the report's text; both craft docked. |
 | Tracked | 1971-07-30 01:00 | NAIF: the file begins at 1971 JUL 30 01:00:41.672 ET, 01:00 UTC; Konopliv's fit, made for M. Davies (RAND). It is used up to the circularization's ignition, 19:12:59, and again from 20:30 to August 1, 14:30 (APOLLO15-CREDITS.md, notes). |

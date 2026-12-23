@@ -22,9 +22,57 @@
    "what": "Table 3-V, maneuver summary (firing times and changes of speed)"
   }
  ],
+ "otherDocuments": [
+  {
+   "title": "Saturn V Launch Vehicle Flight Evaluation Report, AS-510, Apollo 15 Mission, MPR-SAT-FE-71-2, NASA George C. Marshall Space Flight Center, October 28, 1971",
+   "url": "https://www.ibiblio.org/apollo/Documents/lvfea-AS510-Apollo15.pdf",
+   "file": "a15/lvfea-AS510-Apollo15.pdf",
+   "prefix": "as510",
+   "pages": [
+    {
+     "page": 36,
+     "what": "Table 2-2, times: guidance reference release, separations, parking orbit insertion"
+    },
+    {
+     "page": 37,
+     "what": "Table 2-2, continued: Time Base 6 (restart preparation) and the second ignition (STDV open)"
+    },
+    {
+     "page": 52,
+     "what": "Table 4-2, cutoffs: the second stage's center engine, the check on the middle of the climb"
+    },
+    {
+     "page": 53,
+     "what": "Table 4-3, separations: the places used"
+    },
+    {
+     "page": 54,
+     "what": "Table 4-4, parking orbit insertion"
+    },
+    {
+     "page": 136,
+     "what": "Table 9-2, guidance: insertion, Time Base 6 and translunar injection along the guidance axes"
+    },
+    {
+     "page": 141,
+     "what": "Figure 9-6, the hydrogen vent's thrust in the parking orbit"
+    }
+   ]
+  }
+ ],
  "rangeZeroUtc": "1971-07-26T13:34:00",
  "liftoffSeconds": 0.6,
  "rangeZeroSource": "Table 3-I: range zero 13:34:00 G.m.t., July 26, 1971; lift-off 13:34:00.6",
+ "launchPad": {
+  "lat": 28.60839,
+  "lon": -80.60433,
+  "source": "Launch Complex 39A, Kennedy Space Center: 28 36 30.2 N, 80 36 15.6 W (Wikipedia, Kennedy Space Center Launch Complex 39)"
+ },
+ "guidanceAxes": {
+  "azimuth": 80.088,
+  "referenceRelease": -16.94,
+  "source": "AS-510: the flight azimuth and the guidance reference release"
+ },
  "splashdown": {
   "get": "295:11:53.0",
   "lat": 26.13,
@@ -35,7 +83,7 @@
  "moonHeightsFrom": "the landing site's radius (Table 3-IV), which the report does not print: 1,740.8 km, where the report's own coasts in orbit agree best (plane change to docking, jettison to shaping maneuver, subsatellite to transearth ignition, shaping maneuver to subsatellite, within 34.9, 1.9, 2.1 and 5.3 km; at 1,735.5 km the first two were 362 and 1,982 km apart). NAIF's tracked path agrees: from it, less the printed heights, the radius is 1,740.8 to 1,742.1 km at the three rows inside its days. Hadley's own radius is about 1,735.5 km (LOLA); the 5 km are the report's, as the orbits of 1971 had them",
  "maxBytes": 900000,
  "intro": [
-  "**Endeavour** (here -915), the command and service module, with Alfred Worden: from the burn toward the Moon, 2:56:03.6 after the launch on July 26, 1971,",
+  "**Endeavour** (here -915), the command and service module, with Alfred Worden: from the launch on July 26, 1971,",
   "to the splashdown on August 7. **Falcon** (-915500), the lunar module, with David Scott and James Irwin, from its separation to its landing at Hadley Rille,",
   "where its descent stage stays. **Falcon's ascent stage** (-915510), from its lift-off to its docking with Endeavour, and from its jettison to its impact on the Moon."
  ],
@@ -44,6 +92,7 @@
    "id": "csm",
    "name": "Endeavour",
    "naif": -915,
+   "fromLaunch": true,
    "toSplashdown": true,
    "tracked": {
     "file": "apollo15-1.bsp",
@@ -83,6 +132,112 @@
   }
  ],
  "rows": [
+  {
+   "craft": "csm",
+   "event": "S-IC/S-II separation",
+   "body": "Earth",
+   "get": "0:02:41.20",
+   "lat": "28.748 N",
+   "lon": "79.661 W",
+   "alt_nmi": 37.9,
+   "v_fps": 9062.3,
+   "fpa": 21.021,
+   "hdg": 82.144,
+   "page": "NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 4-3, PDF page 53",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree",
+   "next": "powered"
+  },
+  {
+   "craft": "csm",
+   "event": "S-II/S-IVB separation",
+   "body": "Earth",
+   "get": "0:09:10.10",
+   "lat": "29.843 N",
+   "lon": "63.922 W",
+   "alt_nmi": 95.2,
+   "v_fps": 22962.6,
+   "fpa": 0.047,
+   "hdg": 89.9,
+   "page": "NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 4-3, PDF page 53",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree",
+   "next": "powered"
+  },
+  {
+   "craft": "csm",
+   "event": "Earth parking orbit insertion",
+   "body": "Earth",
+   "get": "0:11:44.67",
+   "lat": "29.365 N",
+   "lon": "53.081 W",
+   "alt_nmi": 93.2,
+   "v_fps": 25602.7,
+   "fpa": 0.015,
+   "hdg": 95.531,
+   "page": "NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 4-4, PDF page 54",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree",
+   "use": false,
+   "why": "the same moment is used along the guidance axes, to the meter"
+  },
+  {
+   "craft": "csm",
+   "event": "Earth parking orbit insertion (guidance axes)",
+   "body": "Earth",
+   "get": "0:11:44.67",
+   "guidance": {
+    "m": [
+     5849555.2,
+     58757.4,
+     2936888.9
+    ],
+    "ms": [
+     -3499.89,
+     38.95,
+     6974.72
+    ]
+   },
+   "page": "NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 9-2, PDF page 136",
+   "read": "page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree",
+   "next": "vented"
+  },
+  {
+   "craft": "csm",
+   "event": "S-IVB restart preparation (Time Base 6)",
+   "body": "Earth",
+   "get": "2:40:24.90",
+   "guidance": {
+    "m": [
+     676024.7,
+     -96101.1,
+     -6516395.7
+    ],
+    "ms": [
+     7763.27,
+     36.72,
+     800.72
+    ]
+   },
+   "page": "NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 9-2, PDF page 136",
+   "read": "page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree"
+  },
+  {
+   "craft": "csm",
+   "event": "S-IVB second ignition",
+   "body": "Earth",
+   "get": "2:50:02.90",
+   "followedFrom": "S-IVB restart preparation (Time Base 6)",
+   "page": "NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2), Table 2-2, PDF page 37",
+   "read": "the time (second ignition, STDV open) read from the page image; the place followed on from the row before under gravity alone",
+   "next": "powered"
+  },
+  {
+   "craft": "csm",
+   "event": "S-IVB second cutoff",
+   "body": "Earth",
+   "get": "2:55:53.60",
+   "followedFrom": "Translunar injection",
+   "page": "Table 3-III, ALSJ's web edition of the report's chapter 3 (a15mr003.gif)",
+   "read": "ten seconds before the translunar injection, which the reports count from the cutoff so; the place followed back from it under gravity alone"
+  },
   {
    "craft": "csm",
    "event": "Translunar injection",
@@ -662,7 +817,8 @@
   }
  ],
  "notes": [
-  "**The report's table has no row for the launch and the parking orbit,** so the path starts at the translunar injection.",
+  "**The launch and the parking orbit are not in the mission report's table.** They are from NASA's Saturn V flight evaluation report AS-510 (MPR-SAT-FE-71-2): https://www.ibiblio.org/apollo/Documents/lvfea-AS510-Apollo15.pdf . From the pad to the first stage's separation, and between the separations and the insertion, the path is a smooth curve; the second stage's center engine cutoff, which it does not use, was printed 3 to 5 km lower than the curve.",
+  "**In the parking orbit** the third stage's hydrogen tank was vented backward all the time, to keep the fuel settled for the restart. That small push is in the path: without it the stage arrives at the next printed place about a hundred km too early.",
   "**Two days are tracked:** NAIF's apollo15-1.bsp, the only tracked path of an Apollo craft that was published, gives Endeavour from 1971-07-30 01:00 to 08-01 14:30 UTC (but for half an hour). There it is taken as it is, solid; the rows inside those days are not used, and how far the path passes from them is a check of the report.",
   "**The entry's heading** is printed with its first figure damaged (\"?2.06\"). Followed from the separation 15 minutes before, the craft arrives at the entry's place 18.5 m/s from the printed speed with 52.06; with 32.06, 72.06 or 92.06 it would be 3,813, 3,780 or 7,462 m/s off. It is read as 52.06.",
   "**The docking on the S-IVB** (3:33:49.5) is not used: its latitude is printed 12.22 N, but the rows either side put the craft at 15.14 N then, and its other figures agree with them.",

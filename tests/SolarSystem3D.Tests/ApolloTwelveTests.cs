@@ -6,8 +6,8 @@ namespace SolarSystem3D.Tests;
 
 /// <summary>
 /// Apollo 12: Yankee Clipper, and Intrepid down to the Ocean of Storms beside Surveyor 3; its ascent stage back to Yankee Clipper, and later sent into the Moon. Worked out from the
-/// mission report's table (tools/missions/build_apollo_paths.py, apollo/apollo12.json), dashed, within the limits the owner approved on 2026-12-21. The path starts after the burn
-/// toward the Moon: the table has no rows before it.
+/// mission report's table (tools/missions/build_apollo_paths.py, apollo/apollo12.json), dashed, within the limits the owner approved on 2026-12-21. The launch and the
+/// orbits of Earth, which the table does not have, are from the flight evaluation report of its Saturn V, AS-507.
 /// </summary>
 public class ApolloTwelveTests(ITestOutputHelper output)
 {
@@ -55,7 +55,7 @@ public class ApolloTwelveTests(ITestOutputHelper output)
     [Fact]
     public void ItsEventsAreAsTheReportGives()
     {
-        Assert.Equal(["Launch", "Into orbit", "Intrepid undocks", "The way down", "Landing", "First step", "Lift-off", "Docking", "Impact on the Moon", "Toward home", "Home"],
+        Assert.Equal(["Launch", "Toward the Moon", "Into orbit", "Intrepid undocks", "The way down", "Landing", "First step", "Lift-off", "Docking", "Impact on the Moon", "Toward home", "Home"],
             M.Events.Select(e => e.Name));
         Assert.Equal(LandingSites.Intrepid.TouchdownUtc, M.Events.Single(e => e.Name == "Landing").Utc);
         Assert.Contains("lightning", M.Events[0].Message);

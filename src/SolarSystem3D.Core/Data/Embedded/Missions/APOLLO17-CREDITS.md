@@ -5,7 +5,7 @@ Dates are TDB, about a minute ahead of UTC, unless marked UTC.
 
 Credit: NASA. Apollo 17 Mission Report, JSC-07904, chapter 3 (Trajectory) (https://apollojournals.org/alsj/a17/A17_MissionReport.pdf).
 
-**America** (here -917), the command and service module, with Ronald Evans: from the end of the burn toward the Moon, 3:18:28 after the launch on December 7,
+**America** (here -917), the command and service module, with Ronald Evans: from the launch on December 7,
 1972, to the splashdown on December 19. **Challenger** (-917500), the lunar module, with Eugene Cernan and Harrison Schmitt, from its separation to its landing
 in the valley of Taurus-Littrow, where its descent stage stays. **Challenger's ascent stage** (-917510), from its lift-off to its docking with America, and from
 its jettison to its impact on the Moon.
@@ -23,6 +23,12 @@ Each as printed; the page, and how it was read.
 
 | Craft | Event | Ref. body | Time from launch | Latitude | Longitude | Height, n mi | Speed, ft/s | Path angle | Heading | Page | Read | Used |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| America | S-IC/S-II separation | Earth | 0:02:42.90 | 28.58 N | 79.637 W | 36.8 | 9,036.1 | 20.151 | 91.741 | NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 4-3, PDF page 62 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | yes |
+| America | S-II/S-IVB separation | Earth | 0:09:20.60 | 26.865 N | 63.831 W | 93.2 | 22,942.3 | 0.244 | 100.424 | NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 4-3, PDF page 62 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | yes |
+| America | Earth parking orbit insertion | Earth | 0:11:52.66 | 24.68 N | 53.81 W | 92.1 | 25,604.0 | 0.003 | 105.021 | NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 4-4, PDF page 64 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | no: the same moment is used along the guidance axes, to the meter |
+| America | Earth parking orbit insertion (guidance axes) | Earth | 0:11:52.66 | | | | | | | NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 9-2, PDF page 146 | page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree | yes |
+| America | S-IVB restart preparation (Time Base 6) | Earth | 3:02:58.60 | | | | | | | NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 9-2, PDF page 146 | page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree | yes |
+| America | S-IVB second ignition | Earth | 3:12:36.60 | | | | | | | NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 2-2, PDF page 41 | the time (second ignition, STDV open) read from the page image; the place followed on from the row before under gravity alone | yes |
 | America | Translunar injection cutoff | Earth | 3:18:28 | 5.14 N | 53.86 W | 162.4 | 35,589.6 | 6.947 | 118.04 | Table 3-III, PDF page 22 (report page 3-4) | page image at 3 times, read by eye (the text layer, made by optical reading, is unusable here) | yes |
 | America | Command and service module/lunar module ejection from S-IVB | Earth | 4:45:00 | 27.91 S | 37.68 E | 13,393.6 | 16,012.8 | 61.8 | 83.485 | Table 3-III, PDF page 22 (report page 3-4) | page image at 3 times, read by eye (the text layer, made by optical reading, is unusable here) | yes |
 | America | First midcourse correction, ignition | Earth | 35:30:00 | 17.04 S | 22.82 W | 128,217.7 | 4,058.1 | 76.4 | 66.71 | Table 3-III, PDF page 22 (report page 3-4) | page image at 3 times, read by eye (the text layer, made by optical reading, is unusable here); the height's third figure is damaged (3 or 8): 128 thousand, where the craft is when followed on from the ejection (128,219.5 n mi), not 123 thousand | yes |
@@ -55,10 +61,23 @@ Each as printed; the page, and how it was read.
 | America | Second midcourse correction, cutoff | Earth | 298:38:10 | 45.68 N | 78.46 E | 24,999.7 | 12,025.8 | -68.42 | 34.63 | Table 3-III, PDF page 22 (report page 3-4) | page image at 3 times, read by eye (the text layer, made by optical reading, is unusable here) | yes |
 | America | Entry | Earth | 301:38:38 | 0.71 N | 173.34 W | 65.8 | 36,090.3 | -6.49 | 156.53 | Table 3-III, PDF page 22 (report page 3-4) | page image at 3 times, read by eye (the text layer, made by optical reading, is unusable here) | yes |
 
+The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up at the launch pad, z level toward 91.504 degrees east of north, y = z cross x, held still in space from -16.97 s (AS-512: the flight azimuth and the guidance reference release). Places in m, speeds in m/s:
+
+| Event | x | y | z | Speed x | Speed y | Speed z |
+|---|---|---|---|---|---|---|
+| Earth parking orbit insertion (guidance axes) (0:11:52.66) | 5,835,333.7 | 8,755.1 | 2,963,983.8 | -3,533.85 | -14.23 | 6,958.09 |
+| S-IVB restart preparation (Time Base 6) (3:02:58.60) | 6,482,477.8 | 23,195.8 | 971,916.3 | -1,155.23 | 48.78 | 7,711.14 |
+
 ## How each part was made
 
 | Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |
 |---|---|---|---|---|---|---|
+| America | Lift-off | S-IC/S-II separation | the launch: from the pad, smooth and over the turning Earth | | | |
+| America | S-IC/S-II separation (0:02:42.90) | S-II/S-IVB separation (0:09:20.60) | a burn: smooth from one row to the next | | | |
+| America | S-II/S-IVB separation (0:09:20.60) | Earth parking orbit insertion (guidance axes) (0:11:52.66) | a burn: smooth from one row to the next | | | |
+| America | Earth parking orbit insertion (guidance axes) (0:11:52.66) | S-IVB restart preparation (Time Base 6) (3:02:58.60) | in the parking orbit, 2.0 times round: gravity and a steady push of 0.71 mm/s2 from the vent, arriving 2.3 km and 1.7 m/s from the row (113 km under gravity alone); two halves eased together |  |  | 31.6 km apart |
+| America | S-IVB restart preparation (Time Base 6) (3:02:58.60) | S-IVB second ignition (3:12:36.60) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
+| America | S-IVB second ignition (3:12:36.60) | Translunar injection cutoff (3:18:28) | a burn: smooth from one row to the next | | | |
 | America | Translunar injection cutoff (3:18:28) | Command and service module/lunar module ejection from S-IVB (4:45:00) | two halves eased together | 36.2 m/s | 8.9 m/s | 45.8 km apart |
 | America | Command and service module/lunar module ejection from S-IVB (4:45:00) | First midcourse correction, ignition (35:30:00) | through both places | 7.1 m/s | 1.0 m/s | 341.5 km apart |
 | America | First midcourse correction, ignition (35:30:00) | First midcourse correction, cutoff (35:30:02) | a burn: smooth from one row to the next | | | |
@@ -93,7 +112,12 @@ Each as printed; the page, and how it was read.
 | Challenger's ascent stage | Lunar module ascent stage deorbit, ignition (192:58:14) | Lunar module ascent stage deorbit, cutoff (193:00:10) | a burn: smooth from one row to the next | | | |
 | Challenger's ascent stage | Lunar module ascent stage deorbit, cutoff | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |
 
-**The report's table has no row for the launch and the parking orbit,** so the path starts at the end of the translunar injection.
+Rows not used, and how far the path passes from them:
+
+- Earth parking orbit insertion (0:11:52.66), America: 0.1 km
+
+**The launch and the parking orbit are not in the mission report's table.** They are from NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1): https://www.ibiblio.org/apollo/Documents/lvfea-AS512-Apollo17.pdf . From the pad to the first stage's separation, and between the separations and the insertion, the path is a smooth curve; the second stage's center engine cutoff, which it does not use, was printed 3 to 5 km lower than the curve.
+**In the parking orbit** the third stage's hydrogen tank was vented backward all the time, to keep the fuel settled for the restart. That small push is in the path: without it the stage arrives at the next printed place about a hundred km too early.
 **The orbital trim** (178:54:05, 9.2 ft/s) has only its ignition printed, and the plane change (179:53:54) only its cutoff: the plane change's ignition is followed on from the trim's ignition under gravity, without the trim.
 **The ascent stage's way down** after its deorbit burn has no row; it is drawn smooth to where the report says it struck, at 193:17:21.
 
@@ -105,7 +129,8 @@ https://apollojournals.org/alsj/a17/A17_MissionReport.pdf , PDF pages 20 to 27, 
 
 | Event | In the app | Page |
 |---|---|---|
-| Launch | 1972-12-07 08:51:28.1 | Range zero 05:33:00, lift-off 00:00:00.6: Table 3-I; night: 00:33 at Cape Kennedy, five hours behind UTC. The path starts at the translunar injection's cutoff, 3:18:28, the table's first row; the event is a tenth of a second later. |
+| Launch | 1972-12-07 05:33:01 | Range zero 05:33:00, lift-off 00:00:00.6: Table 3-I; night: 00:33 at Cape Kennedy, five hours behind UTC. The path starts at lift-off, at Launch Complex 39A. |
+| Toward the Moon | 1972-12-07 08:45:37 | S-IVB second ignition 11,556.6 s (3:12:36.6): AS-512, Table 2-2, PDF page 41; over 17.4 N, 78.0 W (the Caribbean Sea); cutoff 3:18:28 over 5.1 N, 53.9 W. AS-512 is NASA's Saturn V flight evaluation report, https://www.ibiblio.org/apollo/Documents/lvfea-AS512-Apollo17.pdf . |
 | Into orbit | 1972-12-10 19:47:23 | Lunar orbit insertion ignition 86:14:23 at 177.38 E on the Moon (its far side), 393.2 s: Tables 3-III and 3-V. |
 | A lower orbit | 1972-12-11 00:04:37 | First descent orbit insertion 90:31:37, service propulsion, to 59 by 14.5 miles (27 km): Table 3-V; both craft docked. |
 | Challenger separates | 1972-12-11 17:20:56.5 | Lunar module undocking and separation 107:47:56: Tables 3-I and 3-III; the event is half a second after the start of Challenger's path. |

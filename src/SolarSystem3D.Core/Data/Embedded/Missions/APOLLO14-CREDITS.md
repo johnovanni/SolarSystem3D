@@ -5,7 +5,7 @@ Dates are TDB, about a minute ahead of UTC, unless marked UTC.
 
 Credit: NASA. Apollo 14 Mission Report, MSC-04112, March 1971, chapter 6 (Trajectory), in the Apollo Lunar Surface Journal's web edition (https://apollojournals.org/alsj/a14/a14mr06.htm).
 
-**Kitty Hawk** (here -914), the command and service module, with Stuart Roosa: from the burn toward the Moon, 2:34:31.9 after the launch on January 31, 1971,
+**Kitty Hawk** (here -914), the command and service module, with Stuart Roosa: from the launch on January 31, 1971,
 to the splashdown on February 9. **Antares** (-914500), the lunar module, with Alan Shepard and Edgar Mitchell, from its separation to its landing at Fra Mauro,
 where its descent stage stays. **Antares's ascent stage** (-914510), from its lift-off to its docking with Kitty Hawk, and from its jettison to its impact on the Moon.
 
@@ -22,6 +22,13 @@ Each as printed; the page, and how it was read.
 
 | Craft | Event | Ref. body | Time from launch | Latitude | Longitude | Height, n mi | Speed, ft/s | Path angle | Heading | Page | Read | Used |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kitty Hawk | S-IC/S-II separation | Earth | 0:02:44.80 | 28.815 N | 79.649 W | 36.7 | 9,004.6 | 19.494 | 78.467 | NASA's Saturn V flight evaluation report AS-509 (MPR-SAT-FE-71-1), Table 4-3, PDF page 53 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | yes |
+| Kitty Hawk | S-II/S-IVB separation | Earth | 0:09:20.00 | 31.03 N | 63.681 W | 101.6 | 22,917.3 | 0.612 | 85.818 | NASA's Saturn V flight evaluation report AS-509 (MPR-SAT-FE-71-1), Table 4-3, PDF page 53 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | yes |
+| Kitty Hawk | Earth parking orbit insertion | Earth | 0:11:50.56 | 31.246 N | 52.983 W | 103.1 | 25,565.9 | -0.003 | 91.656 | NASA's Saturn V flight evaluation report AS-509 (MPR-SAT-FE-71-1), Table 4-4, PDF page 54 | page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree | no: the same moment is used along the guidance axes, to the meter |
+| Kitty Hawk | Earth parking orbit insertion (guidance axes) | Earth | 0:11:50.56 | | | | | | | NASA's Saturn V flight evaluation report AS-509 (MPR-SAT-FE-71-1), Table 9-2, PDF page 131 | page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree | yes |
+| Kitty Hawk | S-IVB restart preparation (Time Base 6) | Earth | 2:18:54.20 | | | | | | | NASA's Saturn V flight evaluation report AS-509 (MPR-SAT-FE-71-1), Table 9-2, PDF page 131 | page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree | yes |
+| Kitty Hawk | S-IVB second ignition | Earth | 2:28:32.40 | | | | | | | NASA's Saturn V flight evaluation report AS-509 (MPR-SAT-FE-71-1), Table 2-2, PDF page 36 | the time (second ignition, STDV open) read from the page image; the place followed on from the row before under gravity alone | yes |
+| Kitty Hawk | S-IVB second cutoff | Earth | 2:34:21.90 | | | | | | | Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm) | ten seconds before the translunar injection, which the reports count from the cutoff so; the place followed back from it under gravity alone | yes |
 | Kitty Hawk | Translunar injection | Earth | 2:34:31.9 | 19.53 S | 141.72 E | 179.1 | 35,514.1 | 7.48 | 65.59 | Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm) | text of the web page (typed by the Apollo Lunar Surface Journal from the report) | yes |
 | Kitty Hawk | Command and service module/S-IVB separation | Earth | 3:02:29.4 | 19.23 N | 153.41 W | 4,297.0 | 24,089.2 | 46.84 | 65.41 | Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm) | text of the web page (typed by the Apollo Lunar Surface Journal from the report) | yes |
 | Kitty Hawk | Docking (with Antares, on the S-IVB) | Earth | 4:56:56 | 30.43 N | 137.99 W | 20,603.4 | 13,204.1 | 66.31 | 84.71 | Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm) | text of the web page (typed by the Apollo Lunar Surface Journal from the report) | yes |
@@ -60,10 +67,24 @@ Each as printed; the page, and how it was read.
 | Kitty Hawk | Command module/service module separation | Earth | 215:32:42.2 | 31.42 S | 94.38 E | 1,965.0 | 29,050.8 | -36.62 | 117.11 | Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm) | text of the web page (typed by the Apollo Lunar Surface Journal from the report) | yes |
 | Kitty Hawk | Entry interface | Earth | 215:47:45.3 | 36.36 S | 165.80 E | 66.8 | 36,170.2 | -6.37 | 70.84 | Table 6-III, ALSJ's web edition of the report's chapter 6 (a14mr06.htm) | text of the web page (typed by the Apollo Lunar Surface Journal from the report) | yes |
 
+The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up at the launch pad, z level toward 75.558 degrees east of north, y = z cross x, held still in space from -16.96 s (AS-509: the flight azimuth and the guidance reference release). Places in m, speeds in m/s:
+
+| Event | x | y | z | Speed x | Speed y | Speed z |
+|---|---|---|---|---|---|---|
+| Earth parking orbit insertion (guidance axes) (0:11:50.56) | 5,867,349.8 | 76,367.4 | 2,940,424.6 | -3,492.16 | 54.35 | 6,965.95 |
+| S-IVB restart preparation (Time Base 6) (2:18:54.20) | -6,534,469.5 | -42,353.0 | -615,946.3 | 733.02 | -127.23 | -7,761.75 |
+
 ## How each part was made
 
 | Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |
 |---|---|---|---|---|---|---|
+| Kitty Hawk | Lift-off | S-IC/S-II separation | the launch: from the pad, smooth and over the turning Earth | | | |
+| Kitty Hawk | S-IC/S-II separation (0:02:44.80) | S-II/S-IVB separation (0:09:20.00) | a burn: smooth from one row to the next | | | |
+| Kitty Hawk | S-II/S-IVB separation (0:09:20.00) | Earth parking orbit insertion (guidance axes) (0:11:50.56) | a burn: smooth from one row to the next | | | |
+| Kitty Hawk | Earth parking orbit insertion (guidance axes) (0:11:50.56) | S-IVB restart preparation (Time Base 6) (2:18:54.20) | in the parking orbit, 1.4 times round: gravity and a steady push of 0.84 mm/s2 from the vent, arriving 1.1 km and 1.1 m/s from the row (69 km under gravity alone); two halves eased together |  |  | 25.9 km apart |
+| Kitty Hawk | S-IVB restart preparation (Time Base 6) (2:18:54.20) | S-IVB second ignition (2:28:32.40) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
+| Kitty Hawk | S-IVB second ignition (2:28:32.40) | S-IVB second cutoff (2:34:21.90) | a burn: smooth from one row to the next | | | |
+| Kitty Hawk | S-IVB second cutoff (2:34:21.90) | Translunar injection (2:34:31.9) | through both places | 0.0 m/s | 0.0 m/s | 0.0 km apart |
 | Kitty Hawk | Translunar injection (2:34:31.9) | Command and service module/S-IVB separation (3:02:29.4) | two halves eased together | 31.8 m/s | 8.9 m/s | 42.1 km apart |
 | Kitty Hawk | Command and service module/S-IVB separation (3:02:29.4) | Docking (with Antares, on the S-IVB) (4:56:56) | through both places | 5.8 m/s | 4.8 m/s | 13.5 km apart |
 | Kitty Hawk | Docking (with Antares, on the S-IVB) (4:56:56) | Command and service module/lunar module ejection from S-IVB (5:47:14.4) | two halves eased together | 45.7 m/s | 37.9 m/s | 128.1 km apart |
@@ -98,6 +119,7 @@ Each as printed; the page, and how it was read.
 
 Rows not used, and how far the path passes from them:
 
+- Earth parking orbit insertion (0:11:50.56), Kitty Hawk: 0.0 km
 - Vernier adjustment (141:56:49.4), Antares's ascent stage: 143.7 km
 - Docking (143:32:50.5), Kitty Hawk: 3,631.5 km
 - Lunar module jettison (145:44:58.0), Kitty Hawk: 13.8 km
@@ -106,7 +128,8 @@ Rows not used, and how far the path passes from them:
 - Transearth injection, ignition (148:36:02.3), Kitty Hawk: 2,824.4 km
 - Transearth injection, cutoff (148:38:31.5), Kitty Hawk: 366.5 km
 
-**The report's table has no row for the launch and the parking orbit,** so the path starts at the translunar injection.
+**The launch and the parking orbit are not in the mission report's table.** They are from NASA's Saturn V flight evaluation report AS-509 (MPR-SAT-FE-71-1): https://www.ibiblio.org/apollo/Documents/lvfea-AS509-Apollo14.pdf . From the pad to the first stage's separation, and between the separations and the insertion, the path is a smooth curve; the second stage's center engine cutoff, which it does not use, was printed 3 to 5 km lower than the curve.
+**In the parking orbit** the third stage's hydrogen tank was vented backward all the time, to keep the fuel settled for the restart. That small push is in the path: without it the stage arrives at the next printed place about a hundred km too early.
 **Apollo 14 lowered its orbit with the lunar module still docked:** the descent orbit insertion is a row of both.
 **The docking row** (143:32:50.5) is not used: it is printed at 161.87 W, about 120 degrees from where the craft was; the ascent stage docks where Kitty Hawk's path is then.
 **The way out of lunar orbit:** the separation row and both transearth injection rows are not used. The burn's ignition is followed on from the lunar module jettison; its end is moved along the way the craft goes as the maneuver summary's 3,460.6 ft/s over 149.2 s would, with the speed that takes it to the third midcourse correction: the burn's result read from where the craft went next.
@@ -122,7 +145,8 @@ the Numbers, https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apol
 
 | Event | In the app | Page |
 |---|---|---|
-| Launch | 1971-01-31 23:37:34 | Range zero 21:03:02, lift-off 21:03:02.6: Table 6-I; "the threat of lightning, necessitated a 40-minute 2-second hold": SP-4029. The path starts at the translunar injection, 2:34:31.9, the table's first row. |
+| Launch | 1971-01-31 21:03:03 | Range zero 21:03:02, lift-off 21:03:02.6: Table 6-I; "the threat of lightning, necessitated a 40-minute 2-second hold": SP-4029. The path starts at lift-off, at Launch Complex 39A. |
+| Toward the Moon | 1971-01-31 23:31:34 | S-IVB second ignition 8,912.4 s (2:28:32.4): AS-509, Table 2-2, PDF page 36; over 28.9 S, 113.5 E, at Australia's west coast, and on across it to 19.9 S, 140.9 E at the cutoff. AS-509 is NASA's Saturn V flight evaluation report, https://www.ibiblio.org/apollo/Documents/lvfea-AS509-Apollo14.pdf . |
 | Into orbit | 1971-02-04 06:59:43 | Lunar orbit insertion ignition 81:56:40.7 at 174.81 W on the Moon (its far side), 370.8 s: Tables 6-I and 6-III. |
 | A lower orbit | 1971-02-04 11:13:55 | Descent orbit insertion, service propulsion, 86:10:53.0, to 58.8 by 9.1 miles: the lunar orbit maneuver summary; both craft docked, the descent orbit insertion row is of the command module's path. |
 | Antares separates | 1971-02-05 04:50:44 | Command and service module/lunar module separation 103:47:41.6: Table 6-III; the event is at the start of Antares's path. |

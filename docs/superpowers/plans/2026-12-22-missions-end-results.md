@@ -80,3 +80,59 @@ On the way out the view keeps Earth behind the craft. The Moon comes into view o
 
 - Nobody has used the app by hand with this. The app drew Apollo 17 at the moment of your first picture, and the curls are gone.
 - The missions were not played from start to end, and the speed of the pictures was not measured again.
+
+# Third round: the five missing launches
+
+You found: "Apollo 17 appears to launch from South America". Then: "Add the launches".
+
+## What was wrong (SS-032)
+
+The mission reports of Apollo 12, 14, 15, 16 and 17 print no launch and no orbit of Earth. Their paths began at the end of the burn toward the Moon, 2.5 to 3.3 hours after the lift-off, and the event there was called Launch.
+
+## What it does now
+
+- **All nine Apollos start on their launch pad in Florida, at their lift-off.** They climb, go round Earth one and a half to two times, and leave for the Moon.
+- **"Toward the Moon" is an event of its own** on these five, as on the others: over the Pacific (12, 15), Australia (14, 16) and the Caribbean Sea (17).
+- From the burn on, nothing changed in the paths.
+
+## Where the numbers are from
+
+NASA's flight evaluation report of each Saturn V: AS-507, AS-509, AS-510, AS-511 and AS-512. Each was printed for the rocket's makers and has what the mission reports leave out. The 35 pages that were read are in
+`docs/research/apollo-reports/`, with where they came from in its `README.md`. The whole reports are in `private/apollo-reports/`.
+
+## How well it fits
+
+| Check | Result |
+|---|---|
+| The pad | within 14 m |
+| Where the first and second stage were let go, and where each came into orbit | within 0.001 degrees and 0.1 km of the places printed |
+| The middle of the climb, against a height the paths do not use | 3.4 to 5.1 km too high |
+| After its orbits of Earth, before the last is eased in | 0.7 to 2.3 km from the place printed |
+
+**The stage was pushed by its own vent.** Under gravity alone it came out 69 to 113 km off after its orbits. The third stage let hydrogen gas out backward all the time, to keep its fuel settled. That small push, about a
+ten-thousandth of its weight on the ground, explains it (inconsistency 121).
+
+**Two NASA reports do not quite agree** on when Apollo 14 and 16 left for the Moon: by 1.3 and 0.4 seconds (inconsistency 122).
+
+## Try it
+
+1. **Apollo 17, Launch:** it rises from Florida, at night, and goes round Earth twice.
+2. **Apollo 17, Next event:** the burn toward the Moon, over the Caribbean Sea.
+3. **Apollo 12, 14, 15 or 16, Launch:** the same, by day.
+
+## Also changed
+
+- **All nine Apollo launches play more slowly**, like Chang'e's. At the old pace Apollo 17 went behind Earth less than a second after its launch.
+- In a small window a craft's name could touch the corner of the direction cube, by less than a fifth of a pixel. It now keeps two pixels off.
+
+## Tests
+
+- **New:** the five pads, 15 printed places and heights, the middle of the climb, the orbits of Earth, and the times of the launch and the burn (`ApolloOnEarthTests`). They failed before the change.
+- **All tests:** 2,223 of 2,223 passed, in 13 minutes. Two runs before that found the pace, the name at the cube, and a message one line too tall for Apollo 12; all put right.
+- After the burn every row and every coast of the five paths is the same as before.
+
+## Not checked
+
+- Nobody has used the app by hand with this. The app drew Apollo 14, 15 and 17 at four moments. The play from a launch to the burn was run by tests, not watched.
+- The numbers were read from the page pictures by eye, by R. Claude alone. Printed meters and feet, and actual and nominal figures, agree with each other.
+- The thin air's drag on the orbits of Earth was not worked out by itself.

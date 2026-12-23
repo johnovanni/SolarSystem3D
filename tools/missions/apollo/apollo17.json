@@ -22,9 +22,57 @@
    "what": "Section 3.3.4, where the ascent stage struck the Moon; section 3.4, the landing place"
   }
  ],
+ "otherDocuments": [
+  {
+   "title": "Saturn V Launch Vehicle Flight Evaluation Report, AS-512, Apollo 17 Mission, MPR-SAT-FE-73-1, NASA George C. Marshall Space Flight Center, February 28, 1973",
+   "url": "https://www.ibiblio.org/apollo/Documents/lvfea-AS512-Apollo17.pdf",
+   "file": "a17/lvfea-AS512-Apollo17.pdf",
+   "prefix": "as512",
+   "pages": [
+    {
+     "page": 40,
+     "what": "Table 2-2, times: guidance reference release, separations, parking orbit insertion"
+    },
+    {
+     "page": 41,
+     "what": "Table 2-2, continued: Time Base 6 (restart preparation) and the second ignition (STDV open)"
+    },
+    {
+     "page": 61,
+     "what": "Table 4-2, cutoffs: the second stage's center engine, the check on the middle of the climb"
+    },
+    {
+     "page": 62,
+     "what": "Table 4-3, separations: the places used"
+    },
+    {
+     "page": 64,
+     "what": "Table 4-4, parking orbit insertion"
+    },
+    {
+     "page": 146,
+     "what": "Table 9-2, guidance: insertion, Time Base 6 and translunar injection along the guidance axes"
+    },
+    {
+     "page": 149,
+     "what": "Figure 9-4, the hydrogen vent's thrust in the parking orbit"
+    }
+   ]
+  }
+ ],
  "rangeZeroUtc": "1972-12-07T05:33:00",
  "liftoffSeconds": 0.6,
  "rangeZeroSource": "Table 3-I: range zero 342:05:33:00 G.m.t. (day 342 of 1972, December 7); lift-off 00:00:00.6",
+ "launchPad": {
+  "lat": 28.60839,
+  "lon": -80.60433,
+  "source": "Launch Complex 39A, Kennedy Space Center: 28 36 30.2 N, 80 36 15.6 W (Wikipedia, Kennedy Space Center Launch Complex 39)"
+ },
+ "guidanceAxes": {
+  "azimuth": 91.504,
+  "referenceRelease": -16.97,
+  "source": "AS-512: the flight azimuth and the guidance reference release"
+ },
  "splashdown": {
   "get": "301:51:59",
   "lat": -17.88,
@@ -35,7 +83,7 @@
  "moonHeightsFrom": "the landing site's radius (Table 3-IV), which the report does not print",
  "maxBytes": 700000,
  "intro": [
-  "**America** (here -917), the command and service module, with Ronald Evans: from the end of the burn toward the Moon, 3:18:28 after the launch on December 7,",
+  "**America** (here -917), the command and service module, with Ronald Evans: from the launch on December 7,",
   "1972, to the splashdown on December 19. **Challenger** (-917500), the lunar module, with Eugene Cernan and Harrison Schmitt, from its separation to its landing",
   "in the valley of Taurus-Littrow, where its descent stage stays. **Challenger's ascent stage** (-917510), from its lift-off to its docking with America, and from",
   "its jettison to its impact on the Moon."
@@ -45,6 +93,7 @@
    "id": "csm",
    "name": "America",
    "naif": -917,
+   "fromLaunch": true,
    "toSplashdown": true
   },
   {
@@ -77,6 +126,103 @@
   }
  ],
  "rows": [
+  {
+   "craft": "csm",
+   "event": "S-IC/S-II separation",
+   "body": "Earth",
+   "get": "0:02:42.90",
+   "lat": "28.58 N",
+   "lon": "79.637 W",
+   "alt_nmi": 36.8,
+   "v_fps": 9036.1,
+   "fpa": 20.151,
+   "hdg": 91.741,
+   "page": "NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 4-3, PDF page 62",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree",
+   "next": "powered"
+  },
+  {
+   "craft": "csm",
+   "event": "S-II/S-IVB separation",
+   "body": "Earth",
+   "get": "0:09:20.60",
+   "lat": "26.865 N",
+   "lon": "63.831 W",
+   "alt_nmi": 93.2,
+   "v_fps": 22942.3,
+   "fpa": 0.244,
+   "hdg": 100.424,
+   "page": "NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 4-3, PDF page 62",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree",
+   "next": "powered"
+  },
+  {
+   "craft": "csm",
+   "event": "Earth parking orbit insertion",
+   "body": "Earth",
+   "get": "0:11:52.66",
+   "lat": "24.68 N",
+   "lon": "53.81 W",
+   "alt_nmi": 92.1,
+   "v_fps": 25604.0,
+   "fpa": 0.003,
+   "hdg": 105.021,
+   "page": "NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 4-4, PDF page 64",
+   "read": "page image, read by eye 2026-12-22; km and n mi, m/s and ft/s, and actual and nominal agree",
+   "use": false,
+   "why": "the same moment is used along the guidance axes, to the meter"
+  },
+  {
+   "craft": "csm",
+   "event": "Earth parking orbit insertion (guidance axes)",
+   "body": "Earth",
+   "get": "0:11:52.66",
+   "guidance": {
+    "m": [
+     5835333.7,
+     8755.1,
+     2963983.8
+    ],
+    "ms": [
+     -3533.85,
+     -14.23,
+     6958.09
+    ]
+   },
+   "page": "NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 9-2, PDF page 146",
+   "read": "page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree",
+   "next": "vented"
+  },
+  {
+   "craft": "csm",
+   "event": "S-IVB restart preparation (Time Base 6)",
+   "body": "Earth",
+   "get": "3:02:58.60",
+   "guidance": {
+    "m": [
+     6482477.8,
+     23195.8,
+     971916.3
+    ],
+    "ms": [
+     -1155.23,
+     48.78,
+     7711.14
+    ]
+   },
+   "page": "NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 9-2, PDF page 146",
+   "read": "page image, read by eye 2026-12-22; m and ft, and the printed distance, speed and path angle, agree"
+  },
+  {
+   "craft": "csm",
+   "event": "S-IVB second ignition",
+   "body": "Earth",
+   "get": "3:12:36.60",
+   "followedFrom": "S-IVB restart preparation (Time Base 6)",
+   "page": "NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1), Table 2-2, PDF page 41",
+   "read": "the time (second ignition, STDV open) read from the page image; the place followed on from the row before under gravity alone",
+   "next": "powered"
+  },
   {
    "craft": "csm",
    "event": "Translunar injection cutoff",
@@ -521,7 +667,8 @@
   }
  ],
  "notes": [
-  "**The report's table has no row for the launch and the parking orbit,** so the path starts at the end of the translunar injection.",
+  "**The launch and the parking orbit are not in the mission report's table.** They are from NASA's Saturn V flight evaluation report AS-512 (MPR-SAT-FE-73-1): https://www.ibiblio.org/apollo/Documents/lvfea-AS512-Apollo17.pdf . From the pad to the first stage's separation, and between the separations and the insertion, the path is a smooth curve; the second stage's center engine cutoff, which it does not use, was printed 3 to 5 km lower than the curve.",
+  "**In the parking orbit** the third stage's hydrogen tank was vented backward all the time, to keep the fuel settled for the restart. That small push is in the path: without it the stage arrives at the next printed place about a hundred km too early.",
   "**The orbital trim** (178:54:05, 9.2 ft/s) has only its ignition printed, and the plane change (179:53:54) only its cutoff: the plane change's ignition is followed on from the trim's ignition under gravity, without the trim.",
   "**The ascent stage's way down** after its deorbit burn has no row; it is drawn smooth to where the report says it struck, at 193:17:21."
  ],

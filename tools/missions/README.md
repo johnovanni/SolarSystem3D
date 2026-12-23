@@ -505,12 +505,16 @@ ground and up to 440 km for a row on the way to the Moon (put right on 2026-12-2
 | Apollo 8 | all but one of 23 printed | 11,732 B | 0.27 km |
 | Apollo 10 | all of 45 printed (three launch rows set right from Boeing's AS-505 postflight trajectory) | 25,180 B | 0.444 km |
 | Apollo 11 | all but five of 36 printed | 19,924 B | 0.045 km |
-| Apollo 12 | all but one of 35 printed | 24,012 B | 0.187 km |
+| Apollo 12 | all but one of 35 printed, and the launch (4) | 25,764 B | 0.187 km |
 | Apollo 13 | all of 19 printed | 9,112 B | 0.327 km |
-| Apollo 14 | all but six of 32 printed | 19,632 B | 0.372 km |
-| Apollo 15 | all but seven of 37 printed (five inside the tracked days) | 31,312 B | 0.193 km |
-| Apollo 16 | all but one of 28 printed | 27,224 B | 0.256 km |
-| Apollo 17 | all of 29 printed | 29,852 B | 0.010 km |
+| Apollo 14 | all but six of 32 printed, and the launch (4) | 21,968 B | 0.372 km |
+| Apollo 15 | all but seven of 37 printed (five inside the tracked days), and the launch (4) | 33,648 B | 0.193 km |
+| Apollo 16 | all but one of 28 printed, and the launch (4) | 29,560 B | 0.256 km |
+| Apollo 17 | all of 29 printed, and the launch (4) | 31,896 B | 0.010 km |
+
+Apollo 12 and 14 to 17: the mission reports have no launch, so it comes from NASA's Saturn V flight evaluation reports (`otherDocuments`; the two stage separations and the insertion, 2026-12-22). A row with
+`guidance` is a place and speed along the rocket's guidance axes, PACSS-13 (`guidanceAxes`, `guidance_state`): the insertion turned so is within 0.001 degrees of the place the same report prints as latitude and
+longitude, for all five. `next: "vented"` is the parking orbit: gravity and one steady push from the third stage's hydrogen vent, fitted so that the stage arrives as printed (`Vented`; inconsistency 121).
 
 Apollo 10's table counts three ways (inconsistencies 97, 109): built on the owner's "Try the Moon's north" (2026-12-22); its ascent stage's way out is JPL Horizons' from after its last burn (111). A mission's `otherDocuments` keep pages of another source that set a figure right. `keep_report_pages.py` (system Python with pypdfium2) keeps the
 pages that were read in `docs/research/apollo-reports/`, and the whole reports in `private/apollo-reports/` (not in git).

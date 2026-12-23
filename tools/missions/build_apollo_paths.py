@@ -17,6 +17,8 @@ every burn and event (moon_gravity.from_table reads a row). Between two rows:
   that change may be at most LIMIT_MS, and so may the difference at the far end from the printed speed (else another route was found, as measurement C showed);
   otherwise the coast is drawn as two halves, one from each row, eased together, and they must meet within LIMIT_MOON_KM near the Moon, LIMIT_WAY_KM on the way.
   A coast over its limits stops the build with its rows named, so that a misread digit is found, not hidden.
+- the parking orbit of Apollo 12 and 14 to 17 ("next": "vented") follows gravity and the steady push of the S-IVB's hydrogen vent (Vented).
+Rows of the Saturn V flight evaluation reports ("guidance") are places and speeds along the rocket's own guidance axes (guidance_state).
 Before the first row the craft rises from the launch pad, and after the last it comes down to the splashdown place, each on a smooth curve over the turning Earth.
 
 A craft is stored from Earth's center, and from the Moon's within MOON_KM of it, as build_moon_paths does. All of it is Calculated (dashed), but where a craft has
@@ -43,6 +45,8 @@ LIMIT_MOON_KM = 200.0       # the most two halves may meet apart within MOON_KM 
 LIMIT_WAY_KM = 800.0        # and elsewhere
 STEP = 60.0                 # seconds between the places kept of a coast; cubic between them, under a meter off
 EASE_LEAST = 1800.0
+VENT_MOST = 1.5e-6          # km/s2: the most push of the S-IVB's vent that a parking orbit may need (the reports' graphs show 0.0003 to 0.0016 m/s2)
+VENT_MISS_KM = 5.0          # and the most that the orbit with it may miss the printed place at its end
 GROUND_LEAST_KM = 1727.0    # the Moon's lowest ground is about 1,728.6 km from its center (LOLA, in the South Pole-Aitken basin); a coast may not go below         # two halves are eased together over at least this many seconds
 DAY = 86400.0
 
@@ -126,6 +130,19 @@ def sampled(t0, state, t1):
     return times, np.array(states)
 
 
+def pushed(t0, state, t1, push):
+    """As sampled, with a steady push along the way the craft goes, km/s2: given at the middle of each step."""
+    n = max(1, int(np.ceil(abs(t1 - t0) / STEP)))
+    times = np.linspace(t0, t1, n + 1)
+    states = [np.asarray(state, float)]
+    for a, b in zip(times, times[1:]):
+        middle = (a + b) / 2
+        s = mg.follow(a, states[-1], middle, EARTH)
+        s = np.r_[s[:3], s[3:] * (1 + push * (b - a) / np.linalg.norm(s[3:]))]
+        states.append(mg.follow(middle, s, b, EARTH))
+    return times, np.array(states)
+
+
 def hermite(t, ta, pa, va, tb, pb, vb):
     """The cubic from place and speed at ta to place and speed at tb, at times t (an array)."""
     h = tb - ta
@@ -188,6 +205,21 @@ def row_state(m, row):
         r = np.linalg.norm(sp.georec(np.radians(pad["lon"]), np.radians(pad["lat"]), 0.0, mg.EARTH_KM, mg.EARTH_FLATTENING)) + row["alt_nmi"] * mg.KM_PER_NMI
         s = np.r_[s[:3] * r / np.linalg.norm(s[:3]), s[3:]]
     return t, to_earth(s, t, body), body
+
+
+def guidance_state(m, row):
+    """(time, state from Earth's center, EARTH) of a row that a Saturn V flight evaluation report prints along the rocket's guidance axes, PACSS-13: from Earth's center,
+    x along the vertical (square to the ellipsoid) of the launch pad, z level toward the launch azimuth, y = z cross x, all three held still in space from the
+    guidance reference release, some 17 s before range zero. Proved 2026-12-22: the insertions turned so are within 0.001 degrees of the places that the same reports
+    print as latitude and longitude, in place and in heading, for all five flights."""
+    zero, axes, pad = mg.et(m["rangeZeroUtc"]), m["guidanceAxes"], m["launchPad"]
+    lat, lon, azimuth = np.radians([pad["lat"], pad["lon"], axes["azimuth"]])
+    up = np.array([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)])
+    east = np.array([-np.sin(lon), np.cos(lon), 0.0])
+    z = np.cos(azimuth) * np.cross(up, east) + np.sin(azimuth) * east
+    turn = mg.to_equator().T @ mg.earth_turn(zero + axes["referenceRelease"]) @ np.c_[up, np.cross(z, up), z]
+    own = row["guidance"]
+    return zero + mg.seconds_of(row["get"]), np.r_[turn @ np.array(own["m"]) / 1000, turn @ np.array(own["ms"]) / 1000], EARTH
 
 
 EARTH_SPIN = 7.2921159e-5
@@ -381,6 +413,35 @@ class Coast:
         return (1 - w) * self.halves[0].at(t) + w * self.halves[1].at(t)
 
 
+class Vented(Coast):
+    """The parking orbit of a Saturn V's third stage, whose hydrogen tank was vented backward all the time to keep the fuel settled: gravity, and one steady push along
+    the way it goes, found so that the stage is as far along at the next row as it is printed. Gravity alone leaves it 69 to 113 km ahead there and 10 to 15 km too low
+    (Apollo 12 and 14 to 17); the push, 0.7 to 0.9 mm/s2, sets both right. The reports draw it as it was, stronger at first (0.0016 to 0.0004 m/s2, Apollo 15). What is
+    left, under 3 km, is eased in between the path followed on from the first row and that followed back from the second."""
+    def __init__(self, ta, sa, tb, sb, names):
+        self.ta, self.sa, self.tb, self.sb, self.names, self.near = ta, sa, tb, sb, names, False
+        self.turns = turns(ta, sa, tb)
+        self.start_ms = self.end_ms = float("nan")
+        along = sb[3:] / np.linalg.norm(sb[3:])
+        miss = lambda push: pushed(ta, sa, tb, push)[1][-1] - sb
+        (a, ma), (b, mb) = (0.0, miss(0.0)), (1e-6, miss(1e-6))
+        self.alone_km = float(np.linalg.norm(ma[:3]))
+        for _ in range(6):
+            if abs(mb[:3] @ along) < 0.01:
+                break
+            a, ma, b = b, mb, b - (mb[:3] @ along) * (b - a) / ((mb - ma)[:3] @ along)
+            mb = miss(b)
+        self.push, self.miss_km, miss_ms = b, float(np.linalg.norm(mb[:3])), 1000 * float(np.linalg.norm(mb[3:]))
+        if not 0 < self.push < VENT_MOST or self.miss_km > VENT_MISS_KM:
+            raise SystemExit(f"{names[0]} -> {names[1]}: a push of {1e6 * self.push:.2f} mm/s2 arrives {self.miss_km:.1f} km off: stop.")
+        self.halves = (Samples(*pushed(ta, sa, tb, self.push)), Samples(*pushed(tb, sb, ta, self.push)))
+        self.samples, self.ease = None, (ta + (tb - ta) / 4, tb - (tb - ta) / 4)
+        t = np.linspace(*self.ease, 201)
+        self.meet_km = float(np.linalg.norm(self.halves[0].at(t) - self.halves[1].at(t), axis=1).max())
+        self.way = (f"in the parking orbit, {self.turns:.1f} times round: gravity and a steady push of {1e6 * self.push:.2f} mm/s2 from the vent, arriving {self.miss_km:.1f} km and "
+                    f"{miss_ms:.1f} m/s from the row ({self.alone_km:.0f} km under gravity alone); two halves eased together")
+
+
 class Powered:
     """A burn, or the launch between its rows: the cubic from one row's place and speed to the next's."""
     def __init__(self, ta, sa, tb, sb, names):
@@ -463,9 +524,11 @@ def state_at(m, row, built):
     if "followedFrom" in row:
         # a moment with no row, in a coast: the craft followed there from a row under gravity alone (the parking orbit's insertion, back from the next burn)
         source = next(r for r in m["rows"] if r["event"] == row["followedFrom"])
-        ts, ss, _ = row_state(m, source)
+        ts, ss, _ = state_at(m, source, built)
         t = mg.et(m["rangeZeroUtc"]) + mg.seconds_of(row["get"])
         return t, propagate(ts, ss, t), EARTH
+    if "guidance" in row:
+        return guidance_state(m, row)
     if "stateOf" not in row:
         return row_state(m, row)
     t = mg.et(m["rangeZeroUtc"]) + mg.seconds_of(row["get"])
@@ -580,7 +643,7 @@ def build_craft(m, craft, built, place):
                     pieces.append(inside[k // 2])
                     print(f"  {inside[k // 2].names[0]:42} -> {inside[k // 2].names[1]:42} {inside[k // 2].way}", flush=True)
             continue
-        piece = Powered(ta, sa, tb, sb, names) if how == "powered" else Coast(ta, sa, tb, sb, names)
+        piece = {"powered": Powered, "vented": Vented}.get(how, Coast)(ta, sa, tb, sb, names)
         pieces.append(piece)
         print(f"  {names[0]:42} -> {names[1]:42} {piece.way}" + (f": start {piece.start_ms:.2f} m/s, end {piece.end_ms:.2f} m/s, halves apart {piece.meet_km:.1f} km"
                                                                    if isinstance(piece, Coast) else ""), flush=True)
@@ -717,11 +780,18 @@ def write_credits(m, place, report, unused=()):
             continue
         lines.append(f"| {', '.join(names[c] for c in crew_of(r))} | {r['event']} | {r['body']} | {r['get']} | {r['lat']} | {r['lon']} | {r['alt_nmi']:,} | {r['v_fps']:,} | {r['fpa']} | {r['hdg']} | "
                      f"{r['page']} | {r['read']} | {used} |")
+    guided = [r for r in m["rows"] if "guidance" in r]
+    if guided:
+        axes = m["guidanceAxes"]
+        lines += ["", f"The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up at the launch pad, z level toward {axes['azimuth']} degrees east of north, y = z cross x, held "
+                      f"still in space from {axes['referenceRelease']} s ({axes['source']}). Places in m, speeds in m/s:", "",
+                  "| Event | x | y | z | Speed x | Speed y | Speed z |", "|---|---|---|---|---|---|---|"]
+        lines += [f"| {r['event']} ({r['get']}) | " + " | ".join(f"{v:,}" for v in (*r["guidance"]["m"], *r["guidance"]["ms"])) + " |" for r in guided]
     lines += ["", "## How each part was made", "", "| Craft | From | To | How | Start speed changed | Arrival off the printed speed | Halves apart |", "|---|---|---|---|---|---|---|"]
     for craft, pieces in report:
         for p in pieces:
             if isinstance(p, Coast):
-                start = f"{p.start_ms:.1f} m/s" if np.isfinite(p.start_ms) else "not tried (in orbit)" if p.turns > 1 else "does not converge"
+                start = "" if isinstance(p, Vented) else f"{p.start_ms:.1f} m/s" if np.isfinite(p.start_ms) else "not tried (in orbit)" if p.turns > 1 else "does not converge"
                 end = f"{p.end_ms:.1f} m/s" if np.isfinite(p.end_ms) else ""
                 lines.append(f"| {craft['name']} | {p.names[0]} | {p.names[1]} | {p.way} | {start} | {end} | {p.meet_km:,.1f} km apart |")
             else:

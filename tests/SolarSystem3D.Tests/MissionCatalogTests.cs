@@ -126,7 +126,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
         {
             var expected = e.Name switch
             {
-                "Launch" when m.Id is "change3" or "change4" or "change5" or "change6" => TimeSpan.FromMinutes(30), // from the pad itself, half round Earth: time to see the climb
+                "Launch" when m.Id is "change3" or "change4" or "change5" or "change6" || m.Id.StartsWith("apollo", StringComparison.Ordinal) => TimeSpan.FromMinutes(30), // from the pad itself, round Earth: time to see the climb
                 "Jupiter" or "Saturn" or "Uranus" or "Neptune" => TimeSpan.FromDays(1.5),
                 "Venus" or "Venus again" or "Earth" or "Arrival at Saturn" or "First dive inside the rings" => TimeSpan.FromDays(1.5), // Cassini's planets
                 "Earth again" or "Mars" or "Earth, the third time" => TimeSpan.FromDays(1.5), // Galileo and Rosetta

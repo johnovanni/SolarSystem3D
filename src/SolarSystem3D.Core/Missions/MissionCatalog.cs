@@ -169,7 +169,7 @@ public static class MissionCatalog
     /// <summary>Around the launch, 6 hours either way: long enough to watch Earth fall away behind the craft.</summary>
     private static readonly TimeSpan LaunchSlow = TimeSpan.FromHours(6);
 
-    /// <summary>The climb of a Moon craft from its launch pad to where its rocket lets it go, which takes 19 to 40 minutes.</summary>
+    /// <summary>The climb of a Moon craft from its launch pad to where its rocket lets it go, which takes 19 to 40 minutes; Apollo is in orbit after 12.</summary>
     private static readonly TimeSpan ClimbSlow = TimeSpan.FromMinutes(30);
 
     private static readonly TimeSpan PlanetSlow = TimeSpan.FromDays(1.5), MoonSlow = TimeSpan.FromHours(3), OtherSlow = TimeSpan.FromDays(10);
@@ -830,7 +830,7 @@ public static class MissionCatalog
         // Apollo 8. Every time is the report's (MSC-PA-R-69-1) from range zero, 12:51:00 UTC; every fact is listed in APOLLO8-CREDITS.md under "Event sources".
         new Mission("apollo8", "Apollo 8", MoonGroup, "NASA", Utc("1968-12-21 12:51:00"), -908, Array.AsReadOnly(new[]
         {
-            Launch("1968-12-21 12:51:01", "A Saturn V lifted off from Florida at 12:51 UTC with Frank Borman, Jim Lovell and Bill Anders: the first people to go to the Moon."),
+            FromThePad("1968-12-21 12:51:01", "A Saturn V lifted off from Florida at 12:51 UTC with Frank Borman, Jim Lovell and Bill Anders: the first people to go to the Moon."),
             Event("Toward the Moon", "1968-12-21 15:41:37", "Over the Pacific, the third stage fires again for five minutes, and Apollo 8 leaves Earth's orbit for the Moon.",
                 DaySlow, "the burn", "399"),
             Event("Into orbit", "1968-12-24 09:59:20", "Behind the Moon, out of touch with Earth, Apollo 8 fires its engine for four minutes and goes into an orbit of about 306 by 111 km.",
@@ -850,7 +850,7 @@ public static class MissionCatalog
         // Apollo 10. Every time is the report's (MSC-00126) from range zero, 16:49:00 UTC; every fact is listed in APOLLO10-CREDITS.md under "Event sources".
         new Mission("apollo10", "Apollo 10", MoonGroup, "NASA", Utc("1969-05-18 16:49:00"), -910, Array.AsReadOnly(new[]
         {
-            Launch("1969-05-18 16:49:01", "A Saturn V lifted off from Florida at 16:49 UTC with Tom Stafford, John Young and Gene Cernan, to rehearse a landing without landing."),
+            FromThePad("1969-05-18 16:49:01", "A Saturn V lifted off from Florida at 16:49 UTC with Tom Stafford, John Young and Gene Cernan, to rehearse a landing without landing."),
             Event("Toward the Moon", "1969-05-18 19:22:27", "Over Australia, the third stage fires again for six minutes, and Apollo 10 leaves Earth's orbit for the Moon.",
                 DaySlow, "the burn", "399"),
             Event("Into orbit", "1969-05-21 20:44:54", "Behind the Moon, out of touch with Earth, the engine fires for six minutes, and Charlie Brown and Snoopy are caught by the Moon.",
@@ -883,7 +883,7 @@ public static class MissionCatalog
         // Apollo 11. Every time is the report's (MSC-00171) from range zero, 13:32:00 UTC; every fact is listed in APOLLO11-CREDITS.md under "Event sources".
         new Mission("apollo11", "Apollo 11", MoonGroup, "NASA", Utc("1969-07-16 13:32:00"), -911, Array.AsReadOnly(new[]
         {
-            Launch("1969-07-16 13:32:01", "A Saturn V lifted off from Florida at 13:32 UTC with Neil Armstrong, Buzz Aldrin and Michael Collins."),
+            FromThePad("1969-07-16 13:32:01", "A Saturn V lifted off from Florida at 13:32 UTC with Neil Armstrong, Buzz Aldrin and Michael Collins."),
             Event("Toward the Moon", "1969-07-16 16:16:16", "Over the Pacific, the third stage fires again for six minutes, and Apollo 11 leaves Earth's orbit for the Moon.",
                 DaySlow, "the burn", "399"),
             Event("Into orbit", "1969-07-19 17:21:50", "Behind the Moon, out of touch with Earth, the engine fires for six minutes, and Columbia and Eagle are caught by the Moon.",
@@ -918,7 +918,9 @@ public static class MissionCatalog
         // Apollo 12. Every time is the report's (MSC-01855) from range zero, 16:22:00 UTC; every fact is listed in APOLLO12-CREDITS.md under "Event sources".
         new Mission("apollo12", "Apollo 12", MoonGroup, "NASA", Utc("1969-11-14 16:22:00"), -912, Array.AsReadOnly(new[]
         {
-            Launch("1969-11-14 19:15:04", "Struck twice by lightning after it lifted off at 16:22 UTC, Apollo 12 heads for the Moon. The path starts after the burn toward it."),
+            FromThePad("1969-11-14 16:22:01", "A Saturn V lifted off from Florida in the rain at 16:22 UTC with Pete Conrad, Dick Gordon and Alan Bean. Two bolts of lightning struck it."),
+            Event("Toward the Moon", "1969-11-14 19:09:23", "Over the Pacific, the third stage fires again for six minutes, and Apollo 12 leaves Earth's orbit for the Moon.",
+                DaySlow, "the burn", "399"),
             Event("Into orbit", "1969-11-18 03:47:23", "Behind the Moon, the engine fires for six minutes, and Yankee Clipper and Intrepid are caught by the Moon.",
                 SmallOrbitSlow, "the Moon", "301"),
             Intrepid(Event("Intrepid undocks", "1969-11-19 04:16:03", "Intrepid, with Pete Conrad and Alan Bean, undocks from Yankee Clipper, where Dick Gordon stays in orbit.",
@@ -953,7 +955,7 @@ public static class MissionCatalog
         // Apollo 13. Every time is the report's (MSC-02680) from range zero, 19:13:00 UTC; every fact is listed in APOLLO13-CREDITS.md under "Event sources".
         new Mission("apollo13", "Apollo 13", MoonGroup, "NASA", Utc("1970-04-11 19:13:00"), -913, Array.AsReadOnly(new[]
         {
-            Launch("1970-04-11 19:13:01", "A Saturn V lifted off from Florida at 19:13 UTC with Jim Lovell, Jack Swigert and Fred Haise, bound for Fra Mauro on the Moon."),
+            FromThePad("1970-04-11 19:13:01", "A Saturn V lifted off from Florida at 19:13 UTC with Jim Lovell, Jack Swigert and Fred Haise, bound for Fra Mauro on the Moon."),
             Event("Toward the Moon", "1970-04-11 21:48:46", "Over the Pacific, the third stage fires again for six minutes, and Apollo 13 leaves Earth's orbit for the Moon.",
                 DaySlow, "the burn", "399"),
             Event("An oxygen tank fails", "1970-04-14 03:07:54", "An oxygen tank in the service module bursts and blows a panel off. The landing is called off, and Aquarius becomes the lifeboat.",
@@ -981,7 +983,9 @@ public static class MissionCatalog
         // Apollo 14. Every time is the report's (MSC-04112) from range zero, 21:03:02 UTC; every fact is listed in APOLLO14-CREDITS.md under "Event sources".
         new Mission("apollo14", "Apollo 14", MoonGroup, "NASA", Utc("1971-01-31 21:03:02"), -914, Array.AsReadOnly(new[]
         {
-            Launch("1971-01-31 23:37:34", "After a 40-minute hold for the weather, Apollo 14 lifted off at 21:03 UTC. The path starts after the burn toward the Moon."),
+            FromThePad("1971-01-31 21:03:03", "After a 40-minute hold for the weather, a Saturn V lifted off from Florida at 21:03 UTC with Alan Shepard, Stuart Roosa and Edgar Mitchell."),
+            Event("Toward the Moon", "1971-01-31 23:31:34", "Over Australia, the third stage fires again for six minutes, and Apollo 14 leaves Earth's orbit for the Moon.",
+                DaySlow, "the burn", "399"),
             Event("Into orbit", "1971-02-04 06:59:43", "Behind the Moon, the engine fires for six minutes, and Kitty Hawk and Antares are caught by the Moon.",
                 SmallOrbitSlow, "the Moon", "301"),
             Event("A lower orbit", "1971-02-04 11:13:55", "With Antares still docked, Kitty Hawk lowers both craft's orbit, to save the lander's fuel for the landing.",
@@ -1016,7 +1020,9 @@ public static class MissionCatalog
         // Apollo 15. Every time is the report's from range zero, 13:34:00 UTC; every fact is listed in APOLLO15-CREDITS.md under "Event sources".
         new Mission("apollo15", "Apollo 15", MoonGroup, "NASA", Utc("1971-07-26 13:34:00"), -915, Array.AsReadOnly(new[]
         {
-            Launch("1971-07-26 16:30:04", "Apollo 15 lifted off at 13:34 UTC with Scott, Worden and Irwin. The path starts after the burn toward the Moon."),
+            FromThePad("1971-07-26 13:34:01", "A Saturn V lifted off from Florida at 13:34 UTC with David Scott, Alfred Worden and James Irwin, and the first car for the Moon."),
+            Event("Toward the Moon", "1971-07-26 16:24:03", "Over the Pacific, the third stage fires again for six minutes, and Apollo 15 leaves Earth's orbit for the Moon.",
+                DaySlow, "the burn", "399"),
             Event("Into orbit", "1971-07-29 20:05:47", "Behind the Moon, the engine fires for six and a half minutes, and Endeavour and Falcon are caught by the Moon.",
                 SmallOrbitSlow, "the Moon", "301"),
             Event("A lower orbit", "1971-07-30 00:13:49", "With Falcon still docked, Endeavour lowers both craft's orbit to 18 km at its lowest, to save the lander's fuel.",
@@ -1055,7 +1061,9 @@ public static class MissionCatalog
         // Apollo 16. Every time is the report's (MSC-07230) from range zero, 17:54:00 UTC; every fact is listed in APOLLO16-CREDITS.md under "Event sources".
         new Mission("apollo16", "Apollo 16", MoonGroup, "NASA", Utc("1972-04-16 17:54:00"), -916, Array.AsReadOnly(new[]
         {
-            Launch("1972-04-16 20:33:28.1", "Apollo 16 lifted off at 17:54 UTC with Young, Mattingly and Duke. The path starts after the burn toward the Moon."),
+            FromThePad("1972-04-16 17:54:01", "A Saturn V lifted off from Florida at 17:54 UTC with John Young, Ken Mattingly and Charles Duke, bound for the Moon's highlands."),
+            Event("Toward the Moon", "1972-04-16 20:27:37", "Over Australia, the third stage fires again for six minutes, and Apollo 16 leaves Earth's orbit for the Moon.",
+                DaySlow, "the burn", "399"),
             Event("Into orbit", "1972-04-19 20:22:28", "Behind the Moon, the engine fires for six minutes, and Casper and Orion are caught by the Moon.",
                 SmallOrbitSlow, "the Moon", "301"),
             Event("A lower orbit", "1972-04-20 00:27:45", "With Orion still docked, Casper lowers both craft's orbit to 20 km at its lowest, to save the lander's fuel.",
@@ -1092,7 +1100,9 @@ public static class MissionCatalog
         // Apollo 17. Every time is the report's (JSC-07904) from range zero, 05:33:00 UTC; every fact is listed in APOLLO17-CREDITS.md under "Event sources".
         new Mission("apollo17", "Apollo 17", MoonGroup, "NASA", Utc("1972-12-07 05:33:00"), -917, Array.AsReadOnly(new[]
         {
-            Launch("1972-12-07 08:51:28.1", "Apollo 17 lifted off at night, at 05:33 UTC, with Cernan, Evans and Schmitt. The path starts after the burn toward the Moon."),
+            FromThePad("1972-12-07 05:33:01", "A Saturn V lifted off from Florida at night, at 05:33 UTC, with Eugene Cernan, Ronald Evans and Harrison Schmitt: the last Apollo to the Moon."),
+            Event("Toward the Moon", "1972-12-07 08:45:37", "Over the Caribbean Sea, the third stage fires again for six minutes, and Apollo 17 leaves Earth's orbit for the Moon.",
+                DaySlow, "the burn", "399"),
             Event("Into orbit", "1972-12-10 19:47:23", "Behind the Moon, the engine fires for six and a half minutes, and America and Challenger are caught by the Moon.",
                 SmallOrbitSlow, "the Moon", "301"),
             Event("A lower orbit", "1972-12-11 00:04:37", "With Challenger still docked, America lowers both craft's orbit to 27 km at its lowest, to save the lander's fuel.",
@@ -1353,7 +1363,7 @@ public static class MissionCatalog
     private static MissionEvent Launch(string utc, string message) => Event("Launch", utc, message, LaunchSlow, "launch", "399");
 
     /// <summary>
-    /// A launch whose path starts on the pad and goes half round Earth before it leaves: time to see the climb. At the usual pace of a launch it would swing round Earth in a second, and
+    /// A launch whose path starts on the pad and goes round Earth, half a turn (Chang'e) or up to two (Apollo), before it leaves: time to see the climb. At the usual pace of a launch it would swing round Earth in a second, and
     /// the camera, which looks from the side that the craft leaves toward, would find it behind Earth.
     /// </summary>
     private static MissionEvent FromThePad(string utc, string message) => Event("Launch", utc, message, ClimbSlow, "launch", "399");

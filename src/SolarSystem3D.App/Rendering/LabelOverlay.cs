@@ -115,7 +115,9 @@ public sealed class LabelOverlay
         const double gap = CraftRingSize / 2 + 5;
         double w = WidthOf(name, CraftFontSize), h = CraftFontSize + 4 + 2 * BackingPadY;
         double y = Math.Clamp(comesFromLeft is null ? p.Y - h / 2 : p.Y + 2, 0, Math.Max(0, _canvas.ActualHeight - h));
-        var cube = new Rect(_canvas.ActualWidth - ViewCubeSize, _canvas.ActualHeight - ViewCubeSize, ViewCubeSize, ViewCubeSize);
+        // Drawn, the name is up to a pixel taller than counted here, so it keeps two pixels off.
+        const double cubeRoom = ViewCubeSize + 2;
+        var cube = new Rect(_canvas.ActualWidth - cubeRoom, _canvas.ActualHeight - cubeRoom, cubeRoom, cubeRoom);
         double left = p.X - gap - w;
         double x = p.X + gap + w > _canvas.ActualWidth || new Rect(p.X + gap, y, w, h).IntersectsWith(cube) || (comesFromLeft == true && left >= 0) ? left : p.X + gap;
         var rect = new Rect(x, y, w, h);
