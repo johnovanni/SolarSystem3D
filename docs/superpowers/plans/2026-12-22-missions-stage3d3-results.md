@@ -1,6 +1,6 @@
 # Missions stage 3D part 3 results: Chang'e
 
-**Date:** 2026-12-22. **Branch:** `missions-change`, on this computer only: nothing is pushed. Part 3 of the plan for the Moon (`2026-12-21-missions-stage3d-moon.md`), built after you said
+**Date:** 2026-12-22. **Branch:** `missions-change`, tried by you ("It works, push it"), merged into `main` and pushed to GitHub on 2026-12-22. No release yet. Part 3 of the plan for the Moon (`2026-12-21-missions-stage3d-moon.md`), built after you said
 "Start Chang'e", within the limits you approved on 2026-12-21.
 
 The Missions tab now has forty-three missions, seventeen of them under **"The Moon"**. New are China's four landers: **Chang'e 3, 4, 5 and 6**.
@@ -123,7 +123,7 @@ round orbit, 156 x 210 km where 200 is published, which its credits say; and one
 
 ## What I did not check
 
-- **I have not used the app by hand.** Everything was checked by tests and by pictures the app drew. Your try is the first with real clicks.
+- **I have not used the app by hand.** Everything was checked by tests and by pictures the app drew. Your tries were the first with real clicks, and found the two faults above.
 - **The other 39 missions** were not played through again. The tests cover them, but the changed rules (when the panel goes over to a landing, and how the whole path at the Moon is framed)
   also touch the Apollo missions, and in theory Chandrayaan-3.
 - **Many Chinese figures** were read by machine translation, as said above.
