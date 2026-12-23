@@ -1,4 +1,5 @@
 using AstroCore.Astronomy;
+using SolarSystem3D.Core.Globes;
 
 namespace SolarSystem3D.Core.Missions;
 
@@ -98,7 +99,29 @@ public sealed class MissionLine
     public IReadOnlyList<Vector3d> Future => _future;
 
     /// <summary>Whether the line is drawn over the turning ground of the planet that the craft lands on: from where the <see cref="LandingView"/> begins.</summary>
-    public bool TurnsWithTheGround => _ground is not null && _groundJd >= _landing!.FromJd;
+    public bool TurnsWithTheGround => EndedAt is null && _ground is not null && _groundJd >= _landing!.FromJd;
+
+    /// <summary>
+    /// Whether the craft's last path stays after its end, for a craft that ended at a planet or moon while the mission goes on with another one: an ascent stage that struck the Moon.
+    /// It stays as it was at the end, and if the craft struck the ground it turns with that, so that it goes on ending at the place struck. Without, nothing is drawn after the end.
+    /// </summary>
+    public bool StaysAfterTheEnd { get; set; }
+
+    /// <summary>The body that the craft ended at, while its last path is drawn after its end (<see cref="StaysAfterTheEnd"/>); null otherwise.</summary>
+    public string? EndedAt { get; private set; }
+
+    /// <summary>How much higher than the body's greatest radius, as a part of it, a path may end and still have struck the ground: the real ground is not the app's smooth ball.</summary>
+    private const double StruckWithin = 0.005;
+
+    /// <summary>How far the ground of the body that the craft struck has turned since, as a matrix in the ecliptic, or null if it ended above the ground or at a planet without one.</summary>
+    private Matrix3d? TurnSinceTheEnd(string bodyId, double jdNow)
+    {
+        if (_landing is not null || bodyId is "599" or "699" or "799" or "899" || !GlobeCatalog.TryGet(bodyId, out var globe)) return null;
+        double end = _track.EndJd, km = _track.RelativeAt(end).Length * GlobeGeometry.AuKm;
+        if (km > globe.EquatorialKm * (1 + StruckWithin)) return null;
+        Matrix3d Axes(double jd) => globe.Rotation.BodyFixedToEcliptic(LandingSite.UtcOf(jd));
+        return Axes(jdNow) * Axes(end).Transpose();
+    }
 
     /// <summary>How many times the line was built.</summary>
     internal int Builds { get; private set; }
@@ -158,6 +181,8 @@ public sealed class MissionLine
     {
         double jdClock = jdNow;
         jdNow = onPathJd ?? jdNow;
+        EndedAt = StaysAfterTheEnd && jdNow > _track.EndJd && _landing is not { HasGround: true } && _track.CenterIdAt(_track.EndJd) is var last && last != PathLines.SunId ? last : null;
+        if (EndedAt is not null) jdNow = _track.EndJd;
         var part = PartAt(jdNow);
         if (part == Part.Flying && !_track.Covers(jdNow))
         {
@@ -190,8 +215,18 @@ public sealed class MissionLine
             (_ground, _groundJd) = (_landing.ShownGroundAt(jdNow), jdNow);
             view = view with { Eye = _ground.Value.Transpose() * view.Eye };
         }
-        else _ground = null;
-        Placed = placed;
+        else if (EndedAt == frame && TurnSinceTheEnd(frame, jdClock) is { } turned)
+        {
+            changed |= _ground is null || jdClock != _groundJd;
+            (_ground, _groundJd) = (turned, jdClock);
+            view = view with { Eye = turned.Transpose() * view.Eye };
+        }
+        else
+        {
+            changed |= _ground is not null;
+            _ground = null;
+        }
+        Placed = EndedAt is null ? placed : null;
         double moved = (craft - _builtAt).Length, away = (craft - view.Eye).Length;
         bool craftShows = moved > 0 && !(moved <= Shows * away);
         bool viewChanged = (view.Eye - _builtFor.Eye).Length > ViewChange * _clearance ||

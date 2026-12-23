@@ -155,6 +155,7 @@ public sealed class MissionSession
             case MissionState.Flying: passed = track!.CenterIdAt(jdTT); break;
             case MissionState.InOrbit: passed = track!.GapCenterIdAt(jdTT); break;
             case MissionState.Landed: passed = Following!.Landing!.BodyId; break;
+            case MissionState.AfterEnd: passed = track!.CenterIdAt(track.EndJd); break;
             default: return PathFrame.Sun;
         }
         return passed != PathLines.SunId && (center.Id == passed || center.Parent?.Id == passed) ? PathFrame.Flyby : PathFrame.Sun;

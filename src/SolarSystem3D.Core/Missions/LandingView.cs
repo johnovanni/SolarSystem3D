@@ -143,6 +143,9 @@ public sealed class LandingView
     /// <summary>When the view from the side begins, as a TT Julian date.</summary>
     internal double FromJd { get; }
 
+    /// <summary>Whether it ends on ground (<see cref="LandingSite.HasGround"/>).</summary>
+    internal bool HasGround => _site.HasGround;
+
     /// <summary>The touchdown (<see cref="LandingSite.LandedFromJd"/>).</summary>
     internal double LandedJd { get; }
 
