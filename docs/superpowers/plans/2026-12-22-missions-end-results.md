@@ -1,6 +1,6 @@
 # The end of a mission: one path, and it stays
 
-**Date:** 2026-12-22. **Branch:** `missions-end`, on this computer only: nothing is pushed.
+**Date:** 2026-12-22 and 23. **Branch:** `missions-end`, tried by you ("It works, push it"), merged into `main` and pushed to GitHub on 2026-12-23; released as v1.6.0.
 
 You found both on Apollo 8 and Apollo 11: "Apollo 8 loses the flight path to splashdown, which is different than Apollo 11's flight path to splashdown", and "Apollo 11 should only have one by splashdown".
 
@@ -249,6 +249,7 @@ meet. They led me to the places in the table above, and now find none. The rebui
 
 - Nobody has used the app by hand with this. The app drew three moments as pictures (yours on Artemis II, Cassini on July 17, 2004, and Ebb going into orbit), and they look right. The other places were
   checked by numbers only, not by eye.
-- The play-through tests of speed and smoothness on screen were not run again; the paths have about as many curves as before.
+- **How smoothly it plays was checked afterwards,** before the release: the twenty new or changed missions, played from start to end. Nineteen pass. Akatsuki's cruise is at 1.71 times Voyager 2's
+  frame time (limit 1.5; 9.8 ms for 95 in 100 frames, limit 13), as it was before these changes (1.68 to 1.76 in part 2).
 - NASA's pages on the hand flying and on the correction burn were read only as search results, not opened.
 - Where Orion really was between 04:30 and 15:00 on April 5 is not published. The dashed path is a calculation.

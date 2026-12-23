@@ -1,6 +1,6 @@
 # Missions stage 3D part 3 results: Chang'e
 
-**Date:** 2026-12-22. **Branch:** `missions-change`, tried by you ("It works, push it"), merged into `main` and pushed to GitHub on 2026-12-22. No release yet. Part 3 of the plan for the Moon (`2026-12-21-missions-stage3d-moon.md`), built after you said
+**Date:** 2026-12-22. **Branch:** `missions-change`, tried by you ("It works, push it"), merged into `main` and pushed to GitHub on 2026-12-22; released as v1.6.0 on 2026-12-23. Part 3 of the plan for the Moon (`2026-12-21-missions-stage3d-moon.md`), built after you said
 "Start Chang'e", within the limits you approved on 2026-12-21.
 
 The Missions tab now has forty-three missions, seventeen of them under **"The Moon"**. New are China's four landers: **Chang'e 3, 4, 5 and 6**.
