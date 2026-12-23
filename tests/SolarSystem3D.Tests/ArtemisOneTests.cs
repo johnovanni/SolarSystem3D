@@ -78,8 +78,13 @@ public class ArtemisOneTests(ITestOutputHelper output)
                 var line = new MissionLine(track, Craft.BodyPositionAt);
                 line.Update(jd + 30 * step, frame == "399" ? PathFrame.Sun : PathFrame.Flyby, Vector3d.Zero, new PathView(new Vector3d(0, 0, 0.01), 1000));
                 var points = line.Past.Concat(line.Future).ToList();
+                // Between two dashes there is a space: only where the path is dashed.
+                var dashed = (from s in track.Stretches where s.Label != PathLabel.Tracked
+                              from n in Enumerable.Range(0, 101) let t = s.Start + (s.End - s.Start) * n / 100
+                              select Craft.PositionAt(t) - Sky.Body(line.FrameBodyId!).PositionAt(t)).ToList();
+                bool Dashed(Vector3d a, Vector3d b) => new[] { a, b }.All(p => dashed.Any(d => (d - p).Length * AuKm < 100));
                 for (int k = 2; k + 1 < points.Count; k += 2)
-                    Assert.True((points[k] - points[k - 1]).Length * AuKm <= 10, $"{frame} ({line.FrameBodyId}): {(points[k] - points[k - 1]).Length * AuKm:F1} km between pieces {k / 2 - 1} and {k / 2} of {points.Count / 2}, past {line.Past.Count / 2}");
+                    Assert.True((points[k] - points[k - 1]).Length * AuKm <= 10 || Dashed(points[k - 1], points[k]), $"{frame} ({line.FrameBodyId}): {(points[k] - points[k - 1]).Length * AuKm:F1} km between pieces {k / 2 - 1} and {k / 2} of {points.Count / 2}, past {line.Past.Count / 2}");
             }
         }
     }

@@ -10,7 +10,10 @@ Earth's air. Horizons chains 15 of the navigation teams' solutions. One of them,
 by its name a forecast made without a burn (two course corrections were canceled): **dashed** (Predicted).
 
 It is stored from Earth's center, and from the Moon's within 66,000 km of it. Where two solutions meet more than 1 km apart, the hour
-before is **dashed** (Calculated) and eased onto the next.
+before is **dashed** (Calculated) and eased onto the next; so are the places where the file swings from side to side (below).
+
+On April 5 from 01:09 UTC the crew flew Orion by hand for 41 minutes (NASA, "Artemis II Flight Day 4: Crew Completes Manual Piloting Demonstration"). By the later
+solutions that left it 1.8 m/s faster to one side. The solution from 04:30 to 15:00 leaves that out, and has Orion up to 86 km off: it is not used.
 
 ## Sources
 
@@ -19,32 +22,38 @@ before is **dashed** (Calculated) and eased onto the next.
 | -1024 | 2026-04-02 02:00 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
 | -1024 | 2026-04-02 02:28 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Earth |
 | -1024 | 2026-04-02 03:28 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
-| -1024 | 2026-04-02 17:19 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Earth |
-| -1024 | 2026-04-02 18:19 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
-| -1024 | 2026-04-02 22:46 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Earth |
-| -1024 | 2026-04-03 00:04 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-02 09:26 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, between its solutions, under gravity alone | Earth |
+| -1024 | 2026-04-02 10:33 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-02 18:02 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, between its solutions, under gravity alone | Earth |
+| -1024 | 2026-04-02 18:35 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-02 23:35 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, just before the burn to the Moon, under gravity alone | Earth |
+| -1024 | 2026-04-02 23:49 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-02 23:58 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, just after the burn to the Moon, under gravity alone | Earth |
+| -1024 | 2026-04-03 00:11 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-03 15:17 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, between its solutions, under gravity alone | Earth |
+| -1024 | 2026-04-03 15:43 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
 | -1024 | 2026-04-03 17:36 | Predicted | JPL Horizons: NoBurn_Orion_OEM_20260404_2046, a forecast made without a burn | Earth |
 | -1024 | 2026-04-04 11:58 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
-| -1024 | 2026-04-05 01:45 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Earth |
-| -1024 | 2026-04-05 02:45 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
-| -1024 | 2026-04-05 03:30 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Earth |
-| -1024 | 2026-04-05 04:30 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
-| -1024 | 2026-04-05 14:00 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Earth |
-| -1024 | 2026-04-05 15:00 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-05 01:11 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, from before the hand flying to after it, under gravity alone | Earth |
+| -1024 | 2026-04-05 02:51 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-05 04:11 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, the track of the solutions before and after, under gravity: the one here leaves out the push of the hand flying | Earth |
+| -1024 | 2026-04-05 15:21 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
 | -1024 | 2026-04-05 22:59 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Earth |
 | -1024 | 2026-04-05 23:59 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
 | -1024 | 2026-04-06 04:41 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Moon |
-| -1024 | 2026-04-06 16:35 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Moon |
-| -1024 | 2026-04-06 17:35 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Moon |
+| -1024 | 2026-04-06 17:04 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, between its solutions, under gravity alone | Moon |
+| -1024 | 2026-04-06 18:06 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Moon |
+| -1024 | 2026-04-07 09:43 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, between its solutions, under gravity alone | Moon |
+| -1024 | 2026-04-07 10:19 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Moon |
 | -1024 | 2026-04-07 17:23 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
-| -1024 | 2026-04-08 03:39 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Earth |
-| -1024 | 2026-04-08 04:39 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
-| -1024 | 2026-04-08 13:31 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Earth |
-| -1024 | 2026-04-08 14:31 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
-| -1024 | 2026-04-09 08:25 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Earth |
-| -1024 | 2026-04-09 09:25 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
-| -1024 | 2026-04-09 18:56 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet | Earth |
-| -1024 | 2026-04-09 19:56 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-08 04:29 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, between its solutions, under gravity alone | Earth |
+| -1024 | 2026-04-08 04:49 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-08 14:23 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, between its solutions, under gravity alone | Earth |
+| -1024 | 2026-04-08 14:39 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-09 08:55 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, between its solutions, under gravity alone | Earth |
+| -1024 | 2026-04-09 09:55 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
+| -1024 | 2026-04-09 19:44 | Calculated | JPL Horizons: NASA/JSC and JPL navigation, between its solutions, under gravity alone | Earth |
+| -1024 | 2026-04-09 20:16 | Tracked | JPL Horizons: NASA/JSC and JPL navigation | Earth |
 
 ## Files
 
@@ -59,22 +68,11 @@ to meet that, and so are parts that come from different solutions. Each move fad
 | Join | What was moved | Moved onto | Size | Fades over |
 |---|---|---|---|---|
 | 2026-04-02 03:28 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 2.1 km | 0.0 days before |
-| 2026-04-02 18:19 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 27.1 km | 0.0 days before |
-| 2026-04-02 23:46 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | 3.0 km | 0.0 days before |
-| 2026-04-03 00:04 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 2.3 km | 0.0 days before |
 | 2026-04-04 11:59 | JPL Horizons: NASA/JSC and JPL navigation, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 901 m | 0.0 days before |
-| 2026-04-05 02:45 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 8.5 km | 0.0 days before |
-| 2026-04-05 04:30 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 96.6 km | 0.0 days before |
-| 2026-04-05 15:00 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 818 km | 0.0 days before |
 | 2026-04-05 23:59 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 3.8 km | 0.0 days before |
-| 2026-04-06 17:35 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Moon | JPL Horizons: NASA/JSC and JPL navigation, from Moon | 12.3 km | 0.0 days before |
-| 2026-04-08 04:39 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 3.9 km | 0.0 days before |
-| 2026-04-08 14:31 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 3.2 km | 0.0 days before |
-| 2026-04-09 09:25 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 12.0 km | 0.0 days before |
-| 2026-04-09 19:56 | JPL Horizons: NASA/JSC and JPL navigation, joined where its solutions meet, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 59.6 km | 0.0 days before |
 | 2026-04-10 06:25 | JPL Horizons: NASA/JSC and JPL navigation, from Earth | JPL Horizons: NASA/JSC and JPL navigation, from Earth | 636 m | 0.2 days before |
 
-Beside a world, 17 more joins were moved by 818 km at most; those of 10 m or less are not in the table.
+Beside a world, 6 more joins were moved by 3.8 km at most; those of 10 m or less are not in the table.
 
 ## Closest approaches
 
@@ -83,6 +81,29 @@ By the files, before any move.
 | World | Time, UTC | In the files | Published | Difference | Where |
 |---|---|---|---|---|---|
 | Moon | 2026-04-06 23:00:46.2 | 8,282 km from the center | 8,282 km | -0.00% | JPL Horizons' notes on -1024: closest approach to Moon center |
+
+
+## Swings taken out
+
+Horizons' file swings the craft to one side and back where one solution gives way to the next, though no engine was running. There it is followed under gravity
+(`tools/missions/steady.py`) from the good places on both sides, the one eased into the other. A burn is left as it is.
+
+| From (UTC) | To | The two sides come within | Moved by at most | From the center of | What it is |
+|---|---|---|---|---|---|
+| 2026-04-02T09:24:51Z | 2026-04-02T10:32:42Z | 11.9 km | 5.9 km | Earth | between its solutions, under gravity alone |
+| 2026-04-02T18:01:42Z | 2026-04-02T18:34:42Z | 2.4 km | 1.2 km | Earth | between its solutions, under gravity alone |
+| 2026-04-02T23:34:00Z | 2026-04-02T23:48:45Z | 0.0 km | 9.8 km | Earth | just before the burn to the Moon, under gravity alone |
+| 2026-04-02T23:57:00Z | 2026-04-03T00:10:00Z | 0.9 km | 0.5 km | Earth | just after the burn to the Moon, under gravity alone |
+| 2026-04-03T15:16:31Z | 2026-04-03T15:42:31Z | 1.3 km | 0.6 km | Earth | between its solutions, under gravity alone |
+| 2026-04-04T09:19:21Z | 2026-04-04T09:46:21Z | 4.6 km | 1.9 km | Earth | between its solutions, under gravity alone |
+| 2026-04-05T01:10:00Z | 2026-04-05T02:50:00Z | 0.9 km | 8.4 km | Earth | from before the hand flying to after it, under gravity alone |
+| 2026-04-05T04:10:00Z | 2026-04-05T15:20:00Z | 1.6 km | 89.5 km | Earth | the track of the solutions before and after, under gravity: the one here leaves out the push of the hand flying |
+| 2026-04-06T17:03:40Z | 2026-04-06T18:05:12Z | 11.9 km | 6.0 km | Moon | between its solutions, under gravity alone |
+| 2026-04-07T09:42:45Z | 2026-04-07T10:18:03Z | 6.8 km | 3.0 km | Moon | between its solutions, under gravity alone |
+| 2026-04-08T04:28:33Z | 2026-04-08T04:48:12Z | 3.8 km | 1.8 km | Earth | between its solutions, under gravity alone |
+| 2026-04-08T14:22:18Z | 2026-04-08T14:38:27Z | 3.2 km | 1.4 km | Earth | between its solutions, under gravity alone |
+| 2026-04-09T08:54:15Z | 2026-04-09T09:54:29Z | 11.6 km | 5.8 km | Earth | between its solutions, under gravity alone |
+| 2026-04-09T19:42:52Z | 2026-04-09T20:14:52Z | 4.2 km | 3.1 km | Earth | between its solutions, under gravity alone |
 
 ## Where the worlds are
 
