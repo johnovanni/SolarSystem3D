@@ -88,7 +88,7 @@ public static class GlobeCatalog
             SurfaceMapOnlyWithNames: true,
             CaptionWithoutNames: "Venus is covered in cloud and looks nearly plain pale yellow to the eye. No full map of its ultraviolet " +
                                  "cloud patterns exists. Turn on Feature names to see the surface by radar (Magellan).",
-            HasBlackAreas: true, OwnLight: 0.5);
+            HasBlackAreas: true, OwnLight: 0.15);
     }
 
     // Titan, like Venus: with "Feature names" off it is a plain orange ball, as the Voyagers saw it; with names on it shows the surface.

@@ -37,7 +37,7 @@ public class MapNearTheGroundTests(ITestOutputHelper output)
     });
 
     /// <summary>
-    /// Vega 1 and 2 and Venera 7 land in the night. A radar brings its own light, so its map shows the night side too: dimmer than the day, and bright enough to see the ground.
+    /// Vega 1 and 2 and Venera 7 land in the night. A radar brings its own light, so its map shows the night side too: much dimmer than the day, and just bright enough to see the ground.
     /// The day side is as bright as before. The other maps are pictures taken in sunlight, and stay dark at night.
     /// </summary>
     [Fact]
@@ -54,7 +54,7 @@ public class MapNearTheGroundTests(ITestOutputHelper output)
         WidthAfterWaiting(w, venus);
         var parts = Assert.IsType<MaterialGroup>(w.Controller.MaterialShown(venus)).Children;
         double own = Assert.Single(parts.OfType<EmissiveMaterial>()).Color.R / 255.0, lit = Assert.Single(parts.OfType<DiffuseMaterial>()).Color.R / 255.0;
-        Assert.InRange(own, 0.4, 0.6);
+        Assert.InRange(own, 0.1, 0.2); // 0.5 was too light: the owner could hardly tell day from night (2026-12-24)
         Assert.Equal(1, own + lit, 0.01);
         w.Vm.Missions.LeaveCommand.Execute(null);
         w.Vm.GoToCommand.Execute("Mars");
