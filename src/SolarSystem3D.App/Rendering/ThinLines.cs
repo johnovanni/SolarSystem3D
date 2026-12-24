@@ -28,6 +28,9 @@ public sealed class ThinLines : LinesVisual3D
     /// </summary>
     public double ClearFrom { get; set; } = double.PositiveInfinity;
 
+    /// <summary>Gives the lines a surface of their own in place of a color, as for one that can be partly seen through.</summary>
+    public void SetPaint(Material paint) => Model.Material = paint;
+
     protected override bool UpdateTransforms() => _quads.Update(this);
 
     protected override void UpdateGeometry()

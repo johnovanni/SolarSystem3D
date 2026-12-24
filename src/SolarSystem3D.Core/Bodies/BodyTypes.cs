@@ -28,9 +28,6 @@ public sealed class Planet : CelestialBody, IHasPole
 
     public override BodyKind Kind => BodyKind.Planet;
     public (double Ra, double Dec) Pole { get; }
-
-    /// <summary>Inner/outer ring radii in km, if the planet has a prominent ring system to draw.</summary>
-    public (double Inner, double Outer)? Rings { get; init; }
 }
 
 /// <summary>An IAU dwarf planet (or a widely accepted candidate).</summary>

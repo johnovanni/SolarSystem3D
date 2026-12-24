@@ -213,6 +213,7 @@ public sealed class SceneController
             UpdateStatus();
         }
         NoteNames(now);
+        NoteRings(now);
 
         _fpsFrames++;
         if (now - _fpsWindowStart > TimeSpan.FromSeconds(1))
@@ -235,6 +236,17 @@ public sealed class SceneController
         string wanted = _renderer.WithoutNames is var (world, nearest) ? $"None of the names on {MissionFacts.Called(world)} is in view. The nearest is {nearest}." : "";
         if (wanted != _namesNoteToCome) (_namesNoteToCome, _namesNoteSince) = (wanted, now);
         if (wanted == "" || now - _namesNoteSince >= TimeSpan.FromSeconds(1)) _vm.Missions.NamesNote = wanted;
+    }
+
+    private string _ringNoteToCome = "";
+    private TimeSpan _ringNoteSince;
+
+    /// <summary>Says how the rings in view are drawn, where they do not look so in truth. It comes, changes and goes only after a second, so that it does not flicker while a planet turns away.</summary>
+    private void NoteRings(TimeSpan now)
+    {
+        string wanted = _renderer.Rings.Note;
+        if (wanted != _ringNoteToCome) (_ringNoteToCome, _ringNoteSince) = (wanted, now);
+        if (now - _ringNoteSince >= TimeSpan.FromSeconds(1)) _vm.Missions.RingNote = wanted;
     }
 
     // ------------------------------------------------------------------ time lapse at a small world
@@ -379,6 +391,8 @@ public sealed class SceneController
 
     /// <summary>The lines of the mission.</summary>
     internal MissionRenderer MissionLines => _renderer.Mission;
+
+    internal RingRenderer Rings => _renderer.Rings;
 
     /// <summary>The names on the view now.</summary>
     internal IEnumerable<string> Labels => _renderer.LabelTexts;
@@ -676,6 +690,7 @@ public sealed class SceneController
         _renderer.UpdateWorld();
         _renderer.UpdateView();
         _missions.NotePath();
+        _vm.Missions.RingNote = _ringNoteToCome = _renderer.Rings.Note;
         _worldDirty = _viewDirty = false;
     }
 

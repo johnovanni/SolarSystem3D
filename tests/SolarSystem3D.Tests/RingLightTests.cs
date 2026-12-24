@@ -60,6 +60,16 @@ public class RingLightTests
         Assert.Equal(1 - Math.Exp(-0.2), RingLight.Opacity(0.1, 0.5), 9);
     }
 
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(90, 0.3183)] // 1 / pi
+    [InlineData(180, 0)]
+    public void BoulderSizedBodiesDarkenAsTheirNightSidesTurnToTheCamera(double phase, double part)
+    {
+        Assert.Equal(part, RingLight.Balls(phase), 4);
+        for (double p = 0; p < 180; p += 1) Assert.True(RingLight.Balls(p + 1) <= RingLight.Balls(p));
+    }
+
     [Fact]
     public void DustBrightensTowardTheSunAndNeverFades()
     {

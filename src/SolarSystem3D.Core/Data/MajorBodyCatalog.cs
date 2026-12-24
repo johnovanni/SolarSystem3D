@@ -64,7 +64,7 @@ public static class MajorBodyCatalog
             earth,
             new Planet("499", "Mars", 3389.5, new PreciseOrbit("499", mars), Poles["Mars"]) { ColorArgb = 0xFFD0603A },
             new Planet("599", "Jupiter", 69_911, new PreciseOrbit("599", jupiter), Poles["Jupiter"]) { ColorArgb = 0xFFD8B48A },
-            new Planet("699", "Saturn", 58_232, new PreciseOrbit("699", saturn), Poles["Saturn"]) { ColorArgb = 0xFFE6D08A, Rings = (74_500, 140_220) },
+            new Planet("699", "Saturn", 58_232, new PreciseOrbit("699", saturn), Poles["Saturn"]) { ColorArgb = 0xFFE6D08A },
             new Planet("799", "Uranus", 25_362, new PreciseOrbit("799", uranus), Poles["Uranus"]) { ColorArgb = 0xFF9FDCE6 },
             new Planet("899", "Neptune", 24_622, new PreciseOrbit("899", neptune), Poles["Neptune"]) { ColorArgb = 0xFF5A7FF0 },
             new DwarfPlanet("999", "Pluto", 1188.3, new PreciseOrbit("999", pluto), iauRecognized: true, "TNO") { ColorArgb = 0xFFD9C3A5 },

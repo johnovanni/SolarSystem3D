@@ -40,7 +40,8 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
   (shown when you zoom in), comets near perihelion or all periodic comets, the brightest N asteroids,
   and the selected object (highlighted).
 - **Names for planets, dwarf planets, moons, asteroids and comets**, each switchable, with overlap avoidance.
-- **True-scale bodies.** Spheres are drawn at real size and get bigger as you zoom in, with Saturn's rings.
+- **True-scale bodies.** Spheres are drawn at real size and get bigger as you zoom in.
+- **The rings of all four outer planets.** Saturn's come from Cassini's measurements, look different from their lit and unlit sides, and carry the planet's shadow. Uranus's, Jupiter's and Neptune's are drawn easier to see than they are, and a note on the screen says so.
   A slider can exaggerate their size.
 - **Information panel** for the selected object: distances from the Sun and Earth, light time,
   heliocentric coordinates, radius, orbital elements, period and data source.
@@ -123,6 +124,7 @@ A few core tests also have a limit in milliseconds. The script runs those last, 
 | Viking 1 and 2, 1975–1982: the orbiters and the landers | The orbits: JPL's fit to the tracking, at NAIF. The way there and the way down: worked out from JPL Publication 78-38 | the orbits are within 0.1 km of the file on the dates checked, where no join moves them. Joins move them by at most 45 km (Viking 1) and 148 km (Viking 2), faded over hours. The landers' places are within 0.1 km of NAIF's. The way to Mars may be off by some ten thousand km |
 | Venera 7, 9, 10, 13 and 14, 1970–1982: the landers, and the orbiters of Venera 9 and 10 | Worked out for this app from published times, places and orbits (NASA's history of 2018; NASA TM-75120) | the way to Venus may be off by up to 300,000 km: on three craft with known paths the same method was off by 22,000 to 283,000 km, and that is no proven limit. The speed and angle at the top of the air agree with the published ones within 0.2 km/s and 1 degree, but for Venera 7's angle (50 degrees against 60 to 70). The landing places are known to about 150 km |
 | Vega 1 and 2, 1984–1987: the craft, a lander and a balloon each | Past Venus JPL's orbits (TDA Progress Report 42-93); the balloons as radio telescopes tracked them (NASA Planetary Data System); at Halley's Comet JPL's file of 1994 (NAIF); the rest worked out for this app | past Venus about 4 and 6 km. On the way there up to 300,000 km off, as the Veneras. From Venus on, the distance from the Sun was compared with two Russian files that were not used: Vega 2 is within 19,000 km, Vega 1 within 215,000 km before the comet and 4,000 after it. The comet is passed at 8,886 and 8,065 km (NASA: 8,889 and 8,030) |
+| Rings of Jupiter, Saturn, Uranus and Neptune | Tables of NASA's Ring-Moon Systems Node, two star measurements by Cassini, and later papers | places as in the sources; what is chosen for the eye is listed in [`RINGS-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Rings/RINGS-CREDITS.md) |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
 | Dwarf planets, asteroids | JPL SBDB osculating elements, two-body propagation | Ceres 0.014°, Eris 0.01° |
 | Comets | JPL SBDB elements (elliptic, parabolic and hyperbolic) | Encke 0.6° (planetary perturbations) |

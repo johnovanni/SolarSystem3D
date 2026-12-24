@@ -54,5 +54,15 @@ public static class RingLight
         return Dust[^1].Times;
     }
 
+    /// <summary>
+    /// How bright balls that scatter light evenly from every bit of their ground are, at an angle at the ring between the Sun and the camera, in parts of what they are when seen full: 1 at 0 degrees, 0 at 180.
+    /// They show more and more of their night sides.
+    /// </summary>
+    public static double Balls(double phaseDeg)
+    {
+        double a = Math.Clamp(phaseDeg, 0, 180) * Math.PI / 180;
+        return Math.Max(0, (Math.Sin(a) + (Math.PI - a) * Math.Cos(a)) / Math.PI);
+    }
+
     private static double Expm1(double x) => Math.Abs(x) < 1e-5 ? x * (1 + x / 2) : Math.Exp(x) - 1;
 }

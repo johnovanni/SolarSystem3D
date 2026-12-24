@@ -44,8 +44,7 @@ public sealed class SceneRenderer
     /// <summary>Holds the Sun's edge-darkening disk; kept the last visual of the viewport (see <see cref="UpdateSun"/>).</summary>
     private readonly ModelVisual3D _sunDiskVisual = new();
     private readonly bool _drawGlobes;
-    private GeometryModel3D? _rings;
-    private Planet? _ringedPlanet;
+    private readonly RingRenderer _rings;
     private readonly PointLight _sunLight = new(Colors.White, new Point3D());
 
     // Screen-space markers.
@@ -114,8 +113,12 @@ public sealed class SceneRenderer
         }
         foreach (var v in new Visual3D[] { _cometMarkers, _moonMarkers, _passedMarkers, _originMarker, _dwarfMarkers, _sunMarker })
             _viewport.Children.Add(v);
-        _mission = new MissionRenderer(viewport); // before the Sun's disk, which UpdateSun keeps last
+        _mission = new MissionRenderer(viewport);
+        _rings = new RingRenderer(viewport); // after the rest, but before the Sun's disk, which UpdateSun keeps last
     }
+
+    /// <summary>The rings of the outer planets.</summary>
+    internal RingRenderer Rings => _rings;
 
     public CelestialBody? Origin { get; private set; }
     public CelestialBody? Selected
@@ -476,16 +479,7 @@ public sealed class SceneRenderer
             _shapes.Attach(body, _spheres[body]);
         }
 
-        // Saturn's rings.
-        if (_rings != null) _majorSpheres.Children.Remove(_rings);
-        _ringedPlanet = system.Planets.FirstOrDefault(p => p.Rings.HasValue);
-        if (_ringedPlanet?.Rings is { } rings)
-        {
-            var ringMat = new DiffuseMaterial(new SolidColorBrush(Color.FromArgb(150, 210, 190, 150)));
-            ringMat.Freeze();
-            _rings = new GeometryModel3D(MeshFactory.Ring(rings.Inner / rings.Outer, 128), ringMat) { BackMaterial = ringMat };
-            _majorSpheres.Children.Add(_rings); // transparent — keep it last
-        }
+        _rings.Attach(system);
 
         if (_globes.Contains(system.Sun)) _sun.Reapply(); // the Sun's model is new: put its picture back
         else _sunDiskVisual.Content = null;
@@ -526,16 +520,7 @@ public sealed class SceneRenderer
         UpdateDwarfSpheres();
         _shownAsteroids = MissionAsteroids.Count == 0 && Origin is not (Asteroid or Comet) ? []
             : _system.PassedSmallBodies.Where(a => MissionAsteroids.Contains(a.Id) || (a == Origin && _shapes.Contains(a))).ToList();
-        if (_rings != null && _ringedPlanet?.Rings is { } rings)
-        {
-            double outer = rings.Outer / AuKm * _options.BodyScale;
-            var pole = Frames.PoleVector(_ringedPlanet.Pole.Ra, _ringedPlanet.Pole.Dec);
-            var m = AlignZ(new Vector3D(pole.X, pole.Y, pole.Z));
-            m.Scale(new Vector3D(outer, outer, outer));
-            var p = ToScene(_ringedPlanet);
-            m.Translate(new Vector3D(p.X, p.Y, p.Z));
-            _rings.Transform = new MatrixTransform3D(m);
-        }
+        _rings.UpdateWorld(SimulationUtc, jd, _options.BodyScale, ToScene, _system.Sun.Position);
 
         // Markers.
         _sunMarker.Points = new Point3DCollection { sunP };
@@ -745,6 +730,8 @@ public sealed class SceneRenderer
         double jd = _system.JulianDateTT;
         _globes.UpdateView(proj, _options.ShowMoons, _options.ShowDwarfPlanets, _options.LabelFeatures);
         UpdateSun(proj, camera);
+        _rings.KeepLast(_sunDiskVisual);
+        _rings.UpdateCamera(proj);
         UpdatePassedAsteroids(proj);
         UpdateMission(); // the dashes are chosen for what the camera sees
 
@@ -1074,17 +1061,5 @@ public sealed class SceneRenderer
             pts.Add(sun + dir * GridRadii[^1] * (k == 0 ? 1.05 : 1));
         }
         return pts;
-    }
-
-    /// <summary>Rotation that maps +Z onto <paramref name="target"/>.</summary>
-    private static Matrix3D AlignZ(Vector3D target)
-    {
-        target.Normalize();
-        var z = new Vector3D(0, 0, 1);
-        var axis = Vector3D.CrossProduct(z, target);
-        double angle = Vector3D.AngleBetween(z, target);
-        var m = Matrix3D.Identity;
-        if (axis.LengthSquared > 1e-12) m.Rotate(new Quaternion(axis, angle));
-        return m;
     }
 }

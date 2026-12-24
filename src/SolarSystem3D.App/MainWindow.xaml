@@ -299,6 +299,8 @@ Space: play/pause   Home: overview   F: center on selected</TextBlock>
                                    Visibility="{Binding Missions.MapNote, Converter={StaticResource EmptyToCollapsed}}"/>
                         <TextBlock Text="{Binding Missions.NamesNote}" Style="{StaticResource MissionText}"
                                    Visibility="{Binding Missions.NamesNote, Converter={StaticResource EmptyToCollapsed}}"/>
+                        <TextBlock Text="{Binding Missions.RingNote}" Style="{StaticResource MissionText}"
+                                   Visibility="{Binding Missions.RingNote, Converter={StaticResource EmptyToCollapsed}}"/>
                         <TextBlock Text="{Binding Missions.SizeNote}" Style="{StaticResource MissionText}"
                                    Visibility="{Binding Missions.SizeNote, Converter={StaticResource EmptyToCollapsed}}"/>
                         <TextBlock Text="{Binding Missions.CloseUpNote}" Style="{StaticResource MissionText}"

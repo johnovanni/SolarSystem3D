@@ -27,7 +27,10 @@ How Jupiter's dust brightens as you look toward the Sun is read off figure 4 of 
 
 - The tints. Saturn's rings and Jupiter's are known to be reddish, and the exact shade here is chosen. So is Neptune's.
 - How much light the particles in each of Saturn's rings send back, rounded so that the rings compare as they do in pictures.
+- How Saturn's rings darken as you look toward the Sun: as if each particle were an evenly lit ball, but never below a tenth of full brightness.
 - How bright the rings of Jupiter and Neptune are on the screen. In truth they would be almost invisible, and the app says so.
+- That Neptune's rings brighten toward the Sun as Jupiter's do. That is measured for Jupiter only.
+- Uranus's rings are never darker than a quarter of their brightness from the lit side, and each is drawn at least one dot wide, so that they can be found.
 - The width of Saturn's F ring (30 km), which in truth has several strands that change.
 - How Jupiter's rings are cut into even parts, and the width of the Arago ring at Neptune.
 

@@ -213,6 +213,13 @@ Added 2026-12-20 (stage 3C2). Sources and links are in the *-CREDITS.md pages of
 | 162 | **How hot it was where Vega 1 landed.** "Beyond Earth" gives 467 °C as if measured. The Soviet report has 740 K, the same, with the note "on the basis of a model", and NASA's archive says that this lander's measurements on the way down were not reported. | So it was worked out, probably from Vega 2's. | Explained; the app says "about" |
 | 163 | **How long after the entry the Vegas' parachutes opened.** 38 seconds in Figure 2 of the Soviet report, 15 in the text of NASA's archive. | The two may count the entry from different heights. | Open; the app uses 38 |
 
+## The rings
+
+| # | What disagrees | Why it is interesting | Status |
+|---|---|---|---|
+| 164 | **How far from round Uranus's Gamma ring is.** The table of NASA's Ring-Moon Systems Node gives an eccentricity of 0.00109. French et al. (2024), table 5, gives an amplitude of 5.3 km, which is 0.00011: ten times less. | The ring also swells and shrinks as a whole, by about as much, so older fits may have mixed the two. A slip of one decimal place in the older table is as likely. | Open; the app uses French et al. |
+| 165 | **Which of Neptune's arcs is Égalité 1.** By the node's angles it lies ahead of Égalité 2; by the longitudes of 1989 that Wikipedia gives it lies behind. | The two lie close together and changed in brightness after 1989, so the names may have been swapped along the way. | Open; both arcs are drawn, and the app does not name them |
+
 ## Moons
 
 | # | What disagrees | Why it is interesting | Status |

@@ -62,12 +62,19 @@ public sealed record RingArc(string Name, double AheadDeg, double LengthDeg, dou
 /// <param name="ArcRadiusKm">How far out the arcs are; 0 without arcs.</param>
 /// <param name="Red">The color of the rings, as light sent back: the strongest of the three is 1.</param>
 /// <param name="Note">What to say on the screen where the rings are drawn otherwise than they look; empty if there is nothing to say.</param>
+/// <param name="About">Which rings the planet has, for its facts on the screen.</param>
 /// <param name="LeftOut">Which of the planet's rings are not drawn; empty if none.</param>
 public sealed record RingSystem(string PlanetId, RingLook Look, IReadOnlyList<RingBand> Bands, IReadOnlyList<NarrowRing> Narrow, IReadOnlyList<RingArc> Arcs, double ArcRadiusKm,
-    (double Red, double Green, double Blue) Color, string Note, string LeftOut, string Source)
+    (double Red, double Green, double Blue) Color, string Note, string About, string LeftOut, string Source)
 {
     /// <summary>The distance that no ring drawn goes beyond.</summary>
     public double OuterKm { get; } = Bands.Select(b => b.OuterKm).Concat(Narrow.Select(r => r.SemiMajorKm * (1 + r.Eccentricity) + r.MaxWidthKm / 2)).Max();
+
+    /// <summary>What to say about the rings among the facts of the planet.</summary>
+    public string Facts => LeftOut == "" ? About : $"{About} Not drawn: {LeftOut}.";
+
+    /// <summary>The greatest optical depth in the table.</summary>
+    public double GreatestTau { get; } = Bands.Select(b => b.Tau).Concat(Narrow.Select(r => r.Tau)).Max();
 
     /// <summary>The optical depth of the wide rings, seen straight down, at a distance from the planet's center.</summary>
     public double TauAt(double radiusKm) => PlanetId == "699" ? SaturnProfile.Default.TauAt(radiusKm) : BandAt(radiusKm)?.Tau ?? 0;

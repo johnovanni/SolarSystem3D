@@ -338,6 +338,12 @@ public sealed partial class MainViewModel : ObservableObject
             if (GlobeLayers.ShowSurfaceMap(globe, Display.LabelFeatures)) rows.Add(("Map credit", globe.Credit));
         }
 
+        if (Core.Rings.RingCatalog.For(b.Id) is { } rings)
+        {
+            rows.Add(("Rings", rings.Facts));
+            rows.Add(("Ring credit", rings.Source));
+        }
+
         if (Core.SmallWorlds.SmallWorldCatalog.TryGet(b.Id, out var world) && world is { Shape: not null })
         {
             if (world.Map is { } map)
