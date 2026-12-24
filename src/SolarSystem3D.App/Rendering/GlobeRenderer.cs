@@ -156,10 +156,10 @@ public sealed class GlobeRenderer
             ApplyMaterial(g);
             bool shown = GlobeLayers.IsShown(g.Body, showMoons, showDwarfPlanets);
             double diameterPx = proj.PixelSize(2 * g.RadiusAu, g.ScenePosition);
-            if (shown && g.MapWanted && g.Spec.MapFile != null && InView(proj, g, diameterPx) && g.Policy.NextRequest(diameterPx, MapFullWidth) is int width)
+            if (shown && g.MapWanted && g.Spec.MapFile != null && proj.SeesPartOf(g.ScenePosition, g.RadiusAu) && g.Policy.NextRequest(diameterPx, MapFullWidth) is int width)
                 StartDecode(g, width);
             g.BlackShows = g.Black is { } black && shown && diameterPx >= GlobeThresholds.TerminatorPx && g.MapMaterial is { } map &&
-                ReferenceEquals(g.Model.Material, map) && InView(proj, g, diameterPx) &&
+                ReferenceEquals(g.Model.Material, map) && proj.SeesPartOf(g.ScenePosition, g.RadiusAu) &&
                 black.PartOfDisk(FromGlobe(g, proj.Eye), g.Spec.PolarRatio) >= (g.BlackShows ? BlackAreas.NoteUntil : BlackAreas.NoteFrom);
             if (g.BlackShows && diameterPx > widest) (BlackAreasInView, widest) = (g.Spec, diameterPx);
             UpdateTerminator(g, diameterPx >= GlobeThresholds.TerminatorPx && shown && !g.Spec.Emissive); // the Sun has no night side
@@ -189,21 +189,6 @@ public sealed class GlobeRenderer
     /// <summary>A point of the scene from the globe's center, in its own turning axes and in its equatorial radii.</summary>
     private static Vector3d FromGlobe(Globe g, Point3D p) =>
         g.Orientation!.Value.Transpose() * new Vector3d(p.X - g.ScenePosition.X, p.Y - g.ScenePosition.Y, p.Z - g.ScenePosition.Z) * (1 / g.RadiusAu);
-
-    /// <summary>True when the globe's centre is in front of the camera and its disc overlaps the viewport.</summary>
-    private static bool InView(Projector proj, Globe g, double diameterPx) =>
-        proj.Depth(g.ScenePosition) > 0 && proj.TryProject(g.ScenePosition, out var c) && proj.IsOnScreen(c, diameterPx / 2);
-
-    /// <summary>
-    /// The same by angles, which holds also near the ground, where the globe's middle is far outside the picture: true when a part of the globe is within the circle around the picture.
-    /// </summary>
-    private static bool IsAnyInView(Projector proj, Globe g)
-    {
-        double distance = (g.ScenePosition - proj.Eye).Length;
-        if (distance <= g.RadiusAu) return false; // inside a globe that is drawn too large, of which nothing shows
-        double aside = Math.Acos(Math.Clamp(proj.Depth(g.ScenePosition) / distance, -1, 1)), half = Math.Asin(g.RadiusAu / distance);
-        return aside - half < Math.Atan(Math.Sqrt(proj.Width * proj.Width + proj.Height * proj.Height) / 2 / proj.PixelsPerRadian);
-    }
 
     /// <summary>
     /// Shows the day/night line when <paramref name="visible"/>. The ring is recomputed only when the Sun's body-fixed
@@ -271,7 +256,7 @@ public sealed class GlobeRenderer
                     if (!proj.TryProject(world, out var screen) || !proj.IsOnScreen(screen) || hidden(world)) continue;
                     if (labels.TryAdd(f.Name, screen, Palette.FeatureLabel, force: false, fontSize: 12, backing: true)) dots.Add(world);
                 }
-                if (diameterPx > widest && IsAnyInView(proj, g)) // the one that fills the view
+                if (diameterPx > widest && camDir.Length > g.RadiusAu && proj.SeesPartOf(g.ScenePosition, g.RadiusAu)) // the one that fills the view, unless the camera is inside it
                     (WithoutNames, widest) = (dots.Count == placed ? (g.Body, FeatureNames.Nearest(g.Features, camDir)!.Name) : null, diameterPx);
             }
         }
@@ -292,6 +277,12 @@ public sealed class GlobeRenderer
         _idle ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         return _idle.Task;
     }
+
+    /// <summary>The width of the map that a globe shows now, or 0 while it is plain.</summary>
+    internal int MapWidthShown(CelestialBody body) => _globes.TryGetValue(body, out var g) && g.MapMaterial is { } map && ReferenceEquals(g.Model.Material, map) ? g.Policy.LoadedWidth : 0;
+
+    /// <summary>The material that a globe shows now, or null if it is no globe.</summary>
+    internal Material? MaterialShown(CelestialBody body) => _globes.TryGetValue(body, out var g) ? g.Model.Material : null;
 
     /// <summary>The body-fixed → ecliptic rotation last used for <paramref name="body"/>, or null if it is not a placed globe.</summary>
     public Matrix3d? OrientationOf(CelestialBody body) => _globes.TryGetValue(body, out var g) ? g.Orientation : null;
@@ -351,8 +342,7 @@ public sealed class GlobeRenderer
                 Debug.WriteLine($"Globe map {globe.Spec.MapFile} ({width} px) failed to load: {error}");
                 return;
             }
-            var material = new DiffuseMaterial(new ImageBrush(bitmap));
-            material.Freeze();
+            var material = MapMaterial(bitmap, globe.Spec.OwnLight);
             globe.MapMaterial = material;
             ApplyMaterial(globe); // the map may have been turned off while it decoded
             globe.Policy.Completed(width);
@@ -371,6 +361,20 @@ public sealed class GlobeRenderer
                 idle.SetResult();
             }
         }
+    }
+
+    /// <summary>The map as the Sun lights it. With light of its own the rest of its brightness is the Sun's, so that the day side is no brighter than that of another map.</summary>
+    private static Material MapMaterial(BitmapSource bitmap, double ownLight)
+    {
+        var brush = new ImageBrush(bitmap);
+        Material material = new DiffuseMaterial(brush);
+        if (ownLight > 0)
+        {
+            static Color Gray(double part) { byte b = (byte)Math.Round(255 * part); return Color.FromRgb(b, b, b); }
+            material = new MaterialGroup { Children = { new DiffuseMaterial(brush) { Color = Gray(1 - ownLight), AmbientColor = Gray(1 - ownLight) }, new EmissiveMaterial(brush) { Color = Gray(ownLight) } } };
+        }
+        material.Freeze();
+        return material;
     }
 
     /// <summary>One shared mesh per polar ratio (vertices on x²+y²+(z/b)²=1, with map coordinates).</summary>

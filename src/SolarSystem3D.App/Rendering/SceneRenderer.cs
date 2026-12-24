@@ -202,6 +202,10 @@ public sealed class SceneRenderer
     /// <summary>The lines of the comets' orbits as drawn: pairs of ends.</summary>
     internal Point3DCollection CometOrbitLines => _cometOrbits.Points;
 
+    /// <summary>The width of the map that a globe shows now, or 0 while it is plain.</summary>
+    internal Material? MaterialShown(CelestialBody body) => _globes.MaterialShown(body);
+    internal int MapWidthShown(CelestialBody body) => _globes.MapWidthShown(body);
+
     internal bool IsAmongTheSmallDots(CelestialBody body) => _asteroidMarkers.Values.Append(_cometMarkers).Any(m => m.Points.Contains(HelioPoint(body)));
 
     /// <summary>Takes the spacecraft and its path away. If it is the origin or selected, choose another origin and selection first.</summary>
@@ -781,11 +785,8 @@ public sealed class SceneRenderer
         PlaceLabels(proj);
     }
 
-    private bool IsInView(Projector proj, CelestialBody body)
-    {
-        var p = ToScene(body);
-        return proj.TryProject(p, out var at) && proj.IsOnScreen(at, proj.PixelSize(body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale), p));
-    }
+    private bool IsInView(Projector proj, CelestialBody body) =>
+        proj.SeesPartOf(ToScene(body), body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale));
 
     private bool LooksLarge(Projector proj, CelestialBody body) =>
         proj.PixelSize(2 * body.RadiusKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale), ToScene(body)) >= GlobeThresholds.FineBallPx && IsInView(proj, body);

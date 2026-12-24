@@ -6,6 +6,7 @@ namespace SolarSystem3D.Core.Globes;
 /// <param name="HasBlackAreas">The map is black where its source has no picture, on more than a hundredth of the globe, or filled in (<paramref name="FilledNorthOf"/>).</param>
 /// <param name="FilledNorthOf">North of about this latitude, in degrees, the map has a plain color, because there is no good picture. Null: nowhere.</param>
 /// <param name="PlainColor">The color, as 0xRRGGBB, of the part of the map that is filled in for want of a picture, if that part has no simple outline.</param>
+/// <param name="OwnLight">How bright the map is where the Sun does not shine, as a part of its full brightness: for a radar map, as a radar brings its own light. 0 for a picture taken in sunlight.</param>
 public sealed record GlobeSpec(
     string BodyId,
     string Name,
@@ -21,7 +22,8 @@ public sealed record GlobeSpec(
     string? CaptionWithoutNames = null,
     bool HasBlackAreas = false,
     double? FilledNorthOf = null,
-    int? PlainColor = null)
+    int? PlainColor = null,
+    double OwnLight = 0)
 {
     /// <summary>What to say when a clear part of the globe that has no picture is in view. A black area looks like shadow, and can lie on the sunlit
     /// side. There can be shadow as well, so the note does not say that there is none.</summary>

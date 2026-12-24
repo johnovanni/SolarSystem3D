@@ -83,12 +83,12 @@ public static class GlobeCatalog
     {
         var (eq, polar) = BodyConstants.Radii("venus");
         return new GlobeSpec("299", "Venus", "venus-radar.jpg", BodyRotations.Venus, eq, polar,
-            "Surface by radar (Magellan), seen through the clouds. Black patches were not mapped.",
+            "Surface by radar (Magellan), seen through the clouds. Radar needs no sunlight, so the night side is shown too, dimmer. Black patches were not mapped.",
             "PDS Geosciences Node (NASA Magellan); USGS Astrogeology", "venus.tsv",
             SurfaceMapOnlyWithNames: true,
             CaptionWithoutNames: "Venus is covered in cloud and looks nearly plain pale yellow to the eye. No full map of its ultraviolet " +
                                  "cloud patterns exists. Turn on Feature names to see the surface by radar (Magellan).",
-            HasBlackAreas: true);
+            HasBlackAreas: true, OwnLight: 0.5);
     }
 
     // Titan, like Venus: with "Feature names" off it is a plain orange ball, as the Voyagers saw it; with names on it shows the surface.

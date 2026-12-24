@@ -62,8 +62,11 @@ were off together, so I moved the craft with the comet.
 
 You played both Vegas on December 24 and saw the same three faults in each. All three were real, and all are fixed.
 
-1. **The feature names came late** (SS-045). They were not slow: 500 km above the ground often none of the 33 names of Venus is within the view, and the app did not say so. Now a line at the bottom left does, within about a second: "None of the names on Venus is in view.
-   The nearest is Rusalka Planitia." The same goes for Mars and the Moon.
+1. **"Feature names" did not bring the radar map of Venus** (SS-045). The message on the way down says to turn it on to see the ground as Magellan mapped it, and the ground stayed plain, however long you waited, until the camera drew back at the next event. The app loads a
+   map only while its globe is in view, and it judged that by the middle of the globe. Near the ground the middle is far outside the picture. Now it asks whether any part of the globe is in view. Titan had the same fault with Huygens; Earth, Mars and Jupiter kept a
+   small, blurred map near the ground, and are sharp now.
+   The Vegas and Venera 7 come down at night, where the map was too dark to see: 18 of 255. A radar brings its own light, so the radar map of Venus now shows on the night side too, at half its brightness. The other maps are pictures taken in sunlight and stay dark at night.
+   I first took your report to be about the names themselves, and added a line at the bottom left for when none is in view: "None of the names on Venus is in view. The nearest is Rusalka Planitia." Your picture showed me what you meant. The line is still there.
 2. **The lander covered Venus** (SS-046). Where the planet looks no larger than the marker, the marker of a craft left behind is not shown, and the planet has its name again.
 3. **The balloon shone through Venus** (SS-047). A rule meant for place names let a planet hide nothing that is less than 1% of its radius above the ground, which is 60 km at Venus. The balloon flies at 53 km. The Moon had the same fault with the ascent stages of
    Apollo 14 and Chang'e 5 and 6. A new test looks for it in all 24 missions with several craft.

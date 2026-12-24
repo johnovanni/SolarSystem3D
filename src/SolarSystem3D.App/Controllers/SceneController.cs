@@ -388,6 +388,8 @@ public sealed class SceneController
 
     /// <summary>Whether an asteroid or a comet has a dot in the layers of all of them, which are drawn from the Sun.</summary>
     internal System.Windows.Media.Media3D.Point3DCollection CometOrbitLines => _renderer.CometOrbitLines;
+    internal System.Windows.Media.Media3D.Material? MaterialShown(CelestialBody body) => _renderer.MaterialShown(body);
+    internal int MapWidthShown(CelestialBody body) => _renderer.MapWidthShown(body);
     internal bool IsAmongTheSmallDots(CelestialBody body) => _renderer.IsAmongTheSmallDots(body);
     internal bool IsDrawnAsShape(CelestialBody body) => _renderer.IsDrawnAsShape(body);
     internal AstroCore.Astronomy.Matrix3d? ShapeAxes(CelestialBody body) => _renderer.ShapeAxes(body);

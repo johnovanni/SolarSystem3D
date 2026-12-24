@@ -52,6 +52,18 @@ public readonly struct Projector
     public bool IsOnScreen(Point s, double margin = 0) =>
         s.X >= -margin && s.Y >= -margin && s.X <= Width + margin && s.Y <= Height + margin;
 
+    /// <summary>
+    /// Whether any part of a ball can be in the picture (or in the circle around it). By angles, and not by where the ball's middle is: near the ground of a planet its middle is far outside the picture, or
+    /// behind the camera, while the ground fills the view.
+    /// </summary>
+    public bool SeesPartOf(Point3D center, double radius)
+    {
+        double distance = (center - _eye).Length;
+        if (distance <= radius) return true; // inside it
+        double aside = Math.Acos(Math.Clamp(Depth(center) / distance, -1, 1));
+        return aside - Math.Asin(radius / distance) < Math.Atan(Math.Sqrt(_halfW * _halfW + _halfH * _halfH) / _focal);
+    }
+
     /// <summary>Approximate on-screen size in pixels of a length placed at <paramref name="at"/>.</summary>
     public double PixelSize(double worldLength, Point3D at)
     {
