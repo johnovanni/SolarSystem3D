@@ -1,6 +1,6 @@
 # Missions Stage 4: the Early Planet Missions Implementation Plan
 
-**Status:** approved 2026-12-23. Part 1 is built, tried by the owner and on GitHub. Part 2 is built, tried by the owner and on GitHub (2026-12-23). Part 3 is built (2026-12-24) and waits for the owner to try it; its results page says where it differs from this plan.
+**Status:** approved 2026-12-23. Part 1 is built, tried by the owner and on GitHub. Part 2 is built, tried by the owner and on GitHub (2026-12-23). Part 3 is built, tried by the owner and on GitHub (2026-12-24). All three are released as v1.7.0. The results page of each part says where it differs from this plan.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (recommended here) or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

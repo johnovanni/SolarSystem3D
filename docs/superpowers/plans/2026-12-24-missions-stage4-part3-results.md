@@ -1,6 +1,6 @@
 # Missions stage 4 part 3 results: Vega 1 and 2, and Halley's Comet
 
-**Date:** 2026-12-24. **Where:** the local branch `missions-vega`, for you to try. Nothing is pushed or released. Part 3, the last, of `2026-12-23-missions-stage4-early-planets.md`, built after you said "Build part 3".
+**Date:** 2026-12-24. **On GitHub:** `main`, pushed 2026-12-24 after the owner tried it, and released as v1.7.0. Part 3, the last, of `2026-12-23-missions-stage4-early-planets.md`, built after you said "Build part 3".
 
 The Missions tab now has fifty-three missions, twelve of them at **Mercury and Venus**. New are the Soviet craft **Vega 1** and **Vega 2** (1984). Each left a lander and a balloon at Venus in June 1985, and flew on past Halley's Comet in March 1986.
 

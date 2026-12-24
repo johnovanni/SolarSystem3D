@@ -1,6 +1,6 @@
 # Missions stage 4 part 1 results: Mariner 4 and the Vikings
 
-**Date:** 2026-12-23. **Branch:** `missions-early-planets` (local, not pushed). Part 1 of `2026-12-23-missions-stage4-early-planets.md`, built after you said "Build part 1".
+**Date:** 2026-12-23. **On GitHub:** `main` at `39eb3fc`, pushed 2026-12-23 after the owner tried it. Released as v1.7.0 on 2026-12-24. Part 1 of `2026-12-23-missions-stage4-early-planets.md`, built after you said "Build part 1".
 
 The Missions tab now has forty-six missions, eleven of them at **Mars**. New are **Mariner 4**, **Viking 1** and **Viking 2**.
 

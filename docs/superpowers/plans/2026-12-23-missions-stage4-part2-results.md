@@ -1,6 +1,6 @@
 # Missions stage 4 part 2 results: the Veneras
 
-**Date:** 2026-12-23. **On GitHub:** `main` at `e8eede7`, pushed 2026-12-23 after the owner tried it. Not released yet. Part 2 of `2026-12-23-missions-stage4-early-planets.md`, built after you said "Build part 2".
+**Date:** 2026-12-23. **On GitHub:** `main` at `e8eede7`, pushed 2026-12-23 after the owner tried it. Released as v1.7.0 on 2026-12-24. Part 2 of `2026-12-23-missions-stage4-early-planets.md`, built after you said "Build part 2".
 
 The Missions tab now has fifty-one missions, ten of them at **Mercury and Venus**. New are five Soviet craft that landed on Venus: **Venera 7, 9, 10, 13** and **14**.
 
