@@ -45,6 +45,18 @@ A translation of a report of the Academy of Sciences of the USSR of 1979, by the
 
 - Figure 4, the wind against the height for Venera 9 and 10 (curve 2) and Venera 12 (dots), and Figure 6, a small graph for Venera 7: read off by eye.
 
+## Vega 1 and 2
+
+Determination of the Venus Flyby Orbits of the Soviet Vega Probes Using VLBI Techniques, J. Ellis and T. P. McElrath, JPL TDA Progress Report 42-93, May 15, 1988: https://ipnpr.jpl.nasa.gov/progress_report/42-93/93Y.html
+
+- [PDF page 2](vega/page-002.png): how near each was aimed to pass, 45,200 and 30,500 km from the center of Venus, and when the engines fired: two days before, and 14 after
+- [PDF page 7](vega/page-007.png): Table 1, the tracking, and Table 3, the orbits past Venus. The frame, "plane of sky", is not explained: see VEGA1-CREDITS.md
+
+VEGA Pathfinder Navigation for Giotto Halley Encounter, JPL TDA Progress Report 42-87, 1986 (https://ntrs.nasa.gov/citations/19870005923), was used as a check only: Vega 1's last correction, and that Vega 2 needed none.
+
+An Overview of the Soviet Vega Balloon Experiment and Studies of the Atmosphere of Venus, R. Z. Sagdeev and others, NASA TM-88516, May 1986 (https://ntrs.nasa.gov/citations/19870009888), is a translation from the Soviet journal Pis'ma v Astronomicheskii Zhurnal 12 (1986). The journal's own rights are not stated: its pages are not
+in the repository, only what was read from them, which is the times of the entries, the parachutes and the landings, by the arrival of the signal on Earth, and the heights of the balloons.
+
 ## The whole files
 
 Each whole report or document is kept outside git, in private/early-planet-reports/ on the owner's computer, under the name below. To find it again,
@@ -57,3 +69,13 @@ The date is when it was downloaded.
 | viking-jpl-78-38.pdf | 15,391,047 bytes | 2026-12-23 | https://ntrs.nasa.gov/api/citations/19800012912/downloads/19800012912.pdf | Viking Navigation, JPL Publication 78-38, W. J. O'Neil and others, November 15, 1979 | `397357d87618e0d998b0e56439f2e288059806a305640f400ae62f3d9bb85f65` |
 | venera-nasa-tm-75120.pdf | 716,780 bytes | 2026-12-23 | https://ntrs.nasa.gov/api/citations/19770020229/downloads/19770020229.pdf | Trajectory and Guidance Parameters in Flight Control of the Venera 9 and Venera 10 Spacecraft, NASA TM-75120, June 1977 | `85cbcf44a51f7a63e9dcabe79c8f96d498d1fc0976c096254bf41bae1d3f5a45` |
 | venera-winds-nasa-tm-75726.pdf | 1,165,877 bytes | 2026-12-23 | https://ntrs.nasa.gov/api/citations/19800014751/downloads/19800014751.pdf | Venera-11 and Venera-12: Preliminary Estimates for the Wind Speed and Turbulence in the Atmosphere of Venus, NASA TM-75726, August 1979 | `3e4a84a39cee6d7aacc2885bb4735efafc1ee1700fbd4abaeac9d15979e572ed` |
+| vega-jpl-tda-42-93.pdf | 517,720 bytes | 2026-12-24 | https://ipnpr.jpl.nasa.gov/progress_report/42-93/93Y.PDF | Determination of the Venus Flyby Orbits of the Soviet Vega Probes Using VLBI Techniques, JPL TDA Progress Report 42-93, May 15, 1988 | `ce4aaa38f5aee9cdceadad77b20381ca138a0eeb1039745eb71b38c482d5a90e` |
+| vega-jpl-tda-42-87.pdf | 686,113 bytes | 2026-12-24 | https://ntrs.nasa.gov/citations/19870005923 | VEGA Pathfinder Navigation for Giotto Halley Encounter, JPL TDA Progress Report 42-87, November 15, 1986 | `111f9e715c19249ba8e053711ec611cea3d5458d46b2cb34bc267318ab11bc04` |
+| vega-jpl-tda-42-85.pdf | 390,320 bytes | 2026-12-24 | https://ntrs.nasa.gov/citations/19860018820 | The Venus Balloon Project, C. T. Stelzried and others, JPL TDA Progress Report 42-85, January-March 1986 | `e676f858cc0ebc68f84827291e61c026f69c470a45b918e0ec158379aced13ec` |
+| vega-nasa-tm-88516.pdf | 6,150,684 bytes | 2026-12-24 | https://ntrs.nasa.gov/citations/19870009888 | An Overview of the Soviet Vega Balloon Experiment and Studies of the Atmosphere of Venus, NASA TM-88516, May 1986, a translation of Pis'ma v Astronomicheskii Zhurnal 12, no. 1 (1986) | `e8f1a5c8ce325f443d93ab0269a63dad92a5dfd0859ba23c5f749f8c0a909417` |
+| vega1-balloon-vg1bl_rdr.dat | 265,200 bytes | 2026-12-24 | https://atmos.nmsu.edu/PDS/data/vega_5001/data/vg1bl_rdr.dat | Vega 1's balloon, NASA Planetary Data System, vega_5001 | `1fdfe4320e802ed63d9b24ee27ebecbee41a5b1cc16b9446c98e985751b44001` |
+| vega2-balloon-vg2bl_rdr.dat | 265,200 bytes | 2026-12-24 | https://atmos.nmsu.edu/PDS/data/vega_5001/data/vg2bl_rdr.dat | Vega 2's balloon, likewise | `a933a0e510857b8db09c0ede90be1a4ce556c0dde463a93b895e353dbbbf48b6` |
+| vega2-lander-vg2lr.dat | 21,119 bytes | 2026-12-24 | https://atmos.nmsu.edu/PDS/data/vega_5001/data/vg2lr.dat | Vega 2's lander, likewise | `f838b875b915f6cc8a6e00507795033efc4d4fc5182dec5a9855752c3ca976cd` |
+| vega-halley-vega.1-17.04.1984.bsp | 22,528 bytes | 2026-12-24 | https://naif.jpl.nasa.gov/pub/naif/VEGA/kernels/spk/vega.1-17.04.1984.bsp | Both craft and Halley's Comet, March 1 to 17, 1986, NAIF | `08eea588b29bea247b0005d4b0f22d9c70d2fecb5605f674943a59769de0c3e2` |
+| vega1-russian-vega1_tr.res | 144,124 bytes | 2026-12-23 | https://naif.jpl.nasa.gov/pub/naif/VEGA/misc/ducma/vega1_tr.res | Vega 1's places, July to November 1985: a check only | `cbe1b468f23c106391775c6d5eef3115b03f9d09b7e6d0dbdc99037ddd22ef03` |
+| vega-russian-ducma.res | 848,646 bytes | 2026-12-23 | https://naif.jpl.nasa.gov/pub/naif/VEGA/misc/ducma/ducma.res | Both craft, 1985 and after the comet in 1986: a check only | `a37bd47eb59703052c16252afdec9bd77512232d91642c7fb8694ea4acab3c7a` |

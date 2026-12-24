@@ -50,10 +50,10 @@ Paths followed under the pull of the Sun, the planets and the Moon. Nothing was 
 | Vega 2's path at Halley, followed back 9 months | 388,000 km from Venus on 1985-06-14; it passed on June 15 |
 | Vega 1's, followed back the same way | 381,000 km from Venus on 1985-06-07; it passed on June 11, and corrected its course on June 25 and in February |
 | Vega 1 on the way | its distance from the Sun agrees with the Russian file to 0.001 AU on all five dates compared |
-| Vega 1 and 2 pass Halley in JPL's file | 8,892 and 8,065 km (published: 8,890 and 8,030) |
+| Vega 1 and 2 pass Halley in JPL's file | 8,886 and 8,065 km (published: 8,889 and 8,030) |
 
-The table of Vega at Venus does not say how its frame is turned. Of 16 ways tried, the same one leads both craft nearest to Earth on launch day: seen from Venus toward Earth, with
-the node counted from ecliptic north. The 1 to 2 million km still missing are expected, as each craft fired its engine two days before Venus, after letting its lander go.
+The table of Vega at Venus does not say how its frame is turned. Of 16 ways tried, the same one led both craft nearest to Earth on launch day: seen from Venus toward Earth, with
+the node counted from ecliptic north. **That was wrong, and was corrected on 2026-12-24:** the node is counted from the north of the Earth's equator of 1950. See "Found while building part 3".
 
 ## Paths from the dates alone
 
@@ -118,3 +118,23 @@ half a degree nearer to the published angles (above; without it 19.7 and 21.3 de
 figures were not found, so they have Venera 12's.
 
 Still not found: a tracked path of any Venera, the paths of the mother ships of Venera 13 and 14, the second at which those two met the air, and a page that prints the pole of Venus of 1970.
+
+## Found while building part 3
+
+**The balloons' places are published after all:** R. D. Lorenz, D. Crisp and L. Huber, "VEGA1/VEGA2-V-2/3-VENUS-V1.0" (2020), NASA Planetary Data System, https://atmos.nmsu.edu/PDS/data/vega_5001/ : 61 and 57 places by
+radio telescopes, and the heights of Vega 2's lander as it fell. So the balloons are drawn, each with a button.
+
+**The Soviet report on the balloons** (R. Z. Sagdeev and others, NASA TM-88516, https://ntrs.nasa.gov/citations/19870009888) has the times of the entries, parachutes and landings, at the arrival of the signal on Earth.
+
+**Which north JPL's "plane of sky" has.** Counted from the north of the Earth's equator of 1950, these fit, and none was put in:
+
+| | From the equator of 1950 | From the ecliptic | Published |
+|---|---|---|---|
+| Vega 2's correction left over on March 1, 1986 | 1.4 m/s | 100 m/s | none was needed |
+| Vega 1's on February 10, 1986 | 28 m/s | 80 m/s | about 18 m/s |
+
+**A check of both craft on the way:** NAIF's `VEGA/misc/ducma/ducma.res` has places of both craft every hour, in the plane of their orbits: Vega 2 from July to November 1985, and both from April to June 1986, after the comet.
+Vega 2's distance from the Sun agrees within 19,000 km on all 8 dates compared, and Vega 1's within 4,000 km on 3 after the comet. Before the comet Vega 1 has only `vega1_tr.res`: there it is 55,000 to 212,000 km off. Why it is ten
+times farther off than Vega 2 was not found; the file does not say what it was made from.
+
+**Halley's Comet:** JPL's file of 1994 and JPL Horizons of today differ by 8,700 to 9,100 km in March 1986. The craft are moved with the comet.
