@@ -71,7 +71,8 @@ You played both Vegas on December 24 and saw the same three faults in each. All 
 3. **The balloon shone through Venus** (SS-047). A rule meant for place names let a planet hide nothing that is less than 1% of its radius above the ground, which is 60 km at Venus. The balloon flies at 53 km. The Moon had the same fault with the ascent stages of
    Apollo 14 and Chang'e 5 and 6. A new test looks for it in all 24 missions with several craft.
 
-After these fixes all 2,710 tests passed. Then I changed only the words of the new line, and ran again the tests of the notes and of the texts. Not done: the timed play-throughs, which I did not repeat for this small change.
+You also had me merge the fix for the memory of the tests (SS-044): the tests now let go of the windows they close. With everything together all 2,726 tests pass in 15 minutes, and the largest test process takes 1.6 GB, where it had reached 10.5 GB. Not done: the
+timed play-throughs, which I did not repeat.
 
 ## The review, and what was checked
 
