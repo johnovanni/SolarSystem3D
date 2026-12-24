@@ -319,4 +319,44 @@ public class MissionSessionTests
         session.Leave();
         Assert.Empty(session.AsteroidsToShow(ida));
     }
+
+    public static IEnumerable<object[]> SeveralCraft => MissionCatalog.All.Where(m => m.Craft.Count > 1).Select(m => new object[] { m.Id });
+
+    /// <summary>
+    /// Played on Auto from start to end, as the app does it, the view stays at least two seconds with each craft. Vega 1's slow stretch for Venus opened three seconds before the balloon's event:
+    /// the view set out toward Vega 1, turned to the balloon after four frames, and came back only when Venus was already passed.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SeveralCraft))]
+    public void TheViewDoesNotHurryFromCraftToCraft(string id)
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == id);
+        var session = new MissionSession();
+        session.Start(m, () => Looked("1 day/s"));
+        var utc = m.Events[0].Utc;
+        double played = 0, since = 0, quiet = 0;
+        var last = session.Following;
+        var hurried = new List<string>();
+        while (utc < m.Events[^1].Utc && played < 3600)
+        {
+            var (from, rate) = (utc, MissionPace.At(m, session.Following!, utc).Rate);
+            utc = utc.AddSeconds(rate / 30);
+            played += 1 / 30.0;
+            if ((MissionMessages.Reached(m, from, utc) ?? session.WindowEntered(from, utc)) is { } e) session.FollowFor(e);
+            quiet = session.EventIndexAt(from) == session.EventIndexAt(utc) ? quiet + 1 / 30.0 : 0;
+            if (quiet > 300 && session.Next(utc) is { } next)
+            {
+                // Years on the ground: "Next event", which goes to that event's craft at once.
+                utc = next.Utc;
+                session.FollowFor(next);
+                (last, since, quiet) = (session.Following, played, 0);
+                continue;
+            }
+            if (session.Following == last) continue;
+            if (played - since < 2) hurried.Add($"{played - since:F2} s with {last!.Name}, then {session.Following!.Name} at {utc:u}");
+            (last, since) = (session.Following, played);
+        }
+        Assert.True(utc >= m.Events[^1].Utc, $"only at {utc:u} after an hour");
+        Assert.True(hurried.Count == 0, string.Join("; ", hurried));
+    }
 }

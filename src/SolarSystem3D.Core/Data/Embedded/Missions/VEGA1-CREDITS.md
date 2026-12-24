@@ -3,7 +3,7 @@
 `vega1.paths` is made by `tools/missions/build_early_paths.py vega1`, which also writes this page down to the event sources.
 Dates are TDB, about a minute ahead of UTC, unless marked UTC.
 
-The solid parts are the two weeks around Venus and the drift of the balloon. Both were fitted to the tracking. The rest is **worked out** (dashed).
+The solid parts are the 16 days around Venus and the drift of the balloon. Both were fitted to the tracking. The rest is **worked out** (dashed).
 
 "42-93" is **J. Ellis and T. McElrath, JPL TDA Progress Report 42-93 (1988)**, https://ipnpr.jpl.nasa.gov/progress_report/42-93/93Y.html : the orbits of both craft past Venus, from Soviet range and Doppler
 measurements and NASA's radio telescopes. "42-87" is **the same team's "VEGA Pathfinder Navigation for Giotto Halley Encounter" (1986)**, https://ntrs.nasa.gov/citations/19870005923 . "The Soviet report" is **NASA
@@ -67,7 +67,8 @@ By the files, before any move.
 42-93 prints the orbit past Venus to seven figures, good to 4 km and 5 cm/s. It holds from two days before Venus to 14 days after, when no engine fired. Followed under gravity it passes **39,117 km above Venus at
 1985-06-11 02:27:42 UTC**.
 
-The paper gives its angles on the plane of the sky and does not say from which north they are counted. It is the north of Earth's equator of 1950. Things that were not put in show it:
+The paper gives its angles on the plane of the sky and does not say from which north they are counted. It was found by trying: counted from the north of Earth's equator, little is left for the last correction, as JPL wrote.
+The angle at which the lander meets the air played no part in that, and agrees:
 
 | | Here | Published |
 |---|---|---|
@@ -75,7 +76,7 @@ The paper gives its angles on the plane of the sky and does not say from which n
 | February 10, 1986 | 28 m/s | about 18 m/s (42-87) |
 | The angle at which the lander meets the air | 18.4 degrees | 18.23 degrees |
 
-Counted from the ecliptic instead, the second row would be 80 m/s.
+Counted from the north of the ecliptic, the second row would be 80 m/s, and Vega 1's lander would meet the air at 21.8 degrees. That it is the equator of 1950, and not of 2000, is taken from the age of the paper: it changes the burns by less than 3 m/s.
 
 ## From Earth to Venus
 
@@ -92,7 +93,7 @@ Two days before Venus the lander is let go, and the craft turns away from it by 
 | Greatest braking | 142 g | 130 g |
 | Slow, and on the parachute | 65 km up, after 42 s | 64 km, after 38 s |
 
-The angles and the braking are from NTRS 20120006657. The times are the Soviet report's, less the time that the signal took: 343 s. The entry is taken 38 s before the parachute opened, as in its Figure 2.
+The angles and the braking are from NTRS 20120006657. The times are the Soviet report's, less the time that the signal took: 343 s. The entry is taken 38 s before the parachute opened, as in its Figure 2; the archive's text has 15 s.
 From there on the heights are measured ones. They are those of Vega 2's lander, the same craft four days later, by the pressure of the air (the archive); Vega 1's own were not found. They are stretched by +3.4% in time after the parachute was let go, to end at the published time.
 
 The wind carries the lander **101 km** west on the way down. From 53 km up it is the wind that its own balloon met, and below it is what Venera 9 and 10 measured (NASA TM-75726). This lander's own was measured, but its figures were not found.
@@ -102,8 +103,8 @@ The wind carries the lander **101 km** west on the way down. From 53 km up it is
 ## The balloon
 
 Twenty radio telescopes around the world tracked it. The archive has its place 61 times, first at 8.32 N, 176.16 E and last at 9.08 N, 77.41 E: **10,418 km in 41.7 hours**, 69 m/s, 52 to 55 km up.
-Between them the path is a smooth curve; the longest time without a place is 2.5 hours. The archive does not say whether its times are those at Venus or on Earth. Those of Vega 2's lander, in the same archive, are the Soviet report's, on Earth,
-so these are taken for that too. After the last place it goes on (dashed), eased into its mean speed within about half an hour, to its last signal, 1,143 km farther. The path begins at the first place and not at the lander: the Soviet report has the balloon let go six minutes earlier, 61 km up.
+Between them the path is a smooth curve; the longest time without a place is 2.5 hours. The archive says of the landers' times that they are those of the reception on Earth (dataset.cat, vega_host.cat). Of the balloons' it does not say so,
+and they are taken for that too. The heights come partly from a model of the balloon (dataset.cat). After the last place it goes on (dashed), eased into its mean speed within about half an hour, to its last signal, 1,143 km farther. The path begins at the first place and not at the lander: the Soviet report has the balloon let go 11 and a half minutes earlier, 61 km up. The archive has the last signal come from 8.1 N, 68.8 E, some 270 km from where this path ends.
 
 ## To the comet, and past it
 
@@ -134,9 +135,9 @@ Exploration, 1958-2016" (NASA SP-2018-4041), https://www.nasa.gov/wp-content/upl
 | Entering the atmosphere | 1985-06-11 02:00:04 | The parachute opened 38 seconds later: the Soviet report. "Feature names" is the app's own: the radar map of Magellan (NASA/JPL, USGS). |
 | The balloon drifts | 1985-06-11 02:12:45 | The first tracked place: the archive. Let go 61 km up, drifting at 53 to 54 km, twenty radio telescopes: the Soviet report. The first balloon on another planet: Beyond Earth. |
 | Venus | 1985-06-11 02:27:42 | The nearest point of JPL's orbit (42-93), 39,117 km up; Beyond Earth has 39,000 km. |
-| Landing | 1985-06-11 03:02:59 | The Soviet report, less the 343 seconds of the signal; Beyond Earth has 03:02:54. The drill, set off about 15 minutes early: Beyond Earth. Wikipedia: surface experiments set going by a jolt 20 km up. |
-| Last signal | 1985-06-11 03:58:59 | 56 minutes after the landing, 467 °C, 93.88 atmospheres: Beyond Earth. |
-| The balloon's last signal | 1985-06-13 00:32:17 | The archive's last reading, less the signal's 343 seconds. The battery, 46.5 hours and about 11,600 km: Beyond Earth. From night into day on June 12, and a last place at 8.1 N, 68.8 E: Wikipedia. This path ends at 9.2 N, 66.5 E. |
+| Landing | 1985-06-11 03:02:59 | The Soviet report, less the 343 seconds of the signal; Beyond Earth has 03:02:54. The drill, set off about 15 minutes early: Beyond Earth. A Russian page (http://galspace.spb.ru/index87-1.html) says that it drilled air, and that other instruments still sent valuable data. |
+| Last signal | 1985-06-11 03:58:59 | 56 minutes after the landing, 467 °C, 93.88 atmospheres: Beyond Earth. The archive has it work for 20 minutes. By the Soviet report the temperature comes from a model, and was not measured (Table 1, note 3). |
+| The balloon's last signal | 1985-06-13 00:32:17 | The archive's last reading, less the signal's 343 seconds. The battery, 46.5 hours and about 11,600 km: Beyond Earth. From night into day on June 12, and a last place at 8.1 N, 68.8 E: the archive (vega_host.cat). This path ends at 9.2 N, 66.5 E. |
 | Toward the comet | 1985-06-25 12:00 | The day: Beyond Earth, and Russian accounts (http://galspace.spb.ru/index87-1.html). The hour is an estimate; the size, 190 m/s, is what the two published orbits need. |
 | Halley's Comet | 1986-03-06 07:20:06 | 8,889 km, 79.2 km/s, more than 500 pictures: Beyond Earth. The path has 8,886 km. |
 | Last contact | 1987-01-30 12:00 | The day: Beyond Earth. The hour is an estimate. |

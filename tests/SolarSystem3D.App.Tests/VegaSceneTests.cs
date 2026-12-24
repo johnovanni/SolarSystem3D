@@ -64,9 +64,46 @@ public class VegaSceneTests(ITestOutputHelper output)
             var choice = s.Missions.CraftChoices.Single(c => c.Craft == craft);
             if (choice.CanFollow != (inside is null) || !choice.Reason.Contains(inside ?? "")) wrong.Add($"{at} button {choice.CanFollow}: {choice.Reason}");
             if (s.Missions.State != state || s.Missions.Craft.Name != expected.Name || words is not null && s.Missions.Message?.Text.Contains(words) != true || !shown && s.Controller.CraftMarker is not null
-                || !double.IsFinite(s.Camera.Position.X) || !whole && shown && s.Controller.Center != s.Missions.Craft) wrong.Add(at);
+                || !shown && !SomethingInView(s) || !whole && shown && s.Controller.Center != s.Missions.Craft) wrong.Add(at);
         }
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    });
+
+    /// <summary>Whether the body in the middle, or the Sun, is in front of the camera and within the picture.</summary>
+    private static bool SomethingInView(TestScene s) => new[] { s.Controller.Center!, s.System.Sun }.Any(b => Vector3D.AngleBetween(s.ScenePoint(b) - s.Camera.Position, s.Camera.LookDirection) < 20);
+
+    /// <summary>
+    /// Stepping a day at a time over the balloon's end, over the last contact, and back again: the same day looks the same both ways, there is always something in view, and past an end words say why the
+    /// craft is not drawn.
+    /// </summary>
+    [Theory]
+    [InlineData("vega-1", "balloon", "The balloon's last signal")]
+    [InlineData("vega-2", "balloon", "The balloon's last signal")]
+    [InlineData("vega-1", null, "Last contact")]
+    [InlineData("vega-2", null, "Last contact")]
+    public void ADayAtATimeBothWaysOverAnEnd(string id, string? craft, string last) => TestApp.OnUiThread(() =>
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == id);
+        var followed = craft is null ? m.Main : m.CraftFor(craft);
+        var s = Start(m);
+        var start = m.Events.Single(e => e.Name == last).Utc.AddHours(-30);
+        s.Vm.Clock.Utc = start;
+        s.Missions.FollowCraftCommand.Execute(followed);
+        s.Seconds(4);
+        var seen = new Dictionary<DateTime, string>();
+        foreach (int day in new[] { 0, 1, 2, 3, 4, 3, 2, 1, 0 })
+        {
+            s.Vm.Clock.Utc = start.AddDays(day);
+            s.Seconds(4);
+            bool shown = s.Missions.State == MissionState.Flying;
+            string now = $"{s.Missions.Craft!.Name} {s.Missions.State}, {s.Controller.Center!.Name} in the middle, marker {(s.Controller.CraftMarker is null ? "off" : "on")}";
+            output.WriteLine($"{s.Vm.Clock.Utc:u} {now}: {s.Missions.Message?.Text}");
+            Assert.Equal(day < 2, shown);
+            Assert.Equal(shown, s.Controller.CraftMarker is not null);
+            Assert.True(shown || SomethingInView(s), "nothing in view");
+            Assert.True(shown || s.Missions.Message is { Text.Length: > 20 }, "no words say why");
+            Assert.True(seen.TryAdd(s.Vm.Clock.Utc, now) || seen[s.Vm.Clock.Utc] == now, $"{now}, and before {seen[s.Vm.Clock.Utc]}");
+        }
     });
 
     /// <summary>
@@ -105,6 +142,48 @@ public class VegaSceneTests(ITestOutputHelper output)
         s.Seconds(1);
         Assert.Equal(own, comet.Position);
         Assert.Equal(line, cache.GetPath(comet, jd, 360));
+    });
+
+    /// <summary>With the orbits of all numbered comets on, Halley's line goes with it too when the mission ends while the same planet stays selected: nothing else would have the lines drawn anew then.</summary>
+    [Fact]
+    public void TheDrawnLineGoesBackWithTheComet() => TestApp.OnUiThread(() =>
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == "vega-1");
+        var s = new TestScene();
+        var comet = s.System.Find("1P/Halley")!;
+        s.Vm.Display.ShowPeriodicCometOrbits = true;
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = m.Events.Single(e => e.Name == "Halley's Comet").Utc;
+        s.Vm.SelectedBody = s.System.Find("Venus");
+        s.Seconds(1);
+        // The point of its own orbit nearest to the Sun, passed in February 1986: JPL's line is millions of km off there.
+        var end = comet.Orbit!.SamplePath(s.System.JulianDateTT, 96, 60).MinBy(p => p.Length);
+        bool HasOwn() => s.Controller.CometOrbitLines.Any(p => (new Vector3d(p.X, p.Y, p.Z) - end).Length < 1e-6);
+        Assert.True(HasOwn());
+        s.Missions.StartCommand.Execute(m);
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = m.Events.Single(e => e.Name == "Halley's Comet").Utc;
+        s.Vm.SelectedBody = s.System.Find("Venus");
+        s.Seconds(1);
+        Assert.False(HasOwn());
+        s.Missions.LeaveCommand.Execute(null);
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = m.Events.Single(e => e.Name == "Halley's Comet").Utc;
+        s.Seconds(1);
+        Assert.Equal("Venus", s.Vm.SelectedBody!.Name);
+        Assert.True(HasOwn());
+    });
+
+    /// <summary>In Explore the panel of Halley's Comet has no more rows than before the Vegas came: the one about its plain ball belongs to the mission.</summary>
+    [Fact]
+    public void ExploresPanelOfTheCometIsAsItWas() => TestApp.OnUiThread(() =>
+    {
+        var s = new TestScene();
+        s.Vm.SelectedBody = s.System.Find("1P/Halley");
+        Assert.DoesNotContain(TestApp.Rows(s.Vm), r => r.Label == "Shape");
+        s.Missions.StartCommand.Execute(MissionCatalog.All.Single(x => x.Id == "vega-1"));
+        s.Vm.SelectedBody = s.System.Find("1P/Halley");
+        Assert.Contains(TestApp.Rows(s.Vm), r => r.Label == "Shape");
     });
 
     /// <summary>After its last event Auto stops, with words, although the lander still stands on Venus.</summary>

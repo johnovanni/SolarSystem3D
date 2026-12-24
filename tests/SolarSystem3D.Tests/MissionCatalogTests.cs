@@ -128,7 +128,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
             {
                 "Launch" when m.Id is "change3" or "change4" or "change5" or "change6" || m.Id.StartsWith("apollo", StringComparison.Ordinal) => TimeSpan.FromMinutes(30), // from the pad itself, round Earth: time to see the climb
                 "Jupiter" or "Saturn" or "Uranus" or "Neptune" => TimeSpan.FromDays(1.5),
-                "Venus" when m.Id is "vega-1" or "vega-2" => TimeSpan.FromMinutes(15), // passed half an hour after the lander's entry, and half an hour before its landing
+                "Venus" when m.Id is "vega-1" or "vega-2" => TimeSpan.FromMinutes(10), // after the five minutes of the balloon of Vega 1; passed half an hour after the lander's entry, and half an hour before its landing
                 "The balloon drifts" => TimeSpan.FromMinutes(5), // Vega: let go between the entry and that pass
                 "The balloon's last signal" => TimeSpan.FromHours(1),
                 "Halley's Comet" => TimeSpan.FromMinutes(10), // passed at 79 km/s

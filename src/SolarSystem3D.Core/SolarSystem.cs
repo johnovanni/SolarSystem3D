@@ -156,7 +156,7 @@ public sealed class SolarSystem
     /// The paths of the craft are counted from there, so Halley's Comet is always in JPL's place here, also while it is shown on the app's own orbit.
     /// </summary>
     public Vector3d PositionAt(string bodyId, double jdTT) => bodyId == Sun.Id ? Vector3d.Zero
-        : Body(bodyId) is { Orbit: FlybyMoonOrbit { IsUsed: false } own } ? own.InPlaceAt(jdTT) : Body(bodyId).PositionAt(jdTT);
+        : Body(bodyId) is (Asteroid or Comet) and { Orbit: FlybyMoonOrbit orbit } ? orbit.InPlaceAt(jdTT) : Body(bodyId).PositionAt(jdTT);
 
     /// <summary>
     /// Any body that a path can be centered on, or that an event can look at, by its Horizons id: a <see cref="MajorBody"/> or one of the

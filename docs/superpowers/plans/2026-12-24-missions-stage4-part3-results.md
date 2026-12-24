@@ -32,15 +32,15 @@ Solid lines are fitted to real tracking: the 16 days around Venus, and the 42 ho
 | Past Venus, height | 39,000 km | 39,117 km | not found | 24,484 km |
 | Past Halley's Comet | 8,889 km | 8,886 km | 8,030 km | 8,065 km |
 | Speed there | 79.2 km/s | 79.2 km/s | 76.8 km/s | 76.8 km/s |
-| Angle into the air of Venus | 18.23 degrees | 18.5 | 19.08 degrees | 19.8 |
+| Angle into the air of Venus | 18.23 degrees | 18.4 | 19.08 degrees | 19.7 |
 | Last correction, February 1986 | about 18 m/s | **28 m/s** | none needed | 1.4 m/s |
 | The balloon, tracked part | | 10,418 km | | 9,987 km |
 
-- **A check from Moscow.** NASA keeps two old Russian files with places of the craft around the Sun. I did not use them for the paths. Vega 2 agrees within 19,000 km on the whole way to the comet, and both within 5,000 km after it.
-  Vega 1 is up to **212,000 km** off before the comet. I did not find out why.
+- **A check from Moscow.** NASA keeps two old Russian files with places of the craft around the Sun. I did not use them for the paths. Only the distance from the Sun can be compared. Vega 2's agrees within 19,000 km on five dates from July to November 1985, and both craft's within 5,000 km on three dates after the comet.
+  Vega 1's is up to **212,000 km** off on ten dates before the comet. I did not find out why. Nothing was found to compare from November 1985 to March 1986.
 - **The way to Venus is again the weakest part:** it may be off by up to 300,000 km, as for the Veneras. The dates of the two small course corrections there are my guess.
 - **Estimated, as I found no source:** when each left Earth's orbit (90 minutes after the launch), and the hour of the burns after Venus and of the last contacts (noon; the days are published).
-- **The landing places** are good to about 150 km, and the sources differ. Vega 2's balloon was first tracked 107 km from where its lander is said to have come down, too far for six minutes of wind. So the two paths are not joined there.
+- **The landing places:** the sources differ, by up to 110 km for Vega 1 and 230 km for Vega 2, and the app says so. Vega 2's balloon was first tracked 107 km from where its lander is said to have come down, too far for 11 and a half minutes of wind. So the two paths are not joined there.
 
 ## Halley's Comet
 
@@ -49,7 +49,7 @@ Solid lines are fitted to real tracking: the 16 days around Venus, and the 42 ho
 
 ## What the sources disagree about
 
-Eleven new entries, 151 to 161, in `docs/research/scientific-inconsistencies.md`. The nicest: JPL's file of 1994 has the comet 9,000 km from where JPL has it today. That is as far as the Vegas passed from it. Craft and comet
+Thirteen new entries, 151 to 163, in `docs/research/scientific-inconsistencies.md`. The nicest: JPL's file of 1994 has the comet 9,000 km from where JPL has it today. That is as far as the Vegas passed from it. Craft and comet
 were off together, so I moved the craft with the comet.
 
 **One mistake of my own, corrected:** the plan read JPL's table of the orbits past Venus with the wrong north. The right one, that of the Earth's equator, makes Vega 2 need no last correction, just as JPL wrote.
@@ -60,4 +60,34 @@ were off together, so I moved the craft with the comet.
 
 ## The review, and what was checked
 
-Still to come.
+A fresh reviewer read the whole change and found nothing that breaks the app, but **17 points, most of them facts or claims that I had wrong.** I checked each in the sources, and all are corrected. The ones worth knowing:
+
+- Vega 1's lander **could** study the ground. Only its drill had failed. My message had said otherwise.
+- The balloons were let go 11 and a half minutes before their first tracked place, not six.
+- 467 °C where Vega 1 landed was worked out from a model, not measured. The app says "about" now.
+- I had credited three figures to the wrong source.
+- After leaving a Vega mission, the drawn orbit of Halley's Comet could stay in the mission's place if the orbits of all numbered comets were on. Fixed, with a test.
+
+Two more that I found myself:
+
+- **The view swung to and fro at Venus.** Playing Vega 1 to its end showed it turn from the lander to the balloon and back within seconds. It stays with each long enough now, and a test watches that for all 24 missions with several craft.
+- The panel said that both landing places are known to about 150 km, which is not so for Vega 2.
+
+| What | Result |
+|---|---|
+| All tests | 2,677 passed, in 15 minutes. One more, on memory, was added after that and passes |
+| Every mission played to its end, in the app's own scene | 52 of 53 pass, both Vegas among them. Akatsuki's cruise is over a limit, see below |
+| Pictures from the app, looked at | 7: Venus, the balloon, the lander on the ground, the comet, the whole path |
+
+**Is there a memory leak? Not in the app.** You asked this when the play-through took 4.3 GB. I had played the missions one after another in a single process, and the tests keep every window that they close: two for each mission. The app has only one window.
+Going through all missions four times in one window, it held 118 MB after each round. A new test watches that. The fault in the tests is no. SS-044 in the issues list, still open.
+
+**Akatsuki** fails as it has in each part since it was added: on the years of its cruise each picture takes 1.6 to 1.9 times as long as on Voyager 2's, where my limit is 1.5. I timed it twice with the version from before part 3 and twice with this one: 9.9 and 9.8 ms before, 10.0 and
+9.5 ms now, for 95 of 100 pictures. So part 3 did not slow it. At 30 pictures a second there are 33 ms for each.
+
+**Not checked:**
+
+- How it looks in motion to the eye. The tests measure it, but nobody has watched it. That is the part for you to try.
+- Why Vega 1's path is up to 212,000 km off the Russian file before the comet. I found no answer.
+- The archive does not say outright that the balloons' times are those on Earth. If they were those at Venus, the balloons' paths would be about six minutes early.
+- One older test of the paths' lines (`PathGapTests`) failed once with an empty picture while the computer was almost out of memory, and passed each time since. I think that memory was the cause, perhaps by SS-044, but have not proven it.

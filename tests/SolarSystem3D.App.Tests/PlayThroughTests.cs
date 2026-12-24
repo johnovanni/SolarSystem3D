@@ -22,7 +22,7 @@ namespace SolarSystem3D.App.Tests;
 /// </para>
 /// <para>
 /// That takes some 30 minutes, and the times mean something only in a Release build with nothing else running. So it runs only when the environment variable
-/// SOLARSYSTEM3D_PLAY_OUT names a folder for its tables, best one mission at a time:
+/// SOLARSYSTEM3D_PLAY_OUT names a folder for its tables, and one mission at a time, as closed windows stay in memory (SS-044) and hold up the pictures of later missions:
 /// <c>dotnet test tests/SolarSystem3D.App.Tests -c Release --filter "Category=PlayThrough&amp;DisplayName~galileo"</c>.
 /// </para>
 /// </summary>

@@ -80,7 +80,7 @@ public static class MissionCatalog
     private static IReadOnlyDictionary<PathLabel, string> VegaAccuracy(int n) => new Dictionary<PathLabel, string>
     {
         [PathLabel.Tracked] = $"Fitted by JPL to the tracking by Soviet stations and NASA's radio telescopes: good to about {(n == 1 ? 4 : 6)} km near Venus.",
-        [PathLabel.Calculated] = $"Worked out for Vega {n} under gravity between the published dates, not tracked. On the way to Venus it may be off by up to 300,000 km. At the comet it is JPL's, moved with the comet to where JPL has it now.",
+        [PathLabel.Calculated] = $"Worked out for Vega {n} under gravity between the published dates, not tracked. On the way to Venus it may be off by up to 300,000 km. From there to the comet, a Russian file has it up to {(n == 1 ? "212,000" : "19,000")} km nearer to or farther from the Sun. At the comet it is JPL's.",
     };
     private static IReadOnlyDictionary<PathLabel, string> VegaLanderAccuracy(int n) => new Dictionary<PathLabel, string>
     {
@@ -240,7 +240,7 @@ public static class MissionCatalog
     /// <summary>
     /// The Vegas pass Halley's Comet at 79 km/s, ten times as fast as Galileo did Gaspra: at 40 seconds a second the close part, some minutes, can be seen. Venus they pass between their landers' entry and landing.
     /// </summary>
-    private static readonly TimeSpan CometSlow = TimeSpan.FromMinutes(10), VegaVenusSlow = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan CometSlow = TimeSpan.FromMinutes(10), VegaVenusSlow = TimeSpan.FromMinutes(10); // at Venus after the balloon has had its five minutes
 
     /// <summary>The descent is slow from five minutes before entry to five minutes after it, and around the touchdown for ten minutes either way.</summary>
     private static readonly TimeSpan EntrySlow = TimeSpan.FromMinutes(5), LandingSlow = TimeSpan.FromMinutes(10);
@@ -910,8 +910,8 @@ public static class MissionCatalog
                 EntrySlow, "the balloon", null)),
             Event("Venus", "1985-06-11 02:27:42", "Vega 1 passes Venus about 39,100 km up. The pull of the planet bends its path toward Halley's Comet.",
                 VegaVenusSlow, "Venus", "299"),
-            VikingLander(Landing("1985-06-11 03:02:59", "The lander comes down at night. Its drill had gone off by mistake 15 minutes before, still in the air, so it cannot study the ground.")),
-            VikingLander(LastSignal("1985-06-11 03:58:59", "After 56 minutes on the ground of Venus, at 467 °C and 94 times the air pressure of Earth, the signal of the lander ends.")),
+            VikingLander(Landing("1985-06-11 03:02:59", "The lander comes down at night. Its drill had gone off by mistake 15 minutes before, still in the air, so it brings up no soil.")),
+            VikingLander(LastSignal("1985-06-11 03:58:59", "After 56 minutes on the ground of Venus, at about 467 °C and 94 times the air pressure of Earth, the signal of the lander ends.")),
             Balloon(Event("The balloon's last signal", "1985-06-13 00:32:17", "The balloon's battery is empty after 46 hours. It has drifted some 11,600 km, almost a third of the way around Venus, from night into day.",
                 SeparationSlow, "the last signal", null)),
             Other("Toward the comet", "1985-06-25 12:00", "the burn", "Vega 1 fires its engine to meet Halley's Comet in March. The day is published, but not the hour or the size: about 190 m/s by its path."),

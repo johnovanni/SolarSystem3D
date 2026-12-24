@@ -350,7 +350,7 @@ public sealed partial class MainViewModel : ObservableObject
                 + (world.IsSmooth ? "" : b is Comet ? " There are no shadows of one part on another, and no haze or tail." : " There are no shadows of one part on another.")));
             rows.Add(("Shape credit", world.Source));
         }
-        else if (world is not null) rows.Add(("Shape", "A plain ball of about the right size: the app has no measured shape of it."));
+        else if (world is not null && b.Orbit is not Core.Missions.FlybyMoonOrbit { IsUsed: false }) rows.Add(("Shape", "A plain ball of about the right size: the app has no measured shape of it."));
 
         rows.AddRange(b.GetDetails());
 

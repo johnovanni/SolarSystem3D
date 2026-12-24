@@ -146,6 +146,7 @@ public sealed class SceneRenderer
         _system.Craft = craft;
         _system.OtherCraft = others ?? [];
         if (Origin is Spacecraft) Origin = craft; // the one before stands still from now on
+        _layersDirty = true; // Halley's Comet has another orbit during a mission to it
         _mission.Show(craft, frame, landing, others);
     }
 
@@ -198,6 +199,9 @@ public sealed class SceneRenderer
     internal (bool Ball, bool Dot) AsteroidShown(CelestialBody asteroid) =>
         (_spheres.TryGetValue(asteroid, out var ball) && _majorSpheres.Children.Contains(ball), _passedMarkers.Points.Contains(ToScene(asteroid)));
 
+    /// <summary>The lines of the comets' orbits as drawn: pairs of ends.</summary>
+    internal Point3DCollection CometOrbitLines => _cometOrbits.Points;
+
     internal bool IsAmongTheSmallDots(CelestialBody body) => _asteroidMarkers.Values.Append(_cometMarkers).Any(m => m.Points.Contains(HelioPoint(body)));
 
     /// <summary>Takes the spacecraft and its path away. If it is the origin or selected, choose another origin and selection first.</summary>
@@ -206,6 +210,7 @@ public sealed class SceneRenderer
         if (_system is not null) (_system.Craft, _system.OtherCraft) = (null, []);
         _landing = null;
         MissionAsteroids = [];
+        _layersDirty = true;
         _mission.Hide();
     }
 

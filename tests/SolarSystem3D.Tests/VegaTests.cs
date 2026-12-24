@@ -234,14 +234,36 @@ public class VegaTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>What nobody put in: the burns that the path needs after Venus, and the plane it left Earth in. JPL's report 42-87 has about 18 m/s for Vega 1's last correction, and none for Vega 2.</summary>
+    /// <summary>The panel says how far the published landing places are apart: those of NASA's archive (the app's), NASA's history and the Soviet report.</summary>
     [Theory]
-    [InlineData(1, 28.2)]
-    [InlineData(2, 1.4)]
-    public void TheLastCorrectionIsSmall(int n, double metres)
+    [InlineData(1, 8.1, 176.7, 8.1, 176.9)]
+    [InlineData(2, -7.2, 179.4, -7.5, 179.8)]
+    public void TheNoteOnThePlaceCoversTheSources(int n, double lat1, double east1, double lat2, double east2)
+    {
+        var site = n == 1 ? LandingSites.VegaOne : LandingSites.VegaTwo;
+        double most = Math.Max(Far(lat1, east1), Far(lat2, east2));
+        double said = double.Parse(System.Text.RegularExpressions.Regex.Match(site.PlaceNote!, @"(\d+) km").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        output.WriteLine($"{most:F0} km apart: {site.PlaceNote}");
+        Assert.InRange(said, most, most + 10);
+
+        double Far(double lat, double east)
+        {
+            double r = Math.PI / 180, a = lat * r, b = site.LatitudeDeg * r;
+            return 6051.8 * Math.Acos(Math.Sin(a) * Math.Sin(b) + Math.Cos(a) * Math.Cos(b) * Math.Cos((east - site.EastLongitudeDeg) * r));
+        }
+    }
+
+    /// <summary>
+    /// The last correction that the path needs, against JPL's report 42-87: about 18 m/s for Vega 1, and none for Vega 2. Vega 1's is 10 m/s off, which is not explained (no. 157 of the disagreements):
+    /// it may not grow. The path itself makes the turn that the tool gives.
+    /// </summary>
+    [Theory]
+    [InlineData(1, 18, 10.5)]
+    [InlineData(2, 0, 1.5)]
+    public void TheLastCorrectionIsNearJpls(int n, double published, double off)
     {
         double last = Load($"vega{n}").GetProperty("burnsMps")[1].GetDouble();
-        Assert.InRange(last - metres, -0.5, 0.5);
+        Assert.InRange(last - published, -off, off);
         var craft = Craft(n);
         double jd = Jd(n == 1 ? "1986-02-10 12:00" : "1986-03-01 12:00"), day = 0.5;
         // The bend at the burn, less that by the pull of the Sun, which is the same the day before.
