@@ -1,0 +1,52 @@
+# The rings of the four outer planets: results
+
+**Date:** 2026-12-24. **Where:** local branch `planet-rings`, not on GitHub. Built after you said "Yes, build the rings with your picks". It waits for your try.
+
+Jupiter, Saturn, Uranus and Neptune now all have their rings.
+
+## Try it
+
+Start the app from a terminal, so that it lives on if Claude restarts:
+
+```powershell
+explorer.exe "C:\repos\SolarSystem3D\src\SolarSystem3D.App\bin\Release\net10.0-windows\SolarSystem3D.App.exe"
+```
+
+1. **Saturn today:** under **Go to**, press **Saturn** and zoom in with the mouse wheel. Look for the planet's shadow across the rings behind it.
+2. **Saturn's other side:** drag the view to go under and over the rings. On the side without sunlight the bright B ring turns nearly black, and the thinner rings shine through. Cassini saw it that way.
+3. **Cassini–Huygens,** at **Arrival at Saturn** (2004): it arrives on the unlit side.
+4. **Saturn in August 2009:** the Sun stands level with the rings, and they go dark.
+5. **Uranus:** thin gray circles. The orbits of its small moons lie close by and are brighter. Untick **Moons (when zoomed in)** under **Orbits** to see the rings alone.
+6. **Voyager 2 at Neptune** (1989): five faint rings. The outermost has short bright pieces, the arcs. Set the date to today, and the two leading arcs are gone, as they really are.
+7. **Jupiter:** a wide, thin disk of dust. Look back toward the Sun, and it brightens.
+
+Click a planet: its facts on the right now list its **Rings**, and what is not drawn.
+
+## What is true, and what is drawn for the eye
+
+| Planet | True | Drawn for the eye |
+|---|---|---|
+| Saturn | The gaps and how much light each part lets through, every 10 km, measured by Cassini | The tint, and how bright each ring is |
+| Uranus | Places, tilts of the ovals and their slow turning | Brighter than they are, and at least one dot wide; a note says so |
+| Jupiter | Places, and that dust shines when seen against the Sun | Far brighter than it is; a note says so |
+| Neptune | Places, and where the arcs are | Far brighter than it is; a note says so |
+
+- **Left out,** as too faint: Saturn's D, G and E rings, Uranus's Zeta, Nu and Mu rings, and the dust along Galatea's path at Neptune.
+- **Saturn's F ring** is drawn as faint as it looks, so it is hard to find.
+- **Shadows:** all four planets now cast their shadow on their rings, not only Saturn as planned.
+- **Not shown:** the shadows of moons on the rings, and the spokes in Saturn's B ring.
+- **Neptune's arcs** may be out of place by about a degree. They are up to 10 degrees long.
+
+## What a second reader found
+
+A fresh reviewer read all of the new code. It found nothing that could crash the app, but five things that looked wrong close up. All are fixed:
+
+- **One angle for the whole ring:** the ring was painted as if every part were seen from the same height. Now every spot has its own angle, which matters when a spacecraft flies close by.
+- **Glittering:** fine lines could still flicker where the rings run aslant on the screen.
+- **The F ring** broke into pieces near the camera.
+- **Pan** stood 137 km out of its place in its gap. Now it is in the middle.
+- **Uranus:** the note did not say that the rings are drawn brighter than they are. Now it does.
+
+## What the sources disagree about
+
+Two new entries, 164 and 165, in `docs/research/scientific-inconsistencies.md`: how far from round Uranus's Gamma ring is (two sources differ ten times), and which of Neptune's arcs is called Égalité 1.

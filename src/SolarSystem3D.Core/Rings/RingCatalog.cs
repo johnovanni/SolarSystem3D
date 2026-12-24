@@ -47,8 +47,8 @@ public static class RingCatalog
                 new("Epsilon", 51_149.279, 405.894 / 51_149.279, 20, 96, 1.4, 0.018, 307.076, 1.3632575),
             ],
             [], 0, (1, 1, 1),
-            "Uranus's rings are as dark as coal. All but the widest are drawn wider than they are, so that they can be seen.",
-            "Ten narrow rings, 1.5 to 96 km wide.", "the faint Zeta, Nu and Mu rings", $"{Node}/uranus/uranus_rings_table.html; French et al. (2024), https://arxiv.org/abs/2401.04634"),
+            "Uranus's rings are as dark as coal. They are drawn brighter than they are, and most of them wider, so that they can be seen.",
+            "Ten narrow rings, 1 to 96 km wide.", "the faint Zeta, Nu and Mu rings", $"{Node}/uranus/uranus_rings_table.html; French et al. (2024), https://arxiv.org/abs/2401.04634"),
         new("899", RingLook.Brightened,
             [
                 new("Galle", 41_000, 43_000, 1e-4, 0.015),

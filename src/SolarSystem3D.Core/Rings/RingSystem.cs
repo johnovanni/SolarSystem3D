@@ -7,7 +7,7 @@ public enum RingLook
 {
     /// <summary>As bright and as opaque as they are, from their measured opacity.</summary>
     AsTheyAre,
-    /// <summary>As dark as they are, but no line thinner than one dot.</summary>
+    /// <summary>Somewhat brighter than they are, and no line thinner than one dot, as they could not be found otherwise.</summary>
     ThinAndDark,
     /// <summary>Far brighter than they are, as they could not be seen otherwise.</summary>
     Brightened,

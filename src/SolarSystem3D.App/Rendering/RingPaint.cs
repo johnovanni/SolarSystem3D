@@ -7,7 +7,7 @@ using SolarSystem3D.Core.Rings;
 namespace SolarSystem3D.App.Rendering;
 
 /// <summary>
-/// The colors of a planet's rings, worked out from <see cref="RingLight"/>. A wide ring is a line of dots from its inner to its outer edge: a black surface that hides as much as the ring does, and the ring's
+/// The colors of a planet's rings, worked out from <see cref="RingLight"/>. A wide ring is a black surface that hides as much as the ring does, and the ring's
 /// light added to that, so that WPF's own light plays no part.
 /// </summary>
 internal static class RingPaint
@@ -33,41 +33,39 @@ internal static class RingPaint
     /// <summary>The least and the most dots from the inner to the outer edge.</summary>
     public const int Fewest = 8, Most = 4096;
 
-    /// <summary>
-    /// The number of dots for a part of the ring that is <paramref name="px"/> dots wide on the screen, from edge to edge: half as many to as many. Not more: WPF would pick some of them and leave out the rest, and the ring would glitter.
-    /// </summary>
-    public static int WidthFor(double px)
-    {
-        int width = Fewest;
-        while (width < Most && width < 0.5 * px) width *= 2;
-        return width;
-    }
+    /// <summary>Light on the screen, 0 to 1 for black to white, for a part of the light that a white surface sends back: screens show twice the light as less than twice the number.</summary>
+    private static double OnScreen(double light) => Math.Pow(Math.Max(light, 0), 1 / 2.2);
 
-    /// <summary>Light on the screen, 0 to 1, for a part of the light that a white surface sends back: screens show twice the light as less than twice the number.</summary>
-    public static double OnScreen(double light) => Math.Pow(Math.Clamp(light, 0, 1), 1 / 2.2);
-
-    /// <summary>What a ring hides (0 to 1) and how bright it is on the screen (0 to 1), at a distance from the planet.</summary>
-    public static (double Hides, double Glows) At(RingSystem rings, double radiusKm, RingView view)
+    /// <summary>What a wide ring hides (0 to 1) and how bright it is on the screen, at a distance from the planet, before <see cref="Sunward"/> is counted in.</summary>
+    public static (double Hides, double Glows) At(RingSystem rings, double radiusKm, double sinSun, double sinView, bool lit)
     {
         double tau = rings.TauAt(radiusKm);
-        double hides = RingLight.Opacity(tau, view.SinView);
-        return (hides, rings.Look == RingLook.Brightened
-            ? Level(tau, rings.GreatestTau, view)
-            : OnScreen(Exposure * rings.ReflectivityAt(radiusKm) * Math.Max(BacklitAtLeast, RingLight.Balls(view.PhaseDeg)) * RingLight.Bright(tau, view.SinSun, view.SinView, view.Lit)));
+        return (RingLight.Opacity(tau, sinView), rings.Look == RingLook.Brightened ? Level(tau, rings.GreatestTau) : OnScreen(Exposure * rings.ReflectivityAt(radiusKm) * RingLight.Bright(tau, sinSun, sinView, lit)));
     }
 
-    private static double Level(double tau, double greatest, RingView view) =>
-        tau <= 0 ? 0 : Math.Min(1, Brightened * Math.Pow(tau / greatest, Evened) * (1 + 0.5 * Math.Log10(RingLight.AgainstSun(view.PhaseDeg))));
+    /// <summary>How many times brighter or darker a ring is on the screen, for the angle between the Sun and the camera: dust shines toward the Sun, and larger bodies show their night sides.</summary>
+    public static double Sunward(RingLook look, double phaseDeg) => look switch
+    {
+        RingLook.Brightened => 1 + 0.5 * Math.Log10(RingLight.AgainstSun(phaseDeg)),
+        RingLook.AsTheyAre => OnScreen(Math.Max(BacklitAtLeast, RingLight.Balls(phaseDeg))),
+        _ => 1,
+    };
+
+    private static double Level(double tau, double greatest) => tau <= 0 ? 0 : Brightened * Math.Pow(tau / greatest, Evened);
 
     /// <summary>How bright a narrow ring is on the screen, 0 to 1.</summary>
     public static double Narrow(RingSystem rings, NarrowRing ring, RingView view)
     {
-        if (rings.Look == RingLook.Brightened) return Level(ring.Tau, rings.GreatestTau, view);
+        double sunward = Sunward(rings.Look, view.PhaseDeg);
+        if (rings.Look == RingLook.Brightened) return Math.Min(1, Level(ring.Tau, rings.GreatestTau) * sunward);
         double bright = RingLight.Bright(ring.Tau, view.SinSun, view.SinView, view.Lit);
-        if (rings.Look == RingLook.AsTheyAre) return OnScreen(Exposure * ring.Reflectivity * bright);
+        if (rings.Look == RingLook.AsTheyAre) return Math.Min(1, OnScreen(Exposure * ring.Reflectivity * bright) * sunward);
         double front = RingLight.Bright(ring.Tau, view.SinSun, view.SinView, lit: true);
-        return OnScreen(Exposure * ring.Reflectivity * (view.Lit ? 1 : front > 0 ? Math.Clamp(bright / front, UnlitAtLeast, 1) : UnlitAtLeast));
+        return Math.Min(1, OnScreen(Exposure * ring.Reflectivity * (view.Lit ? 1 : front > 0 ? Math.Clamp(bright / front, UnlitAtLeast, 1) : UnlitAtLeast)));
     }
+
+    /// <summary>How bright the arcs of Neptune are on the screen, 0 to 1. They are dust too, and stay brighter than the ring that they are in.</summary>
+    public static double Arc(RingSystem rings, RingView view) => Math.Min(1, ArcLevel * Sunward(rings.Look, view.PhaseDeg));
 
     /// <summary>A surface that hides what is behind it and sends out light of its own; without <paramref name="glows"/> it is dark.</summary>
     public static Material Surface(Brush hides, Brush? glows)
@@ -94,64 +92,9 @@ internal static class RingPaint
     }
 }
 
-/// <summary>From where a planet's rings are lit and seen.</summary>
+/// <summary>From where a planet's narrow rings are lit and seen, by the angles at the planet.</summary>
 /// <param name="SinSun">The sine of the Sun's height above the plane of the rings, on its own side: 0 or more.</param>
 /// <param name="SinView">The same for the camera.</param>
 /// <param name="Lit">Whether both are on the same side.</param>
 /// <param name="PhaseDeg">The angle at the planet between the Sun and the camera: 180 looking straight at the Sun.</param>
-internal readonly record struct RingView(double SinSun, double SinView, bool Lit, double PhaseDeg)
-{
-    /// <summary>Whether another view looks the same: within 1% in height, and half a degree.</summary>
-    public bool LooksLike(RingView other) =>
-        Lit == other.Lit && Near(SinSun, other.SinSun) && Near(SinView, other.SinView) && Math.Abs(PhaseDeg - other.PhaseDeg) < (Math.Max(PhaseDeg, other.PhaseDeg) > 170 ? 0.1 : 0.5);
-
-    private static bool Near(double a, double b) => Math.Abs(a - b) <= 0.01 * Math.Max(Math.Max(a, b), 1e-3);
-}
-
-/// <summary>
-/// The surface of a planet's wide rings, seen and lit from one direction: a line of dots from the inner to the outer edge, for each number of dots (<see cref="RingPaint.WidthFor"/>) that is asked for.
-/// </summary>
-internal sealed class RingSurface
-{
-    // For the finest dots: what they hide, and how bright they are.
-    private readonly float[] _hides = new float[RingPaint.Most], _glows = new float[RingPaint.Most];
-    private readonly RingSystem _rings;
-    private readonly Dictionary<int, (Material Lit, Material Shaded)> _made = [];
-
-    /// <param name="alpha">How much of the ring is there, 0 to 1, while it fades in.</param>
-    public RingSurface(RingSystem rings, double innerKm, double outerKm, RingView view, double alpha)
-    {
-        _rings = rings;
-        double step = (outerKm - innerKm) / RingPaint.Most;
-        for (int k = 0; k < RingPaint.Most; k++)
-        {
-            var (hides, glows) = RingPaint.At(rings, innerKm + (k + 0.5) * step, view);
-            (_hides[k], _glows[k]) = ((float)(alpha * hides), (float)(alpha * glows));
-        }
-    }
-
-    /// <summary>The ring in the Sun, and in the shadow of its planet, where it only hides what is behind it.</summary>
-    public (Material Lit, Material Shaded) Of(int width)
-    {
-        if (_made.TryGetValue(width, out var made)) return made;
-        int each = RingPaint.Most / width; // every dot is the average of the finest ones in it
-        var hides = new byte[4 * width];
-        var glows = new byte[4 * width];
-        for (int x = 0; x < width; x++)
-        {
-            double hidden = 0, light = 0;
-            for (int k = x * each; k < (x + 1) * each; k++)
-            {
-                hidden += _hides[k];
-                light += _glows[k];
-            }
-            hides[4 * x + 3] = RingPaint.ToByte(hidden / each);
-            glows[4 * x] = RingPaint.ToByte(light / each * _rings.Color.Blue);
-            glows[4 * x + 1] = RingPaint.ToByte(light / each * _rings.Color.Green);
-            glows[4 * x + 2] = RingPaint.ToByte(light / each * _rings.Color.Red);
-        }
-        var dark = RingPaint.Stretched(BitmapSource.Create(width, 1, 96, 96, PixelFormats.Pbgra32, null, hides, 4 * width));
-        var bright = RingPaint.Stretched(BitmapSource.Create(width, 1, 96, 96, PixelFormats.Bgr32, null, glows, 4 * width));
-        return _made[width] = (RingPaint.Surface(dark, bright), RingPaint.Surface(dark, null));
-    }
-}
+internal readonly record struct RingView(double SinSun, double SinView, bool Lit, double PhaseDeg);

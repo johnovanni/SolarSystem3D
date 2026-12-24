@@ -43,7 +43,9 @@ public class RingRendererTests(ITestOutputHelper output)
             Go(utc);
         }
 
-        public PerspectiveCamera Camera => (PerspectiveCamera)Viewport.Camera;
+        public PerspectiveCamera Camera => (PerspectiveCamera)Viewport.Camera!;
+        /// <summary>The camera along the rings' axes, in km.</summary>
+        public Vector3d Eye => Axes.Transpose() * new Vector3d(Camera.Position.X, Camera.Position.Y, Camera.Position.Z) * AuKm;
         public RingRenderer.Drawn Drawn => Rings.Of(Planet)!;
         public Vector3d ToSun { get; private set; }
         /// <summary>The plane of the rings: x and y in it, z along its pole.</summary>
@@ -62,6 +64,16 @@ public class RingRendererTests(ITestOutputHelper output)
             var eye = Axes * km * (1 / AuKm);
             Camera.Position = new Point3D(eye.X, eye.Y, eye.Z);
             Camera.LookDirection = new Point3D() - Camera.Position;
+            Camera.NearPlaneDistance = Camera.LookDirection.Length / 1000;
+            Rings.UpdateCamera(new Projector(Camera, 1150, 760));
+        }
+
+        /// <summary>Looks at a place from another, both given along the rings' axes and in km; the second is the way that the camera looks.</summary>
+        public void LookAt(Vector3d km, Vector3d way)
+        {
+            var (at, look) = (Axes * (km - way) * (1 / AuKm), Axes * way * (1 / AuKm));
+            Camera.Position = new Point3D(at.X, at.Y, at.Z);
+            Camera.LookDirection = new Vector3D(look.X, look.Y, look.Z);
             Camera.NearPlaneDistance = Camera.LookDirection.Length / 1000;
             Rings.UpdateCamera(new Projector(Camera, 1150, 760));
         }
@@ -86,17 +98,47 @@ public class RingRendererTests(ITestOutputHelper output)
         public double KmFor(double dots) => 2 * Planet.RadiusKm / dots * new Projector(Camera, 1150, 760).PixelsPerRadian;
     }
 
-    private static double Red(Brush glow, double part)
+    private static Brush Hide(Material m) => ((DiffuseMaterial)((MaterialGroup)m).Children[0]).Brush;
+    private static Brush Glow(Material m) => ((EmissiveMaterial)((MaterialGroup)m).Children[1]).Brush;
+    private static BitmapSource Dots(Brush brush) => (BitmapSource)((ImageBrush)brush).ImageSource;
+
+    /// <summary>The line of dots from the inner to the outer edge that is nearest to an angle, in radians along the rings' axes: how opaque or how red, 0 to 255.</summary>
+    private static double[] Row(Scene s, double angle, bool glow)
     {
-        var line = (BitmapSource)((ImageBrush)glow).ImageSource;
-        var dots = new byte[4 * line.PixelWidth];
-        line.CopyPixels(dots, dots.Length, 0);
-        return dots[4 * (int)(part * line.PixelWidth) + 2];
+        double turn = Frames.NormalizeDegrees(angle / Frames.Deg) / 360 * s.Drawn.Parts.Count;
+        var material = s.Drawn.Parts[(int)turn].Lit.Material;
+        var dots = Dots(glow ? Glow(material) : Hide(material));
+        var row = new byte[4 * dots.PixelWidth];
+        dots.CopyPixels(new System.Windows.Int32Rect(0, (int)Math.Round((turn - (int)turn) * (dots.PixelHeight - 1)), dots.PixelWidth, 1), row, row.Length, 0);
+        return [.. Enumerable.Range(0, dots.PixelWidth).Select(k => (double)row[4 * k + (glow ? 2 : 3)])];
     }
 
-    private static int Width(Material m) => ((BitmapSource)((ImageBrush)((DiffuseMaterial)((MaterialGroup)m).Children[0]).Brush).ImageSource).PixelWidth;
-    private static Brush Glow(Material m) => ((EmissiveMaterial)((MaterialGroup)m).Children[1]).Brush;
-    private static double GlowAt(Scene s, double km) => Red(Glow(s.Drawn.Surface!.Of(RingPaint.Most).Lit), (km - s.Drawn.InnerKm) / (s.Drawn.OuterKm - s.Drawn.InnerKm));
+    /// <summary>The mean between two distances from the planet.</summary>
+    private static double Mean(Scene s, double angle, bool glow, double fromKm, double toKm)
+    {
+        var row = Row(s, angle, glow);
+        double At(double km) => (km - s.Drawn.InnerKm) / (s.Drawn.OuterKm - s.Drawn.InnerKm) * row.Length;
+        int from = (int)At(fromKm), to = Math.Max(from, (int)At(toKm));
+        return row[from..(to + 1)].Average();
+    }
+
+    /// <summary>How bright the ring is at a distance, a quarter of the way around from the camera.</summary>
+    private static double GlowAt(Scene s, double km)
+    {
+        var eye = s.Eye;
+        return Mean(s, Math.Atan2(eye.Y, eye.X) + Math.PI / 2, true, km, km);
+    }
+
+    /// <summary>How many dots of the screen a kilometer of the ring is wide at a place, straight across its lines. Measured by looking at places a little apart.</summary>
+    private static double DotsPerKm(Scene s, double km, double angle)
+    {
+        var eye = s.Eye;
+        Vector3d way(double r, double a) => (new Vector3d(r * Math.Cos(a), r * Math.Sin(a), 0) - eye).Normalized();
+        var outward = (way(km + 1, angle) - way(km - 1, angle)) * 0.5;
+        var along = (way(km, angle + 1e-5) - way(km, angle - 1e-5)).Normalized();
+        return (outward - along * Vector3d.Dot(outward, along)).Length * new Projector(s.Camera, 1150, 760).PixelsPerRadian;
+    }
+
     private static Color Paint(RingRenderer.Line line) => ((SolidColorBrush)Glow(line.Paint!)).Color;
     private static List<Point3D> Corners(Scene s, bool lit) => s.Drawn.Parts.Select(p => (lit ? p.Lit : p.Shaded).Geometry).OfType<MeshGeometry3D>().SelectMany(m => m.Positions).ToList();
     private static double FromCenter(Point3D p) => Math.Sqrt(p.X * p.X + p.Y * p.Y);
@@ -121,27 +163,197 @@ public class RingRendererTests(ITestOutputHelper output)
     {
         var s = new Scene(Saturn, CassiniHigh, scale);
         s.Look(1_000_000 * scale, 25);
-        double outer = Corners(s, true).Max(p => ((Vector3D)s.Drawn.All.Transform.Value.Transform(p)).Length) * AuKm;
-        Assert.Equal(137_200 * scale, outer, 50 * scale); // where the profile ends; the A ring ends at 136,770 km
+        Assert.Equal(137_200, Corners(s, true).Max(FromCenter), 1.0); // where the profile ends; the A ring ends at 136,770 km
+        OnScreenWhereTheyBelong(s, scale);
         double narrow = s.Drawn.Lines.Single().Points.Max(p => ((Vector3D)p).Length) * AuKm;
         Assert.Equal(140_219 * scale, narrow, 10 * scale);
     });
+
+    /// <summary>The wide rings are drawn farther off, under the lines in their plane. That must not be seen: each place stays where it is on the screen.</summary>
+    private static void OnScreenWhereTheyBelong(Scene s, double scale)
+    {
+        var proj = new Projector(s.Camera, 1150, 760);
+        var move = s.Drawn.All.Transform.Value;
+        int seen = 0;
+        var around = Enumerable.Range(0, 400).SelectMany(k => new[] { 100_000.0, 130_000, 133_400, 133_584, 133_800, 136_700 }.Select(r => new Point3D(r * Math.Cos((k - 200) * 1e-3), r * Math.Sin((k - 200) * 1e-3), 0)));
+        foreach (var corner in Corners(s, true).Concat(around))
+        {
+            var p = s.Axes * new Vector3d(corner.X, corner.Y, 0) * (scale / AuKm);
+            var there = new Point3D(p.X, p.Y, p.Z);
+            var drawn = move.Transform(corner);
+            if (!proj.TryProject(there, out var belongs) || !proj.IsOnScreen(belongs)) continue;
+            Assert.True(proj.TryProject(drawn, out var at));
+            Assert.True((at - belongs).Length < 0.05, $"{(at - belongs).Length} dots off");
+            seen++;
+            Assert.True((drawn - proj.Eye).Length > (there - proj.Eye).Length * (1 + 1e-4), "not under the lines");
+        }
+        Assert.True(seen > 5);
+    }
+
+    /// <summary>Pan goes around in the Encke gap, 161 km from each side. The rings may not be moved aside behind it.</summary>
+    [Fact]
+    public void ThereIsRoomForPanInItsGap() => TestApp.OnUiThread(() =>
+    {
+        var s = new Scene(Saturn, CassiniHigh);
+        s.LookAt(new Vector3d(133_584, 0, 0), new Vector3d(-0.866, 0, -0.5) * 2000);
+        OnScreenWhereTheyBelong(s, 1);
+    });
+
+    /// <summary>Two thousand km from the A ring the camera looks down on it by 30 degrees, and along the C ring, far off, by one.</summary>
+    [Fact]
+    public void CloseUpEverySpotIsSeenByItsOwnAngle() => TestApp.OnUiThread(() =>
+    {
+        var s = new Scene(Saturn, CassiniHigh);
+        s.LookAt(new Vector3d(133_584, 0, 0), new Vector3d(-0.866, 0, -0.5) * 2000);
+        var eye = s.Eye;
+        int fine = 0;
+        foreach (var (from, to) in new[] { (75_000.0, 80_000.0), (118_500, 121_000), (125_000, 130_000), (133_500, 133_650), (134_500, 136_000) })
+        foreach (double angle in new[] { 0, 0.05, -0.05, 0.5 })
+        {
+            double wide = (to - from) * DotsPerKm(s, (from + to) / 2, angle);
+            if (wide < 1)
+            {
+                output.WriteLine($"{from:F0} to {to:F0} km, {angle} around: {wide:F2} dots wide, too fine to be shown apart");
+                fine++;
+                continue;
+            }
+            double expected = Enumerable.Range(0, 200).Average(k =>
+            {
+                double r = from + (to - from) * (k + 0.5) / 200;
+                var way = eye - new Vector3d(r * Math.Cos(angle), r * Math.Sin(angle), 0);
+                return 255 * RingLight.Opacity(s.Drawn.Rings.TauAt(r), Math.Abs(way.Z) / way.Length);
+            });
+            double found = Mean(s, angle, false, from, to);
+            output.WriteLine($"{from:F0} to {to:F0} km, {angle} around: hides {found:F0}, expected {expected:F0}");
+            Assert.True(Math.Abs(found - expected) < 12, $"{from} to {to} km, {angle} around: {found:F0} instead of {expected:F0}");
+        }
+        Assert.InRange(fine, 0, 2);
+    });
+
+    /// <summary>A picture with more lines than the screen has dots would glitter when the camera moves. Counted across the ring's lines as they run on the screen, which matters where they run aslant.</summary>
+    [Theory]
+    [InlineData(25)]
+    [InlineData(10)]
+    [InlineData(5)]
+    [InlineData(2)]
+    public void TheRingsHaveNoFinerLinesThanTheScreen(double up) => TestApp.OnUiThread(() =>
+    {
+        var s = new Scene(Saturn, CassiniHigh);
+        s.Look(700_000, up, sunny: false); // there the fine lines are the plainest
+        var proj = new Projector(s.Camera, 1150, 760);
+        System.Windows.Point On(double r, double a)
+        {
+            var p = s.Axes * new Vector3d(r * Math.Cos(a), r * Math.Sin(a), 0) * (1 / AuKm);
+            Assert.True(proj.TryProject(new Point3D(p.X, p.Y, p.Z), out var at));
+            return at;
+        }
+        double worst = 0;
+        for (double angle = 0.01; angle < 2 * Math.PI; angle += 0.04)
+        {
+            var row = Row(s, angle, true);
+            var along = On(105_000, angle + 1e-3) - On(105_000, angle - 1e-3);
+            along.Normalize();
+            double dots = Math.Abs(System.Windows.Vector.CrossProduct(On(137_000, angle) - On(74_600, angle), along));
+            int peaks = 0;
+            for (int k = 1; k < row.Length - 1; k++) if (row[k] > row[k - 1] && row[k] >= row[k + 1]) peaks++;
+            worst = Math.Max(worst, peaks / (dots / 2 + 2));
+        }
+        output.WriteLine($"{up} degrees up: at worst {worst:F2} of the lines that the screen can show");
+        Assert.True(worst <= 1, $"{worst:F2} times as many lines as the screen can show");
+    });
+
+    /// <summary>As Cassini came to Saturn in 2004: near the F ring, and low above it.</summary>
+    [Fact]
+    public void TheNarrowRingOfSaturnDoesNotBreakUpNearTheCamera() => TestApp.OnUiThread(() =>
+    {
+        var s = new Scene(Saturn, CassiniHigh);
+        var line = s.Drawn.Lines.Single();
+        double before = 0;
+        foreach (double km in new[] { 400_000.0, 250_000, 200_000, 180_000, 165_000, 158_000, 150_000 })
+        {
+            s.LookFrom(new Vector3d(km, 0, 5000));
+            Assert.True(line.Shows, $"no line from {km} km");
+            Assert.True(Paint(line).A >= before, "it grows fainter as the camera comes nearer");
+            before = Paint(line).A;
+        }
+        Assert.True(line.ShowsWidth);
+    });
+
+    /// <summary>A bright sheet behind the C ring, drawn in truth: it must shine through, as WPF would leave it out if it were drawn after the ring.</summary>
+    [Fact]
+    public void WhatIsBehindAThinRingShowsThroughIt() => TestApp.OnUiThread(() =>
+    {
+        var s = new Scene(Saturn, CassiniHigh);
+        double day = Math.Sign((s.Axes.Transpose() * s.ToSun).X); // not where Saturn's shadow lies
+        s.LookAt(new Vector3d(80_000 * day, 0, 0), new Vector3d(-0.1 * day, 0, -1) * 50_000);
+        s.Viewport.Children.Remove(s.Rings.Visual);
+        var view = new System.Windows.Controls.Viewport3D { Camera = s.Camera, Width = 201, Height = 201 };
+        double Middle()
+        {
+            view.Measure(new System.Windows.Size(201, 201));
+            view.Arrange(new System.Windows.Rect(0, 0, 201, 201));
+            var picture = new RenderTargetBitmap(201, 201, 96, 96, PixelFormats.Pbgra32);
+            var black = new DrawingVisual();
+            using (var dc = black.RenderOpen()) dc.DrawRectangle(Brushes.Black, null, new System.Windows.Rect(0, 0, 201, 201));
+            picture.Render(black);
+            picture.Render(view);
+            var dots = new byte[4 * 9];
+            picture.CopyPixels(new System.Windows.Int32Rect(99, 99, 3, 3), dots, 12, 0);
+            return dots.Where((_, k) => k % 4 == 2).Average(d => d);
+        }
+        view.Children.Add(s.Rings.Visual);
+        double ring = Middle();
+        view.Children.Clear();
+        var white = new EmissiveMaterial(Brushes.White);
+        view.Children.Add(new ModelVisual3D { Content = new GeometryModel3D(Sheet(s, new Vector3d(79_000 * day, 0, -10_000 * Math.Sign(s.Eye.Z)), 5000), white) { BackMaterial = white } });
+        view.Children.Add(s.Rings.Visual);
+        double both = Middle();
+        output.WriteLine($"the ring {ring:F0}, with the sheet behind it {both:F0}");
+        Assert.InRange(ring, 5, 150);
+        Assert.True(both > ring + 80);
+    });
+
+    /// <summary>A square sheet in the plane of the rings' axes given, as wide as <paramref name="half"/> to each side.</summary>
+    private static MeshGeometry3D Sheet(Scene s, Vector3d middle, double half)
+    {
+        var mesh = new MeshGeometry3D();
+        foreach (var (x, y) in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) })
+        {
+            var p = s.Axes * (middle + new Vector3d(x * half, y * half, 0)) * (1 / AuKm);
+            mesh.Positions.Add(new Point3D(p.X, p.Y, p.Z));
+        }
+        mesh.TriangleIndices = [0, 1, 2, 0, 2, 3];
+        return mesh;
+    }
 
     [Fact]
     public void TheRingsHaveMoreDotsWhereSaturnIsLarger() => TestApp.OnUiThread(() =>
     {
         var s = new Scene(Saturn, CassiniHigh);
-        foreach (int dots in new[] { 100, 600, 4000, 100 })
+        foreach (int dots in new[] { 100, 600, 1000, 100 })
         {
             s.Look(s.KmFor(dots), 10);
-            var proj = new Projector(s.Camera, 1150, 760);
-            // The rings are 0.54 times as wide as Saturn on each side.
-            int most = s.Drawn.Parts.Max(p => p.Width), least = s.Drawn.Parts.Min(p => p.Width);
-            output.WriteLine($"Saturn {dots} dots wide: {least} to {most} dots across");
-            // None finer than a dot of the screen, or the ring would glitter. From very near, the ring in front is wider still.
-            Assert.InRange(most, 0.27 * dots, (dots > 1000 ? 1.1 : 0.7) * dots);
-            Assert.True(least <= most / 4, "from 10 degrees above, the near and far parts are a sixth as wide");
-            Assert.All(s.Drawn.Parts, p => Assert.Equal(p.Width, Width(p.Lit.Material)));
+            Check($"Saturn {dots} dots wide");
+        }
+        s.LookAt(new Vector3d(120_000, 0, 0), new Vector3d(-0.866, 0, -0.5) * 40_000);
+        Check("40,000 km from the rings");
+
+        // One to two for each dot of the screen, where a piece is seen the widest.
+        void Check(string from)
+        {
+            double span = s.Drawn.OuterKm - s.Drawn.InnerKm, least = double.MaxValue, most = 0;
+            for (int k = 0; k < s.Drawn.Parts.Count; k++)
+            {
+                double widest = 0;
+                for (int a = 0; a <= 8; a++)
+                    for (int i = 0; i <= 40; i++) widest = Math.Max(widest, span * DotsPerKm(s, s.Drawn.InnerKm + span * i / 40, 2 * Math.PI * (k + a / 8.0) / s.Drawn.Parts.Count));
+                int width = s.Drawn.Parts[k].Sheet.Width;
+                if (width == RingPaint.Fewest) continue;
+                (least, most) = (Math.Min(least, width / widest), Math.Max(most, width / widest));
+            }
+            output.WriteLine($"{from}: {least:F2} to {most:F2} dots of the picture for one of the screen, {s.Drawn.Parts.Min(p => p.Sheet.Width)} to {s.Drawn.Parts.Max(p => p.Sheet.Width)} across");
+            Assert.True(least >= 0.9, $"{from}: {least:F2}, so it is blurred");
+            Assert.True(most <= 2.1, $"{from}: {most:F2}, more than needed");
         }
     });
 
@@ -236,6 +448,24 @@ public class RingRendererTests(ITestOutputHelper output)
         }
     });
 
+    /// <summary>Behind Jupiter its rings are in the dark, and so are those of Uranus when the Sun stands over its equator.</summary>
+    [Fact]
+    public void EveryPlanetShadesItsRings() => TestApp.OnUiThread(() =>
+    {
+        var jupiter = new Scene(Jupiter, VoyagerAtNeptune);
+        jupiter.Look(1_000_000, 25);
+        Assert.Equal(jupiter.Drawn.OuterKm, Corners(jupiter, false).Max(FromCenter), 1.0);
+        var uranus = new Scene(Uranus, new DateTime(2007, 12, 7, 0, 0, 0, DateTimeKind.Utc)); // its equinox
+        uranus.Look(400_000, 40);
+        var sun = uranus.Axes.Transpose() * uranus.ToSun;
+        foreach (var line in uranus.Drawn.Lines)
+        {
+            var on = line.Points.Select(p => uranus.Axes.Transpose() * new Vector3d(p.X, p.Y, p.Z) * AuKm).ToList();
+            Assert.NotEmpty(on);
+            Assert.DoesNotContain(on, p => p.X * sun.X + p.Y * sun.Y < 0 && Math.Abs(p.X * sun.Y - p.Y * sun.X) < 25_000);
+        }
+    });
+
     [Fact]
     public void UranusHasTenLinesAndEpsilonIsOffCenter() => TestApp.OnUiThread(() =>
     {
@@ -301,16 +531,43 @@ public class RingRendererTests(ITestOutputHelper output)
     public void JupiterAndNeptuneAreBrightenedAlikeAndJupiterMoreTowardTheSun() => TestApp.OnUiThread(() =>
     {
         var jupiter = new Scene(Jupiter, new DateTime(1979, 7, 10, 0, 0, 0, DateTimeKind.Utc));
-        jupiter.Look(1_500_000, 20);
+        jupiter.Look(300_000, 40);
         double front = GlowAt(jupiter, 128_700);
         Assert.Equal(255 * RingPaint.Brightened, front, 1.0);
         Assert.True(GlowAt(jupiter, 126_000) > 1.5 * GlowAt(jupiter, 150_000));
-        jupiter.LookTowardTheSun(1_500_000, 4);
-        Assert.True(GlowAt(jupiter, 128_700) >= 2 * front, $"{GlowAt(jupiter, 128_700)} against {front}");
+        // From the same height above the rings, with the Sun behind the camera and in front of it.
+        jupiter.LookTowardTheSun(1_000_000, 176);
+        double sunBehind = Mean(jupiter, 1, true, 101_000, 221_000);
+        jupiter.LookTowardTheSun(1_000_000, 4);
+        double sunAhead = Mean(jupiter, 1, true, 101_000, 221_000);
+        double ahead = Dust();
+        jupiter.LookTowardTheSun(1_000_000, 176);
+        double expected = ahead / Dust();
+        output.WriteLine($"the Sun behind {sunBehind:F0}, ahead {sunAhead:F0}: {sunAhead / sunBehind:F2} times, expected {expected:F2}");
+        Assert.True(expected > 1.5);
+        Assert.Equal(expected, sunAhead / sunBehind, 0.06 * expected);
+        // What the dust gives in the middle of those rings, at the angle to the Sun that it has there and not at the planet.
+        double Dust()
+        {
+            var place = new Vector3d(Math.Cos(1), Math.Sin(1), 0) * 161_000;
+            double off = Vector3d.Dot((jupiter.Eye - place).Normalized(), jupiter.Axes.Transpose() * jupiter.ToSun);
+            return 1 + 0.5 * Math.Log10(RingLight.AgainstSun(Math.Acos(off) / Frames.Deg));
+        }
+        // From nearby only the part toward the Sun shines.
+        jupiter.LookTowardTheSun(200_000, 10);
+        double toward = Math.Atan2(-jupiter.Eye.Y, -jupiter.Eye.X);
+        double there = Mean(jupiter, toward, true, 124_000, 128_000), beside = Mean(jupiter, toward + Math.PI / 2, true, 124_000, 128_000);
+        output.WriteLine($"toward the Sun {there:F0}, beside {beside:F0}");
+        Assert.True(there > 1.15 * beside);
 
         var neptune = new Scene(Neptune, VoyagerAtNeptune);
         neptune.Look(400_000, 30);
-        Assert.Equal(255 * RingPaint.Brightened, Paint(neptune.Drawn.Lines.Single(l => l.Name == "Adams")).R, 3.0);
+        var adams = neptune.Drawn.Lines.Single(l => l.Name == "Adams");
+        Assert.Equal(255 * RingPaint.Brightened, Paint(adams).R, 3.0);
+        // The arcs shine toward the Sun as the ring around them does.
+        neptune.LookTowardTheSun(400_000, 5);
+        Assert.True(Paint(adams).R > 1.5 * 255 * RingPaint.Brightened);
+        Assert.All(neptune.Drawn.Lines.Where(l => l.IsArc && l.Shows), l => Assert.True(Paint(l).R > Paint(adams).R));
     });
 
     [Theory]
@@ -376,7 +633,7 @@ public class RingRendererTests(ITestOutputHelper output)
             w.Seconds(1.5); // the words of the planet before go after a second
             Assert.Equal("", w.Vm.Missions.RingNote); // from there the planet is small, with its moons around it
             var planet = w.Vm.SelectedBody;
-            for (int k = 0; k < 60 && 2 * planet.RadiusKm / AuKm / ((PerspectiveCamera)w.Viewport.Camera).LookDirection.Length < 0.25; k++)
+            for (int k = 0; k < 60 && 2 * planet.RadiusKm / AuKm / ((PerspectiveCamera)w.Viewport.Camera!).LookDirection.Length < 0.25; k++)
             {
                 w.Controller.Wheel(120);
                 w.StopAnimations();
