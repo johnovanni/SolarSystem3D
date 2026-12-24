@@ -163,6 +163,15 @@ public static class LandingSites
     /// <summary>Venera 14 on Venus: "Beyond Earth", p. 158, which prints March 3 by mistake: it was March 5 (NASA TM-77198 and others; VENERA14-CREDITS.md). The time as for Venera 13.</summary>
     public static LandingSite VeneraFourteen { get; } = new(GroundFacts.VenusId, -13.055, 310.19, Utc(1982, 3, 5, 7, 0, 11), "East of Phoebe Regio") { PlaceWord = "approximate", PlaceNote = VenusNote };
 
+    /// <summary>
+    /// Vega 1's lander on Venus: the place of NASA's archive of its data (PDS, vega_5001), which fits where its balloon was first tracked; NASA's history has 176.7 E. The time is the Soviet
+    /// report's (NASA TM-88516), 06:08:42 Moscow time, less the 343 seconds that the signal took to Earth (VEGA1-CREDITS.md).
+    /// </summary>
+    public static LandingSite VegaOne { get; } = new(GroundFacts.VenusId, 8.10, 175.85, Utc(1985, 6, 11, 3, 2, 59), "Rusalka Planitia") { PlaceWord = "approximate", PlaceNote = VenusNote };
+
+    /// <summary>Vega 2's lander, from the same sources: 06:06:46 Moscow time less 359 seconds. NASA's history has 7.2 S, 179.4 E.</summary>
+    public static LandingSite VegaTwo { get; } = new(GroundFacts.VenusId, -7.14, 177.67, Utc(1985, 6, 15, 3, 0, 47), "Northern Aphrodite Terra") { PlaceWord = "approximate", PlaceNote = VenusNote };
+
     private const string VenusNote = "It is known to about 150 km.";
 
     /// <summary>

@@ -32,7 +32,11 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         foreach (var m in MissionCatalog.All)
             foreach (var e in m.Events.Where(e => e.LookAtBodyId is not null))
             {
-                var facts = MissionFacts.At(Spacecraft.For(m.Group == "Asteroids and comets" ? m.CraftFor(e.CraftId) : m.Main, System), System, e.Utc)!;
+                // Halley's Comet is where the Vegas pass it only while they fly, so in a system of its own.
+                var System = e.LookAtBodyId == "1000036" ? HalleyTests.System() : MissionFactsTests.System;
+                var craft = Spacecraft.For(m.Group == "Asteroids and comets" ? m.CraftFor(e.CraftId) : m.Main, System);
+                if (e.LookAtBodyId == "1000036") System.Craft = craft;
+                var facts = MissionFacts.At(craft, System, e.Utc)!;
                 Assert.True(facts is not null, $"{m.Name}, {e.Name}: no facts");
                 Assert.Contains(e.LookAtBodyId, new[] { facts.Nearest.Body.Id, facts.Moon?.Body.Id, facts.Asteroid?.Body.Id });
                 // Pluto, a dwarf planet, and it is the nearest one at Arrokoth too. In the asteroid belt Ceres can be nearest, as at Gaspra.

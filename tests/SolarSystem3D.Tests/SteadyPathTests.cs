@@ -115,13 +115,15 @@ public class SteadyPathTests(ITestOutputHelper output)
 
     /// <summary>
     /// Where one part of a path gives way to the next, the craft flies on: no step, and no corner of over a degree that gravity does not make. Only the burns and landings listed here are at a join, and real:
-    /// Chandrayaan-3's two burns for home, Philae's first touchdown, Pathfinder's parachute, where its measured descent ends, and the five largest burns that changed the Vikings' orbits at Mars.
+    /// Chandrayaan-3's two burns for home, Philae's first touchdown, Pathfinder's parachute, where its measured descent ends, the five largest burns that changed the Vikings' orbits at Mars,
+    /// and the Vegas' turn away from their landers two days before Venus.
     /// </summary>
     [Fact]
     public void NoCraftTurnsACornerWhereTwoPartsOfItsPathMeet()
     {
         string[] real = ["chandrayaan3 Module 2023-10-09", "chandrayaan3 Module 2023-10-13", "rosetta Philae 2014-11-12", "pathfinder Mars Pathfinder 1997-07-04",
-            "viking-1 Viking 1 1976-07-09", "viking-1 Viking 1 1977-01-22", "viking-2 Viking 2 1976-09-30", "viking-2 Viking 2 1976-12-20", "viking-2 Viking 2 1977-10-23"];
+            "viking-1 Viking 1 1976-07-09", "viking-1 Viking 1 1977-01-22", "viking-2 Viking 2 1976-09-30", "viking-2 Viking 2 1976-12-20", "viking-2 Viking 2 1977-10-23",
+            "vega-1 Vega 1 1985-06-09", "vega-2 Vega 2 1985-06-13"];
         var found = new List<string>();
         foreach (var (mission, name, track) in EveryCraft())
             foreach (var (from, to, center) in SameCenter(track))

@@ -23,7 +23,7 @@ LABELS = base.LABELS
 # id: name, what Horizons calls it, the radius of a ball of the same size in km
 WORLDS = {20000253: ("Mathilde", "253;", 25.08), 20000433: ("Eros", "433;", 8.427), 20002867: ("Steins", "2867;", 2.631), 20000021: ("Lutetia", "21;", 49.17),
           1000012: ("comet 67P", "90000703", 1.647), 20162173: ("Ryugu", "162173;", 0.4491), 20098943: ("Torifune", "98943;", 0.2325),
-          20101955: ("Bennu", "101955;", 0.2446), 20099942: ("Apophis", "99942;", 0.17), 20000004: ("Vesta", "4;", 261.46), 20000001: ("Ceres", "1;", 469.7)}
+          20101955: ("Bennu", "101955;", 0.2446), 20099942: ("Apophis", "99942;", 0.17), 20000004: ("Vesta", "4;", 261.46), 20000001: ("Ceres", "1;", 469.7), 1000036: ("Halley's Comet", "90000030", 5.5)}
 NAMES = base.NAMES | {499: "Mars"} | {k: v[0] for k, v in WORLDS.items()}
 TRACK_SPAN, TRACK_STEP = ("1949-01-01", "2051-01-01"), 5 * DAY        # the app glides to its own orbit over the first and the last year
 
@@ -430,9 +430,11 @@ def references(place, path, corrections, approaches, worlds, seed, extra=None, d
     print(f"wrote {place.reference}: {len(rows)} dates, {len(bodies)} of worlds, {len(approaches)} closest approaches")
 
 
-def check(place):
-    """The written file against the references, read back by the format alone."""
+def check(place, also=None):
+    """The written file against the references, read back by the format alone. also: another mission's file that has a world this one needs."""
     tracks, doc, failed = read_paths(place.paths), json.load(open(place.reference, encoding="utf-8")), []
+    if also:
+        tracks |= {body: track for body, track in read_paths(also).items() if body in WORLDS}
 
     def judge(ok, text):
         print(("ok    " if ok else "WRONG ") + text)

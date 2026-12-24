@@ -128,6 +128,10 @@ public class MissionCatalogTests(ITestOutputHelper output)
             {
                 "Launch" when m.Id is "change3" or "change4" or "change5" or "change6" || m.Id.StartsWith("apollo", StringComparison.Ordinal) => TimeSpan.FromMinutes(30), // from the pad itself, round Earth: time to see the climb
                 "Jupiter" or "Saturn" or "Uranus" or "Neptune" => TimeSpan.FromDays(1.5),
+                "Venus" when m.Id is "vega-1" or "vega-2" => TimeSpan.FromMinutes(15), // passed half an hour after the lander's entry, and half an hour before its landing
+                "The balloon drifts" => TimeSpan.FromMinutes(5), // Vega: let go between the entry and that pass
+                "The balloon's last signal" => TimeSpan.FromHours(1),
+                "Halley's Comet" => TimeSpan.FromMinutes(10), // passed at 79 km/s
                 "Venus" or "Venus again" or "Earth" or "Arrival at Saturn" or "First dive inside the rings" => TimeSpan.FromDays(1.5), // Cassini's planets
                 "Earth again" or "Mars" or "Earth, the third time" => TimeSpan.FromDays(1.5), // Galileo and Rosetta
                 "Europa" or "Callisto" or "Amalthea" => TimeSpan.FromHours(3),
@@ -180,7 +184,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Landing" or "Last data" => TimeSpan.FromMinutes(10),
                 "Separation" or "The end" => TimeSpan.FromHours(1),
                 "Equinox" or "Photo of Earth" => TimeSpan.FromDays(1),
-                "Last signal" when m.Id.StartsWith("venera", StringComparison.Ordinal) => TimeSpan.FromMinutes(10),
+                "Last signal" when m.Id.StartsWith("ve", StringComparison.Ordinal) => TimeSpan.FromMinutes(10),
                 "The orbiter's last months" => TimeSpan.FromDays(1),
                 "First soil" => TimeSpan.FromDays(1), // Viking
                 "The orbiter is shut down" when m.Id == "viking-1" => TimeSpan.Zero, // hidden then: its last 19 months of orbits are not drawn
@@ -313,7 +317,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("1962", "mariner-2")]
     [InlineData("first planet", "mariner-2")]
     [InlineData("messenger", "messenger")]
-    [InlineData("mercury", "mariner-2 venera-7 venera-9 venera-10 venera-13 venera-14 magellan messenger akatsuki bepicolombo")] // the group is "Mercury and Venus"
+    [InlineData("mercury", "mariner-2 venera-7 venera-9 venera-10 venera-13 venera-14 vega-1 vega-2 magellan messenger akatsuki bepicolombo")] // the group is "Mercury and Venus"
     [InlineData("impact", "messenger")]
     public void SearchFindsTheMissionsToMercuryAndVenus(string text, string ids) =>
         Assert.Equal(ids, string.Join(' ', MissionCatalog.Search(text).Where(m => m.Group == "Mercury and Venus").Select(m => m.Id)));

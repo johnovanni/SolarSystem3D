@@ -47,6 +47,7 @@ public sealed class SolarSystem
         set
         {
             _craft = value;
+            PlaceComets();
             if (!double.IsNaN(JulianDateTT)) _craft?.UpdatePosition(JulianDateTT);
         }
     }
@@ -63,6 +64,7 @@ public sealed class SolarSystem
         {
             ArgumentNullException.ThrowIfNull(value);
             _otherCraft = value;
+            PlaceComets();
             if (!double.IsNaN(JulianDateTT)) foreach (var c in value) c.UpdatePosition(JulianDateTT);
         }
     }
@@ -109,6 +111,7 @@ public sealed class SolarSystem
             _byName.TryAdd(b.Name, b);
         }
         _passedSmallBodies = _smallBodies.Where(IsPassed).ToArray();
+        PlaceComets();
         if (!double.IsNaN(JulianDateTT)) Update(JulianDateTT);
         BodiesChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -123,7 +126,25 @@ public sealed class SolarSystem
     private void Register(CelestialBody body)
     {
         _byName.TryAdd(body.Name, body);
-        if (body is Asteroid or Comet && IsPassed(body)) _passedSmallBodies = [.. _passedSmallBodies, body];
+        if (body is not (Asteroid or Comet) || !IsPassed(body)) return;
+        _passedSmallBodies = [.. _passedSmallBodies, body];
+        PlaceComets();
+    }
+
+    /// <summary>
+    /// Has a world that is in JPL's place only on its own mission (<see cref="SmallWorlds.SmallWorld.OnlyOnItsMission"/>, Halley's Comet) go there when a craft that flies to it is shown, and
+    /// back to the app's own orbit when none is.
+    /// </summary>
+    private void PlaceComets()
+    {
+        foreach (var body in _passedSmallBodies)
+        {
+            if (body.Orbit is not FlybyMoonOrbit orbit || MissionSmallBodies.Find(body.Id) is not { OnlyOnItsMission: true }) continue;
+            bool used = _otherCraft.Prepend(_craft).Any(c => c is not null && c.Track.Stretches.Any(s => s.CenterId == body.Id));
+            if (used == orbit.IsUsed) continue;
+            orbit.IsUsed = used;
+            if (!double.IsNaN(JulianDateTT)) body.UpdatePosition(JulianDateTT);
+        }
     }
 
     private static bool IsPassed(CelestialBody body) => MissionSmallBodies.Find(body.Id) is not null;
@@ -132,8 +153,10 @@ public sealed class SolarSystem
 
     /// <summary>
     /// Where the Sun, a planet, a dwarf planet, a moon, or an asteroid or comet that a spacecraft passes is from the Sun at any date, by its Horizons id ("599" is Jupiter).
+    /// The paths of the craft are counted from there, so Halley's Comet is always in JPL's place here, also while it is shown on the app's own orbit.
     /// </summary>
-    public Vector3d PositionAt(string bodyId, double jdTT) => bodyId == Sun.Id ? Vector3d.Zero : Body(bodyId).PositionAt(jdTT);
+    public Vector3d PositionAt(string bodyId, double jdTT) => bodyId == Sun.Id ? Vector3d.Zero
+        : Body(bodyId) is { Orbit: FlybyMoonOrbit { IsUsed: false } own } ? own.InPlaceAt(jdTT) : Body(bodyId).PositionAt(jdTT);
 
     /// <summary>
     /// Any body that a path can be centered on, or that an event can look at, by its Horizons id: a <see cref="MajorBody"/> or one of the

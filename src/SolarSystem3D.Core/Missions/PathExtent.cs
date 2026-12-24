@@ -181,7 +181,8 @@ public sealed class PathExtent
     private static double OrbitRadiusAu(PathTrack track, Func<string, double, Vector3d> bodyPositionAt)
     {
         if (track.WholeFrameId == PathLines.EarthId) return MoonOrbitAu; // a mission to the Moon is framed by the Moon's orbit around Earth
-        var planets = track.Stretches.Select(s => s.CenterId).Where(id => id != "10").Distinct().ToList();
+        // A small world that is only passed frames nothing: the Vegas pass Halley's Comet near Venus's orbit.
+        var planets = track.Stretches.Select(s => s.CenterId).Where(id => id != "10" && !SmallWorlds.SmallWorldCatalog.TryGet(id, out _)).Distinct().ToList();
         // A craft that stays at an asteroid or a comet goes as far out as that does.
         if (MissionPace.SmallStays(track).Count > 0)
         {

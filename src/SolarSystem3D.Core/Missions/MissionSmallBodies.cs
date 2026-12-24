@@ -6,7 +6,7 @@ namespace SolarSystem3D.Core.Missions;
 /// <summary>
 /// The asteroids, the comet and the dwarf planet that a spacecraft passes or stays at: the worlds of <see cref="SmallWorldCatalog"/> with a track. The app's own
 /// orbits for them carry one set of figures from today back with no pull from the planets, and so miss by 2 to 11 million km on the dates of the passes. Each is in
-/// JPL's place over its track instead, from 1950 to 2050 for all but the comet, and glides to the app's own orbit over the year outside, as the planets do.
+/// JPL's place over its track instead, from 1950 to 2050 for all but the comets, and glides to the app's own orbit over the year outside, as the planets do.
 /// </summary>
 public static class MissionSmallBodies
 {

@@ -70,6 +70,28 @@ public static class MissionCatalog
     };
     private const string MotherShip = "Two days before Venus the lander is let go. Its mother ship, not drawn here, flies past Venus and passes the lander's signals on to Earth.";
 
+    // The day of the last contact is published, not its hour. The balloons: half a minute after their last signals left (VEGA1-CREDITS.md).
+    private static readonly DateTime VegaOneEnd = new(1987, 1, 30, 12, 0, 30, DateTimeKind.Utc), VegaTwoEnd = new(1987, 3, 24, 12, 0, 30, DateTimeKind.Utc);
+    private static readonly DateTime VegaOneBalloonEnd = new(1985, 6, 13, 0, 32, 47, DateTimeKind.Utc), VegaTwoBalloonEnd = new(1985, 6, 17, 0, 32, 31, DateTimeKind.Utc);
+    private const string Halley = "1000036";
+    private const string VegaSource = "Past Venus JPL's orbit (TDA Progress Report 42-93), at the comet JPL's file of 1994 (NAIF archive); the rest worked out for this app";
+    private const string VegaLanderSource = "Worked out for this app from the published times and place, and the heights that Vega 2's lander measured (NASA PDS)";
+    private const string VegaBalloonSource = "The places found by radio telescopes on Earth (NASA PDS, archive of Lorenz, Crisp and Huber)";
+    private static IReadOnlyDictionary<PathLabel, string> VegaAccuracy(int n) => new Dictionary<PathLabel, string>
+    {
+        [PathLabel.Tracked] = $"Fitted by JPL to the tracking by Soviet stations and NASA's radio telescopes: good to about {(n == 1 ? 4 : 6)} km near Venus.",
+        [PathLabel.Calculated] = $"Worked out for Vega {n} under gravity between the published dates, not tracked. On the way to Venus it may be off by up to 300,000 km. At the comet it is JPL's, moved with the comet to where JPL has it now.",
+    };
+    private static IReadOnlyDictionary<PathLabel, string> VegaLanderAccuracy(int n) => new Dictionary<PathLabel, string>
+    {
+        [PathLabel.Calculated] = "Worked out from the published times and place, with the winds of Venus. " + (n == 1 ? "The heights are those that Vega 2's lander measured, fitted to the times of this one." : "On the parachute and below, the heights are those that the lander measured."),
+    };
+    private static IReadOnlyDictionary<PathLabel, string> VegaBalloonAccuracy(int n) => new Dictionary<PathLabel, string>
+    {
+        [PathLabel.Tracked] = "A smooth curve through the places found by radio telescopes, one or two an hour at best. How good each is was not said.",
+        [PathLabel.Calculated] = $"The last hours of balloon {n}, after its last tracked place: on to the west at its mean speed until then.",
+    };
+
     private static readonly DateTime MagellanEnd = new(1994, 10, 13, 10, 5, 1, DateTimeKind.Utc);
     private const string AkatsukiSource = "The ISAS, JAXA and JPL navigation team's reconstruction, to April 2024, and JAXA's forecast (JPL Horizons)";
     // Where the path ends: Horizons' file jumps 456 million km on 2025-07-30 at 22:40 UTC (AKATSUKI-CREDITS.md).
@@ -214,6 +236,11 @@ public static class MissionCatalog
     /// An asteroid is passed much nearer than most moons, and is out of sight soon. So slow, 2 minutes a second, the camera can keep it in view all the way past.
     /// </summary>
     private static readonly TimeSpan AsteroidSlow = TimeSpan.FromMinutes(30);
+
+    /// <summary>
+    /// The Vegas pass Halley's Comet at 79 km/s, ten times as fast as Galileo did Gaspra: at 40 seconds a second the close part, some minutes, can be seen. Venus they pass between their landers' entry and landing.
+    /// </summary>
+    private static readonly TimeSpan CometSlow = TimeSpan.FromMinutes(10), VegaVenusSlow = TimeSpan.FromMinutes(15);
 
     /// <summary>The descent is slow from five minutes before entry to five minutes after it, and around the touchdown for ten minutes either way.</summary>
     private static readonly TimeSpan EntrySlow = TimeSpan.FromMinutes(5), LandingSlow = TimeSpan.FromMinutes(10);
@@ -872,6 +899,60 @@ public static class MissionCatalog
             LastSignal("1982-03-05 07:57:11", "Venera 14 has worked for 57 minutes when its signal ends. The rock that it drilled is like the basalt of the floors of Earth's oceans."),
         })) { SearchWords = "lander soviet union russia 1982 color picture photo drill", Landing = LandingSites.VeneraFourteen, Source = VeneraSource, AccuracyOf = VeneraAccuracy(14) },
 
+        // Vega 1 and 2. Every time and figure is listed with its page in VEGA1-CREDITS.md and VEGA2-CREDITS.md, "Event sources". The times at Venus are those there, not of the signal on Earth.
+        new Mission("vega-1", "Vega 1", InnerGroup, "USSR", Utc("1984-12-15 09:16:24"), -66, Array.AsReadOnly(new[]
+        {
+            Launch("1984-12-15 10:46:25", "Vega 1, named for Venus and Halley (in Russian Venera and Gallei), lifted off at 09:16 UTC from Baikonur. The path starts 90 minutes later."),
+            VikingLander(Event("The lander separates", "1985-06-09 02:00:05", "Two days before Venus, Vega 1 lets its lander go, with a balloon packed inside. Then it turns aside, to pass Venus and fly on to Halley's Comet.",
+                SeparationSlow, "the separation", null)),
+            VikingLander(Entry("1985-06-11 02:00:04", "The lander meets the air of Venus, 125 km up. Turn on \"Feature names\" to see the ground, as Magellan's radar mapped it.")),
+            Balloon(Event("The balloon drifts", "1985-06-11 02:12:45", "Let go 61 km up, the first balloon on another planet drifts west with the wind, some 54 km up. Twenty radio telescopes on Earth track it.",
+                EntrySlow, "the balloon", null)),
+            Event("Venus", "1985-06-11 02:27:42", "Vega 1 passes Venus about 39,100 km up. The pull of the planet bends its path toward Halley's Comet.",
+                VegaVenusSlow, "Venus", "299"),
+            VikingLander(Landing("1985-06-11 03:02:59", "The lander comes down at night. Its drill had gone off by mistake 15 minutes before, still in the air, so it cannot study the ground.")),
+            VikingLander(LastSignal("1985-06-11 03:58:59", "After 56 minutes on the ground of Venus, at 467 °C and 94 times the air pressure of Earth, the signal of the lander ends.")),
+            Balloon(Event("The balloon's last signal", "1985-06-13 00:32:17", "The balloon's battery is empty after 46 hours. It has drifted some 11,600 km, almost a third of the way around Venus, from night into day.",
+                SeparationSlow, "the last signal", null)),
+            Other("Toward the comet", "1985-06-25 12:00", "the burn", "Vega 1 fires its engine to meet Halley's Comet in March. The day is published, but not the hour or the size: about 190 m/s by its path."),
+            Event("Halley's Comet", "1986-03-06 07:20:06", "Vega 1 passes about 8,890 km from Halley's Comet, at 79 km/s, and takes over 500 pictures. Haze and tail are not shown.",
+                CometSlow, "Halley's Comet", Halley),
+            Other("Last contact", "1987-01-30 12:00", "the last contact", "Vega 1 is heard for the last time, 11 months after the comet. It goes on around the Sun."),
+        })) { SearchWords = "halley comet flyby lander balloon soviet union russia venera 1985 1986 giotto pathfinder", Source = VegaSource, EndUtc = VegaOneEnd,
+              Craft = [
+                  new MissionCraft("vega-1", "Vega 1", -66) { Source = VegaSource, EndUtc = VegaOneEnd, AccuracyOf = VegaAccuracy(1),
+                      EndNote = "The last contact with Vega 1 was on January 30, 1987. It still goes around the Sun, but where it is now is not known." },
+                  new MissionCraft("lander", "Lander", -6601) { InSentence = "The lander", CarriedById = "vega-1", Landing = LandingSites.VegaOne, Source = VegaLanderSource, AccuracyOf = VegaLanderAccuracy(1) },
+                  new MissionCraft("balloon", "Balloon", -6602) { InSentence = "The balloon", CarriedById = "lander", Source = VegaBalloonSource, EndUtc = VegaOneBalloonEnd, AccuracyOf = VegaBalloonAccuracy(1),
+                      EndNote = "The balloon's battery lasted 46 hours. What became of it after that is not known." },
+              ] },
+        new Mission("vega-2", "Vega 2", InnerGroup, "USSR", Utc("1984-12-21 09:13:52"), -67, Array.AsReadOnly(new[]
+        {
+            Launch("1984-12-21 10:43:53", "Vega 2, the twin of Vega 1, lifted off at 09:13 UTC from Baikonur, six days after it. The path starts 90 minutes later."),
+            VikingLander(Event("The lander separates", "1985-06-13 01:59:43", "Two days before Venus, Vega 2 lets its lander go, with a balloon packed inside. Then it turns aside, to pass Venus and fly on to Halley's Comet.",
+                SeparationSlow, "the separation", null)),
+            VikingLander(Entry("1985-06-15 01:59:42", "The lander meets the air of Venus, 125 km up. Turn on \"Feature names\" to see the ground, as Magellan's radar mapped it.")),
+            Balloon(Event("The balloon drifts", "1985-06-15 02:12:24", "The second balloon drifts west with the wind, some 54 km up, south of the equator. The first one flew north of it, four days before.",
+                EntrySlow, "the balloon", null)),
+            Event("Venus", "1985-06-15 02:37:41", "Vega 2 passes Venus about 24,500 km up. The pull of the planet bends its path toward Halley's Comet.",
+                VegaVenusSlow, "Venus", "299"),
+            VikingLander(Landing("1985-06-15 03:00:47", "The lander comes down by night, in the north of the highland Aphrodite. It drills up a rock rare on Earth, but not on the Moon.")),
+            VikingLander(LastSignal("1985-06-15 03:57:47", "After 57 minutes on the ground of Venus, at 462 °C and 87 times the air pressure of Earth, the signal of the lander ends.")),
+            Balloon(Event("The balloon's last signal", "1985-06-17 00:32:01", "The balloon's battery is empty after 46 hours. It has drifted some 11,100 km, almost a third of the way around Venus, from night into day.",
+                SeparationSlow, "the last signal", null)),
+            Other("Toward the comet", "1985-06-29 12:00", "the burn", "Vega 2 fires its engine to meet Halley's Comet in March. The day is published, but not the hour or the size: about 300 m/s by its path."),
+            Event("Halley's Comet", "1986-03-09 07:20:00", "Vega 2 passes about 8,060 km from Halley's Comet, at 77 km/s. What the twins saw helps Europe's Giotto to pass at 600 km five days later.",
+                CometSlow, "Halley's Comet", Halley),
+            Other("Last contact", "1987-03-24 12:00", "the last contact", "Vega 2 is heard for the last time, a year after the comet. It goes on around the Sun."),
+        })) { SearchWords = "halley comet flyby lander balloon soviet union russia venera 1985 1986 giotto pathfinder", Source = VegaSource, EndUtc = VegaTwoEnd,
+              Craft = [
+                  new MissionCraft("vega-2", "Vega 2", -67) { Source = VegaSource, EndUtc = VegaTwoEnd, AccuracyOf = VegaAccuracy(2),
+                      EndNote = "The last contact with Vega 2 was on March 24, 1987. It still goes around the Sun, but where it is now is not known." },
+                  new MissionCraft("lander", "Lander", -6701) { InSentence = "The lander", CarriedById = "vega-2", Landing = LandingSites.VegaTwo, Source = VegaLanderSource, AccuracyOf = VegaLanderAccuracy(2) },
+                  new MissionCraft("balloon", "Balloon", -6702) { InSentence = "The balloon", CarriedById = "lander", Source = VegaBalloonSource, EndUtc = VegaTwoBalloonEnd, AccuracyOf = VegaBalloonAccuracy(2),
+                      EndNote = "The balloon's battery lasted 46 hours. What became of it after that is not known." },
+              ] },
+
         // Magellan. Every date and fact is from a page that was read, listed in MAGELLAN-CREDITS.md under "Event sources".
         new Mission("magellan", "Magellan", InnerGroup, "NASA", Utc("1989-05-04 18:46:59"), -18, Array.AsReadOnly(new[]
         {
@@ -1526,6 +1607,7 @@ public static class MissionCatalog
 
     private static MissionEvent ChangeLander(MissionEvent e) => e with { CraftId = "lander" };
     private static MissionEvent VikingLander(MissionEvent e) => e with { CraftId = "lander" };
+    private static MissionEvent Balloon(MissionEvent e) => e with { CraftId = "balloon" };
 
     private static MissionEvent Planet(string name, string utc, string bodyId, string message) => Event(name, utc, message, PlanetSlow, name, bodyId);
 

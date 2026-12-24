@@ -214,7 +214,7 @@ public class MissionTextTests
         Assert.Equal(["The Moon", "Mars", "Outer planets", "Asteroids and comets", "Mercury and Venus"], missions.Groups.Select(g => g.Name)); // the nearest first
         Assert.Equal(MissionCatalog.All.Where(m => m.Group == "The Moon").Select(m => m.Name), missions.Groups[0].Missions.Select(m => m.Mission.Name));
         Assert.Equal(["NEAR Shoemaker", "Rosetta and Philae", "Dawn", "Hayabusa2", "OSIRIS-REx"], missions.Groups[3].Missions.Select(m => m.Mission.Name));
-        Assert.Equal(["Mariner 2", "Venera 7", "Venera 9", "Venera 10", "Venera 13", "Venera 14", "Magellan", "MESSENGER", "Akatsuki", "BepiColombo"], missions.Groups[4].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Mariner 2", "Venera 7", "Venera 9", "Venera 10", "Venera 13", "Venera 14", "Vega 1", "Vega 2", "Magellan", "MESSENGER", "Akatsuki", "BepiColombo"], missions.Groups[4].Missions.Select(m => m.Mission.Name));
         Assert.Equal(["Pioneer 10", "Pioneer 11", "Voyager 1", "Voyager 2", "Galileo", "Cassini–Huygens", "New Horizons", "Juno"], missions.Groups[2].Missions.Select(m => m.Mission.Name));
         Assert.Equal("NASA, launched 1972", missions.Groups[2].Missions[0].Mission.FlownBy);
         // Inside Mars, in order of launch, as the catalog has them.

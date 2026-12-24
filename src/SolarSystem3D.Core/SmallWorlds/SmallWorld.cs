@@ -17,6 +17,12 @@ public sealed record SmallWorld(string Id, string Name, IBodyRotation? Spin, Bod
 
     /// <summary>The shape is a smooth ball, flattened or not, with the measured radii, and not measured hill by hill: Ceres.</summary>
     public bool IsSmooth { get; init; }
+
+    /// <summary>
+    /// Its track is used only while a craft that flies to it is shown (<see cref="SolarSystem.Craft"/>). At any other time it goes on the app's own orbit, on every date: Halley's Comet, which was in the
+    /// app long before a mission to it.
+    /// </summary>
+    public bool OnlyOnItsMission { get; init; }
 }
 
 /// <summary>A map of a small world, laid on its shape by longitude and latitude, as those of the globes are (<see cref="Globes.GlobeSpec"/>).</summary>

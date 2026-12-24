@@ -1,5 +1,6 @@
 using AstroCore.Astronomy;
 using AstroCore.Orbits;
+using SolarSystem3D.Core.Orbits;
 
 namespace SolarSystem3D.Core.Missions;
 
@@ -26,12 +27,22 @@ public sealed class FlybyMoonOrbit : IOrbitModel
         _easeDays = easeDays;
     }
 
+    /// <summary>
+    /// Whether the track counts at all. If not, this is the own model on every date. Only Halley's Comet has it off, while no craft that flies to it is shown
+    /// (<see cref="SmallWorlds.SmallWorld.OnlyOnItsMission"/>).
+    /// </summary>
+    public bool IsUsed { get; internal set; } = true;
+
     /// <summary>Whether the position on a date is JPL's alone, with nothing of the own model in it.</summary>
     public bool IsPreciseAt(double jdTT) => Weight(jdTT) >= 1;
 
-    public Vector3d PositionAt(double jdTT)
+    public Vector3d PositionAt(double jdTT) => PositionAt(jdTT, Weight(jdTT));
+
+    /// <summary>The position with the track, whether it is used now or not: the path of a craft that flies past is always counted from there.</summary>
+    internal Vector3d InPlaceAt(double jdTT) => PositionAt(jdTT, WeightOfTheTrack(jdTT));
+
+    private Vector3d PositionAt(double jdTT, double weight)
     {
-        double weight = Weight(jdTT);
         if (!(weight > 0)) return _outside.PositionAt(jdTT);
         var precise = _track.RelativeAt(jdTT);
         if (weight >= 1) return precise;
@@ -40,7 +51,9 @@ public sealed class FlybyMoonOrbit : IOrbitModel
     }
 
     /// <summary>How much JPL's position counts: 1 in a flyby window, 0 outside the track, and a smooth step between.</summary>
-    private double Weight(double jdTT)
+    private double Weight(double jdTT) => IsUsed ? WeightOfTheTrack(jdTT) : 0;
+
+    private double WeightOfTheTrack(double jdTT)
     {
         foreach (var (start, end, _, _) in _track.Stretches)
         {
@@ -60,6 +73,17 @@ public sealed class FlybyMoonOrbit : IOrbitModel
     {
         if (!(Weight(jdTT) > 0) || PeriodDays is not double period) return _outside.SamplePath(jdTT, segments, maxRadiusAu);
         var points = new Vector3d[segments + 1];
+        // Halley's Comet hurries round the Sun in months of its 76 years: points evenly in time would cut straight across there. So evenly around the ellipse, from one farthest point to the next.
+        if (_outside is KeplerOrbit { IsClosed: true, Eccentricity: > 0.9 } own)
+        {
+            double perihelion = jdTT - Math.IEEERemainder(own.MeanAnomalyAtEpoch + own.MeanMotion * (jdTT - own.Epoch), Math.Tau) / own.MeanMotion;
+            for (int k = 0; k <= segments; k++)
+            {
+                double around = Math.Tau * ((double)k / segments - 0.5);
+                points[k] = PositionAt(perihelion + (around - own.Eccentricity * Math.Sin(around)) / own.MeanMotion);
+            }
+            return points;
+        }
         for (int k = 0; k <= segments; k++) points[k] = PositionAt(jdTT + period * ((double)k / segments - 0.5));
         return points;
     }

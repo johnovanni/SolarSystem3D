@@ -66,9 +66,14 @@ public sealed class LabelOverlay
         _canvas.Children.Add(_craftDot);
     }
 
+    /// <summary>Where the names of the mission's craft are now, in the order drawn: the followed one first.</summary>
+    public IReadOnlyList<Rect> CraftNames => _craftNames;
+    private readonly List<Rect> _craftNames = [];
+
     public void Begin()
     {
         _used = _othersUsed = 0;
+        _craftNames.Clear();
         _occupied.Clear();
         _craftArea = Rect.Empty;
     }
@@ -122,6 +127,7 @@ public sealed class LabelOverlay
         double x = p.X + gap + w > _canvas.ActualWidth || new Rect(p.X + gap, y, w, h).IntersectsWith(cube) || (comesFromLeft == true && left >= 0) ? left : p.X + gap;
         var rect = new Rect(x, y, w, h);
         Place(name, rect, Palette.Mission, CraftFontSize, backing: true);
+        _craftNames.Add(rect);
         _craftArea = Rect.Union(rect, new Rect(p.X - CraftRingSize / 2, p.Y - CraftRingSize / 2, CraftRingSize, CraftRingSize));
         _occupied.Add(_craftArea);
     }
@@ -160,8 +166,22 @@ public sealed class LabelOverlay
         const double gap = OtherRingSize / 2 + 5;
         double w = WidthOf(name, CraftFontSize), h = CraftFontSize + 4 + 2 * BackingPadY;
         var rect = new Rect(at.X + gap + w > _canvas.ActualWidth ? at.X - gap - w : at.X + gap, Math.Clamp(at.Y - h / 2, 0, Math.Max(0, _canvas.ActualHeight - h)), w, h);
-        if (rect.IntersectsWith(_craftArea)) rect.Y = _craftArea.Bottom + 1 + h <= _canvas.ActualHeight ? _craftArea.Bottom + 1 : _craftArea.Top - h - 1;
+        // Clear of the followed craft and of the names already there: below them if there is room, else above.
+        bool Covers() => rect.IntersectsWith(_craftArea) || _craftNames.Exists(n => n.IntersectsWith(rect));
+        if (Covers())
+        {
+            var taken = _craftNames.Append(_craftArea).Where(n => !n.IsEmpty && n.Left < rect.Right && n.Right > rect.Left).ToList();
+            double asked = rect.Y;
+            var free = taken.Select(n => n.Bottom + 1).Order().Where(y => y > asked && y + h <= _canvas.ActualHeight)
+                .Concat(taken.Select(n => n.Top - h - 1).OrderDescending().Where(y => y < asked));
+            foreach (double y in free)
+            {
+                rect.Y = y;
+                if (!Covers()) break;
+            }
+        }
         Place(name, rect, Palette.Mission, CraftFontSize, backing: true);
+        _craftNames.Add(rect);
     }
 
     /// <summary>The width of a label with a backing.</summary>

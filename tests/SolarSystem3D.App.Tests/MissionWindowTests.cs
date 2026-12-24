@@ -1221,7 +1221,7 @@ public class MissionWindowTests
                 "Curiosity, NASA, launched 2011", "InSight, NASA, launched 2018", "Tianwen-1, China (CNSA), launched 2020", "Perseverance, NASA, launched 2020",
                 "Pioneer 10, NASA, launched 1972", "Pioneer 11, NASA, launched 1973", "Voyager 1, NASA, launched 1977", "Voyager 2, NASA, launched 1977",
                 "Galileo, NASA, launched 1989", "Cassini–Huygens, NASA, ESA and Italy (ASI), launched 1997", "New Horizons, NASA, launched 2006", "Juno, NASA, launched 2011",
-                "NEAR Shoemaker, NASA, launched 1996", "Rosetta and Philae, ESA, launched 2004", "Dawn, NASA, launched 2007", "Hayabusa2, Japan (JAXA), launched 2014", "OSIRIS-REx, NASA, launched 2016", "Mariner 2, NASA, launched 1962", "Venera 7, USSR, launched 1970", "Venera 9, USSR, launched 1975", "Venera 10, USSR, launched 1975", "Venera 13, USSR, launched 1981", "Venera 14, USSR, launched 1981", "Magellan, NASA, launched 1989", "MESSENGER, NASA, launched 2004", "Akatsuki, Japan (JAXA), launched 2010", "BepiColombo, ESA and Japan (JAXA), launched 2018"], buttons.Select(TestWindow.NameOf));
+                "NEAR Shoemaker, NASA, launched 1996", "Rosetta and Philae, ESA, launched 2004", "Dawn, NASA, launched 2007", "Hayabusa2, Japan (JAXA), launched 2014", "OSIRIS-REx, NASA, launched 2016", "Mariner 2, NASA, launched 1962", "Venera 7, USSR, launched 1970", "Venera 9, USSR, launched 1975", "Venera 10, USSR, launched 1975", "Venera 13, USSR, launched 1981", "Venera 14, USSR, launched 1981", "Vega 1, USSR, launched 1984", "Vega 2, USSR, launched 1984", "Magellan, NASA, launched 1989", "MESSENGER, NASA, launched 2004", "Akatsuki, Japan (JAXA), launched 2010", "BepiColombo, ESA and Japan (JAXA), launched 2018"], buttons.Select(TestWindow.NameOf));
             Assert.Equal(["Mars", "Outer planets", "Asteroids and comets", "Mercury and Venus"], TestWindow.Texts(panel).Where(t => t is "Mars" or "Outer planets" or "Asteroids and comets" or "Mercury and Venus"));
 
             // Tab goes from the search box through the missions in that order, and each one that has the focus is in view.
@@ -1332,7 +1332,7 @@ public class MissionWindowTests
     private static List<string> TabOrder()
     {
         var order = new List<UIElement>();
-        for (int k = 0; k < 100; k++) // every mission in the list is a stop
+        for (int k = 0; k < 400; k++) // every mission in the list is a stop; it ends at the first one met again
         {
             var at = (UIElement)Keyboard.FocusedElement;
             if (order.Contains(at)) break;

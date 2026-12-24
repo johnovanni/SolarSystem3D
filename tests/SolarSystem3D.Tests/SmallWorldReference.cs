@@ -50,8 +50,8 @@ internal static class SmallWorldReference
         foreach (var r in Load(mission).GetProperty("worlds").EnumerateArray())
         {
             var there = new Vector3d(r.GetProperty("xKm").GetDouble(), r.GetProperty("yKm").GetDouble(), r.GetProperty("zKm").GetDouble());
-            var body = Sky.Body(r.GetProperty("id").GetInt32().ToString(CultureInfo.InvariantCulture));
-            Assert.InRange((body.PositionAt(r.GetProperty("jdTdb").GetDouble()) * AuKm - there).Length, 0, 20);
+            string body = r.GetProperty("id").GetInt32().ToString(CultureInfo.InvariantCulture);
+            Assert.InRange((Sky.PositionAt(body, r.GetProperty("jdTdb").GetDouble()) * AuKm - there).Length, 0, 20);
         }
     }
 

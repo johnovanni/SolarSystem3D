@@ -356,11 +356,11 @@ public class VeneraTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("venera", "venera-7 venera-9 venera-10 venera-13 venera-14")]
+    [InlineData("venera", "venera-7 venera-9 venera-10 venera-13 venera-14 vega-1 vega-2")]
     [InlineData("venera 13", "venera-13")]
-    [InlineData("soviet", "venera-7 venera-9 venera-10 venera-13 venera-14")]
-    [InlineData("ussr", "venera-7 venera-9 venera-10 venera-13 venera-14")]
-    [InlineData("russia", "venera-7 venera-9 venera-10 venera-13 venera-14")]
+    [InlineData("soviet", "venera-7 venera-9 venera-10 venera-13 venera-14 vega-1 vega-2")]
+    [InlineData("ussr", "venera-7 venera-9 venera-10 venera-13 venera-14 vega-1 vega-2")]
+    [InlineData("russia", "venera-7 venera-9 venera-10 venera-13 venera-14 vega-1 vega-2")]
     [InlineData("color", "venera-13 venera-14")]
     [InlineData("1982", "venera-13 venera-14")]
     [InlineData("beta regio", "venera-9 venera-10")]

@@ -626,15 +626,29 @@ The step of each cut piece is taken over its whole span (`Slice`): taken from it
 | Mio | 5,387 km from MPO where ESA's forecast begins; 14.1 km read 93.03 minutes later |
 | The file | 1,397,864 bytes: MPO 1,822 pieces, Mio 2,965; within 0.35 km of Horizons at Mercury, 0.96 km at Venus, 3.0 km around the Sun where no join reaches |
 
-## Mariner 4, Viking and Venera: `build_early_paths.py`, `sun_gravity.py`
+## Mariner 4, Viking, Venera and Vega: `build_early_paths.py`, `sun_gravity.py`
 
-`build_early_paths.py MISSION fetch|build|reference|check` (several may follow each other in one run), for `mariner4`, `viking1`, `viking2`, `venera7`, `venera9`, `venera10`, `venera13` and `venera14`. `sun_gravity.py` follows a craft under the pull of the Sun, the planets
+`build_early_paths.py MISSION fetch|build|reference|check` (several may follow each other in one run), for `mariner4`, `viking1`, `viking2`, `venera7`, `venera9`, `venera10`, `venera13`, `venera14`, `vega1` and `vega2`. `sun_gravity.py` follows a craft under the pull of the Sun, the planets
 and the Moon; `test_sun_gravity.py` tests it, and `measure_sun_method.py` measures it on eight craft with known paths (`sun-method.json`). The sources, and why these: `docs/research/2026-12-23-early-planets-sources.md`.
 
 **Mariner 4**: from the states and orbits printed in JPL TR 32-881, joined at the course correction. Solid from July 11 to 19, 1965, dashed elsewhere.
 
 **Viking**: the orbits are NAIF's `vo1_rcon.bsp` and `vo2_rcon.bsp`. The cruise, the burn into orbit and the landers' way down are worked out from JPL Publication 78-38. A file is a string of orbits, and most were
 carried on past a trim, or begun before it, by hours. Where two are over 15 km apart (`Viking.seams`), the tool looks for the place where they cross and changes over there. A build with its references takes about 4 minutes.
+
+**Vega**: past Venus from Table 3 of TDA 42-93, its "plane of sky" counted from the north of the Earth's equator of 1950; at the comet NAIF's file, moved with the comet to where Horizons has it; between them and after them
+followed under gravity, with the burns on their published days. The two course corrections before Venus are on days on which small ones are enough. The balloons go through the places in NASA's archive. Halley's track is in `vega1.paths`
+only, and serves both. A build takes about half a minute, and `vega2 check` needs `vega1.paths`.
+
+### Result (2026-12-24, Vega)
+
+| | |
+|---|---|
+| Venus | 39,117 and 24,484 km up, at 02:27:42 and 02:37:41 (aimed at, by the report's text: 45,200 and 30,500 km from the center; here 45,169 and 30,536) |
+| Halley's Comet | 8,886 km at 79.2 km/s and 8,065 km at 76.8 km/s ("Beyond Earth": 8,889, 79.2, 8,030 and 76.8) |
+| The burns after Venus | 190 and 28 m/s; 298 and 1.4 (TDA 42-87: the second about 18, and none) |
+| Distance from the Sun by two Russian files | Vega 2 within 19,000 km (8 dates, July 1985 to June 1986); Vega 1 within 215,000 km on 10 dates before the comet, and 4,000 on 3 after it; not used |
+| The balloons | 61 and 57 places; 10,418 and 9,987 km in 41.7 hours, 69.3 and 66.5 m/s (published means 69 and 66) |
 
 ### Result (2026-12-23)
 

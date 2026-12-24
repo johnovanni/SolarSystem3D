@@ -71,6 +71,9 @@ public static class SmallWorldCatalog
             "Porter et al. (2026), https://arxiv.org/abs/2605.30069"),
         Visited(1000012, "Comet 67P", ShapeData.Default.Spins[1000012], 1.647,
             "Jorda et al. (2016), doi:10.1016/j.icarus.2016.05.002"),
+        // The Vegas and Giotto saw a dark body of about 16 x 8 x 8 km. It tumbles, and it has no shape file here: a plain ball, as the app always had it.
+        Visited(1000036, "Halley's Comet", null, 5.5,
+            "A diameter of 11 km: JPL's Small-Body Database, https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=1P") with { OnlyOnItsMission = true },
         new("401", "Phobos", new IauRotationModel(new(new(317.67071657, -0.10844326, 0), new(52.88627266, -0.06134706, 0),
                 new(35.18774440, 1128.84475928, 9.536137031212154e-09), PhobosTerms)), ShapeData.Default.Shapes[401], null, 11.12,
             "Gaskell (2020), NASA Planetary Data System, gaskell.phobos.shape-model V1.0"),

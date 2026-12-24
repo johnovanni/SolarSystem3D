@@ -3,7 +3,7 @@
 Run from the repository root, in the venv described in README.md:
     python tools/missions/build_early_paths.py MISSION fetch|build|reference|check
 
-MISSION    mariner4 (more follow, one step of the plan at a time)
+MISSION    mariner4, viking1, viking2, venera7, venera9, venera10, venera13, venera14, vega1 or vega2
 fetch      downloads the files from NAIF and keeps them in tools/missions/.cache/ (files already there are kept)
 build      works the path out, checks it against the reports, joins the pieces, fits them, and writes MISSION.paths and the top of MISSION-CREDITS.md
 reference  writes the reference positions for the tests
@@ -552,7 +552,7 @@ class AirFall:
 
     def __init__(self, enters, state, rows, down, site, loose, wind):
         """state: at the top of the air, from the center of Venus. rows: of sg.brake. site: (latitude, east longitude). wind: (height in km, m/s to the west), upward. loose: (height in km where the parachutes are let go, seconds before the
-        landing or None, the speed at the ground in m/s) or None for a craft on its parachute to the end."""
+        landing or None, the speed at the ground in m/s), or None for a craft on its parachute to the end, or the heights that were measured: [(seconds after the entry, km)], the last one the landing."""
         self.enters, self.down = enters, down
         self.first = self.axes(enters) @ state[:3] / np.linalg.norm(state[:3])
         slow = rows[-1]
@@ -564,7 +564,12 @@ class AirFall:
             each = 1000 * np.sqrt(sg.venus_air((h[1:] + h[:-1]) / 2) / sg.venus_air(0)) * -np.diff(h)
             return h, np.r_[0, np.cumsum(each)]
         left, points = down - enters - slow[0], [(r[0], r[1]) for r in rows[:-1:5]]
-        if loose:
+        if isinstance(loose, list):
+            loose = [p for p in loose if p[0] > slow[0] + 6]
+            points = [*points, (float(slow[0]), float(slow[1])), *loose] if points[-1][0] < slow[0] else [*points, *loose]
+            (a, high), (b, low) = loose[-2:]
+            self.speeds = 1000 * (slow[1] - high) / (a - slow[0]), 1000 * (high - low) / (b - a), b - a
+        elif loose:
             km, before, speed = loose
             h, s = falls(km, 0)
             before = before or s[-1] / speed
@@ -876,7 +881,336 @@ VENERAS = [
 ]
 
 
-MISSIONS = {m.key: m for m in (Mariner4(), *VIKINGS, *VENERAS)}
+# ---- the Vegas
+
+HALLEY = 1000036
+sw._spans[HALLEY] = ("1983-12-01", "1988-04-01", DAY / 4)      # the app glides to its own orbit over the first and the last year
+
+
+class Beside:
+    """A craft in a file for NASA's toolkit that has a comet too: as far from the comet as the file has it, and the comet where JPL Horizons has it today."""
+    def __init__(self, place, file, craft, comet):
+        self.place, self.file, self.craft, self.comet = place, file, craft, comet
+
+    def edges(self):
+        return []
+
+    def load(self):
+        Spk(self.place, self.file, self.craft).load()
+
+    def at(self, t, center, first, last):
+        t = np.atleast_1d(np.asarray(t, float))
+        self.load()
+        km = np.array([sp.spkgps(self.craft, s, "ECLIPJ2000", self.comet)[0] for s in t])
+        return km if center == self.comet else km + sw.from_sun(self.place, self.comet, t) - sw.from_sun(self.place, center, t)
+
+    def state(self, t):
+        """From the Sun, km and km/s."""
+        a, b, c = self.at([t - 60, t, t + 60], SUN, None, None)
+        self.load()
+        beside = sp.spkgeo(self.craft, t, "ECLIPJ2000", self.comet)[0][3:]
+        x, y = sw.from_sun(self.place, self.comet, [t - 60, t + 60])
+        return np.r_[b, beside + (y - x) / 120]
+
+
+EASES, PAST = 1800, 60          # seconds
+
+
+class Balloon:
+    """A balloon in the air of Venus: places by latitude, east longitude and distance from the center of Venus, on a smooth curve between them."""
+    file = "worked out"
+
+    def __init__(self, rows, file="worked out", first=(None, None, None)):
+        """rows: (time, latitude, east longitude in degrees and with no jump at 360, km from the center); first: how fast each of the three goes at the start"""
+        self.file, self.rows = file, rows
+        t = [r[0] - rows[0][0] for r in rows]
+        self.curves = [mars.curve(list(zip(t, x)), first=v) for x, v in zip(list(zip(*rows))[1:], first)]
+
+    def edges(self):
+        return []
+
+    def at(self, t, center, first, last):
+        sg.load()
+        t = np.atleast_1d(np.asarray(t, float))
+        la, lo, km = (np.array([float(c(s - self.rows[0][0])) for s in t]) for c in self.curves)
+        return np.array([AirFall.axes(s).T @ sp.latrec(r, *np.radians([o, a])) for s, a, o, r in zip(t, la, lo, km)])
+
+
+class Vega(Venera):
+    """The lander and the balloon as for a Venera, from the published times and places; the craft from JPL's orbit past Venus, fitted to the tracking, and from the comet back."""
+    ARCHIVE = "https://atmos.nmsu.edu/PDS/data/vega_5001/"
+    SPK = "vega.1-17.04.1984.bsp"
+    FILES = {SPK: ("https://naif.jpl.nasa.gov/pub/naif/VEGA/kernels/spk/", "08eea588b29bea247b0005d4b0f22d9c70d2fecb5605f674943a59769de0c3e2", "Both craft, Halley's Comet and the planets, March 1 to 17, 1986. Integrated by Don Yeomans (JPL) from starting places that Mike A'Hearn gave; made in 1994"),
+             "vg1bl_rdr.dat": (ARCHIVE + "data/", "1fdfe4320e802ed63d9b24ee27ebecbee41a5b1cc16b9446c98e985751b44001", "Vega 1's balloon: places by radio telescopes on Earth, and its own readings"),
+             "vg2bl_rdr.dat": (ARCHIVE + "data/", "a933a0e510857b8db09c0ede90be1a4ce556c0dde463a93b895e353dbbbf48b6", "Vega 2's balloon, likewise"),
+             "vg2lr.dat": (ARCHIVE + "data/", "f838b875b915f6cc8a6e00507795033efc4d4fc5182dec5a9855752c3ca976cd", "Vega 2's lander: pressure, temperature and the height worked out from them")}
+    TOP_KM, LOAD_KG, OPENS = 125.0, 412, 38.0    # OPENS: the parachute, this long after the entry
+    COMET_FROM, FILE_TO = "1986-03-01T12:01:00", "1986-03-16T12:00:00"
+    LOOSE_AFTER = 535.0                          # the parachute is let go this long after it opened (both, by the Soviet table)
+
+    def __init__(self, number, **facts):
+        self.number, self.key = number, f"vega{number}"
+        self.__dict__.update(facts)
+        self.place = Place(self.key, 6_000_000)
+        self.place.tool = f"build_early_paths.py {self.key}"
+
+    def fetch(self):
+        self.place.download(self.FILES)
+        self.place.world(HALLEY)
+
+    def light(self, t):
+        """How long the signal takes to Earth, in seconds."""
+        sg.load()
+        return float(np.linalg.norm(sg.body(sg.VENUS, t)[:3] - sg.body(EARTH, t)[:3])) / 299_792.458
+
+    @functools.lru_cache
+    def heights(self):
+        """What Vega 2's lander measured, on this lander's own times: [(seconds after the entry, km)]."""
+        rows = np.loadtxt(os.path.join(self.place.kernels, "vg2lr.dat"))[:, [1, 4]]
+        t, km = rows[:, 0], rows[:, 1] / 1000
+        lands = int(np.argmax(km < 0.01))          # the rows after it are from the ground
+        ends = float(t[lands])
+        left = utc(self.LANDED) - utc(self.ENTERS) - self.OPENS
+        self.stretch = (left - self.LOOSE_AFTER) / (ends - self.LOOSE_AFTER)
+        own = np.where(t < self.LOOSE_AFTER, t, self.LOOSE_AFTER + (t - self.LOOSE_AFTER) * self.stretch)
+        take = range(0, lands - 4, 8)
+        return [(float(self.OPENS + own[k]), float(km[k])) for k in take] + [(self.OPENS + left, 0.0)]
+
+    @functools.lru_cache
+    def past_venus(self):
+        """JPL's orbit past Venus: (path from two days before to the burn after it, the state at its epoch, the time, the lowest point)."""
+        epoch, a, e, i, node, peri, mean = self.TABLE
+        ep = utc(epoch)
+        sg.load()
+        own = sp.conics([a * (1 - e), e, *np.radians([i, node, peri, mean]), ep, sg.GM[sg.VENUS]], ep)
+        # the plane of the sky: its axis points from Venus to Earth, and the node is counted from the north of Earth's equator of 1950
+        z = (sg.body(EARTH, ep) - sg.body(sg.VENUS, ep))[:3]
+        z /= np.linalg.norm(z)
+        east = np.cross(sp.pxform("B1950", "ECLIPJ2000", 0)[:, 2], z)
+        x = np.cross(z, east / np.linalg.norm(east))
+        m = np.array([x, np.cross(z, x), z]).T
+        state = np.r_[m @ own[:3], m @ own[3:]] + sg.body(sg.VENUS, ep)
+        path = sg.Chain([sg.fall(ep, state, utc(self.ENTERS) - self.PARTS), sg.fall(ep, state, utc(self.BURNS))])
+        return path, state, ep, sg.closest(sg.Chain([sg.fall(ep, state, ep - 3600), sg.fall(ep, state, ep + 7200)]), sg.VENUS)
+
+    @functools.lru_cache
+    def cruise(self):
+        """(the way from Earth, the lander's last two days), the state at the top of the air, rows, facts."""
+        t0, te, lifted, (first, second) = utc(self.INJECTED), utc(self.ENTERS), utc(self.LIFTED), map(utc, self.CORRECTS)
+        ts = te - self.PARTS
+        bus = self.past_venus()[0].state(ts)
+        arriving, east = (bus - sg.body(sg.VENUS, ts))[3:], 0.0
+        for _ in range(20):
+            speed, angle, state, rows, most = sg.way_in(self.SITE[0], self.SITE[1] + east, te, arriving, self.LOAD_KG, self.TOP_KM)
+            blown = float(np.degrees(AirFall(te, state, rows, utc(self.LANDED), self.SITE, self.heights(), self.WIND).west))
+            settled, east = abs(blown - east) < 1e-7, blown
+            last = sg.fall(te, state + sg.body(sg.VENUS, te), ts)
+            miss = bus[:3] - last.state(ts)[:3]
+            if np.linalg.norm(miss) < 0.01 and settled:
+                break
+            arriving = arriving - miss / (te - ts)
+        else:
+            raise SystemExit("No way to the landing place found")
+        begins = last.state(ts)
+        turn = 1000 * float(np.linalg.norm(bus[3:] - begins[3:]))
+        # from Earth: with the two course corrections as small as they can be (their squares together) that lead onto the lander's way, followed back to the day of the second
+        after = sg.fall(ts, begins, second)
+        goal = after.state(second)
+        s = sg.between(EARTH, t0, sg.VENUS, te)
+        x = np.r_[s[3:] - sg.body(EARTH, t0)[3:], 0, 0, 0]
+
+        def flown(x):
+            out = sg.fall(t0, sg.departure(t0, x[:3], lifted)[0], first)
+            on = sg.fall(first, out.state(first) + np.r_[np.zeros(3), x[3:]], second)
+            return out, on, on.state(second) - goal
+        for _ in range(25):
+            out, on, off = flown(x)
+            slopes = np.array([(flown(x + h)[2] - off) / 1e-6 for h in 1e-6 * np.eye(6)]).T
+            step = np.linalg.lstsq(np.r_[slopes, np.c_[np.zeros((3, 3)), np.eye(3)]], -np.r_[off, x[3:]], rcond=None)[0]
+            if np.linalg.norm(off[:3]) < 0.05 and np.linalg.norm(step) < 1e-6:
+                break
+            x = x + step
+        else:
+            raise SystemExit(f"No way from Earth found: {np.linalg.norm(off[:3]):,.0f} km short")
+        leaving = x[:3]
+        _, pad, other = sg.departure(t0, leaving, lifted)
+        facts = dict(speed=speed, angle=angle, most=most, slow=rows[-1], pad=pad, other=other, along=float(rows[-1][2]) * sg.VENUS_KM, leaves=float(np.linalg.norm(leaving)), turn=turn,
+                     corrects=(1000 * float(np.linalg.norm(x[3:])), 1000 * float(np.linalg.norm(off[3:]))))
+        return (out, on, after, last), state, rows, facts
+
+    @functools.lru_cache
+    def fall(self):
+        _, state, rows, _ = self.cruise()
+        return AirFall(utc(self.ENTERS), state, rows, utc(self.LANDED), self.SITE, self.heights(), self.WIND)
+
+    @functools.lru_cache
+    def to_comet(self):
+        """After Venus: (the path from the first burn to the file, the path after the file, the burns in m/s)."""
+        beside = Beside(self.place, self.SPK, self.CRAFT, HALLEY)
+        t0, t1, t2 = utc(self.BURNS), utc(self.COMET_FROM), utc(self.FILE_TO)
+        there, out = beside.state(t1), beside.state(t2)
+        sg.load()
+        start = self.past_venus()[0].state(t0)
+        size = lambda v: 1000 * float(np.linalg.norm(v))
+        if self.BURNS_LATE:
+            t = utc(self.BURNS_LATE)
+            last = sg.fall(t1, there, t)
+            way, burns = sg.join(t0, start, [t0], t, last.state(t)[:3])
+            paths, sizes = [*way.paths, last], (size(burns[0]), size(last.state(t)[3:] - way.state(t)[3:]))
+        else:
+            way, burns = sg.join(t0, start, [t0], t1, there[:3])
+            paths, sizes = way.paths, (size(burns[0]), size(there[3:] - way.state(t1)[3:]))
+        return sg.Chain(paths), sg.fall(t2, out, utc(self.ENDS) + PAST), sizes
+
+    @functools.lru_cache
+    def drift(self):
+        """The balloon: (tracked, the rest to the last signal, facts). The archive's times are those of the signal's arrival."""
+        d = np.loadtxt(os.path.join(self.place.kernels, f"vg{self.number}bl_rdr.dat"))
+        d = d[(d[:, 10] > 0) & (d[:, 12] > 0) & (d[:, 14] > 0)]
+        zero = utc(self.TABLE[0][:10] + "T00:00:00")
+        rows = [(zero + r[0] - self.light(zero + r[0]), float(np.degrees(r[11])), float(np.degrees(r[13])), float(r[9])) for r in d]
+        ends = zero + self.LAST_HEARD - self.light(zero + self.LAST_HEARD)
+        long = rows[-1][0] - rows[0][0]
+        each = (rows[-1][2] - rows[0][2]) / long * np.cos(np.radians(np.mean([r[1] for r in rows]))) / np.cos(np.radians(rows[-1][1]))
+        # on at the mean speed, eased from the speed at the last place within half an hour or so; and a minute past the last signal, so that the balloon is there when it comes
+        speed, mean = [(b - a) / (rows[-1][0] - rows[-2][0]) for a, b in zip(rows[-2][1:], rows[-1][1:])], (0, each, 0)
+        eased = lambda s: [x + m * s + (v - m) * EASES * (1 - np.exp(-s / EASES)) for x, v, m in zip(rows[-1][1:], speed, mean)]
+        tail = [(rows[-1][0] + s, *eased(s)) for s in np.linspace(0, ends - rows[-1][0], 60)]
+        past = (ends + PAST, *eased(ends + PAST - rows[-1][0]))
+        km = lambda rs: sum(float(np.linalg.norm(sp.latrec(b[3], *np.radians([b[2], b[1]])) - sp.latrec(a[3], *np.radians([a[2], a[1]])))) for a, b in zip(rs, rs[1:]))
+        gap = max((b[0] - a[0]) / 3600 for a, b in zip(rows, rows[1:]))
+        return Balloon(rows, f"vg{self.number}bl_rdr.dat"), Balloon([*tail, past], first=speed), dict(places=len(rows), km=km(rows), hours=long / 3600, mps=1000 * km(rows) / long, more=km(tail), gap=gap, first=rows[0], last=rows[-1], end=tail[-1])
+
+    @functools.lru_cache
+    def path(self):
+        (out, on, after, last), *_ = self.cruise()
+        beside, (way, away, _), (seen, rest, facts) = Beside(self.place, self.SPK, self.CRAFT, HALLEY), self.to_comet(), self.drift()
+        begins, (first, second), enters, down, end = utc(self.INJECTED), map(utc, self.CORRECTS), utc(self.ENTERS), utc(self.LANDED), utc(self.ENDS) + PAST
+        ts, comet = enters - self.PARTS, utc(self.HALLEY_AT)
+        windows = [(EARTH, begins, begins + 3 * DAY), (sg.VENUS, ts - DAY, ts + 7 * DAY), (HALLEY, comet - DAY, comet + DAY)]
+        craft = sw.stretches(self.place, self.CRAFT, [
+            (begins, Flown(out), CALCULATED, "worked out: from Earth to the first course correction"), (first, Flown(on), CALCULATED, "worked out: to the second course correction"),
+            (second, Flown(after), CALCULATED, "worked out: to where the lander is let go"),
+            (ts, Flown(self.past_venus()[0]), TRACKED, "JPL's orbit past Venus (TDA 42-93, Table 3), followed under gravity"), (utc(self.BURNS), Flown(way), CALCULATED, "worked out: from Venus to the comet"),
+            (utc(self.COMET_FROM), beside, CALCULATED, "NAIF's file, moved with the comet"), (utc(self.FILE_TO), Flown(away), CALCULATED, "worked out: from the end of that file")], windows, end)
+        lander = sw.stretches(self.place, self.LANDER, [(ts, Flown(last), CALCULATED, "worked out: the last two days before the landing"), (enters, self.fall(), CALCULATED, "worked out: the fall through the air")],
+                              [(sg.VENUS, ts, down)], down)
+        balloon = sw.stretches(self.place, self.BALLOON, [(facts["first"][0], seen, TRACKED, f"`vg{self.number}bl_rdr.dat`: tracked by radio telescopes"),
+                                                          (facts["last"][0], rest, CALCULATED, "worked out: on at its mean speed to the last signal")], [(sg.VENUS, 0 * DAY - 1e12, 1e12)], facts["end"][0] + PAST)
+        limits = {SUN: 200, EARTH: 1, sg.VENUS: 1, HALLEY: 1}
+        return craft, [*lander, *balloon], sw.join(craft, limits) + sw.join(lander, limits) + sw.join(balloon, limits)
+
+    def fit(self, path):
+        pieces = []
+        for s in path:
+            near = {sg.VENUS: self.AIR_KM if isinstance(s.reader, AirFall) else self.NEAR_KM, HALLEY: 0.1}.get(s.center)
+            got, worst = longest(s.at, s.start, s.end, (lambda _: near) if near else functools.partial(sw.limit_at, s.center), 0.05)
+            pieces += [(a, b, s.center, s.label, c) for a, b, c in got]
+            print(f"{text_of(s.start)} to {text_of(s.end)}  {s.origin[:70]:70} {len(got):5} pieces, max error {1000 * worst:8.1f} m", flush=True)
+        return pieces
+
+    @functools.lru_cache
+    def passes(self):
+        craft, *_ = self.path()
+        return [(HALLEY, *sw.closest(craft, HALLEY, self.HALLEY_AT), [(self.HALLEY_KM, 0, "Beyond Earth, 2018", True)])]
+
+    def build(self):
+        craft, others, corrections = self.path()
+        facts, fall, (low, km), sizes, drift = self.cruise()[3], self.fall(), self.past_venus()[3], self.to_comet()[2], self.drift()[2]
+        print(f"  leaves Earth at {facts['leaves']:.3f} km/s; Baikonur lies {facts['pad']:.1f} degrees off its orbit at the launch (the other way round: {facts['other']:.1f}); two course corrections, of {facts['corrects'][0]:.1f} and {facts['corrects'][1]:.1f} m/s")
+        print(f"  meets the air at {facts['speed']:.2f} km/s, {facts['angle']:.1f} degrees below level, published {self.ANGLE}; at most {facts['most']:.0f} g, published {self.MOST}; slow after {facts['slow'][0]:.0f} s, {facts['slow'][1]:.1f} km up; heights stretched by {self.stretch:.4f}")
+        print(f"  the craft turns away by {facts['turn']:.1f} m/s, passes Venus {km - sg.VENUS_KM:,.0f} km up at {utc_text(low, 0)}, and burns {sizes[0]:.1f} m/s, then {sizes[1]:.1f}")
+        print(f"  the wind carries the lander {fall.drift:.0f} km west; it reaches the ground at {fall.speeds[1]:.1f} m/s")
+        print(f"  balloon: {drift['places']} places, {drift['km']:,.0f} km in {drift['hours']:.1f} h, {drift['mps']:.1f} m/s, longest gap {drift['gap']:.1f} h; then {drift['more']:,.0f} km to {drift['end'][1]:.1f}, {drift['end'][2]:.1f} E")
+        seen_moves(corrections)
+        self.approaches = sw.compare(self.passes())
+        tracks = [(self.CRAFT, self.fit(craft))] + [(k, self.fit([s for s in others if s.craft == k])) for k in (self.LANDER, self.BALLOON)]
+        if self.number == 1:                     # the comet is the same for both craft, and a track of a world may be in one file only on the same dates
+            tracks.append(sw.world_track(self.place, HALLEY))
+        sw.write(self.place, tracks)
+        self.credits(craft, others, corrections)
+
+    def credits(self, craft, others, corrections):
+        facts, fall, (low, km), sizes, drift, n = self.cruise()[3], self.fall(), self.past_venus()[3], self.to_comet()[2], self.drift()[2], self.number
+        place = lambda la, lo: f"{abs(la):.2f} {'N' if la > 0 else 'S'}, {lo:.2f} E"
+        measured = "This lander measured them by the pressure of the air (the archive)" if n == 2 else "They are those of Vega 2's lander, the same craft four days later, by the pressure of the air (the archive); Vega 1's own were not found"
+        intro = ["The solid parts are the two weeks around Venus and the drift of the balloon. Both were fitted to the tracking. The rest is **worked out** (dashed).", "",
+                 '"42-93" is **J. Ellis and T. McElrath, JPL TDA Progress Report 42-93 (1988)**, https://ipnpr.jpl.nasa.gov/progress_report/42-93/93Y.html : the orbits of both craft past Venus, from Soviet range and Doppler',
+                 'measurements and NASA\'s radio telescopes. "42-87" is **the same team\'s "VEGA Pathfinder Navigation for Giotto Halley Encounter" (1986)**, https://ntrs.nasa.gov/citations/19870005923 . "The Soviet report" is **NASA',
+                 "TM-88516**, a translation of Pis'ma v Astronomicheskii Zhurnal 12, no. 1 (1986), https://ntrs.nasa.gov/citations/19870009888 ; its times are Moscow time, three hours ahead of UTC, at the arrival of the signal on Earth.",
+                 f'"The archive" is **R. D. Lorenz, D. Crisp and L. Huber (2020), VEGA1/VEGA2-V-2/3-VENUS-V1.0, NASA Planetary Data System**, {self.ARCHIVE} .']
+        late = (f"| February 10, 1986 | {sizes[1]:.0f} m/s | about 18 m/s (42-87) |" if self.BURNS_LATE else f"| None: what is left over on March 1, 1986 | {sizes[1]:.1f} m/s | none was needed (42-87) |")
+        after = [
+            "## Past Venus", "",
+            f"42-93 prints the orbit past Venus to seven figures, good to {self.GOOD}. It holds from two days before Venus to 14 days after, when no engine fired. Followed under gravity it passes **{km - sg.VENUS_KM:,.0f} km above Venus at",
+            f"{utc_text(low, 0)[:-1].replace('T', ' ')} UTC**.", "",
+            "The paper gives its angles on the plane of the sky and does not say from which north they are counted. It is the north of Earth's equator of 1950. Things that were not put in show it:", "",
+            "| | Here | Published |", "|---|---|---|",
+            f"| {self.BURNS[:10]}, toward the comet | {sizes[0]:.0f} m/s | the day only |", late, f"| The angle at which the lander meets the air | {facts['angle']:.1f} degrees | {self.ANGLE} degrees |", "",
+            f"Counted from the ecliptic instead, the second row would be {80 if self.BURNS_LATE else 100} m/s.", "",
+            "## From Earth to Venus", "",
+            f"The path starts 90 minutes after the launch, an estimate for when the craft left its orbit around Earth. The plane in which it leaves then passes {facts['pad']:.1f} degrees from Baikonur at the moment of the launch, which was not",
+            f"put in. Two course corrections were made on the way. Their dates and sizes were not found. Here they are on {self.CORRECTS[0][:10]} and {self.CORRECTS[1][:10]}, days chosen because small ones are enough there: {facts['corrects'][0]:.0f} and {facts['corrects'][1]:.0f} m/s.",
+            f"Two days before Venus the lander is let go, and the craft turns away from it by {facts['turn']:.0f} m/s.", "",
+            "## The lander", "",
+            "| | Here | Published |", "|---|---|---|",
+            f"| Speed at the top of the air | {facts['speed']:.2f} km/s | {self.SPEED} |", f"| Below level | {facts['angle']:.1f} degrees | {self.ANGLE} degrees |", f"| Greatest braking | {facts['most']:.0f} g | {self.MOST} |",
+            f"| Slow, and on the parachute | {facts['slow'][1]:.0f} km up, after {facts['slow'][0]:.0f} s | 64 km, after 38 s |", "",
+            "The angles and the braking are from NTRS 20120006657. The times are the Soviet report's, less the time that the signal took: " + f"{self.light(utc(self.LANDED)):.0f} s. The entry is taken 38 s before the parachute opened, as in its Figure 2.",
+            f"From there on the heights are measured ones. {measured}. They are stretched by {100 * (self.stretch - 1):+.1f}% in time after the parachute was let go, to end at the published time.", "",
+            f"The wind carries the lander **{fall.drift:.0f} km** west on the way down. From 53 km up it is the wind that its own balloon met, and below it is what Venera 9 and 10 measured (NASA TM-75726). This lander's own was measured, but its figures were not found.", "",
+            f"**The landing place** is the archive's, {place(*self.SITE)}. {self.PLACE}", "",
+            "## The balloon", "",
+            f"Twenty radio telescopes around the world tracked it. The archive has its place {drift['places']} times, first at {place(drift['first'][1], drift['first'][2])} and last at {place(drift['last'][1], drift['last'][2])}: **{drift['km']:,.0f} km in {drift['hours']:.1f} hours**, {drift['mps']:.0f} m/s, 52 to 55 km up.",
+            f"Between them the path is a smooth curve; the longest time without a place is {drift['gap']:.1f} hours. The archive does not say whether its times are those at Venus or on Earth. Those of Vega 2's lander, in the same archive, are the Soviet report's, on Earth,",
+            f"so these are taken for that too. After the last place it goes on (dashed), eased into its mean speed within about half an hour, to its last signal, {drift['more']:,.0f} km farther. The path begins at the first place and not at the lander: {self.LEFT}.", "",
+            "## To the comet, and past it", "",
+            "After the burn it is one fall under gravity to the first day of NAIF's file" + (", with the last correction on the way." if self.BURNS_LATE else ".") + " In that file the comet is 8,700 to 9,100 km from where JPL has it today, and the planets are not 20 km off (Jupiter 400). So the starting places",
+            "of the comet and the craft were off together, and the craft is kept as far from the comet as the file has it, with the comet where JPL has it today. It passes the comet's center as below. After the file it falls on under gravity",
+            f"to the day of the last contact, {self.ENDS[:10]}. The hour of that is not published: noon is an estimate.", "",
+            "## Checked against Russian files, which were not used", "",
+            "NAIF keeps two old files from the Space Research Institute in Moscow with places of the craft around the Sun (https://naif.jpl.nasa.gov/pub/naif/VEGA/misc/ducma/ , vega1_tr.res and ducma.res), in the plane of their own orbits, so the distance from",
+            self.RUSSIAN + " (Checked by VegaTests.)"]
+        sw.credits(self.place, f"Paths of Vega {n}, its lander and its balloon", intro, [*craft, *others], self.FILES, corrections, self.approaches, after)
+
+    def reference(self):
+        craft, others, corrections = self.path()
+        facts, (low, km), sizes, drift = self.cruise()[3], self.past_venus()[3], self.to_comet()[2], self.drift()[2]
+        extra = dict(landing=dict(utc=utc_text(utc(self.LANDED), 1), latitudeDeg=self.SITE[0], eastLongitudeDeg=self.SITE[1]),
+                     entry=dict(utc=utc_text(utc(self.ENTERS), 1), kmPerSecond=facts["speed"], degrees=facts["angle"], published=float(self.ANGLE)),
+                     venus=dict(utc=utc_text(low, 1), heightKm=km - sg.VENUS_KM), burnsMps=sizes,
+                     balloon=[dict(utc=utc_text(t, 1), latitudeDeg=la, eastLongitudeDeg=lo % 360, heightKm=r - sg.VENUS_KM) for t, la, lo, r in self.drift()[0].rows])
+        sw.references(self.place, [*craft, *others], corrections, self.passes(), [HALLEY] if self.number == 1 else [], 19840000 + self.number, extra, dates=40)
+
+    def check(self):
+        judge, failed, tracks, doc = sw.check(self.place, None if self.number == 1 else VEGAS[0].place.paths)      # the comet is in Vega 1's file
+        t = utc(self.LANDED)
+        sg.load()
+        km = AirFall.axes(t) @ piece_at(tracks[self.LANDER][-1], jd_of(t))
+        off = np.linalg.norm(km - sg.VENUS_KM * sp.latrec(1, *np.radians([self.SITE[1], self.SITE[0]])))
+        judge(off < 0.1, f"the path ends {off:.3f} km from the landing place")
+        judge(abs(doc["entry"]["degrees"] - doc["entry"]["published"]) < 1, f"the entry: {doc['entry']}")
+        judge(doc["burnsMps"][1] < (30 if self.BURNS_LATE else 5), f"the burns: {doc['burnsMps']}")
+        if failed:
+            raise SystemExit(f"{len(failed)} checks failed.")
+
+
+# The wind: what Venera 9 and 10 measured, and from 50 km up what this craft's own balloon did
+VEGAS = [
+    Vega(1, CRAFT=-66, LANDER=-6601, BALLOON=-6602, LIFTED="1984-12-15T09:16:24", INJECTED="1984-12-15T10:46:24", CORRECTS=("1985-03-10T12:00:00", "1985-05-28T12:00:00"), ENTERS="1985-06-11T02:00:04", LANDED="1985-06-11T03:02:59", SITE=(8.10, 175.85),
+         WIND=[*WIND_9_10[:-2], (53, 69), (66, 69)], ANGLE="18.23", MOST="130 g", TABLE=("1985-06-11T02:00:00", -29_521.75, 2.530010, 107.2224, 84.24727, 166.9286, -10.69728),
+         BURNS="1985-06-25T12:00:00", BURNS_LATE="1986-02-10T12:00:00", GOOD="4 km and 5 cm/s", LEFT="the Soviet report has the balloon let go six minutes earlier, 61 km up",
+         RUSSIAN="the Sun can be compared. From July to November 1985 this path is 55,000 to 212,000 km off (10 dates), and from April to May 1986, after the comet, at most 4,000 km (3 dates). Why it is so much farther off before the comet than Vega 2's was not found.",
+         PLACE="NASA's history has 8.1 N, 176.7 E and the Soviet report 8.1 N, 176.9 E. The archive's fits the first tracked place of the balloon.", HALLEY_AT="1986-03-06T07:20:06", HALLEY_KM=8_889, ENDS="1987-01-30T12:00:00", LAST_HEARD=48 * 3600 + 38 * 60 + 1),
+    Vega(2, CRAFT=-67, LANDER=-6701, BALLOON=-6702, LIFTED="1984-12-21T09:13:52", INJECTED="1984-12-21T10:43:52", CORRECTS=("1985-01-21T12:00:00", "1985-06-09T12:00:00"), ENTERS="1985-06-15T01:59:42", LANDED="1985-06-15T03:00:47", SITE=(-7.14, 177.67),
+         WIND=[*WIND_9_10[:-2], (53, 66), (66, 66)], ANGLE="19.08", SPEED="10.8 km/s", MOST="139 g", TABLE=("1985-06-15T02:00:00", -27_461.66, 2.111951, 90.98203, 49.66605, 166.4388, -16.22563),
+         BURNS="1985-06-29T12:00:00", BURNS_LATE=None, GOOD="6 km and 32 cm/s", LEFT="it is 107 km north of the landing place, more than any wind could have blown the balloon in the six minutes since it was let go. The published landing places are good to about 150 km",
+         RUSSIAN="the Sun can be compared. This path is at most 19,000 km off from July to November 1985 (5 dates), and at most 5,000 km from April to June 1986, after the comet (3 dates).",
+         PLACE="NASA's history has 7.2 S, 179.4 E and the Soviet report 7.5 S, 179.8 E. The archive's lies nearest to the first tracked place of the balloon.", HALLEY_AT="1986-03-09T07:20:00", HALLEY_KM=8_030, ENDS="1987-03-24T12:00:00", LAST_HEARD=48 * 3600 + 38 * 60 + 1),
+]
+
+
+MISSIONS = {m.key: m for m in (Mariner4(), *VIKINGS, *VENERAS, *VEGAS)}
 
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in MISSIONS or not {"fetch", "build", "reference", "check"}.issuperset(sys.argv[2:]):

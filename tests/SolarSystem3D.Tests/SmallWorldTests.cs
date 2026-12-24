@@ -115,8 +115,8 @@ public class SmallWorldTests(ITestOutputHelper output)
         var none = CatalogReader.ReadComets(new StringReader(comets + "\n1000036\t1P/Halley\t0.575\t0.9679\t162.19\t59.10\t112.24\t2446469.97\t2439875.5\tHTC\t11.0"));
         Assert.Equal(["1P/Halley", "67P/Churyumov-Gerasimenko"], none.Select(c => c.Name));
         var later = CatalogReader.ReadComets(new StringReader(comets + "\n1000012\t67P/Churyumov-Gerasimenko\t1.211\t0.6497\t3.87\t36.33\t22.15\t2459521.0\t2460000.5\tJFc\t3.4"));
-        Assert.Equal(2459521.0, Assert.Single(later).PerihelionJd, 6);
-        Assert.Equal(World("1000012").MeanRadiusKm, later[0].RadiusKm);
+        Assert.Equal(["67P/Churyumov-Gerasimenko", "1P/Halley"], later.Select(c => c.Name));
+        Assert.Equal((2459521.0, World("1000012").MeanRadiusKm), (later[0].PerihelionJd, later[0].RadiusKm));
     }
 
     [Fact]
