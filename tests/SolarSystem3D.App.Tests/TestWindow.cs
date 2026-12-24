@@ -61,6 +61,7 @@ internal sealed class TestWindow : IDisposable
         hooks.OperationPosted -= note;
         if (queued.Count == 0 || !queued.All(o => o.Abort())) throw new InvalidOperationException("The app's start was not stopped.");
         app.InitializeComponent();
+        app.ShutdownMode = ShutdownMode.OnExplicitShutdown; // else closing a test's window would end the thread's work for all tests after it
     }
 
     /// <summary>
@@ -300,6 +301,7 @@ internal sealed class TestWindow : IDisposable
     public void Dispose()
     {
         _source.Dispose();
+        Window.Close(); // the app keeps every window that was made, shown or not, until it is closed
         Assert.Null(App.SunPictures); // nor downloads anything
     }
 }
