@@ -35,9 +35,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 |---|---|---|---|---|
 | 1975-06-17 04:30 | worked out: one fall from Earth to the top of the air of Venus, from Sun | worked out: one fall from Earth to the top of the air of Venus, from Earth | 2.0 km | 30.0 days after |
 | 1975-10-22 03:56 | worked out: one fall from Earth to the top of the air of Venus, from Sun | worked out: one fall from Earth to the top of the air of Venus, from Venus | 2.4 km | 30.0 days before |
-| 1975-10-23 03:56 | worked out: one fall from Earth to the top of the air of Venus, from Venus | worked out: turned away from the lander, past the other side of Venus, from Venus | 30 m | 0.5 days before |
+| 1975-10-23 03:56 | worked out: one fall from Earth to the top of the air of Venus, from Venus | worked out: turned away from the lander, past the other side of Venus, from Venus | 22 m | 0.5 days before |
 
-Beside a world, 2 more joins were moved by 30 m at most; those of 10 m or less are not in the table.
+Beside a world, 2 more joins were moved by 22 m at most; those of 10 m or less are not in the table.
 
 ## The way to Venus
 
@@ -54,13 +54,17 @@ The craft corrected its course twice on the way, by some m/s. Those are left out
 | | Here | Published |
 |---|---|---|
 | Speed at the top of the air | 10.67 km/s | 10.7 km/s |
-| Below level | 21.3 degrees | 22.2 degrees |
-| Greatest braking | 162 g | 150 to 170 g |
-| Slowed to 250 m/s | 65 km up, after 36 s | 65 km up |
+| Below level | 21.9 degrees | 22.2 degrees |
+| Greatest braking | 167 g | 150 to 170 g |
+| Slowed to 250 m/s | 65 km up, after 35 s | 65 km up |
 
-The braking is worked out from the drag of a ball of 367 kg for each square meter (NTRS 20120006657, which also has the published figures) in the air of Venus. After it the lander comes straight down, as fast
+The braking is worked out from the drag of a ball of 367 kg for each square meter (NTRS 20120006657, which also has the published figures) in the air of Venus. After it the lander comes down as fast
 as the thickness of the air allows: on its parachutes to 50 km, and then without them for 55 minutes, as published.
-The wind is left out. It carried the landers sideways by some tens of km. At the ground this fall has 7.7 m/s.
+At the ground this fall has 7.7 m/s.
+
+All the way down the wind carries it west, the way Venus turns: by **135 km**, with 57 m/s at most. It is the wind that Venera 9 and 10 measured themselves, by the shift of their radio signals (Figure 4, curve 2, to about 2 m/s).
+From V. V. Kerzhanovich and others, "Venera-11 and Venera-12: Preliminary Estimates for the Wind Speed and Turbulence in the Atmosphere of Venus", NASA TM-75726 (1979), a translation:
+https://ntrs.nasa.gov/citations/19800014751 . The figures are read off its graph by eye, and only the wind along the lines of latitude is in it.
 
 ## The landing place
 
@@ -72,9 +76,9 @@ The paper prints the orbit as it was at the first passage of its ascending node.
 
 | | Here | The paper |
 |---|---|---|
-| Where the way in would pass the center of Venus without its pull | 19,082 and 8,479 km | 19,300 and 8,250 km (planned) |
+| Where the way in would pass the center of Venus without its pull | 19,079 and 8,257 km | 19,300 and 8,250 km (planned) |
 | Angle between the way in and the plane of the orbit (it also speaks for the choice of the pole, below) | 0.2 degrees | none, by plan |
-| The turn away from the lander, two days before | 243.3 m/s | 242.2 m/s |
+| The turn away from the lander, two days before | 243.0 m/s | 242.2 m/s |
 | The burn into orbit | 951 m/s | 976.5 m/s |
 
 The burn begins 4 minutes after the lowest point of the later orbit, where the engine points 25 degrees below the horizon: the paper has 20 to 30. How long it burned was not found; 160 s

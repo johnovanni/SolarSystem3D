@@ -118,8 +118,8 @@ public class VeneraTests(ITestOutputHelper output)
 
     /// <summary>How each met the air, against the published speed and angle, which were not used. Venera 7's angle, 60 to 70 degrees, does not fit its uncertain place (no. 145 of the scientific inconsistencies): 49.6 is the app's own.</summary>
     [Theory]
-    [InlineData(9, 125, 10.7, 20.5, 1)]
-    [InlineData(10, 125, 10.7, 22.2, 1)]
+    [InlineData(9, 125, 10.7, 20.5, 0.5)] // without the wind that they measured they would be 0.8 and 0.9 off
+    [InlineData(10, 125, 10.7, 22.2, 0.5)]
     [InlineData(13, 125, 11.2, 19.5, 1.5)]
     [InlineData(14, 125, 11.2, 19.5, 1.5)]
     [InlineData(7, 135, 11.5, 49.6, 1)]
@@ -153,9 +153,42 @@ public class VeneraTests(ITestOutputHelper output)
             last = km;
         }
         Assert.InRange(last, -0.05, 0.1);
-        Assert.InRange(Height(n, from.AddSeconds(60)), n == 7 ? 52 : 62, 66);
+        Assert.InRange(Height(n, from.AddSeconds(60)), n == 7 ? 52 : 61.5, 66);
         double slow = Height(n, from.AddSeconds(90)) - Height(n, from.AddSeconds(91));
         Assert.InRange(slow, 0, 0.26);
+    }
+
+    /// <summary>
+    /// On the parachute and after it the wind of Venus carries the lander, west and along its line of latitude, as Venera 9, 10 and 12 measured it (NASA TM-75726): the owner saw that they came down
+    /// "almost vertically" for 65 km, and that was wrong. Venera 7 hardly had any wind where it was slow.
+    /// </summary>
+    [Theory]
+    [InlineData(9, 129, 45, 56)]
+    [InlineData(10, 135, 45, 56)]
+    [InlineData(13, 96, 40, 47)]
+    [InlineData(14, 96, 40, 47)]
+    [InlineData(7, 1, 30, 0)]
+    public void TheWindCarriesItWest(int n, double driftKm, double atKm, double blows)
+    {
+        var site = Site(n);
+        (double Latitude, double East) Over(DateTime utc)
+        {
+            double jd = AstroTime.ToJulianDayTT(utc);
+            var r = site.AxesAt(jd).Transpose() * FromVenus(Lander(n), jd);
+            return (Math.Asin(r.Z / r.Length) * 180 / Math.PI, Math.Atan2(r.Y, r.X) * 180 / Math.PI);
+        }
+        double East(DateTime utc) => ((Over(utc).East - site.EastLongitudeDeg) % 360 + 540) % 360 - 180;
+        double kmADegree = 6_051.8 * Math.PI / 180 * Math.Cos(site.LatitudeDeg * Math.PI / 180);
+        var slow = Event(n, "Entering the atmosphere").Utc.AddSeconds(90);
+        output.WriteLine($"{East(slow) * kmADegree:F1} km east of its place, 90 s after the entry; {Over(slow).Latitude - site.LatitudeDeg:F3} degrees north of it");
+        Assert.InRange(Over(slow).Latitude - site.LatitudeDeg, -0.01, 0.01);
+        Assert.InRange(East(slow) * kmADegree - driftKm, -5, 5);
+        var at = slow;
+        while (Height(n, at) > atKm) at = at.AddSeconds(1);
+        double west = (East(at.AddSeconds(-10)) - East(at.AddSeconds(10))) * kmADegree * 1000 / 20;
+        output.WriteLine($"{west:F1} m/s to the west {atKm} km up");
+        Assert.InRange(west - blows, -3, 3);
+        Assert.InRange(East(site.TouchdownUtc.AddSeconds(-1)) * kmADegree, -0.1, 0.1);
     }
 
     /// <summary>Nothing of theirs was ever published as tracked: every part is dashed, with a sentence of its own that says how it was worked out.</summary>

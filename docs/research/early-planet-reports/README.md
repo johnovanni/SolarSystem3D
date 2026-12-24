@@ -40,6 +40,11 @@ repository, only what was read from them. The whole report can be downloaded fro
 - The times of the way to Venus, of the entries and the landings, the points aimed at, the four burns, the first orbit of each craft, and Figure 5, how the orbits changed over 110 turns. The page after the first
   correction has only two figures in the scan: the numbers that should be there are missing.
 
+Venera-11 and Venera-12: Preliminary Estimates for the Wind Speed and Turbulence in the Atmosphere of Venus, NASA TM-75726, V. V. Kerzhanovich and others, August 1979: https://ntrs.nasa.gov/api/citations/19800014751/downloads/19800014751.pdf
+A translation of a report of the Academy of Sciences of the USSR of 1979, by the people who measured the winds. NASA marks it "Unclassified"; the rights in the report itself are not stated, so its pages are not in the repository either.
+
+- Figure 4, the wind against the height for Venera 9 and 10 (curve 2) and Venera 12 (dots), and Figure 6, a small graph for Venera 7: read off by eye.
+
 ## The whole files
 
 Each whole report or document is kept outside git, in private/early-planet-reports/ on the owner's computer, under the name below. To find it again,
@@ -51,3 +56,4 @@ The date is when it was downloaded.
 | mariner4-jpl-tr-32-881.pdf | 13,622,920 bytes | 2026-12-23 | https://ntrs.nasa.gov/api/citations/19660026657/downloads/19660026657.pdf | Mariner Mars 1964 Project Report: Mission Operations, JPL Technical Report 32-881, June 15, 1966 | `865066503ecb86c533adc13986f2c99b59da31060f3d0fb9a59b9d53c09cadb1` |
 | viking-jpl-78-38.pdf | 15,391,047 bytes | 2026-12-23 | https://ntrs.nasa.gov/api/citations/19800012912/downloads/19800012912.pdf | Viking Navigation, JPL Publication 78-38, W. J. O'Neil and others, November 15, 1979 | `397357d87618e0d998b0e56439f2e288059806a305640f400ae62f3d9bb85f65` |
 | venera-nasa-tm-75120.pdf | 716,780 bytes | 2026-12-23 | https://ntrs.nasa.gov/api/citations/19770020229/downloads/19770020229.pdf | Trajectory and Guidance Parameters in Flight Control of the Venera 9 and Venera 10 Spacecraft, NASA TM-75120, June 1977 | `85cbcf44a51f7a63e9dcabe79c8f96d498d1fc0976c096254bf41bae1d3f5a45` |
+| venera-winds-nasa-tm-75726.pdf | 1,165,877 bytes | 2026-12-23 | https://ntrs.nasa.gov/api/citations/19800014751/downloads/19800014751.pdf | Venera-11 and Venera-12: Preliminary Estimates for the Wind Speed and Turbulence in the Atmosphere of Venus, NASA TM-75726, August 1979 | `3e4a84a39cee6d7aacc2885bb4735efafc1ee1700fbd4abaeac9d15979e572ed` |

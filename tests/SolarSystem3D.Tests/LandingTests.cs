@@ -683,6 +683,8 @@ public class LandingTests(ITestOutputHelper output)
 
                 var (rate, slowedFor) = MissionPace.At(m, followed, utc);
                 double expectedRate = r.GetProperty("rate").GetDouble();
+                // Since 2026-12-23 the clock no longer hurries on to 2050 after a mission's end (PathEndTests): the kept speeds there were some years a second.
+                if (utc > m.EndUtc && m.EndUtc < MissionPace.PathEnd) expectedRate = Math.Min(expectedRate, Math.Max(MissionPace.OrbitRate, MissionPace.At(m, followed, m.EndUtc).Rate));
                 Assert.True(Math.Abs(rate - expectedRate) <= 1e-12 * expectedRate, $"{where}: rate {rate} instead of {expectedRate}");
                 Assert.Equal(r.GetProperty("slowedFor").GetString(), slowedFor?.Name);
                 var stop = MissionPace.StopAfter(m, followed, utc);

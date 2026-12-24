@@ -244,7 +244,8 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         }
     });
 
-    /// <summary>The camera is on one side of the path from ten minutes before the entry to the touchdown: the side that looks north rather than south.</summary>
+    /// <summary>The camera is on one side of the path from ten minutes before the entry to the touchdown: the side that looks north rather than south.
+    /// On Venus the wind bends the path to the west after the entry, so the side turns by some degrees, a little at a time.</summary>
     [Theory, MemberData(nameof(Ids))]
     public void TheCameraStaysOnOneSideLookingNorth(string id) => TestApp.OnUiThread(() =>
     {
@@ -253,7 +254,8 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         var site = m.Landing!;
         Vector3d Turning(Vector3d v) => site.ToBodyFixedKm(v, DrawnJd(s));
         Vector3d? first = null;
-        double most = 0;
+        Vector3d? last = null;
+        double most = 0, step = 0;
         for (var utc = Entry(m).Utc.AddMinutes(-10); utc < Touchdown(m); utc = utc.AddSeconds(45))
         {
             GoTo(s, utc);
@@ -262,10 +264,13 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
             var side = (eye - up * Vector3d.Dot(eye, up)).Normalized();
             first ??= side;
             most = Math.Max(most, RideCamera.AngleDegrees(first.Value, side));
+            step = Math.Max(step, RideCamera.AngleDegrees(last ?? side, side));
+            last = side;
             if (utc > Entry(m).Utc) Assert.True(side.Z < 0.1, $"It looks south at {utc:u}"); // Tianwen-1 comes from the north, so there it looks west or east
         }
-        output.WriteLine($"{m.Name}: the side turns by {most:F2} degrees");
-        Assert.True(most < 3, $"{most:F1} degrees round");
+        output.WriteLine($"{m.Name}: the side turns by {most:F2} degrees, at most {step:F2} in 45 seconds");
+        Assert.True(most < (site.BodyId == GroundFacts.VenusId ? 10 : 3), $"{most:F1} degrees round");
+        Assert.True(step < 3, $"{step:F1} degrees in 45 seconds");
     });
 
     // ------------------------------------------------------------------ on the ground

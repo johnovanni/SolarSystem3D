@@ -74,4 +74,25 @@ public class VeneraSceneTests(ITestOutputHelper output)
         double Eye() => (s.ScenePoint(venus) - s.Camera.Position).Length * AuKm;
         double Aside() => Vector3D.AngleBetween(s.ScenePoint(venus) - s.Camera.Position, s.Camera.LookDirection);
     });
+
+    /// <summary>After its last event Auto stops, with words, and with Play Venus goes on turning slowly. It had whirled, five times round in a second.</summary>
+    [Theory]
+    [InlineData("venera-9")]
+    [InlineData("venera-10")]
+    public void AfterTheEndTheClockStopsAndVenusDoesNotWhirl(string id) => TestApp.OnUiThread(() =>
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == id);
+        var s = new TestScene();
+        s.Missions.StartCommand.Execute(m);
+        s.Missions.GoToEventCommand.Execute(s.Missions.Events[^1]);
+        s.Vm.Clock.IsRunning = true;
+        for (int k = 0; k < 900 && s.Vm.Clock.IsRunning; k++) s.Frame();
+        Assert.Equal((m.Main.EndUtc, false), (s.Vm.Clock.Utc, s.Vm.Clock.IsRunning));
+        Assert.Equal(m.Main.EndNote, s.Missions.Message!.Text);
+        s.Vm.Clock.IsRunning = true;
+        s.Seconds(60); // it had whirled after some 20
+        double days = s.Vm.Clock.AutoSecondsPerSecond!.Value / 86_400;
+        output.WriteLine($"{days:F2} days a second on {s.Vm.Clock.Utc:u}");
+        Assert.InRange(days, 0.01, 5.001); // Venus turns once in 243 days
+    });
 }

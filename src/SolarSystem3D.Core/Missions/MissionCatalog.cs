@@ -55,12 +55,14 @@ public static class MissionCatalog
     };
 
     private static readonly DateTime VeneraNineEnd = new(1976, 3, 22, 12, 0, 30, DateTimeKind.Utc), VeneraTenEnd = new(1976, 6, 1, 12, 0, 30, DateTimeKind.Utc);
+    // A lander stands on after them, but nothing flies any more after the last event: there the clock stops, as at Cassini's end.
+    private static readonly DateTime VikingOneEnd = new(1982, 11, 11, 12, 0, 30, DateTimeKind.Utc), VikingTwoEnd = new(1980, 4, 11, 12, 0, 30, DateTimeKind.Utc);
     private const string VeneraSource = "Worked out for this app from the published times and landing place: no path of it was ever published";
     private const string VeneraOrbitSource = "Worked out for this app: the way there from the published times, the orbit from the flight controllers' own paper (NASA TM-75120)";
     private const string VeneraWay = "On the way to Venus it may be off by up to 300,000 km.";
     private static IReadOnlyDictionary<PathLabel, string> VeneraAccuracy(int n, string left = "") => new Dictionary<PathLabel, string>
     {
-        [PathLabel.Calculated] = $"Worked out, not tracked: one fall from Earth to Venera {n}'s landing place, then the drag of the air of Venus.{left} {VeneraWay}",
+        [PathLabel.Calculated] = $"Worked out, not tracked: one fall from Earth to Venera {n}'s landing place, then the drag and the winds of Venus.{left} {VeneraWay}",
     };
     private static IReadOnlyDictionary<PathLabel, string> VeneraOrbiterAccuracy(int n) => new Dictionary<PathLabel, string>
     {
@@ -525,7 +527,7 @@ public static class MissionCatalog
             Event("The orbiter is shut down", "1980-08-07 12:00", "The gas that steadies the orbiter is used up, and it is shut down after 1,489 orbits. The lander works on.",
                 TimeSpan.Zero, "the end", null),
             VikingLander(Later("Last contact", "1982-11-11 12:00", "the last contact", "A wrong command from Earth breaks off the contact with the lander, after more than six years on Mars.")),
-        })) { SearchWords = "orbiter lander life 1975 1976 chryse planitia first landing", Source = VikingSource,
+        })) { SearchWords = "orbiter lander life 1975 1976 chryse planitia first landing", Source = VikingSource, EndUtc = VikingOneEnd,
               Craft = [
                   new MissionCraft("viking-1", "Viking 1", -27) { Source = VikingSource, EndUtc = VikingOneOrbiterEnd, AccuracyOf = VikingOrbiterAccuracy(1, 45),
                       GapNote = "No tracked orbit of the orbiter after December 25, 1978, was found, so it is not drawn. It works on until August 7, 1980.",
@@ -544,7 +546,7 @@ public static class MissionCatalog
                 DaySlow, "the first soil", null)),
             Later("The orbiter is shut down", "1978-07-25 10:00", "the end", "The gas that steadies the orbiter has leaked away, and it is turned off after 706 orbits and almost 16,000 pictures."),
             VikingLander(Later("Last contact", "1980-04-11 12:00", "the last contact", "The lander's batteries fail, and the contact ends, after more than three and a half years on Mars.")),
-        })) { SearchWords = "orbiter lander life 1975 1976 utopia planitia", Source = VikingSource,
+        })) { SearchWords = "orbiter lander life 1975 1976 utopia planitia", Source = VikingSource, EndUtc = VikingTwoEnd,
               Craft = [
                   new MissionCraft("viking-2", "Viking 2", -30) { Source = VikingSource, EndUtc = VikingTwoOrbiterEnd, AccuracyOf = VikingOrbiterAccuracy(2, 148),
                       EndNote = "Viking 2's orbiter lost its steadying gas and was turned off on July 25, 1978. The lander worked on until April 11, 1980." },
@@ -830,7 +832,7 @@ public static class MissionCatalog
             VikingLander(Landing("1975-10-22 05:08:23", "Venera 9 lands. It sends the first picture ever taken on the ground of another planet: flat rocks, in the light of a cloudy day.")),
             VikingLander(LastSignal("1975-10-22 06:01:23", "After 53 minutes on the ground of Venus the contact with the lander ends. The orbiter had passed its picture on to Earth.")),
             OrbiterEnds("1976-03-22 12:00", "The Soviet Union says that the orbiter has done its work. The day of the last contact was not found, and the path ends here."),
-        })) { SearchWords = "orbiter lander soviet union russia 1975 first picture photo ground beta regio", Source = VeneraSource,
+        })) { SearchWords = "orbiter lander soviet union russia 1975 first picture photo ground beta regio", Source = VeneraSource, EndUtc = VeneraNineEnd,
               Craft = [
                   new MissionCraft("venera-9", "Venera 9", -1909) { Source = VeneraOrbitSource, EndUtc = VeneraNineEnd, AccuracyOf = VeneraOrbiterAccuracy(9),
                       EndNote = "On March 22, 1976, the Soviet Union said that Venera 9's orbiter had done its work. The day of the last contact was not found." },
@@ -847,7 +849,7 @@ public static class MissionCatalog
             VikingLander(Landing("1975-10-25 05:12:11", "Venera 10 lands, far south of Venera 9. Its picture shows large flat slabs of rock, like pancakes, and not the loose stones of its twin.")),
             VikingLander(LastSignal("1975-10-25 06:17:11", "After 65 minutes on the ground of Venus the contact with the lander ends. It had measured 465 °C, and 92 times the air pressure of Earth.")),
             OrbiterEnds("1976-06-01 12:00", "NASA's history has the orbiter sending data until at least June 1976. The day of the last contact was not found: the path ends here."),
-        })) { SearchWords = "orbiter lander soviet union russia 1975 picture photo ground beta regio", Source = VeneraSource,
+        })) { SearchWords = "orbiter lander soviet union russia 1975 picture photo ground beta regio", Source = VeneraSource, EndUtc = VeneraTenEnd,
               Craft = [
                   new MissionCraft("venera-10", "Venera 10", -1910) { Source = VeneraOrbitSource, EndUtc = VeneraTenEnd, AccuracyOf = VeneraOrbiterAccuracy(10),
                       EndNote = "NASA's history has Venera 10's orbiter sending data until at least June 1976. The day of the last contact was not found, so the path ends on June 1." },

@@ -29,6 +29,35 @@ public class PathEndTests
         foreach (double days in (double[])[1 / 1440.0, 1, 30]) Assert.InRange((From(end + days) - From(end)).Length, 0, 1);
     }
 
+    public static IEnumerable<object[]> Missions => MissionCatalog.All.Select(m => new object[] { m.Id });
+
+    /// <summary>
+    /// The clock stops when the last craft that flew has ended and the last event is over, also where a lander stands on: after Venera 9's end Auto went on to 2050, at three years a second, and Venus whirled.
+    /// </summary>
+    [Theory, MemberData(nameof(Missions))]
+    public void TheClockStopsWhenNothingFliesAnyMore(string id)
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == id);
+        var flew = m.Craft.Where(c => !c.Lands).ToList();
+        if (flew.Count == 0 || flew.Any(c => c.EndUtc == MissionPace.PathEnd)) return;
+        var over = flew.Select(c => c.EndUtc).Append(m.Events[^1].Utc).Max();
+        Assert.InRange(m.EndUtc, m.Events[^1].Utc, over.AddDays(1)); // Apollo 10 and BepiColombo stop with their main craft, before the other one has ended
+    }
+
+    /// <summary>With Play it goes on from there, but no quicker than an orbit is shown, or than it went just before.</summary>
+    [Theory, MemberData(nameof(Missions))]
+    public void AfterTheEndTheClockStaysCalm(string id)
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == id);
+        if (m.EndUtc == MissionPace.PathEnd) return;
+        foreach (var craft in m.Craft)
+        {
+            double before = MissionPace.At(m, craft, m.EndUtc).Rate;
+            foreach (double days in (double[])[0.01, 1, 20, 400, 5_000])
+                Assert.InRange(MissionPace.At(m, craft, m.EndUtc.AddDays(days)).Rate, 0, Math.Max(MissionPace.OrbitRate, before) * 1.000001);
+        }
+    }
+
     [Fact]
     public void TheListHoldsTheStagesThatStruckTheMoon() =>
         Assert.Superset(new HashSet<string> { "change5/ascent", "change6/ascent", "apollo12/ascent", "apollo14/ascent", "apollo15/ascent", "apollo17/ascent" }, Ending.Keys.ToHashSet());

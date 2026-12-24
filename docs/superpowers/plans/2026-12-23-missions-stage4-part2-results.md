@@ -35,22 +35,35 @@ No tracked path of any Venera was ever published. **Everything here is dashed: I
 
 | | Published | This path |
 |---|---|---|
-| Venera 9 at the top of the air | 10.7 km/s, 20.5 degrees below level | 10.64 km/s, 19.7 degrees |
-| Venera 10 | 10.7 km/s, 22.2 degrees | 10.67 km/s, 21.3 degrees |
-| Venera 13 | 11.2 km/s, 18 to 21 degrees | 11.19 km/s, 19.1 degrees |
-| Venera 14 | 11.2 km/s, 18 to 21 degrees | 11.04 km/s, 19.2 degrees |
+| Venera 9 at the top of the air | 10.7 km/s, 20.5 degrees below level | 10.64 km/s, 20.3 degrees |
+| Venera 10 | 10.7 km/s, 22.2 degrees | 10.67 km/s, 21.9 degrees |
+| Venera 13 | 11.2 km/s, 18 to 21 degrees | 11.19 km/s, 19.5 degrees |
+| Venera 14 | 11.2 km/s, 18 to 21 degrees | 11.04 km/s, 19.6 degrees |
 | **Venera 7** | 11.5 km/s, **60 to 70 degrees** | 11.52 km/s, **50 degrees** |
 | Where the braking ends (Venera 9) | 65 km up | 65 km up |
-| Venera 9 turns away from its lander | 247.3 m/s | 248.6 m/s |
-| Venera 10 turns away from its lander | 242.2 m/s | 243.3 m/s |
-| Venera 9's burn into orbit | 922.7 m/s | **999 m/s** |
+| Venera 9 turns away from its lander | 247.3 m/s | 248.3 m/s |
+| Venera 10 turns away from its lander | 242.2 m/s | 243.0 m/s |
+| Venera 9's burn into orbit | 922.7 m/s | **1,000 m/s** |
 | Venera 10's burn into orbit | 976.5 m/s | 951 m/s |
 
 - **The way to Venus is the weakest part: it may be off by up to 300,000 km.** On three craft whose paths are known, the same method was off by 22,000, 55,000 and 283,000 km, and that is no proven limit. The small course corrections are left out.
 - **The landing places are known to about 150 km,** and the panel says so. Venera 7's is uncertain: the published angle of its entry would fit a place at least 1,500 km away.
 - **The Sun stands where it should:** 54.3 degrees high at Venera 9's landing. A published account has 54.
 - **Estimated, as I found no source:** when Venera 13 and 14 left Earth's orbit (90 minutes after the launch) and met the air (an hour before the landing), and the hour at which each lander was let go (exactly two days before the air).
-- **Left out:** the wind on Venus, which carried the landers some tens of km, and the mother ships of Venera 13 and 14, as you approved.
+- **Left out:** the mother ships of Venera 13 and 14, as you approved.
+
+## What you saw, and I corrected
+
+**1. The landers dropped almost straight down for 65 km.** You were right: that was wrong. I had left out the wind, and written that it carried them "some tens of km". It carried Venera 9 and 10 about **130 km** west.
+
+- Why it is steep at all: the thick air stops the craft's forward flight within 40 seconds, 65 km up. From there it only sinks, for more than an hour.
+- But the air itself moves. High up it races round Venus at 50 to 60 meters a second, some 200 km/h, and only the lowest 10 km are nearly still. The lander goes with it. So the fall is a long slant that ends almost straight down.
+- The landers measured that wind themselves, by the shift of their radio signals, and the Soviet scientists published it in 1979 (NASA TM-75726). It is in the paths now: 129 km for Venera 9, 135 for Venera 10, and 96 for Venera 13
+  and 14, which have the wind of Venera 12, as their own was not found. Venera 7 met hardly any wind: 1 km.
+- A good sign that it is right: Venera 9 now meets the air at 20.3 degrees below level (published: 20.5), and Venera 10 at 21.9 (published: 22.2). Without the wind both were almost a degree off, and nothing was fitted to get there.
+
+**2. After Venera 9's end Venus whirled.** Auto was hurrying to the year 2050, at three years a second. Now the clock stops at the end of the mission, with the message on the screen, as it does for Cassini. If you press Play it goes on, but
+never quicker than 5 days a second, or than just before the end. The same was wrong for Venera 10 and both Vikings, and after Play for all the other missions that end.
 
 ## A small old mistake, found on the way and fixed
 
@@ -73,7 +86,7 @@ A fresh reviewer read everything, and found nothing wrong with the paths, the ti
 
 ## Checked, and not checked
 
-- All 2,454 automatic tests pass. All five missions play from start to end by themselves; 95% of the frames take 10 ms or less, and the limit is 13.
-- I looked at seven pictures drawn by the app itself, of Venera 7, 9, 10 and 14.
+- All 2,563 automatic tests pass. After your two finds the whole suite ran once: 2,560 passed, and three failed that still expected the old behavior. I corrected those three and ran them again, with the tests next to them. Nothing in the app changed after the whole run. All five missions play from start to end by themselves; 95% of the frames take 10 ms or less, and the limit is 13.
+- I looked at nine pictures drawn by the app itself, of Venera 7, 9, 10 and 14, two of them of the new, slanted fall of Venera 9.
 - **Not checked by eye:** a picture of Venera 13, and any with **Feature names** on. No picture shows movement, so how it looks while it runs is for you to judge.
 - When the view jumps from the lander to the orbiter at the very end, the orbiter's marker is missing for about half a second, while the view swings around.

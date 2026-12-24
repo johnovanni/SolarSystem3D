@@ -185,7 +185,7 @@ Tracked, to July 1978 and December 1978. Viking 1's worked on until August 1980,
 Calculated: the file carries the old orbit on past the trim, and the app changes over where the two orbits cross. The way to Mars, the burn into orbit and the landers' way down are Calculated. Details are in
 [`MARINER4-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/MARINER4-CREDITS.md), [`VIKING1-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/VIKING1-CREDITS.md) and [`VIKING2-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/VIKING2-CREDITS.md).
 
-**The Veneras.** No tracked path of any was ever published, so all of it is Calculated: from the published times and landing places, the pull of the Sun and the planets, and the drag of the air of Venus. For Venera 9 and
+**The Veneras.** No tracked path of any was ever published, so all of it is Calculated: from the published times and landing places, the pull of the Sun and the planets, the drag of the air of Venus, and its winds as the Veneras measured them (NASA TM-75726). For Venera 9 and
 10 the orbits are those that their flight controllers printed (NASA TM-75120). The landing places are known to about 150 km, Venera 7's less well. The mother ships of Venera 13 and 14 are not drawn. The credits:
 [`VENERA7-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/VENERA7-CREDITS.md), [`VENERA9-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/VENERA9-CREDITS.md), [`VENERA10-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/VENERA10-CREDITS.md),
 [`VENERA13-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/VENERA13-CREDITS.md) and [`VENERA14-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Missions/VENERA14-CREDITS.md).
@@ -284,7 +284,7 @@ NASA's Planetary Data System (Atmospheres node); the landing place from Atkinson
 The Pioneers, Galileo, New Horizons and Juno have theirs too (the four pages named above): NASA/JPL-Caltech, NAIF and JPL Horizons; for New Horizons also the Johns Hopkins University
 Applied Physics Laboratory, the Southwest Research Institute and the navigation team at KinetX; for the probe's fall NASA's Planetary Data System (Atmospheres node).
 Mariner 4 and the Vikings have the three pages named above: NASA/JPL; for the Viking orbits A. S. Konopliv (JPL) and NAIF.
-The Veneras have the five pages named above: A. A. Siddiqi's history (NASA) and S. K. Abramovich and others (NASA TM-75120).
+The Veneras have the five pages named above: A. A. Siddiqi's history (NASA) and S. K. Abramovich and others (NASA TM-75120), and V. V. Kerzhanovich and others (NASA TM-75726).
 The missions to Mercury and Venus have the five pages named above: NASA/JPL-Caltech, NAIF and JPL Horizons; for Mariner 2 John D. Anderson's fit; for Magellan its navigation team and
 JPL's work of 2006 on the gravity data; for MESSENGER the Johns Hopkins University Applied Physics Laboratory and KinetX; for Akatsuki JAXA/ISAS; for BepiColombo ESA and JAXA.
 The missions to the Moon have the four pages named above: NASA/JPL-Caltech and JPL Horizons; for GRAIL also MIT; for Artemis I and II NASA's Johnson Space Center; for Chandrayaan-3

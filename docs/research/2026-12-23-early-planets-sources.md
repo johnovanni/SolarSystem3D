@@ -103,12 +103,18 @@ What was checked, and not put in (the first row also speaks for the choice of th
 | | Venera 9 | Venera 10 |
 |---|---|---|
 | Angle between the way in and the plane of the printed orbit | 0.0 degrees | 0.2 degrees |
-| The turn away from the lander, here and in the paper | 248.6 and 247.3 m/s | 243.3 and 242.2 m/s |
-| The burn into orbit, here and in the paper | 999 and 922.7 m/s | 951 and 976.5 m/s |
-| Below level at the top of the air, here and published | 19.7 and 20.5 degrees | 21.3 and 22.2 degrees |
+| The turn away from the lander, here and in the paper | 248.3 and 247.3 m/s | 243.0 and 242.2 m/s |
+| The burn into orbit, here and in the paper | 1,000 and 922.7 m/s | 951 and 976.5 m/s |
+| Below level at the top of the air, here and published | 20.3 and 20.5 degrees | 21.9 and 22.2 degrees |
 | Baikonur's distance from the plane of departure at the launch | 0.4 degrees | 0.4 degrees |
 
 The way to Venus is one fall from Earth to the top of the air, without the small course corrections. The same method, on three craft whose paths are known, started and ended at their known places, was off by at most 55,100 km (Akatsuki),
 282,600 km (Mariner 2) and 22,300 km (Venus Express) (`tools/missions/sun-method.json`, "oneFall").
+
+**The wind that the landers fell through is published too:** V. V. Kerzhanovich and others, "Venera-11 and Venera-12: Preliminary Estimates for the Wind Speed and Turbulence in the Atmosphere of Venus", NASA TM-75726 (1979),
+[page](https://ntrs.nasa.gov/citations/19800014751), a translation. They measured it from the shift of the landers' radio signals. Its Figure 4 has the wind of Venera 9 and 10 (one curve) and of Venera 12, and its Figure 6 a small
+one of Venera 7: read off by eye, to about 2 m/s, and 5 for Venera 7. The fall was straight down at first, until the owner saw on 2026-12-23 that this looks odd. The wind carried Venera 9 and 10 some 130 km west. With it both meet the air
+half a degree nearer to the published angles (above; without it 19.7 and 21.3 degrees), though nothing was fitted to them. The wind of Venera 13 and 14 was measured as well (Kerzhanovich and Marov, in "Venus", 1983), but the
+figures were not found, so they have Venera 12's.
 
 Still not found: a tracked path of any Venera, the paths of the mother ships of Venera 13 and 14, the second at which those two met the air, and a page that prints the pole of Venus of 1970.

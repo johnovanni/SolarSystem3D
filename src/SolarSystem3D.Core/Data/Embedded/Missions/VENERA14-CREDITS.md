@@ -29,9 +29,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 |---|---|---|---|---|
 | 1981-11-07 07:01 | worked out: one fall from Earth to the top of the air of Venus, from Sun | worked out: one fall from Earth to the top of the air of Venus, from Earth | 455 m | 30.0 days after |
 | 1982-03-02 06:01 | worked out: one fall from Earth to the top of the air of Venus, from Sun | worked out: one fall from Earth to the top of the air of Venus, from Venus | 1.1 km | 30.0 days before |
-| 1982-03-03 06:01 | worked out: one fall from Earth to the top of the air of Venus, from Venus | worked out: the last two days of that fall, from Venus | 25 m | 0.5 days before |
+| 1982-03-03 06:01 | worked out: one fall from Earth to the top of the air of Venus, from Venus | worked out: the last two days of that fall, from Venus | 16 m | 0.5 days before |
 
-Beside a world, 1 more joins were moved by 25 m at most; those of 10 m or less are not in the table.
+Beside a world, 1 more joins were moved by 16 m at most; those of 10 m or less are not in the table.
 
 ## The way to Venus
 
@@ -48,13 +48,17 @@ The craft corrected its course twice on the way, by some m/s. Those are left out
 | | Here | Published |
 |---|---|---|
 | Speed at the top of the air | 11.04 km/s | 11.2 km/s |
-| Below level | 19.2 degrees | 18 to 21 degrees |
-| Greatest braking | 157 g | 138 to 167 g |
+| Below level | 19.6 degrees | 18 to 21 degrees |
+| Greatest braking | 160 g | 138 to 167 g |
 | Slowed to 250 m/s | 65 km up, after 39 s | parachute opened 63.5 km up (Venera 14) |
 
-The braking is worked out from the drag of a ball of 387 kg for each square meter (NTRS 20120006657, which also has the published figures) in the air of Venus. After it the lander comes straight down, as fast
+The braking is worked out from the drag of a ball of 387 kg for each square meter (NTRS 20120006657, which also has the published figures) in the air of Venus. After it the lander comes down as fast
 as the thickness of the air allows: on its parachute to 47 km, and then without it, so that it reaches the ground at the published 7.5 m/s.
-The wind is left out. It carried the landers sideways by some tens of km. At the ground this fall has 7.5 m/s.
+At the ground this fall has 7.5 m/s.
+
+All the way down the wind carries it west, the way Venus turns: by **96 km**, with 57 m/s at most. It is the wind that Venera 12 measured in December 1978, also by day and near the equator (Figure 4, dots, to about 2 m/s). This craft's own was measured too, but its figures were not found.
+From V. V. Kerzhanovich and others, "Venera-11 and Venera-12: Preliminary Estimates for the Wind Speed and Turbulence in the Atmosphere of Venus", NASA TM-75726 (1979), a translation:
+https://ntrs.nasa.gov/citations/19800014751 . The figures are read off its graph by eye, and only the wind along the lines of latitude is in it.
 
 ## The landing place
 

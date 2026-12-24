@@ -50,12 +50,20 @@ public static class MissionPace
     /// path stays centered on one planet for more than <see cref="OrbitStayDays"/>, to <see cref="OrbitRate"/>, allowing more the farther off that
     /// stay, as for a stretch. Where that sets the speed, no event is named, as none is the reason. While the followed craft is carried, and after its path
     /// has ended in a planet, its carrier's path counts for that. The speed depends only on the date, so it is the same running backwards.
+    /// <para>After the mission's end, where the clock has stopped (<see cref="Mission.EndUtc"/>) and Play was pressed, nothing of it is left to hurry to: no quicker than in orbit, or than at the end if that was
+    /// quicker. It had gone on to 2050 at some years a second, and the planet in the middle whirled.</para>
     /// </summary>
     /// <param name="following">The craft the view follows: its landing and its path count.</param>
     public static (double Rate, MissionEvent? SlowedFor) At(Mission m, MissionCraft following, DateTime utc)
     {
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(following);
+        var now = During(m, following, utc);
+        return utc > m.EndUtc && m.EndUtc < PathEnd && Math.Max(OrbitRate, During(m, following, m.EndUtc).Rate) is var most && most < now.Rate ? (most, null) : now;
+    }
+
+    private static (double Rate, MissionEvent? SlowedFor) During(Mission m, MissionCraft following, DateTime utc)
+    {
         var (rate, slowedFor) = Uncapped(m, utc);
         // From the touchdown on, never more than a local day in about 25 real seconds, so that day and night do not flicker. The speed is much lower
         // than this at the touchdown, whatever the next event is, so the limit makes no step. It depends only on the date.

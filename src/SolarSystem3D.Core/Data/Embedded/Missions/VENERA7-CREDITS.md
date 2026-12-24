@@ -29,9 +29,9 @@ to meet that, and so are parts that come from different solutions. Each move fad
 |---|---|---|---|---|
 | 1970-08-20 07:03 | worked out: one fall from Earth to the top of the air of Venus, from Sun | worked out: one fall from Earth to the top of the air of Venus, from Earth | 1.1 km | 30.0 days after |
 | 1970-12-12 04:59 | worked out: one fall from Earth to the top of the air of Venus, from Sun | worked out: one fall from Earth to the top of the air of Venus, from Venus | 751 m | 30.0 days before |
-| 1970-12-13 04:59 | worked out: one fall from Earth to the top of the air of Venus, from Venus | worked out: the last two days of that fall, from Venus | 904 m | 0.5 days before |
+| 1970-12-13 04:59 | worked out: one fall from Earth to the top of the air of Venus, from Venus | worked out: the last two days of that fall, from Venus | 596 m | 0.5 days before |
 
-Beside a world, 1 more joins were moved by 904 m at most; those of 10 m or less are not in the table.
+Beside a world, 1 more joins were moved by 596 m at most; those of 10 m or less are not in the table.
 
 ## The way to Venus
 
@@ -52,9 +52,13 @@ The craft corrected its course twice on the way, by some m/s. Those are left out
 | Greatest braking | 371 g | 422 to 452 g |
 | Slowed to 250 m/s | 57 km up, after 20 s | about 60 km up |
 
-The braking is worked out from the drag of a ball of 677 kg for each square meter (NTRS 20120006657, which also has the published figures) in the air of Venus. After it the lander comes straight down, as fast
+The braking is worked out from the drag of a ball of 677 kg for each square meter (NTRS 20120006657, which also has the published figures) in the air of Venus. After it the lander comes down as fast
 as the thickness of the air allows: on its parachute, which possibly tore: the lander struck the ground at 16.5 m/s. When it tore is not known, so that is left out.
-The wind is left out. It carried the landers sideways by some tens of km. At the ground this fall has 12.5 m/s.
+At the ground this fall has 12.5 m/s.
+
+All the way down the wind carries it west, the way Venus turns: by **1 km**, with 35 m/s at most. It is the wind that Venera 7 measured itself, by the shift of its radio signal: almost none below 50 km (Figure 6, a small graph, to about 5 m/s).
+From V. V. Kerzhanovich and others, "Venera-11 and Venera-12: Preliminary Estimates for the Wind Speed and Turbulence in the Atmosphere of Venus", NASA TM-75726 (1979), a translation:
+https://ntrs.nasa.gov/citations/19800014751 . The figures are read off its graph by eye, and only the wind along the lines of latitude is in it.
 
 ## The landing place
 

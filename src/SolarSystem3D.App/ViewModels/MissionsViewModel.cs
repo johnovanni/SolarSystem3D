@@ -697,8 +697,8 @@ public sealed partial class MissionsViewModel : ObservableObject
     /// <summary>
     /// The speed on its way from <paramref name="from"/> to <paramref name="to"/>, evenly by factors in <see cref="SwitchSeconds"/>. Onto the ground it
     /// comes down to the ground's limit by 3 times in a frame, and in the first frame to at most 3 times that limit, so that day and night pass slowly
-    /// there again after two frames at most (<see cref="GroundFacts.GroundRate"/>: nothing flickers). Only from a speed above 9 times the limit, as after
-    /// Cassini's end (300 times), is the first step larger than 3 times.
+    /// there again after two frames at most (<see cref="GroundFacts.GroundRate"/>: nothing flickers). Only from a speed above 9 times the limit,
+    /// such as one set for a cruise, is the first step larger than 3 times.
     /// </summary>
     private double Eased(double from, double to, double? groundRate)
     {

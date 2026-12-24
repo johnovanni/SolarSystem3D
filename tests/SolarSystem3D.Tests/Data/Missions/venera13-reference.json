@@ -30,7 +30,7 @@
    "craft": -1913,
    "jdTdb": 2445027.6237637196,
    "date": "1982-02-27 02:58",
-   "km": 0.16305189151376165,
+   "km": 0.039775932572522314,
    "days": 0.5,
    "after": false,
    "file": "worked out: one fall from Earth to the top of the air of Venus",
@@ -46,9 +46,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444907.8247624882,
-   "xKm": -6251.242123290896,
-   "yKm": 1153.2363118380308,
-   "zKm": 6772.0369161978615,
+   "xKm": -6251.238537102938,
+   "yKm": 1153.2663463950157,
+   "zKm": 6772.020954209896,
    "movedKm": 0.0
   },
   {
@@ -57,9 +57,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444907.851114757,
-   "xKm": -2068.3090588897467,
-   "yKm": -8168.872312784195,
-   "zKm": 22359.090443336496,
+   "xKm": -2068.3491041362286,
+   "yKm": -8168.8811057657,
+   "zKm": 22359.02093831505,
    "movedKm": 0.0
   },
   {
@@ -68,9 +68,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444907.855431516,
-   "xKm": -1236.8572403043509,
-   "yKm": -9564.145314499736,
-   "zKm": 24380.421142513915,
+   "xKm": -1236.9028635770082,
+   "yKm": -9564.159923359752,
+   "zKm": 24380.340965020212,
    "movedKm": 0.0
   },
   {
@@ -79,9 +79,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444907.8909444446,
-   "xKm": 5594.887078106403,
-   "yKm": -20165.543916225433,
-   "zKm": 38958.20790034723,
+   "xKm": 5594.7994834929705,
+   "yKm": -20165.59742423892,
+   "zKm": 38958.0305254871,
    "movedKm": 0.0
   },
   {
@@ -90,9 +90,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444907.9274933334,
-   "xKm": 12400.954550608993,
-   "yKm": -30110.102907896042,
-   "zKm": 52029.34021341627,
+   "xKm": 12400.825810417533,
+   "yKm": -30110.184865504503,
+   "zKm": 52029.05307019513,
    "movedKm": 0.0
   },
   {
@@ -101,9 +101,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.013293206,
-   "xKm": 27628.47183945775,
-   "yKm": -51679.53008233011,
-   "zKm": 79673.31365187676,
+   "xKm": 27628.245455250144,
+   "yKm": -51679.653716892004,
+   "zKm": 79672.75128872671,
    "movedKm": 0.0
   },
   {
@@ -112,9 +112,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.0669916896,
-   "xKm": 36806.916579306126,
-   "yKm": -64493.33415260911,
-   "zKm": 95894.57697835144,
+   "xKm": 36806.62740881741,
+   "yKm": -64493.47312891483,
+   "zKm": 95893.83541920598,
    "movedKm": 0.0
   },
   {
@@ -123,9 +123,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.1913692243,
-   "xKm": 57449.62534509599,
-   "yKm": -93104.92816084623,
-   "zKm": 131886.97297819762,
+   "xKm": 57449.18625217676,
+   "yKm": -93105.08431735635,
+   "zKm": 131885.80497631218,
    "movedKm": 0.0
   },
   {
@@ -134,9 +134,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.2923702314,
-   "xKm": 73800.37046812475,
-   "yKm": -115665.50315317512,
-   "zKm": 160152.74619034486,
+   "xKm": 73799.80596613884,
+   "yKm": -115665.66095785797,
+   "zKm": 160151.2243683252,
    "movedKm": 0.0
   },
   {
@@ -145,9 +145,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.312880266,
-   "xKm": 77088.33510518074,
-   "yKm": -120195.86651270092,
-   "zKm": 165821.48380299847,
+   "xKm": 77087.74481078982,
+   "yKm": -120196.02367824316,
+   "zKm": 165819.88953940052,
    "movedKm": 0.0
   },
   {
@@ -156,9 +156,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.3389790743,
-   "xKm": 81258.9215772152,
-   "yKm": -125940.03795811534,
-   "zKm": 173006.31996083175,
+   "xKm": 81258.29832196236,
+   "yKm": -125940.19390875101,
+   "zKm": 173004.63327093422,
    "movedKm": 0.0
   },
   {
@@ -167,9 +167,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.3675307985,
-   "xKm": 85805.68662586808,
-   "yKm": -132199.7030632943,
-   "zKm": 180832.86000103812,
+   "xKm": 85805.0271410495,
+   "yKm": -132199.8572064042,
+   "zKm": 180831.07190660838,
    "movedKm": 0.0
   },
   {
@@ -178,9 +178,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.476690405,
-   "xKm": 103058.69070595503,
-   "yKm": -155932.8927294314,
-   "zKm": 210483.49794212778,
+   "xKm": 103057.89124070108,
+   "yKm": -155933.0359979421,
+   "zKm": 210481.3197372108,
    "movedKm": 0.0
   },
   {
@@ -189,9 +189,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.492275544,
-   "xKm": 105507.30219647288,
-   "yKm": -159299.18282729387,
-   "zKm": 214686.6796111228,
+   "xKm": 105506.48257447779,
+   "yKm": -159299.32409481704,
+   "zKm": 214684.44543481644,
    "movedKm": 0.0
   },
   {
@@ -200,9 +200,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.58686919,
-   "xKm": 120303.56892070174,
-   "yKm": -179632.70998764038,
-   "zKm": 240065.4917562647,
+   "xKm": 120302.62616576254,
+   "yKm": -179632.83710420132,
+   "zKm": 240062.91662783924,
    "movedKm": 0.0
   },
   {
@@ -211,9 +211,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.6160485996,
-   "xKm": 124847.36499843001,
-   "yKm": -185874.60100388527,
-   "zKm": 247853.27052547925,
+   "xKm": 124846.38400487602,
+   "yKm": -185874.7231245637,
+   "zKm": 247850.58983663365,
    "movedKm": 0.0
   },
   {
@@ -222,9 +222,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.6181507753,
-   "xKm": 125174.37552709877,
-   "yKm": -186323.78414149582,
-   "zKm": 248413.65439905383,
+   "xKm": 125173.39177446067,
+   "yKm": -186323.9058918506,
+   "zKm": 248410.9660988489,
    "movedKm": 0.0
   },
   {
@@ -233,9 +233,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.6454656827,
-   "xKm": 129419.45737677813,
-   "yKm": -192154.42500838637,
-   "zKm": 255687.22038658374,
+   "xKm": 129418.43772381544,
+   "yKm": -192154.5418255478,
+   "zKm": 255684.43311115506,
    "movedKm": 0.0
   },
   {
@@ -244,9 +244,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.652719109,
-   "xKm": 130545.5221106708,
-   "yKm": -193700.95352494717,
-   "zKm": 257616.3164737914,
+   "xKm": 130544.49290890992,
+   "yKm": -193701.06899480522,
+   "zKm": 257613.50289255314,
    "movedKm": 0.0
   },
   {
@@ -255,9 +255,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.762326007,
-   "xKm": 147505.28217458725,
-   "yKm": -216987.72578674555,
-   "zKm": 286656.72152551543,
+   "xKm": 147504.10794009268,
+   "yKm": -216987.81915010512,
+   "zKm": 286653.5093559624,
    "movedKm": 0.0
   },
   {
@@ -266,9 +266,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.7828775924,
-   "xKm": 150674.5039870888,
-   "yKm": -221338.22084718943,
-   "zKm": 292080.88086875016,
+   "xKm": 150673.30241583288,
+   "yKm": -221338.309732005,
+   "zKm": 292077.5937546528,
    "movedKm": 0.0
   },
   {
@@ -277,9 +277,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.843790359,
-   "xKm": 160049.93126827478,
-   "yKm": -234206.54191590846,
-   "zKm": 308123.0937575027,
+   "xKm": 160048.64842809737,
+   "yKm": -234206.61696858704,
+   "zKm": 308119.5841698711,
    "movedKm": 0.0
   },
   {
@@ -288,9 +288,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444908.8446381944,
-   "xKm": 160180.2470778525,
-   "yKm": -234385.39174757898,
-   "zKm": 308346.03734325356,
+   "xKm": 160178.96310403943,
+   "yKm": -234385.46660213172,
+   "zKm": 308342.5246555519,
    "movedKm": 0.0
   },
   {
@@ -299,9 +299,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.0308476854,
-   "xKm": 188696.77785158157,
-   "yKm": -273513.2964210957,
-   "zKm": 357110.9199641904,
+   "xKm": 188695.2434284687,
+   "yKm": -273513.3244930059,
+   "zKm": 357106.72435663204,
    "movedKm": 0.0
   },
   {
@@ -310,9 +310,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.060603669,
-   "xKm": 193236.37236514688,
-   "yKm": -279740.6434507221,
-   "zKm": 364870.5920213322,
+   "xKm": 193234.7976732254,
+   "yKm": -279740.66350489855,
+   "zKm": 364866.2869425608,
    "movedKm": 0.0
   },
   {
@@ -321,9 +321,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.0924086343,
-   "xKm": 198083.89249816537,
-   "yKm": -286389.998804152,
-   "zKm": 373155.7778306216,
+   "xKm": 198082.27469715476,
+   "yKm": -286390.0101426542,
+   "zKm": 373151.35564963165,
    "movedKm": 0.0
   },
   {
@@ -332,9 +332,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.1789315045,
-   "xKm": 211248.33581633866,
-   "yKm": -304445.73769025505,
-   "zKm": 395651.97351563745,
+   "xKm": 211246.60040280223,
+   "yKm": -304445.72459839284,
+   "zKm": 395647.2323122562,
    "movedKm": 0.0
   },
   {
@@ -343,9 +343,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.195457199,
-   "xKm": 213759.13479277492,
-   "yKm": -307889.12345576286,
-   "zKm": 399941.979075567,
+   "xKm": 213757.37686254084,
+   "yKm": -307889.1055852473,
+   "zKm": 399937.1768679252,
    "movedKm": 0.0
   },
   {
@@ -354,9 +354,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.2194370255,
-   "xKm": 217400.52649186552,
-   "yKm": -312882.8697292954,
-   "zKm": 406163.42515470827,
+   "xKm": 217398.7358598858,
+   "yKm": -312882.8448640704,
+   "zKm": 406158.53438723605,
    "movedKm": 0.0
   },
   {
@@ -365,9 +365,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.2206003936,
-   "xKm": 217577.12929071486,
-   "yKm": -313125.0549733043,
-   "zKm": 406465.14803045406,
+   "xKm": 217575.33707137406,
+   "yKm": -313125.02976693213,
+   "zKm": 406460.25296540296,
    "movedKm": 0.0
   },
   {
@@ -376,9 +376,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.3678649883,
-   "xKm": 239892.32996080816,
-   "yKm": -343723.58785146475,
-   "zKm": 444584.08222591464,
+   "xKm": 239890.3361993134,
+   "yKm": -343723.51819722354,
+   "zKm": 444578.64235092537,
    "movedKm": 0.0
   },
   {
@@ -387,9 +387,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.559425243,
-   "xKm": 268814.9002260417,
-   "yKm": -383372.5271734446,
-   "zKm": 493974.6341550386,
+   "xKm": 268812.6427009553,
+   "yKm": -383372.39640176296,
+   "zKm": 493968.4834921612,
    "movedKm": 0.0
   },
   {
@@ -398,9 +398,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.5902374075,
-   "xKm": 273457.3496930748,
-   "yKm": -389735.7712857723,
-   "zKm": 501901.1761664906,
+   "xKm": 273455.04959227145,
+   "yKm": -389735.6303784698,
+   "zKm": 501894.91097995895,
    "movedKm": 0.0
   },
   {
@@ -409,9 +409,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.5960646067,
-   "xKm": 274335.0501187742,
-   "yKm": -390938.7772464603,
-   "zKm": 503399.73130644753,
+   "xKm": 274332.7419617623,
+   "yKm": -390938.63441361487,
+   "zKm": 503393.44445558114,
    "movedKm": 0.0
   },
   {
@@ -420,9 +420,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.71319353,
-   "xKm": 291959.1541451365,
-   "yKm": -415093.17459215224,
-   "zKm": 533488.3447616325,
+   "xKm": 291956.68377403915,
+   "yKm": -415092.99248956144,
+   "zKm": 533481.6220902647,
    "movedKm": 0.0
   },
   {
@@ -431,9 +431,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444909.8240440395,
-   "xKm": 308609.0737925023,
-   "yKm": -437909.41072030365,
-   "zKm": 561910.4585452032,
+   "xKm": 308606.44944036007,
+   "yKm": -437909.19053031504,
+   "zKm": 561903.3228294683,
    "movedKm": 0.0
   },
   {
@@ -442,9 +442,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.027399132,
-   "xKm": 339087.17221851647,
-   "yKm": -479668.1112973988,
-   "zKm": 613931.3310452263,
+   "xKm": 339084.264355585,
+   "yKm": -479667.81919175386,
+   "zKm": 613923.4363037886,
    "movedKm": 0.0
   },
   {
@@ -453,9 +453,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.0639334144,
-   "xKm": 344554.5088015646,
-   "yKm": -487158.1313560605,
-   "zKm": 623262.4209936846,
+   "xKm": 344551.5498740375,
+   "yKm": -487157.82607606053,
+   "zKm": 623254.3897275508,
    "movedKm": 0.0
   },
   {
@@ -464,9 +464,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.0981949535,
-   "xKm": 349679.5866146982,
-   "yKm": -494179.0368283391,
-   "zKm": 632009.2165490001,
+   "xKm": 349676.57976560295,
+   "yKm": -494178.7191282213,
+   "zKm": 632001.057210308,
    "movedKm": 0.0
   },
   {
@@ -475,9 +475,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.1026905207,
-   "xKm": 350351.9132720381,
-   "yKm": -495100.0485801995,
-   "zKm": 633156.6425268363,
+   "xKm": 350348.9001326263,
+   "yKm": -495099.7292458117,
+   "zKm": 633148.4663804596,
    "movedKm": 0.0
   },
   {
@@ -486,9 +486,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.1130014933,
-   "xKm": 351893.8215096146,
-   "yKm": -497212.27471220493,
-   "zKm": 635788.1302249102,
+   "xKm": 351890.79394079745,
+   "yKm": -497211.95162551105,
+   "zKm": 635779.9155261681,
    "movedKm": 0.0
   },
   {
@@ -497,9 +497,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.1433563195,
-   "xKm": 356432.0487752557,
-   "yKm": -503428.9770807028,
-   "zKm": 643533.1939877934,
+   "xKm": 356428.9787109792,
+   "yKm": -503428.6429159194,
+   "zKm": 643524.8657735748,
    "movedKm": 0.0
   },
   {
@@ -508,9 +508,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.1456052545,
-   "xKm": 356768.2162286192,
-   "yKm": -503889.47015579045,
-   "zKm": 644106.9024793617,
+   "xKm": 356765.14301496744,
+   "yKm": -503889.1351684034,
+   "zKm": 644098.5658538191,
    "movedKm": 0.0
   },
   {
@@ -519,9 +519,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.164824861,
-   "xKm": 359640.7906321883,
-   "yKm": -507824.3779566288,
-   "zKm": 649009.2592965841,
+   "xKm": 359637.69049847126,
+   "yKm": -507824.0359288752,
+   "zKm": 649000.8507806428,
    "movedKm": 0.0
   },
   {
@@ -530,9 +530,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.1732827197,
-   "xKm": 360904.7138891071,
-   "yKm": -509555.70313087106,
-   "zKm": 651166.2677430835,
+   "xKm": 360901.60190580785,
+   "yKm": -509555.3579991013,
+   "zKm": 651157.8275871297,
    "movedKm": 0.0
   },
   {
@@ -541,9 +541,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.1923469906,
-   "xKm": 363753.20576925576,
-   "yKm": -513457.52709519863,
-   "zKm": 656027.470637421,
+   "xKm": 363750.0670699328,
+   "yKm": -513457.17495392263,
+   "zKm": 656018.9591558902,
    "movedKm": 0.0
   },
   {
@@ -552,9 +552,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.3128608563,
-   "xKm": 381746.4599456936,
-   "yKm": -538102.9692057669,
-   "zKm": 686733.8030504282,
+   "xKm": 381743.152154997,
+   "yKm": -538102.5723559409,
+   "zKm": 686724.8404405245,
    "movedKm": 0.0
   },
   {
@@ -563,9 +563,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.326353692,
-   "xKm": 383759.60967591405,
-   "yKm": -540860.2376422286,
-   "zKm": 690169.2691680592,
+   "xKm": 383756.2829321623,
+   "yKm": -540859.8357457072,
+   "zKm": 690160.2560239469,
    "movedKm": 0.0
   },
   {
@@ -574,9 +574,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.3828480206,
-   "xKm": 392185.7145065814,
-   "yKm": -552400.5585223138,
-   "zKm": 704548.4074574462,
+   "xKm": 392182.30836097896,
+   "yKm": -552400.1354088485,
+   "zKm": 704539.1826744041,
    "movedKm": 0.0
   },
   {
@@ -585,9 +585,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.3942872686,
-   "xKm": 393891.30700556934,
-   "yKm": -554736.4622229934,
-   "zKm": 707458.9782288144,
+   "xKm": 393887.8847735822,
+   "yKm": -554736.0347968638,
+   "zKm": 707449.7105819138,
    "movedKm": 0.0
   },
   {
@@ -596,9 +596,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.4046326275,
-   "xKm": 395433.6387722492,
-   "yKm": -556848.7538891733,
-   "zKm": 710090.941368926,
+   "xKm": 395430.2019896656,
+   "yKm": -556848.3225580901,
+   "zKm": 710081.6349541745,
    "movedKm": 0.0
   },
   {
@@ -607,9 +607,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.411735741,
-   "xKm": 396492.51376336813,
-   "yKm": -558298.9205952287,
-   "zKm": 711897.8908569078,
+   "xKm": 396489.0669890195,
+   "yKm": -558298.4865804464,
+   "zKm": 711888.5578226106,
    "movedKm": 0.0
   },
   {
@@ -618,9 +618,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.4191081943,
-   "xKm": 397591.4639621079,
-   "yKm": -559803.963591516,
-   "zKm": 713773.2255750378,
+   "xKm": 397588.00681595504,
+   "yKm": -559803.5267890841,
+   "zKm": 713763.8649104696,
    "movedKm": 0.0
   },
   {
@@ -629,9 +629,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.506335463,
-   "xKm": 410587.9460378736,
-   "yKm": -577602.3974846005,
-   "zKm": 735951.2919588644,
+   "xKm": 410584.36608958244,
+   "yKm": -577601.9275337458,
+   "zKm": 735941.6042848846,
    "movedKm": 0.0
   },
   {
@@ -640,9 +640,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.530903229,
-   "xKm": 414246.5590406358,
-   "yKm": -582612.6010281593,
-   "zKm": 742194.5562899517,
+   "xKm": 414242.94447620213,
+   "yKm": -582612.121687144,
+   "zKm": 742184.7764802404,
    "movedKm": 0.0
   },
   {
@@ -651,9 +651,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.552255359,
-   "xKm": 417425.6472251713,
-   "yKm": -586966.062542811,
-   "zKm": 747619.5235491282,
+   "xKm": 417422.0025655329,
+   "yKm": -586965.5750221163,
+   "zKm": 747609.663651896,
    "movedKm": 0.0
   },
   {
@@ -662,9 +662,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.614984676,
-   "xKm": 426761.8677317351,
-   "yKm": -599750.7829913497,
-   "zKm": 763551.3256184142,
+   "xKm": 426758.13460475206,
+   "yKm": -599750.2713424563,
+   "zKm": 763541.230377163,
    "movedKm": 0.0
   },
   {
@@ -673,9 +673,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.757043449,
-   "xKm": 447886.5665910393,
-   "yKm": -628676.4500695765,
-   "zKm": 799599.6578618566,
+   "xKm": 447882.63284263015,
+   "yKm": -628675.883267656,
+   "zKm": 799589.0293457002,
    "movedKm": 0.0
   },
   {
@@ -684,9 +684,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.761390243,
-   "xKm": 448532.5622856021,
-   "yKm": -629560.9631634951,
-   "zKm": 800702.0258561048,
+   "xKm": 448528.6223926693,
+   "yKm": -629560.394663319,
+   "zKm": 800691.3810161324,
    "movedKm": 0.0
   },
   {
@@ -695,9 +695,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444910.809630139,
-   "xKm": 455700.1906488389,
-   "yKm": -639374.9171551019,
-   "zKm": 812933.3603317203,
+   "xKm": 455696.1825430244,
+   "yKm": -639374.3297669739,
+   "zKm": 812922.534308948,
    "movedKm": 0.0
   },
   {
@@ -706,9 +706,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444912.096653067,
-   "xKm": 112037570.17526406,
-   "yKm": 97108912.70094217,
-   "zKm": 1142392.9706815218,
+   "xKm": 112037564.33511049,
+   "yKm": 97108913.81358573,
+   "zKm": 1142377.298799269,
    "movedKm": 0.24575
   },
   {
@@ -717,9 +717,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444912.269439954,
-   "xKm": 111761349.98831154,
-   "yKm": 97405805.78399485,
-   "zKm": 1185869.1071667322,
+   "xKm": 111761343.90077643,
+   "yKm": 97405806.96949828,
+   "zKm": 1185852.7835203945,
    "movedKm": 0.24538
   },
   {
@@ -728,9 +728,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444912.634658148,
-   "xKm": 111174127.05745289,
-   "yKm": 98030493.37083589,
-   "zKm": 1277651.844440271,
+   "xKm": 111174120.44616576,
+   "yKm": 98030494.71162342,
+   "zKm": 1277634.1426361627,
    "movedKm": 0.24445
   },
   {
@@ -739,9 +739,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444915.452884919,
-   "xKm": 106491351.21380676,
-   "yKm": 102716956.36614498,
-   "zKm": 1981499.7303659795,
+   "xKm": 106491340.53221618,
+   "yKm": 102716958.9384951,
+   "zKm": 1981471.3899287006,
    "movedKm": 0.23118
   },
   {
@@ -750,9 +750,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444916.6675890507,
-   "xKm": 104392172.60489868,
-   "yKm": 104661360.50815877,
-   "zKm": 2282658.05591757,
+   "xKm": 104392160.15792726,
+   "yKm": 104661363.61785962,
+   "zKm": 2282625.138111882,
    "movedKm": 0.22253
   },
   {
@@ -761,9 +761,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444916.8695590626,
-   "xKm": 104038520.38228968,
-   "yKm": 104980120.76134537,
-   "zKm": 2332602.829459754,
+   "xKm": 104038507.64131367,
+   "yKm": 104980123.96032305,
+   "zKm": 2332569.1514843595,
    "movedKm": 0.22094
   },
   {
@@ -772,9 +772,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444917.9914970137,
-   "xKm": 102050317.7132146,
-   "yKm": 106726896.68833895,
-   "zKm": 2609354.505834351,
+   "xKm": 102050303.33695869,
+   "yKm": 106726900.38188723,
+   "zKm": 2609316.610997734,
    "movedKm": 0.21142
   },
   {
@@ -783,9 +783,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444920.1988467015,
-   "xKm": 98023636.23114038,
-   "yKm": 110042685.92165011,
-   "zKm": 3150235.233734668,
+   "xKm": 98023618.62928127,
+   "yKm": 110042690.57585263,
+   "zKm": 3150189.07837327,
    "movedKm": 0.18968
   },
   {
@@ -794,9 +794,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444926.6452264236,
-   "xKm": 85436748.49587764,
-   "yKm": 118757429.7655687,
-   "zKm": 4696932.199366086,
+   "xKm": 85436721.44903056,
+   "yKm": 118757437.04028238,
+   "zKm": 4696862.321469549,
    "movedKm": 0.1133
   },
   {
@@ -805,9 +805,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444930.5445602313,
-   "xKm": 77269188.49497277,
-   "yKm": 123282270.58899684,
-   "zKm": 5602800.535166623,
+   "xKm": 77269155.75379515,
+   "yKm": 123282279.24958037,
+   "zKm": 5602716.708940006,
    "movedKm": 0.06705
   },
   {
@@ -816,9 +816,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444932.887213912,
-   "xKm": 72178659.78351413,
-   "yKm": 125713640.10370427,
-   "zKm": 6133923.94045424,
+   "xKm": 72178623.64376754,
+   "yKm": 125713649.50536679,
+   "zKm": 6133831.918959871,
    "movedKm": 0.04265
   },
   {
@@ -827,9 +827,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444934.7046687384,
-   "xKm": 68140423.91182923,
-   "yKm": 127446204.10880719,
-   "zKm": 6538397.228098639,
+   "xKm": 68140385.15308121,
+   "yKm": 127446214.03293394,
+   "zKm": 6538298.956927076,
    "movedKm": 0.02658
   },
   {
@@ -838,9 +838,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444937.577786296,
-   "xKm": 61607775.04616367,
-   "yKm": 129903062.034543,
-   "zKm": 7163027.369564486,
+   "xKm": 61607732.18903669,
+   "yKm": 129903072.68443555,
+   "zKm": 7162919.431701059,
    "movedKm": 0.00801
   },
   {
@@ -849,9 +849,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444938.172040428,
-   "xKm": 60235012.315946326,
-   "yKm": 130367179.62301101,
-   "zKm": 7289813.092482357,
+   "xKm": 60234968.618815765,
+   "yKm": 130367190.40705296,
+   "zKm": 7289703.190134234,
    "movedKm": 0.00542
   },
   {
@@ -860,9 +860,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444939.3809387614,
-   "xKm": 57420646.76637391,
-   "yKm": 131263902.53182884,
-   "zKm": 7545046.95625671,
+   "xKm": 57420601.36979218,
+   "yKm": 131263913.5713741,
+   "zKm": 7544933.096644472,
    "movedKm": 0.00164
   },
   {
@@ -871,9 +871,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444939.619138044,
-   "xKm": 56862749.902059115,
-   "yKm": 131433032.2010562,
-   "zKm": 7594903.0127318725,
+   "xKm": 56862704.17219339,
+   "yKm": 131433043.28816412,
+   "zKm": 7594788.379723579,
    "movedKm": 0.00115
   },
   {
@@ -882,9 +882,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444944.2401047223,
-   "xKm": 45836599.32682546,
-   "yKm": 134210628.90086699,
-   "zKm": 8531858.245146269,
+   "xKm": 45836547.251958705,
+   "yKm": 134210640.72515742,
+   "zKm": 8531729.051053679,
    "movedKm": 0.0
   },
   {
@@ -893,9 +893,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444946.4298398728,
-   "xKm": 40489197.85123921,
-   "yKm": 135184113.20609084,
-   "zKm": 8954283.679991296,
+   "xKm": 40489142.8643351,
+   "yKm": 135184125.25463274,
+   "zKm": 8954147.902934348,
    "movedKm": 0.0
   },
   {
@@ -904,9 +904,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444946.914571076,
-   "xKm": 39295988.89024036,
-   "yKm": 135369079.31695163,
-   "zKm": 9045783.643800855,
+   "xKm": 39295933.268296815,
+   "yKm": 135369091.40422407,
+   "zKm": 9045646.4391808,
    "movedKm": 0.0
   },
   {
@@ -915,9 +915,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444950.807769201,
-   "xKm": 29602374.392309688,
-   "yKm": 136444854.9821349,
-   "zKm": 9752624.637269957,
+   "xKm": 29602313.812593654,
+   "yKm": 136444867.23900843,
+   "zKm": 9752476.382581396,
    "movedKm": 0.0
   },
   {
@@ -926,9 +926,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444954.068799132,
-   "xKm": 21356098.556913234,
-   "yKm": 136772043.47622013,
-   "zKm": 10303669.881534923,
+   "xKm": 21356034.046602722,
+   "yKm": 136772055.68838146,
+   "zKm": 10303512.9812571,
    "movedKm": 0.0
   },
   {
@@ -937,9 +937,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444955.172150498,
-   "xKm": 18545463.530287735,
-   "yKm": 136761502.29582798,
-   "zKm": 10481056.741500122,
+   "xKm": 18545397.741942562,
+   "yKm": 136761514.45662484,
+   "zKm": 10480897.051334362,
    "movedKm": 0.0
   },
   {
@@ -948,9 +948,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444955.3382533216,
-   "xKm": 18121579.19968692,
-   "yKm": 136754542.00613052,
-   "zKm": 10507350.420075305,
+   "xKm": 18121513.22135517,
+   "yKm": 136754554.15768254,
+   "zKm": 10507190.31606153,
    "movedKm": 0.0
   },
   {
@@ -959,9 +959,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444960.409684491,
-   "xKm": 5109533.860709166,
-   "yKm": 135854415.08372116,
-   "zKm": 11255857.429961948,
+   "xKm": 5109462.410389421,
+   "yKm": 135854426.77969307,
+   "zKm": 11255685.506324694,
    "movedKm": 0.0
   },
   {
@@ -970,9 +970,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444962.410179294,
-   "xKm": -44317.35123381292,
-   "yKm": 135126941.6508365,
-   "zKm": 11520650.908285847,
+   "xKm": -44390.770748366835,
+   "yKm": 135126953.08745244,
+   "zKm": 11520474.782047015,
    "movedKm": 0.0
   },
   {
@@ -981,9 +981,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444965.8687003125,
-   "xKm": -8949490.091025438,
-   "yKm": 133361311.7845173,
-   "zKm": 11934754.173419239,
+   "xKm": -8949566.636965977,
+   "yKm": 133361322.69679017,
+   "zKm": 11934571.445055204,
    "movedKm": 0.0
   },
   {
@@ -992,9 +992,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444966.062129699,
-   "xKm": -9446658.500793587,
-   "yKm": 133243360.86738536,
-   "zKm": 11956219.146046333,
+   "xKm": -9446735.210743155,
+   "yKm": 133243371.74821793,
+   "zKm": 11956036.0742772,
    "movedKm": 0.0
   },
   {
@@ -1003,9 +1003,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444968.565735949,
-   "xKm": -15865672.012269776,
-   "yKm": 131531293.11562127,
-   "zKm": 12217209.365127841,
+   "xKm": -15865750.73735334,
+   "yKm": 131531303.57782455,
+   "zKm": 12217022.106293647,
    "movedKm": 0.0
   },
   {
@@ -1014,9 +1014,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444970.583688252,
-   "xKm": -21009873.972284894,
-   "yKm": 129899131.94439793,
-   "zKm": 12404168.609505119,
+   "xKm": -21009954.172792472,
+   "yKm": 129899142.0631923,
+   "zKm": 12403978.335253604,
    "movedKm": 0.0
   },
   {
@@ -1025,9 +1025,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444971.6509188656,
-   "xKm": -23716245.54408364,
-   "yKm": 128944284.28147066,
-   "zKm": 12494321.833171638,
+   "xKm": -23716326.470070697,
+   "yKm": 128944294.22097813,
+   "zKm": 12494130.098679464,
    "movedKm": 0.0
   },
   {
@@ -1036,9 +1036,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444974.7948161806,
-   "xKm": -31615129.389285333,
-   "yKm": 125760642.99520145,
-   "zKm": 12723587.564898679,
+   "xKm": -31615212.229176745,
+   "yKm": 125760652.43801454,
+   "zKm": 12723392.091350688,
    "movedKm": 0.0
   },
   {
@@ -1047,9 +1047,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444976.53987522,
-   "xKm": -35941562.733618245,
-   "yKm": 123753520.56613314,
-   "zKm": 12826692.995538168,
+   "xKm": -35941646.491740756,
+   "yKm": 123753529.76817387,
+   "zKm": 12826495.822533255,
    "movedKm": 0.0
   },
   {
@@ -1058,9 +1058,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444976.674683912,
-   "xKm": -36273797.16322932,
-   "yKm": 123591318.9213698,
-   "zKm": 12833922.044931285,
+   "xKm": -36273880.98803075,
+   "yKm": 123591328.10623431,
+   "zKm": 12833724.752144296,
    "movedKm": 0.0
   },
   {
@@ -1069,9 +1069,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444980.2114764005,
-   "xKm": -44872888.48464988,
-   "yKm": 118969149.88249615,
-   "zKm": 12984859.384275518,
+   "xKm": -44872973.84490889,
+   "yKm": 118969158.71234594,
+   "zKm": 12984659.556940312,
    "movedKm": 0.0
   },
   {
@@ -1080,9 +1080,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444980.5380508914,
-   "xKm": -45654377.59167752,
-   "yKm": 118506728.91775705,
-   "zKm": 12994963.289459545,
+   "xKm": -45654463.07337166,
+   "yKm": 118506737.7258008,
+   "zKm": 12994763.288491607,
    "movedKm": 0.0
   },
   {
@@ -1091,9 +1091,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444981.294151609,
-   "xKm": -47454738.352409035,
-   "yKm": 117413017.10559745,
-   "zKm": 13015817.00073202,
+   "xKm": -47454824.10248396,
+   "yKm": 117413025.8715694,
+   "zKm": 13015616.63793729,
    "movedKm": 0.0
   },
   {
@@ -1102,9 +1102,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444984.7220592475,
-   "xKm": -55444575.191662334,
-   "yKm": 112050946.93286084,
-   "zKm": 13065006.000046432,
+   "xKm": -55444661.94509887,
+   "yKm": 112050955.67837742,
+   "zKm": 13064804.717435725,
    "movedKm": 0.0
   },
   {
@@ -1113,9 +1113,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444986.7925085532,
-   "xKm": -60116646.897517405,
-   "yKm": 108493759.62152487,
-   "zKm": 13057797.014552617,
+   "xKm": -60116734.101990536,
+   "yKm": 108493768.51545519,
+   "zKm": 13057595.766417915,
    "movedKm": 0.0
   },
   {
@@ -1124,9 +1124,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444987.692236678,
-   "xKm": -62106674.767455086,
-   "yKm": 106873802.72126855,
-   "zKm": 13045786.522296265,
+   "xKm": -62106762.13583191,
+   "yKm": 106873811.7236399,
+   "zKm": 13045585.431905337,
    "movedKm": 0.0
   },
   {
@@ -1135,9 +1135,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444988.5939812036,
-   "xKm": -64075133.07640778,
-   "yKm": 105205433.54877855,
-   "zKm": 13028278.850808779,
+   "xKm": -64075220.59145263,
+   "yKm": 105205442.68882908,
+   "zKm": 13028078.006818967,
    "movedKm": 0.0
   },
   {
@@ -1146,9 +1146,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444988.9483943633,
-   "xKm": -64841423.07405731,
-   "yKm": 104537492.57751279,
-   "zKm": 13019887.793584423,
+   "xKm": -64841510.642244406,
+   "yKm": 104537501.77996784,
+   "zKm": 13019687.070865858,
    "movedKm": 0.0
   },
   {
@@ -1157,9 +1157,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444989.706506088,
-   "xKm": -66466165.44395014,
-   "yKm": 103085673.57517675,
-   "zKm": 12999059.473116744,
+   "xKm": -66466253.117889434,
+   "yKm": 103085682.92743589,
+   "zKm": 12998859.056480125,
    "movedKm": 0.0
   },
   {
@@ -1168,9 +1168,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444991.281541875,
-   "xKm": -69776440.10360599,
-   "yKm": 99969615.53013714,
-   "zKm": 12943137.258000406,
+   "xKm": -69776527.96656777,
+   "yKm": 99969625.26818728,
+   "zKm": 12942937.68289578,
    "movedKm": 0.0
   },
   {
@@ -1179,9 +1179,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444998.655972662,
-   "xKm": -83937269.70063314,
-   "yKm": 83641908.1599997,
-   "zKm": 12448184.249624612,
+   "xKm": -83937358.19955875,
+   "yKm": 83641921.25286397,
+   "zKm": 12447992.442921095,
    "movedKm": 0.01665
   },
   {
@@ -1190,9 +1190,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444998.7176635414,
-   "xKm": -84045343.85828063,
-   "yKm": 83493667.80561784,
-   "zKm": 12442390.937435659,
+   "xKm": -84045432.3630942,
+   "yKm": 83493680.93851474,
+   "zKm": 12442199.223119162,
    "movedKm": 0.01765
   },
   {
@@ -1201,9 +1201,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2444999.562212778,
-   "xKm": -85505866.91680495,
-   "yKm": 81445610.93006954,
-   "zKm": 12360283.622636411,
+   "xKm": -85505955.50724734,
+   "yKm": 81445624.63251913,
+   "zKm": 12360093.21987272,
    "movedKm": 0.03408
   },
   {
@@ -1212,9 +1212,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445001.409854236,
-   "xKm": -88573868.79209736,
-   "yKm": 76845890.93004069,
-   "zKm": 12162419.96683839,
+   "xKm": -88573957.61253437,
+   "yKm": 76845906.02071019,
+   "zKm": 12162232.739255488,
    "movedKm": 0.08645
   },
   {
@@ -1223,9 +1223,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445001.624400417,
-   "xKm": -88918464.23265015,
-   "yKm": 76301379.82034281,
-   "zKm": 12137817.54598432,
+   "xKm": -88918553.08456255,
+   "yKm": 76301395.08505544,
+   "zKm": 12137630.714469086,
    "movedKm": 0.09387
   },
   {
@@ -1234,9 +1234,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445003.8538102894,
-   "xKm": -92349493.09264578,
-   "yKm": 70519110.83345453,
-   "zKm": 11862073.985483171,
+   "xKm": -92349582.3490574,
+   "yKm": 70519128.06741227,
+   "zKm": 11861891.609213267,
    "movedKm": 0.18529
   },
   {
@@ -1245,9 +1245,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445004.8929508217,
-   "xKm": -93852244.39324737,
-   "yKm": 67748749.5231564,
-   "zKm": 11721007.123786692,
+   "xKm": -93852333.8964315,
+   "yKm": 67748767.77584173,
+   "zKm": 11720827.036868397,
    "movedKm": 0.23571
   },
   {
@@ -1256,9 +1256,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445008.4023951157,
-   "xKm": -98445904.8988794,
-   "yKm": 58060630.154631585,
-   "zKm": 11185686.295837546,
+   "xKm": -98445995.60578363,
+   "yKm": 58060652.319505654,
+   "zKm": 11185514.946802108,
    "movedKm": 0.43255
   },
   {
@@ -1267,9 +1267,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445009.056339699,
-   "xKm": -99216142.80075182,
-   "yKm": 56201856.55608873,
-   "zKm": 11075921.82411141,
+   "xKm": -99216233.8084436,
+   "yKm": 56201879.528794214,
+   "zKm": 11075752.27523349,
    "movedKm": 0.47243
   },
   {
@@ -1278,9 +1278,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445010.968640336,
-   "xKm": -101306562.11289503,
-   "yKm": 50676992.904722065,
-   "zKm": 10737020.542466143,
+   "xKm": -101306654.1671913,
+   "yKm": 50677018.37550179,
+   "zKm": 10736856.567329861,
    "movedKm": 0.592
   },
   {
@@ -1289,9 +1289,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445013.9969176734,
-   "xKm": -104103219.37216279,
-   "yKm": 41677584.15663104,
-   "zKm": 10146282.717422495,
+   "xKm": -104103313.67747033,
+   "yKm": 41677613.96769049,
+   "zKm": 10146128.507879281,
    "movedKm": 0.78256
   },
   {
@@ -1300,9 +1300,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445016.3609717707,
-   "xKm": -105827682.35602489,
-   "yKm": 34465279.83520619,
-   "zKm": 9639921.467483008,
+   "xKm": -105827779.0188638,
+   "yKm": 34465313.31644514,
+   "zKm": 9639775.672628812,
    "movedKm": 0.92359
   },
   {
@@ -1311,9 +1311,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445017.323868067,
-   "xKm": -106410454.94475846,
-   "yKm": 31486945.87213277,
-   "zKm": 9422559.362236006,
+   "xKm": -106410552.7389964,
+   "yKm": 31486980.906035073,
+   "zKm": 9422417.190822039,
    "movedKm": 0.97719
   },
   {
@@ -1322,9 +1322,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445019.701405683,
-   "xKm": -107544040.67857955,
-   "yKm": 24046962.895501386,
-   "zKm": 8858945.07247805,
+   "xKm": -107544141.7334112,
+   "yKm": 24047001.869412925,
+   "zKm": 8858812.327192288,
    "movedKm": 1.09572
   },
   {
@@ -1333,9 +1333,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445021.5534506366,
-   "xKm": -108118659.28453775,
-   "yKm": 18180672.99970993,
-   "zKm": 8394010.38378539,
+   "xKm": -108118763.37404515,
+   "yKm": 18180715.107776314,
+   "zKm": 8393885.449525794,
    "movedKm": 1.17062
   },
   {
@@ -1344,9 +1344,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445022.494767141,
-   "xKm": -108304974.21387962,
-   "yKm": 15180252.017506646,
-   "zKm": 8149241.02203723,
+   "xKm": -108305080.0212623,
+   "yKm": 15180295.725060463,
+   "zKm": 8149120.215294443,
    "movedKm": 1.20156
   },
   {
@@ -1355,9 +1355,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445026.300837882,
-   "xKm": -108314755.10144922,
-   "yKm": 2963927.2790577663,
-   "zKm": 7103054.828316398,
+   "xKm": -108314869.07322055,
+   "yKm": 2963977.3330496643,
+   "zKm": 7102951.915897257,
    "movedKm": 1.26652
   },
   {
@@ -1366,9 +1366,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445026.635382743,
-   "xKm": -730274.1001714319,
-   "yKm": 580181.4562927347,
-   "zKm": 780895.4619098715,
+   "xKm": -730388.8735010922,
+   "yKm": 580232.0469414333,
+   "zKm": 780794.2458895948,
    "movedKm": 0.0
   },
   {
@@ -1377,9 +1377,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445026.6355162384,
-   "xKm": -730242.1694550961,
-   "yKm": 580157.0784174679,
-   "zKm": 780862.0056491811,
+   "xKm": -730356.9431065023,
+   "yKm": 580207.6692792566,
+   "zKm": 780760.7903121607,
    "movedKm": 0.0
   },
   {
@@ -1388,9 +1388,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445026.6733564585,
-   "xKm": -721191.375162363,
-   "yKm": 573246.1220767545,
-   "zKm": 771377.4692214662,
+   "xKm": -721306.2400667816,
+   "yKm": 573296.7733051023,
+   "zKm": 771276.4477788163,
    "movedKm": 0.0
   },
   {
@@ -1399,9 +1399,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445026.755084861,
-   "xKm": -701644.3266168088,
-   "yKm": 558313.6150921963,
-   "zKm": 750884.7718411041,
+   "xKm": -701759.3889700621,
+   "yKm": 558364.3964585238,
+   "zKm": 750784.1707175765,
    "movedKm": 0.0
   },
   {
@@ -1410,9 +1410,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445026.768658044,
-   "xKm": -698398.1332998723,
-   "yKm": 555832.8630370358,
-   "zKm": 747480.3738741754,
+   "xKm": -698513.2284898907,
+   "yKm": 555883.6659836033,
+   "zKm": 747379.84276627,
    "movedKm": 0.0
   },
   {
@@ -1421,9 +1421,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445026.781649699,
-   "xKm": -695291.0432512313,
-   "yKm": 553458.1767096659,
-   "zKm": 744221.5526731927,
+   "xKm": -695406.1698827147,
+   "yKm": 553509.0003030482,
+   "zKm": 744121.088638789,
    "movedKm": 0.0
   },
   {
@@ -1432,9 +1432,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445026.9882617476,
-   "xKm": -645878.6115830839,
-   "yKm": 515662.7209261897,
-   "zKm": 692356.9783951156,
+   "xKm": -645994.2395968586,
+   "yKm": 515713.8716966845,
+   "zKm": 692257.5891053677,
    "movedKm": 0.0
   },
   {
@@ -1443,9 +1443,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.003707847,
-   "xKm": -642184.4969687611,
-   "yKm": 512834.84564548905,
-   "zKm": 688476.6605626708,
+   "xKm": -642300.1625543684,
+   "yKm": 512886.0207843839,
+   "zKm": 688377.3522669515,
    "movedKm": 0.0
   },
   {
@@ -1454,9 +1454,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.0470672455,
-   "xKm": -631814.3742224127,
-   "yKm": 504894.79815540276,
-   "zKm": 677581.754740078,
+   "xKm": -631930.145331338,
+   "yKm": 504946.0416303023,
+   "zKm": 677482.6743235989,
    "movedKm": 0.0
   },
   {
@@ -1465,9 +1465,9 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.1104570716,
-   "xKm": -616652.8709228933,
-   "yKm": 493281.874860086,
-   "zKm": 661647.5784870759,
+   "xKm": -616768.7964288741,
+   "yKm": 493333.218055064,
+   "zKm": 661548.8326450419,
    "movedKm": 0.0
   },
   {
@@ -1476,10 +1476,10 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.172500243,
-   "xKm": -601812.25750269,
-   "yKm": 481909.8986244761,
-   "zKm": 646044.5403261632,
-   "movedKm": 0.00435
+   "xKm": -601928.3342416734,
+   "yKm": 481961.3392056477,
+   "zKm": 645946.123673425,
+   "movedKm": 0.00106
   },
   {
    "id": -1913,
@@ -1487,10 +1487,10 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.2042917707,
-   "xKm": -594207.2040691674,
-   "yKm": 476080.519392425,
-   "zKm": 638046.4888937026,
-   "movedKm": 0.01133
+   "xKm": -594323.358334735,
+   "yKm": 476132.0097906145,
+   "zKm": 637948.2416140195,
+   "movedKm": 0.00276
   },
   {
    "id": -1913,
@@ -1498,10 +1498,10 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.241757662,
-   "xKm": -585244.1586510986,
-   "yKm": 469208.65508440527,
-   "zKm": 628618.3074859595,
-   "movedKm": 0.02296
+   "xKm": -585360.4043010622,
+   "yKm": 469260.20411737857,
+   "zKm": 628520.2604390662,
+   "movedKm": 0.0056
   },
   {
    "id": -1913,
@@ -1509,10 +1509,10 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.366536875,
-   "xKm": -555387.2651465833,
-   "yKm": 446305.74995472404,
-   "zKm": 597197.0618498335,
-   "movedKm": 0.07799
+   "xKm": -555503.8151985407,
+   "yKm": 446357.49368975335,
+   "zKm": 597099.6869118409,
+   "movedKm": 0.01903
   },
   {
    "id": -1913,
@@ -1520,10 +1520,10 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.4723601043,
-   "xKm": -530057.326371476,
-   "yKm": 426861.4039294509,
-   "zKm": 570522.5878920685,
-   "movedKm": 0.12725
+   "xKm": -530174.1344326586,
+   "yKm": 426913.31207281025,
+   "zKm": 570425.7899002228,
+   "movedKm": 0.03104
   },
   {
    "id": -1913,
@@ -1531,10 +1531,10 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.5471161576,
-   "xKm": -512157.4727820009,
-   "yKm": 413113.2047588269,
-   "zKm": 551663.3758687284,
-   "movedKm": 0.15273
+   "xKm": -512274.4628736824,
+   "yKm": 413165.2286390036,
+   "zKm": 551566.9897436528,
+   "movedKm": 0.03726
   },
   {
    "id": -1913,
@@ -1542,10 +1542,10 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.553447604,
-   "xKm": -510641.1805844605,
-   "yKm": 411948.31849682983,
-   "zKm": 550065.47510661,
-   "movedKm": 0.15428
+   "xKm": -510758.18608032167,
+   "yKm": 412000.3521638254,
+   "zKm": 549969.124040205,
+   "movedKm": 0.03764
   },
   {
    "id": -1913,
@@ -1553,10 +1553,10 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.5793522224,
-   "xKm": -504436.92104154825,
-   "yKm": 407181.467744492,
-   "zKm": 543526.7480727481,
-   "movedKm": 0.15942
+   "xKm": -504553.9895373434,
+   "yKm": 407233.5414282242,
+   "zKm": 543430.5407444723,
+   "movedKm": 0.03889
   },
   {
    "id": -1913,
@@ -1564,10 +1564,10 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.614484595,
-   "xKm": -496021.3184516877,
-   "yKm": 400714.4534397579,
-   "zKm": 534656.0740781445,
-   "movedKm": 0.16289
+   "xKm": -496138.47231805325,
+   "yKm": 400766.5813299685,
+   "zKm": 534560.0624782369,
+   "movedKm": 0.03974
   },
   {
    "id": -1913,
@@ -1575,10 +1575,10 @@
    "label": "Calculated",
    "source": "worked out: one fall from Earth to the top of the air of Venus",
    "jdTdb": 2445027.6149215163,
-   "xKm": -495916.6489047855,
-   "yKm": 400634.0113181672,
-   "zKm": 534545.734555223,
-   "movedKm": 0.1629
+   "xKm": -496033.80383229256,
+   "yKm": 400686.1398820402,
+   "zKm": 534449.7253953349,
+   "movedKm": 0.03974
   },
   {
    "id": -1913,
@@ -1586,9 +1586,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445027.633420602,
-   "xKm": -491484.67621321976,
-   "yKm": 397227.62520302203,
-   "zKm": 529873.5437498335,
+   "xKm": -491601.98413163424,
+   "yKm": 397279.9518649904,
+   "zKm": 529777.6461001886,
    "movedKm": 0.0
   },
   {
@@ -1597,9 +1597,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445027.676982465,
-   "xKm": -481046.62838210166,
-   "yKm": 389203.77483838657,
-   "zKm": 518867.8282155562,
+   "xKm": -481164.0423050374,
+   "yKm": 389256.16859635897,
+   "zKm": 518772.1753102448,
    "movedKm": 0.0
   },
   {
@@ -1608,9 +1608,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445027.6811490627,
-   "xKm": -480048.11559797823,
-   "yKm": 388436.1026845416,
-   "zKm": 517814.8872087393,
+   "xKm": -480165.53965102136,
+   "yKm": 388488.5028541009,
+   "zKm": 517719.2577940067,
    "movedKm": 0.0
   },
   {
@@ -1619,9 +1619,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445027.7016726853,
-   "xKm": -475129.327724427,
-   "yKm": 384654.19995609066,
-   "zKm": 512627.6652476294,
+   "xKm": -475246.80165065825,
+   "yKm": 384706.6316920263,
+   "zKm": 512532.1517548943,
    "movedKm": 0.0
   },
   {
@@ -1630,9 +1630,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445027.7344275927,
-   "xKm": -467277.84194491804,
-   "yKm": 378616.5397559777,
-   "zKm": 504346.6246234998,
+   "xKm": -467395.3953727782,
+   "yKm": 378669.02181642386,
+   "zKm": 504251.2968900176,
    "movedKm": 0.0
   },
   {
@@ -1641,9 +1641,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445027.736337396,
-   "xKm": -466820.0036675185,
-   "yKm": 378264.4359893461,
-   "zKm": 503863.69759673625,
+   "xKm": -466937.56172701716,
+   "yKm": 378316.9209819732,
+   "zKm": 503768.38072338235,
    "movedKm": 0.0
   },
   {
@@ -1652,9 +1652,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445027.854365324,
-   "xKm": -438513.2551019937,
-   "yKm": 356487.80136573943,
-   "zKm": 473997.334998982,
+   "xKm": -438631.0984528363,
+   "yKm": 356540.467143524,
+   "zKm": 473902.69602964073,
    "movedKm": 0.0
   },
   {
@@ -1663,9 +1663,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445027.9646315393,
-   "xKm": -412043.9517545253,
-   "yKm": 336112.32686987566,
-   "zKm": 446055.12037928775,
+   "xKm": -412162.0594893992,
+   "yKm": 336165.160786008,
+   "zKm": 445961.12814929895,
    "movedKm": 0.0
   },
   {
@@ -1674,9 +1674,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.0150305093,
-   "xKm": -399936.70185904205,
-   "yKm": 326788.5477746073,
-   "zKm": 433269.66432333086,
+   "xKm": -400054.9295401722,
+   "yKm": 326841.45830430463,
+   "zKm": 433175.97266774345,
    "movedKm": 0.0
   },
   {
@@ -1685,9 +1685,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.041425324,
-   "xKm": -393593.42498490214,
-   "yKm": 321902.63845035434,
-   "zKm": 426569.9667860344,
+   "xKm": -393711.7152182609,
+   "yKm": 321955.58904518746,
+   "zKm": 426476.4339201208,
    "movedKm": 0.0
   },
   {
@@ -1696,9 +1696,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.0654365974,
-   "xKm": -387821.3906881809,
-   "yKm": 317456.1601720848,
-   "zKm": 420472.96650686674,
+   "xKm": -387939.7376523167,
+   "yKm": 317509.1471803761,
+   "zKm": 420379.5789596634,
    "movedKm": 0.0
   },
   {
@@ -1707,9 +1707,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.0988382753,
-   "xKm": -379789.3954195678,
-   "yKm": 311267.82820200594,
-   "zKm": 411987.76304557454,
+   "xKm": -379907.82100754976,
+   "yKm": 311320.8658131743,
+   "zKm": 411894.57909361273,
    "movedKm": 0.0
   },
   {
@@ -1718,9 +1718,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.12229184,
-   "xKm": -374147.69077020884,
-   "yKm": 306920.4997380702,
-   "zKm": 406027.0315037221,
+   "xKm": -374266.17134463787,
+   "yKm": 306973.572845215,
+   "zKm": 405933.9915608894,
    "movedKm": 0.0
   },
   {
@@ -1729,9 +1729,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.2431033566,
-   "xKm": -345059.3335072249,
-   "yKm": 284497.84090495296,
-   "zKm": 375284.95952885505,
+   "xKm": -345178.09396220744,
+   "yKm": 284551.0964206732,
+   "zKm": 375192.6767288558,
    "movedKm": 0.0
   },
   {
@@ -1740,9 +1740,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.248780995,
-   "xKm": -343691.0756958425,
-   "yKm": 283442.7943736948,
-   "zKm": 373838.55780382734,
+   "xKm": -343809.84914679825,
+   "yKm": 283496.05844578333,
+   "zKm": 373746.3112807255,
    "movedKm": 0.0
   },
   {
@@ -1751,9 +1751,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.2636204166,
-   "xKm": -340114.35274498165,
-   "yKm": 280684.6884761029,
-   "zKm": 370057.412701997,
+   "xKm": -340233.16008758545,
+   "yKm": 280737.97490505874,
+   "zKm": 369965.26131611224,
    "movedKm": 0.0
   },
   {
@@ -1762,9 +1762,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.372004317,
-   "xKm": -313964.2486553043,
-   "yKm": 260513.5208771038,
-   "zKm": 342406.31995793525,
+   "xKm": -314083.29983504117,
+   "yKm": 260566.97035335796,
+   "zKm": 342314.8788682204,
    "movedKm": 0.0
   },
   {
@@ -1773,9 +1773,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.423479826,
-   "xKm": -301526.5587962121,
-   "yKm": 250915.77346798126,
-   "zKm": 329250.8344598841,
+   "xKm": -301645.72312669456,
+   "yKm": 250969.3002701793,
+   "zKm": 329159.7414830718,
    "movedKm": 0.0
   },
   {
@@ -1784,9 +1784,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.428519537,
-   "xKm": -300308.1606528312,
-   "yKm": 249975.4437202327,
-   "zKm": 327961.98846702557,
+   "xKm": -300427.335955143,
+   "yKm": 250028.97809034307,
+   "zKm": 327870.92999149486,
    "movedKm": 0.0
   },
   {
@@ -1795,9 +1795,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.4680109145,
-   "xKm": -290756.2622368634,
-   "yKm": 242602.69514771737,
-   "zKm": 317856.986086742,
+   "xKm": -290875.5228024721,
+   "yKm": 242656.28881369485,
+   "zKm": 317766.2007521754,
    "movedKm": 0.0
   },
   {
@@ -1806,9 +1806,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.4794770484,
-   "xKm": -287981.3743571192,
-   "yKm": 240460.5873207543,
-   "zKm": 314921.1488041375,
+   "xKm": -288100.6594287902,
+   "yKm": 240514.19820198044,
+   "zKm": 314830.4437414948,
    "movedKm": 0.0
   },
   {
@@ -1817,9 +1817,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.507211412,
-   "xKm": -281266.4533558935,
-   "yKm": 235276.40279550198,
-   "zKm": 307816.2490131622,
+   "xKm": -281385.79720415175,
+   "yKm": 235330.05531835277,
+   "zKm": 307725.7400280759,
    "movedKm": 0.0
   },
   {
@@ -1828,9 +1828,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.6180184493,
-   "xKm": -254391.74864521623,
-   "yKm": 214520.49369381182,
-   "zKm": 279373.71877266373,
+   "xKm": -254511.3191885054,
+   "yKm": 214574.312754089,
+   "zKm": 279284.0238868529,
    "movedKm": 0.0
   },
   {
@@ -1839,9 +1839,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.6347322916,
-   "xKm": -250330.90167284012,
-   "yKm": 211383.1246352736,
-   "zKm": 275074.98926416505,
+   "xKm": -250450.505099684,
+   "yKm": 211436.96886203438,
+   "zKm": 274985.4220486898,
    "movedKm": 0.0
   },
   {
@@ -1850,9 +1850,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.656134815,
-   "xKm": -245127.87232789397,
-   "yKm": 207362.88177062757,
-   "zKm": 269566.79090521764,
+   "xKm": -245247.5172829032,
+   "yKm": 207416.75825262722,
+   "zKm": 269477.3893013401,
    "movedKm": 0.0
   },
   {
@@ -1861,9 +1861,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.682736308,
-   "xKm": -238656.04012717307,
-   "yKm": 202361.5714377528,
-   "zKm": 262714.775957712,
+   "xKm": -238775.7357302457,
+   "yKm": 202415.48806744628,
+   "zKm": 262625.5837347368,
    "movedKm": 0.0
   },
   {
@@ -1872,9 +1872,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.7531098844,
-   "xKm": -221506.4526977688,
-   "yKm": 189104.7810861515,
-   "zKm": 244554.5080176033,
+   "xKm": -221626.2764210999,
+   "yKm": 189158.8043279443,
+   "zKm": 244465.89095747937,
    "movedKm": 0.0
   },
   {
@@ -1883,9 +1883,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445028.7592150234,
-   "xKm": -220016.57154595852,
-   "yKm": 187952.80876610894,
-   "zKm": 242976.59728735778,
+   "xKm": -220136.40593621135,
+   "yKm": 188006.84129241388,
+   "zKm": 242888.03173644375,
    "movedKm": 0.0
   },
   {
@@ -1894,9 +1894,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.028015347,
-   "xKm": -153980.54635097086,
-   "yKm": 136837.61465074215,
-   "zKm": 172997.83216810413,
+   "xKm": -154100.74109569192,
+   "yKm": 136892.06883097067,
+   "zKm": 172911.92043651454,
    "movedKm": 0.0
   },
   {
@@ -1905,9 +1905,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.092774155,
-   "xKm": -137898.30590313673,
-   "yKm": 124366.6206001807,
-   "zKm": 155940.44716645405,
+   "xKm": -138018.5368528813,
+   "yKm": 124421.18416656088,
+   "zKm": 155855.35122744553,
    "movedKm": 0.0
   },
   {
@@ -1916,9 +1916,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.1584964814,
-   "xKm": -121476.46922305226,
-   "yKm": 111618.1597896507,
-   "zKm": 138514.2667452842,
+   "xKm": -121596.70133768022,
+   "yKm": 111672.84125631116,
+   "zKm": 138430.12143905554,
    "movedKm": 0.0
   },
   {
@@ -1927,9 +1927,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.279335671,
-   "xKm": -90922.55761262774,
-   "yKm": 87841.26003689133,
-   "zKm": 106058.07987966575,
+   "xKm": -91042.6386283338,
+   "yKm": 87896.19351578131,
+   "zKm": 105976.2058501793,
    "movedKm": 0.0
   },
   {
@@ -1938,9 +1938,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.2925596875,
-   "xKm": -87541.71576189995,
-   "yKm": 85203.6435668217,
-   "zKm": 102462.9398294054,
+   "xKm": -87661.76179368794,
+   "yKm": 85258.609400508,
+   "zKm": 102381.37679234613,
    "movedKm": 0.0
   },
   {
@@ -1949,9 +1949,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.332210544,
-   "xKm": -77347.18202066422,
-   "yKm": 77238.57900045812,
-   "zKm": 91615.64800274,
+   "xKm": -77467.08993150294,
+   "yKm": 77293.65138553083,
+   "zKm": 91535.12865436729,
    "movedKm": 0.0
   },
   {
@@ -1960,9 +1960,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.4731302895,
-   "xKm": -40058.9807356596,
-   "yKm": 47825.638292631134,
-   "zKm": 51783.905707246624,
+   "xKm": -40177.5655323267,
+   "yKm": 47881.37649113219,
+   "zKm": 51709.78595870733,
    "movedKm": 0.0
   },
   {
@@ -1971,9 +1971,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.473530984,
-   "xKm": -39949.36714531481,
-   "yKm": 47737.98675482441,
-   "zKm": 51666.1546387095,
+   "xKm": -40067.944425970316,
+   "yKm": 47793.728319600224,
+   "zKm": 51592.06477099564,
    "movedKm": 0.0
   },
   {
@@ -1982,9 +1982,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.5371851968,
-   "xKm": -22059.33287371695,
-   "yKm": 33202.59443193674,
-   "zKm": 32320.588980659842,
+   "xKm": -22175.91872264445,
+   "yKm": 33259.238915086724,
+   "zKm": 32253.52502901852,
    "movedKm": 0.0
   },
   {
@@ -1993,9 +1993,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.5435907757,
-   "xKm": -20188.87971918285,
-   "yKm": 31641.572307575494,
-   "zKm": 30275.060432859696,
+   "xKm": -20305.111462533474,
+   "yKm": 31698.383598145097,
+   "zKm": 30209.116966256872,
    "movedKm": 0.0
   },
   {
@@ -2004,9 +2004,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.560259641,
-   "xKm": -15232.4451469481,
-   "yKm": 27435.59009087365,
-   "zKm": 24816.18914580252,
+   "xKm": -15347.470058053732,
+   "yKm": 27492.986146134324,
+   "zKm": 24753.860889476724,
    "movedKm": 0.0
   },
   {
@@ -2015,9 +2015,9 @@
    "label": "Calculated",
    "source": "worked out: the last two days of that fall",
    "jdTdb": 2445029.562056875,
-   "xKm": -14689.232625573874,
-   "yKm": 26966.89310546685,
-   "zKm": 24213.62618721556,
+   "xKm": -14804.094111859798,
+   "yKm": 27024.370137331076,
+   "zKm": 24151.765761753544,
    "movedKm": 0.0
   }
  ],
@@ -2030,8 +2030,8 @@
  },
  "entry": {
   "utc": "1982-03-01T02:57:21.0Z",
-  "kmPerSecond": 11.187839897573033,
-  "degrees": 19.112518572601836,
+  "kmPerSecond": 11.187812701296373,
+  "degrees": 19.530170269428123,
   "published": "18 to 21"
  }
 }
