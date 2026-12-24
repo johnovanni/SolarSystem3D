@@ -40,8 +40,8 @@ meets the air at 1982-03-05 06:00:11 UTC, where it must be to come down at the l
 Nothing else is put in. Two things then come out by themselves: the plane in which it leaves Earth, tilted by 51.5 degrees, passes 0.5 degrees from Baikonur at the moment of the launch
 (the other plane that could lead there: 81), and it meets the air as below.
 
-The craft corrected its course twice on the way, by some m/s. Those are left out. **How far off it may be:** the same method, on three craft whose paths to Venus are known, was off by at most
-55,100 km (Akatsuki), 282,600 km (Mariner 2), 22,300 km (Venus Express).
+The craft corrected its course twice on the way, by some m/s. Those are left out. **How far off it may be:** the same method, on three craft whose paths to Venus are known, started and ended at their known places, was off by at most
+55,100 km (Akatsuki), 282,600 km (Mariner 2), 22,300 km (Venus Express). The ends of a Venera's own path are known less well, so this is no proven limit.
 
 ## The entry and the fall
 
@@ -62,8 +62,7 @@ NASA's history of 2018: 13.055 S, 310.19 E. It is known to about 150 km, as for 
 
 ## Where the worlds are
 
-From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world. Horizons named these sources:
-
+From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world.
 
 ## Event sources
 
@@ -76,5 +75,5 @@ https://www.nasa.gov/wp-content/uploads/2018/09/beyond-earth-tagged.pdf . "NTRS 
 | Launch | 1981-11-04 07:01:01 | Lift-off at 05:31: Beyond Earth. When it left its orbit around Earth was not found: 90 minutes later is an estimate, from Venera 9 and 10. |
 | The lander separates | 1982-03-03 06:00:11 | The day: Beyond Earth. The hour is an estimate, two days before the entry. The mother ship passed at 36,000 km (Beyond Earth) or 26,050 km (Wikipedia). |
 | Entering the atmosphere | 1982-03-05 06:00:11 | An hour before the landing, as for Venera 13: an estimate. "Feature names" is the app's own: the radar map of Magellan (NASA/JPL, USGS). |
-| Landing | 1982-03-05 07:00:11 | The hour, 1,000 km from Venera 13, and the lens cap: Beyond Earth, which prints March 3, the day the lander was let go. March 5: TM-77198 and Wikipedia. |
+| Landing | 1982-03-05 07:00:11 | The hour and the lens cap: Beyond Earth, which has it 1,000 km from Venera 13 (Wikipedia: 950); between the two places used here it is 891 km. It prints March 3, the day the lander was let go. March 5: TM-77198 and Wikipedia. |
 | Last signal | 1982-03-05 07:57:11 | 57 minutes after the landing: Beyond Earth. The sample, like the basalt of the ocean floors: Wikipedia. |

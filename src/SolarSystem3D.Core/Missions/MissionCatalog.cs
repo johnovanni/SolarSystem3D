@@ -58,9 +58,9 @@ public static class MissionCatalog
     private const string VeneraSource = "Worked out for this app from the published times and landing place: no path of it was ever published";
     private const string VeneraOrbitSource = "Worked out for this app: the way there from the published times, the orbit from the flight controllers' own paper (NASA TM-75120)";
     private const string VeneraWay = "On the way to Venus it may be off by up to 300,000 km.";
-    private static IReadOnlyDictionary<PathLabel, string> VeneraAccuracy(int n) => new Dictionary<PathLabel, string>
+    private static IReadOnlyDictionary<PathLabel, string> VeneraAccuracy(int n, string left = "") => new Dictionary<PathLabel, string>
     {
-        [PathLabel.Calculated] = $"Worked out, not tracked: one fall from Earth to Venera {n}'s landing place, then the drag of the air of Venus. {VeneraWay}",
+        [PathLabel.Calculated] = $"Worked out, not tracked: one fall from Earth to Venera {n}'s landing place, then the drag of the air of Venus.{left} {VeneraWay}",
     };
     private static IReadOnlyDictionary<PathLabel, string> VeneraOrbiterAccuracy(int n) => new Dictionary<PathLabel, string>
     {
@@ -814,11 +814,11 @@ public static class MissionCatalog
         // Venera 7, 9, 10, 13 and 14. Every time and figure is listed with its page in VENERA7-CREDITS.md and the others, "Event sources". A path starts as the craft leaves its orbit around Earth.
         new Mission("venera-7", "Venera 7", InnerGroup, "USSR", Utc("1970-08-17 05:38:22"), -1907, Array.AsReadOnly(new[]
         {
-            Launch("1970-08-17 07:03:01", "Venera 7, built to bear the heat and pressure of Venus, lifted off at 05:38 UTC from Baikonur. The path starts as it leaves Earth's orbit."),
+            Launch("1970-08-17 07:03:01", "Venera 7, built for the heat of Venus, lifted off at 05:38 UTC from Baikonur. The path starts as it leaves its orbit around Earth."),
             Entry("1970-12-15 04:58:38", "Venera 7 meets the air of Venus 135 km up, on the night side. Turn on \"Feature names\" to see the ground, as Magellan's radar mapped it."),
-            Landing("1970-12-15 05:34:10", "Its parachute probably torn, Venera 7 hits the ground at 60 km/h. It is the first craft to send data from the ground of another planet."),
+            Landing("1970-12-15 05:34:10", "Its parachute perhaps torn, Venera 7 hits the ground at 60 km/h. It is the first craft to send data from the ground of another planet."),
             LastSignal("1970-12-15 05:57:08", "After 23 minutes on the ground the signal ends. It was so weak that it was found only later, on the tapes: it is about 475 °C there."),
-        })) { SearchWords = "lander soviet union russia 1970 first landing planet", Landing = LandingSites.VeneraSeven, Source = VeneraSource, AccuracyOf = VeneraAccuracy(7) },
+        })) { SearchWords = "lander soviet union russia 1970 first landing planet", Landing = LandingSites.VeneraSeven, Source = VeneraSource, AccuracyOf = VeneraAccuracy(7, " The tear in its parachute is left out: here it lands at 12 m/s, not 17.") },
         new Mission("venera-9", "Venera 9", InnerGroup, "USSR", Utc("1975-06-08 02:38"), -1909, Array.AsReadOnly(new[]
         {
             Launch("1975-06-08 04:12:01", "Venera 9, an orbiter with a lander aboard, lifted off at 02:38 UTC from Baikonur. The path starts as it leaves its orbit around Earth."),
@@ -846,11 +846,11 @@ public static class MissionCatalog
             VikingLander(Entry("1975-10-25 03:55:33", "The lander meets the air of Venus, 125 km up. Turn on \"Feature names\" to see the ground, as Magellan's radar mapped it.")),
             VikingLander(Landing("1975-10-25 05:12:11", "Venera 10 lands, far south of Venera 9. Its picture shows large flat slabs of rock, like pancakes, and not the loose stones of its twin.")),
             VikingLander(LastSignal("1975-10-25 06:17:11", "After 65 minutes on the ground of Venus the contact with the lander ends. It had measured 465 °C, and 92 times the air pressure of Earth.")),
-            OrbiterEnds("1976-06-01 12:00", "The orbiter sends data until at least June 1976. The day of the last contact was not found, and the path ends here."),
+            OrbiterEnds("1976-06-01 12:00", "NASA's history has the orbiter sending data until at least June 1976. The day of the last contact was not found: the path ends here."),
         })) { SearchWords = "orbiter lander soviet union russia 1975 picture photo ground beta regio", Source = VeneraSource,
               Craft = [
                   new MissionCraft("venera-10", "Venera 10", -1910) { Source = VeneraOrbitSource, EndUtc = VeneraTenEnd, AccuracyOf = VeneraOrbiterAccuracy(10),
-                      EndNote = "Venera 10's orbiter sent data until at least June 1976. The day of the last contact was not found, so the path ends on June 1." },
+                      EndNote = "NASA's history has Venera 10's orbiter sending data until at least June 1976. The day of the last contact was not found, so the path ends on June 1." },
                   new MissionCraft("lander", "Lander", -191001) { InSentence = "The lander", CarriedById = "venera-10", Landing = LandingSites.VeneraTen, Source = VeneraSource, AccuracyOf = VeneraAccuracy(10) },
               ] },
         new Mission("venera-13", "Venera 13", InnerGroup, "USSR", Utc("1981-10-30 06:04"), -1913, Array.AsReadOnly(new[]
@@ -866,7 +866,7 @@ public static class MissionCatalog
             Launch("1981-11-04 07:01:01", "Venera 14, the twin of Venera 13, lifted off at 05:31 UTC from Baikonur. The path starts about 90 minutes later."),
             Event("The lander separates", "1982-03-03 06:00:11", MotherShip, SeparationSlow, "the separation", null),
             Entry("1982-03-05 06:00:11", "The lander meets the air of Venus, 125 km up. Turn on \"Feature names\" to see the ground, as Magellan's radar mapped it."),
-            Landing("1982-03-05 07:00:11", "Venera 14 lands about 1,000 km from Venera 13. Its arm, made to test the ground, comes down on a lens cap that has just fallen off."),
+            Landing("1982-03-05 07:00:11", "Venera 14 lands about 890 km from Venera 13. Its arm, made to test the ground, comes down on a lens cap that has just fallen off."),
             LastSignal("1982-03-05 07:57:11", "Venera 14 has worked for 57 minutes when its signal ends. The rock that it drilled is like the basalt of the floors of Earth's oceans."),
         })) { SearchWords = "lander soviet union russia 1982 color picture photo drill", Landing = LandingSites.VeneraFourteen, Source = VeneraSource, AccuracyOf = VeneraAccuracy(14) },
 

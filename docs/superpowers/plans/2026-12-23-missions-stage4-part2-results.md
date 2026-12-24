@@ -41,14 +41,14 @@ No tracked path of any Venera was ever published. **Everything here is dashed: I
 | Venera 14 | 11.2 km/s, 18 to 21 degrees | 11.04 km/s, 19.2 degrees |
 | **Venera 7** | 11.5 km/s, **60 to 70 degrees** | 11.52 km/s, **50 degrees** |
 | Where the braking ends (Venera 9) | 65 km up | 65 km up |
-| The Sun's height at the landings of Venera 9 and 10 | 54 and 59 degrees | 54.3 and 59.4 degrees |
 | Venera 9 turns away from its lander | 247.3 m/s | 248.6 m/s |
 | Venera 10 turns away from its lander | 242.2 m/s | 243.3 m/s |
 | Venera 9's burn into orbit | 922.7 m/s | **999 m/s** |
 | Venera 10's burn into orbit | 976.5 m/s | 951 m/s |
 
-- **The way to Venus is the weakest part: it may be off by up to 300,000 km.** On three craft whose paths are known, the same method was off by 22,000, 55,000 and 283,000 km. The small course corrections are left out.
-- **The landing places are known to about 150 km,** and the panel says so. Venera 7's is uncertain: the angle of its entry does not fit it.
+- **The way to Venus is the weakest part: it may be off by up to 300,000 km.** On three craft whose paths are known, the same method was off by 22,000, 55,000 and 283,000 km, and that is no proven limit. The small course corrections are left out.
+- **The landing places are known to about 150 km,** and the panel says so. Venera 7's is uncertain: the published angle of its entry would fit a place at least 1,500 km away.
+- **The Sun stands where it should:** 54.3 degrees high at Venera 9's landing. A published account has 54.
 - **Estimated, as I found no source:** when Venera 13 and 14 left Earth's orbit (90 minutes after the launch) and met the air (an hour before the landing), and the hour at which each lander was let go (exactly two days before the air).
 - **Left out:** the wind on Venus, which carried the landers some tens of km, and the mother ships of Venera 13 and 14, as you approved.
 
@@ -60,3 +60,20 @@ After a landing on the Moon, the app said that the clock had stopped "one lunar 
 
 Twelve new entries, 139 to 150, in `docs/research/scientific-inconsistencies.md`. The nicest: NASA's landing times for Venera 9 and 10 are 4:44 and 4:55 minutes later than the Soviet ones. That is exactly the time the
 radio signal took to reach Earth.
+
+## What the reviewer found, and I corrected
+
+A fresh reviewer read everything, and found nothing wrong with the paths, the times or the signs. The most important:
+
+- **Venera 14 lands about 890 km from Venera 13 in the app, and the message said 1,000.** NASA's history says 1,000, but its own two places are 891 km apart. The message now fits what you see.
+- **One source says that both orbiters fell silent after about three months,** in January 1976. NASA's history has Venera 10 working until June. The app follows NASA, now says so, and the disagreement is written down.
+- **Venera 7's place:** I had written that it may be "some hundred km off". The published angle of its entry would need a place at least 1,500 km away. The panel now says that.
+- **Some checks were called more independent than they are.** The pages now say what they really show.
+- **A test was missing** for the buttons of the two craft of Venera 9 and 10. It is there now, and passes.
+
+## Checked, and not checked
+
+- All 2,454 automatic tests pass. All five missions play from start to end by themselves; 95% of the frames take 10 ms or less, and the limit is 13.
+- I looked at seven pictures drawn by the app itself, of Venera 7, 9, 10 and 14.
+- **Not checked by eye:** a picture of Venera 13, and any with **Feature names** on. No picture shows movement, so how it looks while it runs is for you to judge.
+- When the view jumps from the lander to the orbiter at the very end, the orbiter's marker is missing for about half a second, while the view swings around.

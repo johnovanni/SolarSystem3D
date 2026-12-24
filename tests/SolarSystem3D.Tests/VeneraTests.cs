@@ -100,14 +100,14 @@ public class VeneraTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// The pictures were taken by daylight, with the Sun 54 degrees (Venera 9) and 59 degrees high (Venera 10): published, and used nowhere. Venera 7 came down in the dark, about 2,000 km, or 19
-    /// degrees, from where the morning began (NASA's history). No height was found for Venera 13 and 14, which only have to be in daylight.
+    /// The pictures were taken by daylight, with the Sun 54 degrees high at Venera 9 (published, and used nowhere). Venera 7 came down in the dark, about 2,000 km, or 19
+    /// degrees, from where the morning began (NASA's history). No height was found for Venera 10, 13 and 14: theirs are the app's own, kept as they are.
     /// </summary>
     [Theory]
-    [InlineData(9, 54, 5)]
-    [InlineData(10, 59, 5)]
-    [InlineData(13, 50, 40)]
-    [InlineData(14, 50, 40)]
+    [InlineData(9, 54, 1)]
+    [InlineData(10, 59.4, 1)]
+    [InlineData(13, 55.9, 1)]
+    [InlineData(14, 60.6, 1)]
     [InlineData(7, -19, 5)]
     public void TheSunIsWhereItWasAtTheLanding(int n, double published, double within)
     {
@@ -116,13 +116,13 @@ public class VeneraTests(ITestOutputHelper output)
         Assert.InRange(high - published, -within, within);
     }
 
-    /// <summary>How each met the air, against the published speed and angle, which were not used. Venera 7's angle does not fit its uncertain place.</summary>
+    /// <summary>How each met the air, against the published speed and angle, which were not used. Venera 7's angle, 60 to 70 degrees, does not fit its uncertain place (no. 145 of the scientific inconsistencies): 49.6 is the app's own.</summary>
     [Theory]
-    [InlineData(9, 125, 10.7, 20.5, 4)]
-    [InlineData(10, 125, 10.7, 22.2, 4)]
-    [InlineData(13, 125, 11.2, 19.5, 4)]
-    [InlineData(14, 125, 11.2, 19.5, 4)]
-    [InlineData(7, 135, 11.5, 65, 17)]
+    [InlineData(9, 125, 10.7, 20.5, 1)]
+    [InlineData(10, 125, 10.7, 22.2, 1)]
+    [InlineData(13, 125, 11.2, 19.5, 1.5)]
+    [InlineData(14, 125, 11.2, 19.5, 1.5)]
+    [InlineData(7, 135, 11.5, 49.6, 1)]
     public void EntersAsPublished(int n, double km, double speed, double degrees, double within)
     {
         var e = Event(n, "Entering the atmosphere");
@@ -180,7 +180,7 @@ public class VeneraTests(ITestOutputHelper output)
         foreach (var (label, value) in rows) output.WriteLine($"{label}: {value}");
         Assert.EndsWith($"({word})", rows.Single(r => r.Label == "Landing place").Value);
         string accuracy = rows.Single(r => r.Label == "Accuracy").Value;
-        Assert.Contains(n == 7 ? "some hundred km" : "about 150 km", accuracy);
+        Assert.Contains(n == 7 ? "at least 1,500 km away" : "about 150 km", accuracy);
         Assert.Contains("turns with Venus", accuracy);
         Assert.DoesNotContain("within 1 km", accuracy);
         Assert.Contains(rows, r => r.Label.Contains("a Venus day is 117 Earth days", StringComparison.Ordinal));
@@ -230,15 +230,38 @@ public class VeneraTests(ITestOutputHelper output)
         Assert.Null(M(n).Main.Landing);
     }
 
+    /// <summary>The distance that Venera 14's message gives is the one between the two places in the app.</summary>
+    [Fact]
+    public void TheDistanceBetweenTheTwinsIsTheMessages()
+    {
+        double jd = AstroTime.ToJulianDayTT(Site(14).TouchdownUtc);
+        Vector3d a = Site(13).FromCenterAt(jd).Normalized(), b = Site(14).FromCenterAt(jd).Normalized();
+        double km = 6_051.8 * Math.Acos(Vector3d.Dot(a, b));
+        double said = double.Parse(System.Text.RegularExpressions.Regex.Match(Event(14, "Landing").Message, @"about ([\d,]+) km").Groups[1].Value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(1, said / km, 0.01);
+    }
+
     /// <summary>What the burns come out as, against the paper (design values): not used to make the path.</summary>
     [Theory]
     [InlineData(9, 247.3, 922.7)]
     [InlineData(10, 242.2, 976.5)]
     public void TheBurnsAreNearThePapers(int n, double turn, double orbit)
     {
-        var burns = Load($"venera{n}").GetProperty("burns");
-        Assert.InRange(burns.GetProperty("turnMps").GetDouble() - turn, -3, 3);
-        Assert.InRange(burns.GetProperty("orbitMps").GetDouble() - orbit, -80, 80);
+        // An hour after the lander is let go it is as far away as the orbiter's burn takes it in that time: Venus, 700,000 km off, pulls both alike.
+        const double second = 1 / 86_400.0;
+        double parts = AstroTime.ToJulianDayTT(Event(n, "The lander separates").Utc) + 3_600 * second;
+        double turned = 1_000 * (Lander(n).PositionAt(parts) - Orbiter(n).PositionAt(parts)).Length * AuKm / 3_600;
+
+        // The burn into orbit: what the speed changes by, less what the pull of Venus does to it in the same minutes.
+        double middle = AstroTime.ToJulianDayTT(Event(n, "Into orbit").Utc);
+        Vector3d At(double s) => FromVenus(Orbiter(n), middle + s * second);
+        Vector3d Speed(double s) => (At(s + 5) - At(s - 5)) * 0.1;
+        var pushed = Speed(150) - Speed(-150);
+        for (double s = -149; s < 150; s += 2) pushed += At(s) * (2 * 324_858.6 / Math.Pow(At(s).Length, 3));
+        output.WriteLine($"turned away by {turned:F1} m/s ({turn}), into orbit by {1_000 * pushed.Length:F0} m/s ({orbit})");
+        Assert.InRange(turned - turn, -3, 3);
+        Assert.InRange(1_000 * pushed.Length - orbit, -80, 80);
+        Assert.Equal(Load($"venera{n}").GetProperty("burns").GetProperty("orbitMps").GetDouble(), 1_000 * pushed.Length, 5.0);
     }
 
     /// <summary>The path starts beside Earth, low over the ground, as the last stage has fired.</summary>

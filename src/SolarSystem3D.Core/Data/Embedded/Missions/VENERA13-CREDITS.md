@@ -40,8 +40,8 @@ meets the air at 1982-03-01 02:57:21 UTC, where it must be to come down at the l
 Nothing else is put in. Two things then come out by themselves: the plane in which it leaves Earth, tilted by 51.5 degrees, passes 0.5 degrees from Baikonur at the moment of the launch
 (the other plane that could lead there: 81), and it meets the air as below.
 
-The craft corrected its course twice on the way, by some m/s. Those are left out. **How far off it may be:** the same method, on three craft whose paths to Venus are known, was off by at most
-55,100 km (Akatsuki), 282,600 km (Mariner 2), 22,300 km (Venus Express).
+The craft corrected its course twice on the way, by some m/s. Those are left out. **How far off it may be:** the same method, on three craft whose paths to Venus are known, started and ended at their known places, was off by at most
+55,100 km (Akatsuki), 282,600 km (Mariner 2), 22,300 km (Venus Express). The ends of a Venera's own path are known less well, so this is no proven limit.
 
 ## The entry and the fall
 
@@ -62,8 +62,7 @@ NASA's history of 2018: 7.55 S, 303.69 E. It is known to about 150 km, as for th
 
 ## Where the worlds are
 
-From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world. Horizons named these sources:
-
+From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world.
 
 ## Event sources
 

@@ -46,8 +46,8 @@ meets the air at 1975-10-25 03:55:33 UTC, where it must be to come down at the l
 Nothing else is put in. Two things then come out by themselves: the plane in which it leaves Earth, tilted by 51.5 degrees, passes 0.4 degrees from Baikonur at the moment of the launch
 (the other plane that could lead there: 56), and it meets the air as below.
 
-The craft corrected its course twice on the way, by some m/s. Those are left out. **How far off it may be:** the same method, on three craft whose paths to Venus are known, was off by at most
-55,100 km (Akatsuki), 282,600 km (Mariner 2), 22,300 km (Venus Express).
+The craft corrected its course twice on the way, by some m/s. Those are left out. **How far off it may be:** the same method, on three craft whose paths to Venus are known, started and ended at their known places, was off by at most
+55,100 km (Akatsuki), 282,600 km (Mariner 2), 22,300 km (Venus Express). The ends of a Venera's own path are known less well, so this is no proven limit.
 
 ## The entry and the fall
 
@@ -73,12 +73,12 @@ The paper prints the orbit as it was at the first passage of its ascending node.
 | | Here | The paper |
 |---|---|---|
 | Where the way in would pass the center of Venus without its pull | 19,082 and 8,479 km | 19,300 and 8,250 km (planned) |
-| Angle between the way in and the plane of the orbit | 0.2 degrees | none, by plan |
+| Angle between the way in and the plane of the orbit (it also speaks for the choice of the pole, below) | 0.2 degrees | none, by plan |
 | The turn away from the lander, two days before | 243.3 m/s | 242.2 m/s |
 | The burn into orbit | 951 m/s | 976.5 m/s |
 
 The burn begins 4 minutes after the lowest point of the later orbit, where the engine points 25 degrees below the horizon: the paper has 20 to 30. How long it burned was not found; 160 s
-is worked out from the push of the engine and the mass of the craft. Over 110 turns the tilt, the node, the direction and the height of the lowest point change as in the paper's Figure 5.
+is worked out from the push of the engine and the mass of the craft. Over its 107 turns the tilt, the node, the direction and the height of the lowest point change as in the paper's Figure 5.
 
 The paper counts its angles from the equator of Venus and does not say which pole it used. Here it is the one in use from 1970 on, 273.0 degrees right ascension and 66.0 declination (1950). No page
 with those two figures was found: they are from memory, and the checks above are what speaks for them. With today's pole, 1.1 degrees away, the way in would be 11 to 15 degrees off the plane.
@@ -87,8 +87,7 @@ It sent data until at least June 1976 (NASA's history). The last contact was not
 
 ## Where the worlds are
 
-From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world. Horizons named these sources:
-
+From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world.
 
 ## Event sources
 
@@ -104,4 +103,4 @@ https://www.nasa.gov/wp-content/uploads/2018/09/beyond-earth-tagged.pdf . "NTRS 
 | Entering the atmosphere | 1975-10-25 03:55:33 | The paper. Beyond Earth prints 01:02. "Feature names" is the app's own: the radar map of Magellan (NASA/JPL, USGS). |
 | Landing | 1975-10-25 05:12:11 | The paper. Beyond Earth has 05:17:06, when the signal came to Earth. The rocks like pancakes: Hamilton. |
 | Last signal | 1975-10-25 06:17:11 | 65 minutes after the landing; 465 °C and 92 atmospheres: Hamilton. |
-| The orbiter's last months | 1976-06-01 | Data until at least June 1976: Beyond Earth. The app ends on June 1, at noon. |
+| The orbiter's last months | 1976-06-01 | Data until at least June 1976: Beyond Earth. But Drew Ex Machina (https://www.drewexmachina.com/2015/10/22/venera-9-and-10-to-venus/) has the transmitters of both orbiters fail about three months after they went into orbit, so in January. The app ends on June 1, at noon. |

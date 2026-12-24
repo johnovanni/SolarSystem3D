@@ -40,8 +40,8 @@ meets the air at 1970-12-15 04:58:38 UTC, where it must be to come down at the l
 Nothing else is put in. Two things then come out by themselves: the plane in which it leaves Earth, tilted by 51.5 degrees, passes 0.8 degrees from Baikonur at the moment of the launch
 (the other plane that could lead there: 66), and it meets the air as below.
 
-The craft corrected its course twice on the way, by some m/s. Those are left out. **How far off it may be:** the same method, on three craft whose paths to Venus are known, was off by at most
-55,100 km (Akatsuki), 282,600 km (Mariner 2), 22,300 km (Venus Express).
+The craft corrected its course twice on the way, by some m/s. Those are left out. **How far off it may be:** the same method, on three craft whose paths to Venus are known, started and ended at their known places, was off by at most
+55,100 km (Akatsuki), 282,600 km (Mariner 2), 22,300 km (Venus Express). The ends of a Venera's own path are known less well, so this is no proven limit.
 
 ## The entry and the fall
 
@@ -53,17 +53,16 @@ The craft corrected its course twice on the way, by some m/s. Those are left out
 | Slowed to 250 m/s | 57 km up, after 20 s | about 60 km up |
 
 The braking is worked out from the drag of a ball of 677 kg for each square meter (NTRS 20120006657, which also has the published figures) in the air of Venus. After it the lander comes straight down, as fast
-as the thickness of the air allows: on its parachute, which probably tore: the lander struck the ground at 16.5 m/s.
+as the thickness of the air allows: on its parachute, which possibly tore: the lander struck the ground at 16.5 m/s. When it tore is not known, so that is left out.
 The wind is left out. It carried the landers sideways by some tens of km. At the ground this fall has 12.5 m/s.
 
 ## The landing place
 
-NASA's history of 2018: 5 S, 351 E. It was found from the lander's signal alone, on the night side, and is uncertain: from there the angle of the entry comes out more than ten degrees too flat, so the real place may be some hundreds of km off.
+NASA's history of 2018: 5 S, 351 E. It was found from the lander's signal alone, on the night side, and is uncertain: from there the angle of the entry comes out at 50 degrees. For the published 60 the place would have to be at least 1,500 km away. The angle may be what is wrong: Russian Wikipedia has a greatest braking of 350 g, which goes with about 50 degrees.
 
 ## Where the worlds are
 
-From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world. Horizons named these sources:
-
+From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world.
 
 ## Event sources
 
@@ -75,5 +74,5 @@ https://www.nasa.gov/wp-content/uploads/2018/09/beyond-earth-tagged.pdf . "NTRS 
 |---|---|---|
 | Launch | 1970-08-17 07:03:01 | Lift-off at 05:38:22: Beyond Earth. The fourth stage fired from 06:59 for 244 s: RussianSpaceWeb. |
 | Entering the atmosphere | 1970-12-15 04:58:38 | 135 km up, at 11.5 km/s: Beyond Earth. "Feature names" is the app's own: the radar map of Magellan (NASA/JPL, USGS). |
-| Landing | 1970-12-15 05:34:10 | At 17 m/s, the parachute perhaps torn, on the night side, about 2,000 km from the morning: Beyond Earth. Wikipedia has 05:37:10. |
+| Landing | 1970-12-15 05:34:10 | At 17 m/s, the parachute possibly torn, on the night side, about 2,000 km from the morning: Beyond Earth. Wikipedia has 05:37:10. |
 | Last signal | 1970-12-15 05:57:08 | 22 minutes and 58 seconds of weak signals after the landing, found later on the tapes; 475 °C, within 20: Beyond Earth and Wikipedia. |

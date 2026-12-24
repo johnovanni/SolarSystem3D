@@ -161,7 +161,7 @@ VENUS_POLE_1970 = 273.0, 66.0            # right ascension and declination, Eart
 
 def venus_equator(t):
     """Rotation from Venus's equator and equinox, as the Soviet paper on Venera 9 and 10 (NASA TM-75120) had them in 1975, to the J2000 ecliptic. The paper does not say which pole it used. This is the
-    one in use from 1970 on. With it Venera 10's orbit holds the way it came in to 0.3 degrees, and its burn has the published size; with today's pole, 1.1 degrees away, it misses by 11."""
+    one in use from 1970 on. With it the printed orbits hold the ways in to 0.0 (Venera 9) and 0.2 degrees (Venera 10); with today's pole, 1.1 degrees away, they miss by 11 and more."""
     load()
     ra, de = np.radians(VENUS_POLE_1970)
     north = sp.pxform("B1950", "ECLIPJ2000", 0) @ np.array([np.cos(de) * np.cos(ra), np.cos(de) * np.sin(ra), np.sin(de)])

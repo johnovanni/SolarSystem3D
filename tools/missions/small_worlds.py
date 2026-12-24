@@ -393,8 +393,8 @@ def credits(place, title, intro, path, files, corrections, approaches, after=())
         lines += [f"| {name} | {utc_text(when, 1)[:-1].replace('T', ' ')} | {ours:,.{0 if ours >= 100 else 2}f} km from the {what} | {published:,} km | {off:+.2f}% | {where} |"
                   for name, when, ours, what, published, off, where in approaches]
     lines += ["", *after] if after else []
-    lines += ["", "## Where the worlds are", "", "From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world. Horizons named these sources:", ""]
-    lines += [f"- {s}" for s in place.sources_named()]
+    lines += ["", "## Where the worlds are", "", "From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world." + (" Horizons named these sources:" if (named := place.sources_named()) else "")]
+    lines += ["", *(f"- {s}" for s in named)] if named else []
     with open(place.credits, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n\n" + events)
 

@@ -98,7 +98,7 @@ To be entered in `scientific-inconsistencies.md` when each mission is built.
 [page](https://ntrs.nasa.gov/citations/19770020229), translated from Kosmicheskiye Issledovaniya 14 (1976), 667-673. It has the times of the way to Venus, of the entries and landings, and each orbit in full, with which way it
 points. So both orbits are drawn, dashed, and the choice "in orbit, orbit not drawn" is not needed.
 
-What was checked, and not put in:
+What was checked, and not put in (the first row also speaks for the choice of the pole, which is from memory):
 
 | | Venera 9 | Venera 10 |
 |---|---|---|
@@ -108,7 +108,7 @@ What was checked, and not put in:
 | Below level at the top of the air, here and published | 19.7 and 20.5 degrees | 21.3 and 22.2 degrees |
 | Baikonur's distance from the plane of departure at the launch | 0.4 degrees | 0.4 degrees |
 
-The way to Venus is one fall from Earth to the top of the air, without the small course corrections. The same method, on three craft whose paths are known, was off by at most 55,100 km (Akatsuki),
+The way to Venus is one fall from Earth to the top of the air, without the small course corrections. The same method, on three craft whose paths are known, started and ended at their known places, was off by at most 55,100 km (Akatsuki),
 282,600 km (Mariner 2) and 22,300 km (Venus Express) (`tools/missions/sun-method.json`, "oneFall").
 
 Still not found: a tracked path of any Venera, the paths of the mother ships of Venera 13 and 14, the second at which those two met the air, and a page that prints the pole of Venus of 1970.

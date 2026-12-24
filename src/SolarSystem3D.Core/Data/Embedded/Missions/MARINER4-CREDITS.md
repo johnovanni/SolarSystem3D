@@ -64,8 +64,7 @@ The path against Table 3 of the report, which was not used to make it.
 
 ## Where the worlds are
 
-From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world. Horizons named these sources:
-
+From JPL Horizons. Over the first and the last year of each track the app glides between it and its own orbit of the world.
 
 ## Event sources
 

@@ -145,7 +145,7 @@ public static class LandingSites
     /// </summary>
     public static LandingSite VeneraSeven { get; } = new(GroundFacts.VenusId, -5, 351, Utc(1970, 12, 15, 5, 34, 10), "Near the equator")
     {
-        ShownDecimals = 0, PlaceWord = "uncertain", PlaceNote = "It was found from the lander's radio signal alone, and may be some hundred km off.",
+        ShownDecimals = 0, PlaceWord = "uncertain", PlaceNote = "It was found from the lander's radio signal alone. The published angle of its entry would fit a place at least 1,500 km away.",
     };
 
     /// <summary>
