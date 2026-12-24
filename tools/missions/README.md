@@ -626,9 +626,9 @@ The step of each cut piece is taken over its whole span (`Slice`): taken from it
 | Mio | 5,387 km from MPO where ESA's forecast begins; 14.1 km read 93.03 minutes later |
 | The file | 1,397,864 bytes: MPO 1,822 pieces, Mio 2,965; within 0.35 km of Horizons at Mercury, 0.96 km at Venus, 3.0 km around the Sun where no join reaches |
 
-## Mariner 4 and Viking: `build_early_paths.py`, `sun_gravity.py`
+## Mariner 4, Viking and Venera: `build_early_paths.py`, `sun_gravity.py`
 
-`build_early_paths.py MISSION fetch|build|reference|check` (several may follow each other in one run), for `mariner4`, `viking1` and `viking2`. `sun_gravity.py` follows a craft under the pull of the Sun, the planets
+`build_early_paths.py MISSION fetch|build|reference|check` (several may follow each other in one run), for `mariner4`, `viking1`, `viking2`, `venera7`, `venera9`, `venera10`, `venera13` and `venera14`. `sun_gravity.py` follows a craft under the pull of the Sun, the planets
 and the Moon; `test_sun_gravity.py` tests it, and `measure_sun_method.py` measures it on eight craft with known paths (`sun-method.json`). The sources, and why these: `docs/research/2026-12-23-early-planets-sources.md`.
 
 **Mariner 4**: from the states and orbits printed in JPL TR 32-881, joined at the course correction. Solid from July 11 to 19, 1965, dashed elsewhere.

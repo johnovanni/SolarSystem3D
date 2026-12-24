@@ -56,6 +56,20 @@
    "percentOfTheWay": 0.044
   }
  },
+ "oneFall": {
+  "Akatsuki": {
+   "worstKm": 55100,
+   "percentOfTheWay": 0.011
+  },
+  "Mariner 2": {
+   "worstKm": 282600,
+   "percentOfTheWay": 0.098
+  },
+  "Venus Express": {
+   "worstKm": 22300,
+   "percentOfTheWay": 0.005
+  }
+ },
  "entries": {
   "Venera 7": {
    "kmPerSecond": 11.53,
@@ -70,7 +84,7 @@
   "Venera 10": {
    "kmPerSecond": 10.68,
    "degrees": 20.1,
-   "published": 23
+   "published": 22.2
   },
   "Venera 13": {
    "kmPerSecond": 11.18,

@@ -193,7 +193,7 @@ public class ThousandsOfOrbitsTests(ITestOutputHelper output)
     [Fact]
     public void TheLongStaysOfTheMissionsBeforeAreAsTheyWere()
     {
-        var stays = MissionCatalog.All.Where(m => m.Id is not ("magellan" or "akatsuki" or "bepicolombo" or "viking-1" or "viking-2") && m.Group != "The Moon").SelectMany(m => m.Craft).Where(c => PathData.Default.Contains(c.NaifId))
+        var stays = MissionCatalog.All.Where(m => m.Id is not ("magellan" or "akatsuki" or "bepicolombo" or "viking-1" or "viking-2" or "venera-9" or "venera-10") && m.Group != "The Moon").SelectMany(m => m.Craft).Where(c => PathData.Default.Contains(c.NaifId))
             .Select(c => (c.NaifId, Stays: string.Join("; ", MissionPace.LongStays(PathData.Default.Track(c.NaifId)).Select(s => $"{s.CenterId} {s.Start:F1}-{s.End:F1}"))))
             .Where(c => c.Stays != "").ToList();
         Assert.Equal([(-77, "599 2450042.5-2452904.3"), (-82, "699 2453157.5-2458011.9"), (-61, "599 2457543.5-2462016.6"), (-236, "199 2455630.5-2457143.3")], stays);

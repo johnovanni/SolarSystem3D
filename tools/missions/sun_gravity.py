@@ -156,8 +156,23 @@ def mars_equator(t):
     return np.array([first, np.cross(north, first), north]).T
 
 
+VENUS_POLE_1970 = 273.0, 66.0            # right ascension and declination, Earth's equator of 1950: see venus_equator
+
+
+def venus_equator(t):
+    """Rotation from Venus's equator and equinox, as the Soviet paper on Venera 9 and 10 (NASA TM-75120) had them in 1975, to the J2000 ecliptic. The paper does not say which pole it used. This is the
+    one in use from 1970 on. With it Venera 10's orbit holds the way it came in to 0.3 degrees, and its burn has the published size; with today's pole, 1.1 degrees away, it misses by 11."""
+    load()
+    ra, de = np.radians(VENUS_POLE_1970)
+    north = sp.pxform("B1950", "ECLIPJ2000", 0) @ np.array([np.cos(de) * np.cos(ra), np.cos(de) * np.sin(ra), np.sin(de)])
+    s = body(VENUS, t)
+    first = np.cross(north, np.cross(s[:3], s[3:]))
+    first /= np.linalg.norm(first)
+    return np.array([first, np.cross(north, first), north]).T
+
+
 FRAMES = {"equator 1950": lambda t: sp.pxform("B1950", "ECLIPJ2000", 0), "ecliptic 1950": lambda t: sp.pxform("ECLIPB1950", "ECLIPJ2000", 0),
-          "equator of date": equator_of, "Mars": mars_equator}
+          "equator of date": equator_of, "Mars": mars_equator, "Venus": venus_equator}
 
 
 def orbit_state(center, rp, e, i, node, peri, t_peri, frame, t, seen=None):
@@ -283,7 +298,78 @@ def burn(t0, state0, t1, state1):
     raise SystemExit(f"No burn found from {date(t0)} to {date(t1)}")
 
 
+# ---- away from Earth
+
+BAIKONUR = 46.0, 63.3                                              # latitude, east longitude
+
+
+def departure(t, leaving, lifted, radius=6_578.0, tilt=51.5, pad=BAIKONUR):
+    """The state from the Sun at the lowest point of the way out from an orbit around Earth, at time t, that ends with the speed 'leaving' (km/s, from Earth). Of the two orbits with this tilt that can
+    lead there it is the one that passes over the launch pad at the time of the launch. Returns (state, how many degrees off the pad that orbit passes, and the other)."""
+    load()
+    size = float(np.linalg.norm(leaving))
+    out, e = np.asarray(leaving) / size, 1 + radius * size * size / GM[EARTH]
+    north = sp.pxform("IAU_EARTH", "ECLIPJ2000", t)[:, 2]
+    side = np.cross(out, north)
+    side /= np.linalg.norm(side)
+    up = np.cross(side, out)
+    c = np.clip(np.cos(np.radians(tilt)) / (north @ up), -1, 1)
+    over = sp.pxform("IAU_EARTH", "ECLIPJ2000", lifted) @ sp.latrec(1, *np.radians(pad[::-1]))
+    planes = sorted(((abs(float(np.degrees(np.arcsin(over @ h)))), tuple(h)) for h in (c * up + s * np.sqrt(1 - c * c) * side for s in (1, -1))))
+    h, turn = np.array(planes[0][1]), np.arccos(-1 / e)
+    low = np.cos(turn) * out - np.sin(turn) * np.cross(h, out)
+    return np.r_[radius * low, np.sqrt(GM[EARTH] * (1 + e) / radius) * np.cross(h, low)] + body(EARTH, t), planes[0][0], planes[1][0]
+
+
 # ---- the way in to a landing place
+
+# Venus's air: height in km, density in kg/m3 (the Venus International Reference Atmosphere of 1985, rounded). Only the shape of the fall hangs on it, not where or when it ends.
+VENUS_AIR = np.array([(0, 64.8), (5, 49.9), (10, 37.7), (15, 27.95), (20, 20.4), (25, 14.6), (30, 10.15), (35, 6.83), (40, 4.40), (45, 2.69), (50, 1.594), (55, 0.921), (60, 0.469), (65, 0.209), (70, 0.0839),
+                      (75, 0.0325), (80, 0.0119), (85, 3.9e-3), (90, 1.15e-3), (95, 3.2e-4), (100, 7.9e-5), (110, 5e-6), (125, 1e-7)])
+
+
+def venus_air(km):
+    return np.exp(np.interp(km, VENUS_AIR[:, 0], np.log(VENUS_AIR[:, 1])))
+
+
+def brake(speed, angle, load_kg, height=VENUS_AIR_KM, until=0.25):
+    """A ball that meets the air of Venus: speed (km/s), degrees below level, kg for each square meter of its drag. Rows of (seconds, height in km, angle gone around Venus, speed), until it is slow,
+    and the greatest braking in g."""
+    def rate(y):
+        r, _, down, along = y
+        v = np.hypot(down, along)
+        drag = 0.5 * venus_air(r - VENUS_KM) * v * v * 1000 / load_kg          # km/s2
+        return np.array([down, along / r, along * along / r - GM[VENUS] / r ** 2 - drag * down / v, -down * along / r - drag * along / v])
+    a, t, step, most = np.radians(angle), 0.0, 0.05, 0.0
+    y = np.array([VENUS_KM + height, 0, -speed * np.sin(a), speed * np.cos(a)])
+    rows = [(0.0, height, 0.0, speed)]
+    while rows[-1][3] > until:
+        k1 = rate(y)
+        k2 = rate(y + step / 2 * k1)
+        k3 = rate(y + step / 2 * k2)
+        y = y + step / 6 * (k1 + 2 * k2 + 2 * k3 + rate(y + step * k3))
+        t += step
+        rows.append((t, y[0] - VENUS_KM, y[1], float(np.hypot(y[2], y[3]))))
+        most = max(most, (rows[-2][3] - rows[-1][3]) / step / 9.80665e-3)
+    return np.array(rows), most
+
+
+def way_in(latitude, east, t, arriving, load_kg, height=VENUS_AIR_KM):
+    """The entry into the air of Venus from which the craft, once slowed, is above its landing place: (speed, degrees below level, state from the center of Venus, the rows of brake, the greatest g)."""
+    load()
+    m = sp.pxform("IAU_VENUS", "ECLIPJ2000", t)
+    site = m @ sp.latrec(1, *np.radians([east, latitude]))
+    axis = np.cross(site, arriving) / np.linalg.norm(np.cross(site, arriving))
+    back = 0.0
+    for _ in range(40):
+        over = site * np.cos(back) - np.cross(axis, site) * np.sin(back)
+        _, lo, la = sp.reclat(m.T @ over)
+        speed, angle, state = entry(VENUS, float(np.degrees(la)), float(np.degrees(lo)), t, arriving, VENUS_KM + height)
+        rows, most = brake(speed, angle, load_kg, height)
+        if abs(rows[-1, 2] - back) < 1e-9:
+            return speed, angle, state, rows, most
+        back = rows[-1, 2]
+    raise SystemExit("No way in found")
 
 def entry(planet, latitude, east, t, arriving, radius=VENUS_KM + VENUS_AIR_KM):
     """How a craft that comes from far off with the speed 'arriving' (km/s, from the planet) meets the top of the air straight above a landing place:

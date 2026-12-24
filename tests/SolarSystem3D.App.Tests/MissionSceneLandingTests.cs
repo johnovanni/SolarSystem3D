@@ -14,7 +14,7 @@ internal static class TestWindowCamera
     public static PerspectiveCamera Camera(this TestWindow w) => (PerspectiveCamera)w.Viewport.Camera!;
 }
 
-/// <summary>The eight landings on Mars with the app's own scene and camera: what the user would see, frame by frame.</summary>
+/// <summary>The landings on Mars and Venus with the app's own scene and camera: what the user would see, frame by frame.</summary>
 public class MissionSceneLandingTests(ITestOutputHelper output)
 {
     private const double AuKm = 149_597_870.7, MarsKm = 3389.5;
@@ -57,7 +57,9 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         s.Seconds(2);
     }
 
-    private static CelestialBody Mars(TestScene s) => s.System.Find("Mars")!;
+    /// <summary>The planet that the mission lands on: Mars, or Venus for a Venera.</summary>
+    private static CelestialBody Mars(TestScene s) => s.System.Find(PlanetOf(s.Missions.Current!))!;
+    private static string PlanetOf(Mission m) => m.Landing!.BodyId == "299" ? "Venus" : "Mars";
     private static Vector3d V(Point3D p) => new(p.X, p.Y, p.Z);
     private static Vector3d V(Vector3D p) => new(p.X, p.Y, p.Z);
 
@@ -166,11 +168,11 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
                 var carried = RideCamera.Carry(V(before.UpDirection), V(before.LookDirection).Normalized(), V(now.LookDirection).Normalized());
                 roll = Math.Max(roll, RideCamera.AngleDegrees(carried, V(now.UpDirection)) / frame);
                 zoom = Math.Max(zoom, Math.Max(now.LookDirection.Length / before.LookDirection.Length, before.LookDirection.Length / now.LookDirection.Length));
-                if (Eye(s).Length - 3_376 < Math.Min(lowest, 300) + 25) lowest = Math.Min(lowest, AboveGround(s)); // worked out only where it can count
+                if (Eye(s).Length - (m.Landing!.BodyId == "299" ? 6_051 : 3_376) < Math.Min(lowest, 300) + 25) lowest = Math.Min(lowest, AboveGround(s)); // worked out only where it can count
                 before = now;
                 Assert.Same(s.Missions.Craft, s.Controller.Center);
                 Assert.True((s.Camera.Position + s.Camera.LookDirection - new Point3D()).Length < 1e-6 * s.Camera.LookDirection.Length);
-                Assert.Equal("499", s.Controller.PathSeenFrom);
+                Assert.Equal(m.Landing!.BodyId, s.Controller.PathSeenFrom);
                 Assert.True(seconds < 240);
             }
             output.WriteLine($"{m.Name}, {(back ? "backward" : "forward")}: {seconds:F0} s, at most {turn:F1} degrees turned and {roll:F1} rolled a second, {zoom:F3} zoomed a frame, {lowest:N0} km above the ground at the lowest");
@@ -582,7 +584,7 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         {
             var s = Starting(m);
             s.Vm.Clock.IsRunning = false;
-            s.Vm.GoToCommand.Execute("Mars");
+            s.Vm.GoToCommand.Execute(PlanetOf(m));
             s.Settle();
             foreach (double minutes in new[] { -5.0, -3, -1, 0 })
             {
@@ -590,7 +592,7 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
                 s.Frames(3);
                 var craft = s.Missions.Craft!.Position - Mars(s).Position;
                 var across = RideCamera.Level(craft.Normalized(), new Vector3d(0, 0, 1), 180);
-                double ground = m.Landing!.FromCenterAt(DrawnJd(s)).Length * AuKm, far = 20_000, edge = Math.Acos(ground / far) + Math.Acos(Math.Min(1, ground / (craft.Length * AuKm)));
+                double ground = m.Landing!.FromCenterAt(DrawnJd(s)).Length * AuKm, far = 5.9 * ground, edge = Math.Acos(ground / far) + Math.Acos(Math.Min(1, ground / (craft.Length * AuKm)));
                 foreach (double round in new[] { Math.PI, edge + 0.06, edge - 0.06 }) // from over the craft to over the camera
                 {
                     var eye = (craft.Normalized() * Math.Cos(round) + across * Math.Sin(round)) * (far / AuKm);
@@ -814,17 +816,17 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ the path
 
-    /// <summary>During the last five days the path is drawn around Mars, and it stays drawn after the landing. In the whole path it stays too.</summary>
+    /// <summary>During the last five days (two at Venus) the path is drawn around the planet, and it stays drawn after the landing. In the whole path it stays too.</summary>
     [Theory, MemberData(nameof(Ids))]
     public void ThePathIsDrawnAroundMarsAndStays(string id) => TestApp.OnUiThread(() =>
     {
         var m = Find(id);
         var s = Starting(m);
-        double days = id == "tianwen-1" ? 0.04 : 4.9;
+        double days = id == "tianwen-1" ? 0.04 : m.Landing!.BodyId == "299" ? 1.9 : 4.9; // a Venera's path is told from Venus for its last two days
         foreach (var utc in new[] { Touchdown(m).AddDays(-days), Touchdown(m).AddMinutes(-30), Entry(m).Utc, Touchdown(m), Touchdown(m).AddHours(9), Touchdown(m).AddDays(3_000) })
         {
             GoTo(s, utc);
-            Assert.True(s.Controller.PathSeenFrom == "499", $"Drawn around {s.Controller.PathSeenFrom} at {utc:u}");
+            Assert.True(s.Controller.PathSeenFrom == m.Landing!.BodyId, $"Drawn around {s.Controller.PathSeenFrom} at {utc:u}");
         }
         s.Missions.WholePathCommand.Execute(null);
         foreach (var utc in new[] { Touchdown(m).AddMinutes(-30), Touchdown(m), Touchdown(m).AddDays(3_000) })

@@ -31,6 +31,15 @@ Viking Navigation, JPL Publication 78-38, W. J. O'Neil and others, November 15, 
 - [PDF page 282](viking/page-282.png): Table 16, lander 1 through the air: times, heights and places
 - [PDF page 283](viking/page-283.png): Table 17, lander 2 through the air: times, heights and places
 
+## Venera 9 and 10
+
+Trajectory and Guidance Parameters in Flight Control of the Venera 9 and Venera 10 Spacecraft, NASA TM-75120, S. K. Abramovich and others, June 1977: https://ntrs.nasa.gov/api/citations/19770020229/downloads/19770020229.pdf
+A translation of a paper in the Soviet journal Kosmicheskiye Issledovaniya 14 (1976), 667-673. NASA marks it "Unclassified - Unlimited", but the journal's own rights are not stated: its pages are not in the
+repository, only what was read from them. The whole report can be downloaded from the address above.
+
+- The times of the way to Venus, of the entries and the landings, the points aimed at, the four burns, the first orbit of each craft, and Figure 5, how the orbits changed over 110 turns. The page after the first
+  correction has only two figures in the scan: the numbers that should be there are missing.
+
 ## The whole files
 
 Each whole report or document is kept outside git, in private/early-planet-reports/ on the owner's computer, under the name below. To find it again,
@@ -41,3 +50,4 @@ The date is when it was downloaded.
 |---|---|---|---|---|---|
 | mariner4-jpl-tr-32-881.pdf | 13,622,920 bytes | 2026-12-23 | https://ntrs.nasa.gov/api/citations/19660026657/downloads/19660026657.pdf | Mariner Mars 1964 Project Report: Mission Operations, JPL Technical Report 32-881, June 15, 1966 | `865066503ecb86c533adc13986f2c99b59da31060f3d0fb9a59b9d53c09cadb1` |
 | viking-jpl-78-38.pdf | 15,391,047 bytes | 2026-12-23 | https://ntrs.nasa.gov/api/citations/19800012912/downloads/19800012912.pdf | Viking Navigation, JPL Publication 78-38, W. J. O'Neil and others, November 15, 1979 | `397357d87618e0d998b0e56439f2e288059806a305640f400ae62f3d9bb85f65` |
+| venera-nasa-tm-75120.pdf | 716,780 bytes | 2026-12-23 | https://ntrs.nasa.gov/api/citations/19770020229/downloads/19770020229.pdf | Trajectory and Guidance Parameters in Flight Control of the Venera 9 and Venera 10 Spacecraft, NASA TM-75120, June 1977 | `85cbcf44a51f7a63e9dcabe79c8f96d498d1fc0976c096254bf41bae1d3f5a45` |

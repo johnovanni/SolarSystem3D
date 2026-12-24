@@ -33,6 +33,12 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// <summary>False where only the district was published: the place drawn is then a stand-in, and its latitude and longitude are not shown as the craft's own.</summary>
     public bool IsPlaceKnown { get; init; } = true;
 
+    /// <summary>What to add after the latitude and longitude where the published place is itself not good to a kilometer: "approximate", "uncertain". Null where it is.</summary>
+    public string? PlaceWord { get; init; }
+
+    /// <summary>With <see cref="PlaceWord"/>: how well the place is known, for the panel, such as "It is known to about 150 km." Null where <see cref="PlaceWord"/> is.</summary>
+    public string? PlaceNote { get; init; }
+
     /// <summary>
     /// For a craft on a small world: its place in the axes that turn with the world, in km from its center, on the measured shape. Latitude and longitude are then only for the text. Null on a
     /// planet or a large moon, where those say it all.
@@ -132,6 +138,32 @@ public static class LandingSites
 
     /// <summary>Viking 2's lander, from the same sources (Table 17; VIKING2-CREDITS.md).</summary>
     public static LandingSite VikingTwo { get; } = new(Mars, 47.668, 134.280, Utc(1976, 9, 3, 22, 37, 49, 870), "Utopia Planitia");
+
+    /// <summary>
+    /// Venera 7 on Venus: 5 S, 351 E, and 05:34:10 (NASA, "Beyond Earth", 2018, p. 93). The place was found from its radio signal alone; the published angle of its entry does not lead there
+    /// (VENERA7-CREDITS.md).
+    /// </summary>
+    public static LandingSite VeneraSeven { get; } = new(GroundFacts.VenusId, -5, 351, Utc(1970, 12, 15, 5, 34, 10), "Near the equator")
+    {
+        ShownDecimals = 0, PlaceWord = "uncertain", PlaceNote = "It was found from the lander's radio signal alone, and may be some hundred km off.",
+    };
+
+    /// <summary>
+    /// Venera 9 on Venus: the place in "Beyond Earth", p. 129, "within a 150-kilometer radius", and the time at Venus in NASA TM-75120, 08:08:23 Moscow time. NASA's 05:13:07 is when the signal
+    /// came to Earth.
+    /// </summary>
+    public static LandingSite VeneraNine { get; } = new(GroundFacts.VenusId, 31.01, 290.64, Utc(1975, 10, 22, 5, 8, 23), "Near Beta Regio") { PlaceWord = "approximate", PlaceNote = VenusNote };
+
+    /// <summary>Venera 10 on Venus, from the same two sources: 08:12:11 Moscow time; NASA's 05:17:06 is when the signal came.</summary>
+    public static LandingSite VeneraTen { get; } = new(GroundFacts.VenusId, 15.42, 291.51, Utc(1975, 10, 25, 5, 12, 11), "Southeast of Beta Regio") { PlaceWord = "approximate", PlaceNote = VenusNote };
+
+    /// <summary>Venera 13 on Venus: place and time from "Beyond Earth", p. 157. The time is probably that of the signal on Earth, 3.7 minutes later than at Venus.</summary>
+    public static LandingSite VeneraThirteen { get; } = new(GroundFacts.VenusId, -7.55, 303.69, Utc(1982, 3, 1, 3, 57, 21), "East of Phoebe Regio") { PlaceWord = "approximate", PlaceNote = VenusNote };
+
+    /// <summary>Venera 14 on Venus: "Beyond Earth", p. 158, which prints March 3 by mistake: it was March 5 (NASA TM-77198 and others; VENERA14-CREDITS.md). The time as for Venera 13.</summary>
+    public static LandingSite VeneraFourteen { get; } = new(GroundFacts.VenusId, -13.055, 310.19, Utc(1982, 3, 5, 7, 0, 11), "East of Phoebe Regio") { PlaceWord = "approximate", PlaceNote = VenusNote };
+
+    private const string VenusNote = "It is known to about 150 km.";
 
     /// <summary>
     /// Huygens on Titan: the place published in 2011 on today's map of Titan, planetocentric, on AstroCore's rotation of Titan (IAU 2009/2015), and the

@@ -20,9 +20,9 @@ KNOWN = [("Phoenix", "mars", -84, MARS, "2007-08-04T09:26:34", "2008-05-25T23:38
          ("Perseverance", "mars", -168, MARS, "2020-07-30T11:50", "2021-02-18T20:43:49"), ("InSight", "mars", -189, MARS, "2018-05-05T11:05", "2018-11-26T19:44:52"),
          ("Curiosity", "mars", -76, MARS, "2011-11-26T15:02", "2012-08-06T05:17:57"), ("Akatsuki", "akatsuki", -5, VENUS, "2010-05-20T21:58", "2010-12-06T23:49"),
          ("Mariner 2", "mariner2", -2, VENUS, "1962-08-27T06:53", "1962-12-14T19:59"), ("Venus Express", None, None, VENUS, "2005-11-09T03:33", "2006-04-11T07:10")]
-# (name, launch, entry, latitude, east longitude of the landing, the published angle: NTRS 20120006657)
-LANDERS = [("Venera 7", "1970-08-17T05:38", "1970-12-15T04:59", -5, 351, 65), ("Venera 9", "1975-06-08T02:38", "1975-10-22T03:58", 31.01, 290.64, 20.5),
-           ("Venera 10", "1975-06-14T03:00", "1975-10-25T04:02", 15.42, 291.51, 23), ("Venera 13", "1981-10-30T06:04", "1982-03-01T02:55", -7.55, 303.69, 19.5),
+# (name, launch, entry, latitude, east longitude of the landing, the published angle: NTRS 20120006657; Venera 9 and 10: NASA TM-75120)
+LANDERS = [("Venera 7", "1970-08-17T05:38", "1970-12-15T04:59", -5, 351, 65), ("Venera 9", "1975-06-08T02:38", "1975-10-22T03:53:50", 31.01, 290.64, 20.5),
+           ("Venera 10", "1975-06-14T03:00", "1975-10-25T03:55:33", 15.42, 291.51, 22.2), ("Venera 13", "1981-10-30T06:04", "1982-03-01T02:55", -7.55, 303.69, 19.5),
            ("Venera 14", "1981-11-04T05:31", "1982-03-05T05:53", -13.055, 310.19, 19.5), ("Vega 1", "1984-12-15T09:16", "1985-06-11T02:06", 8.1, 176.7, 18.2),
            ("Vega 2", "1984-12-21T09:14", "1985-06-15T02:06", -7.2, 179.4, 19.1)]
 
@@ -89,6 +89,32 @@ def dates_alone():
 
 
 @functools.lru_cache
+def one_fall():
+    """One fall from the place a day after the launch to that a day before the arrival, under all the planets' pull and with no course correction, against the known path: {name: (worst km, part of
+    the way)}, for the craft that went to Venus. So the Veneras' way there is worked out."""
+    found = {}
+    for name, file, craft, target, launch, arrival in KNOWN:
+        if target != VENUS:
+            continue
+        t0, t1 = sg.et(launch) + DAY, sg.et(arrival) - DAY
+        if file is None:
+            t, true = known_path(file, craft)
+            inside = (t >= t0) & (t <= t1)
+            t, true = t[inside], true[inside]
+        else:
+            track, app = known_path(file, craft)
+            t, true = np.linspace(t0, t1, 150), []
+            for s in t:
+                km, piece = base.evaluate(track, base.jd_of(s))
+                true.append(km + app(piece[2], base.jd_of(s)))
+            true = np.array(true)
+        way, _ = sg.join(t[0], np.r_[true[0], sg.lambert(true[0], true[-1], t[-1] - t[0])], [t[0]], t[-1], true[-1], 1)
+        worst = float(np.linalg.norm(way.at(t) - true, axis=1).max())
+        found[name] = (worst, worst / float(np.linalg.norm(np.diff(true, axis=0), axis=1).sum()))
+    return found
+
+
+@functools.lru_cache
 def entries():
     """{name: (speed, angle, published angle)} at the top of the air of Venus."""
     found = {}
@@ -110,6 +136,7 @@ def main():
     a, e, tilt = mariner4_before_mars(-2_209.2, 6.9753)
     doc["mariner4BeforeMars"] = dict(aKm=round(a), e=round(e, 5), tiltDeg=round(tilt, 4), table3=dict(aKm=190_929_830, e=0.22750, tiltDeg=0.1257))
     doc["datesAlone"] = {n: dict(worstKm=round(km), percentOfTheWay=round(100 * part, 3)) for n, (km, part) in dates_alone().items()}
+    doc["oneFall"] = {n: dict(worstKm=100 * round(km / 100), percentOfTheWay=round(100 * part, 3)) for n, (km, part) in one_fall().items()}
     doc["entries"] = {n: dict(kmPerSecond=round(s, 2), degrees=round(d, 1), published=p) for n, (s, d, p) in entries().items()}
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(doc, f, indent=1)

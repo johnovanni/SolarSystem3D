@@ -13,7 +13,7 @@ namespace SolarSystem3D.Core.Missions;
 /// <param name="NearGroundKm">Below this height above the body that it lands on, a craft is coming down, and the camera may come nearer.</param>
 public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeconds, double AtmosphereTopKm, double NearGroundKm)
 {
-    public const string MarsId = "499", TitanId = "606", JupiterId = "599", EarthId = "399", MoonId = "301";
+    public const string MarsId = "499", TitanId = "606", JupiterId = "599", EarthId = "399", MoonId = "301", VenusId = "299";
 
     /// <summary>A Mars day (a sol), the time from noon to noon at one place on Mars.</summary>
     private const double MarsDaySeconds = 88_775.244;
@@ -37,6 +37,16 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     /// </summary>
     private static readonly GroundFacts Moon = new(MoonId, "Moon", 29.530589 * 86_400, 31.5, 20) { ClockStopSeconds = 86_400 };
 
+    /// <summary>Venus's sidereal year, in days (NASA's Venus fact sheet).</summary>
+    private const double VenusYearDays = 224.701;
+
+    /// <summary>
+    /// Venus turns backward, once in 243 days, against its way around the Sun: so noon comes back sooner, after 116.75 days, and the Sun rises in the west. The air: Venera 7's entry is counted
+    /// from 135 km (NASA), the others' from 125, and half a kilometer more, as for Mars. After a landing the clock stops one Earth day later, as on the Moon: the landers lived for an hour or two.
+    /// </summary>
+    private static readonly GroundFacts Venus = new(VenusId, "Venus",
+        86_400 / (Math.Abs(BodyRotations.Venus.Elements.W.C1) / 360 + 1 / VenusYearDays), 135.5, 1_000) { ClockStopSeconds = 86_400, TurnsBackward = true };
+
     /// <summary>
     /// Titan turns once in 360 / 22.5769768 days (AstroCore's rotation, IAU 2009/2015) and is carried around the Sun with Saturn in the same direction,
     /// so the Sun comes back to the same place in its sky a little later than that: 15.969 days.
@@ -48,7 +58,7 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     private static readonly GroundFacts Jupiter = new(JupiterId, "Jupiter",
         86_400 / (BodyRotations.Jupiter.Elements.W.C1 / 360 - 1 / JupiterYearDays), 450.5, 1_500);
 
-    /// <summary>The facts of a body a craft can come down on: Mars ("499"), Earth ("399"), the Moon ("301"), Titan ("606"), Jupiter ("599") or a small world. Throws <see cref="ArgumentException"/> for any other.</summary>
+    /// <summary>The facts of a body a craft can come down on: Mars ("499"), Earth ("399"), the Moon ("301"), Venus ("299"), Titan ("606"), Jupiter ("599") or a small world. Throws <see cref="ArgumentException"/> for any other.</summary>
     public static GroundFacts For(string bodyId) => TryFor(bodyId) ?? throw new ArgumentException($"No craft in the app lands on {bodyId}.", nameof(bodyId));
 
     /// <summary>The same for a landing: how long a comet takes to turn changes over the years, so it is the turn about the time of the touchdown that counts.</summary>
@@ -66,6 +76,7 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
         MarsId => Mars,
         EarthId => Earth,
         MoonId => Moon,
+        VenusId => Venus,
         TitanId => Titan,
         JupiterId => Jupiter,
         _ => Small.GetOrAdd(bodyId, id => OfSmallWorld(id, AstroTime.J2000)),
@@ -77,10 +88,13 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
     private static GroundFacts? OfSmallWorld(string bodyId, double jdTT) => ViewLimits.IsSmall(bodyId, out var world) && world.Spin is { } spin
         ? new(bodyId, world.Name, 86_400 * TimeLapse.TurnDays(spin, jdTT), 0, ViewLimits.For(bodyId, 0).NearGroundKm) { IsSmallWorld = true } : null;
 
-    /// <summary>How long after a landing the automatic speed stops the clock (<see cref="MissionPace.StopAfter"/>): a local day, or one Earth day on the Moon.</summary>
+    /// <summary>How long after a landing the automatic speed stops the clock (<see cref="MissionPace.StopAfter"/>): a local day, or one Earth day on the Moon and on Venus.</summary>
     public double ClockStopSeconds { get => _clockStop ?? SolarDaySeconds; private init => _clockStop = value; }
 
     private readonly double? _clockStop;
+
+    /// <summary>Whether the body turns against its way around the Sun, as Venus does: the Sun then rises in the west, and it is later the farther west a place is.</summary>
+    private bool TurnsBackward { get; init; }
 
     /// <summary>What a local day is called: "lunar" on the Moon, else the body's name, as in "a Mars day".</summary>
     private string DayName => BodyId == MoonId ? "lunar" : Name;
@@ -96,10 +110,11 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
 
     /// <summary>
     /// <see cref="GroundRate"/> in words, for the speed bar: "one hour a second" on Mars, and on Titan, where a day is 16 Earth days long,
-    /// "15.5 hours a second" (55,951 seconds a second, rounded to a tenth of an hour).
+    /// "15.5 hours a second" (55,951 seconds a second, rounded to a tenth of an hour). On Venus "4.7 days a second".
     /// </summary>
     public string GroundRateWords => BodyId == MarsId ? "one hour a second"
         : GroundRate < 3600 ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{GroundRate / 60:0} minutes a second")
+        : GroundRate >= 2 * 86_400 ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{GroundRate / 86_400:0.#} days a second")
         : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{GroundRate / 3600:0.#} hours a second");
 
     /// <summary>
@@ -114,21 +129,21 @@ public sealed record GroundFacts(string BodyId, string Name, double SolarDaySeco
         if (BodyId == MarsId) return MissionFacts.LocalMeanSolarHours(site.EastLongitudeDeg, jdTT);
         var sun = site.AxesAt(jdTT).Transpose() * -bodyFromSunAu; // in the axes that turn with the body
         double belowTheSunDeg = Math.Atan2(sun.Y, sun.X) / Frames.Deg;
-        double hours = (12 + (site.EastLongitudeDeg - belowTheSunDeg) / 15) % 24;
+        double hours = (12 + (TurnsBackward ? -1 : 1) * (site.EastLongitudeDeg - belowTheSunDeg) / 15) % 24;
         return hours < 0 ? hours + 24 : hours;
     }
 
     /// <summary>How the local time is called on this ground, after the time itself.</summary>
     internal string LocalTimeWords => IsSmallWorld ? "by the Sun, a turn in 24 hours" : BodyId == MarsId ? "local mean solar time" : BodyId == EarthId ? "by the Sun" : $"by the Sun, a {DayName} day in 24 hours";
 
-    /// <summary>How long a local day is, for a message: nothing for a day about as long as Earth's, otherwise " (16 Earth days)".</summary>
-    internal string DayLengthWords => IsSmallWorld ? $" ({TimeLapse.Hours(SolarDaySeconds / 3600)})" : IsLikeEarths ? "" : $" ({EarthDays:0.#} Earth days)";
+    /// <summary>How long a local day is, for a message: nothing for a day about as long as Earth's, or where the clock stops one Earth day after a landing, otherwise " (16 Earth days)".</summary>
+    internal string DayLengthWords => _clockStop is not null ? "" : IsSmallWorld ? $" ({TimeLapse.Hours(SolarDaySeconds / 3600)})" : IsLikeEarths ? "" : $" ({EarthDays:0.#} Earth days)";
 
     /// <summary>The label of the local time in the facts: "Local time there", and where a day is not near an Earth day, how long it is.</summary>
     internal string LocalTimeLabel => IsSmallWorld ? $"Local time there ({Name} turns in {TimeLapse.Hours(SolarDaySeconds / 3600)})" : IsLikeEarths ? "Local time there" : $"Local time there (a {DayName} day is {EarthDays:0.#} Earth days)";
 
-    /// <summary>A local day for a message: "one Mars day", "one turn of comet 67P".</summary>
-    internal string OneDayWords => IsSmallWorld ? $"one turn of {TimeLapse.InText(SmallWorlds.SmallWorldCatalog.TryGet(BodyId, out var world) ? world : null)}" : BodyId == EarthId ? "a day" : $"one {DayName} day";
+    /// <summary>A local day for a message: "one Mars day", "one turn of comet 67P". It says after what time the clock stops: "one Earth day" on the Moon and on Venus.</summary>
+    internal string OneDayWords => _clockStop is not null ? "one Earth day" : IsSmallWorld ? $"one turn of {TimeLapse.InText(SmallWorlds.SmallWorldCatalog.TryGet(BodyId, out var world) ? world : null)}" : BodyId == EarthId ? "a day" : $"one {DayName} day";
 
     private bool IsLikeEarths => SolarDaySeconds < 2 * 86_400;
 

@@ -355,7 +355,8 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         var site = Site!;
         var ground = GroundFacts.For(site);
         int minutes = (int)Math.Floor(LocalHours * 60);
-        string accuracy = ground.IsSmallWorld || !site.IsPublished ? "It turns with " + Called(Nearest.Body) + "."
+        string accuracy = site.PlaceNote is { } note ? $"The marker is at the published landing place, and it turns with {Called(Nearest.Body)}. {note}"
+            : ground.IsSmallWorld || !site.IsPublished ? "It turns with " + Called(Nearest.Body) + "."
             : "The marker is within 1 km of the published landing place, and it turns with " + Called(Nearest.Body) + ".";
         string Degrees(double deg) => deg.ToString("F" + site.ShownDecimals.ToString(Inv), Inv) + "°";
         var rows = new List<(string, string)>();
@@ -363,7 +364,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         if (ground.IsSmallWorld) rows.Add(("Where", $"On {Called(Nearest.Body)}"));
         rows.AddRange(
         [
-            ("Landing place", !site.IsPlaceKnown ? $"{site.Place} (the exact place was not published)" : $"{site.Place}, {Degrees(Math.Abs(site.LatitudeDeg))} {(site.LatitudeDeg < 0 ? "S" : "N")}, {Degrees(site.EastLongitudeDeg)} E"),
+            ("Landing place", !site.IsPlaceKnown ? $"{site.Place} (the exact place was not published)" : $"{site.Place}, {Degrees(Math.Abs(site.LatitudeDeg))} {(site.LatitudeDeg < 0 ? "S" : "N")}, {Degrees(site.EastLongitudeDeg)} E{(site.PlaceWord is { } word ? $" ({word})" : "")}"),
             ("On the surface since", string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, {site.TouchdownUtc:HH:mm} UTC")),
             (ground.LocalTimeLabel, string.Create(Inv, $"{minutes / 60 % 24:00}:{minutes % 60:00}, {ground.LocalTimeWords}")),
             ("Distance from Earth", Distance(EarthKm)),

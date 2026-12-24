@@ -15,7 +15,7 @@
 | Vega 1 and 2 at Venus | J. Ellis and T. McElrath, JPL TDA Progress Report 42-93 (1988), Table 3, [page](https://ipnpr.jpl.nasa.gov/progress_report/42-93/93Y.html) | The orbit past Venus, to 7 figures; stated error 4 to 6 km | Yes: **Soviet range and Doppler (IKI)** with NASA's radio telescopes |
 | Vega 1 and 2 at Halley | NAIF `VEGA/kernels/spk/vega.1-17.04.1984.bsp` | Both craft and the comet, 1986-03-01 to 03-17, by Don Yeomans (JPL) | The file does not say, so dashed |
 | Vega 1 between | NAIF `VEGA/misc/ducma/vega1_tr.res` | Hourly places, July to November 1985, in the plane of its orbit only | Not stated. Used as a check |
-| Venera 7, 9, 10, 13, 14 | [Beyond Earth](https://www.nasa.gov/wp-content/uploads/2018/09/beyond-earth-tagged.pdf) (NASA, 2018) | Launch, course corrections, landing times and places | No path was found |
+| Venera 7, 9, 10, 13, 14 | [Beyond Earth](https://www.nasa.gov/wp-content/uploads/2018/09/beyond-earth-tagged.pdf) (NASA, 2018) | Launch, course corrections, landing times and places | No path was found. For Venera 9 and 10 the flight controllers' own paper has the times and the first orbits: see "Found while building part 2" |
 | Entry angles | [NTRS 20120006657](https://ntrs.nasa.gov/api/citations/20120006657/downloads/20120006657.pdf) | Angle and speed of entry of all seven Soviet landers | A check |
 
 Not found: a path of any Venera, in JPL Horizons, NAIF or SPDF, or in searches in Russian. Not reached from here: the Keldysh Institute (keldysh.ru) and Lavochkin
@@ -91,3 +91,24 @@ To be entered in `scientific-inconsistencies.md` when each mission is built.
 - **Venera 10's landing:** 05:17 UT, and 02:17 in one list.
 - **Landing places:** Vega 1 at 8.1° N, 176.7° E or 7.5° N, 177.7° E; Vega 2 at 7.2° S, 179.4° E, or 8.5° S, 164.5° E, or 7.1° S, 177.7° E.
 - **Mariner 4's nearest point:** 01:00:57 and 9,846 km up in Beyond Earth; 01:00:58 and 13,201 km from the center in JPL's report, about 9,810 km up.
+
+## Found while building part 2
+
+**The orbits of Venera 9 and 10 are printed after all:** S. K. Abramovich and others, "Trajectory and Guidance Parameters in Flight Control of the Venera 9 and Venera 10 Spacecraft", NASA TM-75120 (1977),
+[page](https://ntrs.nasa.gov/citations/19770020229), translated from Kosmicheskiye Issledovaniya 14 (1976), 667-673. It has the times of the way to Venus, of the entries and landings, and each orbit in full, with which way it
+points. So both orbits are drawn, dashed, and the choice "in orbit, orbit not drawn" is not needed.
+
+What was checked, and not put in:
+
+| | Venera 9 | Venera 10 |
+|---|---|---|
+| Angle between the way in and the plane of the printed orbit | 0.0 degrees | 0.2 degrees |
+| The turn away from the lander, here and in the paper | 248.6 and 247.3 m/s | 243.3 and 242.2 m/s |
+| The burn into orbit, here and in the paper | 999 and 922.7 m/s | 951 and 976.5 m/s |
+| Below level at the top of the air, here and published | 19.7 and 20.5 degrees | 21.3 and 22.2 degrees |
+| Baikonur's distance from the plane of departure at the launch | 0.4 degrees | 0.4 degrees |
+
+The way to Venus is one fall from Earth to the top of the air, without the small course corrections. The same method, on three craft whose paths are known, was off by at most 55,100 km (Akatsuki),
+282,600 km (Mariner 2) and 22,300 km (Venus Express) (`tools/missions/sun-method.json`, "oneFall").
+
+Still not found: a tracked path of any Venera, the paths of the mother ships of Venera 13 and 14, the second at which those two met the air, and a page that prints the pole of Venus of 1970.

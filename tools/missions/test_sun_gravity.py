@@ -59,6 +59,43 @@ def test_dates_alone_within_limit():
         check(part < 0.003, f"{name}: worst {km:,.0f} km, {100 * part:.2f}% of its way")
 
 
+def test_one_fall_to_venus():
+    """One fall with no course correction, against the three known craft that went to Venus."""
+    for name, (km, part) in measure.one_fall().items():
+        check(part < 0.003, f"{name}: worst {km:,.0f} km, {100 * part:.3f}% of its way")
+
+
+def test_departure_passes_over_baikonur():
+    """The way out keeps its speed far from Earth, starts at the height given, and its plane has the tilt and passes over the pad."""
+    t, leaving = sg.et("1975-06-08T04:12"), np.array([-2.0, 1.5, 1.7])
+    for lifted in ("1975-06-08T02:38", "1975-06-08T14:38"):
+        state, pad, other = sg.departure(t, leaving, sg.et(lifted))
+        s = state - sg.body(sg.EARTH, t)
+        q = sg.sp.prop2b(sg.GM[sg.EARTH], s, 400 * sg.DAY)
+        h = np.cross(s[:3], s[3:])
+        tilt = np.degrees(np.arccos(h @ sg.sp.pxform("IAU_EARTH", "ECLIPJ2000", t)[:, 2] / np.linalg.norm(h)))
+        check(np.linalg.norm(q[3:] - leaving) < 0.02 and abs(np.linalg.norm(s[:3]) - 6578) < 1e-6 and abs(tilt - 51.5) < 0.01 and pad <= other, f"off by {np.linalg.norm(q[3:] - leaving):.4f} km/s; tilt {tilt:.2f}; {pad:.1f} and {other:.1f} degrees off the pad")
+
+
+def test_the_air_slows_a_lander_as_published():
+    """Venera 9: 10.7 km/s at 20.5 degrees, then 250 m/s at 65 km, and at most about 150 g (NTRS 20120006657; NASA's history)."""
+    rows, most = sg.brake(10.7, 20.5, 367)
+    check(abs(rows[-1, 1] - 65) < 1.5 and abs(most - 150) < 15, f"slow {rows[-1, 1]:.1f} km up after {rows[-1, 0]:.0f} s; at most {most:.0f} g")
+    slower, _ = sg.brake(10.7, 20.5, 677)
+    check(slower[-1, 1] < rows[-1, 1], f"a heavier ball comes deeper: {slower[-1, 1]:.1f} km")
+
+
+def test_venera_10_flies_in_the_plane_of_its_orbit():
+    """The orbit that the paper prints holds the way in, with the pole of Venus of 1970 and not with today's."""
+    t = sg.et("1975-10-25T03:02:19")
+    state = sg.orbit_state(sg.VENUS, 7_716, 0.8791, 29.5, 107 + 5 / 60, 278 + 10 / 60, t, "Venus", t) - sg.body(sg.VENUS, t)
+    h = np.cross(state[:3], state[3:])
+    t0, t1 = sg.et("1975-06-14T04:30:06"), sg.et("1975-10-25T03:55:33")
+    v = sg.sp.prop2b(sg.GM[sg.SUN], sg.between(sg.EARTH, t0, sg.VENUS, t1), t1 - t0)[3:] - sg.body(sg.VENUS, t1)[3:]
+    off = np.degrees(np.arcsin(abs(h @ v) / np.linalg.norm(h) / np.linalg.norm(v)))
+    check(off < 1, f"{off:.2f} degrees")
+
+
 def test_entry_angles():
     """The dates and the landing place alone give the angle at which each lander met the air of Venus."""
     for name, (speed, angle, published) in measure.entries().items():

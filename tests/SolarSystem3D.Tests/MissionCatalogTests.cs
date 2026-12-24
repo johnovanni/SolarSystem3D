@@ -139,6 +139,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "First science pass" or "Io again" or "Latest pass in the tracking" => TimeSpan.FromHours(3), // Juno
                 "Pluto" => TimeSpan.FromDays(1.5), // New Horizons
                 "Mercury" or "Mercury again" or "Mercury, the third time" => TimeSpan.FromDays(1.5), // MESSENGER
+                "Into orbit" when m.Id is "venera-9" or "venera-10" => TimeSpan.FromMinutes(20), // 45 minutes before their landers meet the air
                 "Into orbit" when e.LookAtBodyId is "199" or "299" or "499" => TimeSpan.FromDays(1.5), // a planet, not a small world: MESSENGER, Akatsuki
                 "The first try" => TimeSpan.FromDays(1.5), // Akatsuki at Venus
                 "Mercury, the fourth time" or "Mercury, the fifth time" or "Mercury, the sixth time" => TimeSpan.FromDays(1.5), // BepiColombo
@@ -179,6 +180,8 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Landing" or "Last data" => TimeSpan.FromMinutes(10),
                 "Separation" or "The end" => TimeSpan.FromHours(1),
                 "Equinox" or "Photo of Earth" => TimeSpan.FromDays(1),
+                "Last signal" when m.Id.StartsWith("venera", StringComparison.Ordinal) => TimeSpan.FromMinutes(10),
+                "The orbiter's last months" => TimeSpan.FromDays(1),
                 "First soil" => TimeSpan.FromDays(1), // Viking
                 "The orbiter is shut down" when m.Id == "viking-1" => TimeSpan.Zero, // hidden then: its last 19 months of orbits are not drawn
                 "Orbit around Mars" => TimeSpan.Zero, // none: the craft is hidden for three months after it
@@ -310,7 +313,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("1962", "mariner-2")]
     [InlineData("first planet", "mariner-2")]
     [InlineData("messenger", "messenger")]
-    [InlineData("mercury", "mariner-2 magellan messenger akatsuki bepicolombo")] // the group is "Mercury and Venus"
+    [InlineData("mercury", "mariner-2 venera-7 venera-9 venera-10 venera-13 venera-14 magellan messenger akatsuki bepicolombo")] // the group is "Mercury and Venus"
     [InlineData("impact", "messenger")]
     public void SearchFindsTheMissionsToMercuryAndVenus(string text, string ids) =>
         Assert.Equal(ids, string.Join(' ', MissionCatalog.Search(text).Where(m => m.Group == "Mercury and Venus").Select(m => m.Id)));

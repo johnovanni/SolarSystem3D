@@ -333,11 +333,11 @@ public class RideCameraTests(ITestOutputHelper output)
             var craft = Spacecraft.For(m.Main, Bodies);
             var landing = new LandingView(m, craft);
             DateTime touchdown = m.Landing!.TouchdownUtc, entry = m.Events.Last(e => e.Utc < touchdown).Utc;
-            double radius = RadiusAu("499");
+            double radius = RadiusAu(m.Landing!.BodyId);
             CameraPose? View(DateTime utc, double scale = 1)
             {
                 double jd = AstroTime.ToJulianDayTT(utc);
-                return landing.At(jd, craft.RelativePositionAt(jd) - Bodies.PositionAt("499", jd), radius * scale, scale);
+                return landing.At(jd, craft.RelativePositionAt(jd) - Bodies.PositionAt(m.Landing!.BodyId, jd), radius * scale, scale);
             }
             bool ComingDown(DateTime utc) => landing.IsComingDown(AstroTime.ToJulianDayTT(utc));
 
@@ -354,8 +354,8 @@ public class RideCameraTests(ITestOutputHelper output)
             {
                 double jd = AstroTime.ToJulianDayTT(utc);
                 var view = View(utc)!.Value;
-                var eye = craft.RelativePositionAt(jd) - Bodies.PositionAt("499", jd) + view.Position;
-                lowest = Math.Min(lowest, SurfaceHeight.Km(Bodies.MajorBodies.Single(b => b.Id == "499"), Bodies.PositionAt("499", jd) + eye, utc));
+                var eye = craft.RelativePositionAt(jd) - Bodies.PositionAt(m.Landing!.BodyId, jd) + view.Position;
+                lowest = Math.Min(lowest, SurfaceHeight.Km(Bodies.MajorBodies.Single(b => b.Id == m.Landing!.BodyId), Bodies.PositionAt(m.Landing!.BodyId, jd) + eye, utc));
                 IsUnit(view.Up);
                 Assert.Equal(90, Angle(view.Up, view.Look), 1e-6);
                 if (last is { } before)
@@ -455,11 +455,11 @@ public class RideCameraTests(ITestOutputHelper output)
         {
             var landing = new LandingView(m, craft);
             DateTime touchdown = m.Landing!.TouchdownUtc, entry = m.Events.Last(e => e.Utc < touchdown).Utc;
-            Vector3d At(double jd) => craft.RelativePositionAt(jd) - craft.BodyPositionAt("499", jd);
+            Vector3d At(double jd) => craft.RelativePositionAt(jd) - craft.BodyPositionAt(m.Landing!.BodyId, jd);
             CameraPose View(DateTime utc)
             {
                 double jd = AstroTime.ToJulianDayTT(utc);
-                var view = landing.At(jd, At(jd), RadiusAu("499"), 1)!.Value;
+                var view = landing.At(jd, At(jd), RadiusAu(m.Landing!.BodyId), 1)!.Value;
                 foreach (var v in new[] { view.Position, view.Look, view.Up }) Assert.True(double.IsFinite(v.X + v.Y + v.Z), $"{name} at {utc:u}: {v}");
                 Assert.InRange(view.Look.Length * AuKm, 499.9, 40_000);
                 return view;

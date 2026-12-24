@@ -856,10 +856,11 @@ public class MissionsViewModelTests(ITestOutputHelper output)
             missions.StartCommand.Execute(m);
             vm.Clock.Utc = m.Landing!.TouchdownUtc.AddHours(-1);
             RunToTheStop(vm);
-            Assert.True(vm.Clock.Utc == m.Landing.TouchdownUtc.AddSeconds(GroundFacts.For(m.Landing).SolarDaySeconds), m.Name);
+            double day = m.Landing.BodyId == "299" ? 86_400 : GroundFacts.For(m.Landing).SolarDaySeconds; // a day of Venus is 117 of ours: there it stops after one Earth day
+            Assert.True(vm.Clock.Utc == m.Landing.TouchdownUtc.AddSeconds(day), m.Name);
             Assert.False(vm.Clock.IsRunning, m.Name);
 
-            vm.Clock.Utc = m.Landing.TouchdownUtc.AddSeconds(GroundFacts.For(m.Landing).SolarDaySeconds).AddMinutes(1);
+            vm.Clock.Utc = m.Landing.TouchdownUtc.AddSeconds(day).AddMinutes(1);
             vm.Clock.IsRunning = true;
             vm.Clock.Advance(TimeSpan.FromSeconds(0.5));
             Assert.True(vm.Clock.IsRunning, m.Name);

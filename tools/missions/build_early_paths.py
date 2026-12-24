@@ -13,7 +13,7 @@ These paths were never archived whole. What is missing is worked out from the nu
 the known course corrections its speed changes by the least that makes both ends meet. The pages are in docs/research/early-planet-reports/, the study in
 docs/research/2026-12-23-early-planets-sources.md. What this shares with other missions (joining, fitting, writing) is in small_worlds.py.
 """
-import functools, os, sys
+import functools, json, os, sys
 
 import numpy as np
 import spiceypy as sp
@@ -23,7 +23,7 @@ import build_mars_paths as mars
 import small_worlds as sw
 import sun_gravity as sg
 from build_inner_paths import fitted, longest
-from build_paths import CALCULATED, EARTH, NAIF, SUN, TRACKED, text_of
+from build_paths import CALCULATED, EARTH, NAIF, SUN, TRACKED, jd_of, piece_at, text_of
 from small_worlds import Place, Spk, utc, utc_text
 
 MARS = 499
@@ -542,7 +542,315 @@ VIKINGS = [
            AIR=[(11_495, 77.69, 43.258, 233.944), (11_553, 29.80, 45.791, 229.507), (11_606, 24.71, 46.758, 227.597), (11_791.8, 3.12, 47.638, 225.715), (11_856, -1.23, 47.647, 225.683), (11_900.87, -2.8, 47.646, 225.680)]),
 ]
 
-MISSIONS = {m.key: m for m in (Mariner4(), *VIKINGS)}
+# ---- the Veneras
+
+class AirFall:
+    """A lander's fall through the air of Venus. First the braking, worked out from the drag (sun_gravity.brake); then slow, straight down, as fast as the thickness of the air allows, on the parachutes and
+    after them without. How long each part takes is as published. The wind, which carried the landers some tens of km, is left out."""
+    file = "worked out"
+
+    def __init__(self, enters, state, rows, down, site, loose):
+        """state: at the top of the air, from the center of Venus. rows: of sg.brake. site: (latitude, east longitude). loose: (height in km where the parachutes are let go, seconds before the
+        landing or None, the speed at the ground in m/s) or None for a craft on its parachute to the end."""
+        self.enters, self.down = enters, down
+        self.first = self.axes(enters) @ state[:3] / np.linalg.norm(state[:3])
+        site = sp.latrec(1, *np.radians([site[1], site[0]]))
+        axis = np.cross(self.first, site)
+        self.gone = float(np.arctan2(np.linalg.norm(axis), self.first @ site))
+        self.across = np.cross(axis / np.linalg.norm(axis), self.first)
+        slow = rows[-1]
+        self.slow = float(slow[0]), float(slow[1])
+
+        def falls(top, low):
+            """(heights, the time to each at 1 m/s at the ground): the speed goes with one over the root of the air's density."""
+            h = np.linspace(top, low, 41)
+            each = 1000 * np.sqrt(sg.venus_air((h[1:] + h[:-1]) / 2) / sg.venus_air(0)) * -np.diff(h)
+            return h, np.r_[0, np.cumsum(each)]
+        left, points = down - enters - slow[0], [(r[0], r[1]) for r in rows[:-1:5]]
+        if loose:
+            km, before, speed = loose
+            h, s = falls(km, 0)
+            before = before or s[-1] / speed
+            up, su = falls(slow[1], km)
+            points += [*zip(slow[0] + su * (left - before) / su[-1], up), *zip(down - enters - before + s[1:] * before / s[-1], h[1:])]
+            self.speeds = 1000 * (slow[1] - km) / (left - before), s[-1] / before, before
+        else:
+            h, s = falls(slow[1], 0)
+            points += [*zip(slow[0] + s * left / s[-1], h)]
+            self.speeds = 1000 * slow[1] / left, s[-1] / left, left
+        self.height = mars.curve(points, first=(rows[1][1] - rows[0][1]) / (rows[1][0] - rows[0][0]), last=-self.speeds[1] / 1000)
+        turns = [(r[0], r[2] * self.gone / slow[2]) for r in rows[::5]]
+        self.angle = mars.curve([*turns, (slow[0] + 60, self.gone * (1 + 1e-9))] if turns[-1][0] < slow[0] + 59 else turns, first=rows[1][2] / rows[1][0], last=0.0)
+        self.ends = slow[0] + 60
+
+    @staticmethod
+    def axes(t):
+        return sp.pxform("ECLIPJ2000", "IAU_VENUS", t)
+
+    def edges(self):
+        return []
+
+    def at(self, t, center, first, last):
+        sg.load()
+        out = []
+        for s in np.atleast_1d(np.asarray(t, float)):
+            u = s - self.enters
+            a = float(self.angle(min(u, self.ends)))
+            out.append(self.axes(s).T @ ((sg.VENUS_KM + float(self.height(u))) * (np.cos(a) * self.first + np.sin(a) * self.across)))
+        return np.array(out)
+
+
+class Venera:
+    """Worked out from Earth to the ground: from the published times and the landing place, and for Venera 9 and 10 from the orbits that their flight controllers printed (NASA TM-75120)."""
+    PARTS = 2 * DAY                              # the lander is let go this long before it meets the air
+    BURN_SECONDS, ENGINE_DOWN = 160, -25.0       # the burn into orbit: how long is worked out from the engine's push and the craft's mass; its angle to the horizon is the middle of the paper's
+    NEAR_KM, AIR_KM = 0.1, 0.02                  # how closely the paths beside Venus are fitted
+    ORBIT = TIMES = None
+    # Said of Venera 9 and 10, and other for the rest
+    SPEED, MOST, SLOWED = "10.7 km/s", "150 to 170 g", "65 km up"
+    DOWN = "on its parachutes to 50 km, and then without them for 55 minutes, as published."
+    PLACE = ""
+
+    def __init__(self, number, **facts):
+        self.number, self.key = number, f"venera{number}"
+        self.__dict__.update(facts)
+        self.place = Place(self.key, 6_000_000)
+        self.place.tool = f"build_early_paths.py {self.key}"
+
+    def fetch(self):
+        self.place.download({})
+
+    @functools.lru_cache
+    def cruise(self):
+        """One fall from Earth to the top of the air of Venus: (path, state at the top of the air, facts). The small course corrections on the way are not in it."""
+        sg.load()
+        t0, te = utc(self.INJECTED), utc(self.ENTERS)
+        ts = te - self.PARTS
+        lifted = utc(self.LIFTED)
+        s = sg.between(EARTH, t0, sg.VENUS, te)
+        leaving = s[3:] - sg.body(EARTH, t0)[3:]
+        arriving = sp.prop2b(sg.GM[SUN], s, te - t0)[3:] - sg.body(sg.VENUS, te)[3:]
+        flown = lambda x: sg.fall(t0, sg.departure(t0, x, lifted)[0], ts)
+        for _ in range(12):
+            speed, angle, state, rows, most = sg.way_in(*self.SITE, te, arriving, self.LOAD_KG, self.TOP_KM)
+            last = sg.fall(te, state + sg.body(sg.VENUS, te), ts)
+            want = last.state(ts)
+            for _ in range(10):
+                path = flown(leaving)
+                miss = path.state(ts)[:3] - want[:3]
+                if np.linalg.norm(miss) < 0.05:
+                    break
+                leaving = leaving - np.linalg.solve(np.array([(flown(leaving + h).state(ts)[:3] - miss - want[:3]) / 1e-5 for h in 1e-5 * np.eye(3)]).T, miss)
+            off = path.state(ts)[3:] - want[3:]
+            if np.linalg.norm(off) < 1e-6:
+                break
+            arriving = arriving + off
+        else:
+            raise SystemExit("No way to Venus found")
+        _, pad, other = sg.departure(t0, leaving, lifted)
+        # where the way in would pass the center of Venus without its pull, in the paper's axes (page 4), with the first one the other way round
+        q = last.state(te - 1.5 * DAY) - sg.body(sg.VENUS, te - 1.5 * DAY)
+        r, v, gm = q[:3], q[3:], sg.GM[sg.VENUS]
+        h = np.cross(r, v)
+        e = np.cross(v, h) / gm - r / np.linalg.norm(r)
+        size, h1 = np.linalg.norm(e), h / np.linalg.norm(h)
+        inward = (e / size + np.sqrt(size ** 2 - 1) * np.cross(h1, e / size)) / size
+        aside = np.linalg.norm(h) / np.sqrt(v @ v - 2 * gm / np.linalg.norm(r)) * np.cross(inward, h1)
+        eta = np.cross(inward, -sg.body(sg.VENUS, te)[:3])
+        eta /= np.linalg.norm(eta)
+        facts = dict(aim=(-float(aside @ np.cross(inward, eta)), float(aside @ eta)), speed=speed, angle=angle, most=most, slow=rows[-1], pad=pad, other=other, along=float(np.degrees(rows[-1][2])) * np.pi / 180 * sg.VENUS_KM, leaves=float(np.linalg.norm(leaving)))
+        return sg.Chain([path, last]), state, rows, facts
+
+    @functools.lru_cache
+    def fall(self):
+        _, state, rows, _ = self.cruise()
+        return AirFall(utc(self.ENTERS), state, rows, utc(self.LANDED), self.SITE, self.LOOSE)
+
+    @functools.lru_cache
+    def into_orbit(self):
+        """The turn away from the lander, the pass of Venus, the burn into orbit and the printed orbit after it: (rows, facts)."""
+        way, *_ = self.cruise()
+        a, e, tilt, node, peri, low = self.ORBIT
+        low, ts, end = utc(low), utc(self.ENTERS) - self.PARTS, utc(self.ORBIT_END)
+        printed = sg.orbit_state(sg.VENUS, a * (1 - e), e, tilt, node, peri, low, "Venus", low)
+        near = sg.Chain([sg.fall(low, printed, low - 1800), sg.fall(low, printed, low + 3600)])
+        start = way.state(ts)
+        venus = lambda t: sg.body(sg.VENUS, t)
+        around = np.cross((printed - venus(low))[:3], (printed - venus(low))[3:])
+        around /= np.linalg.norm(around)
+        guess = [None]
+
+        def turned(t):
+            """The turn at ts that leads to the orbit's place at t."""
+            goal = near.state(t)
+            if guess[0] is None:
+                r1, r2 = (start - venus(ts))[:3], (goal - venus(t))[:3]
+                x = r1 / np.linalg.norm(r1)
+                m = np.array([x, np.cross(around, x), around])
+                guess[0] = m.T @ sg.lambert(m @ r1, m @ r2, t - ts, sg.GM[sg.VENUS]) - (start - venus(ts))[3:]
+            path, burns = None, guess[0]
+            fly = lambda b: sg.fall(ts, start + np.r_[np.zeros(3), b], t)
+            for _ in range(10):
+                path = fly(burns)
+                miss = path.state(t)[:3] - goal[:3]
+                if np.linalg.norm(miss) < 0.01:
+                    break
+                burns = burns - np.linalg.solve(np.array([(fly(burns + h).state(t)[:3] - miss - goal[:3]) / 1e-5 for h in 1e-5 * np.eye(3)]).T, miss)
+            guess[0] = burns
+            push = goal[3:] - path.state(t)[3:]
+            up = (goal - venus(t))[:3]
+            return path, burns, push, float(np.degrees(np.arcsin(-(push @ up) / np.linalg.norm(push) / np.linalg.norm(up))))
+        first, last = low + 240, low + 480                   # its engine points further down the sooner it burns
+        for _ in range(8):
+            middle = (first + last) / 2
+            path, turn, push, down = turned(middle)
+            first, last = (middle, last) if down < self.ENGINE_DOWN else (first, middle)
+        t0, t1 = middle - self.BURN_SECONDS / 2, middle + self.BURN_SECONDS / 2
+        burn, change, *_ = sg.burn(t0, path.state(t0), t1, near.state(t1))
+        orbit = sg.fall(t1, near.state(t1), end)
+        r, v = (path.state(ts + 60) - venus(ts + 60))[:3], (path.state(ts + 60) - venus(ts + 60))[3:]
+        in_air = np.degrees(np.arcsin(abs(around @ (v / np.linalg.norm(v)))))
+        facts = dict(turn=1000 * float(np.linalg.norm(turn)), push=1000 * float(np.linalg.norm(push)), change=1000 * change, middle=middle, after=(middle - low) / 60, off=float(in_air))
+        return [(ts, Flown(path), CALCULATED, "worked out: turned away from the lander, past the other side of Venus"), (t0, Flown(burn), CALCULATED, "worked out: the burn into orbit"),
+                (t1, Flown(orbit), CALCULATED, "the orbit that the flight controllers printed (TM-75120), followed on")], facts
+
+    @functools.lru_cache
+    def path(self):
+        way, *_ = self.cruise()
+        fall, enters, down = self.fall(), utc(self.ENTERS), utc(self.LANDED)
+        begins, ts = utc(self.INJECTED), enters - self.PARTS
+        out, last = way.paths                    # they were made to meet within some hundred meters; join does the rest
+        coast = (Flown(last), CALCULATED, "worked out: the last two days of that fall")
+        begin = (begins, Flown(out), CALCULATED, "worked out: one fall from Earth to the top of the air of Venus")
+        air = (enters, fall, CALCULATED, "worked out: the fall through the air")
+        windows = lambda until: [(EARTH, begins, begins + 3 * DAY), (sg.VENUS, ts - DAY, until)]
+        limits = {SUN: 200, EARTH: 1, sg.VENUS: 1}
+        if not self.ORBIT:
+            craft = sw.stretches(self.place, self.CRAFT, [begin, (ts, *coast), air], windows(down), down)
+            return craft, [], sw.join(craft, limits)
+        end = utc(self.ORBIT_END)
+        craft = sw.stretches(self.place, self.CRAFT, [begin, *self.into_orbit()[0]], windows(end), end)
+        lander = sw.stretches(self.place, self.LANDER, [(ts, *coast), air], [(sg.VENUS, ts, down)], down)
+        return craft, lander, sw.join(craft, limits) + sw.join(lander, limits)
+
+    def fit(self, path):
+        pieces = []
+        for s in path:
+            near = self.AIR_KM if isinstance(s.reader, AirFall) else self.NEAR_KM
+            got, worst = longest(s.at, s.start, s.end, (lambda _: near) if s.center == sg.VENUS else functools.partial(sw.limit_at, s.center), 0.05)
+            pieces += [(a, b, s.center, s.label, c) for a, b, c in got]
+            print(f"{text_of(s.start)} to {text_of(s.end)}  {s.origin[:70]:70} {len(got):5} pieces, max error {1000 * worst:8.1f} m", flush=True)
+        return pieces
+
+    def build(self):
+        craft, lander, corrections = self.path()
+        facts, fall = self.cruise()[3], self.fall()
+        print(f"  leaves Earth at {facts['leaves']:.3f} km/s; Baikonur lies {facts['pad']:.1f} degrees off its orbit at the launch (the other way round: {facts['other']:.1f})")
+        print(f"  meets the air at {facts['speed']:.2f} km/s, {facts['angle']:.1f} degrees below level, published {self.ANGLE}; at most {facts['most']:.0f} g; slow after {facts['slow'][0]:.0f} s, {facts['slow'][1]:.1f} km up, {facts['along']:.0f} km on")
+        print(f"  first {fall.speeds[0]:.0f} m/s; the last {fall.speeds[2] / 60:.1f} minutes reach the ground at {fall.speeds[1]:.1f} m/s")
+        if self.ORBIT:
+            o = self.into_orbit()[1]
+            print(f"  passes beside the center by {facts['aim'][0]:,.0f} and {facts['aim'][1]:,.0f} km, planned {self.AIM}")
+            print(f"  turns away by {o['turn']:.1f} m/s, published {self.TURN_MPS}; into orbit {o['push']:.1f} (long burn {o['change']:.1f}), published {self.BURN_MPS}; {o['after']:.1f} minutes after the lowest point; way in {o['off']:.1f} degrees off its plane")
+        seen_moves(corrections)
+        tracks = [(self.CRAFT, self.fit(craft))] + ([(self.LANDER, self.fit(lander))] if lander else [])
+        sw.write(self.place, tracks)
+        self.credits(craft, lander, corrections)
+
+    def credits(self, craft, lander, corrections):
+        facts, fall, n = self.cruise()[3], self.fall(), self.number
+        done = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sun-method.json"), encoding="utf-8"))["oneFall"]
+        intro = [f"Everything here is **worked out** (dashed). The Soviet Union never published the tracking of Venera {n}, and neither NAIF nor JPL Horizons has its path."]
+        if self.ORBIT:
+            intro += ["", f'"The paper" is **S. K. Abramovich and others, "Trajectory and Guidance Parameters in Flight Control of the Venera 9 and Venera 10 Spacecraft", NASA TM-75120 (1977)**, a translation from',
+                      "Kosmicheskiye Issledovaniya 14 (1976), 667-673, by the people who steered both craft: https://ntrs.nasa.gov/citations/19770020229 . Its times are Moscow time, three hours ahead of UTC."]
+        sentences = [
+            "## The way to Venus", "",
+            f"One fall from an orbit around Earth to the top of the air of Venus, under the pull of the Sun, the planets and the Moon (`sun_gravity.py`). It leaves Earth 200 km up at {self.INJECTED.replace('T', ' ')} UTC and",
+            f"meets the air at {self.ENTERS.replace('T', ' ')} UTC, where it must be to come down at the landing place. " + (self.TIMES if self.TIMES else "Both times are from the paper."),
+            f"Nothing else is put in. Two things then come out by themselves: the plane in which it leaves Earth, tilted by 51.5 degrees, passes {facts['pad']:.1f} degrees from Baikonur at the moment of the launch",
+            f"(the other plane that could lead there: {facts['other']:.0f}), and it meets the air as below.", "",
+            "The craft corrected its course twice on the way, by some m/s. Those are left out. **How far off it may be:** the same method, on three craft whose paths to Venus are known, was off by at most",
+            ", ".join(f"{km['worstKm']:,} km ({name})" for name, km in done.items()) + ".", "",
+            "## The entry and the fall", "",
+            "| | Here | Published |", "|---|---|---|",
+            f"| Speed at the top of the air | {facts['speed']:.2f} km/s | {self.SPEED} |", f"| Below level | {facts['angle']:.1f} degrees | {self.ANGLE} degrees |",
+            f"| Greatest braking | {facts['most']:.0f} g | {self.MOST} |", f"| Slowed to 250 m/s | {facts['slow'][1]:.0f} km up, after {facts['slow'][0]:.0f} s | {self.SLOWED} |", "",
+            f"The braking is worked out from the drag of a ball of {self.LOAD_KG} kg for each square meter (NTRS 20120006657, which also has the published figures) in the air of Venus. After it the lander comes straight down, as fast",
+            "as the thickness of the air allows: " + self.DOWN, f"The wind is left out. It carried the landers sideways by some tens of km. At the ground this fall has {fall.speeds[1]:.1f} m/s.", "",
+            "## The landing place", "",
+            f"NASA's history of 2018: {abs(self.SITE[0]):g} {'N' if self.SITE[0] > 0 else 'S'}, {self.SITE[1]:g} E. " + self.PLACE]
+        if self.ORBIT:
+            o = self.into_orbit()[1]
+            sentences += ["", "## The orbit around Venus", "",
+                          "The paper prints the orbit as it was at the first passage of its ascending node. It is followed from there under the pull of Venus and the Sun. Checks that were not put in:", "",
+                          "| | Here | The paper |", "|---|---|---|",
+                          f"| Where the way in would pass the center of Venus without its pull | {facts['aim'][0]:,.0f} and {facts['aim'][1]:,.0f} km | {self.AIM[0]:,} and {self.AIM[1]:,} km (planned) |",
+                          f"| Angle between the way in and the plane of the orbit | {o['off']:.1f} degrees | none, by plan |",
+                          f"| The turn away from the lander, two days before | {o['turn']:.1f} m/s | {self.TURN_MPS} m/s |", f"| The burn into orbit | {o['push']:.0f} m/s | {self.BURN_MPS} m/s |", "",
+                          f"The burn begins {o['after'] - self.BURN_SECONDS / 120:.0f} minutes after the lowest point of the later orbit, where the engine points 25 degrees below the horizon: the paper has 20 to 30. How long it burned was not found; {self.BURN_SECONDS} s",
+                          "is worked out from the push of the engine and the mass of the craft. Over 110 turns the tilt, the node, the direction and the height of the lowest point change as in the paper's Figure 5.", "",
+                          "The paper counts its angles from the equator of Venus and does not say which pole it used. Here it is the one in use from 1970 on, 273.0 degrees right ascension and 66.0 declination (1950). No page",
+                          "with those two figures was found: they are from memory, and the checks above are what speaks for them. With today's pole, 1.1 degrees away, the way in would be 11 to 15 degrees off the plane.", "",
+                          self.ENDED]
+        sw.credits(self.place, f"Path of Venera {n}" if not lander else f"Paths of Venera {n}'s orbiter and lander", intro, [*craft, *lander], {}, corrections, [], sentences)
+
+    def reference(self):
+        craft, lander, corrections = self.path()
+        facts = self.cruise()[3]
+        extra = dict(landing=dict(utc=utc_text(utc(self.LANDED), 1), latitudeDeg=self.SITE[0], eastLongitudeDeg=self.SITE[1]),
+                     entry=dict(utc=utc_text(utc(self.ENTERS), 1), kmPerSecond=facts["speed"], degrees=facts["angle"], published=self.ANGLE))
+        if self.ORBIT:
+            o = self.into_orbit()[1]
+            extra["burns"] = dict(turnMps=o["turn"], turnPublished=self.TURN_MPS, orbitMps=o["push"], orbitPublished=self.BURN_MPS)
+        sw.references(self.place, [*craft, *lander], corrections, [], [], 19700000 + self.number, extra, dates=60)
+
+    def check(self):
+        judge, failed, tracks, doc = sw.check(self.place)
+        t = utc(self.LANDED)
+        sg.load()
+        km = AirFall.axes(t) @ piece_at(tracks[self.LANDER if self.ORBIT else self.CRAFT][-1], jd_of(t))
+        off = np.linalg.norm(km - sg.VENUS_KM * sp.latrec(1, *np.radians([self.SITE[1], self.SITE[0]])))
+        judge(off < 0.1, f"the path ends {off:.3f} km from the landing place")
+        if self.ORBIT:
+            b = doc["burns"]
+            judge(abs(b["turnMps"] - b["turnPublished"]) < 5 and abs(b["orbitMps"] - b["orbitPublished"]) < 100, f"the burns: {b}")
+        if failed:
+            raise SystemExit(f"{len(failed)} checks failed.")
+
+
+PLACE_1975 = ("It is known to about 150 km. The paper has {}, on the map of Venus of 1975, whose pole and count of longitude are not today's. Its times are the times at Venus. NASA's are later by exactly the time that "
+              "the signal took to Earth, and its history says that the Soviet Union announced only when the signal came.")
+PLACE_2018 = "It is known to about 150 km, as for the other landers. A Soviet review of 1982 (NASA TM-77198) has it within half a degree."
+VENERAS = [
+    # The landing places are NASA's (Siddiqi, "Beyond Earth", 2018). TOP_KM: where the entry is counted. LOAD_KG: for each square meter of drag (NTRS 20120006657).
+    Venera(7, CRAFT=-1907, LIFTED="1970-08-17T05:38:22", INJECTED="1970-08-17T07:03:00", ENTERS="1970-12-15T04:58:38", LANDED="1970-12-15T05:34:10", SITE=(-5.0, 351.0), TOP_KM=135.0, LOAD_KG=677,
+           ANGLE="60 to 70", LOOSE=None, SPEED="11.5 km/s (11.2 in the engineers' list)", MOST="422 to 452 g", SLOWED="about 60 km up",
+           TIMES="The entry is NASA's, 135 km up, and the fourth stage fired from 06:59 to 07:03 UTC (RussianSpaceWeb). The landing is NASA's 05:34:10; Wikipedia has 05:37:10. The parachute opened at 04:59:10 and the fall on it took 35 minutes, which gives the first.",
+           DOWN="on its parachute, which probably tore: the lander struck the ground at 16.5 m/s.",
+           PLACE="It was found from the lander's signal alone, on the night side, and is uncertain: from there the angle of the entry comes out more than ten degrees too flat, so the real place may be some hundreds of km off."),
+    # Moscow time less three hours, from TM-75120. ORBIT: half the long axis, e, tilt, node, argument of the lowest point, its time
+    Venera(9, CRAFT=-1909, LANDER=-190901, LIFTED="1975-06-08T02:38:00", INJECTED="1975-06-08T04:12:00", ENTERS="1975-10-22T03:53:50", LANDED="1975-10-22T05:08:23", SITE=(31.01, 290.64), TOP_KM=125.0,
+           LOAD_KG=367, ANGLE="20.5", LOOSE=(50.0, 55 * 60, None), ORBIT=(62_894, 0.8792, 34 + 10 / 60, 76 + 25 / 60, 314 + 35 / 60, "1975-10-22T03:01:17"), ORBIT_END="1976-03-22T12:01:00",
+           TURN_MPS=247.3, BURN_MPS=922.7, AIM=(17_900, 12_500), PLACE=PLACE_1975.format("31.7 N, 290.83 E"),
+           ENDED="On March 22, 1976, the Soviet Union announced that the orbiter had done its work (NASA's history). The last contact was not found, so the path ends that day."),
+    Venera(10, CRAFT=-1910, LANDER=-191001, LIFTED="1975-06-14T03:00:31", INJECTED="1975-06-14T04:30:06", ENTERS="1975-10-25T03:55:33", LANDED="1975-10-25T05:12:11", SITE=(15.42, 291.51), TOP_KM=125.0,
+           LOAD_KG=367, ANGLE="22.2", LOOSE=(50.0, 55 * 60, None), ORBIT=(63_825, 0.8791, 29.5, 107 + 5 / 60, 278 + 10 / 60, "1975-10-25T03:02:19"), ORBIT_END="1976-06-01T12:01:00",
+           TURN_MPS=242.2, BURN_MPS=976.5, AIM=(19_300, 8_250), PLACE=PLACE_1975.format("16.03 N, 291.0 E"),
+           ENDED="It sent data until at least June 1976 (NASA's history). The last contact was not found, so the path ends on June 1."),
+    # When these two left the orbit around Earth, and the second in which they met the air, were not found: 90 minutes after the launch, as Venera 9 and 10, and an hour before the landing
+    Venera(13, CRAFT=-1913, LIFTED="1981-10-30T06:04:00", INJECTED="1981-10-30T07:34:00", ENTERS="1982-03-01T02:57:21", LANDED="1982-03-01T03:57:21", SITE=(-7.55, 303.69), TOP_KM=125.0, LOAD_KG=387,
+           ANGLE="18 to 21", LOOSE=(47.0, None, 7.5), SPEED="11.2 km/s", MOST="138 to 167 g", SLOWED="parachute opened 63.5 km up (Venera 14)",
+           TIMES="The landing is as published, by the arrival of the signal on Earth if it is as with Venera 9; then it came some four minutes earlier. The times 90 minutes after the launch, for leaving Earth, and an hour before the landing, for the entry, are estimates.",
+           DOWN="on its parachute to 47 km, and then without it, so that it reaches the ground at the published 7.5 m/s.", PLACE=PLACE_2018),
+    Venera(14, CRAFT=-1914, LIFTED="1981-11-04T05:31:00", INJECTED="1981-11-04T07:01:00", ENTERS="1982-03-05T06:00:11", LANDED="1982-03-05T07:00:11", SITE=(-13.055, 310.19), TOP_KM=125.0, LOAD_KG=387,
+           ANGLE="18 to 21", LOOSE=(47.0, None, 7.5), SPEED="11.2 km/s", MOST="138 to 167 g", SLOWED="parachute opened 63.5 km up (Venera 14)",
+           TIMES="The landing is as published, by the arrival of the signal on Earth if it is as with Venera 9; then it came some four minutes earlier. The times 90 minutes after the launch, for leaving Earth, and an hour before the landing, for the entry, are estimates.",
+           DOWN="on its parachute to 47 km, and then without it, so that it reaches the ground at the published 7.5 m/s.", PLACE=PLACE_2018),
+]
+
+
+MISSIONS = {m.key: m for m in (Mariner4(), *VIKINGS, *VENERAS)}
 
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in MISSIONS or not {"fetch", "build", "reference", "check"}.issuperset(sys.argv[2:]):

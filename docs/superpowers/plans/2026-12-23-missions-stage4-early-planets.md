@@ -1,6 +1,6 @@
 # Missions Stage 4: the Early Planet Missions Implementation Plan
 
-**Status:** waiting for the owner's approval (2026-12-23).
+**Status:** approved 2026-12-23. Part 1 is built, tried by the owner and on GitHub. Part 2 is built (2026-12-23) and waits for the owner to try it. Part 3 waits for its own yes.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (recommended here) or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -56,7 +56,7 @@ Solid means fitted to real tracking.
 ## Choices I made (change any)
 
 1. **The Vegas go on to Halley's Comet.** The design had left it out for lack of data. The comet is drawn where JPL has it in 1986, as a plain ball with no tail, as comet 67P is.
-2. **Venera 9 and 10 in orbit are not drawn.** They were the first craft to orbit Venus. I found the size and tilt of their orbits, but not which way they point, and the rule is that no orbit is invented. The panel gives the figures and says "In orbit, orbit not drawn".
+2. **Venera 9 and 10 in orbit are not drawn.** They were the first craft to orbit Venus. I found the size and tilt of their orbits, but not which way they point, and the rule is that no orbit is invented. The panel gives the figures and says "In orbit, orbit not drawn". **Changed while building part 2:** their flight controllers' own paper was found (NASA TM-75120), with both orbits in full, so they are drawn, dashed.
 3. **The mother ships of Venera 13 and 14** flew past Venus. On which side was not found, so you follow the lander, and a message tells of the other.
 4. **Vega's two balloons** drifted 11,600 km through the clouds of Venus in two days. They get a message, not a marker.
 5. **Viking 1's orbiter** worked until August 1980. After December 1978 there are only scraps of its path, so the panel says "In orbit, orbit not drawn".

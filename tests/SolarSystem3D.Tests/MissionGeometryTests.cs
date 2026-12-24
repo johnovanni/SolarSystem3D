@@ -414,7 +414,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
                     var origin = craft.RelativePositionAt(now);
                     var view = new PathView(new Vector3d(0.6, -0.64, 0.48) * (km / AuKm), PixelsPerRadian(1150));
                     line.Update(now, PathFrame.Flyby, origin, view);
-                    Assert.Equal("499", line.FrameBodyId);
+                    Assert.Equal(m.Landing.BodyId, line.FrameBodyId);
                     var points = line.InScene(line.Past).Concat(line.InScene(line.Future)).ToList();
                     double Pixels(Vector3d a, Vector3d b) => Math.Atan2(Vector3d.Cross(a - view.Eye, b - view.Eye).Length, Vector3d.Dot(a - view.Eye, b - view.Eye)) * view.PixelsPerRadian;
                     double sharpest = 0, at = 0;
@@ -433,7 +433,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>After the touchdown the path stays, seen from Mars as from the Sun. Around Mars it turns with the ground, and so ends at the landing place, until the mission's end.</summary>
+    /// <summary>After the touchdown the path stays, seen from the planet as from the Sun. Around the planet it turns with the ground, and so ends at the landing place, until the mission's end.</summary>
     [Fact]
     public void TheFlownPathStaysAfterTheLanding()
     {
@@ -442,33 +442,33 @@ public class MissionGeometryTests(ITestOutputHelper output)
             var craft = Spacecraft.For(m.Main, Planets);
             var line = new MissionLine(craft, new LandingView(m, craft));
             double landed = Tt(m.Landing!.TouchdownUtc);
-            var mars = Planets.PositionAt("499", landed);
+            var planet = Planets.PositionAt(m.Landing.BodyId, landed);
             bool Update(double jd, PathFrame frame) => line.Update(jd, frame, Vector3d.Zero,
-                new PathView(frame == PathFrame.Sun ? mars + new Vector3d(1, 1, 1) : Planets.PositionAt("499", jd) + new Vector3d(1e-4, 0, 0), 1400));
+                new PathView(frame == PathFrame.Sun ? planet + new Vector3d(1, 1, 1) : Planets.PositionAt(m.Landing.BodyId, jd) + new Vector3d(1e-4, 0, 0), 1400));
 
             foreach (double minutes in new[] { 9.0, 4, 1 }) // before the touchdown the line ahead leads to the landing place too, where that is now
             {
                 double now = landed - minutes / 1440;
                 Update(now, PathFrame.Flyby);
                 Assert.True((line.InScene(line.Past).Last() - craft.RelativePositionAt(now)).Length * AuKm < 0.1);
-                var ahead = line.InScene(line.Future).Last() - Planets.PositionAt("499", now) - m.Landing.FromCenterAt(now);
-                Assert.True(ahead.Length * AuKm < (m.Id is "pathfinder" or "tianwen-1" ? 600 : 0.1), $"{m.Name}: {ahead.Length * AuKm:F1} km"); // a dashed line ends with half a gap, 40 pixels here
+                var ahead = line.InScene(line.Future).Last() - Planets.PositionAt(m.Landing.BodyId, now) - m.Landing.FromCenterAt(now);
+                Assert.True(ahead.Length * AuKm < (craft.Track.LabelAt(now) == PathLabel.Calculated ? 600 : 0.1), $"{m.Name}: {ahead.Length * AuKm:F1} km"); // a dashed line ends with half a gap, 40 pixels here
             }
             double longest = line.Past.Max(p => p.Length);
             foreach (double days in new[] { 0, 0.25, 0.7, 400 })
             {
                 Assert.True(Update(landed + days, PathFrame.Flyby));
-                Assert.Equal("499", line.FrameBodyId);
+                Assert.Equal(m.Landing.BodyId, line.FrameBodyId);
                 Assert.Empty(line.Future);
                 var end = line.InScene(line.Past).Last();
-                var site = Planets.PositionAt("499", landed + days) + m.Landing.FromCenterAt(landed + days);
+                var site = Planets.PositionAt(m.Landing.BodyId, landed + days) + m.Landing.FromCenterAt(landed + days);
                 Assert.True((end - site).Length * AuKm < 0.1, $"{m.Name}: {(end - site).Length * AuKm:F2} km from the landing place after {days} days");
                 Assert.Equal(1, line.Past.Max(p => p.Length) / longest, 0.05); // none of it is gone
             }
             Assert.True(Update(landed + 400, PathFrame.Sun));
             Assert.Equal("10", line.FrameBodyId);
             Assert.Empty(line.Future);
-            Assert.True((line.InScene(line.Past).Last() - mars - m.Landing.FromCenterAt(landed)).Length * AuKm < 0.1); // where Mars was then
+            Assert.True((line.InScene(line.Past).Last() - planet - m.Landing.FromCenterAt(landed)).Length * AuKm < 0.1); // where the planet was then
             int builds = line.Builds;
             Update(landed + 401, PathFrame.Sun);
             Assert.Equal(builds, line.Builds);
