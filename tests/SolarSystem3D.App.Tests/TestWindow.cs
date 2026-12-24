@@ -108,14 +108,29 @@ internal sealed class TestWindow : IDisposable
             try
             {
                 test();
+                FinishWaitingWork();
                 var shown = WindowWatch.Instance.Shown(_mark!.Handle);
                 Assert.True(shown.Count == 0, "A test put a window on the screen or took the keyboard: " + string.Join(", ", shown));
             }
-            catch (Exception ex) { failed = ExceptionDispatchInfo.Capture(ex); }
+            catch (Exception ex)
+            {
+                failed = ExceptionDispatchInfo.Capture(ex);
+                try { FinishWaitingWork(); } catch { /* the test's own failure is the one to report */ }
+            }
             done.Set();
         });
         done.Wait();
         failed?.Throw();
+    }
+
+    /// <summary>
+    /// Does all that WPF has put off, as an idle app does. No window is ever shown here, so work of low priority, calls for the next picture and news of changed sizes would
+    /// wait until the process ends, and keep every window and scene that they are about.
+    /// </summary>
+    private static void FinishWaitingWork()
+    {
+        new UIElement().UpdateLayout(); // of the whole thread, not of this element
+        Pump(DispatcherPriority.ApplicationIdle);
     }
 
     private readonly HwndSource _source;
@@ -302,6 +317,7 @@ internal sealed class TestWindow : IDisposable
     {
         _source.Dispose();
         Window.Close(); // the app keeps every window that was made, shown or not, until it is closed
+        FinishWaitingWork();
         Assert.Null(App.SunPictures); // nor downloads anything
     }
 }
