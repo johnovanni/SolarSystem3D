@@ -228,6 +228,9 @@ public sealed class SceneRenderer
     /// <summary>What to say about a globe in view that partly has no picture (<see cref="GlobeRenderer.BlackAreasInView"/>), or nothing.</summary>
     public string MapNote => _shapes.MissingNote != "" ? _shapes.MissingNote : _globes.BlackAreasInView?.MissingNote ?? "";
 
+    /// <summary>With feature names on: the large globe in view of which none has a place there, and the named feature nearest to the point under the camera. Null if there are names, or no such globe.</summary>
+    public (CelestialBody World, string Nearest)? WithoutNames => _globes.WithoutNames;
+
     private LandingView? _landing;
 
     private void UpdateMission()
@@ -291,10 +294,15 @@ public sealed class SceneRenderer
                 var drawn = ball with { Radius = ground.EquatorialKm / AuKm * GlobeRenderer.DrawScale(body, _options.BodyScale) };
                 hidden = Occlusion.IsOverTheHorizon(eye, point, drawn, near.AxesAt(_system!.JulianDateTT) * new Vector3d(0, 0, 1), ground.PolarRatio);
             }
-            else // A globe is flattened, and a craft passing over its pole is not behind it.
-                hidden = _globes.OrientationOf(body) is { } orientation && GlobeCatalog.TryGet(body.Id, out var spec)
-                    ? Occlusion.IsHidden(eye, point, ball, orientation * new Vector3d(0, 0, 1), spec.PolarRatio)
-                    : Occlusion.IsHidden(eye, point, [ball]);
+            else
+            {
+                // A globe is flattened, and a craft passing over its pole is not behind it.
+                var (pole, polarRatio) = _globes.OrientationOf(body) is { } orientation && GlobeCatalog.TryGet(body.Id, out var spec) ? (orientation * new Vector3d(0, 0, 1), spec.PolarRatio) : (new Vector3d(0, 0, 1), 1);
+                // However low it flies: a balloon 53 km above Venus is hidden as soon as it is round the edge. Only a planet drawn too large does not hide a craft that is inside it.
+                hidden = GlobeRenderer.DrawScale(body, _options.BodyScale) > 1.001 && IsInside(point, body, ball)
+                    ? Occlusion.IsHidden(eye, point, ball, pole, polarRatio)
+                    : Occlusion.IsOverTheHorizon(eye, point, ball, pole, polarRatio);
+            }
             if (hidden) return true;
         }
         return false;
@@ -325,8 +333,24 @@ public sealed class SceneRenderer
     }
 
     /// <summary>The planet, moon or small world of a landing place.</summary>
-    private CelestialBody? BodyOf(LandingSite site) =>
-        _system!.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId) ?? _system.PassedSmallBodies.FirstOrDefault(b => b.Id == site.BodyId);
+    private CelestialBody? BodyOf(LandingSite site) => BodyWith(site.BodyId);
+
+    private CelestialBody? BodyWith(string? id) => _system!.MajorBodies.FirstOrDefault(b => b.Id == id) ?? _system.PassedSmallBodies.FirstOrDefault(b => b.Id == id);
+
+    /// <summary>
+    /// Whether the marker of a craft that is not followed would lie on the planet or moon that the craft is at, where that looks no larger than the marker: a lander left behind weeks ago. Its ring and
+    /// name would take the place of the planet's own, and the planet is what there is to see from there.
+    /// </summary>
+    private bool CoversItsWorld(Projector proj, Spacecraft craft, Point at)
+    {
+        double jd = _system!.JulianDateTT;
+        string? id = craft.IsLanded ? craft.Landing!.BodyId : craft.Track.Covers(jd) ? craft.Track.CenterIdAt(jd) : null;
+        if (id is null || BodyWith(id) is not { } world || world is Star) return false;
+        var p = ToScene(world);
+        return proj.PixelSize(2 * world.RadiusKm / AuKm * GlobeRenderer.DrawScale(world, _options.BodyScale), p) < LostWorldPx && proj.TryProject(p, out var middle) && (middle - at).Length < LostWorldPx;
+    }
+
+    private const double LostWorldPx = 24;
 
     /// <summary>Where to mark the place that the craft will land on, or null: only while it comes in, not where its planet looks small, and not on a planet with no ground.</summary>
     private Point? LandingPlaceOnScreen(Projector proj, List<(CelestialBody Body, Sphere Ball)> occluders)
@@ -832,7 +856,7 @@ public sealed class SceneRenderer
         _labels.ShowLandingPlace(LandingPlaceMarker, fromLeft ?? true);
         var others = new List<Point>();
         foreach (var other in sys.OtherCraft)
-            if (CraftOnScreen(proj, balls, other) is { } at)
+            if (CraftOnScreen(proj, balls, other) is { } at && !CoversItsWorld(proj, other, at))
             {
                 _labels.ShowOtherCraft(other.Name, at);
                 others.Add(at);

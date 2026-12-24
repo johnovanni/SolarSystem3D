@@ -58,6 +58,18 @@ were off together, so I moved the craft with the comet.
 
 **The names of two craft side by side covered each other.** The app only kept each of them clear of the craft that you ride with. The Vegas are the first with two others at the same place. It is SS-043 in the issues list.
 
+## What you found when you tried it, and what I did
+
+You played both Vegas on December 24 and saw the same three faults in each. All three were real, and all are fixed.
+
+1. **The feature names came late** (SS-045). They were not slow: 500 km above the ground often none of the 33 names of Venus is within the view, and the app did not say so. Now a line at the bottom left does, within about a second: "None of the names on Venus is in view.
+   The nearest is Rusalka Planitia." The same goes for Mars and the Moon.
+2. **The lander covered Venus** (SS-046). Where the planet looks no larger than the marker, the marker of a craft left behind is not shown, and the planet has its name again.
+3. **The balloon shone through Venus** (SS-047). A rule meant for place names let a planet hide nothing that is less than 1% of its radius above the ground, which is 60 km at Venus. The balloon flies at 53 km. The Moon had the same fault with the ascent stages of
+   Apollo 14 and Chang'e 5 and 6. A new test looks for it in all 24 missions with several craft.
+
+After these fixes all 2,710 tests passed. Then I changed only the words of the new line, and ran again the tests of the notes and of the texts. Not done: the timed play-throughs, which I did not repeat for this small change.
+
 ## The review, and what was checked
 
 A fresh reviewer read the whole change and found nothing that breaks the app, but **17 points, most of them facts or claims that I had wrong.** I checked each in the sources, and all are corrected. The ones worth knowing:

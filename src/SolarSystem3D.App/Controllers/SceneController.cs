@@ -212,6 +212,7 @@ public sealed class SceneController
             _viewMs = (_frameClock.Elapsed - t0).TotalMilliseconds;
             UpdateStatus();
         }
+        NoteNames(now);
 
         _fpsFrames++;
         if (now - _fpsWindowStart > TimeSpan.FromSeconds(1))
@@ -220,6 +221,20 @@ public sealed class SceneController
             _fpsFrames = 0;
             _fpsWindowStart = now;
         }
+    }
+
+    private string _namesNoteToCome = "";
+    private TimeSpan _namesNoteSince;
+
+    /// <summary>
+    /// Says why there are no feature names when they are asked for: near the ground there is often none within the view, and then it looks as if the choice had done nothing. The note goes at once when a
+    /// name shows. It comes, or changes, only after a second, so that it does not flicker while the ground passes by.
+    /// </summary>
+    private void NoteNames(TimeSpan now)
+    {
+        string wanted = _renderer.WithoutNames is var (world, nearest) ? $"None of the names on {MissionFacts.Called(world)} is in view. The nearest is {nearest}." : "";
+        if (wanted != _namesNoteToCome) (_namesNoteToCome, _namesNoteSince) = (wanted, now);
+        if (wanted == "" || now - _namesNoteSince >= TimeSpan.FromSeconds(1)) _vm.Missions.NamesNote = wanted;
     }
 
     // ------------------------------------------------------------------ time lapse at a small world

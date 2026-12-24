@@ -62,19 +62,22 @@ public static class FeatureNames
     {
         double len = Math.Sqrt(cameraDirBodyFixed.X * cameraDirBodyFixed.X + cameraDirBodyFixed.Y * cameraDirBodyFixed.Y + cameraDirBodyFixed.Z * cameraDirBodyFixed.Z);
         if (len == 0 || max <= 0) return Array.Empty<FeatureName>();
-        double cx = cameraDirBodyFixed.X / len, cy = cameraDirBodyFixed.Y / len, cz = cameraDirBodyFixed.Z / len;
 
         return all
-            .Where(f =>
-            {
-                double phi = f.LatDeg * DegToRad, lam = f.LonEastDeg * DegToRad;
-                double cosPhi = Math.Cos(phi);
-                double dot = cosPhi * Math.Cos(lam) * cx + cosPhi * Math.Sin(lam) * cy + Math.Sin(phi) * cz;
-                return dot > minCos;
-            })
+            .Where(f => Along(f, cameraDirBodyFixed) / len > minCos)
             .OrderByDescending(f => f.Key)
             .ThenByDescending(f => f.DiameterKm)
             .Take(max)
             .ToList();
+    }
+
+    /// <summary>The feature whose middle is nearest to the point under the camera, or null if there are none.</summary>
+    public static FeatureName? Nearest(IReadOnlyList<FeatureName> all, Vector3d cameraDirBodyFixed) => all.MaxBy(f => Along(f, cameraDirBodyFixed));
+
+    /// <summary>How far the direction of a feature from the middle of its globe goes along another.</summary>
+    private static double Along(FeatureName f, Vector3d d)
+    {
+        double phi = f.LatDeg * DegToRad, lam = f.LonEastDeg * DegToRad, cosPhi = Math.Cos(phi);
+        return cosPhi * Math.Cos(lam) * d.X + cosPhi * Math.Sin(lam) * d.Y + Math.Sin(phi) * d.Z;
     }
 }

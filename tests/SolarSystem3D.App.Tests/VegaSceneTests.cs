@@ -72,6 +72,48 @@ public class VegaSceneTests(ITestOutputHelper output)
     /// <summary>Whether the body in the middle, or the Sun, is in front of the camera and within the picture.</summary>
     private static bool SomethingInView(TestScene s) => new[] { s.Controller.Center!, s.System.Sun }.Any(b => Vector3D.AngleBetween(s.ScenePoint(b) - s.Camera.Position, s.Camera.LookDirection) < 20);
 
+    /// <summary>Weeks after Venus the planet is only a dot. The lander still stands there, and its ring and name would lie on the dot and take the place of its name: Venus is what there is to see.</summary>
+    [Theory]
+    [InlineData("vega-1", "1985-06-26 13:06:56")] // the owner's picture
+    [InlineData("vega-2", "1985-07-01 00:00:00")]
+    public void FromFarOffVenusIsNamedAndNotTheLanderOnIt(string id, string utc) => TestApp.OnUiThread(() =>
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == id);
+        var s = new TestScene(names: true);
+        s.Missions.StartCommand.Execute(m);
+        Assert.True(s.Controller.Missions.OrbitsFound.Wait(TimeSpan.FromSeconds(60)));
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = DateTime.SpecifyKind(DateTime.Parse(utc, System.Globalization.CultureInfo.InvariantCulture), DateTimeKind.Utc);
+        s.Missions.FollowCraftCommand.Execute(m.Main);
+        s.Seconds(5);
+        output.WriteLine(string.Join(", ", s.Names));
+        Assert.Contains("Venus", s.Names);
+        Assert.DoesNotContain("Lander", s.Names);
+        Assert.Empty(s.Controller.OtherCraftMarkers);
+    });
+
+    /// <summary>Near the end of its drift the balloon is round the edge of Venus, seen from above the lander: 53 km up, it must not shine through the planet.</summary>
+    [Theory]
+    [InlineData("vega-1", "1985-06-12 22:55:23")] // the owner's picture
+    [InlineData("vega-2", "1985-06-16 22:00:00")]
+    public void TheBalloonDoesNotShineThroughVenus(string id, string utc) => TestApp.OnUiThread(() =>
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == id);
+        var s = Start(m);
+        s.Missions.GoToEventCommand.Execute(m.Events.Single(e => e.Name == "Last signal"));
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = DateTime.SpecifyKind(DateTime.Parse(utc, System.Globalization.CultureInfo.InvariantCulture), DateTimeKind.Utc);
+        s.Seconds(12);
+        Assert.Equal("Lander", s.Missions.Craft!.Name);
+        var balloon = s.System.OtherCraft.Single(c => c.Name == "Balloon");
+        Assert.True(balloon.HasPosition);
+        Vector3d eye = s.Controller.Center!.Position + new Vector3d(s.Camera.Position.X, s.Camera.Position.Y, s.Camera.Position.Z), venus = s.System.Find("Venus")!.Position;
+        double angle = Math.Acos(Vector3d.Dot((eye - venus).Normalized(), (balloon.Position - venus).Normalized())) * 180 / Math.PI;
+        output.WriteLine($"{angle:F0} degrees round Venus from the camera; markers {string.Join("; ", s.Controller.OtherCraftMarkers)}");
+        Assert.InRange(angle, 90, 180);
+        Assert.Empty(s.Controller.OtherCraftMarkers);
+    });
+
     /// <summary>
     /// Stepping a day at a time over the balloon's end, over the last contact, and back again: the same day looks the same both ways, there is always something in view, and past an end words say why the
     /// craft is not drawn.

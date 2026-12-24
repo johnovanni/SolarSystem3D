@@ -195,6 +195,17 @@ public sealed class GlobeRenderer
         proj.Depth(g.ScenePosition) > 0 && proj.TryProject(g.ScenePosition, out var c) && proj.IsOnScreen(c, diameterPx / 2);
 
     /// <summary>
+    /// The same by angles, which holds also near the ground, where the globe's middle is far outside the picture: true when a part of the globe is within the circle around the picture.
+    /// </summary>
+    private static bool IsAnyInView(Projector proj, Globe g)
+    {
+        double distance = (g.ScenePosition - proj.Eye).Length;
+        if (distance <= g.RadiusAu) return false; // inside a globe that is drawn too large, of which nothing shows
+        double aside = Math.Acos(Math.Clamp(proj.Depth(g.ScenePosition) / distance, -1, 1)), half = Math.Asin(g.RadiusAu / distance);
+        return aside - half < Math.Atan(Math.Sqrt(proj.Width * proj.Width + proj.Height * proj.Height) / 2 / proj.PixelsPerRadian);
+    }
+
+    /// <summary>
     /// Shows the day/night line when <paramref name="visible"/>. The ring is recomputed only when the Sun's body-fixed
     /// direction changed, and its scene points only when that or the globe's model matrix changed.
     /// </summary>
@@ -237,18 +248,22 @@ public sealed class GlobeRenderer
     public void PlaceFeatureLabels(Projector proj, LabelOverlay labels, bool enabled, bool showMoons, bool showDwarfPlanets, Func<Point3D, bool> hidden, Func<IEnumerable<Point3D>>? others = null)
     {
         var dots = new Point3DCollection();
+        WithoutNames = null;
+        double widest = 0;
         if (enabled)
         {
             foreach (var at in others?.Invoke() ?? []) dots.Add(at);
             foreach (var g in _globes.Values)
             {
                 if (g.Orientation is not { } orientation || !GlobeLayers.IsShown(g.Body, showMoons, showDwarfPlanets)) continue;
-                if (proj.PixelSize(2 * g.RadiusAu, g.ScenePosition) < GlobeThresholds.NamesPx) continue;
+                double diameterPx = proj.PixelSize(2 * g.RadiusAu, g.ScenePosition);
+                if (diameterPx < GlobeThresholds.NamesPx) continue;
                 g.Features ??= FeatureNames.Load(g.Spec.FeatureFile);
                 if (g.Features.Count == 0) continue;
                 var eye = proj.Eye;
                 var camDir = orientation.Transpose() * new Vector3d(eye.X - g.ScenePosition.X, eye.Y - g.ScenePosition.Y, eye.Z - g.ScenePosition.Z);
                 double minCos = FeatureNames.MinCosForCamera(camDir.Length / g.RadiusAu); // only names this side of the horizon
+                int placed = dots.Count;
                 foreach (var f in FeatureNames.Facing(g.Features, camDir, minCos: minCos))
                 {
                     var sp = GlobeGeometry.SurfacePoint(g.Spec, f.LatDeg, f.LonEastDeg) * DotLift;
@@ -256,6 +271,8 @@ public sealed class GlobeRenderer
                     if (!proj.TryProject(world, out var screen) || !proj.IsOnScreen(screen) || hidden(world)) continue;
                     if (labels.TryAdd(f.Name, screen, Palette.FeatureLabel, force: false, fontSize: 12, backing: true)) dots.Add(world);
                 }
+                if (diameterPx > widest && IsAnyInView(proj, g)) // the one that fills the view
+                    (WithoutNames, widest) = (dots.Count == placed ? (g.Body, FeatureNames.Nearest(g.Features, camDir)!.Name) : null, diameterPx);
             }
         }
         if (dots.Count > 0 || _featureDots.Points.Count > 0)
@@ -264,6 +281,9 @@ public sealed class GlobeRenderer
             _featureDotOutlines.Points = dots;
         }
     }
+
+    /// <summary>As of the last <see cref="PlaceFeatureLabels"/>: see <see cref="SceneRenderer.WithoutNames"/>.</summary>
+    public (CelestialBody World, string Nearest)? WithoutNames { get; private set; }
 
     /// <summary>Completes when no map decode is running (each finished decode has been applied or failed).</summary>
     public Task WhenIdle()

@@ -60,7 +60,7 @@ internal sealed class TestScene
         };
         Viewport.Measure(new Size(1150, 760));
         Viewport.Arrange(new Rect(0, 0, 1150, 760));
-        var canvas = new Canvas();
+        var canvas = _overlay = new Canvas();
         if (names)
         {
             canvas.Measure(new Size(1150, 760));
@@ -76,6 +76,10 @@ internal sealed class TestScene
         Settle();
         Frames(2);
     }
+
+    private readonly Canvas _overlay;
+    /// <summary>The names on the view now, those of the craft too.</summary>
+    public List<string> Names => _overlay.Children.OfType<Border>().Where(b => b.Visibility == Visibility.Visible).Select(b => ((TextBlock)b.Child).Text).ToList();
 
     public MainViewModel Vm { get; }
     public MissionsViewModel Missions => Vm.Missions;
