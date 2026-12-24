@@ -1,6 +1,6 @@
 # Missions stage 4 part 2 results: the Veneras
 
-**Date:** 2026-12-23. **Branch:** `missions-early-planets` (local, not pushed). Part 2 of `2026-12-23-missions-stage4-early-planets.md`, built after you said "Build part 2".
+**Date:** 2026-12-23. **On GitHub:** `main` at `e8eede7`, pushed 2026-12-23 after the owner tried it. Not released yet. Part 2 of `2026-12-23-missions-stage4-early-planets.md`, built after you said "Build part 2".
 
 The Missions tab now has fifty-one missions, ten of them at **Mercury and Venus**. New are five Soviet craft that landed on Venus: **Venera 7, 9, 10, 13** and **14**.
 
@@ -86,7 +86,7 @@ A fresh reviewer read everything, and found nothing wrong with the paths, the ti
 
 ## Checked, and not checked
 
-- All 2,563 automatic tests pass. After your two finds the whole suite ran once: 2,560 passed, and three failed that still expected the old behavior. I corrected those three and ran them again, with the tests next to them. Nothing in the app changed after the whole run. All five missions play from start to end by themselves; 95% of the frames take 10 ms or less, and the limit is 13.
+- All 2,563 automatic tests pass. After your two finds the whole suite ran once: 2,560 passed, and three failed that still expected the old behavior. I corrected those three. After the push the whole suite ran again on a fresh copy from GitHub, and all passed. All five missions play from start to end by themselves; 95% of the frames take 10 ms or less, and the limit is 13.
 - I looked at nine pictures drawn by the app itself, of Venera 7, 9, 10 and 14, two of them of the new, slanted fall of Venera 9.
 - **Not checked by eye:** a picture of Venera 13, and any with **Feature names** on. No picture shows movement, so how it looks while it runs is for you to judge.
 - When the view jumps from the lander to the orbiter at the very end, the orbiter's marker is missing for about half a second, while the view swings around.
