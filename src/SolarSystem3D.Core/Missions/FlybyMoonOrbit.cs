@@ -33,6 +33,9 @@ public sealed class FlybyMoonOrbit : IOrbitModel
     /// </summary>
     public bool IsUsed { get; internal set; } = true;
 
+    /// <summary>The own model, which counts outside the track.</summary>
+    internal IOrbitModel Outside => _outside;
+
     /// <summary>Whether the position on a date is JPL's alone, with nothing of the own model in it.</summary>
     public bool IsPreciseAt(double jdTT) => Weight(jdTT) >= 1;
 

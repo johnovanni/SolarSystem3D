@@ -7,6 +7,7 @@ using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
+using SolarSystem3D.Core.Orbits;
 using SolarSystem3D.Core.Sun;
 using SolarSystem3D.Core.Viewing;
 using static SolarSystem3D.App.Rendering.Palette;
@@ -204,6 +205,7 @@ public sealed class SceneRenderer
 
     /// <summary>The lines of the comets' orbits as drawn: pairs of ends.</summary>
     internal Point3DCollection CometOrbitLines => _cometOrbits.Points;
+    internal Point3DCollection SelectedOrbitLine => _selectedOrbit.Points;
 
     /// <summary>The width of the map that a globe shows now, or 0 while it is plain.</summary>
     internal Material? MaterialShown(CelestialBody body) => _globes.MaterialShown(body);
@@ -1009,21 +1011,13 @@ public sealed class SceneRenderer
     // ------------------------------------------------------------------ geometry helpers
 
     /// <summary>
-    /// Samples a closed orbit by time, densely around the present moment (cubic spacing), so the body sits
-    /// exactly on a vertex of its own orbit line and segments near a close-up camera stay short.
-    /// Open orbits fall back to the cached geometric path.
+    /// The line of an orbit with no corners, densely around the present moment, so the body sits exactly on a vertex of its own orbit line and segments
+    /// near a close-up camera stay short (<see cref="OrbitLine"/>). For open orbits, and for those of thousands of years, it is the cached geometric path, led through the body.
     /// </summary>
     private IReadOnlyList<Vector3d> DensePath(CelestialBody body, double jd, int samples)
     {
-        if (body.Orbit is not { PeriodDays: double period } orbit || !(period > 0) || period > 5e6)
-            return _orbitCache.GetPath(body, jd, samples, 1000);
-        var pts = new Vector3d[samples + 1];
-        for (int k = 0; k <= samples; k++)
-        {
-            double u = -1 + 2.0 * k / samples;
-            pts[k] = orbit.PositionAt(jd + period / 2 * u * u * u);
-        }
-        return pts;
+        if (body.Orbit is not { } orbit) return [];
+        return orbit.PeriodDays is > 0 and <= 5e6 ? OrbitLine.Around(orbit, jd, samples) : OrbitLine.Through(_orbitCache.GetPath(body, jd, samples, 1000), orbit, jd);
     }
 
     private static Point3DCollection Segments(IReadOnlyList<Vector3d> path, Point3D offset)

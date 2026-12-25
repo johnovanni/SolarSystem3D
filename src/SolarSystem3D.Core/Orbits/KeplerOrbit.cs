@@ -125,6 +125,9 @@ public sealed class KeplerOrbit : IOrbitModel
     public IReadOnlyList<Vector3d> SamplePath(double jdTT, int segments, double maxRadiusAu)
     {
         var rot = RotationAt(jdTT);
+        // All of an ellipse, after even turns: its far end is as round as the end at the Sun.
+        if (IsClosed && SemiMajorAxis * (1 + Eccentricity) <= maxRadiusAu)
+            return [.. OrbitLine.EvenTurns(Eccentricity, segments).Select(around => rot * new Vector3d(SemiMajorAxis * (Math.Cos(around) - Eccentricity), SemiMajorAxis * Math.Sqrt((1 - Eccentricity) * (1 + Eccentricity)) * Math.Sin(around), 0))];
         var curve = Conic.SamplePlaneCurve(PeriapsisDistance, Eccentricity, segments, maxRadiusAu, out _);
         var list = new Vector3d[curve.Count];
         for (int k = 0; k < curve.Count; k++)

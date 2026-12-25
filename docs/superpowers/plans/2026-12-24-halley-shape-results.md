@@ -31,6 +31,20 @@ The best test is Giotto's picture, as nothing was fitted to it:
 | Top to bottom | 10.7 km | 10.4 km |
 | The right end above the lowest place | 4 km | 4.0 km |
 
+## Your find: the orbit had corners
+
+You selected Halley and saw its orbit as a few straight lines near the Sun. The orbit was right, but its line was not. It went through places close together around the comet, which is now near its far end, and 115 days apart on the other side, where
+the comet hurries round the Sun. It had been so since the app's first version, for every long narrow orbit.
+
+| Sharpest corner | Before | Now |
+|---|---|---|
+| Halley's Comet, December 2026 | 68 degrees | 1 degree |
+| The Great March Comet of 1843 | 173 degrees | 1 degree |
+| Neptune's moon Nereid | 9 degrees | 1 degree |
+| The thin lines of all periodic comets | 45 degrees | 7 degrees |
+
+Halley's line now passes the Sun at 0.575 AU, as it should. Before it was 0.98. I also found that the line of a body with an orbit of thousands of years did not go exactly through the body. It does now. Listed as SS-049.
+
 ## Decisions I made
 
 1. **The shape shows everywhere,** also in Explore, not only during the Vegas' missions. In Explore the note says that its direction is not known, except within a month of March 9, 1986.
