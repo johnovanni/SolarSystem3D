@@ -1,6 +1,6 @@
 # Halley's shape: results
 
-**Date:** 2026-12-24. **Where:** local branch `halley-shape`, not on GitHub, waiting for your try. Choice 4 of `2026-12-24-planet-rings.md`, built after you said "Start Halley's shape".
+**Date:** 2026-12-24. **Where:** on GitHub, `main`, pushed 2026-12-24 after the owner tried it. Not in a release yet. Choice 4 of `2026-12-24-planet-rings.md`, built after you said "Start Halley's shape".
 
 Halley's Comet is no longer a plain ball. It has the shape that Philip Stooke and Alain Abergel worked out from the pictures of Vega 1, Vega 2 and Giotto, and it tumbles as published. A note at the bottom of the view says how well both are known.
 
