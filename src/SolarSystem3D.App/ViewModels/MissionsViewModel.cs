@@ -56,6 +56,8 @@ public sealed partial class MissionsViewModel : ObservableObject
     private DateTime _lastUtc;
     private bool _wasAuto, _goingToEvent;
     private MissionEvent? _messageEvent; // what the message is about, unless it says why the craft is hidden
+    private double _backSeconds; // real seconds that the clock has run in reverse with the message of an event that is still to come
+    private MissionCraft? _messageCraft; // the craft whose button was pressed for the message, until the next event; null for the whole mission's
     private MissionEvent? _closedEvent; // the event whose message the user closed, until another message of an event shows
     /// <summary>The clock stopped by itself a Mars day after a landing. The window gives the view the keyboard, so that the space bar plays.</summary>
     internal event EventHandler? ClockStoppedForLanding;
@@ -146,7 +148,7 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     private static string Named(MissionEventItem e) => $"{e.Name}, {e.Year}";
 
-    /// <summary>The message to show, or null for none. It stays until the next event or until it is closed.</summary>
+    /// <summary>The message to show, or null for none. While the clock runs it stays until the next event or until it is closed.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CloseMessageCommand))]
     private MissionMessage? _message;
@@ -520,10 +522,11 @@ public sealed partial class MissionsViewModel : ObservableObject
         // The clock stopped by itself where it was told to stop for the landing: not at the end of the mission, and not by the user.
         bool stopped = Clock.IsMovingOn && !Clock.IsRunning && _stopAt is { } stop && Clock.Utc == stop;
         _lastUtc = Clock.Utc;
+        double realSeconds = Math.Abs((_lastUtc - from).TotalSeconds) / (Clock.AutoSecondsPerSecond ?? Clock.Rate.SecondsPerSecond); // of a clock that runs
         // The real time that this step took, at the speed it ran at, for the speed that is still on its way after a craft button. A date set by hand
         // has the new speed at once.
         if (!Clock.IsMovingOn) _easeFrom = null;
-        else if (_easeFrom is not null && Clock.AutoSecondsPerSecond is > 0 and var ran) _easeElapsed += Math.Abs((_lastUtc - from).TotalSeconds) / ran;
+        else if (_easeFrom is not null && Clock.AutoSecondsPerSecond is > 0) _easeElapsed += realSeconds;
         var reached = Clock.IsMovingOn ? MissionMessages.Reached(Current, from, _lastUtc) : null;
         // The clock reached an event of the other craft, or entered its slow window: the view goes to it, so that its approach is seen.
         if ((reached ?? (Clock.IsMovingOn ? Session.WindowEntered(from, _lastUtc) : null)) is { } other)
@@ -567,12 +570,14 @@ public sealed partial class MissionsViewModel : ObservableObject
         }
         else
         {
-            // A date set by hand: the message is about the latest event by then, not about one still to come, and no longer about why the craft was
-            // hidden. If no event lies between the two dates, a message that was closed stays closed.
+            // A date set by hand: the message is about the latest event by then, or if that is not near, about what comes next. It is no longer about
+            // why the craft was hidden. If no event lies between the two dates, a message that was closed stays closed.
             var latest = EventIndex >= 0 ? Events[EventIndex] : null;
-            if (had != EventIndex) Show(latest);
-            else if (Message is not null && (_messageEvent != latest || latest is null)) Show(latest == _closedEvent ? null : latest);
+            if (had != EventIndex) ShowForDate(latest);
+            else if (Message is not null && _messageCraft is not null && _messageCraft == Session.Following) ShowForCraft(_messageCraft);
+            else if (Message is not null) ShowForDate(latest == _closedEvent ? null : latest);
         }
+        SayWhatComesInReverse(realSeconds);
         if (stopped)
         {
             (Message, _messageEvent, _stopShown) = (MissionMessages.StoppedAfterLanding(GroundFacts.For(Session.Following!.Landing!), Events.Any(e => e.Utc > Clock.Utc)), null, true);
@@ -582,15 +587,57 @@ public sealed partial class MissionsViewModel : ObservableObject
         if (!Clock.IsMovingOn) Scene?.DateSet();
     }
 
+    /// <summary>
+    /// In reverse, the message of an event that the clock has gone back over is about something still to come. Once there was time to read it, it gives way to
+    /// one that says so, or that says why the craft is not shown.
+    /// </summary>
+    private void SayWhatComesInReverse(double realSeconds)
+    {
+        if (!Clock.IsMovingOn || !Clock.IsReversed || Message is null || _messageEvent is not { } told || told.Utc <= Clock.Utc || Message != MissionMessages.For(told))
+        {
+            _backSeconds = 0;
+            return;
+        }
+        _backSeconds += realSeconds;
+        if (_backSeconds < Message.ReadingSeconds) return;
+        (_backSeconds, _messageEvent, _messageCraft) = (0, null, null);
+        if (State is MissionState.Flying or MissionState.Landed)
+        {
+            _messageEvent = EventIndex >= 0 ? Events[EventIndex] : null;
+            Message = MissionMessages.Next(Current!, Events[EventIndex + 1], _messageEvent);
+        }
+        else Message = MissionMessages.Hidden(Current!, Session.Following!, State, Clock.Utc);
+    }
+
     /// <summary>The craft that is followed has sent its last data while it fell, into a planet with no ground.</summary>
     private bool EndedInTheAir => State == MissionState.AfterEnd && Session.Following?.Landing is { HasGround: false };
 
     /// <summary>Shows the message of an event, or none for null.</summary>
     private void Show(MissionEvent? e)
     {
-        _messageEvent = e;
+        (_messageEvent, _messageCraft, _backSeconds) = (e, null, 0);
         if (e is not null) _closedEvent = null;
         Message = e is null ? null : MissionMessages.For(e);
+    }
+
+    /// <summary>The same for a date set by hand, with <paramref name="latest"/> the latest event by then: its message, or what comes next (<see cref="MissionMessages.At"/>).</summary>
+    /// <param name="craft">With this craft, only its own events count, and <paramref name="latest"/> is one of them.</param>
+    private void ShowForDate(MissionEvent? latest, MissionCraft? craft = null)
+    {
+        (_messageEvent, _messageCraft) = (latest, craft);
+        if (latest is not null) _closedEvent = null;
+        Message = latest is null ? null : MissionMessages.At(Current!, latest, Clock.Utc, craft);
+    }
+
+    /// <summary>
+    /// What the craft does on the clock's date: its latest event, or what comes next for it, unless that message was closed. A craft with no event of its own yet,
+    /// such as GRAIL's Flow, whose events are told with its twin's, has the mission's.
+    /// </summary>
+    private void ShowForCraft(MissionCraft craft)
+    {
+        var own = Events.LastOrDefault(e => e.Utc <= Clock.Utc && Current!.CraftFor(e.CraftId) == craft);
+        var latest = own ?? (EventIndex >= 0 ? Events[EventIndex] : null);
+        ShowForDate(latest == _closedEvent ? null : latest, own is null ? null : craft);
     }
 
     private void FollowClock()
@@ -755,12 +802,11 @@ public sealed partial class MissionsViewModel : ObservableObject
         Session.Follow(craft.Id);
         FollowClock();
         if (State is not (MissionState.Flying or MissionState.Landed)) (Message, _messageEvent) = (MissionMessages.Hidden(Current, craft, State, Clock.Utc), null);
-        else if (Message is not null && !_stopShown && (_messageEvent is null || Current.CraftFor(_messageEvent.CraftId) != craft))
+        else if (Message is not null && !_stopShown && (_messageEvent is null || Message != MissionMessages.For(_messageEvent) || Current.CraftFor(_messageEvent.CraftId) != craft))
         {
             // It said why the other craft was not shown, as after Cassini's end, or was about an event of the other craft: now the latest event of this one,
-            // unless that message was closed. A craft with no event reached yet has none.
-            var latest = Events.LastOrDefault(e => e.Utc <= Clock.Utc && Current.CraftFor(e.CraftId) == craft);
-            Show(latest == _closedEvent ? null : latest);
+            // or what comes next for it.
+            ShowForCraft(craft);
         }
         _main.RefreshInfo();
     }

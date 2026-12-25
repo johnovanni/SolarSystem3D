@@ -400,6 +400,9 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         while (vm.Clock.Utc > m.LaunchUtc.AddYears(-1)) vm.Clock.Advance(Frame);
         // The path starts less than a minute before the launch event, so the launch message shows for a frame or two, or not at all.
         shown.Remove("Launch");
+        // Each gives way to "Next:" with its name, if there is time to read it before the one before it.
+        for (int k = 1; k < shown.Count; k++) if (shown[k].StartsWith("Next: ")) Assert.Equal("Next: " + shown[k - 1], shown[k]);
+        Assert.True(shown.RemoveAll(t => t.StartsWith("Next: ")) > m.Events.Count / 2);
         Assert.Equal(["none", .. m.Events.Reverse().SkipLast(1).Select(e => e.Name), "Before the path starts"], shown);
         Assert.Equal((MissionState.BeforeLaunch, -1), (missions.State, missions.EventIndex));
     }
@@ -410,13 +413,13 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         var (vm, missions, _, _) = Open();
         missions.StartCommand.Execute(Voyager1);
         vm.Clock.Utc = Utc(1978);
-        Assert.Equal("Launch", missions.Message!.Title);
+        Assert.Equal("Next: Jupiter", missions.Message!.Title);
         missions.CloseMessageCommand.Execute(null);
         Assert.Null(missions.Message);
         vm.Clock.Utc = Utc(1979);
         Assert.Null(missions.Message);
         vm.Clock.Utc = Utc(1980);
-        Assert.Equal("Io", missions.Message!.Title);
+        Assert.Equal("Next: Titan", missions.Message!.Title);
 
         // Going to the same event again shows it again.
         missions.GoToEventCommand.Execute(Voyager1.Events[2]);
@@ -425,9 +428,105 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         Assert.Equal("Io", missions.Message!.Title);
     }
 
-    /// <summary>After a date set by hand the message is about the latest event by then, whichever way the clock went, and never about a later one.</summary>
+    /// <summary>SS-050: the message about what comes next goes when the clock gets there, and the clock running does not change it before.</summary>
     [Fact]
-    public void AfterADateSetByHandTheMessageIsForTheLatestEventByThen()
+    public void AfterADateSetByHandTheMessageSaysWhatComesNextUntilItComes()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = new DateTime(1979, 3, 5, 6, 0, 0, DateTimeKind.Utc);
+        var coming = new MissionMessage("Next: Jupiter", "March 5, 1979, 12:04 UTC", "Latest event: Launch, September 5, 1977.");
+        Assert.Equal(coming, missions.Message);
+
+        var shown = new List<string>();
+        missions.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(missions.Message)) shown.Add(missions.Message?.Title ?? "none"); };
+        vm.Clock.IsRunning = true;
+        while (vm.Clock.Utc < Named(Voyager1, "Io").Utc.AddMinutes(-30)) vm.Clock.Advance(Frame);
+        Assert.Equal(["Jupiter"], shown);
+
+        // By hand to the time between Jupiter and Io, and back again.
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = Named(Voyager1, "Io").Utc.AddMinutes(-10);
+        Assert.Equal("Next: Io", missions.Message!.Title);
+        vm.Clock.Utc = Named(Voyager1, "Jupiter").Utc.AddMinutes(10);
+        Assert.Equal("Jupiter", missions.Message!.Title);
+    }
+
+    /// <summary>
+    /// In reverse the message of an event stays long enough to be read, and then says that the event is still to come: it stayed until the event before,
+    /// from Jupiter back to the launch. From the event itself, too, where the clock does not reach it again.
+    /// </summary>
+    [Theory]
+    [InlineData("from the event", "Auto")]
+    [InlineData("over the event", "Auto")]
+    [InlineData("over the event", "1 week / s")]
+    public void InReverseAnEventsMessageGivesWayToWhatComesNext(string start, string speed)
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        vm.Clock.IsRunning = false;
+        var jupiter = Named(Voyager1, "Jupiter");
+        missions.GoToEventCommand.Execute(jupiter);
+        if (start == "over the event") vm.Clock.Utc = jupiter.Utc.AddMinutes(1);
+        if (speed != "Auto") missions.SpeedChoice = TimeRate.All.Single(r => r.Name == speed);
+        (vm.Clock.IsReversed, vm.Clock.IsRunning) = (true, true);
+        Assert.Equal(MissionMessages.For(jupiter), missions.Message);
+        double seconds = 0;
+        while (missions.Message == MissionMessages.For(jupiter))
+        {
+            vm.Clock.Advance(Frame);
+            seconds += Frame.TotalSeconds;
+            Assert.True(seconds < 60, "the message stays");
+        }
+        output.WriteLine($"{seconds:0.0} s");
+        Assert.InRange(seconds, 8, 25);
+        var coming = new MissionMessage("Next: Jupiter", "March 5, 1979, 12:04 UTC", "Latest event: Launch, September 5, 1977.");
+        Assert.Equal(coming, missions.Message);
+
+        // Forward again it is still true, and at Jupiter its own message is back.
+        vm.Clock.IsReversed = false;
+        missions.SpeedChoice = TimeRate.Auto;
+        while (vm.Clock.Utc < jupiter.Utc.AddMinutes(-5)) vm.Clock.Advance(Frame);
+        Assert.Equal(coming, missions.Message);
+        while (vm.Clock.Utc < jupiter.Utc) vm.Clock.Advance(Frame);
+        Assert.Equal(MissionMessages.For(jupiter), missions.Message);
+
+        // A message closed in reverse stays closed until the next event.
+        missions.CloseMessageCommand.Execute(null);
+        vm.Clock.Utc = jupiter.Utc.AddMinutes(1);
+        vm.Clock.IsReversed = true;
+        while (missions.Message is null) vm.Clock.Advance(Frame);
+        missions.CloseMessageCommand.Execute(null);
+        for (int k = 0; k < 60 * 30; k++) vm.Clock.Advance(Frame);
+        Assert.True(missions.Message is null || missions.Message == MissionMessages.For(Voyager1.Events[0]) || missions.State == MissionState.BeforeLaunch, $"{missions.Message}");
+    }
+
+    /// <summary>In every mission, running back from its end: no message is about an event still to come for longer than it takes to read it.</summary>
+    [Fact]
+    public void InReverseNoMissionKeepsTheMessageOfAnEventStillToCome()
+    {
+        foreach (var m in MissionCatalog.All)
+        {
+            var (vm, missions, _, _) = Open();
+            missions.StartCommand.Execute(m);
+            vm.Clock.IsRunning = false;
+            missions.GoToEventCommand.Execute(m.Events[^1]);
+            (vm.Clock.IsReversed, vm.Clock.IsRunning) = (true, true);
+            double seconds = 0;
+            for (int k = 0; k < 4 * 60 * 5 && vm.Clock.Utc > m.Events[0].Utc; k++)
+            {
+                vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
+                bool toCome = m.Events.Any(e => e.Utc > vm.Clock.Utc && MissionMessages.For(e) == missions.Message);
+                seconds = toCome ? seconds + 0.25 : 0;
+                Assert.True(seconds <= 25, $"{m.Name}, {vm.Clock.Utc:u}: {missions.Message}");
+            }
+        }
+    }
+
+    /// <summary>After a date set by hand the message is about the latest event by then if that is near, and otherwise about the next one, whichever way the clock went.</summary>
+    [Fact]
+    public void AfterADateSetByHandTheMessageFitsTheDate()
     {
         var (vm, missions, _, _) = Open();
         missions.StartCommand.Execute(Voyager1);
@@ -437,16 +536,16 @@ public class MissionsViewModelTests(ITestOutputHelper output)
             vm.Clock.Utc = utc;
             Assert.Equal(title, missions.Message?.Title);
         }
-        At(Utc(1980, 9, 5), "Io");
+        At(Utc(1980, 9, 5), "Next: Titan");
         vm.StepCommand.Execute("-1y"); // 1979-09-05
-        Assert.Equal("Io", missions.Message!.Title);
+        Assert.Equal("Next: Titan", missions.Message!.Title);
         vm.StepCommand.Execute("-1y"); // 1978-09-05, over Io and Jupiter
-        Assert.Equal("Launch", missions.Message!.Title);
+        Assert.Equal("Next: Jupiter", missions.Message!.Title);
         At(Utc(2026, 12, 1), "One light-day from Earth");
-        At(Utc(1981, 2, 1), "Saturn");
+        At(Utc(1981, 2, 1), "Next: Pale Blue Dot photo");
         missions.GoToEventCommand.Execute(Named(Voyager1, "Saturn"));
         vm.StepCommand.Execute("-1h"); // Saturn itself is now to come
-        Assert.Equal("Titan", missions.Message!.Title);
+        Assert.Equal("Next: Saturn", missions.Message!.Title);
 
         // Nothing between the two dates: a closed message stays closed, and an open one stays.
         missions.CloseMessageCommand.Execute(null);
@@ -457,7 +556,7 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         vm.StepCommand.Execute("+1d"); // over Saturn
         Assert.Equal("Saturn", missions.Message!.Title);
         vm.StepCommand.Execute("+1y");
-        Assert.Equal("Saturn", missions.Message!.Title);
+        Assert.Equal("Next: Pale Blue Dot photo", missions.Message!.Title);
 
         // Running back over an event shows that event, as before. A date set after that does not leave it there.
         missions.GoToEventCommand.Execute(Named(Voyager1, "Pale Blue Dot photo"));
@@ -467,7 +566,7 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         vm.Clock.Advance(TimeSpan.FromSeconds(0.25));
         Assert.Equal(("Pale Blue Dot photo", 4), (missions.Message?.Title, missions.EventIndex));
         vm.StepCommand.Execute("-1d");
-        Assert.Equal("Saturn", missions.Message!.Title);
+        Assert.Equal("Next: Pale Blue Dot photo", missions.Message!.Title);
     }
 
     /// <summary>With planets drawn too large the craft can be inside one. A note gives the number as the slider shows it, or with decimals where that would be 1.</summary>
@@ -523,7 +622,7 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         // Over an event, it shows whatever was closed before.
         vm.SelectedDate = Utc(2060);
         vm.SelectedDate = Utc(2015);
-        Assert.Equal("Interstellar space", missions.Message!.Title);
+        Assert.Equal("Next: One light-day from Earth", missions.Message!.Title);
         missions.GoToEventCommand.Execute(Voyager1.Events[^1]);
         vm.SelectedDate = Utc(2060);
         vm.SelectedDate = Utc(2040);
@@ -1061,6 +1160,67 @@ public class MissionsViewModelTests(ITestOutputHelper output)
     private static readonly DateTime Touchdown = LandingSites.Huygens.TouchdownUtc;
     private const string RidesOnCassini = "Huygens rides on Cassini until December 25, 2004.";
 
+    /// <summary>A craft button says what that craft does on the date, and goes on doing so for the next dates, until an event comes.</summary>
+    [Fact]
+    public void ACraftButtonSaysWhatThatCraftDoesOnTheDate()
+    {
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(CassiniHuygens);
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = Named(CassiniHuygens, "Landing").Utc.AddMinutes(-20);
+        Assert.Equal("Next: Landing (Huygens)", missions.Message!.Title);
+        missions.FollowCraftCommand.Execute(Huygens);
+        Assert.Equal("Next: Landing (Huygens)", missions.Message!.Title);
+        missions.FollowCraftCommand.Execute(Cassini);
+        var cassinis = new MissionMessage("Next: Enceladus (Cassini)", "July 14, 2005, 19:55 UTC", "Latest event: Titan (Cassini), October 26, 2004.");
+        Assert.Equal(cassinis, missions.Message);
+        vm.Clock.Utc = vm.Clock.Utc.AddMinutes(1); // no event between: still Cassini's
+        Assert.Equal(cassinis, missions.Message);
+        missions.FollowCraftCommand.Execute(Huygens);
+        Assert.Equal("Next: Landing (Huygens)", missions.Message!.Title);
+        missions.FollowCraftCommand.Execute(Cassini);
+        vm.Clock.Utc = Named(CassiniHuygens, "Landing").Utc.AddMinutes(5); // over an event of the mission: that is told
+        Assert.Equal("Landing", missions.Message!.Title);
+
+        // On the ground of Titan there is nothing more to come for Huygens, whichever way the message came.
+        vm.Clock.Utc = Utc(2008);
+        missions.FollowCraftCommand.Execute(Huygens);
+        Assert.Equal("Last data", missions.Message!.Title);
+        vm.Clock.Utc = Utc(2008, 2, 1);
+        Assert.Equal("Last data", missions.Message!.Title);
+    }
+
+    /// <summary>In every mission, a craft chosen in flight or on the ground has a message, and never an old event of its own while another is to come.</summary>
+    [Fact]
+    public void EachCraftChosenHasAMessageThatFitsTheDate()
+    {
+        int chosen = 0;
+        foreach (var m in MissionCatalog.All.Where(m => m.Craft.Count > 1))
+        {
+            var (vm, missions, _, _) = Open();
+            missions.StartCommand.Execute(m);
+            vm.Clock.IsRunning = false;
+            for (int k = 0; k + 1 < m.Events.Count; k++)
+            {
+                vm.Clock.Utc = m.Events[k].Utc + (m.Events[k + 1].Utc - m.Events[k].Utc) * 0.7;
+                foreach (var craft in m.Craft)
+                {
+                    if (craft == missions.Session.Following || !missions.FollowCraftCommand.CanExecute(craft)) continue;
+                    if (missions.Message is null) continue; // closed, or none
+                    missions.FollowCraftCommand.Execute(craft);
+                    if (missions.State is not (MissionState.Flying or MissionState.Landed)) continue;
+                    chosen++;
+                    string where = $"{m.Name}, {craft.Name}, {vm.Clock.Utc:u}: {missions.Message}";
+                    Assert.True(missions.Message is not null, where);
+                    var (latest, next) = (m.Events.LastOrDefault(e => m.CraftFor(e.CraftId) == craft && e.Utc <= vm.Clock.Utc), m.Events.FirstOrDefault(e => m.CraftFor(e.CraftId) == craft && e.Utc > vm.Clock.Utc));
+                    if (latest is not null) Assert.Contains(latest.Name, missions.Message.Title + missions.Message.Text);
+                    if (latest is not null && next is not null && vm.Clock.Utc - latest.Utc > TimeSpan.FromDays(11)) Assert.StartsWith($"Next: {next.Name}", missions.Message.Title);
+                }
+            }
+        }
+        Assert.True(chosen > 100, $"{chosen}");
+    }
+
     /// <summary>
     /// The two buttons in every state of both craft: the followed one is pressed (a check mark, not only a color), and Huygens is greyed with the reason beside it
     /// while Cassini carries it. A press follows the craft, moves the selection with it, and shows the message that is true for it.
@@ -1128,13 +1288,15 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         Expect(Cassini, true, "2018, Cassini");
         Assert.Equal(new MissionMessage("", "", Cassini.EndNote!), missions.Message);
 
-        // A message about an event of the other craft gives way to the followed craft's latest event: in 2008 Cassini's "Lakes on Titan", Huygens' "Last data".
+        // A message about an event of the other craft gives way to the followed craft's latest event: in 2008 Huygens' "Last data". Back at Cassini, whose
+        // "Lakes on Titan" is the mission's latest, the words are again those for the date.
         vm.Clock.Utc = Utc(2008);
-        Assert.Equal(MissionMessages.For(Named(CassiniHuygens, "Lakes on Titan")), missions.Message);
+        var in2008 = new MissionMessage("Next: Equinox (Cassini)", "August 11, 2009 UTC", "Latest event: Lakes on Titan (Cassini), July 22, 2006.");
+        Assert.Equal(in2008, missions.Message);
         missions.FollowCraftCommand.Execute(Huygens);
         Assert.Equal(MissionMessages.For(Named(CassiniHuygens, "Last data")), missions.Message);
         missions.FollowCraftCommand.Execute(Cassini);
-        Assert.Equal(MissionMessages.For(Named(CassiniHuygens, "Lakes on Titan")), missions.Message);
+        Assert.Equal(in2008, missions.Message);
         missions.CloseMessageCommand.Execute(null); // a message closed stays closed
         missions.FollowCraftCommand.Execute(Huygens);
         Assert.Null(missions.Message);

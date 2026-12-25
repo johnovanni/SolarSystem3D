@@ -5,7 +5,11 @@ namespace SolarSystem3D.Core.Missions;
 
 /// <summary>A message shown at the top of the view until the next event or until it is closed.</summary>
 /// <param name="DateText">The event's date, or empty for a message about a date outside the path.</param>
-public sealed record MissionMessage(string Title, string DateText, string Text);
+public sealed record MissionMessage(string Title, string DateText, string Text)
+{
+    /// <summary>How long it takes to read, in seconds: 3 to notice it, and then 3 words a second.</summary>
+    public double ReadingSeconds => 3 + $"{Title} {DateText} {Text}".Split(' ', StringSplitOptions.RemoveEmptyEntries).Length / 3.0;
+}
 
 /// <summary>Which message to show, and what it says.</summary>
 public static class MissionMessages
@@ -20,6 +24,36 @@ public static class MissionMessages
     {
         ArgumentNullException.ThrowIfNull(e);
         return new MissionMessage(e.Name, e.DateText, e.Message);
+    }
+
+    /// <summary>
+    /// What to say on a date set by hand: the message of the latest event if the date is close to it, and otherwise what comes next. Close is within a
+    /// day, or as long as the automatic speed stays slow for it, but not if the next event is nearer.
+    /// <para>The message stays while the clock runs on to the next event, so it says when that is, and not in how long.</para>
+    /// </summary>
+    /// <param name="latest">The latest event by then; with <paramref name="craft"/>, the latest of that craft.</param>
+    /// <param name="craft">Only what comes next for this craft counts. Null: for any craft of the mission.</param>
+    public static MissionMessage At(Mission m, MissionEvent latest, DateTime utc, MissionCraft? craft = null)
+    {
+        ArgumentNullException.ThrowIfNull(m);
+        ArgumentNullException.ThrowIfNull(latest);
+        if (m.Events.SkipWhile(e => e != latest).Skip(1).FirstOrDefault(e => e.Utc > utc && (craft is null || m.CraftFor(e.CraftId) == craft)) is not { } next) return For(latest);
+        var since = utc - latest.Utc;
+        if (since <= next.Utc - utc && (since <= TimeSpan.FromDays(1) || since <= latest.SlowHalfWidth)) return For(latest);
+        return Next(m, next, latest);
+    }
+
+    /// <summary>What comes next, and what came last.</summary>
+    /// <param name="latest">Null for none: only what comes next is said.</param>
+    public static MissionMessage Next(Mission m, MissionEvent next, MissionEvent? latest)
+    {
+        ArgumentNullException.ThrowIfNull(m);
+        ArgumentNullException.ThrowIfNull(next);
+        // An event of which only the day is known has noon for its time (MissionCatalog): that is not to be given as its time.
+        string when = next.Utc.TimeOfDay == TimeSpan.FromHours(12) ? string.Create(Inv, $"{next.Utc:MMMM d, yyyy} UTC") : string.Create(Inv, $"{next.Utc:MMMM d, yyyy, HH:mm} UTC");
+        return new MissionMessage($"Next: {Called(next)}", when, latest is null ? "" : string.Create(Inv, $"Latest event: {Called(latest)}, {latest.Utc:MMMM d, yyyy}."));
+
+        string Called(MissionEvent e) => m.Craft.Count < 2 ? e.Name : $"{e.Name} ({m.CraftFor(e.CraftId).InTimeline})";
     }
 
     /// <summary>

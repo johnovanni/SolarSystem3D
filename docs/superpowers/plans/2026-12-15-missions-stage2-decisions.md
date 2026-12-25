@@ -16,7 +16,9 @@ without asking, why, and what it costs if the decision was wrong. Any of them ca
 | The clock waits up to 1.5 seconds at an event, and the camera eases toward a planet. | It keeps the camera calm. | It can feel slow. |
 | "Previous event" goes one event further back while the latest one is still running. | Otherwise it could never step back while the clock runs. | Nothing. |
 | Turning the wheel during a camera flight changes where the flight ends. The camera is taken back at the start and end of the path. | The view always shows something meaningful. | You may want the wheel to stop the flight. |
-| After you set a date, the message is about the latest event by then, and Ride along aims the view again. | The text must be true for the date shown. | A view you had turned is lost when you set a date. |
+| After you set a date, the message is about the latest event by then, or, since 2026-12-25 (SS-050), about the next one if the latest is not near, and Ride along aims the view again. | The text must be true for the date shown. | A view you had turned is lost when you set a date. |
+| A craft button tells about that craft only: its latest event, or what comes next for it (2026-12-25, SS-050). It stays so for dates set after that, until an event comes. A craft without events of its own, such as GRAIL's Flow, has the mission's. | While Huygens lands, Cassini's message was "Titan", from months before. | Nothing. |
+| In reverse, an event's message stays long enough to read (3 seconds, and 3 words a second), and then "Next:" with the event's name takes its place (2026-12-25, SS-050). | Going back from Jupiter, the message "Jupiter" stayed until the launch, a year and a half earlier. | One number to change. |
 | "Slowed for" goes away once the speed is back to half of normal. | It said "slowed for the photo" ten months later. | Nothing. |
 | The panel shows the nearest planet and the nearest main moon side by side. | At Jupiter, Io was nearer than Jupiter. | Nothing. |
 | "Nearest planet" uses only recognized dwarf planets, not Quaoar or Sedna. | They are not officially dwarf planets. | One list to change. |

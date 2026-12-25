@@ -41,6 +41,80 @@ public class MissionMessageTests
         Assert.Equal(new MissionMessage(e.Name, e.DateText, e.Message), MissionMessages.For(e));
     }
 
+    private static DateTime Utc(int year, int month, int day, int hour = 0, int minute = 0) => new(year, month, day, hour, minute, 0, DateTimeKind.Utc);
+
+    private static MissionMessage At(Mission m, DateTime utc) => MissionMessages.At(m, m.Events.Last(e => e.Utc <= utc), utc);
+
+    /// <summary>SS-050: six hours before Voyager 1 is nearest to Jupiter, the message was still about its launch, a year and a half before.</summary>
+    [Fact]
+    public void BetweenTwoEventsItSaysWhatComesNext()
+    {
+        Assert.Equal(new MissionMessage("Next: Jupiter", "March 5, 1979, 12:04 UTC", "Latest event: Launch, September 5, 1977."), At(Voyager1, Utc(1979, 3, 5, 6)));
+        Assert.Equal(MissionMessages.For(Named("Jupiter")), At(Voyager1, Utc(1979, 3, 5, 13)));
+        Assert.Equal("Next: Io", At(Voyager1, Utc(1979, 3, 5, 14)).Title); // Io is nearer in time now
+        // Only the day of this event is known: the app has it at noon, and must not give that as its time.
+        Assert.Equal(new MissionMessage("Next: Interstellar space", "August 25, 2012 UTC", "Latest event: Pale Blue Dot photo, February 14, 1990."), At(Voyager1, Utc(2000, 1, 1)));
+    }
+
+    [Fact]
+    public void WithTwoCraftItSaysWhoseEventsTheyAre()
+    {
+        var cassini = MissionCatalog.All.Single(m => m.Id == "cassini-huygens");
+        var landing = cassini.Events.Single(e => e.Name == "Landing");
+        var message = At(cassini, landing.Utc.AddMinutes(-1));
+        Assert.Equal("Next: Landing (Huygens)", message.Title);
+        Assert.Contains("(Huygens), January 14, 2005.", message.Text);
+    }
+
+    [Fact]
+    public void ThereIsTimeToReadEveryMessage()
+    {
+        foreach (var e in MissionCatalog.All.SelectMany(m => m.Events)) Assert.InRange(MissionMessages.For(e).ReadingSeconds, 5, 25);
+        Assert.Equal(3 + 6 / 3.0, new MissionMessage("One", "two three", "four five six").ReadingSeconds);
+        Assert.Equal(new MissionMessage("Next: Jupiter", "March 5, 1979, 12:04 UTC", ""), MissionMessages.Next(Voyager1, Named("Jupiter"), null));
+    }
+
+    /// <summary>For one craft, only its own events count: while Huygens lands, Cassini is between Titan and Enceladus.</summary>
+    [Fact]
+    public void ForOneCraftItSaysWhatThatCraftDoes()
+    {
+        var m = MissionCatalog.All.Single(m => m.Id == "cassini-huygens");
+        MissionEvent Of(string name) => m.Events.Single(e => e.Name == name);
+        var landing = Of("Landing").Utc.AddMinutes(-10);
+        Assert.Equal(new MissionMessage("Next: Enceladus (Cassini)", "July 14, 2005, 19:55 UTC", "Latest event: Titan (Cassini), October 26, 2004."),
+            MissionMessages.At(m, Of("Titan"), landing, m.CraftFor("cassini")));
+        Assert.Equal("Next: Landing (Huygens)", MissionMessages.At(m, Of("Parachute"), landing, m.CraftFor("huygens")).Title);
+        // Nothing more is to come for Huygens.
+        Assert.Equal(MissionMessages.For(Of("Last data")), MissionMessages.At(m, Of("Last data"), Utc(2008, 1, 1), m.CraftFor("huygens")));
+    }
+
+    /// <summary>The message is true at every moment up to the next event, as it stays while the clock runs: it has no countdown.</summary>
+    [Fact]
+    public void ForEveryMissionTheMessageIsAboutTheNearerEvent()
+    {
+        foreach (var m in MissionCatalog.All)
+        {
+            for (int k = 0; k < m.Events.Count; k++)
+            {
+                var (e, next) = (m.Events[k], k + 1 < m.Events.Count ? m.Events[k + 1] : null);
+                Assert.Equal(MissionMessages.For(e), MissionMessages.At(m, e, e.Utc));
+                if (next is null)
+                {
+                    Assert.Equal(MissionMessages.For(e), MissionMessages.At(m, e, e.Utc.AddYears(10))); // nothing to come
+                    continue;
+                }
+                var half = (next.Utc - e.Utc) / 2;
+                if (half > Second) Assert.Equal(MissionMessages.For(e), MissionMessages.At(m, e, e.Utc + Second));
+                if (half <= TimeSpan.Zero) continue;
+                var before = MissionMessages.At(m, e, next.Utc.AddTicks(-1));
+                Assert.StartsWith($"Next: {next.Name}", before.Title);
+                Assert.StartsWith($"Latest event: {e.Name}", before.Text);
+                Assert.Equal(before, MissionMessages.At(m, e, next.Utc - half * 0.99));
+                Assert.DoesNotContain("12:00 UTC", before.DateText);
+            }
+        }
+    }
+
     [Fact]
     public void OutsideThePathItSaysWhyTheCraftIsHidden()
     {

@@ -40,6 +40,10 @@ public class MissionWindowTests
     // ------------------------------------------------------------------ the tests leave the owner alone
 
     /// <summary>The check at the end of each of these tests also finds a window that has closed again. Nothing is really shown here.</summary>
+    /// <summary>Every message that says what comes next, for the whole mission and for each craft alone.</summary>
+    private static IEnumerable<Core.Missions.MissionMessage> Coming(Mission m) => m.Craft.Select(c => m.Events.Where(e => m.CraftFor(e.CraftId) == c).ToArray()).Append([.. m.Events])
+        .SelectMany(own => own.SkipLast(1).Zip(own.Skip(1), (e, next) => MissionMessages.At(m, e, next.Utc.AddTicks(-1), own.Length == m.Events.Count ? null : m.CraftFor(e.CraftId))));
+
     [Fact]
     public void AWindowThatOpensAndClosesIsNoticed() => TestWindow.Run(() =>
     {
@@ -735,7 +739,7 @@ public class MissionWindowTests
             {
                 using var w = Started(m, width, height, maximized);
                 var missions = w.Vm.Missions;
-                var messages = m.Events.Select(MissionMessages.For).Append(MissionMessages.Hidden(m, m.Main, MissionState.BeforeLaunch)).ToList();
+                var messages = m.Events.Select(MissionMessages.For).Concat(Coming(m)).Append(MissionMessages.Hidden(m, m.Main, MissionState.BeforeLaunch)).ToList();
                 var view = w.Bounds(w.Viewport);
                 var cube = new Rect(view.Right - 75, view.Bottom - 75, 75, 75);
                 Rect? covered = null;
@@ -839,6 +843,7 @@ public class MissionWindowTests
         var vm = TestApp.ViewModel(out _).Missions;
         var view = new MissionMessage { DataContext = vm, Margin = new Thickness(8) };
         var messages = MissionCatalog.All.SelectMany(m => m.Events.Select(MissionMessages.For)
+            .Concat(Coming(m))
             .Append(MissionMessages.Hidden(m, m.Main, MissionState.BeforeLaunch)).Append(MissionMessages.Hidden(m, m.Main, MissionState.AfterEnd))).ToList();
         var tianwen = MissionCatalog.All.Single(m => m.Id == "tianwen-1");
         messages.AddRange([MissionMessages.StoppedAfterLanding(GroundFacts.For("499"), true), MissionMessages.StoppedAfterLanding(GroundFacts.For("499"), false),
