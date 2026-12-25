@@ -54,7 +54,7 @@ Halley's line now passes the Sun at 0.575 AU, as it should. Before it was 0.98. 
 
 ## Tests and speed
 
-All 2,816 tests passed with the shape and the new orbit lines. After that I made the code of the lines leaner, as it had cost time: near Saturn a picture took 4.8 ms instead of 3.8. The tests of the orbits and of Halley pass with the leaner code.
+All 2,816 tests pass on the final code. My first code for the lines had cost time: near Saturn a picture took 4.8 ms instead of 3.8. So I made it leaner.
 Voyager 2's mission, played with the old and the new version in turns, twice each, now takes the same time per picture: 2.98 and 2.97 ms. Both Vega missions were timed before the orbit lines were changed, and were within the limits you approved.
 
 ## What is not right, or not checked
