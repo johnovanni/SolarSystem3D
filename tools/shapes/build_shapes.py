@@ -1,4 +1,4 @@
-"""Makes src/SolarSystem3D.Core/Data/Embedded/Shapes/shapes.bin: the measured shapes of thirteen small worlds, and how comet 67P turned.
+"""Makes src/SolarSystem3D.Core/Data/Embedded/Shapes/shapes.bin: the measured shapes of fourteen small worlds, and how comet 67P turned.
 
 Run from the repository root, in the venv of tools/missions (see README.md here):
     python tools/shapes/build_shapes.py fetch|build|reference
@@ -32,6 +32,7 @@ AGENT = "SolarSystem3D-tools"
 NAIF, PSI = "https://naif.jpl.nasa.gov/pub/naif/", "https://sbnarchive.psi.edu/pds4/non_mission/"
 UMD = "https://pdssbn.astro.umd.edu/holdings/pds4-nh_derived:arrokoth_shapemodel_porter2024-v1.0/"
 ROSETTA, THOMAS = NAIF + "ROSETTA/kernels/", PSI + "ast-sat.thomas.shape-models_V1_0/data/"
+STOOKE = PSI + "small_bodies.stooke.shape-models/data/"
 HYB2, ORX = NAIF + "pds/pds4/hyb2/hyb2_spice/spice_kernels/", NAIF + "ORX/kernels/"
 NEAR, NH = NAIF + "pds/data/near-a-spice-6-v1.0/nearsp_1000/data/", NAIF + "pds/data/nh-j_p_ss-spice-6-v1.0/nhsp_1000/data/"
 
@@ -63,6 +64,7 @@ FILES = {                                                                   # fo
     "253mathilde.tab": (THOMAS, "0b4acb5a2bc47697b9bb4d7c1e2a6a42e330bda3b241c10da2376c2a19ebae66"),
     "253mathimg.tab": (THOMAS, "f0ad2894719b09efbcde47e27074fcdc68f3afddd7b852d920ea26d2e357b6b0"),
     "m2deimos.tab": (THOMAS, "9a4dbc132c7546acb2ef26a386d306f155519f0988c8052acb2276ddeb7ca2fd"),
+    "1682q1halley.tab": (STOOKE, "e9437ac850060a4c527d1045e028ac28f58bfe0386fc1da0bf50405b8128b824"),
     "arrokoth_porter_2024_v01.obj": (UMD, "be05f22df9c985d4bcaa87d2b62a761c100aa02750433d3cf03dc0c5f529f3b5"),
     "nh_arrokoth_002.tpc": (NH + "pck/", "9ef74786e707926f215f0e94e61981bf29ea35c8ed1206be575465edb1dbe1b1"),
 }
@@ -116,9 +118,11 @@ def filled(grid, lats, lons, unseen):
     return {(a, o): out[i, j] for i, a in enumerate(lats) for j, o in enumerate(lons)}
 
 
-def from_thomas(name, west, unseen=None):
-    """A radius every few degrees. The longitudes count WEST on Gaspra and Mathilde and EAST on Ida and Deimos, by the labels of the files."""
+def from_grid(name, west, unseen=None, longitude_first=False):
+    """A radius every few degrees. The longitudes count WEST on Gaspra and Mathilde and EAST on Ida, Deimos and Halley, by the labels of the files. Halley's has the longitude before the latitude."""
     latitude, longitude, radius = np.loadtxt(at(name)).T
+    if longitude_first:
+        latitude, longitude = longitude, latitude
     keep = longitude < 360
     grid = {(round(a, 3), round(o, 3)): r for a, o, r in zip(latitude[keep], longitude[keep], radius[keep])}
     lats, lons = sorted({k[0] for k in grid}), sorted({k[1] for k in grid})
@@ -310,12 +314,13 @@ WORLDS = [
     (20000004, "Vesta", lambda: from_dsk("dawn_vesta_grv_icq0128_v1.bds"), SMALL),
     (20000021, "Lutetia", lambda: from_dsk("ROS_LU_K012_OSPCLAM_N_V1.BDS"), SMALL),
     (20002867, "Steins", lambda: from_dsk("ROS_ST_K020_OSPCLAM_N_V1.BDS"), SMALL),
-    (20000253, "Mathilde", lambda: from_thomas("253mathilde.tab", west=True, unseen=26.5), SMALL),
-    (20000951, "Gaspra", lambda: from_thomas("951gaspra.tab", west=True), SMALL),
-    (20000243, "Ida", lambda: from_thomas("243ida.tab", west=False), SMALL),
+    (20000253, "Mathilde", lambda: from_grid("253mathilde.tab", west=True, unseen=26.5), SMALL),
+    (20000951, "Gaspra", lambda: from_grid("951gaspra.tab", west=True), SMALL),
+    (20000243, "Ida", lambda: from_grid("243ida.tab", west=False), SMALL),
     (20486958, "Arrokoth", lambda: from_obj("arrokoth_porter_2024_v01.obj"), SMALL),
     (401, "Phobos", lambda: from_gaskell("phobos_ver64q.tab"), SMALL),
-    (402, "Deimos", lambda: from_thomas("m2deimos.tab", west=False), SMALL),
+    (402, "Deimos", lambda: from_grid("m2deimos.tab", west=False), SMALL),
+    (1000036, "Halley", lambda: from_grid("1682q1halley.tab", west=False, longitude_first=True), SMALL),
 ]
 
 

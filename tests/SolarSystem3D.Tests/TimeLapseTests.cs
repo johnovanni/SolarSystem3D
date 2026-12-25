@@ -235,6 +235,59 @@ public class TimeLapseTests(ITestOutputHelper output)
         Assert.Equal((jd, jd, ""), (lapse.CraftJd(jd), lapse.WorldJd(jd), lapse.Note));
     }
 
+    /// <summary>
+    /// A world that tumbles has two motions with two periods, 3.69 and 7.1 days for Halley's Comet. Held, neither goes on; slow again, both run on forward to where they belong, and no faster than
+    /// once in four seconds, so that it never jumps.
+    /// </summary>
+    [Fact]
+    public void ATumblingWorldIsHeldAndLetGoWithoutAJump()
+    {
+        var spin = new TumblingSpin(6.78, -60.42, 66, 3.69, 7.1, Start, 40, 250);
+        var tumbler = World with { Spin = spin };
+        var lapse = new TimeLapse();
+        double jd = Start;
+        Matrix3d Shown() => lapse.WorldAxes(jd) ?? spin.AxesAt(jd);
+        double Moved(Matrix3d a, Matrix3d b) => new[] { new Vector3d(1, 0, 0), new Vector3d(0, 1, 0), new Vector3d(0, 0, 1) }.Max(v => Angle(a * v, b * v));
+
+        for (int k = 0; k < 30; k++) lapse.Advance(jd += 0.5 * Frame, 43_200, Frame, null, tumbler); // half a day a second: a turn in over 7 seconds
+        Assert.Equal((false, ""), (lapse.HoldsWorld, lapse.Note));
+        Assert.Null(lapse.WorldAxes(jd));
+        var still = Shown();
+
+        for (int k = 0; k < 300; k++) // a week a second, for ten seconds: many turns
+        {
+            lapse.Advance(jd += 7 * Frame, 7 * 86_400, Frame, null, tumbler);
+            Assert.InRange(Moved(still, Shown()), 0, 1e-4);
+        }
+        Assert.Equal((true, "Comet 67P tumbles once around in 3.7 days: too fast to show"), (lapse.HoldsWorld, lapse.Note));
+
+        double seconds = 0, fastest = 0;
+        var last = Shown();
+        do
+        {
+            lapse.Advance(jd += 3600 * Frame / 86_400, 3600, Frame, null, tumbler);
+            var now = Shown();
+            fastest = Math.Max(fastest, Moved(last, now) / Frame);
+            last = now;
+            seconds += Frame;
+            Assert.True(seconds < 5);
+        } while (lapse.IsCatchingUp);
+        output.WriteLine($"{seconds:F1} s to where it belongs, at most {fastest:F0} degrees a second");
+        Assert.InRange(fastest, 20, 180); // both at once, each once in four seconds: 90 degrees a second each
+        Assert.InRange(Moved(spin.AxesAt(jd), Shown()), 0, 1e-6);
+
+        // Also when the clock turns round while it is held.
+        for (int k = 0; k < 40; k++) lapse.Advance(jd += 7 * Frame, 7 * 86_400, Frame, null, tumbler);
+        still = Shown();
+        for (int k = 0; k < 40; k++)
+        {
+            lapse.Advance(jd -= 7 * Frame, -7 * 86_400, Frame, null, tumbler);
+            Assert.InRange(Moved(still, Shown()), 0, 1e-4);
+        }
+        lapse.Reset();
+        Assert.Null(lapse.WorldAxes(jd));
+    }
+
     /// <summary>A long stay at a planet is in trips round it too: Cassini's last orbits took about a week, Juno's 53 days.</summary>
     [Fact]
     public void TripsAroundAPlanet()

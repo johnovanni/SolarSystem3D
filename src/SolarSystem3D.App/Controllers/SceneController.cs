@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Media3D;
+using AstroCore.Astronomy;
 using HelixToolkit.Wpf;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.ViewModels;
@@ -289,9 +290,9 @@ public sealed class SceneController
             other.Lapse.Advance(jd, rate, seconds, other, at, at is null ? PlanetOf(other) : null);
         }
         _lapse.Advance(jd, rate, seconds, null, middle);
-        var held = new List<(string, DateTime)>();
+        var held = new List<(string, DateTime, Matrix3d?)>();
         foreach (var lapse in new[] { craft?.Lapse, _lapse })
-            if (lapse?.WorldId is { } shownId && lapse.WorldJd(jd) is var shown && shown != jd) held.Add((shownId, LandingSite.UtcOf(shown)));
+            if (lapse?.WorldId is { } shownId && (lapse.WorldJd(jd), lapse.WorldAxes(jd)) is var (shown, axes) && (shown != jd || axes is not null)) held.Add((shownId, LandingSite.UtcOf(shown), axes));
         _renderer.HeldWorlds = held;
         // Of what is in view: the craft and the world that it is at, or the other world in the middle.
         _vm.Missions.LapseNote = middle is not null ? NoteOf(_lapse) : craft is not null && (inTheMiddle == craft.Id || (inTheMiddle == id && (world is not null || craft.Lapse.HoldsCraft))) ? NoteOf(craft.Lapse) : "";

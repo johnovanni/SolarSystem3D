@@ -1,11 +1,13 @@
 using System.Globalization;
 using AstroCore.Astronomy;
+using AstroCore.Earth;
 using AstroCore.Orbits;
 using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Orbits;
+using SolarSystem3D.Core.SmallWorlds;
 using Xunit.Abstractions;
 using static SolarSystem3D.Tests.SmallWorldReference;
 
@@ -59,7 +61,7 @@ public class HalleyTests(ITestOutputHelper output)
         void Same(string when)
         {
             var (body, own) = ((Comet)system.Body(Halley), Own());
-            Assert.Equal(("1P/Halley", 5.5), (body.Name, body.RadiusKm));
+            Assert.Equal(("1P/Halley", 4.58), (body.Name, body.RadiusKm)); // the size of its measured shape, on every date
             foreach (string date in Dates)
             {
                 double jd = Jd(date);
@@ -132,6 +134,77 @@ public class HalleyTests(ITestOutputHelper output)
             double u = Math.Clamp(Vector3d.Dot(p - a, b - a) / (b - a).LengthSquared, 0, 1);
             return (p - a - (b - a) * u).Length;
         }
+    }
+
+    private static double Degrees(Vector3d a, Vector3d b) => Math.Acos(Math.Clamp(Vector3d.Dot(a.Normalized(), b.Normalized()), -1, 1)) / Frames.Deg;
+
+    private static Vector3d Way(double lonDeg, double latDeg) =>
+        new(Math.Cos(latDeg * Frames.Deg) * Math.Cos(lonDeg * Frames.Deg), Math.Cos(latDeg * Frames.Deg) * Math.Sin(lonDeg * Frames.Deg), Math.Sin(latDeg * Frames.Deg));
+
+    private static TumblingSpin Spin => Assert.IsType<TumblingSpin>(SmallWorldCatalog.TryGet(Halley, out var world) ? world.Spin : null);
+
+    /// <summary>
+    /// The big end pointed as published at all three flybys. NASA's table (EAR-C-COMPIL-5-COMET-NUC-ROTATION-V1.0) gives March 9: right ascension 314, declination -7. The other two are not put in. Sagdeev
+    /// et al. (1989), pages 548 and 549, have them in ecliptic longitude and latitude, from the pictures: 79, +15 on March 6, but then the other end, as Belton (1990) found, and 235, -32, one of two answers, on
+    /// March 14. They give their own error as 5 degrees.
+    /// </summary>
+    [Fact]
+    public void ItsLongAxisPointedAsPublished()
+    {
+        const double sinceB1950 = 0.70; // what ecliptic longitudes grew by from the equinox of 1950 to that of 2000
+        var nasa = Matrix3d.RotationX(-Frames.ObliquityJ2000) * Way(314, -7);
+        foreach (var (when, published, most) in new[] { ("1986-03-09 07:20:38", nasa, 0.5), ("1986-03-09 07:20", Way(310 + sinceB1950, 9), 5), ("1986-03-06 07:20", Way(79 + 180 + sinceB1950, -15), 5), ("1986-03-14 00:03", Way(235 + sinceB1950, -32), 5) })
+        {
+            double off = Degrees(Spin.AxesAt(Jd(when)) * new Vector3d(0, 0, 1), published);
+            output.WriteLine($"{when}: {off:F1} degrees from the published direction");
+            Assert.InRange(off, 0, most);
+        }
+    }
+
+    /// <summary>The label of the shape's file counts longitude so that Vega 2 stood over 270 degrees in picture 2:00:30, taken 1.5 seconds before it was nearest (Stooke and Abergel 1991, table 1).</summary>
+    [Fact]
+    public void VegaTwoSawTheSideThatTheShapesLabelSays()
+    {
+        var system = System();
+        Fly(system, "vega-2");
+        double nearest = Jd("1986-03-09 07:20"), jd = nearest - 1.5 / 86_400;
+        double Km(double at) => (system.Craft!.PositionAt(at) - system.Body(Halley).PositionAt(at)).Length * AuKm;
+        Assert.True(Km(nearest) < Km(nearest - 5.0 / 86_400) && Km(nearest) < Km(nearest + 5.0 / 86_400));
+        var over = GeoPosition.FromVector(Spin.AxesAt(jd).Transpose() * (system.Craft!.PositionAt(jd) - system.Body(Halley).PositionAt(jd)).Normalized());
+        output.WriteLine($"over {over.LatitudeDeg:F1}, {over.LongitudeDeg:F1}");
+        Assert.Equal(-90, over.LongitudeDeg, 0.5); // 270 east
+    }
+
+    /// <summary>
+    /// Giotto's picture is the test of it all: nothing was fitted to it. North up and the Sun to the left, the thin end points up and to the left, the big end lies down and to the right, and the outline is that of
+    /// Keller et al. (1987), figures 6 and 7: 14.9 km long (Reitsema et al. 1986), with its highest place at the thin end, its farthest right at the big end above the middle of that end, and a long flat side below.
+    /// Rolled the other way round since Vega 2, it would look otherwise.
+    /// </summary>
+    [Fact]
+    public void GiottoSawThisOutline()
+    {
+        var towardGiotto = Way(340.5 + 0.7, 10) * -1; // it flew along ecliptic longitude 340.5, latitude 10 past the comet, and looked ahead: Sagdeev et al., page 549
+        var right = Vector3d.Cross(new Vector3d(0, 0, 1), towardGiotto).Normalized();
+        var up = Vector3d.Cross(towardGiotto, right);
+        double jd = Jd("1986-03-14 00:03");
+        (double X, double Y)[] Outline(Matrix3d axes) => [.. ShapeData.Default.Shapes[1000036].CornersKm.Select(c => axes * c).Select(c => (Vector3d.Dot(c, right), Vector3d.Dot(c, up)))];
+        var seen = Outline(Spin.AxesAt(jd));
+        double length = seen.Max(a => seen.Max(b => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y))));
+        var (left, top, far) = (seen.MinBy(c => c.X), seen.MaxBy(c => c.Y), seen.MaxBy(c => c.X));
+        output.WriteLine($"{length:F1} km long; left end {left}, top {top}, right end {far}, lowest {seen.Min(c => c.Y):F1}");
+        Assert.Equal(14.9, length, 1.0);
+        Assert.True(left.Y > 2 && top.X < -3 && far.Y < 0.5 && far.Y > seen.Min(c => c.Y) + 2);
+        // The side below is flat: over 4.5 km the lowest places are within half a kilometer. Rolled the other way since Vega 2 passed, that side would slope by two.
+        static double Slope((double X, double Y)[] outline)
+        {
+            double Lowest(double x) => outline.Where(c => Math.Abs(c.X - x) < 0.5).Min(c => c.Y);
+            return Math.Abs(Lowest(-1) - Lowest(3.5));
+        }
+        var angles = Spin.AnglesAt(Spin.EpochJd);
+        double flat = Slope(seen), other = Slope(Outline(new TumblingSpin(6.78, -60.42, 66, 3.69, -7.1, Spin.EpochJd, angles.RoundDeg, angles.RollDeg).AxesAt(jd)));
+        output.WriteLine($"the side below slopes by {flat:F1} km, rolled the other way by {other:F1} km");
+        Assert.InRange(flat, 0, 0.5);
+        Assert.InRange(other, 1.5, 10);
     }
 
     [Fact]

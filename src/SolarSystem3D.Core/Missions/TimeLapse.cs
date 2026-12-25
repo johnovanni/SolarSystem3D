@@ -30,6 +30,8 @@ public sealed class TimeLapse
     private bool _isBeside; // the marker is beside the path, on its way to it
     private readonly Queue<Vector3d> _spots = new(); // the last three resting spots found, while the marker rests
     private double? _worldSeen; // where each was shown last
+    private double _rollLag; // for a world that tumbles: how far its roll about its long axis is shown behind, in rolls, from 0 to 1. The three above are then of the way round of that axis
+    private double? _rollTurns, _rollSeen;
     private bool _backward;
     private SmallWorld? _world;
     private (string Id, string Name)? _planet; // in a long stay at a planet: what the trips go round. A planet is never held.
@@ -42,7 +44,7 @@ public sealed class TimeLapse
     public bool HoldsWorld => _worldTurns is not null;
 
     /// <summary>Something is still on its way to its true place, though nothing is held: it goes on also while the clock stands still.</summary>
-    public bool IsCatchingUp => _isBeside || (_craftLag > 0 && !HoldsCraft) || (_worldLag > 0 && !HoldsWorld);
+    public bool IsCatchingUp => _isBeside || (_craftLag > 0 && !HoldsCraft) || ((_worldLag > 0 || _rollLag > 0) && !HoldsWorld);
 
     /// <summary>How long a trip round the world takes now, in hours, or null for a craft that does not go round one.</summary>
     public double? TripHours { get; private set; }
@@ -62,6 +64,7 @@ public sealed class TimeLapse
         (_craftLag, _worldLag, _craftWay, _worldTurns, _craftSeen, _worldSeen) = (0, 0, null, null, null, null);
         (Note, _saidFor) = ("", double.PositiveInfinity);
         (_craftPlace, _isBeside) = (null, false);
+        (_rollLag, _rollTurns, _rollSeen) = (0, null, null);
         _spots.Clear();
     }
 
@@ -82,7 +85,7 @@ public sealed class TimeLapse
         AdvanceMarker(jdTT, realSeconds);
         AdvanceWorld(jdTT, speed, realSeconds);
         Note = HoldsCraft ? $"{craft!.Name} circles {(world is null ? planet!.Value.Id == "301" ? "the Moon" : planet!.Value.Name : InText(world))} about every {Hours(SaidHours(TripHours!.Value, realSeconds))}: too fast to show"
-            : HoldsWorld ? $"{world!.Name} turns once in {Hours(24 * TurnDays(world.Spin!, jdTT))}: too fast to show" : "";
+            : HoldsWorld ? $"{world!.Name} {(world.Spin is TumblingSpin ? "tumbles once around" : "turns once")} in {Hours(24 * TurnDays(world.Spin!, jdTT))}: too fast to show" : "";
     }
 
     /// <summary>The clock runs the other way now. What is shown stays, and what was behind by a part of a turn is now behind by the rest of it.</summary>
@@ -90,6 +93,7 @@ public sealed class TimeLapse
     {
         _backward = !_backward;
         _worldLag = _worldLag > 0 ? 1 - _worldLag : 0;
+        _rollLag = _rollLag > 0 ? 1 - _rollLag : 0;
         _craftLag = _craftLag > 0 && _craft!.Track.TripAt(jdTT) is { GoesRound: true, Trip: { GoesRound: true } trip } ? Math.Max(0, trip.TurnDays - _craftLag) : 0;
     }
 
@@ -239,19 +243,24 @@ public sealed class TimeLapse
     {
         if (_world?.Spin is not { } spin)
         {
-            (_worldTurns, _worldLag, _worldSeen) = (null, 0, null);
+            (_worldTurns, _worldLag, _worldSeen, _rollTurns, _rollLag, _rollSeen) = (null, 0, null, null, 0, null);
             return;
         }
         double turnsASecond = speed / TurnDays(spin, jdTT), turns = TurnsAt(spin, jdTT);
+        double rollDays = RollDays(spin), rolls = jdTT / rollDays;
         if (turnsASecond > 1 / (HoldsWorld ? SlowAgainSeconds : FastestSeconds))
         {
             _worldTurns ??= _worldSeen ?? turns - Sign * _worldLag;
             _worldLag = Wrapped(Sign * (turns - _worldTurns.Value));
+            _rollTurns ??= _rollSeen ?? rolls - Sign * _rollLag;
+            _rollLag = Wrapped(Sign * (rolls - _rollTurns.Value));
             return;
         }
-        _worldTurns = null;
+        (_worldTurns, _rollTurns) = (null, null);
         _worldLag = Less(_worldLag, 1 / FastestSeconds - turnsASecond, realSeconds);
         _worldSeen = turns - Sign * _worldLag;
+        _rollLag = Less(_rollLag, 1 / FastestSeconds - speed / rollDays, realSeconds);
+        _rollSeen = rolls - Sign * _rollLag;
     }
 
     private double Sign => _backward ? -1 : 1;
@@ -267,7 +276,17 @@ public sealed class TimeLapse
     /// <summary>The date whose turn of the world is shown: the date itself, or one up to a turn away.</summary>
     public double WorldJd(double jdTT) => _worldLag == 0 || _world?.Spin is not { } spin ? jdTT : jdTT - Sign * _worldLag * TurnDays(spin, jdTT);
 
-    /// <summary>How long a turn of a world takes about a date, in days.</summary>
+    /// <summary>
+    /// For a world that tumbles: how it is shown, as a matrix from its axes to the ecliptic, or null if that is as it is at the date. Its two motions have periods of their own, so there is no one date
+    /// (<see cref="WorldJd"/>) with both as they are shown.
+    /// </summary>
+    public Matrix3d? WorldAxes(double jdTT) =>
+        (_worldLag > 0 || _rollLag > 0) && _world?.Spin is TumblingSpin spin ? spin.AxesAt(WorldJd(jdTT), jdTT - Sign * _rollLag * RollDays(spin)) : null;
+
+    /// <summary>How long a roll about its long axis takes, in days. A world that does not tumble never rolls: then no part of a roll goes by, and none is ever behind.</summary>
+    private static double RollDays(IBodyRotation spin) => spin is TumblingSpin tumbling ? Math.Abs(tumbling.RollDays) : double.PositiveInfinity;
+
+    /// <summary>How long a turn of a world takes about a date, in days. For one that tumbles: how long its long axis takes to go once around.</summary>
     internal static double TurnDays(IBodyRotation spin, double jdTT) => 1 / Math.Abs(TurnsAt(spin, jdTT + 0.5) - TurnsAt(spin, jdTT - 0.5));
 
     /// <summary>The angle of the prime meridian in turns, growing with time, whichever way the world's own figures count it.</summary>
@@ -275,6 +294,7 @@ public sealed class TimeLapse
     {
         IauRotationModel steady => Math.CopySign(1, steady.Elements.W.C1) * steady.AnglesAt(jdTT).WDeg / 360,
         TabledSpin table => table.AnglesAt(jdTT).WDeg / 360,
+        TumblingSpin tumbling => jdTT / tumbling.RoundDays,
         _ => throw new NotSupportedException($"{spin.GetType().Name} has no angle to count."),
     };
 

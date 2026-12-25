@@ -81,11 +81,11 @@ public sealed class ShapeRenderer
         return km;
     }
 
-    /// <summary>Sets the transform of one body's model. <paramref name="utc"/> says how it is turned.</summary>
-    public void Place(CelestialBody body, DateTime utc, double scale, Point3D at)
+    /// <summary>Sets the transform of one body's model. <paramref name="utc"/> says how it is turned, unless <paramref name="axes"/> does: one that tumbles, in a time lapse.</summary>
+    public void Place(CelestialBody body, DateTime utc, double scale, Point3D at, Matrix3d? axes = null)
     {
         var d = _drawn[body];
-        (d.Axes, d.At, d.KmPerUnit) = (d.World.Spin!.BodyFixedToEcliptic(utc), at, GlobeGeometry.AuKm / scale);
+        (d.Axes, d.At, d.KmPerUnit) = (axes ?? d.World.Spin!.BodyFixedToEcliptic(utc), at, GlobeGeometry.AuKm / scale);
         // The mesh is in greatest radii, so that its corners are numbers of about 1, as those of a ball.
         double r = (HasItsShape(body) ? d.World.Shape!.GreatestRadiusKm : body.RadiusKm) / GlobeGeometry.AuKm * scale;
         Vector3d x = d.Axes * new Vector3d(r, 0, 0), y = d.Axes * new Vector3d(0, r, 0), z = d.Axes * new Vector3d(0, 0, r);

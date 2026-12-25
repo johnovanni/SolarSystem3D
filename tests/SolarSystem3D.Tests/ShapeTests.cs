@@ -19,8 +19,8 @@ public class ShapeTests(ITestOutputHelper output)
     private static SmallWorld World(string id) => SmallWorldCatalog.TryGet(id, out var w) ? w : throw new InvalidOperationException(id);
 
     [Fact]
-    public void ThirteenWorldsHaveAShape() => Assert.Equal(
-        ["Arrokoth", "Bennu", "Comet 67P", "Deimos", "Eros", "Gaspra", "Ida", "Lutetia", "Mathilde", "Phobos", "Ryugu", "Steins", "Vesta"],
+    public void FourteenWorldsHaveAShape() => Assert.Equal(
+        ["Arrokoth", "Bennu", "Comet 67P", "Deimos", "Eros", "Gaspra", "Halley's Comet", "Ida", "Lutetia", "Mathilde", "Phobos", "Ryugu", "Steins", "Vesta"],
         Shaped.Select(w => w.Name).Order(StringComparer.Ordinal));
 
     [Fact]
@@ -62,6 +62,7 @@ public class ShapeTests(ITestOutputHelper output)
     [InlineData("20486958", 4123.8, 0.01)] // 19.896 km
     [InlineData("20000951", 950.8, 0.01)]  // 12.2 km
     [InlineData("20000243", 16_210, 0.01)] // 31.4 km
+    [InlineData("1000036", 365, 0.12)]     // Merenyi et al. 1990, from the same pictures: they put the length and width at 15.3 and 7.2 km. A blurred sight in dust: the two differ by a tenth
     public void VolumesMatchThePublished(string id, double km3, double part)
     {
         double ours = Volume(World(id).Shape!);
@@ -69,6 +70,28 @@ public class ShapeTests(ITestOutputHelper output)
         Assert.InRange(ours / km3, 1 - part, 1 + part);
         // The radius the app gives the world is that of a ball of its shape's volume.
         Assert.Equal(Math.Cbrt(3 * ours / 4 / Math.PI), World(id).MeanRadiusKm, 0.006 * World(id).MeanRadiusKm);
+    }
+
+    /// <summary>Halley's model has its long axis as the axis of its latitudes, the big end north. It is about 15 km long and half as wide.</summary>
+    [Fact]
+    public void HalleyIsLongAlongItsAxis()
+    {
+        var corners = World("1000036").Shape!.CornersKm;
+        double Size(Func<Vector3d, double> along) => corners.Max(along) - corners.Min(along);
+        output.WriteLine($"{Size(c => c.X):F2} x {Size(c => c.Y):F2} x {Size(c => c.Z):F2} km; north to {corners.Max(c => c.Z):F2}, south to {corners.Min(c => c.Z):F2}");
+        Assert.InRange(Size(c => c.Z), 14, 16);
+        Assert.InRange(Size(c => c.X), 7, 8.5);
+        Assert.InRange(Size(c => c.Y), 7, 8.5);
+        // The big end: what is north of the middle of the length holds more than what is south of it.
+        double middle = (corners.Max(c => c.Z) + corners.Min(c => c.Z)) / 2;
+        double Width(Func<Vector3d, bool> part) => corners.Where(part).Max(c => Math.Sqrt(c.X * c.X + c.Y * c.Y));
+        Assert.True(Width(c => c.Z > middle) > Width(c => c.Z < middle));
+        // A corner of the file as it stands there, by its longitude and latitude, east positive: a table read the wrong way would be a mirror image.
+        foreach (var (longitude, latitude, km) in new[] { (270.0, 0.0, 3.850000), (200.0, -60.0, 5.000000), (90.0, 0.0, 3.270000), (30.0, 45.0, 4.830000), (0.0, -90.0, 8.800000), (0.0, 90.0, 5.750000) })
+        {
+            var place = new Vector3d(Math.Cos(latitude * Frames.Deg) * Math.Cos(longitude * Frames.Deg), Math.Cos(latitude * Frames.Deg) * Math.Sin(longitude * Frames.Deg), Math.Sin(latitude * Frames.Deg)) * km;
+            Assert.InRange(corners.Min(c => (c - place).Length), 0, 0.002);
+        }
     }
 
     [Fact]
@@ -166,7 +189,7 @@ public class ShapeTests(ITestOutputHelper output)
         using var stream = typeof(BodyShape).Assembly.GetManifestResourceStream("SolarSystem3D.Core.Data.Embedded.Shapes.shapes.bin")!;
         var bytes = new byte[stream.Length];
         stream.ReadExactly(bytes);
-        Assert.Equal(13, ShapeData.Load(new MemoryStream(bytes)).Shapes.Count);
+        Assert.Equal(14, ShapeData.Load(new MemoryStream(bytes)).Shapes.Count);
         bytes[5000] ^= 1;
         Assert.Contains("damaged", Assert.Throws<InvalidDataException>(() => ShapeData.Load(new MemoryStream(bytes))).Message);
         Assert.Throws<InvalidDataException>(() => ShapeData.Load(new MemoryStream(new byte[10])));
