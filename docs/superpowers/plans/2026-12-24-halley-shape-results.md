@@ -38,6 +38,11 @@ The best test is Giotto's picture, as nothing was fitted to it:
 3. **Which way it rolls:** Stooke's text and the published figures seem to disagree. I followed the figures, and Giotto's picture agrees with them.
 4. **At fast speeds it is held still,** as other small worlds are, and starts again without a jump.
 
+## Tests
+
+All 2,807 tests were run: 2,805 passed. The other two had taken Halley for a plain ball; I corrected those tests, and they pass. After that only tests and documents changed, so I did not run the whole set again. Both Vega missions, timed alone from start
+to end, stay within the limits you approved.
+
 ## What is not right, or not checked
 
 - The shape was made with an older idea of the spin. Details that only Vega 1 saw may lie on the wrong side.
