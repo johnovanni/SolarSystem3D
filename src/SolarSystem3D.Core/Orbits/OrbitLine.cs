@@ -25,22 +25,36 @@ public static class OrbitLine
         ArgumentNullException.ThrowIfNull(orbit);
         double period = orbit.PeriodDays ?? throw new ArgumentException("The orbit has no period.", nameof(orbit));
         var kepler = orbit as KeplerOrbit ?? (orbit as FlybyMoonOrbit)?.Outside as KeplerOrbit;
-        if (kepler is not { IsClosed: true, Eccentricity: > Long }) return [.. Cubes(samples).Select(u => orbit.PositionAt(jdTT + period / 2 * u))];
-
-        double e = kepler.Eccentricity, mean = kepler.MeanAnomalyAtEpoch + kepler.MeanMotion * (jdTT - kepler.Epoch);
-        mean = Math.IEEERemainder(mean, Math.Tau);
-        double now = Conic.SolveElliptic(mean, e);
-        // Half of the places are close together near the body. The other half are after even turns.
-        var around = Cubes(samples / 2).Select(u => Math.PI * u).Concat(EvenTurns(e, samples / 2).Select(angle => Math.IEEERemainder(angle - now, Math.Tau)).Where(ahead => Math.Abs(ahead) > 10 * Same));
-        var places = new List<Vector3d>(samples + 1);
-        double last = double.NegativeInfinity;
-        foreach (double ahead in around.Order())
+        // Plain loops: the lines of a hundred moons are made anew while the clock runs fast.
+        int half = Math.Max(1, samples / 2);
+        if (kepler is not { IsClosed: true, Eccentricity: > Long })
         {
+            var even = new Vector3d[2 * half + 1];
+            for (int k = -half; k <= half; k++) even[k + half] = orbit.PositionAt(jdTT + period / 2 * Cube(k, half));
+            return even;
+        }
+
+        double e = kepler.Eccentricity;
+        double now = Conic.SolveElliptic(kepler.MeanAnomalyAtEpoch + kepler.MeanMotion * (jdTT - kepler.Epoch), e), sinNow = Math.Sin(now);
+        // Half of the places are close together near the body. The other half are after even turns. All are counted from the body, round the orbit.
+        int quarter = Math.Max(1, samples / 4), count = 0;
+        var around = new double[2 * quarter + 1 + half + 1];
+        for (int k = -quarter; k <= quarter; k++) around[count++] = Math.PI * Cube(k, quarter);
+        foreach (double angle in EvenTurns(e, half))
+        {
+            double ahead = Math.IEEERemainder(angle - now, Math.Tau);
+            if (Math.Abs(ahead) > 10 * Same) around[count++] = ahead;
+        }
+        Array.Sort(around, 0, count);
+        var places = new List<Vector3d>(count);
+        double last = double.NegativeInfinity;
+        for (int k = 0; k < count; k++)
+        {
+            double ahead = around[k];
             if (ahead - last < Same) continue;
             last = ahead;
             // From the eccentric anomaly to the date, by Kepler's equation; counted from the body's own place, so that it is exactly there.
-            double days = (ahead - e * (Math.Sin(now + ahead) - Math.Sin(now))) / Math.Tau * period;
-            places.Add(orbit.PositionAt(jdTT + days));
+            places.Add(orbit.PositionAt(jdTT + (ahead - e * (Math.Sin(now + ahead) - sinNow)) / Math.Tau * period));
         }
         return places;
     }
@@ -64,7 +78,7 @@ public static class OrbitLine
         if (piece < 0) return line; // it is beyond the ends
         Vector3d from = line[piece], to = line[piece + 1];
         double speed = (orbit.PositionAt(jdTT + 0.5) - orbit.PositionAt(jdTT - 0.5)).Length, days = (to - from).Length / speed;
-        var added = Cubes(32).Select(u => orbit.PositionAt(jdTT + days * u)).Where(p => Part(from, to, p) is > 0 and < 1).ToList();
+        var added = Enumerable.Range(-16, 33).Select(k => orbit.PositionAt(jdTT + days * Cube(k, 16))).Where(p => Part(from, to, p) is > 0 and < 1).ToList();
         if (Part(from, to, added[^1]) < Part(from, to, added[0])) added.Reverse();
         return [.. line.Take(piece + 1), .. added, .. line.Skip(piece + 1)];
     }
@@ -82,11 +96,11 @@ public static class OrbitLine
         }
     }
 
-    /// <summary>From -1 to 1, close together around 0, which is one of them.</summary>
-    private static IEnumerable<double> Cubes(int count)
+    /// <summary>From -1 to 1 for k from -half to half, close together around 0, which is one of them.</summary>
+    private static double Cube(int k, int half)
     {
-        int half = Math.Max(1, count / 2);
-        for (int k = -half; k <= half; k++) yield return Math.Pow((double)k / half, 3);
+        double u = (double)k / half;
+        return u * u * u;
     }
 
     private static double Part(Vector3d from, Vector3d to, Vector3d place) => Vector3d.Dot(place - from, to - from) / (to - from).LengthSquared;

@@ -52,10 +52,10 @@ Halley's line now passes the Sun at 0.575 AU, as it should. Before it was 0.98. 
 3. **Which way it rolls:** Stooke's text and the published figures seem to disagree. I followed the figures, and Giotto's picture agrees with them.
 4. **At fast speeds it is held still,** as other small worlds are, and starts again without a jump.
 
-## Tests
+## Tests and speed
 
-All 2,807 tests were run: 2,805 passed. The other two had taken Halley for a plain ball; I corrected those tests, and they pass. After that only tests and documents changed, so I did not run the whole set again. Both Vega missions, timed alone from start
-to end, stay within the limits you approved.
+All 2,816 tests passed with the shape and the new orbit lines. After that I made the code of the lines leaner, as it had cost time: near Saturn a picture took 4.8 ms instead of 3.8. The tests of the orbits and of Halley pass with the leaner code.
+Voyager 2's mission, played with the old and the new version in turns, twice each, now takes the same time per picture: 2.98 and 2.97 ms. Both Vega missions were timed before the orbit lines were changed, and were within the limits you approved.
 
 ## What is not right, or not checked
 
