@@ -1,6 +1,6 @@
 # The rings of the four outer planets: results
 
-**Date:** 2026-12-24. **Where:** local branch `planet-rings`, not on GitHub. Built after you said "Yes, build the rings with your picks". It waits for your try.
+**Date:** 2026-12-24. **Where:** on GitHub main. Built after you said "Yes, build the rings with your picks", and pushed on 2026-12-24 after your try: "It works, push it", "They look very good". Not in a release yet.
 
 Jupiter, Saturn, Uranus and Neptune now all have their rings.
 
