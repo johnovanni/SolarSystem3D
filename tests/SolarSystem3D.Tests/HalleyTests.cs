@@ -177,7 +177,7 @@ public class HalleyTests(ITestOutputHelper output)
 
     /// <summary>
     /// Giotto's picture is the test of it all: nothing was fitted to it. North up and the Sun to the left, the thin end points up and to the left, the big end lies down and to the right, and the outline is that of
-    /// Keller et al. (1987), figures 6 and 7: 14.9 km long (Reitsema et al. 1986), with its highest place at the thin end, its farthest right at the big end above the middle of that end, and a long flat side below.
+    /// Keller et al. (1987), figure 7: by its scale about 15 km from end to end, with its highest place at the thin end, its farthest right at the big end above the middle of that end, and a long flat side below.
     /// Rolled the other way round since Vega 2, it would look otherwise.
     /// </summary>
     [Fact]
@@ -192,7 +192,7 @@ public class HalleyTests(ITestOutputHelper output)
         double length = seen.Max(a => seen.Max(b => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y))));
         var (left, top, far) = (seen.MinBy(c => c.X), seen.MaxBy(c => c.Y), seen.MaxBy(c => c.X));
         output.WriteLine($"{length:F1} km long; left end {left}, top {top}, right end {far}, lowest {seen.Min(c => c.Y):F1}");
-        Assert.Equal(14.9, length, 1.0);
+        Assert.Equal(15, length, 1.0);
         Assert.True(left.Y > 2 && top.X < -3 && far.Y < 0.5 && far.Y > seen.Min(c => c.Y) + 2);
         // The side below is flat: over 4.5 km the lowest places are within half a kilometer. Rolled the other way since Vega 2 passed, that side would slope by two.
         static double Slope((double X, double Y)[] outline)

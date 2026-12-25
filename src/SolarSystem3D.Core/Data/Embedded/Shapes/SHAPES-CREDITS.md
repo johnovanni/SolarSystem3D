@@ -84,7 +84,11 @@ Its long axis goes round a fixed direction and it rolls about that axis. `build_
 | The roll | Vega 2 over 270° east in its picture 2:00:30 | The label of the shape. The picture was taken 1.5 seconds before Vega 2 was nearest: Stooke and Abergel 1991, A&A 248, 656, table 1 |
 
 Checks with what is not put in: on March 6 the long axis is 1.3°, and on March 14 1.8°, from where Sagdeev et al. have it (page 548, but for the other end, as Belton found in 1990, Icarus 86, 30; and page 549, the
-second of two answers). Their own error is about 5°, and others say 10°. Seen from Giotto the shape is 14.9 km long, as measured (Reitsema et al. 1986), with the outline of Keller et al. 1987, A&A 187, 807, figures 6 and 7.
+second of two answers). Their own error is about 5°, and others say 10°. And seen from Giotto the shape has the outline of Keller et al. 1987, A&A 187, 807, figure 7. Measured
+there with its scale: about 15 km from end to end, 10.7 km from top to bottom, and the right end 4 km above the lowest place. The app's shape has 14.9, 10.4 and 4.0 km.
+
+One weakness stays: Stooke and Abergel made the shape with the older idea of the spin, in which Vega 1 saw the other end. They write (page 667) that if it was the small end, what they placed from Vega 1's pictures moves by about
+180°. So details that only Vega 1 saw may lie on the wrong side. The app draws the file as it is.
 
 The periods are given to a hundredth and a tenth of a day. After a year the long axis could be a quarter of a turn off, so on other dates the app says that it does not know which way the comet faces.
 

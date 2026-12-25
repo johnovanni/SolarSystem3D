@@ -116,7 +116,7 @@ public class AsteroidDotTests(ITestOutputHelper output)
         Assert.True(s.Controller.IsAmongTheSmallDots(asteroid));
     });
 
-    /// <summary>An asteroid or a comet in the middle of the view, seen from as near as the app goes to it, has its one dot in the middle. It moves with the clock.</summary>
+    /// <summary>An asteroid or a comet without a shape of its own in the middle of the view, seen from as near as the app goes to it, has its one dot in the middle. It moves with the clock.</summary>
     [Theory]
     [InlineData(typeof(Asteroid))]
     [InlineData(typeof(Comet))]
@@ -129,7 +129,7 @@ public class AsteroidDotTests(ITestOutputHelper output)
         var utc = s.Vm.Clock.Utc;
         s.Vm.Clock.IsRunning = false;
         CelestialBody body = kind == typeof(Comet)
-            ? s.Controller.System!.Comets.First(c => c.IsPlausiblyPresent(s.Controller.System!.JulianDateTT) && c.Position.Length is > 2 and < 50)
+            ? s.Controller.System!.Comets.First(c => MissionSmallBodies.Find(c.Id) is null && c.IsPlausiblyPresent(s.Controller.System!.JulianDateTT) && c.Position.Length is > 2 and < 50)
             : s.Controller.System!.Asteroids.First(a => MissionSmallBodies.Find(a.Id) is null);
         s.Vm.SelectedBody = body;
         s.Vm.CenterOnSelectedCommand.Execute(null);
@@ -150,7 +150,7 @@ public class AsteroidDotTests(ITestOutputHelper output)
 
         if (body is Comet) s.Vm.Display.ShowComets = false; else s.Vm.Display.ShowAsteroids = false;
         Frames(s, 2);
-        Assert.DoesNotContain(Dots(s), d => d.Size <= 2.5);
+        Assert.DoesNotContain(Dots(s), d => Math.Abs(d.Size - (body is Comet ? 2.5 : 2)) < 0.1); // its own kind; the other kind stays
         s.Vm.Display.ShowComets = s.Vm.Display.ShowAsteroids = true;
         s.Vm.ResetViewCommand.Execute(null);
         s.StopAnimations();
