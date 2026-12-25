@@ -19,6 +19,7 @@ explorer.exe "C:\repos\SolarSystem3D\src\SolarSystem3D.App\bin\Release\net10.0-w
 5. **Uranus:** thin gray circles. The orbits of its small moons lie close by and are brighter. Untick **Moons (when zoomed in)** under **Orbits** to see the rings alone.
 6. **Voyager 2 at Neptune** (1989): five faint rings. The outermost has short bright pieces, the arcs. Set the date to today, and the two leading arcs are gone, as they really are.
 7. **Jupiter:** a wide, thin disk of dust. Look back toward the Sun, and it brightens.
+8. **Galileo at Amalthea** (2002): the sky turns a little gray there. The craft is inside one of the faint dust rings, which is drawn brighter than it is. A note says so.
 
 Click a planet: its facts on the right now list its **Rings**, and what is not drawn.
 
@@ -46,6 +47,31 @@ A fresh reviewer read all of the new code. It found nothing that could crash the
 - **The F ring** broke into pieces near the camera.
 - **Pan** stood 137 km out of its place in its gap. Now it is in the middle.
 - **Uranus:** the note did not say that the rings are drawn brighter than they are. Now it does.
+
+## Does it still run smoothly?
+
+At first the rings slowed the app too much, so I made them cheaper to draw. Your limits did not change: 95 of 100 pictures under 13 ms, no part over 1.5 times Voyager 2's cruise, and no stall over 100 ms.
+
+| Mission, whole flight | Slowest part, first version | Slowest part now | 95 of 100 pictures now |
+|---|---|---|---|
+| Cassini–Huygens | 1.75 times | 1.26 times (the end) | under 8.2 ms |
+| Galileo | 1.53 times | 1.15 times (Amalthea) | under 8.5 ms |
+| Voyager 2 | 1.48 times | 1.12 times (Saturn) | under 9.4 ms |
+
+- **The rings do cost a little.** In v1.7.0, without them, Cassini's slowest part was 1.14 times.
+- **The computer's heat matters.** The same part can come out 0.2 or 0.3 higher in another run, so these are not exact.
+- **What was given up:** while the camera moves, colors may be up to 2 steps of 255 old. From afar, they may be up to 4 steps off the exact formulas. When the camera stands still, they are painted for where it is.
+- The note at Amalthea was added after this timing. It adds very little work, but it was not timed.
+
+## Tests
+
+@@TESTS@@
+
+## Not checked
+
+- I looked at pictures that the app made of itself, not at your real screen while it moves. Please watch for flicker and for seams in the rings.
+- Only these three missions were timed with the rings. Voyager 1, Pioneer 10 and 11, New Horizons and Juno were not.
+- How bright the rings of Jupiter, Uranus and Neptune look is my choice, not a measurement.
 
 ## What the sources disagree about
 

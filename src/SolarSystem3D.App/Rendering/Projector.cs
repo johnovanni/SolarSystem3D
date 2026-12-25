@@ -49,6 +49,9 @@ public readonly struct Projector
         return true;
     }
 
+    /// <summary>The way from the camera to what is at a place on the screen; of any length.</summary>
+    public Vector3D WayTo(Point screen) => _forward + _right * ((screen.X - _halfW) / _focal) + _up * ((_halfH - screen.Y) / _focal);
+
     public bool IsOnScreen(Point s, double margin = 0) =>
         s.X >= -margin && s.Y >= -margin && s.X <= Width + margin && s.Y <= Height + margin;
 

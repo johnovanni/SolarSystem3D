@@ -62,8 +62,8 @@ internal sealed class RingRenderer
         public GeometryModel3D Lit { get; } = new();
         public GeometryModel3D Shaded { get; } = new();
         public RingSheet Sheet { get; } = new();
-        /// <summary>The rows that the piece was cut for.</summary>
-        public int Rows { get; set; }
+        /// <summary>A picture for this piece alone, when it is near the camera.</summary>
+        public RingPicture Own { get; } = new();
     }
 
     /// <summary>The rings of one planet, as they are drawn.</summary>
@@ -75,11 +75,14 @@ internal sealed class RingRenderer
         public double OuterKm { get; } = rings.Look == RingLook.AsTheyAre ? SaturnProfile.Default.OuterKm : rings.Bands.Count > 0 ? rings.Bands.Max(b => b.OuterKm) : 0;
         /// <summary>The pieces of the wide rings around the planet: what is in the Sun and what is in the planet's shadow.</summary>
         public IReadOnlyList<Part> Parts { get; } = rings.Bands.Count > 0 ? [.. Enumerable.Range(0, RingRenderer.Parts).Select(_ => new Part())] : [];
+        /// <summary>The picture of all pieces that are not near the camera.</summary>
+        public RingPicture Shared { get; } = new();
         public Model3DGroup All { get; } = new();
+        /// <summary>What never changes about how the wide rings look; made when they are first seen.</summary>
+        public RingProfile? Profile { get; set; }
         public RingTable? Table { get; set; }
-        /// <summary>From where the pieces were painted.</summary>
-        public RingSeen? PaintedFor { get; set; }
-        public RingTable? PaintedWith { get; set; }
+        /// <summary>From where the wide rings were seen last.</summary>
+        public RingSeen? Seen { get; set; }
         public ModelVisual3D Bands { get; } = new();
         public IReadOnlyList<Line> Lines { get; } = [.. rings.Narrow.Select(r => new Line(r.Name, r, null)), .. rings.Arcs.Select(a => new Line(a.Name, null, a))];
         /// <summary>From the plane of the rings (z along its pole) to the scene's axes.</summary>
@@ -110,6 +113,9 @@ internal sealed class RingRenderer
 
     /// <summary>What to say about how the rings in view are drawn; empty if there is nothing to say.</summary>
     public string Note { get; private set; } = "";
+
+    /// <summary>Whether some rings are painted for where the camera was a moment ago. If it stands still now, the next <see cref="UpdateCamera"/> paints them for where it is.</summary>
+    public bool HasMoreToDraw { get; private set; }
 
     internal Drawn? Of(CelestialBody planet) => _drawn.Find(d => d.Planet == planet);
 
@@ -177,6 +183,7 @@ internal sealed class RingRenderer
     public void UpdateCamera(Projector proj)
     {
         Note = "";
+        HasMoreToDraw = false;
         double widest = NotePx;
         foreach (var d in _drawn)
         {
@@ -237,7 +244,7 @@ internal sealed class RingRenderer
     private static void Cut(Drawn d, Part part, int k)
     {
         var sun = d.CutFor!.Value;
-        (part.Lit.Geometry, part.Shaded.Geometry) = RingShape.Cut(d.InnerKm, d.OuterKm, a => Reach(d, sun, a), k, Parts, Math.Max(2, part.Rows));
+        (part.Lit.Geometry, part.Shaded.Geometry) = RingShape.Cut(d.InnerKm, d.OuterKm, a => Reach(d, sun, a), k, Parts, Math.Max(2, part.Sheet.PaintedRows), part.Sheet.FirstRow, part.Sheet.Picture?.Rows ?? 0);
     }
 
     private static MatrixTransform3D Transform(Drawn d, double farther = 0, Point3D eye = default)
@@ -252,7 +259,7 @@ internal sealed class RingRenderer
         return new MatrixTransform3D(new Matrix3D(x.X, x.Y, x.Z, 0, y.X, y.Y, y.Z, 0, z.X, z.Y, z.Z, 0, p.X, p.Y, p.Z, 1));
     }
 
-    private static void ShowBands(Drawn d, Projector proj, RingView view, Vector3d toEye, double alpha)
+    private void ShowBands(Drawn d, Projector proj, RingView view, Vector3d toEye, double alpha)
     {
         double unit = d.Scale / AuKm;
         var seen = new RingSeen(d.Axes.Transpose() * toEye * (1 / unit), Flattened(d), proj.PixelsPerRadian, alpha);
@@ -260,26 +267,47 @@ internal sealed class RingRenderer
         d.All.Transform = Transform(d, farther, proj.Eye);
 
         var table = d.Table;
-        if (table is null || table.Lit != view.Lit || Math.Abs(table.SinSun - view.SinSun) > 0.01 * Math.Max(Math.Max(table.SinSun, view.SinSun), 1e-3))
-            table = d.Table = new RingTable(d.Rings, d.InnerKm, d.OuterKm, view.SinSun, view.Lit);
-        else if (d.PaintedFor is { } before && before.LooksLike(seen, table)) seen = before;
-        if (d.PaintedFor != seen || d.PaintedWith != table)
+        if (table is null || !table.IsFor(view.SinSun, view.Lit))
+            table = d.Table = new RingTable(d.Profile ??= new RingProfile(d.Rings, d.InnerKm, d.OuterKm), view.SinSun, view.Lit);
+        bool still = d.Seen == seen;
+        d.Seen = seen;
+        var again = new bool[Parts];
+        int width = RingPaint.Fewest;
+        for (int k = 0; k < Parts; k++)
         {
-            (d.PaintedFor, d.PaintedWith) = (seen, table);
-            Parallel.For(0, Parts, k => d.Parts[k].Sheet.Work(table, seen, 2 * Math.PI * k / Parts, 2 * Math.PI * (k + 1) / Parts));
-            for (int k = 0; k < Parts; k++)
-            {
-                var part = d.Parts[k];
-                if (part.Rows != part.Sheet.Rows)
-                {
-                    part.Rows = part.Sheet.Rows;
-                    Cut(d, part, k);
-                }
-                var (lit, shaded) = part.Sheet.Paint();
-                part.Lit.Material = part.Lit.BackMaterial = lit;
-                part.Shaded.Material = part.Shaded.BackMaterial = shaded;
-            }
+            var sheet = d.Parts[k].Sheet;
+            again[k] = sheet.Begin(table, seen, 2 * Math.PI * k / Parts, 2 * Math.PI * (k + 1) / Parts, still);
+            HasMoreToDraw |= sheet.PaintedFor != seen;
+            if (sheet.Shares) width = Math.Max(width, sheet.Width);
         }
+        bool resized = width > d.Shared.Width || 4 * width <= d.Shared.Width;
+        if (resized) d.Shared.Resize(width, Parts * RingSheet.SharedRows);
+        var rows = new List<(RingSheet Sheet, int Row)>();
+        var pictures = new HashSet<RingPicture>();
+        for (int k = 0; k < Parts; k++)
+        {
+            var part = d.Parts[k];
+            var sheet = part.Sheet;
+            if (!again[k] && !(resized && sheet.Shares)) continue;
+            bool moved;
+            if (sheet.Shares) moved = sheet.Put(d.Shared, k * RingSheet.SharedRows, RingSheet.SharedRows);
+            else
+            {
+                part.Own.Resize(sheet.Width, sheet.Rows);
+                moved = sheet.Put(part.Own, 0, sheet.Rows);
+            }
+            if (moved)
+            {
+                Cut(d, part, k);
+                part.Lit.Material = part.Lit.BackMaterial = sheet.Picture!.Lit;
+                part.Shaded.Material = part.Shaded.BackMaterial = sheet.Picture.Shaded;
+            }
+            pictures.Add(sheet.Picture!);
+            for (int row = 0; row < sheet.PaintedRows; row++) rows.Add((sheet, row));
+        }
+        // Row by row on all cores: near the camera a few pieces have nearly all the dots.
+        if (rows.Count > 0) Parallel.For(0, rows.Count, k => rows[k].Sheet.Work(rows[k].Row));
+        foreach (var picture in pictures) picture.Show();
         if (d.Bands.Content is null) d.Bands.Content = d.All;
     }
 
@@ -397,7 +425,7 @@ internal sealed class RingRenderer
         return Math.Max(Math.Sqrt(aside * aside + at.Z * at.Z), unit); // not under a kilometer
     }
 
-    /// <summary>Whether some part of the brightest ring is in the picture and not behind the planet.</summary>
+    /// <summary>Whether some part of the brightest ring is in the picture and not behind the planet, or a wide ring lies behind some of the places in the picture that are looked at: near a faint one it can fill the view.</summary>
     private static bool RingInView(Drawn d, Projector proj)
     {
         double r = (d.Rings.Narrow.Count > 0 ? d.Rings.Narrow[^1].SemiMajorKm : d.Rings.Bands.MaxBy(b => b.Tau)!.OuterKm) / AuKm * d.Scale;
@@ -412,6 +440,20 @@ internal sealed class RingRenderer
             var way = p - eye;
             double part = Math.Clamp(Vector3d.Dot(center - eye, way) / way.LengthSquared, 0, 1);
             if ((eye + way * part - center).Length > ball) return true;
+        }
+        if (d.Rings.Bands.Count == 0) return false;
+        double unit = d.Scale / AuKm;
+        var from = d.Axes.Transpose() * (eye - center) * (1 / unit);
+        for (int k = 0; k < 15; k++)
+        {
+            var look = proj.WayTo(new System.Windows.Point(proj.Width * (k % 5 + 0.5) / 5, proj.Height * (k / 5 + 0.5) / 3));
+            var way = d.Axes.Transpose() * new Vector3d(look.X, look.Y, look.Z);
+            double far = -from.Z / way.Z;
+            if (!(far > 0) || double.IsInfinity(far)) continue; // the plane of the rings is not there
+            var at = from + way * far;
+            if (at.Length < d.InnerKm || at.Length > d.OuterKm) continue;
+            double part = Math.Clamp(-Vector3d.Dot(from, way) / way.LengthSquared, 0, far);
+            if ((from + way * part).Length > d.Planet.RadiusKm) return true;
         }
         return false;
     }

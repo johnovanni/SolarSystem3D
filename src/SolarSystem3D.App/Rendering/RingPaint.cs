@@ -33,6 +33,9 @@ internal static class RingPaint
     /// <summary>The least and the most dots from the inner to the outer edge.</summary>
     public const int Fewest = 8, Most = 4096;
 
+    /// <summary>The most dots for rings of dust, which have no fine lines: one is some 250 km wide at Jupiter.</summary>
+    public const int MostOfDust = 512;
+
     /// <summary>Light on the screen, 0 to 1 for black to white, for a part of the light that a white surface sends back: screens show twice the light as less than twice the number.</summary>
     private static double OnScreen(double light) => Math.Pow(Math.Max(light, 0), 1 / 2.2);
 
@@ -40,8 +43,14 @@ internal static class RingPaint
     public static (double Hides, double Glows) At(RingSystem rings, double radiusKm, double sinSun, double sinView, bool lit)
     {
         double tau = rings.TauAt(radiusKm);
-        return (RingLight.Opacity(tau, sinView), rings.Look == RingLook.Brightened ? Level(tau, rings.GreatestTau) : OnScreen(Exposure * rings.ReflectivityAt(radiusKm) * RingLight.Bright(tau, sinSun, sinView, lit)));
+        return (RingLight.Opacity(tau, sinView), rings.Look == RingLook.Brightened ? Level(tau, rings.GreatestTau) : Shade(rings, radiusKm) * Light(tau, sinSun, sinView, lit));
     }
+
+    /// <summary>The part of a wide ring's brightness on the screen that its place alone decides. The rest is <see cref="Light"/>: the two are multiplied.</summary>
+    public static double Shade(RingSystem rings, double radiusKm) => OnScreen(Exposure * rings.ReflectivityAt(radiusKm));
+
+    /// <summary>The part of the brightness on the screen that the ring's thickness, the Sun and the camera decide.</summary>
+    public static double Light(double tau, double sinSun, double sinView, bool lit) => OnScreen(RingLight.Bright(tau, sinSun, sinView, lit));
 
     /// <summary>How many times brighter or darker a ring is on the screen, for the angle between the Sun and the camera: dust shines toward the Sun, and larger bodies show their night sides.</summary>
     public static double Sunward(RingLook look, double phaseDeg) => look switch
@@ -51,7 +60,7 @@ internal static class RingPaint
         _ => 1,
     };
 
-    private static double Level(double tau, double greatest) => tau <= 0 ? 0 : Brightened * Math.Pow(tau / greatest, Evened);
+    public static double Level(double tau, double greatest) => tau <= 0 ? 0 : Brightened * Math.Pow(tau / greatest, Evened);
 
     /// <summary>How bright a narrow ring is on the screen, 0 to 1.</summary>
     public static double Narrow(RingSystem rings, NarrowRing ring, RingView view)
@@ -73,23 +82,22 @@ internal static class RingPaint
         var group = new MaterialGroup();
         group.Children.Add(new DiffuseMaterial(hides));
         if (glows is not null) group.Children.Add(new EmissiveMaterial(glows));
-        group.Freeze();
         return group;
     }
 
     /// <summary>One color, <paramref name="alpha"/> opaque.</summary>
-    public static Material Plain(RingSystem rings, double level, double alpha) =>
-        Surface(new SolidColorBrush(Color.FromArgb(ToByte(alpha), 0, 0, 0)), new SolidColorBrush(Color.FromArgb(ToByte(alpha), ToByte(level * rings.Color.Red), ToByte(level * rings.Color.Green), ToByte(level * rings.Color.Blue))));
+    public static Material Plain(RingSystem rings, double level, double alpha)
+    {
+        var glow = Color.FromArgb(ToByte(alpha), ToByte(level * rings.Color.Red), ToByte(level * rings.Color.Green), ToByte(level * rings.Color.Blue));
+        var surface = Surface(new SolidColorBrush(Color.FromArgb(ToByte(alpha), 0, 0, 0)), new SolidColorBrush(glow));
+        surface.Freeze();
+        return surface;
+    }
 
     public static byte ToByte(double part) => (byte)Math.Round(255 * Math.Clamp(part, 0, 1));
 
-    internal static ImageBrush Stretched(BitmapSource line)
-    {
-        line.Freeze();
-        var brush = new ImageBrush(line) { ViewportUnits = BrushMappingMode.Absolute, Viewport = new Rect(0, 0, 1, 1), Stretch = Stretch.Fill, TileMode = TileMode.None };
-        brush.Freeze();
-        return brush;
-    }
+    /// <summary>A brush that fills a surface with a picture that is still to come.</summary>
+    internal static ImageBrush Stretched() => new() { ViewportUnits = BrushMappingMode.Absolute, Viewport = new Rect(0, 0, 1, 1), Stretch = Stretch.Fill, TileMode = TileMode.None };
 }
 
 /// <summary>From where a planet's narrow rings are lit and seen, by the angles at the planet.</summary>

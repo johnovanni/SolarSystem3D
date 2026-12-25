@@ -202,7 +202,7 @@ public sealed class SceneController
         }
         _missions.Move(elapsed.TotalSeconds, bodiesMoved);
         _missions.KeepAboveGround();
-        if (_renderer.MissionHasMoreToDraw) _viewDirty = true; // also with the clock stopped and the camera still
+        if (_renderer.MissionHasMoreToDraw || _renderer.Rings.HasMoreToDraw) _viewDirty = true; // also with the clock stopped and the camera still
         if (_viewDirty)
         {
             _viewDirty = false;
