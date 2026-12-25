@@ -220,6 +220,15 @@ Added 2026-12-20 (stage 3C2). Sources and links are in the *-CREDITS.md pages of
 | 164 | **How far from round Uranus's Gamma ring is.** The table of NASA's Ring-Moon Systems Node gives an eccentricity of 0.00109. French et al. (2024), table 5, gives an amplitude of 5.3 km, which is 0.00011: ten times less. | The ring also swells and shrinks as a whole, by about as much, so older fits may have mixed the two. A slip of one decimal place in the older table is as likely. | Open; the app uses French et al. |
 | 165 | **Which of Neptune's arcs is Égalité 1.** By the node's angles it lies ahead of Égalité 2; by the longitudes of 1989 that Wikipedia gives it lies behind. | The two lie close together and changed in brightness after 1989, so the names may have been swapped along the way. | Open; both arcs are drawn, and the app does not name them |
 
+## The nucleus of Halley's Comet
+
+| # | What disagrees | Why it is interesting | Status |
+|---|---|---|---|
+| 166 | **Which end of the comet Vega 1 saw.** Sagdeev et al. (1986, 1989) have the big end toward the Sun, and so do Keller et al. (1987). Belton (1990) and Samarasinha and A'Hearn (1991) say that it was the other end. | From the front, one end of a long body looks much like the other in a blurred picture. Turned round, all three flybys fit one tumble within 4 degrees; as first published they do not. | Explained; the app has the small end toward Vega 1 |
+| 167 | **Which way Giotto saw the comet tilted.** Its picture allows two answers, mirror images of each other. Keller et al. (1987) have the thin end toward Giotto. Stooke and Abergel (1991) found the other answer more likely, and the tumble of Belton et al. (1991) gives that one. | The shape turned as in the app has the outline and even the sunlit "mountain" of Giotto's picture, though nothing was fitted to it. | Explained; the app has the thin end away from Giotto |
+| 168 | **How large it is.** The shape of Stooke and Abergel holds 402 cubic kilometers, that of Merényi et al. (1990) 365, both from the same pictures. JPL gives 11 km across, which as a ball would be 697. | JPL's figure is nearer to an average of the length and the widths than to a ball of the same volume. | Open; the app has the volume of the shape it draws, a ball 9.2 km across |
+| 169 | **Which way it rolls about its long axis.** The text with Stooke's map says from east to west. With the big end as north and longitude eastward, as in his file, the published periods and angles need the opposite. | He may mean the way the Sun moves over the ground. Rolled the other way, the shape does not match Giotto's picture. | Explained in part; the app rolls it as the figures need |
+
 ## Moons
 
 | # | What disagrees | Why it is interesting | Status |

@@ -194,22 +194,33 @@ public sealed class ShapeRenderer
     /// <summary>What to say of a world in view of whose map a clear part is black, or nothing, as of the last <see cref="UpdateView"/>. As for the globes (<see cref="GlobeSpec.MissingNote"/>).</summary>
     public string MissingNote { get; private set; } = "";
 
+    /// <summary>What has to be said of a world in view of whose shape little is known (<see cref="ShapeDoubt"/>), or nothing, as of the last <see cref="UpdateView"/>.</summary>
+    public string DoubtNote { get; private set; } = "";
+
     /// <param name="isDrawn">Whether a body is in the scene with its shape.</param>
-    public void UpdateView(Projector proj, Func<CelestialBody, bool> isDrawn)
+    public void UpdateView(Projector proj, Func<CelestialBody, bool> isDrawn, DateTime utc)
     {
         string? shows = null;
-        MissingNote = "";
+        MissingNote = DoubtNote = "";
         foreach (var (body, d) in _drawn)
         {
+            if (d.World.Doubt is { } doubt && d.KmPerUnit is not 0 && isDrawn(body) && IsClearlyInView(proj, d, out _)) DoubtNote = doubt.At(AstroTime.ToJulianDayTT(utc));
             if (shows is not null || d.KmPerUnit is 0 || !_black.TryGetValue(d.World.Id, out var black) || !isDrawn(body)) continue;
-            double greatest = d.World.Shape!.GreatestRadiusKm, wide = proj.PixelSize(2 * greatest / d.KmPerUnit, d.At);
-            if (wide < GlobeThresholds.TerminatorPx || proj.Depth(d.At) <= 0 || !proj.TryProject(d.At, out var at) || !proj.IsOnScreen(at, wide / 2)) continue;
+            if (!IsClearlyInView(proj, d, out double greatest)) continue;
             var eye = d.Axes.Transpose() * new Vector3d(proj.Eye.X - d.At.X, proj.Eye.Y - d.At.Y, proj.Eye.Z - d.At.Z) * (d.KmPerUnit / greatest);
             if (black.PartOfDisk(eye, PolarRatio(d.World)) < (_blackShows == d.World.Id ? BlackAreas.NoteUntil : BlackAreas.NoteFrom)) continue;
             shows = d.World.Id;
             MissingNote = $"Parts of {d.World.Name} are missing from the map and show as black";
         }
         _blackShows = shows;
+    }
+
+    /// <summary>Whether a world is on the screen, and large enough there to tell its shape.</summary>
+    private static bool IsClearlyInView(Projector proj, Drawn d, out double greatest)
+    {
+        greatest = d.World.Shape!.GreatestRadiusKm;
+        double wide = proj.PixelSize(2 * greatest / d.KmPerUnit, d.At);
+        return wide >= GlobeThresholds.TerminatorPx && proj.Depth(d.At) > 0 && proj.TryProject(d.At, out var at) && proj.IsOnScreen(at, wide / 2);
     }
 
     private readonly Dictionary<string, double> _polarRatios = new();

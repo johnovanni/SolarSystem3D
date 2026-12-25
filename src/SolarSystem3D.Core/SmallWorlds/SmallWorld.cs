@@ -29,11 +29,12 @@ public sealed record SmallWorld(string Id, string Name, IBodyRotation? Spin, Bod
 }
 
 /// <summary>How well the shape of a world is known, and which way it faces.</summary>
+/// <param name="From">What the shape was made from: a sentence.</param>
 /// <param name="Near">What to say near the date when it was seen.</param>
 /// <param name="Later">And at any other date: its periods are not known well enough to say how it is turned years before or after.</param>
 /// <param name="SeenJdTT">That date.</param>
 /// <param name="NearDays">How many days before and after it are near.</param>
-public sealed record ShapeDoubt(string Near, string Later, double SeenJdTT, double NearDays)
+public sealed record ShapeDoubt(string From, string Near, string Later, double SeenJdTT, double NearDays)
 {
     public string At(double jdTT) => Math.Abs(jdTT - SeenJdTT) <= NearDays ? Near : Later;
 }

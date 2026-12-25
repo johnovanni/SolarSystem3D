@@ -232,6 +232,9 @@ public sealed class SceneRenderer
     /// <summary>Where the mark of the place that the spacecraft will land on is on screen, or null without one.</summary>
     internal Point? LandingPlaceMarker { get; private set; }
 
+    /// <summary>What to say about a small world in view of whose shape little is known (<see cref="ShapeRenderer.DoubtNote"/>), or nothing.</summary>
+    public string ShapeNote => _shapes.DoubtNote;
+
     /// <summary>What to say about a globe in view that partly has no picture (<see cref="GlobeRenderer.BlackAreasInView"/>), or nothing.</summary>
     public string MapNote => _shapes.MissingNote != "" ? _shapes.MissingNote : _globes.BlackAreasInView?.MissingNote ?? "";
 
@@ -758,7 +761,7 @@ public sealed class SceneRenderer
             }
         }
         UseFineBalls(proj);
-        _shapes.UpdateView(proj, IsDrawnAsShape);
+        _shapes.UpdateView(proj, IsDrawnAsShape, SimulationUtc);
         var shown = new HashCode();
         foreach (var moon in _visibleMoons) shown.Add(moon);
         string signature = $"{_worldVersion}:{shown.ToHashCode()}:{orbitMoons.Count}:{orbitMoons.FirstOrDefault()?.Id}:{orbitMoons.LastOrDefault()?.Id}";

@@ -21,13 +21,17 @@ Each is reduced to at most 12,000 triangles (25,000 for the comet and Eros). "Of
 | Mathilde, Gaspra, Ida, Deimos | P. Thomas, Small body shape models V1.0 (ast-sat.thomas.shape-models), NASA PDS, 2021 | 14,160, 32,040, 32,040, 5,040; 12,000 each but Deimos, 5,040 | 32 m, 7 m, 27 m, 0.2 m |
 | Phobos | R. Gaskell, Gaskell Phobos shape model bundle V1.0, NASA PDS, 2020, from pictures by Viking Orbiter 1 and Phobos 2. `phobos_ver64q.tab` | 49,152, 12,000 | 28 m, 4 m |
 | Arrokoth | S. Porter and others, New Horizons Arrokoth shape model collection V1.0, NASA PDS, 2024, doi:10.26007/97r3-1e19. `arrokoth_porter_2024_v01.obj` | 40,960, 12,000 | 12 m, 3 m |
+| Halley's Comet | P. Stooke, with the craft's pointing by A. Abergel, Stooke small bodies shape models V1.0 (small_bodies.stooke.shape-models), NASA PDS, 2025, doi:10.26033/yt84-5y91. The label asks that both be credited. `1682q1halley.tab` | 5,040, 5,040 | 0.2 m |
 
 Mathilde's table has the radius 26.5 km in every cell that NEAR did not see, also in single ones among seen ground, where it would stand up as a spike. Those cells are filled in here, so
 that the ground runs smoothly between the measured ones and goes back to 26.5 km far from them.
 
+Halley's was worked out from some ten blurred pictures by the Vegas and one view by Giotto. By its label, any point may be 500 to 1,000 m off, the edge in the pictures 1 km or more in places, and the
+model is "extremely uncertain". The app says so on the screen.
+
 Mathilde, Arrokoth, Lutetia and Steins were seen from one side only. The far side of each is a guess by the authors of its shape.
 
-Gaspra's and Mathilde's tables count longitude westward, Ida's and Deimos's eastward, as their labels say. Read the wrong way, a shape is a mirror image. The archive also
+Gaspra's and Mathilde's tables count longitude westward, Ida's, Deimos's and Halley's eastward, as their labels say. Read the wrong way, a shape is a mirror image. The archive also
 lists over which place of the asteroid the craft stood for every picture: the orientations used here agree with those lists within 0.2 degrees for Gaspra and Ida.
 
 ## Volumes
@@ -45,6 +49,7 @@ lists over which place of the asteroid the craft stood for every picture: the or
 | Deimos | 1,014 km³ | 1,033 ± 19 | Ernst et al. 2023, as given at https://en.wikipedia.org/wiki/Deimos_(moon). This shape is thirty years older |
 | Mathilde | 66,050 km³ (70,280 in the archive's table) | 78,000 +12,000 −11,000 | Veverka et al. 1999, as given at https://en.wikipedia.org/wiki/253_Mathilde. In the app the big craters at the edge of the part that was seen run on a little into the rest |
 | Arrokoth | 4,123 km³ | a ball 19.896 km across, 4,124 | Porter et al. 2026, https://arxiv.org/abs/2605.30069 |
+| Halley's Comet | 402 km³ | 365 | Merényi et al. 1990, Icarus 86, 9, from the same pictures. JPL's Small-Body Database has 11 km across, which is nearer to the average of its length and widths than to a ball of this volume, 9.2 km |
 | Gaspra, Ida | 953, 16,087 km³ | balls 12.2 and 31.4 km across | Thomas et al. 1994 and 1996 (from memory of their abstracts: ± 0.8 and ± 1.2 km) |
 
 ## Spins
@@ -61,7 +66,27 @@ Right ascension and declination of the pole, and the angle W of the prime meridi
 | Ida | The same, seen from the other pole, which is north in its shape's file |
 | Arrokoth | The New Horizons team's `nh_arrokoth_002.tpc`, made with the shape |
 | Mathilde | Worked out here. The archive's table (`253mathimg.tab`) says over which place of Mathilde the craft and the Sun stood for each of 25 pictures, and NEAR's path says where they were. Pole: right ascension 91.2, declination 89.7 degrees. One turn takes 17.406 days (Mottola et al. 1995, as given at https://en.wikipedia.org/wiki/253_Mathilde) |
+| Halley's Comet | It tumbles: see below |
 | Torifune, Apophis | Not used: they are balls. Apophis tumbles |
+
+## How Halley's Comet is turned
+
+Its long axis goes round a fixed direction and it rolls about that axis. `build_shapes.py halley` works out the two starting angles.
+
+| What | Figure | Source |
+|---|---|---|
+| The fixed direction | Right ascension 6.2, declination -60.7 for the equinox of 1950 | Belton, Julian, Anderson and Mueller 1991, Icarus 93, 183 (its abstract) |
+| From it to the long axis | 66° | The same |
+| Once round it | 3.69 days | The same |
+| Once about the long axis | 7.1 days | The same. Of its two senses only one gives the published 2.84 days and 21.4° for the two together |
+| The long axis on 1986-03-09 07:20:38 | Right ascension 314, declination -7 | NASA PDS, Rotation of Comet Nuclei, EAR-C-COMPIL-5-COMET-NUC-ROTATION-V1.0, from Samarasinha et al. 2004. It does not say which end: the big one, by the next row |
+| Which end is which that day | The big end toward ecliptic longitude 310, latitude 9 | Sagdeev et al. 1989, AJ 97, 546, page 548 |
+| The roll | Vega 2 over 270° east in its picture 2:00:30 | The label of the shape. The picture was taken 1.5 seconds before Vega 2 was nearest: Stooke and Abergel 1991, A&A 248, 656, table 1 |
+
+Checks with what is not put in: on March 6 the long axis is 1.3°, and on March 14 1.8°, from where Sagdeev et al. have it (page 548, but for the other end, as Belton found in 1990, Icarus 86, 30; and page 549, the
+second of two answers). Their own error is about 5°, and others say 10°. Seen from Giotto the shape is 14.9 km long, as measured (Reitsema et al. 1986), with the outline of Keller et al. 1987, A&A 187, 807, figures 6 and 7.
+
+The periods are given to a hundredth and a tenth of a day. After a year the long axis could be a quarter of a turn off, so on other dates the app says that it does not know which way the comet faces.
 
 ## Ceres
 

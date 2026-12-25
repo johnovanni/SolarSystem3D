@@ -1,12 +1,13 @@
 """Makes src/SolarSystem3D.Core/Data/Embedded/Shapes/shapes.bin: the measured shapes of fourteen small worlds, and how comet 67P turned.
 
 Run from the repository root, in the venv of tools/missions (see README.md here):
-    python tools/shapes/build_shapes.py fetch|build|reference
+    python tools/shapes/build_shapes.py fetch|build|reference|halley
     python tools/shapes/build_shapes.py build Mathilde        # only the shapes named, and the others as they are in the written file
 
 fetch      downloads the shapes, and the files that say how each world turns, into tools/shapes/.cache/ (files already there are kept)
 build      reads each shape, reduces it, checks it, and writes shapes.bin
 reference  writes tests/SolarSystem3D.Tests/Data/shapes-reference.json: spins and heights worked out with NASA's toolkit
+halley     prints the two starting angles of the tumbling of Halley's Comet, from where its long axis pointed and over which side of it Vega 2 stood
 
 File format, little-endian:
     8 bytes "SS3DSHP1"; int32 number of shapes
@@ -464,6 +465,21 @@ def mathilde():
     return pictures
 
 
+def halley():
+    """The two angles of TumblingSpin for Halley's Comet on 1986-03-09, as Vega 2 passed. SHAPES-CREDITS.md has the source of every figure."""
+    unit = lambda lo, la: np.array([np.cos(np.radians(la)) * np.cos(np.radians(lo)), np.cos(np.radians(la)) * np.sin(np.radians(lo)), np.sin(np.radians(la))])
+    about = lambda axis, deg: sp.rotate(-np.radians(deg), axis)              # turns a vector, where the toolkit turns the axes
+    fixed = sp.pxform("B1950", "J2000", 0) @ unit(6.2, -60.7)
+    ra, dec = np.degrees(np.arctan2(fixed[1], fixed[0])) % 360, np.degrees(np.arcsin(fixed[2]))
+    frame = about(3, 90 + ra) @ about(1, 90 - dec)
+    axis = frame.T @ unit(314, -7)
+    round_ = np.degrees(np.arctan2(axis[0], -axis[1])) % 360
+    body = frame @ about(3, round_) @ about(1, 66)
+    vega = body.T @ unit(85.4, 35.1)                                        # from the comet to Vega 2, 1.5 seconds before it was nearest, by the app's path
+    roll = (np.degrees(np.arctan2(vega[1], vega[0])) - 270) % 360
+    print(f"fixed direction RA {ra:.2f}, Dec {dec:.2f}; {np.degrees(np.arccos(axis[2])):.1f} degrees from it to the long axis (66 published); round {round_:.2f}, roll {roll:.2f}")
+
+
 FLIP = np.diag([1.0, -1.0, -1.0])                                           # Ida's shape has its north where the IAU now has the south
 
 
@@ -524,4 +540,4 @@ def reference():
 
 
 if __name__ == "__main__":
-    {"fetch": fetch, "build": build, "reference": reference}[sys.argv[1]]()
+    {"fetch": fetch, "build": build, "reference": reference, "halley": halley}[sys.argv[1]]()

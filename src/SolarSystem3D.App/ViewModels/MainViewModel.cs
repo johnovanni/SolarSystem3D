@@ -352,6 +352,7 @@ public sealed partial class MainViewModel : ObservableObject
                 rows.Add(("Map credit", map.Credit));
             }
             rows.Add(("Shape", (world.IsSmooth ? "A smooth ball, flattened by its turning, with the measured radii."
+                : world.Doubt is { } doubt ? $"{doubt.From} {doubt.At(jd)}. Plain gray: not its real color."
                 : world.Map is not null ? "As measured from pictures." : "As measured from pictures or by laser. Plain gray: not its real color.")
                 + (world.IsSmooth ? "" : b is Comet ? " There are no shadows of one part on another, and no haze or tail." : " There are no shadows of one part on another.")));
             rows.Add(("Shape credit", world.Source));

@@ -215,6 +215,7 @@ public sealed class SceneController
         }
         NoteNames(now);
         NoteRings(now);
+        NoteShape(now);
 
         _fpsFrames++;
         if (now - _fpsWindowStart > TimeSpan.FromSeconds(1))
@@ -248,6 +249,17 @@ public sealed class SceneController
         string wanted = _renderer.Rings.Note;
         if (wanted != _ringNoteToCome) (_ringNoteToCome, _ringNoteSince) = (wanted, now);
         if (now - _ringNoteSince >= TimeSpan.FromSeconds(1)) _vm.Missions.RingNote = wanted;
+    }
+
+    private string _shapeNoteToCome = "";
+    private TimeSpan _shapeNoteSince;
+
+    /// <summary>Says how well the shape of the world in view is known, where that is little: Halley's Comet. It comes, changes and goes only after a second, as the one about the rings.</summary>
+    private void NoteShape(TimeSpan now)
+    {
+        string wanted = _renderer.ShapeNote;
+        if (wanted != _shapeNoteToCome) (_shapeNoteToCome, _shapeNoteSince) = (wanted, now);
+        if (now - _shapeNoteSince >= TimeSpan.FromSeconds(1)) _vm.Missions.ShapeNote = wanted;
     }
 
     // ------------------------------------------------------------------ time lapse at a small world
@@ -692,6 +704,7 @@ public sealed class SceneController
         _renderer.UpdateView();
         _missions.NotePath();
         _vm.Missions.RingNote = _ringNoteToCome = _renderer.Rings.Note;
+        _vm.Missions.ShapeNote = _shapeNoteToCome = _renderer.ShapeNote;
         _worldDirty = _viewDirty = false;
     }
 

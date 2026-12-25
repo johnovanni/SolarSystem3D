@@ -216,16 +216,72 @@ public class VegaSceneTests(ITestOutputHelper output)
         Assert.True(HasOwn());
     });
 
-    /// <summary>In Explore the panel of Halley's Comet has no more rows than before the Vegas came: the one about its plain ball belongs to the mission.</summary>
+    private const string Near = "Halley's shape is known to about 1 km, and which way it faced to about 10°";
+    private const string Later = "Halley's shape is known to about 1 km. Which way it faces on this date is not known";
+
+    /// <summary>The panel says where the comet's shape is from, how well it is known, and that nothing is known of how it is turned today.</summary>
     [Fact]
-    public void ExploresPanelOfTheCometIsAsItWas() => TestApp.OnUiThread(() =>
+    public void ThePanelSaysHowWellTheShapeIsKnown() => TestApp.OnUiThread(() =>
     {
         var s = new TestScene();
+        string Row(string label) => TestApp.Rows(s.Vm).Single(r => r.Label == label).Value;
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = new DateTime(2026, 12, 24, 0, 0, 0, DateTimeKind.Utc);
         s.Vm.SelectedBody = s.System.Find("1P/Halley");
-        Assert.DoesNotContain(TestApp.Rows(s.Vm), r => r.Label == "Shape");
+        output.WriteLine(Row("Shape") + " | " + Row("Shape credit") + " | " + Row("Mean radius"));
+        Assert.Contains("Vega 1, Vega 2 and Giotto", Row("Shape"));
+        Assert.Contains(Later, Row("Shape"));
+        Assert.Contains("haze", Row("Shape"));
+        Assert.Contains("Stooke and Abergel", Row("Shape credit")); // the label of the file asks for both
+        Assert.Equal("4.6 km", Row("Mean radius"));
         s.Missions.StartCommand.Execute(MissionCatalog.All.Single(x => x.Id == "vega-1"));
+        s.Missions.GoToEventCommand.Execute(s.Missions.Events.Single(e => e.Name == "Halley's Comet"));
         s.Vm.SelectedBody = s.System.Find("1P/Halley");
-        Assert.Contains(TestApp.Rows(s.Vm), r => r.Label == "Shape");
+        Assert.Contains(Near, Row("Shape"));
+    });
+
+    /// <summary>In the app's own window: the words are there while the comet shows its shape, at the flyby and in Explore, and large enough to read. They are not there when it is a dot, or behind the camera.</summary>
+    [Fact]
+    public void TheScreenSaysHowWellTheShapeIsKnown() => TestWindow.Run(() =>
+    {
+        using var w = new TestWindow().Load();
+        w.Vm.Clock.IsRunning = false;
+        w.Seconds(1.5);
+        Assert.Equal("", w.Vm.Missions.ShapeNote);
+        var comet = w.Controller.System!.AllBodies.Single(b => b.Id == Halley);
+        void Closer()
+        {
+            w.Vm.SelectedBody = comet;
+            w.Vm.CenterOnSelectedCommand.Execute(null);
+            w.StopAnimations();
+            for (int k = 0; k < 80 && comet.RadiusKm * 2 / AuKm / w.Camera().LookDirection.Length < 0.15; k++)
+            {
+                w.Controller.Wheel(120);
+                w.StopAnimations();
+            }
+            w.Seconds(3);
+        }
+        Closer();
+        Assert.True(w.Controller.IsDrawnAsShape(comet));
+        Assert.Equal(Later, w.Vm.Missions.ShapeNote);
+
+        w.Vm.Missions.StartCommand.Execute(MissionCatalog.All.Single(x => x.Id == "vega-2"));
+        w.Vm.Missions.GoToEventCommand.Execute(w.Vm.Missions.Events.Single(e => e.Name == "Halley's Comet"));
+        comet = w.Controller.System!.AllBodies.Single(b => b.Id == Halley);
+        Closer();
+        Assert.True(w.Controller.IsDrawnAsShape(comet));
+        Assert.Equal(Near, w.Vm.Missions.ShapeNote);
+        w.Layout();
+        var note = TestWindow.Visible<TextBlock>(w.Root).Single(t => t.Text == Near);
+        Assert.True(note.FontSize >= 14 && note.TextWrapping == TextWrapping.Wrap);
+
+        w.Camera().LookDirection = w.Camera().LookDirection * -1; // away from it
+        w.Seconds(3);
+        Assert.Equal("", w.Vm.Missions.ShapeNote);
+        w.Vm.ResetViewCommand.Execute(null);
+        w.StopAnimations();
+        w.Seconds(3);
+        Assert.Equal("", w.Vm.Missions.ShapeNote);
     });
 
     /// <summary>After its last event Auto stops, with words, although the lander still stands on Venus.</summary>

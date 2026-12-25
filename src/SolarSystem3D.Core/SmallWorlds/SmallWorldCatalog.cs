@@ -77,11 +77,11 @@ public static class SmallWorldCatalog
         // It tumbles. The direction that its long axis goes round, the angle between and both periods are Belton et al.'s (1991): right ascension 6.2, declination -60.7 for the equinox of 1950, 66 degrees,
         // 3.69 and 7.1 days. NASA's table of comet spins says where the long axis pointed as Vega 2 passed, right ascension 314 and declination -7, which gives the first angle at that date. The second
         // is from the label of the shape's file: Vega 2 then stood over 270 degrees east. SHAPES-CREDITS.md has the rest; HalleyTests compares it with the other two flybys.
-        Visited(1000036, "Halley's Comet", new TumblingSpin(6.78, -60.42, 66, 3.69, 7.1, HalleySeenJd, 239.70, 283.49), 4.58,
-            "Stooke and Abergel, Stooke small bodies shape models V1.0 (2025), NASA Planetary Data System, doi:10.26033/yt84-5y91; spin: Belton et al. (1991), doi:10.1016/0019-1035(91)90206-M") with
+        Visited(1000036, "Halley's Comet", new TumblingSpin(6.78, -60.42, 66, 3.69, 7.1, HalleySeenJd, 239.70, 283.80), 4.58,
+            "Stooke and Abergel, Stooke small bodies shape models V1.0 (2025), NASA Planetary Data System, doi:10.26033/yt84-5y91; spin: Belton et al. (1991), Icarus 93, 183") with
         {
             OnlyOnItsMission = true,
-            Doubt = new("Halley's shape is known to about 1 km, and which way it faced to about 10°", "Halley's shape is known to about 1 km. Which way it faces on this date is not known", HalleySeenJd, 30),
+            Doubt = new("Worked out from the blurred pictures of Vega 1, Vega 2 and Giotto (1986).", "Halley's shape is known to about 1 km, and which way it faced to about 10°", "Halley's shape is known to about 1 km. Which way it faces on this date is not known", HalleySeenJd, 30),
         },
         new("401", "Phobos", new IauRotationModel(new(new(317.67071657, -0.10844326, 0), new(52.88627266, -0.06134706, 0),
                 new(35.18774440, 1128.84475928, 9.536137031212154e-09), PhobosTerms)), ShapeData.Default.Shapes[401], null, 11.12,
