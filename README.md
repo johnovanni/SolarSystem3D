@@ -74,15 +74,38 @@ dotnet run --project src/SolarSystem3D.App -c Release
 
 Or open `SolarSystem3D.sln` in Visual Studio 2026 and run `SolarSystem3D.App`.
 
+### The new app for Windows and the Mac
+
+`src/SolarSystem3D.Desktop` is the beginning of version 2.0: one app for Windows and for Macs with Apple's own chips (macOS 26 or newer), made with [Avalonia](https://avaloniaui.net) and
+drawn by the graphics card through [Dawn](docs/dawn.md). It has the first of six stages, the Solar System with its clock, orbits and names; the maps, rings, panels and missions follow. Until then the app above is
+the one to use.
+
+```bash
+dotnet run --project src/SolarSystem3D.Desktop -c Release
+```
+
+`--check report.txt picture.png` says whether a computer can draw it, and how fast.
+
+### Pictures from the command line
+
+Both apps can draw one view into a file and quit, without showing a window:
+
+```bash
+SolarSystem3D.App.exe --snapshot Saturn 2026-12-15T18:30:00Z saturn.png --distance 3.5e6 --size 1700x900
+```
+
+`--distance` is in km, `--field-of-view` in degrees, and `--catalog` names a folder with other catalogs (`asteroids.tsv`, `comets.tsv`). A mistake is written beside the picture, and the exit code is then 1.
+The new app cannot do `--mission` and `--names` yet.
+
 ### Running the tests
 
-The core tests compare positions with JPL Horizons; the app tests check its views without showing a window. Run both with PowerShell 7:
+The core tests compare positions with JPL Horizons; the app tests check its views without showing a window; the tests of the new app also draw pictures with the graphics card and measure them. Run all with PowerShell 7:
 
 ```bash
 pwsh tools/Run-Tests.ps1
 ```
 
-This builds once and runs the two suites at the same time. All tests that use WPF run on one thread of their process, so the app tests are shared out among four processes.
+This builds once and runs the core and app tests at the same time, and then those of the new app. All tests that use WPF run on one thread of their process, so the app tests are shared out among four processes.
 On a computer with 4 cores the whole run takes about 15 minutes, against 31 for one suite after the other. The script prints a line for each part and the total, and ends with
 exit code 1 if a test fails or a part runs no test. The results are in `artifacts/tests`. New tests are found by themselves; if the script says that some have no time yet, run it
 once with `-SaveTimes`, which measures the times, writes them to `tools/test-times.csv` and so shares the work out better the next time.
@@ -246,6 +269,15 @@ src/SolarSystem3D.App      WPF application (MVVM)
   Rendering/               SceneRenderer (HelixToolkit), MissionRenderer, LabelOverlay, Projector, OrbitCache, Palette
   Controllers/             SceneController (frame loop, picking, camera focus), MissionController (camera during a mission),
                            KeyboardShortcuts
+src/SolarSystem3D.Presentation  What both apps share and no window needs: view models, the clock, orbit paths, colors
+src/SolarSystem3D.Drawing  Drawing with the graphics card, for any app: the camera, balls, dots, lines, and pictures shared with a window
+  Dawn/                    Our bridge to Dawn (docs/dawn.md)
+  Shaders/                 What the card runs, in WGSL
+src/SolarSystem3D.Desktop  The new app for Windows and the Mac (Avalonia)
+  Scene/                   What is in the picture, the names over it, and what a click means
+  Controllers/             The clock and the camera, the mouse, the touch pad and the keys
+native/dawn                Dawn's library for both systems, its description, licenses and source
+tests/SolarSystem3D.Drawing.Tests, tests/SolarSystem3D.Desktop.Tests  The drawing, measured in pictures, and the new app without a screen
 tests/SolarSystem3D.Tests  Accuracy tests against JPL Horizons, maths and live-download tests
 tests/SolarSystem3D.App.Tests  The app's clock, view models, camera and window, tested without showing anything
 tools/                     Python scripts that build and calibrate the embedded catalogs, the globe maps (maps/), the small worlds' shapes (shapes/) and the missions' paths (missions/); Run-Tests.ps1 runs the tests

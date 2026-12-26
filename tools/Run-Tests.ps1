@@ -1,14 +1,16 @@
 #Requires -Version 7
 <#
 .SYNOPSIS
-  Builds once, then runs the core tests and the app tests at the same time, on several cores.
+  Builds once, then runs the core tests and the app tests at the same time, on several cores, and after them those of the new app for Windows and the Mac.
 
 .DESCRIPTION
   Every app test that uses WPF runs on one thread of its process, so one process uses one core however many there are. This script runs the app tests
   as several processes, each with some of the test classes, or some of the tests of a very slow class. They are shared out by the times in
   tools/test-times.csv. The last part runs everything that no other part names, so a new test always runs, and no test runs twice.
 
-  The core tests with a limit in milliseconds run at the end, when nothing else does. The tests that time the app's frames are left out: the README says
+  The new app's tests come next: those of the drawing, and those of the window in two processes, as its tests share a thread too.
+
+  The tests with a limit in milliseconds or in memory run at the end, one part after another, when nothing else does. The tests that time the app's frames are left out: the README says
   how to run them, alone.
 
   Ends with exit code 1 if a test fails, if a part does not finish, or if a part runs no test at all.
@@ -37,6 +39,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $coreProject = Join-Path $root 'tests\SolarSystem3D.Tests\SolarSystem3D.Tests.csproj'
 $appProject = Join-Path $root 'tests\SolarSystem3D.App.Tests\SolarSystem3D.App.Tests.csproj'
+$drawingProject = Join-Path $root 'tests\SolarSystem3D.Drawing.Tests\SolarSystem3D.Drawing.Tests.csproj'
+$desktopProject = Join-Path $root 'tests\SolarSystem3D.Desktop.Tests\SolarSystem3D.Desktop.Tests.csproj'
 $timesFile = Join-Path $PSScriptRoot 'test-times.csv'
 $results = Join-Path $root 'artifacts\tests' # not in git
 
@@ -62,7 +66,7 @@ $clock = [Diagnostics.Stopwatch]::StartNew()
 function Format-Time([double]$Seconds) { '{0}:{1:00}' -f [int][Math]::Floor($Seconds / 60), [int][Math]::Floor($Seconds % 60) }
 
 if (-not $NoBuild) {
-    foreach ($project in $coreProject, $appProject) {
+    foreach ($project in $coreProject, $appProject, $drawingProject, $desktopProject) {
         dotnet build $project -c $Configuration --nologo -v quiet "-clp:ErrorsOnly;NoSummary"
         if ($LASTEXITCODE -ne 0) { Write-Host 'The build failed.' -ForegroundColor Red; exit 1 }
     }
@@ -88,7 +92,7 @@ foreach ($work in $known | Sort-Object Seconds -Descending) {
 $bins = @($bins | Sort-Object Seconds -Descending)
 
 $runs = @([pscustomobject]@{
-    Name = 'core'; Project = $coreProject; Settings = ''; Alone = $false
+    Name = 'core'; Project = $coreProject; Settings = ''; Turn = 1
     Filter = $coreFilter + -join ($timed | ForEach-Object { "&FullyQualifiedName!=$_" })
 })
 for ($k = 0; $k -lt $Parts; $k++) {
@@ -98,12 +102,19 @@ for ($k = 0; $k -lt $Parts; $k++) {
     }
     else { $mine = -join ($bins | Select-Object -First ($Parts - 1) | ForEach-Object { $_.Work } | ForEach-Object { "&$($_.IsNot)" }) }
     # One test at a time in each process: side by side they would only wait for the one WPF thread, and their times would count the waiting.
-    $runs += [pscustomobject]@{ Name = "app $($k + 1) of $Parts"; Project = $appProject; Settings = $oneAtATime; Alone = $false; Filter = $appFilter + $mine }
+    $runs += [pscustomobject]@{ Name = "app $($k + 1) of $Parts"; Project = $appProject; Settings = $oneAtATime; Turn = 1; Filter = $appFilter + $mine }
 }
-$runs += [pscustomobject]@{
-    Name = 'core, timed'; Project = $coreProject; Settings = $oneAtATime; Alone = $true
-    Filter = ($timed | ForEach-Object { "FullyQualifiedName=$_" }) -join '|'
-}
+# The second part of the window's tests has every class that the first does not name.
+$window = 'ControllerTests', 'MainWindowTests', 'SnapshotTests'
+$speed = 'FullyQualifiedName~SceneSpeedTests.'
+$memory = 'FullyQualifiedName~CardMemoryTests.'
+function New-Run($Name, $Project, $Turn, $Filter) { [pscustomobject]@{ Name = $Name; Project = $Project; Settings = $oneAtATime; Turn = $Turn; Filter = $Filter } }
+$runs += New-Run 'drawing' $drawingProject 2 ($memory -replace '~', '!~')
+$runs += New-Run 'window 1 of 2' $desktopProject 2 (($window | ForEach-Object { "FullyQualifiedName~Tests.$_." }) -join '|')
+$runs += New-Run 'window 2 of 2' $desktopProject 2 (($speed -replace '~', '!~') + -join ($window | ForEach-Object { "&FullyQualifiedName!~Tests.$_." }))
+$runs += New-Run 'core, timed' $coreProject 3 (($timed | ForEach-Object { "FullyQualifiedName=$_" }) -join '|')
+$runs += New-Run 'scene, timed' $desktopProject 4 $speed
+$runs += New-Run 'card memory' $drawingProject 5 $memory
 
 if (Test-Path $results) { Remove-Item $results -Recurse -Force }
 $null = New-Item -ItemType Directory $results
@@ -134,7 +145,7 @@ function Read-Run($Run) {
         elseif ($Run.Process.ExitCode -ne 0) { "dotnet test ended with code $($Run.Process.ExitCode)" }
         elseif ($passed -eq 0) { 'no test ran' }
         else { '' })
-    $line = '{0,-11} {1,5} passed, {2} failed, {3} skipped, after {4}' -f $Run.Name, $passed, $failed.Count, $skipped, (Format-Time $Run.Seconds)
+    $line = '{0,-13} {1,5} passed, {2} failed, {3} skipped, after {4}' -f $Run.Name, $passed, $failed.Count, $skipped, (Format-Time $Run.Seconds)
     if ($Run.Problem) {
         Write-Host "$line  FAILED: $($Run.Problem). Log: $(Join-Path $results "$($Run.File).log")" -ForegroundColor Red
         foreach ($test in $failed) { Write-Host "  $($test.Name)`n    $($test.Message -replace '\r?\n', "`n    ")" -ForegroundColor Red }
@@ -153,9 +164,9 @@ function Start-Run($Run) {
 }
 
 try {
-    Write-Host "Running the core tests and $($runs.Count - 2) parts of the app tests ..."
-    foreach ($alone in $false, $true) {
-        $waiting = @($runs | Where-Object Alone -eq $alone)
+    Write-Host "Running the core tests and $Parts parts of the app tests, then the new app's ..."
+    foreach ($turn in $runs.Turn | Sort-Object -Unique) {
+        $waiting = @($runs | Where-Object Turn -eq $turn)
         foreach ($run in $waiting) { Start-Run $run }
         while ($waiting) {
             Start-Sleep -Milliseconds 500
