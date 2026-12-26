@@ -217,7 +217,7 @@ internal sealed class SceneContent : IScene
         var sun = At(_system!.Sun);
         foreach (var layer in _placed)
             Layers.SetPlaces(layer.Id, [.. layer.Bodies.Where(b => b is not Comet c || c.IsPlausiblyPresent(JdTT)).Select(Moved).Where(b => b is not Comet c || c.HasDot(JdTT)).Select(b => b.Position * AuKm)], layer.Color, layer.Size * marker);
-        foreach (var (id, dots) in Layers.Dots.ToList())
+        foreach (var (id, dots) in Layers.Dots.Where(d => PartOf(d.Key) != Part.Middle).ToList())
         {
             Layers.PlaceDots(id, sun);
             Layers.StyleDots(id, dots.Color, (PartOf(id) == Part.Asteroids ? AsteroidDot : CometDot) * marker);

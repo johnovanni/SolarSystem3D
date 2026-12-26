@@ -24,7 +24,7 @@ internal sealed class Gestures
     private readonly Dictionary<IPointer, Point> _fingers = [];
     private readonly Queue<(ulong Ms, Point At)> _trail = new();
     private (IPointer Pointer, Point From, bool Turns)? _press;
-    private bool _dragged;
+    private bool _dragged, _again; // _again: the second press of a double-click
     private Point _last;
 
     public Gestures(InputElement view, SceneController to)
@@ -55,7 +55,7 @@ internal sealed class Gestures
         bool left = point.Properties.IsLeftButtonPressed;
         if (!left && !point.Properties.IsRightButtonPressed && !point.Properties.IsMiddleButtonPressed) return;
         _press = (e.Pointer, point.Position, left);
-        (_dragged, _last) = (false, point.Position);
+        (_dragged, _again, _last) = (false, e.ClickCount > 1, point.Position);
         _trail.Clear();
         _trail.Enqueue((Time(e), point.Position));
         if (left && e.ClickCount == 2) _to.DoubleClick(point.Position);
@@ -94,7 +94,7 @@ internal sealed class Gestures
         var at = e.GetPosition(_view);
         if (!_dragged)
         {
-            if (press.Turns) _to.Click(at);
+            if (press.Turns && !_again) _to.Click(at); // the camera flies already after a double-click: something else is under the mouse
             return;
         }
         if (!press.Turns) return;

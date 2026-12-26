@@ -34,11 +34,11 @@ public sealed partial class MainWindow : Window
         Clock.Done += () => View.Focus();
         View.BeforePicture += since => { Content3D.DotsPerPixel = RenderScaling; Controller.Frame(since); };
         View.AfterPicture += AfterPicture;
-        View.Failed += message =>
+        View.Failed += why =>
         {
             Picture.Children.Clear();
             Help.IsVisible = false;
-            var says = new NoGraphicsView(message);
+            var says = new NoGraphicsView(why);
             says.TryAgain += ShowPicture;
             Picture.Children.Add(says);
         };

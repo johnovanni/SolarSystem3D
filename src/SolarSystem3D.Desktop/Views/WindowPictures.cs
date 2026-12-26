@@ -5,6 +5,9 @@ using SolarSystem3D.Drawing;
 
 namespace SolarSystem3D.Desktop.Views;
 
+/// <summary>The window has no connection to the graphics card at the moment. It gets one again by itself.</summary>
+internal sealed class WindowLostException() : Exception("The window has lost its connection to the graphics card.");
+
 /// <summary>The pictures that go back and forth between the graphics card's drawing and the window's, without a copy.</summary>
 internal sealed class WindowPictures
 {
@@ -34,11 +37,14 @@ internal sealed class WindowPictures
     }
 
     /// <summary>Null if this window cannot take pictures, for example because it is drawn by the processor.</summary>
+    /// <exception cref="WindowLostException">Not now: ask again a little later.</exception>
     public static async Task<WindowPictures?> OpenAsync(Visual at)
     {
         if (ElementComposition.GetElementVisual(at)?.Compositor is not { } compositor) return null;
         string kind = OperatingSystem.IsMacOS() ? KnownPlatformGraphicsExternalImageHandleTypes.IOSurfaceRef : KnownPlatformGraphicsExternalImageHandleTypes.D3D11TextureNtHandle;
-        return await compositor.TryGetCompositionGpuInterop() is { IsLost: false } window && window.SupportedImageHandleTypes.Contains(kind) ? new(at, compositor, window) : null;
+        if (await compositor.TryGetCompositionGpuInterop() is not { } window) return null;
+        if (window.IsLost) throw new WindowLostException();
+        return window.SupportedImageHandleTypes.Contains(kind) ? new(at, compositor, window) : null;
     }
 
     /// <summary>The number of the card that the window is drawn with, on Windows.</summary>

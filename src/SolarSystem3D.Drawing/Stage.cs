@@ -10,7 +10,7 @@ public interface IScene
     Rgb Background { get; }
     /// <summary>Makes the painters and gives them all that they have to draw. It is called again with a new card after <see cref="Close"/>.</summary>
     void Open(GraphicsCard card);
-    /// <summary>Lets the painters go: the card is closed or lost.</summary>
+    /// <summary>Lets the painters go: the card is closed or lost. Also called after an <see cref="Open"/> that failed halfway.</summary>
     void Close();
     void Draw(Frame frame);
 }
@@ -49,21 +49,41 @@ public sealed class Stage : IDisposable
             _card.Tend();
             string? trouble = _card.TakeTrouble();
             if (!_card.IsLost && trouble is null) return true;
-            CloseCard();
-            long now = _clock.GetTimestamp();
-            while (_losses.TryPeek(out long first) && _clock.GetElapsedTime(first, now) > LossesCount) _losses.Dequeue();
-            _losses.Enqueue(now);
-            if (_losses.Count > MostLosses) throw new NoGraphicsException($"The connection to the graphics card is lost again and again. {(trouble is null ? "" : $"({trouble.Trim()})")}".TrimEnd());
-            _without = now;
+            Lost(trouble);
         }
         else if (_without is not null && _clock.GetElapsedTime(_asked) < Wait) return false;
         _asked = _clock.GetTimestamp();
         try { _card = _open(); }
-        catch (NoGraphicsException) when (_without is { } since && _clock.GetElapsedTime(since) < Patience) { return false; }
+        catch (NoGraphicsException) when (HasPatience) { return false; }
         try { _scene.Open(_card); }
-        catch { _card.Dispose(); _card = null; throw; }
+        catch (Exception e)
+        {
+            _scene.Close();
+            _card.Dispose();
+            _card = null;
+            if (e is NoGraphicsException && HasPatience) return false;
+            throw;
+        }
         _without = null;
         return true;
+    }
+
+    /// <summary>After a loss the card may be away for some seconds.</summary>
+    private bool HasPatience => _without is { } since && _clock.GetElapsedTime(since) < Patience;
+
+    /// <summary>
+    /// The card is lost. <see cref="IsReady"/> sees that itself between two pictures. Call this when something else sees it first: a picture that could not be drawn, or the window.
+    /// </summary>
+    /// <param name="why">In the card's words, or null.</param>
+    /// <exception cref="NoGraphicsException">It is lost again and again.</exception>
+    public void Lost(string? why)
+    {
+        CloseCard();
+        long now = _clock.GetTimestamp();
+        _without ??= now;
+        while (_losses.TryPeek(out long first) && _clock.GetElapsedTime(first, now) > LossesCount) _losses.Dequeue();
+        _losses.Enqueue(now);
+        if (_losses.Count > MostLosses) throw new NoGraphicsException($"The connection to the graphics card is lost again and again. {(why is null ? "" : $"({why.Trim()})")}".TrimEnd());
     }
 
     public void Draw(Target target)

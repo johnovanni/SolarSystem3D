@@ -58,7 +58,7 @@ internal static class Snapshot
         {
             if (File.Exists(o.ReportPath)) File.Delete(o.ReportPath); // nothing from an earlier run
             string? failed = null;
-            window.View.Failed += message => failed = message;
+            window.View.Failed += why => failed = why.Message;
             window.ShowPlainly();
             window.Show();
             var clock = Stopwatch.StartNew();

@@ -214,7 +214,7 @@ public class SceneContentTests
         scene.Update(Date);
         int before = scene.Layers.Dots.Where(d => SceneContent.PartOf(d.Key) == Part.Asteroids).Sum(d => d.Value.Count);
         scene.SetOrigin(body);
-        scene.Update(Date + 100);
+        for (int k = 0; k < 3; k++) scene.Update(Date + 100); // also in the pictures after the first
         Assert.Equal(before - 1, scene.Layers.Dots.Where(d => SceneContent.PartOf(d.Key) == Part.Asteroids).Sum(d => d.Value.Count));
         var middle = scene.Layers.Dots.Where(d => SceneContent.PartOf(d.Key) == Part.Middle).ToList();
         if (hasAShape) Assert.Equal(Vector3d.Zero, scene.Balls.Single(b => b.Body == body).Ball.Km);

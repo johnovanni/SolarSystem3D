@@ -25,7 +25,7 @@ public class StageTests
             _dots.SetPlaces(1, [new(0, 1900, 700)], new(255, 255, 255), 6);
         }
 
-        public void Close() { Closed++; _dots!.Dispose(); _lines!.Dispose(); _balls!.Dispose(); }
+        public void Close() { Closed++; _dots?.Dispose(); _lines?.Dispose(); _balls?.Dispose(); }
         public void Draw(Frame frame) { _balls!.Draw(frame); _lines!.Draw(frame); _dots!.Draw(frame); }
     }
 
@@ -88,6 +88,57 @@ public class StageTests
         Assert.False(stage.IsReady());
         clock.Now += TimeSpan.FromSeconds(31);
         Assert.Equal("no", Assert.Throws<NoGraphicsException>(() => stage.IsReady()).Message);
+    }
+
+    /// <summary>The first to notice a loss can be the picture itself, or the window that it is for.</summary>
+    [Fact]
+    public void ALossThatSomebodyElseNoticesIsWaitedForToo()
+    {
+        var clock = new Clock();
+        bool there = true;
+        var scene = new Scene();
+        using var stage = new Stage(() => there ? GraphicsCard.Open() : throw new NoGraphicsException("no"), scene, clock);
+        Assert.True(stage.IsReady());
+        there = false;
+        stage.Lost("the picture failed");
+        Assert.False(stage.IsOpen);
+        for (int k = 0; k < 20; k++) { Assert.False(stage.IsReady()); clock.Now += TimeSpan.FromSeconds(1); }
+        stage.Lost("the window too"); // while there is no card: the patience does not begin anew
+        clock.Now += TimeSpan.FromSeconds(11);
+        Assert.Throws<NoGraphicsException>(() => stage.IsReady());
+        there = true;
+        clock.Now += TimeSpan.FromSeconds(2);
+        Assert.True(stage.IsReady());
+        Assert.Equal((2, 1), (scene.Opened, scene.Closed));
+        for (int k = 0; k < 3; k++) { stage.Lost("again"); clock.Now += TimeSpan.FromSeconds(2); Assert.True(stage.IsReady()); }
+        Assert.Contains("(again)", Assert.Throws<NoGraphicsException>(() => { for (int k = 0; k < 3; k++) { stage.Lost("again"); clock.Now += TimeSpan.FromSeconds(2); stage.IsReady(); } }).Message);
+    }
+
+    private sealed class Weak : IScene
+    {
+        public int Failures = 1, Closed;
+        public ViewCamera Camera { get; } = new();
+        public double JdTT => 0;
+        public Rgb Background => default;
+        public void Open(GraphicsCard card) { if (Failures-- > 0) throw new NoGraphicsException("lost while painters were made"); }
+        public void Close() => Closed++;
+        public void Draw(Frame frame) { }
+    }
+
+    [Fact]
+    public void ACardThatIsLostWhileTheSceneOpensIsTriedAgain()
+    {
+        var clock = new Clock();
+        var scene = new Weak { Failures = 0 };
+        using var stage = new Stage(() => GraphicsCard.Open(), scene, clock);
+        Assert.True(stage.IsReady());
+        scene.Failures = 1;
+        stage.Lost("the picture failed");
+        clock.Now += TimeSpan.FromSeconds(2);
+        Assert.False(stage.IsReady());
+        Assert.Equal(2, scene.Closed); // what it had made is let go
+        clock.Now += TimeSpan.FromSeconds(2);
+        Assert.True(stage.IsReady());
     }
 
     [Fact]

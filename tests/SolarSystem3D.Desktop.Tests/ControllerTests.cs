@@ -273,6 +273,29 @@ public class MainWindowTests
         window.Close();
     });
 
+    /// <summary>The camera has begun to fly when the button comes up again: something else is under the mouse then.</summary>
+    [Fact]
+    public void TheEndOfADoubleClickSelectsNothingElse() => Screen.Run(async () =>
+    {
+        var window = await Show();
+        var mouse = new Pointer(77, PointerType.Mouse, true);
+        var pressed = new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed);
+        var released = new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased);
+        var jupiter = Of(window, "Jupiter");
+        for (int count = 1; count <= 2; count++)
+        {
+            window.View.RaiseEvent(new PointerPressedEventArgs(window.View, mouse, window, jupiter, 0, pressed, KeyModifiers.None, count));
+            if (count == 1) window.View.RaiseEvent(new PointerReleasedEventArgs(window.View, mouse, window, jupiter, 0, released, KeyModifiers.None, MouseButton.Left));
+        }
+        for (int k = 0; k < 3; k++) window.Controller.Frame(TimeSpan.FromSeconds(0.03));
+        Assert.True(window.Controller.IsMoving);
+        var other = Of(window, "Saturn");
+        Assert.Equal("Saturn", Picker.At(window.Content3D, window.TranslatePoint(other, window.View)!.Value)?.Name);
+        window.View.RaiseEvent(new PointerReleasedEventArgs(window.View, mouse, window, other, 0, released, KeyModifiers.None, MouseButton.Left));
+        Assert.Equal(("Jupiter", "Jupiter"), (window.Vm.SelectedBody?.Name, window.Vm.FocusName));
+        window.Close();
+    });
+
     [Fact]
     public void AQuickDragTurnsOnALittle() => Screen.Run(async () =>
     {

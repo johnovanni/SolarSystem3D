@@ -24,7 +24,7 @@ internal sealed record SelfCheck(string Report, string? Picture)
             string? failed = null;
             var first = new TaskCompletionSource();
             int count = 0;
-            view.Failed += message => { failed = message; first.TrySetResult(); };
+            view.Failed += why => { failed = why.Message; first.TrySetResult(); };
             view.AfterPicture += () => { count++; first.TrySetResult(); };
             window.Show();
             if (await Task.WhenAny(first.Task, Task.Delay(Patience)) != first.Task) failed = "No picture came within 30 seconds.";

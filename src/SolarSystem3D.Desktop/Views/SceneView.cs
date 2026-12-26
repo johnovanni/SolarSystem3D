@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
@@ -6,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Rendering.Composition;
+using Avalonia.Threading;
 using SolarSystem3D.Drawing;
 
 namespace SolarSystem3D.Desktop.Views;
@@ -16,18 +18,20 @@ namespace SolarSystem3D.Desktop.Views;
 /// </summary>
 public sealed class SceneView : Control
 {
-    private const int MostRestarts = 5; // in a minute
+    /// <summary>How often the window is asked whether it takes pictures from the card: while it has lost its own connection, and when something else is wrong.</summary>
+    private const int WhileLost = 30, Otherwise = 3;
+    /// <summary>So many errors one after another, and the pictures stop. The app tells of each in a message, and nobody could get past those.</summary>
+    private const int MostErrors = 3;
 
     private readonly IScene _scene;
     private readonly Stage _stage;
-    private readonly Queue<long> _restarts = new();
     private WindowPictures? _window;
     private PictureTarget? _picture;
     private WriteableBitmap? _copy;
     private bool _running;
     private int _run; // counts the starts, so that an old one cannot go on beside a new one
     private long _last, _counted;
-    private int _count;
+    private int _count, _errors;
 
     public SceneView(IScene scene) : this(scene, null) { }
 
@@ -44,8 +48,8 @@ public sealed class SceneView : Control
     public event Action<TimeSpan>? BeforePicture;
     /// <summary>Raised after each picture: what lies over it, such as names, is put in its place now.</summary>
     public event Action? AfterPicture;
-    /// <summary>Nothing can be drawn. The sentence is for the user.</summary>
-    public event Action<string>? Failed;
+    /// <summary>There are no more pictures. A <see cref="NoGraphicsException"/> says why nothing can be drawn; anything else is a mistake of the app.</summary>
+    public event Action<Exception>? Failed;
 
     /// <summary>The mean of the last second.</summary>
     public double PicturesASecond { get; private set; }
@@ -53,6 +57,9 @@ public sealed class SceneView : Control
     public bool CopiesPictures => _window is null;
     public string CardName => _stage.IsOpen ? _stage.Card.Name : "";
     internal Stage Stage => _stage;
+    /// <summary>For tests: the way to the window's pictures, and the time between two tries.</summary>
+    internal Func<Visual, Task<WindowPictures?>> OpenWindow { get; init; } = WindowPictures.OpenAsync;
+    internal TimeSpan Pause { get; init; } = TimeSpan.FromSeconds(1);
     internal WriteableBitmap? Copy => _copy;
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -80,16 +87,25 @@ public sealed class SceneView : Control
     private async void Start()
     {
         int run = ++_run;
-        try
+        WindowPictures? window = null;
+        for (int tries = 1; ; tries++)
         {
-            var window = await WindowPictures.OpenAsync(this);
+            bool again;
+            try
+            {
+                window = await OpenWindow(this);
+                again = false;
+            }
+            catch (Exception x) { again = tries < (x is WindowLostException ? WhileLost : Otherwise); } // after that the window gets copies, which always works
+            if (again) await Task.Delay(Pause);
             if (run != _run) { window?.Close(this); return; }
-            _window = window;
-            _running = true;
-            _last = _counted = Stopwatch.GetTimestamp();
-            Next();
+            if (!again) break;
         }
-        catch (NoGraphicsException x) { Fail(x.Message); }
+        _window = window;
+        _running = true;
+        _errors = 0;
+        _last = _counted = Stopwatch.GetTimestamp();
+        Next();
     }
 
     private void Stop()
@@ -112,18 +128,15 @@ public sealed class SceneView : Control
 
     private void Restart()
     {
-        long now = Stopwatch.GetTimestamp();
-        while (_restarts.TryPeek(out long first) && Stopwatch.GetElapsedTime(first, now) > TimeSpan.FromMinutes(1)) _restarts.Dequeue();
-        _restarts.Enqueue(now);
+        _stage.Lost("The window has lost it too.");
         Stop();
-        if (_restarts.Count > MostRestarts) Fail("The window loses its connection to the graphics card again and again.");
-        else Start();
+        Start();
     }
 
-    private void Fail(string message)
+    private void Fail(Exception why)
     {
         Stop();
-        Failed?.Invoke(message);
+        Failed?.Invoke(why);
     }
 
     // ------------------------------------------------------------------ pictures
@@ -144,10 +157,18 @@ public sealed class SceneView : Control
             if (_window is { IsLost: true }) { Restart(); return; }
             double scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
             int width = (int)Math.Round(Bounds.Width * scale), height = (int)Math.Round(Bounds.Height * scale);
-            if (width > 0 && height > 0 && _stage.IsReady()) Draw(Math.Min(width, _stage.Card.LargestPicture), Math.Min(height, _stage.Card.LargestPicture));
+            if (width <= 0 || height <= 0 || !_stage.IsReady()) return;
+            try { Draw(Math.Min(width, _stage.Card.LargestPicture), Math.Min(height, _stage.Card.LargestPicture)); }
+            catch (NoGraphicsException x) { _stage.Lost(x.Message); } // the picture itself can be the first to notice a loss
         }
-        catch (NoGraphicsException x) { Fail(x.Message); }
-        finally { Next(); } // also after an unexpected error, which goes on to the app's message
+        catch (NoGraphicsException x) { Fail(x); }
+        catch (Exception x)
+        {
+            if (++_errors >= MostErrors) { Fail(x); return; }
+            var what = ExceptionDispatchInfo.Capture(x); // thrown a little later: here it would stop Avalonia's own round of pictures for good
+            Dispatcher.UIThread.Post(what.Throw);
+        }
+        finally { Next(); } // also after an error
     }
 
     private void Draw(int width, int height)
@@ -201,5 +222,6 @@ public sealed class SceneView : Control
             (_count, _counted) = (0, Stopwatch.GetTimestamp());
         }
         AfterPicture?.Invoke();
+        _errors = 0;
     }
 }
