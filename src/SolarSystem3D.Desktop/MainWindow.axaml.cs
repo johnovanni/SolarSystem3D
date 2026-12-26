@@ -1,6 +1,11 @@
+using System.Diagnostics;
+using Avalonia;
 using Avalonia.Controls;
+using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Viewing;
+using SolarSystem3D.Desktop.Controllers;
+using SolarSystem3D.Desktop.Scene;
 using SolarSystem3D.Desktop.Views;
 using SolarSystem3D.Drawing;
 
@@ -9,37 +14,86 @@ namespace SolarSystem3D.Desktop;
 /// <summary>The app's window: wires the parts together, no more.</summary>
 public sealed partial class MainWindow : Window
 {
-    private readonly Func<GraphicsCard>? _open;
+    private readonly NameLayer _names;
+    private double _pictures;
 
     public MainWindow() : this(new CatalogStore()) { }
 
     /// <param name="open">Opens another card than the window's, for tests.</param>
-    internal MainWindow(CatalogStore store, Func<GraphicsCard>? open = null)
+    /// <param name="load">Loads the catalogs in another way, for tests.</param>
+    internal MainWindow(CatalogStore store, Func<GraphicsCard>? open = null, Func<Task>? load = null)
     {
-        _open = open;
         InitializeComponent();
-        View = new SceneView(new Empty(), _open);
+        DataContext = Vm = new MainViewModel(store);
+        Content3D = new SceneContent(Vm.Display);
+        Controller = new SceneController(Vm, Content3D);
+        View = new SceneView(Content3D, open);
+        _names = new NameLayer(Content3D);
+        Gestures = new Gestures(View, Controller);
+        Keys.Listen(this, Vm);
+        Clock.Done += () => View.Focus();
+        View.BeforePicture += since => { Content3D.DotsPerPixel = RenderScaling; Controller.Frame(since); };
+        View.AfterPicture += AfterPicture;
         View.Failed += message =>
         {
             Picture.Children.Clear();
+            Help.IsVisible = false;
             var says = new NoGraphicsView(message);
-            says.TryAgain += () => { Picture.Children.Clear(); Picture.Children.Add(View); };
+            says.TryAgain += ShowPicture;
             Picture.Children.Add(says);
         };
-        Picture.Children.Add(View);
+        ShowPicture();
+        Opened += async (_, _) =>
+        {
+            View.Focus();
+            try { await (load ?? Controller.LoadAsync)(); }
+            catch (Exception x) { MessageWindow.Tell(this, Title!, "Could not load the catalogs:\n" + x.Message); }
+            LoadingText.IsVisible = false;
+        };
     }
 
+    internal MainViewModel Vm { get; }
+    internal SceneContent Content3D { get; }
+    internal SceneController Controller { get; }
+    internal Gestures Gestures { get; }
     internal SceneView View { get; }
+    internal ClockBar Bar => Clock;
     internal NoGraphicsView? NoGraphics => Picture.Children.OfType<NoGraphicsView>().FirstOrDefault();
 
-    private sealed class Empty : IScene
+    /// <summary>Before the window opens: it will fill the screen, and when made smaller fit on it.</summary>
+    public void FillScreen()
     {
-        private BallPainter? _balls;
-        public ViewCamera Camera { get; } = new() { RadiusKm = 6378, DistanceKm = 30000 };
-        public double JdTT => 0;
-        public Rgb Background => new(4, 6, 14);
-        public void Open(GraphicsCard card) { _balls = new(card); _balls.Set([new Ball(default, 6378, new(70, 130, 220), true, 9)]); }
-        public void Close() => _balls!.Dispose();
-        public void Draw(Frame frame) => _balls!.Draw(frame);
+        if (Screens.Primary is { } screen)
+        {
+            var work = screen.WorkingArea.ToRect(screen.Scaling);
+            var (left, top, width, height) = WindowFit.Fit(work.X, work.Y, work.Width, work.Height, Width, Height);
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            (MinWidth, MinHeight) = (Math.Min(MinWidth, width), Math.Min(MinHeight, height));
+            (Width, Height, Position) = (width, height, PixelPoint.FromPoint(new Point(left, top), screen.Scaling));
+        }
+        WindowState = WindowState.Maximized;
+    }
+
+    private void ShowPicture()
+    {
+        Picture.Children.Clear();
+        Picture.Children.Add(View);
+        Picture.Children.Add(_names);
+        Help.IsVisible = true;
+    }
+
+    private double _namesMs;
+    private int _namesCount;
+
+    private void AfterPicture()
+    {
+        long start = Stopwatch.GetTimestamp();
+        _names.Refresh();
+        _namesMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        _namesCount++;
+        if (View.PicturesASecond == _pictures) return; // it changes once a second
+        _pictures = View.PicturesASecond;
+        Vm.FrameRateText = $"{_pictures:F0} pictures a second   ·   scene {Controller.TakeWork():F1} ms, names {_namesMs / _namesCount:F1} ms";
+        (_namesMs, _namesCount) = (0, 0);
     }
 }

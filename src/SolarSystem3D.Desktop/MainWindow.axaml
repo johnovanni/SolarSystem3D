@@ -1,8 +1,19 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:SolarSystem3D.Desktop.Views"
         x:Class="SolarSystem3D.Desktop.MainWindow" Title="Solar System 3D" Icon="/Assets/SolarSystem3D.ico"
         Width="1500" Height="920" MinWidth="640" MinHeight="400" WindowStartupLocation="CenterScreen" Background="#04060E">
-  <Grid>
-    <Panel x:Name="Picture" />
-    <TextBlock x:Name="LoadingText" Text="Loading catalogs..." FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
-  </Grid>
+  <DockPanel>
+    <views:ClockBar x:Name="Clock" DockPanel.Dock="Top" />
+    <views:StatusBar x:Name="Status" DockPanel.Dock="Bottom" />
+    <Grid ClipToBounds="True">
+      <Panel x:Name="Picture" />
+      <!-- Until there is a panel for it, on the right as in the app for Windows. -->
+      <Border x:Name="Help" Background="#CC111827" CornerRadius="3" Padding="8,4" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8">
+        <TextBlock FontSize="13" Foreground="{StaticResource TextBrush}" xml:space="preserve">Left-drag: go around      Right-drag: slide the picture; near the ground, look around
+Click: select      Mouse wheel: zoom toward it      Double-click: center and zoom on an object
+Space: play/pause      Home: overview      F: center on selected</TextBlock>
+      </Border>
+      <TextBlock x:Name="LoadingText" Text="Loading catalogs…" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+    </Grid>
+  </DockPanel>
 </Window>

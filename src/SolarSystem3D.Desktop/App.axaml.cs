@@ -28,7 +28,9 @@ public sealed class App : Application
                 e.Handled = true;
                 MessageWindow.Tell(desktop.MainWindow, "Solar System 3D — unexpected error", e.Exception.Message);
             };
-            desktop.MainWindow = new MainWindow(new CatalogStore());
+            var window = new MainWindow(new CatalogStore());
+            window.FillScreen();
+            desktop.MainWindow = window;
         }
         base.OnFrameworkInitializationCompleted();
     }

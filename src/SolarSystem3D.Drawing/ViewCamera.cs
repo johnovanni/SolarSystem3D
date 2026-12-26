@@ -62,6 +62,8 @@ public sealed class ViewCamera
     public Vector3d EyeKm { get { Know(); return _eye; } }
     /// <summary>The way through the middle of the picture, of length 1.</summary>
     public Vector3d LookKm { get { Know(); return Outward(_look); } }
+    /// <summary>What is up for the eye, of length 1.</summary>
+    public Vector3d UpKm { get { Know(); return Outward(_lookUp); } }
     /// <summary>To the right in the picture, of length 1.</summary>
     public Vector3d Right { get { Know(); return _right; } }
 
@@ -99,7 +101,14 @@ public sealed class ViewCamera
     /// </summary>
     public void MoveOrigin(Vector3d origin, double radiusKm)
     {
-        Vector3d eye = EyeKm - origin, look = Outward(_look), up = Outward(_lookUp);
+        Vector3d eye = EyeKm - origin;
+        _radius = radiusKm;
+        Place(eye, LookKm, UpKm);
+    }
+
+    /// <summary>Puts the eye at a place, from the origin, and says which way it looks and what is up for it; the two are of any length, but square to each other.</summary>
+    public void Place(Vector3d eye, Vector3d look, Vector3d up)
+    {
         double far = eye.Length;
         if (far > 0)
         {
@@ -107,7 +116,6 @@ public sealed class ViewCamera
             _latitude = Math.Asin(Math.Clamp(eye.Z / far, -1, 1)) * 180 / Math.PI;
             if (Math.Abs(eye.X) + Math.Abs(eye.Y) > 1e-12 * far) _longitude = Math.Atan2(eye.Y, eye.X) * 180 / Math.PI;
         }
-        _radius = radiusKm;
         _known = false;
         Know();
         Vector3d Inward(Vector3d v) => new(Vector3d.Dot(v, _east), Vector3d.Dot(v, _north), Vector3d.Dot(v, _out));

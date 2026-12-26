@@ -1,0 +1,322 @@
+using System.ComponentModel;
+using Avalonia;
+using AstroCore.Astronomy;
+using SolarSystem3D.App.ViewModels;
+using SolarSystem3D.Core;
+using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.Missions;
+using SolarSystem3D.Core.SmallWorlds;
+using SolarSystem3D.Core.Viewing;
+using SolarSystem3D.Desktop.Scene;
+using SolarSystem3D.Drawing;
+
+namespace SolarSystem3D.Desktop.Controllers;
+
+/// <summary>Runs the clock and moves the camera: what clicks, the wheel, drags and commands do. It knows no window, only places in the view, in units of the window.</summary>
+internal sealed class SceneController
+{
+    private const double AuKm = GlobeGeometry.AuKm;
+    /// <summary>The nearest that the eye comes to the middle of a body, in its radii as drawn: near enough to look around over the ground.</summary>
+    public const double ClosestInRadii = 1.05;
+    /// <summary>After a pause in the pictures, as when the window was dragged, the clock does not jump.</summary>
+    private const double LongestStep = 0.25;
+    private const double FlySeconds = 0.7, RecenterSeconds = 0.6, ZoomSeconds = 0.2;
+    /// <summary>How many greatest radii away a world with a measured shape is looked at from.</summary>
+    private const double ShapeDistance = 6;
+    private static readonly ViewPose Overview = ViewPose.At(-90, Math.Atan2(7.5, 11) * 180 / Math.PI, Math.Sqrt(11 * 11 + 7.5 * 7.5) * AuKm);
+
+    private readonly MainViewModel _vm;
+    private readonly SceneContent _scene;
+    private CelestialBody? _zoomToward; // the body clicked on, until the wheel goes there
+    private CameraFlight? _flight;
+    private ViewPose _flightEnd;
+    private (double From, double To, double Elapsed)? _zoom;
+    private double _turnX, _turnY; // how fast the view still turns by itself, in units of the window a second
+    private double _worked;
+    private int _frames;
+
+    public SceneController(MainViewModel vm, SceneContent scene)
+    {
+        (_vm, _scene) = (vm, scene);
+        vm.FocusRequested += (_, body) => Focus(body);
+        vm.ResetViewRequested += (_, _) => ResetView();
+        vm.CatalogsReloadRequested += async (_, _) => await ReloadSmallBodiesAsync();
+        vm.PropertyChanged += OnViewModelChanged;
+    }
+
+    /// <summary>The camera moves by itself: it flies, zooms or turns on.</summary>
+    public bool IsMoving => _flight is not null || _zoom is not null || _turnX != 0 || _turnY != 0;
+
+    /// <summary>The work for a picture in ms, on average since this was last asked.</summary>
+    public double TakeWork()
+    {
+        double mean = _frames == 0 ? 0 : _worked / _frames;
+        (_worked, _frames) = (0, 0);
+        return mean;
+    }
+
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(MainViewModel.SelectedBody)) return;
+        _scene.Selected = _vm.SelectedBody;
+        if (_zoomToward != _vm.SelectedBody) _zoomToward = null;
+    }
+
+    // ------------------------------------------------------------------ loading
+
+    /// <summary>Loads the catalogs, on another thread, and shows them.</summary>
+    public async Task LoadAsync()
+    {
+        var store = _vm.Store;
+        var (system, report) = await Task.Run(() => (new SolarSystemFactory(store).Create(out var r), r));
+        Attach(system, report);
+    }
+
+    internal void Attach(SolarSystem system, CatalogLoadReport report)
+    {
+        system.Update(_vm.Clock.JulianDateTT);
+        _scene.Attach(system);
+        _scene.Update(_vm.Clock.JulianDateTT);
+        _vm.AttachSystem(system, report);
+        ResetView();
+    }
+
+    /// <summary>Shows the catalogs that are in the store now. A view centered on a small body goes on with the new one in its place, or goes back to the Sun if there is none.</summary>
+    internal async Task ReloadSmallBodiesAsync()
+    {
+        if (_scene.System is not { } system) return;
+        var store = _vm.Store;
+        var (asteroids, comets) = await Task.Run(() =>
+        {
+            using var ra = store.Open(CatalogStore.AsteroidsFile, out _);
+            var (read, _) = CatalogReader.ReadAsteroids(ra);
+            using var rc = store.Open(CatalogStore.CometsFile, out _);
+            return (read, CatalogReader.ReadComets(rc));
+        });
+        if (_vm.SelectedBody is Asteroid or Comet) _vm.SelectedBody = null;
+        system.ReplaceSmallBodies(asteroids.Cast<CelestialBody>().Concat(comets));
+        if (_zoomToward is Asteroid or Comet) _zoomToward = system.Current(_zoomToward);
+        bool gone = _scene.Origin is Asteroid or Comet && system.Current(_scene.Origin) is null;
+        _scene.Attach(system);
+        _vm.FocusName = _scene.Origin!.Name; // the new catalog can have another name for it
+        if (gone) ResetView();
+        _vm.CatalogStatus = $"{system.Moons.Count():N0} moons, {system.DwarfPlanets.Count()} dwarf planets, {asteroids.Count:N0} asteroids, {comets.Count:N0} comets" +
+                            (store.HasDownloadedCopy(CatalogStore.AsteroidsFile) ? "  (downloaded from JPL)" : "  (built-in snapshot)");
+    }
+
+    // ------------------------------------------------------------------ each picture
+
+    /// <summary>Moves on to the next picture.</summary>
+    public void Frame(TimeSpan since)
+    {
+        if (_scene.System is null) return;
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        double seconds = Math.Min(since.TotalSeconds, LongestStep);
+        _vm.Clock.Advance(TimeSpan.FromSeconds(seconds));
+        MoveCamera(seconds);
+        _scene.Update(_vm.Clock.JulianDateTT);
+        if (_flight is null) _scene.Camera.DistanceKm = Math.Max(_scene.Camera.DistanceKm, Math.Min(ClosestKm, 1.0001 * _scene.Camera.RadiusKm)); // never in a body that was made larger
+        UpdateStatus();
+        _worked += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        _frames++;
+    }
+
+    private void MoveCamera(double seconds)
+    {
+        var camera = _scene.Camera;
+        if (_flight is { } flight)
+        {
+            var pose = flight.Advance(seconds);
+            camera.Place(pose.Position * AuKm, pose.Look, pose.Up);
+            if (flight.IsDone) (_flight, camera.Pose) = (null, _flightEnd);
+        }
+        if (_zoom is { } zoom)
+        {
+            double done = Math.Min(1, (zoom.Elapsed + seconds) / ZoomSeconds);
+            camera.DistanceKm = zoom.To + (zoom.From - zoom.To) * (1 - done) * (1 - done);
+            _zoom = done < 1 ? zoom with { Elapsed = zoom.Elapsed + seconds } : null;
+        }
+        if (_turnX != 0 || _turnY != 0)
+        {
+            const double kept = 0.93, each = 0.02; // of the speed, after each so many seconds, as in the app for Windows
+            double slowing = -Math.Log(kept) / each, left = Math.Exp(-slowing * seconds), goes = (1 - left) / slowing;
+            TurnBy(_turnX * goes, _turnY * goes);
+            (_turnX, _turnY) = (_turnX * left, _turnY * left);
+            if (Math.Abs(_turnX) + Math.Abs(_turnY) < 2) (_turnX, _turnY) = (0, 0);
+        }
+    }
+
+    private void UpdateStatus()
+    {
+        double km = _scene.Camera.DistanceKm, au = km / AuKm;
+        string d = km < 1 ? $"{1000 * km:N0} m" : km < 10 ? $"{km:F1} km" : au < 0.01 ? $"{km:N0} km" : $"{au:F3} AU";
+        int moons = _scene.VisibleMoons.Count;
+        _vm.StatusText = $"Centered on {_scene.Origin!.Name}   ·   camera distance {d}   ·   {moons} {(moons == 1 ? "moon" : "moons")} in view";
+    }
+
+    // ------------------------------------------------------------------ clicks and the wheel
+
+    /// <summary>Selects what is there. The wheel then goes toward it.</summary>
+    public void Click(Point at)
+    {
+        if (Picker.At(_scene, at) is not { } body) return;
+        _vm.SelectedBody = body;
+        _zoomToward = body; // also when it was already selected: clicking it again points the wheel back at it
+    }
+
+    /// <summary>Selects what is there and flies to it.</summary>
+    public void DoubleClick(Point at)
+    {
+        if (Picker.At(_scene, at) is not { } body) return;
+        _vm.SelectedBody = body;
+        Focus(body);
+    }
+
+    /// <summary>
+    /// Comes nearer (positive) or goes away. The first turn after a click makes the body clicked on the middle of things. What gets smaller by equal parts is the height over the ground, so that
+    /// one comes down gently.
+    /// </summary>
+    /// <param name="notches">Of a mouse wheel; two fingers on a touch pad give parts of one.</param>
+    public void Wheel(double notches)
+    {
+        if (notches == 0 || _scene.System is null) return;
+        var camera = _scene.Camera;
+        if (_zoomToward is { } body && body != _scene.Origin)
+        {
+            MakeOrigin(body);
+            FlyTo(StraightAt(Nearer(camera.DistanceKm, notches)), RecenterSeconds, atFullSpeed: true);
+            return;
+        }
+        _zoomToward = null;
+        if (_flight is not null)
+        {
+            FlyTo(_flightEnd with { DistanceKm = Nearer(_flightEnd.DistanceKm, notches) }, Math.Max(ZoomSeconds, FlySeconds / 2), atFullSpeed: true);
+            return;
+        }
+        double to = Nearer(_zoom?.To ?? camera.DistanceKm, notches); // from where it is heading, so that quick turns add up
+        if (to != camera.DistanceKm) _zoom = (camera.DistanceKm, to, 0);
+    }
+
+    /// <summary>Two fingers on a touch screen, or a pinch on a touch pad: at once, by a factor of the distance over the ground.</summary>
+    public void Pinch(double factor)
+    {
+        if (!(factor > 0) || _scene.System is null) return;
+        Freeze();
+        _scene.Camera.DistanceKm = Nearer(_scene.Camera.DistanceKm, Math.Log(factor) / Math.Log(WheelZoom.StepFactor));
+    }
+
+    private double Nearer(double distance, double notches)
+    {
+        double ground = _scene.DrawnRadius(_scene.Origin!);
+        return ground + WheelZoom.NewDistance(distance - ground, (int)Math.Round(notches * 120, MidpointRounding.AwayFromZero), ClosestKm - ground, WheelZoom.MaxDistanceAu * AuKm - ground);
+    }
+
+    private double ClosestKm => Math.Max(_scene.DrawnRadius(_scene.Origin!) * ClosestInRadii, 1e-3);
+
+    // ------------------------------------------------------------------ drags and keys
+
+    /// <summary>Goes round the body in the middle, as if turning it with the hand, by a way in the view. Slower near the ground.</summary>
+    public void Turn(double dx, double dy)
+    {
+        Freeze();
+        TurnBy(dx, dy);
+    }
+
+    private void TurnBy(double dx, double dy)
+    {
+        var camera = _scene.Camera;
+        double height = camera.RadiusKm > 0 ? camera.DistanceKm / camera.RadiusKm - 1 : double.PositiveInfinity, degrees = Math.Min(0.35, 0.12 * height);
+        camera.Turn(dx * degrees, dy * degrees);
+    }
+
+    /// <summary>Turns on by itself, slower and slower.</summary>
+    /// <param name="x">In units of the window a second, added to what there is.</param>
+    public void TurnOn(double x, double y)
+    {
+        _flight = null;
+        (_turnX, _turnY) = (_turnX + x, _turnY + y);
+    }
+
+    /// <summary>The picture goes along with the mouse; near the ground one looks around.</summary>
+    public void Slide(double dx, double dy)
+    {
+        Freeze();
+        _scene.Camera.Slide(dx * _scene.DotsPerPixel, dy * _scene.DotsPerPixel);
+    }
+
+    /// <summary>Stops where the camera is now.</summary>
+    public void Freeze()
+    {
+        (_flight, _zoom) = (null, null);
+        (_turnX, _turnY) = (0, 0);
+    }
+
+    // ------------------------------------------------------------------ flights
+
+    /// <summary>Puts a body in the middle and flies to where it is seen well.</summary>
+    public void Focus(CelestialBody body)
+    {
+        if (_scene.System is null || body is Spacecraft) return;
+        MakeOrigin(body);
+        FlyTo(StraightAt(ViewingDistanceKm(body)), FlySeconds);
+    }
+
+    /// <summary>Flies to where all the planets as far as Saturn are in view.</summary>
+    public void ResetView()
+    {
+        if (_scene.System is not { } system) return;
+        MakeOrigin(system.Sun);
+        FlyTo(Overview, FlySeconds);
+    }
+
+    /// <summary>The camera is at once where it flies to.</summary>
+    internal void Arrive()
+    {
+        if (_flight is not null) _scene.Camera.Pose = _flightEnd;
+        if (_zoom is { } zoom) _scene.Camera.DistanceKm = zoom.To;
+        Freeze();
+    }
+
+    private void MakeOrigin(CelestialBody body)
+    {
+        Freeze();
+        _zoomToward = null;
+        _scene.SetOrigin(body);
+        _vm.FocusName = body.Name;
+    }
+
+    /// <summary>From the side where one looks from now, straight at the body in the middle.</summary>
+    private ViewPose StraightAt(double distanceKm)
+    {
+        var camera = _scene.Camera;
+        var from = -camera.LookKm;
+        bool above = Math.Abs(from.X) + Math.Abs(from.Y) < 1e-9; // then any longitude would do
+        return ViewPose.At(above ? camera.Longitude : Math.Atan2(from.Y, from.X) * 180 / Math.PI, Math.Asin(Math.Clamp(from.Z, -1, 1)) * 180 / Math.PI, distanceKm);
+    }
+
+    private void FlyTo(ViewPose end, double seconds, bool atFullSpeed = false)
+    {
+        var camera = _scene.Camera;
+        CameraPose Now() => new(camera.EyeKm / AuKm, camera.LookKm * (camera.DistanceKm / AuKm), camera.UpKm);
+        var (from, pose) = (Now(), camera.Pose);
+        camera.Pose = end;
+        var to = Now();
+        camera.Pose = pose;
+        (_flight, _flightEnd) = (new(from, to, seconds, atFullSpeed: atFullSpeed), end);
+    }
+
+    /// <summary>A comfortable distance for looking at a body, and its main moons.</summary>
+    internal double ViewingDistanceKm(CelestialBody body)
+    {
+        if (body is Star) return 4 * AuKm;
+        double larger = Math.Max(1, _vm.Display.BodyScale), radius = body.RadiusKm * larger;
+        if (SmallWorldCatalog.TryGet(body.Id, out var world) && world.Shape is { } shape) return ShapeDistance * shape.GreatestRadiusKm * larger;
+        double Far(CelestialBody moon) => (moon.Position - body.Position).Length * AuKm;
+        var large = body.Satellites.Where(m => m.RadiusKm >= 200).ToList();
+        if (large.Count > 0) return Math.Max(large.Max(Far) * 2.6, radius * 8);
+        if (body.Satellites.Count > 0) return Math.Max(body.Satellites.Min(Far) * 3, radius * 8);
+        return Math.Max(radius * 12, 2e-6 * AuKm);
+    }
+}
