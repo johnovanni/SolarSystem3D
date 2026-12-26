@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What the app shows and remembers, without a window: both apps use it. The namespaces are still those of the first app. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SolarSystem3D.App</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SolarSystem3D.Core\SolarSystem3D.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SolarSystem3D.App" />
+    <InternalsVisibleTo Include="SolarSystem3D.App.Tests" />
+    <InternalsVisibleTo Include="SolarSystem3D.Desktop" />
+    <InternalsVisibleTo Include="SolarSystem3D.Desktop.Tests" />
+  </ItemGroup>
+
+</Project>

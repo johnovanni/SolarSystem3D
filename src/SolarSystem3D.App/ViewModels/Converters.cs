@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
+using SolarSystem3D.App.Rendering;
+using SolarSystem3D.Core.Viewing;
 
 namespace SolarSystem3D.App.ViewModels;
 
@@ -32,11 +34,11 @@ public sealed class NullToCollapsedConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>Turns a colour into a brush (for the legend).</summary>
+/// <summary>Turns a color into a brush (for the legend).</summary>
 public sealed class ColorToBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
-        value is Color c ? new SolidColorBrush(c) : Brushes.Transparent;
+        value is Rgb c ? new SolidColorBrush(c.ToWpf()) : Brushes.Transparent;
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }

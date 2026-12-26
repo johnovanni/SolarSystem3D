@@ -55,7 +55,7 @@ public sealed class GlobeRenderer
         /// given it as a Transform: HelixToolkit's screen-space lines drew a transformed line as a wide band near the limb
         /// once the camera was close.
         /// </summary>
-        public ThinLines Terminator { get; } = new() { Color = Palette.Terminator, Thickness = 1.2 };
+        public ThinLines Terminator { get; } = new() { Color = Palette.Terminator.ToWpf(), Thickness = 1.2 };
         /// <summary>The line in body-fixed unit-ellipsoid coordinates, for <see cref="TerminatorSunDir"/>.</summary>
         public IReadOnlyList<Vector3d>? TerminatorRing { get; set; }
         public Vector3d? TerminatorSunDir { get; set; }
@@ -67,7 +67,7 @@ public sealed class GlobeRenderer
     private readonly HelixViewport3D _viewport;
     private readonly Dispatcher _dispatcher;
     private readonly QuickPoints _featureDotOutlines = new() { Color = Color.FromRgb(8, 12, 20), Size = 5.5 };
-    private readonly QuickPoints _featureDots = new() { Color = Palette.FeatureLabel, Size = 3 };
+    private readonly QuickPoints _featureDots = new() { Color = Palette.FeatureLabel.ToWpf(), Size = 3 };
     private readonly Dictionary<CelestialBody, Globe> _globes = new();
     private readonly Dictionary<double, MeshGeometry3D> _meshes = new();
     private int _decodesInFlight;
@@ -254,7 +254,7 @@ public sealed class GlobeRenderer
                     var sp = GlobeGeometry.SurfacePoint(g.Spec, f.LatDeg, f.LonEastDeg) * DotLift;
                     var world = g.Matrix.Transform(new Point3D(sp.X, sp.Y, sp.Z));
                     if (!proj.TryProject(world, out var screen) || !proj.IsOnScreen(screen) || hidden(world)) continue;
-                    if (labels.TryAdd(f.Name, screen, Palette.FeatureLabel, force: false, fontSize: 12, backing: true)) dots.Add(world);
+                    if (labels.TryAdd(f.Name, screen, Palette.FeatureLabel.ToWpf(), force: false, fontSize: 12, backing: true)) dots.Add(world);
                 }
                 if (diameterPx > widest && camDir.Length > g.RadiusAu && proj.SeesPartOf(g.ScenePosition, g.RadiusAu)) // the one that fills the view, unless the camera is inside it
                     (WithoutNames, widest) = (dots.Count == placed ? (g.Body, FeatureNames.Nearest(g.Features, camDir)!.Name) : null, diameterPx);

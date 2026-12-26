@@ -16,11 +16,11 @@ public sealed class MissionRenderer
 {
     // The points are relative to the scene's origin, worked out in double precision by MissionLine. A Transform is never used: HelixToolkit draws a transformed
     // line as a wide band when the camera is close.
-    private readonly ThinLines _past = new() { Color = Palette.Mission, Thickness = 3 };
-    private readonly ThinLines _future = new() { Color = Palette.Mission, Thickness = 1.2 };
-    private readonly ThinLines _others = new() { Color = Palette.Mission, Thickness = 1.2 };
-    private readonly ThinLines _orbits = new() { Color = Palette.MissionOrbits, Thickness = 1.2 };
-    private readonly ThinLines _orbitDashes = new() { Color = Palette.MissionOrbits, Thickness = 1.2 };
+    private readonly ThinLines _past = new() { Color = Palette.Mission.ToWpf(), Thickness = 3 };
+    private readonly ThinLines _future = new() { Color = Palette.Mission.ToWpf(), Thickness = 1.2 };
+    private readonly ThinLines _others = new() { Color = Palette.Mission.ToWpf(), Thickness = 1.2 };
+    private readonly ThinLines _orbits = new() { Color = Palette.MissionOrbits.ToWpf(), Thickness = 1.2 };
+    private readonly ThinLines _orbitDashes = new() { Color = Palette.MissionOrbits.ToWpf(), Thickness = 1.2 };
     private MissionLine? _line;
     private Spacecraft? _followed;
     private List<(Spacecraft Craft, PlainLine Line)> _plain = []; // every craft of the mission, the followed one too

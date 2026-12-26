@@ -12,6 +12,7 @@ using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Sun;
+using SolarSystem3D.Core.Viewing;
 using AstroCore.Orbits;
 
 namespace SolarSystem3D.App.ViewModels;
@@ -23,7 +24,7 @@ public sealed partial class InfoRow(string label, string value) : ObservableObje
     [ObservableProperty] private string _value = value;
 }
 
-public sealed record LegendItem(string Name, System.Windows.Media.Color Color);
+public sealed record LegendItem(string Name, Rgb Color);
 
 public sealed record AsteroidCatalogOption(int Count, string Label)
 {

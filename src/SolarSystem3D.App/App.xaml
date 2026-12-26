@@ -14,7 +14,7 @@
         <SolidColorBrush x:Key="ControlHoverBrush" Color="#26324A"/>
 
         <!-- A spacecraft's path, in the view and wherever it is explained. -->
-        <SolidColorBrush x:Key="MissionBrush" Color="{x:Static rendering:Palette.Mission}"/>
+        <SolidColorBrush x:Key="MissionBrush" Color="{x:Static rendering:WpfColors.Mission}"/>
 
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>

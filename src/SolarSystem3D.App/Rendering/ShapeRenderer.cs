@@ -43,8 +43,8 @@ public sealed class ShapeRenderer
         {
             Children =
             {
-                new DiffuseMaterial(new SolidColorBrush(Palette.RockBall)) { AmbientColor = Colors.Black },
-                new EmissiveMaterial(new SolidColorBrush(Palette.Dim(Palette.RockBall, 0.2))),
+                new DiffuseMaterial(new SolidColorBrush(Palette.RockBall.ToWpf())) { AmbientColor = Colors.Black },
+                new EmissiveMaterial(new SolidColorBrush(Palette.RockBall.Dim(0.2).ToWpf())),
             },
         };
         rock.Freeze();
@@ -265,7 +265,7 @@ public sealed class ShapeRenderer
                 var at = d.Axes * ground * (1.002 / d.KmPerUnit);
                 var world = new Point3D(d.At.X + at.X, d.At.Y + at.Y, d.At.Z + at.Z);
                 if (!proj.TryProject(world, out var screen) || !proj.IsOnScreen(screen) || shape.IsBetween(toEye, ground, 0.01 * shape.GreatestRadiusKm) || hidden(world)) continue;
-                if (labels.TryAdd(f.Name, screen, Palette.FeatureLabel, force: false, fontSize: 12, backing: true)) placed.Add(world);
+                if (labels.TryAdd(f.Name, screen, Palette.FeatureLabel.ToWpf(), force: false, fontSize: 12, backing: true)) placed.Add(world);
             }
         }
         return placed;

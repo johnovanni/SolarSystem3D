@@ -48,7 +48,7 @@ public sealed class LabelOverlay
         _canvas.IsHitTestVisible = false;
         _selectionRing = new Ellipse
         {
-            Width = 22, Height = 22, Stroke = new SolidColorBrush(Palette.Selection), StrokeThickness = 1.5,
+            Width = 22, Height = 22, Stroke = new SolidColorBrush(Palette.Selection.ToWpf()), StrokeThickness = 1.5,
             Visibility = Visibility.Collapsed,
         };
         _canvas.Children.Add(_selectionRing);
@@ -126,7 +126,7 @@ public sealed class LabelOverlay
         double left = p.X - gap - w;
         double x = p.X + gap + w > _canvas.ActualWidth || new Rect(p.X + gap, y, w, h).IntersectsWith(cube) || (comesFromLeft == true && left >= 0) ? left : p.X + gap;
         var rect = new Rect(x, y, w, h);
-        Place(name, rect, Palette.Mission, CraftFontSize, backing: true);
+        Place(name, rect, Palette.Mission.ToWpf(), CraftFontSize, backing: true);
         _craftNames.Add(rect);
         _craftArea = Rect.Union(rect, new Rect(p.X - CraftRingSize / 2, p.Y - CraftRingSize / 2, CraftRingSize, CraftRingSize));
         _occupied.Add(_craftArea);
@@ -180,7 +180,7 @@ public sealed class LabelOverlay
                 if (!Covers()) break;
             }
         }
-        Place(name, rect, Palette.Mission, CraftFontSize, backing: true);
+        Place(name, rect, Palette.Mission.ToWpf(), CraftFontSize, backing: true);
         _craftNames.Add(rect);
     }
 

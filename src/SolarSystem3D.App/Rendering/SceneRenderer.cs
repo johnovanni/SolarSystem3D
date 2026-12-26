@@ -50,22 +50,22 @@ public sealed class SceneRenderer
 
     // Screen-space markers.
     private readonly QuickPoints _sunMarker = new() { Color = Color.FromRgb(255, 220, 90), Size = 9 };
-    private readonly QuickPoints _dwarfMarkers = new() { Color = DwarfMarker, Size = 4.5 };
-    private readonly QuickPoints _moonMarkers = new() { Color = MoonMarker, Size = 3.5 };
-    private readonly QuickPoints _cometMarkers = new() { Color = CometMarker, Size = 2.5 };
-    private readonly QuickPoints _passedMarkers = new() { Color = SmallBodyLabel, Size = PassedMarkerSize };
+    private readonly QuickPoints _dwarfMarkers = new() { Color = DwarfMarker.ToWpf(), Size = 4.5 };
+    private readonly QuickPoints _moonMarkers = new() { Color = MoonMarker.ToWpf(), Size = 3.5 };
+    private readonly QuickPoints _cometMarkers = new() { Color = CometMarker.ToWpf(), Size = 2.5 };
+    private readonly QuickPoints _passedMarkers = new() { Color = SmallBodyLabel.ToWpf(), Size = PassedMarkerSize };
     private readonly QuickPoints _originMarker = new(); // an asteroid or a comet in the middle of the view
     private readonly Dictionary<Planet, QuickPoints> _planetMarkers = new();
     private readonly Dictionary<AsteroidGroup, QuickPoints> _asteroidMarkers = new();
 
     // Orbit and grid lines.
     private readonly Dictionary<Planet, ThinLines> _planetOrbits = new();
-    private readonly ThinLines _dwarfOrbits = new() { Color = DwarfOrbit, Thickness = 1 };
-    private readonly ThinLines _moonOrbits = new() { Color = MoonOrbit, Thickness = 1 };
-    private readonly ThinLines _asteroidOrbits = new() { Color = AsteroidOrbit, Thickness = 0.8 };
-    private readonly ThinLines _cometOrbits = new() { Color = CometOrbit, Thickness = 0.8 };
-    private readonly ThinLines _selectedOrbit = new() { Color = Selection, Thickness = 1.6 };
-    private readonly ThinLines _grid = new() { Color = Grid, Thickness = 0.8 };
+    private readonly ThinLines _dwarfOrbits = new() { Color = DwarfOrbit.ToWpf(), Thickness = 1 };
+    private readonly ThinLines _moonOrbits = new() { Color = MoonOrbit.ToWpf(), Thickness = 1 };
+    private readonly ThinLines _asteroidOrbits = new() { Color = AsteroidOrbit.ToWpf(), Thickness = 0.8 };
+    private readonly ThinLines _cometOrbits = new() { Color = CometOrbit.ToWpf(), Thickness = 0.8 };
+    private readonly ThinLines _selectedOrbit = new() { Color = Selection.ToWpf(), Thickness = 1.6 };
+    private readonly ThinLines _grid = new() { Color = Grid.ToWpf(), Thickness = 0.8 };
 
     // Pre-sorted body lists.
     private readonly Dictionary<AsteroidGroup, List<Asteroid>> _asteroidGroups = new();
@@ -107,7 +107,7 @@ public sealed class SceneRenderer
             _viewport.Children.Add(v);
         foreach (AsteroidGroup g in Enum.GetValues<AsteroidGroup>())
         {
-            var pv = new QuickPoints { Color = ColorOf(g), Size = 2 };
+            var pv = new QuickPoints { Color = ColorOf(g).ToWpf(), Size = 2 };
             _asteroidMarkers[g] = pv;
             _asteroidGroups[g] = new List<Asteroid>();
             _viewport.Children.Add(pv);
@@ -450,10 +450,11 @@ public sealed class SceneRenderer
         var bodies = system.MajorBodies.Contains(system.Sun) ? system.MajorBodies : system.MajorBodies.Prepend(system.Sun);
         foreach (var body in bodies)
         {
-            var color = FromArgb(body.ColorArgb);
+            var rgb = Rgb.FromArgb(body.ColorArgb);
+            var color = rgb.ToWpf();
             Material material = body is Star
                 ? new MaterialGroup { Children = { new DiffuseMaterial(Brushes.Black), new EmissiveMaterial(new SolidColorBrush(color)) } }
-                : new MaterialGroup { Children = { new DiffuseMaterial(new SolidColorBrush(color)), new EmissiveMaterial(new SolidColorBrush(Dim(color, 0.06))) } };
+                : new MaterialGroup { Children = { new DiffuseMaterial(new SolidColorBrush(color)), new EmissiveMaterial(new SolidColorBrush(rgb.Dim(0.06).ToWpf())) } };
             material.Freeze();
             var model = new GeometryModel3D(body is NaturalSatellite ? _sphereLo : _sphereHi, material);
             _spheres[body] = model;
@@ -471,7 +472,7 @@ public sealed class SceneRenderer
                 var marker = new QuickPoints { Color = color, Size = 6 };
                 _planetMarkers[planet] = marker;
                 _viewport.Children.Add(marker);
-                var orbit = new ThinLines { Color = Dim(color, 0.55), Thickness = 1.1 };
+                var orbit = new ThinLines { Color = rgb.Dim(0.55).ToWpf(), Thickness = 1.1 };
                 _planetOrbits[planet] = orbit;
                 _viewport.Children.Insert(2, orbit);
             }
@@ -635,7 +636,7 @@ public sealed class SceneRenderer
             Comet c => _options.ShowComets && !_shownAsteroids.Contains(c) && HasDot(c, _system!.JulianDateTT),
             _ => false,
         };
-        _originMarker.Color = middle is Asteroid asteroid ? ColorOf(GroupOf(asteroid)) : CometMarker;
+        _originMarker.Color = middle is Asteroid asteroid ? ColorOf(GroupOf(asteroid)).ToWpf() : CometMarker.ToWpf();
         _originMarker.Size = (middle is Asteroid ? 2 : 2.5) * _options.MarkerSize;
         if (dot != _originMarker.Points is { Count: > 0 }) _originMarker.Points = dot ? [new Point3D()] : []; // always at the scene's center
         return changed;
@@ -866,15 +867,15 @@ public sealed class SceneRenderer
         else if (Selected != null && proj.TryProject(ToScene(Selected), out var sp) && proj.IsOnScreen(sp, 20) && !Hidden(ToScene(Selected)))
         {
             selScreen = sp;
-            _labels.TryAdd(Selected.Name, sp, Selection, force: true, fontSize: 13);
+            _labels.TryAdd(Selected.Name, sp, Selection.ToWpf(), force: true, fontSize: 13);
         }
         _labels.ShowSelection(selScreen);
 
-        void Label(CelestialBody b, Color c, bool force, double size = 12)
+        void Label(CelestialBody b, Rgb c, bool force, double size = 12)
         {
             if (b == Selected) return;
             var p = ToScene(b);
-            if (proj.TryProject(p, out var s) && proj.IsOnScreen(s) && !Hidden(p)) _labels.TryAdd(b.Name, s, c, force, size);
+            if (proj.TryProject(p, out var s) && proj.IsOnScreen(s) && !Hidden(p)) _labels.TryAdd(b.Name, s, c.ToWpf(), force, size);
         }
 
         foreach (var asteroid in _shownAsteroids) Label(asteroid, SmallBodyLabel, true, 14); // it is what the craft passes, so its name comes first
@@ -905,7 +906,7 @@ public sealed class SceneRenderer
             {
                 if (_shownAsteroids.Contains(a)) continue; // named already
                 var p = ToScene(a);
-                if (proj.TryProject(p, out var s) && proj.IsOnScreen(s) && !Hidden(p) && _labels.TryAdd(a.Name, s, SmallBodyLabel, false, 11))
+                if (proj.TryProject(p, out var s) && proj.IsOnScreen(s) && !Hidden(p) && _labels.TryAdd(a.Name, s, SmallBodyLabel.ToWpf(), false, 11))
                     if (++placed >= 40) break;
             }
         }
@@ -915,7 +916,7 @@ public sealed class SceneRenderer
             foreach (var c in _labelComets)
             {
                 var p = ToScene(c);
-                if (proj.TryProject(p, out var s) && proj.IsOnScreen(s) && !Hidden(p) && _labels.TryAdd(c.Name, s, CometMarker, false, 11))
+                if (proj.TryProject(p, out var s) && proj.IsOnScreen(s) && !Hidden(p) && _labels.TryAdd(c.Name, s, CometMarker.ToWpf(), false, 11))
                     if (++placed >= 30) break;
             }
         }
@@ -927,11 +928,11 @@ public sealed class SceneRenderer
                 double a = -60 * Math.PI / 180;
                 var gp = sunP + new Vector3D(r * Math.Cos(a), r * Math.Sin(a), 0);
                 if (proj.TryProject(gp, out var s) && proj.IsOnScreen(s) && !Hidden(gp))
-                    _labels.TryAdd($"{r:0} AU", s, GridLabel, false, 10);
+                    _labels.TryAdd($"{r:0} AU", s, GridLabel.ToWpf(), false, 10);
             }
             var eqP = sunP + new Vector3D(GridRadii[^1] * 1.05, 0, 0);
             if (proj.TryProject(eqP, out var eq) && proj.IsOnScreen(eq) && !Hidden(eqP))
-                _labels.TryAdd("♈ Vernal equinox", eq, GridLabel, false, 10);
+                _labels.TryAdd("♈ Vernal equinox", eq, GridLabel.ToWpf(), false, 10);
         }
         _labels.End();
     }
