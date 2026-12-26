@@ -22,3 +22,49 @@ What differs from 1.8.1 on purpose: a dot that covers several fine rings has the
 
 What was chosen and is no measured number: how bright Halley's haze is, and that it fades to nothing at 3 AU. The app says so when the haze shows. The tail is not drawn. Comet 67P has no haze.
 The rings throw no shadow on their planet, as in 1.8.1.
+
+## Speed
+
+At one month a second, 1915 x 940 dots, alone on the computer. The goal is 60. The copy of stage 2, which draws neither rings nor small worlds, was measured beside it.
+
+| View | Pictures a second | Stage 2 |
+|---|---|---|
+| Halley's Comet with its haze, 40 km | 58 | - |
+| Vesta with its map and names, 1,300 km | 58 | - |
+| Jupiter with its rings, 700,000 km | 48 to 55 | 58 |
+| Saturn with its rings, 700,000 km | 42 | 54, without rings |
+
+Saturn does not reach the goal. It ran at 14 before the drawing of the rings was made faster; the card now needs about 7 ms for them instead of up to 73. The numbers that say how much light the rings send are
+made anew whenever the Sun's height over them changes, and at a month a second that is often. The rest of the difference was not looked into. In a larger window (2373 x 1140) it is 35 to 40.
+
+New tests hold the time on the card (`CardSpeedTests`): at most 12 ms for rings, 20 for dust.
+
+## Memory
+
+All 15 small worlds with a shape, thirty times round with the Sun from other sides: no growth after the fifth round (`CardMemoryTests`). This is the drawing alone, not the whole app.
+
+## Tests and review
+
+All 3,237 tests ran: 3,236 passed. The one that failed expected an empty panel at Phobos, which now tells of its shape; the test was out of date. After the fixes from the review all 375 tests of the new app
+passed. A second memory test came after that, and passes. `Run-Tests.ps1 -NewAppOnly` is new: it runs only the new app's tests, in 4 minutes.
+
+One fresh reviewer read the whole stage and found nothing serious, and seven small things. Mended, the first two with a test that failed first:
+
+- Going to a small world in the first second after the start stopped the picture until its shape was ready. It is a ball until then.
+- The note about Halley's haze went away when the comet itself was out of the picture, and did not say whose dust it is.
+- Tests for a lost graphics card with rings and shapes, and for straight edges in the haze in both directions.
+
+Left as it is:
+
+- Neptune's arcs jump about 56 degrees from picture to picture at a month a second, as in 1.8.1.
+- Ceres gets a 16 MB store for shadows that it does not need.
+
+For stage 5: the mission texts at Comet 67P and Philae say that no shadows and no haze are drawn. They must depend on the app.
+
+## Not checked
+
+- **The Mac.** The copy is packed, but nothing of stage 3 has run there yet: look, speed, memory and accuracy.
+- **The strength of Halley's haze** against Giotto's pictures. It is chosen.
+- **The new graphics card** with rings and shapes was tried by taking the card away in a test, not with a real driver change or sleep.
+- **Touch and the USB screens** with the new things.
+- Which worlds were compared by eye with 1.8.1: Saturn, Uranus, Vesta and Eros. Halley and Phobos were looked at in the new app only. Jupiter's and Neptune's rings and the other small worlds only by the tests.
