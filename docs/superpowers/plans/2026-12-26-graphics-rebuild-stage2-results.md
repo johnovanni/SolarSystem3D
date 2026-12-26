@@ -56,3 +56,14 @@ Deferred: if a graphics card fails halfway through being opened, what was made f
 - **A map that is lost to a sleeping computer or a new driver**, for real. The tests take the card away by their own hand.
 - **Fingers on a touch screen**, also on the new panel.
 - The real 200,000 asteroids from JPL. Those here are the owner's 22,000 with other angles.
+
+## The owner's try on Windows, 2026-12-26
+
+Sleep (at Mercury), touch screens and the USB screens (Mercury and Earth) work. Three remarks:
+
+- **Comet lines with corners near the Sun:** mended, also for the old app, which shares the code. A line leaves its orbit by at most 0.03 degrees seen from the Sun; before, by up to 1.4. A test failed first.
+- **Black and gray shapes on Ganymede, blurred ones on Io:** they are in the USGS maps. The notes now name the gray areas and the straight edges.
+- **The Sun does not grow beyond x10:** on purpose, as in 1.8.1. The panel now says so.
+
+Tests afterwards: 3,154 of 3,155 passed. The one that failed asks that a picture at Saturn is prepared in less than 8 ms: it took 8.0. By turns, old and new code take the same time (7.4 to 12 ms, a build without optimizing), so it was at
+its limit before.
