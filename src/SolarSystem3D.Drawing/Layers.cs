@@ -141,6 +141,7 @@ public sealed class Layers
         if (_painters is not { } p) throw new InvalidOperationException("No card is open.");
         p.Globes.Draw(frame); // they hide what is behind them
         p.Balls.Draw(frame);
+        p.Globes.Air.Draw(frame); // over what shines through it
         p.Dots.Draw(frame);
         p.Lines.Draw(frame); // seen where they pass in front of dots
     }
