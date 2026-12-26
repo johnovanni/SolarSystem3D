@@ -258,81 +258,7 @@ public class ControllerTests
 /// <summary>The whole window: mouse, touch, keys and the clock bar.</summary>
 public class MainWindowTests
 {
-    [Fact]
-    public void ThePanelShowsAndChangesTheOptions() => Screen.Run(async () =>
-    {
-        var window = await Show();
-        var (panel, display) = (window.Panel, window.Vm.Display);
-        var names = panel.Find<CheckBox>("Names");
-        var air = panel.Find<CheckBox>("Air");
-        var size = panel.Find<Slider>("BodySize");
-        Assert.Equal((false, true, 0), (names.IsChecked, air.IsChecked, size.Value));
-        (names.IsChecked, air.IsChecked, size.Value) = (true, false, 2);
-        Assert.Equal((true, false, 100), (display.LabelFeatures, display.ShowEarthAir, Math.Round(display.BodyScale, 6)));
-        display.BodyScale = 10;
-        display.LabelFeatures = false;
-        Assert.Equal((false, 1), (names.IsChecked, Math.Round(size.Value, 6)));
-        Assert.Contains("Body size ×10", panel.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
-
-        // The Sun is drawn no more than ten times as large. The panel says so as soon as that shows.
-        var limit = panel.Find<TextBlock>("SunLimit");
-        Assert.False(limit.IsVisible);
-        display.BodyScale = 11;
-        Assert.True(limit.IsVisible);
-        Assert.Contains($"×{GlobeLayers.StarScaleCap}", limit.Text);
-        display.BodyScale = 10;
-
-        // A click on it is not one on the picture, and gives the keyboard back.
-        double distance = window.Content3D.Camera.DistanceKm;
-        var on = names.TranslatePoint(new(8, names.Bounds.Height / 2), window)!.Value;
-        window.MouseDown(on, MouseButton.Left);
-        window.MouseUp(on, MouseButton.Left);
-        window.MouseWheel(on, new Vector(0, 1));
-        await Settled(window);
-        Assert.True(display.LabelFeatures);
-        Assert.Equal(distance, window.Content3D.Camera.DistanceKm);
-        Assert.True(window.View.IsFocused);
-        window.Close();
-    });
-
-    [Fact]
-    public void ThePanelTellsOfTheMapInTheMiddle() => Screen.Run(async () =>
-    {
-        var window = await Show();
-        var (vm, system) = (window.Vm, window.Content3D.System!);
-        async Task<string> At(string name)
-        {
-            vm.SelectedBody = system.Find(name); vm.CenterOnSelectedCommand.Execute(null);
-            await Settled(window);
-            return string.Join("|", new[] { "MapOf", "MapCaption", "MapCredit" }.Select(n => window.Panel.Find<TextBlock>(n)).Select(t => t.IsEffectivelyVisible ? t.Text : ""));
-        }
-        GlobeSpec Spec(string name) => GlobeCatalog.All.Single(g => g.Name == name);
-        Assert.Equal($"The map of Mars|{Spec("Mars").Caption}|{Spec("Mars").Credit}", await At("Mars"));
-        Assert.Equal($"Venus|{Spec("Venus").CaptionWithoutNames}|", await At("Venus"));
-        vm.Display.LabelFeatures = true;
-        Assert.Equal($"The map of Venus|{Spec("Venus").Caption}|{Spec("Venus").Credit}", await At("Venus"));
-        Assert.StartsWith($"The Sun|{SolarSystem3D.Core.Sun.SunCaption.Note}", await At("Sun"));
-        Assert.StartsWith("The shape of Phobos|As measured from pict", await At("Phobos")); // it has no map
-        Assert.Equal("||", await At("Himalia")); // it has neither
-        window.Close();
-    });
-
-    [Fact]
-    public void InASmallWindowThePanelScrollsToTheCredit() => Screen.Run(async () =>
-    {
-        var window = await Show(640, 400);
-        window.Vm.SelectedBody = window.Content3D.System!.Find("Saturn");
-        window.Vm.CenterOnSelectedCommand.Execute(null);
-        await Settled(window);
-        var credit = window.Panel.Find<TextBlock>("MapCredit");
-        double End() => credit.TranslatePoint(new(0, credit.Bounds.Height), window.View)!.Value.Y;
-        Assert.True(End() > window.View.Bounds.Height, "it fits: the test needs a smaller window");
-        credit.BringIntoView(new(0, credit.Bounds.Height - 1, 1, 1));
-        await Screen.Until(() => End() <= window.View.Bounds.Height, "the end of the credit in view");
-        window.Close();
-    });
-
-    private static async Task<MainWindow> Show(double width = 900, double height = 600)
+    internal static async Task<MainWindow> Show(double width = 900, double height = 600)
     {
         var window = new MainWindow(SceneContentTests.BuiltIn) { Width = width, Height = height };
         window.Show();
@@ -343,7 +269,7 @@ public class MainWindowTests
         return window;
     }
 
-    private static async Task Settled(MainWindow window)
+    internal static async Task Settled(MainWindow window)
     {
         int pictures = 0;
         void Count() => pictures++;
@@ -478,6 +404,20 @@ public class MainWindowTests
         Press(Key.Home, PhysicalKey.Home);
         await Settled(window);
         Assert.Equal("Sun", vm.FocusName);
+
+        // A Mac's small keyboard has no Home, Page Up and Page Down (SS-051).
+        Press(Key.F, PhysicalKey.F);
+        await Settled(window);
+        Press(Key.H, PhysicalKey.H);
+        await Settled(window);
+        Assert.Equal("Sun", vm.FocusName);
+        distance = camera.DistanceKm;
+        Press(Key.OemPlus, PhysicalKey.Equal, RawInputModifiers.Shift);
+        await Settled(window);
+        Assert.InRange(camera.DistanceKm / distance, 0.5, 0.95);
+        Press(Key.OemMinus, PhysicalKey.Minus);
+        await Settled(window);
+        Assert.Equal(1, camera.DistanceKm / distance, 6);
 
         var time = window.Bar.Find<TextBox>("TimeBox"); // in a box that is typed in, these are letters
         time.Focus();

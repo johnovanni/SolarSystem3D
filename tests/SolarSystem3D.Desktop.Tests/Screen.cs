@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -17,8 +18,21 @@ internal static class Screen
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseSkia().UseHarfBuzz().WithInterFont()
         .With(new FontManagerOptions { DefaultFamilyName = "fonts:Inter#Inter" }).UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 
+    private static readonly List<Action> Pictures = [];
+
+    /// <summary>The views draw a picture for each <see cref="Tick"/>. Without this a click of a test takes as long as twenty pictures, and more if they are slow.</summary>
+    static Screen() => Views.SceneView.Pace = Pictures.Add;
+
     public static void Run(Action what) => Session.Value.Dispatch(() => { what(); return 0; }, CancellationToken.None).GetAwaiter().GetResult();
-    public static void Run(Func<Task> what) => Session.Value.Dispatch(async () => { await what(); return 0; }, CancellationToken.None).GetAwaiter().GetResult();
+    public static void Run(Func<Task> what)
+    {
+        Exception? first = null;
+        try
+        {
+            Session.Value.Dispatch(async () => { try { await what(); } catch (Exception x) { first = x; throw; } return 0; }, CancellationToken.None).GetAwaiter().GetResult();
+        }
+        catch when (first is not null) { ExceptionDispatchInfo.Throw(first); } // and not what a window that is still open says when Avalonia is taken down
+    }
 
     /// <summary>Lets the window work, picture by picture, until something is so.</summary>
     public static async Task Until(Func<bool> so, string what, double seconds = 20)
@@ -35,6 +49,9 @@ internal static class Screen
     public static void Tick()
     {
         Dispatcher.UIThread.RunJobs();
+        Action[] now = [.. Pictures];
+        Pictures.Clear();
+        foreach (var picture in now) picture();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
     }
 

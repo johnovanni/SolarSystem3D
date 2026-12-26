@@ -188,17 +188,23 @@ public sealed partial class SolarSystem
         text = text.Trim();
         return AllBodies
             .Where(b => b.Name.Contains(text, StringComparison.OrdinalIgnoreCase) || b.Id == text)
-            .OrderBy(HowFar)
-            .ThenBy(b => b.Kind == BodyKind.Comet ? BodyKind.Asteroid : b.Kind)
-            .ThenByDescending(b => b.Kind) // of an asteroid and a comet of the same name the comet is better known: Halley, Encke
+            .OrderBy(b => Rank(b.Kind, b.Id, b.Name, text))
+            .ThenBy(b => b.Kind)
             .Take(max);
+    }
 
-        int HowFar(CelestialBody b)
-        {
-            string name = NameAlone(b.Name);
-            return b.Id == text || name.Equals(text, StringComparison.OrdinalIgnoreCase) ? 0
-                : name.StartsWith(text, StringComparison.OrdinalIgnoreCase) || b.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 1 : 2;
-        }
+    /// <summary>How well a body that has the text fits it; the lowest is the best. An asteroid's own number comes first, then a whole name, a beginning, and any other part.</summary>
+    internal static int Rank(BodyKind kind, string id, string name, string text)
+    {
+        const StringComparison any = StringComparison.OrdinalIgnoreCase;
+        int at = name.IndexOf(text, any);
+        if (kind == BodyKind.Asteroid && at == 0 && name.Length > text.Length && name[text.Length] == ' ' && char.IsAsciiDigit(text[^1])) return 0;
+        int whole = kind == BodyKind.Asteroid ? 2 : 1; // of an asteroid and a comet of the same name the comet is better known: Halley, Encke
+        if (id == text) return whole;
+        if (at == 0) return name.Length == text.Length ? whole : 3;
+        if (at < 0 || name[at - 1] is not (' ' or '/' or '(')) return 4; // most of them; to take the name apart is slow
+        string bare = NameAlone(name);
+        return bare.Equals(text, any) ? whole : bare.StartsWith(text, any) ? 3 : 4;
     }
 
     /// <summary>A name without its numbers: Halley for 1P/Halley and for 2688 Halley (1982 HG1), Hale-Bopp for C/1995 O1 (Hale-Bopp).</summary>

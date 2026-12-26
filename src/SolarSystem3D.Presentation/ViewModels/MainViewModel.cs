@@ -93,6 +93,7 @@ public sealed partial class MainViewModel : ObservableObject
         _system = system;
         CatalogStatus = report.ToString();
         IsLoaded = true;
+        SearchAgain(); // one can type before the catalogs are there
         RefreshInfo();
     }
 
@@ -234,11 +235,16 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Whether the panel is about the spacecraft of the mission that is on.</summary>
     public bool IsCraftSelected => SelectedBody is Spacecraft;
 
+    /// <summary>What to say about the list, or "": an empty one looks like a fault, and so does one that ends in the middle.</summary>
+    [ObservableProperty] private string _searchNote = "";
+
     partial void OnSearchTextChanged(string value)
     {
         SearchResults.Clear();
         if (_system is null) return;
         foreach (var b in _system.Search(value, MostSearchResults)) SearchResults.Add(b);
+        int found = SearchResults.Count;
+        SearchNote = value.Trim() == "" ? "" : found == 0 ? $"Nothing has “{value.Trim()}” in its name." : found == MostSearchResults ? $"The first {found} are shown." : "";
     }
 
     public const int MostSearchResults = 60;

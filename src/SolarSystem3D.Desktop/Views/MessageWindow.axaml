@@ -2,7 +2,10 @@
         x:Class="SolarSystem3D.Desktop.Views.MessageWindow" Icon="/Assets/SolarSystem3D.ico"
         SizeToContent="WidthAndHeight" MinWidth="320" MaxWidth="620" MaxHeight="600" CanResize="False" CanMinimize="False" WindowStartupLocation="CenterOwner">
   <DockPanel Margin="20">
-    <Button x:Name="Ok" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,16,0,0" MinWidth="90" HorizontalContentAlignment="Center" IsDefault="True" IsCancel="True" Content="OK" />
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0" Spacing="8">
+      <Button x:Name="More" MinWidth="90" HorizontalContentAlignment="Center" IsVisible="False" />
+      <Button x:Name="Ok" MinWidth="90" HorizontalContentAlignment="Center" IsDefault="True" IsCancel="True" Content="OK" />
+    </StackPanel>
     <ScrollViewer>
       <SelectableTextBlock x:Name="Words" TextWrapping="Wrap" FontSize="14" />
     </ScrollViewer>

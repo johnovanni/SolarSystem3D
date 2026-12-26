@@ -63,6 +63,24 @@ public class WindowTests
         Assert.Equal(drawn, after);
     });
 
+    /// <summary>Everywhere else the tests say when it is time for a picture. Here Avalonia does, as in the app.</summary>
+    [Fact]
+    public void AvaloniaAsksForOnePictureAfterTheOther() => Screen.Run(async () =>
+    {
+        var pace = SceneView.Pace;
+        SceneView.Pace = null;
+        try
+        {
+            var view = new SceneView(new RedBall());
+            int after = 0;
+            view.AfterPicture += () => after++;
+            var window = Show(view);
+            await Screen.Until(() => after > 5, "pictures");
+            window.Close();
+        }
+        finally { SceneView.Pace = pace; }
+    });
+
     [Fact]
     public void ThePictureComesBackAfterTheCardWasLost() => Screen.Run(async () =>
     {

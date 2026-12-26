@@ -78,6 +78,14 @@ internal sealed class NameLayer : Control
     /// <summary>Where the ring round the selected body is, or null: nothing is selected, or it is out of view or behind a ball.</summary>
     public static Point? SelectionPlace(SceneContent scene) => scene.Selected is { } body && scene.System is not null ? new View(scene).Visible(scene.At(body), 20) : null;
 
+    /// <summary>How many moons are in the picture: not those beside it, and not those behind a ball.</summary>
+    public static int MoonsInView(SceneContent scene)
+    {
+        if (scene.VisibleMoons.Count == 0) return 0;
+        var view = new View(scene);
+        return scene.VisibleMoons.Count(m => view.Visible(scene.At(m), scene.PixelsAcross(scene.DrawnRadius(m), scene.At(m))) is not null);
+    }
+
     /// <summary>
     /// Chooses the names to show, the most important first; one that would cover another is left out. The selected body, the Sun and moons that look large always have theirs, on another side if need be.
     /// </summary>
@@ -178,7 +186,7 @@ internal sealed class NameLayer : Control
             var (w, h) = measure(text, size);
             if (isPlace) (w, h) = (w + 2 * PadX, h + 2 * PadY);
             foreach (var place in Places().Take(always ? 4 : 1))
-                if (place.Right >= 0 && place.Left <= view.Size.Width && place.Bottom >= 0 && place.Top <= view.Size.Height && !names.Exists(n => n.Place.Intersects(place)))
+                if (place.Right >= 0 && place.Left <= view.Size.Width && place.Bottom >= 0 && place.Top <= view.Size.Height && !names.Exists(n => n.Place.Intersects(place)) && !scene.Covered.Any(c => c.Intersects(place)))
                 {
                     names.Add(new(text, place, color, size, isPlace ? at : null));
                     return true;

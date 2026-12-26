@@ -116,7 +116,6 @@ public class SmallWorldsTests
                 Assert.Equal(1, scene.Shapes[0].Shape.MapPart);
                 Assert.Equal(black ? $"Parts of {SmallWorldCatalog.All.First(w => w.Id == id).Name} are missing from the map and show as black" : null, scene.BlackAreasInView?.MissingNote);
             }
-            Assert.Equal(($"The map of {SmallWorldCatalog.All.First(w => w.Id == id).Name}", SmallWorldCatalog.All.First(w => w.Id == id).Map!.Credit), (scene.MapOfTheMiddle().Title, scene.MapOfTheMiddle().Credit));
         }
         scene.Close();
     }

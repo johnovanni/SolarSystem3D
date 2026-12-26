@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using SolarSystem3D.Core.Diagnostics;
 using SolarSystem3D.Desktop.Scene;
@@ -49,7 +50,7 @@ public class SnapshotTests : IDisposable
         Assert.Equal(0, await run);
         Assert.Equal(globes ? 4096 : 0, window.Content3D.Layers.MapWidth(GlobeMaps.NumberOf(SolarSystem3D.Core.Globes.GlobeCatalog.All.Single(g => g.Name == "Mars"))));
         Assert.Equal(globes, window.Vm.Display.LabelFeatures);
-        Assert.False(window.Panel.IsVisible);
+        Assert.All(new Control[] { window.Explore, window.Facts, window.ViewCube }, c => Assert.False(c.IsVisible));
         window.Close();
     });
 

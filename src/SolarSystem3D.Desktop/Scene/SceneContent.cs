@@ -57,6 +57,8 @@ internal sealed class SceneContent : IScene
     public Rgb Background => Palette.Background;
     /// <summary>The dots of the screen for one unit of the window: 1.5 where Windows draws everything half as large again.</summary>
     public double DotsPerPixel { get; set; } = 1;
+    /// <summary>Where controls lie over the picture, in units of the window: no names go there.</summary>
+    public IReadOnlyList<Avalonia.Rect> Covered { get; set; } = [];
 
     /// <summary>The body in the middle of things, which the camera goes with.</summary>
     public CelestialBody? Origin { get; private set; }
@@ -317,17 +319,6 @@ internal sealed class SceneContent : IScene
         int number = GlobeMaps.NumberOf(GlobeCatalog.All.First(g => g.Emissive));
         if (Sun.Picture is { } picture) Layers.SetMap(number, picture);
         else Layers.RemoveMap(number);
-    }
-
-    /// <summary>What the map of the body in the middle is and whose it is, or empty texts.</summary>
-    public (string Title, string Caption, string Credit) MapOfTheMiddle()
-    {
-        if (Origin is not null && SmallWorlds.Has(Origin, out var world))
-            return SmallWorlds.MapOf(world) is { } map ? ($"The map of {world.Name}", map.Caption, map.Credit) : ($"The shape of {world.Name}", ShapeWords.Of(world, Origin, JdTT, withShadowsAndHaze: true), world.Source);
-        if (Origin is not (Star or Planet or DwarfPlanet or NaturalSatellite) || !GlobeCatalog.TryGet(Origin.Id, out var spec)) return ("", "", "");
-        if (spec.Emissive) return ("The Sun", SunCaption.Note + (Sun.Status is { } status ? " " + status : ""), Sun.Credit);
-        bool shown = GlobeLayers.ShowSurfaceMap(spec, _options.LabelFeatures);
-        return (shown ? $"The map of {MissionFacts.Called(Origin)}" : Origin.Name, spec.CaptionFor(_options.LabelFeatures), shown ? spec.Credit : "");
     }
 
     /// <summary>The date on the clock for one in Terrestrial Time.</summary>

@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Sun;
@@ -15,6 +18,9 @@ namespace SolarSystem3D.Desktop;
 /// <summary>The app's window: wires the parts together, no more.</summary>
 public sealed partial class MainWindow : Window
 {
+    /// <summary>In a window narrower than this only one of the two panels is open at a time, and none at first: the picture needs the room.</summary>
+    private const double NarrowBelow = 1000;
+
     private readonly NameLayer _names;
     private double _pictures;
 
@@ -33,15 +39,24 @@ public sealed partial class MainWindow : Window
         View = new SceneView(Content3D, open);
         _names = new NameLayer(Content3D);
         Gestures = new Gestures(View, Controller);
-        Keys.Listen(this, Vm);
+        Middle.PointerWheelChanged += (_, e) => { Controller.Wheel(e.Delta.Y); e.Handled = true; }; // over the cube and the buttons too; the picture has seen to its own
+        Keys.Listen(this, Vm, Find, Controller.LookFrom);
         Clock.Done += () => View.Focus();
-        Options.Done += () => View.Focus();
+        ExploreSide.Done += () => View.Focus();
+        FactsSide.Done += () => View.Focus();
+        ExploreButton.IsCheckedChanged += (_, _) => { if (ExploreButton.IsChecked != _open.Explore) Toggle(ExploreSide, FactsSide); };
+        FactsButton.IsCheckedChanged += (_, _) => { if (FactsButton.IsChecked != _open.Facts) Toggle(FactsSide, ExploreSide); };
+        foreach (var button in new[] { ExploreButton, FactsButton }) // after the mouse the picture has the keyboard again, and Space plays
+            button.AddHandler(PointerReleasedEvent, (_, _) => Dispatcher.UIThread.Post(() => View.Focus()), RoutingStrategies.Bubble, handledEventsToo: true);
+        Cube.Chosen += side => { Controller.LookFrom(side.Out); View.Focus(); };
+        AutomationProperties.SetName(View, "Picture of the solar system");
+        Fit(Width);
         View.BeforePicture += since => { Content3D.DotsPerPixel = RenderScaling; Controller.Frame(since); };
         View.AfterPicture += AfterPicture;
         View.Failed += why =>
         {
             Picture.Children.Clear();
-            Help.IsVisible = Options.IsVisible = false;
+            ShowControls(false);
             var says = new NoGraphicsView(why);
             says.TryAgain += ShowPicture;
             Picture.Children.Add(says);
@@ -56,9 +71,67 @@ public sealed partial class MainWindow : Window
         };
     }
 
-    /// <summary>For a picture of the window: no help text and no panel, and no message that waits for an answer.</summary>
-    internal void ShowPlainly() => (_plain, Help.IsVisible, Options.IsVisible) = (true, false, false);
+    /// <summary>For a picture of the window: no panel and no buttons over it, and no message that waits for an answer.</summary>
+    internal void ShowPlainly()
+    {
+        _plain = true;
+        ShowControls(false);
+    }
     private bool _plain;
+
+    // ------------------------------------------------------------------ the panels on both sides
+
+    private bool? _narrow; // null before the window has a size
+    private (bool Explore, bool Facts) _open = (true, true), _whenWide = (true, true);
+    private bool _controls = true;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ClientSizeProperty && _narrow is not null) Fit(ClientSize.Width);
+    }
+
+    /// <summary>A window that is made narrow closes the panels, and one that is made wide again has those that it had.</summary>
+    private void Fit(double width)
+    {
+        bool narrow = width < NarrowBelow;
+        if (narrow == _narrow) return;
+        if (narrow) (_whenWide, _open) = (_open, (false, false));
+        else _open = _whenWide;
+        _narrow = narrow;
+        ShowPanels();
+    }
+
+    private void Toggle(Control panel, Control other)
+    {
+        bool open = !panel.IsVisible, both = open && _narrow != true && other.IsVisible || !open && other.IsVisible;
+        _open = panel == ExploreSide ? (open, both) : (both, open);
+        ShowPanels();
+    }
+
+    private void ShowPanels()
+    {
+        bool hadKeyboard = ExploreSide.IsKeyboardFocusWithin || FactsSide.IsKeyboardFocusWithin;
+        (ExploreSide.IsVisible, FactsSide.IsVisible) = (_controls && _open.Explore, _controls && _open.Facts);
+        (ExploreButton.IsChecked, FactsButton.IsChecked) = (_open.Explore, _open.Facts);
+        if (hadKeyboard && !ExploreSide.IsKeyboardFocusWithin && !FactsSide.IsKeyboardFocusWithin) View?.Focus();
+    }
+
+    private void ShowControls(bool shown)
+    {
+        _controls = shown && !_plain;
+        ExploreButton.IsVisible = FactsButton.IsVisible = Cube.IsVisible = _controls;
+        ShowPanels();
+    }
+
+    /// <summary>The keyboard goes to the search, and its panel opens if need be.</summary>
+    private void Find()
+    {
+        if (!_controls) return;
+        if (!ExploreSide.IsVisible) Toggle(ExploreSide, FactsSide);
+        UpdateLayout();
+        ExploreSide.Find();
+    }
 
     /// <summary>Why the catalogs could not be loaded, or null.</summary>
     internal string? LoadError { get; private set; }
@@ -68,7 +141,9 @@ public sealed partial class MainWindow : Window
     internal Gestures Gestures { get; }
     internal SceneView View { get; }
     internal ClockBar Bar => Clock;
-    internal ViewPanel Panel => Options;
+    internal ExplorePanel Explore => ExploreSide;
+    internal FactsPanel Facts => FactsSide;
+    internal ViewCube ViewCube => Cube;
     internal NoGraphicsView? NoGraphics => Picture.Children.OfType<NoGraphicsView>().FirstOrDefault();
 
     /// <summary>Before the window opens: it will fill the screen, and when made smaller fit on it.</summary>
@@ -90,7 +165,7 @@ public sealed partial class MainWindow : Window
         Picture.Children.Clear();
         Picture.Children.Add(View);
         Picture.Children.Add(_names);
-        Help.IsVisible = Options.IsVisible = !_plain;
+        ShowControls(true);
     }
 
     private double _namesMs;
@@ -99,9 +174,10 @@ public sealed partial class MainWindow : Window
     private void AfterPicture()
     {
         long start = Stopwatch.GetTimestamp();
+        Content3D.Covered = _controls ? [Cube.Bounds, ExploreButton.Bounds, FactsButton.Bounds] : [];
         _names.Refresh();
         Controller.NoteNames(_names.WithoutNames);
-        Options.TellOfMap(Content3D.MapOfTheMiddle());
+        Cube.Follow(Content3D.Camera);
         _namesMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         _namesCount++;
         if (View.PicturesASecond == _pictures) return; // it changes once a second

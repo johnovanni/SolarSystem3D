@@ -112,8 +112,8 @@ internal sealed class Gestures
         Point way = e.Key switch { Key.Left => new(-1, 0), Key.Right => new(1, 0), Key.Up => new(0, -1), Key.Down => new(0, 1), _ => default };
         if (way != default && e.KeyModifiers == KeyModifiers.Shift) _to.Slide(way.X * KeySlide, way.Y * KeySlide);
         else if (way != default) _to.TurnOn(way.X * KeySpeed, way.Y * KeySpeed);
-        else if (e.Key == Key.PageUp) _to.Wheel(1);
-        else if (e.Key == Key.PageDown) _to.Wheel(-1);
+        else if (e.Key is Key.PageUp or Key.Add or Key.OemPlus || e.KeySymbol == "+") _to.Wheel(1);
+        else if (e.Key is Key.PageDown or Key.Subtract or Key.OemMinus || e.KeySymbol == "-") _to.Wheel(-1);
         else return;
         e.Handled = true;
     }

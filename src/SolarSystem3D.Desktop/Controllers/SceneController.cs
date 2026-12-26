@@ -48,6 +48,9 @@ internal sealed class SceneController
         vm.Clock.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.Clock.Utc) && !vm.Clock.IsMovingOn) ResetLapse(); };
     }
 
+    /// <summary>The user did something with the view: what, and whether it is of a kind that comes many times a second.</summary>
+    internal event Action<string, bool>? Did;
+
     /// <summary>The camera moves by itself: it flies, zooms or turns on.</summary>
     public bool IsMoving => _flight is not null || _zoom is not null || _turnX != 0 || _turnY != 0;
 
@@ -100,6 +103,7 @@ internal sealed class SceneController
         });
         if (_vm.SelectedBody is Asteroid or Comet) _vm.SelectedBody = null;
         system.ReplaceSmallBodies(asteroids.Cast<CelestialBody>().Concat(comets));
+        _vm.SearchAgain();
         if (_zoomToward is Asteroid or Comet) _zoomToward = system.Current(_zoomToward);
         bool gone = _scene.Origin is Asteroid or Comet && system.Current(_scene.Origin) is null;
         _scene.Attach(system);
@@ -224,7 +228,7 @@ internal sealed class SceneController
     {
         double km = _scene.Camera.DistanceKm, au = km / AuKm;
         string d = km < 1 ? $"{1000 * km:N0} m" : km < 10 ? $"{km:F1} km" : au < 0.01 ? $"{km:N0} km" : $"{au:F3} AU";
-        int moons = _scene.VisibleMoons.Count;
+        int moons = NameLayer.MoonsInView(_scene);
         _vm.StatusText = $"Centered on {_scene.Origin!.Name}   ·   camera distance {d}   ·   {moons} {(moons == 1 ? "moon" : "moons")} in view";
     }
 
@@ -233,7 +237,9 @@ internal sealed class SceneController
     /// <summary>Selects what is there. The wheel then goes toward it.</summary>
     public void Click(Point at)
     {
-        if (Picker.At(_scene, at) is not { } body) return;
+        var there = Picker.At(_scene, at);
+        Did?.Invoke($"click at {at.X:0}, {at.Y:0}: {there?.Name ?? "nothing"}", false);
+        if (there is not { } body) return;
         _vm.SelectedBody = body;
         _zoomToward = body; // also when it was already selected: clicking it again points the wheel back at it
     }
@@ -241,7 +247,9 @@ internal sealed class SceneController
     /// <summary>Selects what is there and flies to it.</summary>
     public void DoubleClick(Point at)
     {
-        if (Picker.At(_scene, at) is not { } body) return;
+        var there = Picker.At(_scene, at);
+        Did?.Invoke($"double-click at {at.X:0}, {at.Y:0}: {there?.Name ?? "nothing"}", false);
+        if (there is not { } body) return;
         _vm.SelectedBody = body;
         Focus(body);
     }
@@ -254,6 +262,7 @@ internal sealed class SceneController
     public void Wheel(double notches)
     {
         if (notches == 0 || _scene.System is null) return;
+        Did?.Invoke(notches > 0 ? "nearer" : "farther", true);
         var camera = _scene.Camera;
         if (_zoomToward is { } body && body != _scene.Origin)
         {
@@ -275,6 +284,7 @@ internal sealed class SceneController
     public void Pinch(double factor)
     {
         if (!(factor > 0) || _scene.System is null) return;
+        Did?.Invoke("two fingers", true);
         Freeze();
         _scene.Camera.DistanceKm = Nearer(_scene.Camera.DistanceKm, Math.Log(factor) / Math.Log(WheelZoom.StepFactor));
     }
@@ -292,6 +302,7 @@ internal sealed class SceneController
     /// <summary>Goes round the body in the middle, as if turning it with the hand, by a way in the view. Slower near the ground.</summary>
     public void Turn(double dx, double dy)
     {
+        Did?.Invoke("turn", true);
         Freeze();
         TurnBy(dx, dy);
     }
@@ -307,6 +318,7 @@ internal sealed class SceneController
     /// <param name="x">In units of the window a second, added to what there is.</param>
     public void TurnOn(double x, double y)
     {
+        Did?.Invoke("turn on", true);
         _flight = null;
         (_turnX, _turnY) = (_turnX + x, _turnY + y);
     }
@@ -314,6 +326,7 @@ internal sealed class SceneController
     /// <summary>The picture goes along with the mouse; near the ground one looks around.</summary>
     public void Slide(double dx, double dy)
     {
+        Did?.Invoke("slide", true);
         Freeze();
         _scene.Camera.Slide(dx * _scene.DotsPerPixel, dy * _scene.DotsPerPixel);
     }
@@ -331,6 +344,7 @@ internal sealed class SceneController
     public void Focus(CelestialBody body)
     {
         if (_scene.System is null || body is Spacecraft) return;
+        Did?.Invoke($"fly to {body.Name}", false);
         MakeOrigin(body);
         FlyTo(StraightAt(ViewingDistanceKm(body)), FlySeconds);
     }
@@ -339,8 +353,27 @@ internal sealed class SceneController
     public void ResetView()
     {
         if (_scene.System is not { } system) return;
+        Did?.Invoke("overview", false);
         MakeOrigin(system.Sun);
         FlyTo(Overview, FlySeconds);
+    }
+
+    /// <summary>Flies round the body in the middle to one side of it, at the same distance; from there already, to the opposite side.</summary>
+    /// <param name="side">The way out to that side, along an axis of the ecliptic.</param>
+    public void LookFrom(Vector3d side)
+    {
+        if (_scene.System is null) return;
+        Did?.Invoke($"look from {side.X:0}, {side.Y:0}, {side.Z:0}", false);
+        double distance = _zoom?.To ?? (_flight is null ? _scene.Camera.DistanceKm : _flightEnd.DistanceKm);
+        var now = _flight is null ? _scene.Camera.Pose : _flightEnd;
+        ViewPose From(Vector3d way) => ViewPose.At(Math.Abs(way.Z) > 0.5 ? now.Longitude : Math.Atan2(way.Y, way.X) * 180 / Math.PI, Math.Asin(way.Z) * 180 / Math.PI, distance);
+        var end = From(side);
+        if (IsThere(now, end)) end = From(-side);
+        Freeze();
+        FlyTo(end, FlySeconds);
+
+        static bool IsThere(ViewPose a, ViewPose b) =>
+            Math.Abs(a.Latitude - b.Latitude) < 0.5 && (Math.Abs(b.Latitude) > 89 || Math.Abs(Math.IEEERemainder(a.Longitude - b.Longitude, 360)) < 0.5) && (a.Look - b.Look).Length < 0.01;
     }
 
     /// <summary>The camera is at once where it flies to.</summary>

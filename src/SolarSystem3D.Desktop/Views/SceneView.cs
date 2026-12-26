@@ -147,8 +147,12 @@ public sealed class SceneView : Control
         int run = _run;
         void Go() { if (run == _run) Picture(); }
         if (_window is not null) ElementComposition.GetElementVisual(this)?.Compositor.RequestCompositionUpdate(Go);
+        else if (Pace is { } pace) pace(Go);
         else TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ => Go());
     }
+
+    /// <summary>Only for tests, which say themselves when it is time for the next picture. Without a screen Avalonia would draw one after the other before a click is even over.</summary>
+    internal static Action<Action>? Pace { get; set; }
 
     private void Picture()
     {
