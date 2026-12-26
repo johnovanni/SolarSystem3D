@@ -23,6 +23,14 @@ public sealed class MapPicture
         return new(width, height, levels);
     }
 
+    /// <summary>The same picture, no wider than this. It keeps nothing of the larger ones.</summary>
+    public MapPicture Smaller(int width)
+    {
+        int k = 0;
+        while (Width >> k > width && k < Levels.Count - 1) k++;
+        return k == 0 ? this : new(Math.Max(1, Width >> k), Math.Max(1, Height >> k), [.. Levels.Skip(k)]);
+    }
+
     /// <summary>What a value of a picture file is in light, from 0 to 1 (IEC 61966-2-1).</summary>
     public static double Decode(double value) => value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
 

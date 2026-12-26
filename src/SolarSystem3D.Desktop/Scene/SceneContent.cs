@@ -31,6 +31,7 @@ internal sealed class SceneContent : IScene
     private readonly OrbitLines _orbits = new();
     private SolarSystem? _system;
     private readonly List<(CelestialBody Body, Ball Ball)> _balls = [];
+    private readonly List<(CelestialBody Body, GlobeSpec Spec, Globe Globe)> _globes = [];
     private readonly List<NaturalSatellite> _visibleMoons = [];
     private readonly HashSet<CelestialBody> _moonsShown = [], _moonsWithOrbit = [];
 
@@ -44,7 +45,8 @@ internal sealed class SceneContent : IScene
     private readonly Dictionary<int, (CelestialBody? Of, double Jd, object? Path)> _lines = [];
     private readonly HashSet<int> _wanted = [];
 
-    public SceneContent(DisplayOptions options) => _options = options;
+    /// <param name="readMap">Reads a map in another way, for tests.</param>
+    public SceneContent(DisplayOptions options, Func<string, int, MapPicture>? readMap = null) => (_options, Maps) = (options, new(Layers, readMap ?? GlobeMaps.Read));
 
     public DisplayOptions Options => _options;
     public ViewCamera Camera { get; } = new() { DistanceKm = 13 * AuKm };
@@ -62,6 +64,15 @@ internal sealed class SceneContent : IScene
     public IReadOnlyList<NaturalSatellite> VisibleMoons => _visibleMoons;
     /// <summary>The balls in the picture and whose they are.</summary>
     public IReadOnlyList<(CelestialBody Body, Ball Ball)> Balls => _balls;
+    /// <summary>Those that are painted as globes, with a map if they have one. They are among the <see cref="Balls"/> too.</summary>
+    public IReadOnlyList<(CelestialBody Body, GlobeSpec Spec, Globe Globe)> Globes => _globes;
+    public GlobeMaps Maps { get; }
+    /// <summary>False for plain balls only, to measure what the globes cost.</summary>
+    public bool DrawsGlobes { get; set; } = true;
+    /// <summary>The largest globe in view of which a clear part has no picture in its map, or null.</summary>
+    public GlobeSpec? BlackAreasInView { get; private set; }
+    /// <summary>The date of the picture on the clock.</summary>
+    public DateTime Utc { get; private set; }
     public IReadOnlyList<Asteroid> AsteroidsByBrightness => _asteroidsByBrightness;
     public Layers Layers { get; } = new();
 
@@ -125,11 +136,13 @@ internal sealed class SceneContent : IScene
     {
         if (_system is null) return;
         JdTT = jdTT;
+        Utc = UtcOf(jdTT);
         _system.UpdateMajorBodies(jdTT);
         foreach (var body in new[] { Origin, Selected }) if (body is Asteroid or Comet) body.UpdatePosition(jdTT);
         Camera.RadiusKm = DrawnRadius(Origin!);
         FindMoons();
         UpdateBalls();
+        UpdateGlobes();
         UpdateSmallDots();
         UpdateLines();
     }
@@ -174,7 +187,6 @@ internal sealed class SceneContent : IScene
         }
         foreach (var moon in _visibleMoons) Add(moon, MoonDot, Palette.MoonMarker);
         if (IsShownAsWorld(Origin!)) Add(Origin!, PassedDot, Palette.SmallBodyLabel, Palette.RockBall);
-        Layers.SetBalls([.. _balls.Select(b => b.Ball)]);
     }
 
     /// <summary>A small world that the app knows the shape of. In the middle it is a ball, whatever the switch for asteroids says.</summary>
@@ -188,6 +200,58 @@ internal sealed class SceneContent : IScene
         var color = own ?? Rgb.FromArgb(body.ColorArgb);
         if (least > 0) color = Between(marker, color, Math.Clamp(Camera.DotsAcross(2 * radius, at) / least - 1, 0, 1));
         _balls.Add((body, new Ball(at, radius, color, body is Star, least)));
+    }
+
+    // ------------------------------------------------------------------ globes
+
+    /// <summary>A body becomes a globe when it is so many times as wide as its dot, and this wide at least. Its map is fully there at twice that size.</summary>
+    private const double GlobeFrom = 2, GlobeFromDots = 8;
+    private const double NightSide = 0.2, TerminatorWidth = 1.2;
+    private const string EarthId = "399";
+
+    /// <summary>Paints the bodies with a map that are large enough as globes, and all others as balls.</summary>
+    private void UpdateGlobes()
+    {
+        _globes.Clear();
+        Maps.Begin();
+        GlobeSpec? black = null;
+        double widest = 0;
+        var balls = new List<Ball>(_balls.Count);
+        foreach (var (body, ball) in _balls)
+        {
+            double from = Math.Max(GlobeFrom * ball.LeastDots, GlobeFromDots);
+            if (!DrawsGlobes || !(Camera.DotsAcross(2.2 * ball.RadiusKm, ball.Km) >= from) || body is not (Star or Planet or DwarfPlanet or NaturalSatellite) || !GlobeCatalog.TryGet(body.Id, out var spec))
+            {
+                balls.Add(ball);
+                continue;
+            }
+            double radius = spec.EquatorialKm * GlobeLayers.DrawScale(body, _options.BodyScale), dots = Camera.DotsAcross(2 * radius, ball.Km), part = Math.Clamp(dots / from - 1, 0, 1);
+            if (dots < from) { balls.Add(ball); continue; }
+            bool withMap = GlobeLayers.ShowSurfaceMap(spec, _options.LabelFeatures), large = dots >= GlobeThresholds.TerminatorPx * DotsPerPixel;
+            int number = GlobeMaps.NumberOf(spec);
+            var turn = spec.Rotation.BodyFixedToEcliptic(Utc);
+            var globe = new Globe(ball.Km, radius, spec.PolarRatio, turn, Rgb.FromArgb(body.ColorArgb))
+            {
+                Map = withMap ? number : null, MapPart = part, Glows = spec.Emissive, LineColor = Palette.Terminator, LineWidth = large && !spec.Emissive ? TerminatorWidth * DotsPerPixel : 0,
+                Night = withMap && spec.OwnLight > 0 ? NightSide + (1 - NightSide) * spec.OwnLight : NightSide, Air = _options.ShowEarthAir && body.Id == EarthId ? part : 0,
+            };
+            _globes.Add((body, spec, globe));
+            if (!Camera.Sees(ball.Km, radius)) continue;
+            if (withMap) Maps.Want(spec, dots);
+            if (withMap && large && dots > widest && Maps.ShowsBlackAreas(spec, turn.Transpose() * (Camera.EyeKm - ball.Km) * (1 / radius))) (black, widest) = (spec, dots);
+        }
+        BlackAreasInView = black;
+        Layers.SetBalls(balls);
+        Layers.SetGlobes([.. _globes.Select(g => g.Globe)]);
+        Layers.SetLight(At(_system!.Sun));
+    }
+
+    /// <summary>The date on the clock for one in Terrestrial Time.</summary>
+    private static DateTime UtcOf(double jdTT)
+    {
+        var utc = AstroTime.FromJulianDayUtc(jdTT);
+        for (int k = 0; k < 3; k++) utc = AstroTime.FromJulianDayUtc(jdTT - AstroTime.TtMinusUtcSeconds(utc) / 86400);
+        return utc;
     }
 
     private static Rgb Between(Rgb a, Rgb b, double part)

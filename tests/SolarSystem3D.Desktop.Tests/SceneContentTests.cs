@@ -45,6 +45,7 @@ public class SceneContentTests
         var parts = new Dictionary<string, string>();
         void Add(string part, string what) => parts[part] = parts.GetValueOrDefault(part, "") + what + "|";
         foreach (var (body, ball) in scene.Balls) Add($"{body.Kind} balls", $"{body.Id} {ball.RadiusKm:G6} {ball.LeastDots:G4} {ball.Color}");
+        foreach (var (body, _, globe) in scene.Globes) Add($"{body.Kind} globes", $"{body.Id} {globe.RadiusKm:G6} {globe.Map} {globe.Air} {globe.Color}");
         foreach (var (id, line) in scene.Layers.Lines) Add($"{SceneContent.PartOf(id)} lines", $"{id} {line.Km.Count} {line.Width} {line.Color}");
         foreach (var (id, dots) in scene.Layers.Dots) Add($"{SceneContent.PartOf(id)} dots", $"{id} {dots.Count} {dots.Size} {dots.Color}");
         return parts;
@@ -65,6 +66,7 @@ public class SceneContentTests
         { nameof(DisplayOptions.ShowPeriodicCometOrbits), true, "Comets lines" },
         { nameof(DisplayOptions.ShowSelectedOrbit), false, "Selected lines, Planets lines" }, // then the selected planet has its usual line again
         { nameof(DisplayOptions.ShowEclipticGrid), false, "Grid lines" },
+        { nameof(DisplayOptions.ShowEarthAir), false, "Planet globes" }, // seen from near the Earth
         { nameof(DisplayOptions.LabelPlanets), false, "" }, { nameof(DisplayOptions.LabelDwarfPlanets), false, "" }, { nameof(DisplayOptions.LabelMoons), false, "" },
         { nameof(DisplayOptions.LabelIrregularMoons), true, "" }, { nameof(DisplayOptions.LabelAsteroids), true, "" }, { nameof(DisplayOptions.LabelComets), true, "" }, { nameof(DisplayOptions.LabelFeatures), true, "" },
     };
@@ -74,8 +76,9 @@ public class SceneContentTests
     {
         var (system, scene, options) = Load();
         options.ShowAsteroidOrbits = true;
+        bool earth = name == nameof(DisplayOptions.ShowEarthAir);
         scene.Selected = system.Find("Jupiter");
-        LookAt(scene, system.Find("Jupiter")!, 0.2);
+        LookAt(scene, system.Find(earth ? "Earth" : "Jupiter")!, earth ? 0.001 : 0.2);
         scene.Update(Date);
         var before = Parts(scene);
         var property = typeof(DisplayOptions).GetProperty(name)!;

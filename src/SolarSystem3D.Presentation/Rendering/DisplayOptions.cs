@@ -32,6 +32,8 @@ public sealed partial class DisplayOptions : ObservableObject
     [ObservableProperty] private bool _labelFeatures;                    // names on globes (large or key features)
 
     // Scene
+    /// <summary>The air of the Earth. Only the app for Windows and the Mac draws it.</summary>
+    [ObservableProperty] private bool _showEarthAir = true;
     [ObservableProperty] private bool _showEclipticGrid = true;
 
     /// <summary>Exaggeration of planet and moon radii (1 = true scale).</summary>

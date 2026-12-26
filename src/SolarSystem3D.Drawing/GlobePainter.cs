@@ -16,7 +16,7 @@ public sealed record Globe(Vector3d Km, double RadiusKm, double PolarRatio, Matr
 {
     /// <summary>The number of its map (<see cref="GlobePainter.SetMap"/>), or null. While that is not there, the globe has its one color.</summary>
     public int? Map { get; init; }
-    /// <summary>How much of the map is seen, from 0 to 1, so that it can come in softly.</summary>
+    /// <summary>How much of the map is seen, from 0 to 1, so that it can come in softly. The darker edge of what glows comes in with it.</summary>
     public double MapPart { get; init; } = 1;
     /// <summary>How bright the night side is, on the screen's scale from 0 to 1.</summary>
     public double Night { get; init; } = 0.2;
@@ -163,10 +163,10 @@ public sealed class GlobePainter : IPainter
             numbers[k] = new()
             {
                 Center = ViewCamera.To4(g.Km - frame.Camera.EyeKm, g.Glows ? 1 : 0), AxisX = ViewCamera.To4(g.Turn * new Vector3d(g.RadiusKm, 0, 0), g.PolarRatio),
-                AxisY = ViewCamera.To4(g.Turn * new Vector3d(0, g.RadiusKm, 0), MapPicture.Decode(g.Night)), AxisZ = ViewCamera.To4(g.Turn * new Vector3d(0, 0, g.RadiusKm * g.PolarRatio), g.Air),
+                AxisY = ViewCamera.To4(g.Turn * new Vector3d(0, g.RadiusKm, 0), MapPicture.Decode(g.Night)), AxisZ = ViewCamera.To4(g.Turn * new Vector3d(0, 0, g.RadiusKm * g.PolarRatio), g.Glows ? g.MapPart : g.Air),
                 Eye = ViewCamera.To4(eye, round), Sun = ViewCamera.To4(sun, outward), Color = Value(g.Color, map == _none ? 0 : g.MapPart), Line = Value(g.LineColor, g.Glows || _light is null ? 0 : g.LineWidth),
             };
-            bool inAir = g.Air > 0 && !hasAir && eye.Length > airEdge;
+            bool inAir = g.Air > 0 && !g.Glows && !hasAir && eye.Length > airEdge;
             if (inAir) Air.Begin(frame, k, eye, sun);
             hasAir |= inAir;
             seen.Add((k, map, round * outward * 6, inAir));

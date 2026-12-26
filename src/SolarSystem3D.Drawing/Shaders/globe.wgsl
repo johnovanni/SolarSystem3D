@@ -4,7 +4,7 @@ struct Globe {
     center : vec4f, // from the eye, km; w: 1 for the Sun, which glows
     axisX : vec4f,  // from the round axes to km; w: the polar ratio
     axisY : vec4f,  // w: the light of the night side, where white ground under a high Sun is 1
-    axisZ : vec4f,  // w: how much of the air is seen, 0 to 1
+    axisZ : vec4f,  // w: how much of the air is seen, or for the Sun of its darker edge, 0 to 1
     eye : vec4f,    // in round axes; w: the pieces round the mesh
     sun : vec4f,    // the way to the Sun: as a unit vector in its own axes, z divided by the polar ratio; w: the pieces from the middle of the mesh to its edge
     color : vec4f,  // where there is no map; w: how much of the map is seen, 0 to 1
@@ -65,6 +65,6 @@ fn ground(g : Globe, place : vec3f) -> Ground {
     let on = ground(g, p.place);
     let n = normalize(p.place);
     let mu = clamp(dot(n, normalize(g.eye.xyz - n)), 0.0, 1.0);
-    let lit = select(g.axisY.w + (1.0 - g.axisY.w) * max(on.high, 0.0), 0.3 + 0.93 * mu - 0.23 * mu * mu, g.center.w > 0.5); // the Sun: LimbDarkening.Relative
+    let lit = select(g.axisY.w + (1.0 - g.axisY.w) * max(on.high, 0.0), mix(1.0, 0.3 + 0.93 * mu - 0.23 * mu * mu, g.axisZ.w), g.center.w > 0.5); // the Sun: LimbDarkening.Relative
     return vec4f(mix(toValue(on.light * lit), g.line.rgb, on.line), 1.0);
 }

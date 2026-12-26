@@ -111,8 +111,13 @@ public sealed class Layers
 
     // ------------------------------------------------------------------ the card
 
+    /// <summary>How many cards there have been. When it changes, all maps are gone.</summary>
+    public int Cards { get; private set; }
+    public bool IsOpen => _painters is not null;
+
     public void Open(GraphicsCard card)
     {
+        Cards++;
         var p = (Globes: new GlobePainter(card), Balls: new BallPainter(card), Lines: new LinePainter(card), Dots: new DotPainter(card));
         _painters = p;
         p.Globes.Set(_globes, _light);
