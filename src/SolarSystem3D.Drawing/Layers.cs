@@ -13,7 +13,7 @@ public sealed record DotLayer(IReadOnlyList<Vector3d>? Places, IReadOnlyList<Orb
 }
 
 /// <summary>
-/// Globes, balls, lines and dots. It keeps what was given, so that things can be set before there is a card, and a new card gets them all again after the old one was lost. Only the maps of the globes
+/// Globes, balls, rings, lines and dots. It keeps what was given, so that things can be set before there is a card, and a new card gets them all again after the old one was lost. Only the maps of the globes
 /// are too large for that: they have to be set again after <see cref="Open"/>.
 /// </summary>
 public sealed class Layers
@@ -21,8 +21,9 @@ public sealed class Layers
     private readonly SortedDictionary<int, LineLayer> _lines = [];
     private readonly SortedDictionary<int, DotLayer> _dots = [];
     private IReadOnlyList<Ball> _balls = [];
-    private (GlobePainter Globes, BallPainter Balls, LinePainter Lines, DotPainter Dots)? _painters;
+    private (GlobePainter Globes, BallPainter Balls, RingPainter Rings, LinePainter Lines, DotPainter Dots)? _painters;
     private IReadOnlyList<Globe> _globes = [];
+    private IReadOnlyList<Rings> _rings = [];
     private Vector3d? _light;
 
     public IReadOnlyList<Ball> Balls => _balls;
@@ -34,12 +35,16 @@ public sealed class Layers
     public IReadOnlyList<Globe> Globes => _globes;
     public void SetGlobes(IReadOnlyList<Globe> globes) { _globes = globes; _painters?.Globes.Set(globes, _light); }
 
-    /// <summary>Where the light comes from that globes and balls are lit by. With null it is the first ball that glows.</summary>
+    public IReadOnlyList<Rings> Rings => _rings;
+    public void SetRings(IReadOnlyList<Rings> rings) { _rings = rings; _painters?.Rings.Set(rings, _light); }
+
+    /// <summary>Where the light comes from that globes, rings and balls are lit by. With null it is the first ball that glows.</summary>
     public void SetLight(Vector3d? km)
     {
         _light = km;
         _painters?.Globes.Set(_globes, km);
         _painters?.Balls.Set(_balls, km);
+        _painters?.Rings.Set(_rings, km);
     }
 
     /// <summary>Gives a globe its map. It is sent to the card with the next pictures.</summary>
@@ -118,10 +123,11 @@ public sealed class Layers
     public void Open(GraphicsCard card)
     {
         Cards++;
-        var p = (Globes: new GlobePainter(card), Balls: new BallPainter(card), Lines: new LinePainter(card), Dots: new DotPainter(card));
+        var p = (Globes: new GlobePainter(card), Balls: new BallPainter(card), Rings: new RingPainter(card), Lines: new LinePainter(card), Dots: new DotPainter(card));
         _painters = p;
         p.Globes.Set(_globes, _light);
         p.Balls.Set(_balls, _light);
+        p.Rings.Set(_rings, _light);
         foreach (var (id, line) in _lines) { p.Lines.Set(id, line.Km, line.Color, line.Width, line.Opacity); p.Lines.Place(id, line.Zero); }
         foreach (var (id, dots) in _dots)
         {
@@ -137,6 +143,7 @@ public sealed class Layers
         _painters = null;
         p.Globes.Dispose();
         p.Balls.Dispose();
+        p.Rings.Dispose();
         p.Lines.Dispose();
         p.Dots.Dispose();
     }
@@ -144,9 +151,11 @@ public sealed class Layers
     public void Draw(Frame frame)
     {
         if (_painters is not { } p) throw new InvalidOperationException("No card is open.");
+        p.Rings.Prepare(frame);
         p.Globes.Draw(frame); // they hide what is behind them
         p.Balls.Draw(frame);
         p.Globes.Air.Draw(frame); // over what shines through it
+        p.Rings.Draw(frame); // what is behind them shines through
         p.Dots.Draw(frame);
         p.Lines.Draw(frame); // seen where they pass in front of dots
     }

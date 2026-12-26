@@ -16,16 +16,21 @@ public sealed class Drawn : IDisposable
     public LinePainter Lines { get; }
     public BallPainter Balls { get; }
     public GlobePainter Globes { get; }
+    public RingPainter Rings { get; }
 
     public Drawn()
     {
         Target = new(Card, Width, Height);
-        (Dots, Lines, Balls, Globes) = (new(Card), new(Card), new(Card), new(Card));
+        (Dots, Lines, Balls, Globes, Rings) = (new(Card), new(Card), new(Card), new(Card), new(Card));
     }
 
     public Picture Draw(ViewCamera camera, double jd, params IPainter[] painters)
     {
-        using (var frame = new Frame(Card, Target, camera, jd)) foreach (var p in painters) p.Draw(frame);
+        using (var frame = new Frame(Card, Target, camera, jd))
+        {
+            foreach (var p in painters) p.Prepare(frame);
+            foreach (var p in painters) p.Draw(frame);
+        }
         return new(Target.Read(), Width, Height);
     }
 
@@ -35,6 +40,7 @@ public sealed class Drawn : IDisposable
         Lines.Dispose();
         Balls.Dispose();
         Globes.Dispose();
+        Rings.Dispose();
         Target.Dispose();
         Card.Dispose();
     }
@@ -56,6 +62,15 @@ public sealed class Drawn : IDisposable
 public sealed record Picture(byte[] Dots, int Width, int Height)
 {
     public double Light(int x, int y) => (uint)x < Width && (uint)y < Height ? (Dots[(y * Width + x) * 4] + Dots[(y * Width + x) * 4 + 1] + Dots[(y * Width + x) * 4 + 2]) / 765.0 : 0;
+
+    /// <summary>The light at a place between the middles of four dots.</summary>
+    public double Between(double x, double y)
+    {
+        (x, y) = (x - 0.5, y - 0.5);
+        int u = (int)Math.Floor(x), v = (int)Math.Floor(y);
+        double a = x - u, b = y - v;
+        return (Light(u, v) * (1 - a) + Light(u + 1, v) * a) * (1 - b) + (Light(u, v + 1) * (1 - a) + Light(u + 1, v + 1) * a) * b;
+    }
 
     /// <summary>The edges of what is drawn, in dots, to a part of one: how much of the last dot is covered counts.</summary>
     public (double Left, double Top, double Right, double Bottom) Edges()

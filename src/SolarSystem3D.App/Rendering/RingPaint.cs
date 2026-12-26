@@ -12,32 +12,14 @@ namespace SolarSystem3D.App.Rendering;
 /// </summary>
 internal static class RingPaint
 {
-    /// <summary>
-    /// What a ring that sends back all light would look like, against white on the screen. Chosen: the B ring is then a little brighter than Saturn's face, as in pictures.
-    /// </summary>
-    private const double Exposure = 2.7;
-
-    /// <summary>The brightest ring of a planet whose rings are drawn far brighter than they are, of white, seen from the front; and how the fainter ones are kept from vanishing beside it.</summary>
-    public const double Brightened = 0.35;
-    private const double Evened = 0.25;
-
-    /// <summary>The arcs of Neptune, of white.</summary>
-    public const double ArcLevel = 0.6;
-
-    /// <summary>How much of its light a narrow dark ring keeps at least on the side away from the Sun. Chosen, so that it can still be seen.</summary>
-    private const double UnlitAtLeast = 0.25;
-
-    /// <summary>How much of their light the bodies in Saturn's rings keep at least when their night sides face the camera. Chosen, so that the rings never vanish.</summary>
-    private const double BacklitAtLeast = 0.1;
+    /// <summary>See <see cref="RingTone"/>, which has the numbers.</summary>
+    public const double Brightened = RingTone.Brightened, ArcLevel = RingTone.ArcLevel;
 
     /// <summary>The least and the most dots from the inner to the outer edge.</summary>
     public const int Fewest = 8, Most = 4096;
 
     /// <summary>The most dots for rings of dust, which have no fine lines: one is some 250 km wide at Jupiter.</summary>
     public const int MostOfDust = 512;
-
-    /// <summary>Light on the screen, 0 to 1 for black to white, for a part of the light that a white surface sends back: screens show twice the light as less than twice the number.</summary>
-    private static double OnScreen(double light) => Math.Pow(Math.Max(light, 0), 1 / 2.2);
 
     /// <summary>What a wide ring hides (0 to 1) and how bright it is on the screen, at a distance from the planet, before <see cref="Sunward"/> is counted in.</summary>
     public static (double Hides, double Glows) At(RingSystem rings, double radiusKm, double sinSun, double sinView, bool lit)
@@ -47,34 +29,21 @@ internal static class RingPaint
     }
 
     /// <summary>The part of a wide ring's brightness on the screen that its place alone decides. The rest is <see cref="Light"/>: the two are multiplied.</summary>
-    public static double Shade(RingSystem rings, double radiusKm) => OnScreen(Exposure * rings.ReflectivityAt(radiusKm));
+    public static double Shade(RingSystem rings, double radiusKm) => RingTone.OnScreen(RingTone.Exposure * rings.ReflectivityAt(radiusKm));
 
     /// <summary>The part of the brightness on the screen that the ring's thickness, the Sun and the camera decide.</summary>
-    public static double Light(double tau, double sinSun, double sinView, bool lit) => OnScreen(RingLight.Bright(tau, sinSun, sinView, lit));
+    public static double Light(double tau, double sinSun, double sinView, bool lit) => RingTone.OnScreen(RingLight.Bright(tau, sinSun, sinView, lit));
 
     /// <summary>How many times brighter or darker a ring is on the screen, for the angle between the Sun and the camera: dust shines toward the Sun, and larger bodies show their night sides.</summary>
-    public static double Sunward(RingLook look, double phaseDeg) => look switch
-    {
-        RingLook.Brightened => 1 + 0.5 * Math.Log10(RingLight.AgainstSun(phaseDeg)),
-        RingLook.AsTheyAre => OnScreen(Math.Max(BacklitAtLeast, RingLight.Balls(phaseDeg))),
-        _ => 1,
-    };
+    public static double Sunward(RingLook look, double phaseDeg) => RingTone.Sunward(look, phaseDeg);
 
-    public static double Level(double tau, double greatest) => tau <= 0 ? 0 : Brightened * Math.Pow(tau / greatest, Evened);
+    public static double Level(double tau, double greatest) => RingTone.Level(tau, greatest);
 
     /// <summary>How bright a narrow ring is on the screen, 0 to 1.</summary>
-    public static double Narrow(RingSystem rings, NarrowRing ring, RingView view)
-    {
-        double sunward = Sunward(rings.Look, view.PhaseDeg);
-        if (rings.Look == RingLook.Brightened) return Math.Min(1, Level(ring.Tau, rings.GreatestTau) * sunward);
-        double bright = RingLight.Bright(ring.Tau, view.SinSun, view.SinView, view.Lit);
-        if (rings.Look == RingLook.AsTheyAre) return Math.Min(1, OnScreen(Exposure * ring.Reflectivity * bright) * sunward);
-        double front = RingLight.Bright(ring.Tau, view.SinSun, view.SinView, lit: true);
-        return Math.Min(1, OnScreen(Exposure * ring.Reflectivity * (view.Lit ? 1 : front > 0 ? Math.Clamp(bright / front, UnlitAtLeast, 1) : UnlitAtLeast)));
-    }
+    public static double Narrow(RingSystem rings, NarrowRing ring, RingView view) => RingTone.Narrow(rings, ring, view.SinSun, view.SinView, view.Lit, view.PhaseDeg);
 
-    /// <summary>How bright the arcs of Neptune are on the screen, 0 to 1. They are dust too, and stay brighter than the ring that they are in.</summary>
-    public static double Arc(RingSystem rings, RingView view) => Math.Min(1, ArcLevel * Sunward(rings.Look, view.PhaseDeg));
+    /// <summary>How bright the arcs of Neptune are on the screen, 0 to 1.</summary>
+    public static double Arc(RingSystem rings, RingView view) => RingTone.Arc(rings, view.PhaseDeg);
 
     /// <summary>A surface that hides what is behind it and sends out light of its own; without <paramref name="glows"/> it is dark.</summary>
     public static Material Surface(Brush hides, Brush? glows)
