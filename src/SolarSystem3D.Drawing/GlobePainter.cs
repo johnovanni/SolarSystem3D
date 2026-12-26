@@ -32,24 +32,10 @@ public sealed record Globe(Vector3d Km, double RadiusKm, double PolarRatio, Matr
 /// <summary>Globes with their maps. They hide what is behind them: paint them before lines and dots.</summary>
 public sealed class GlobePainter : IPainter
 {
-    /// <summary>What goes to the card for one picture, so that a large map does not hold it up.</summary>
-    private const int BytesAPicture = 4 << 20;
-
     [StructLayout(LayoutKind.Sequential)] private struct GlobeNumbers { public Vector4 Center, AxisX, AxisY, AxisZ, Eye, Sun, Color, Line; }
 
-    /// <summary>A map on the card, or on its way there.</summary>
-    private sealed class CardMap(MapPicture picture, Owned<Texture> texture) : IDisposable
-    {
-        public int Width { get; } = picture.Width;
-        /// <summary>What has still to be sent; null when all is there.</summary>
-        public MapPicture? Picture = picture;
-        public int Level, Row;
-        public Owned<Texture> Texture { get; } = texture;
-        public Owned<TextureView> View { get; } = texture.MakeView();
-        public Owned<BindGroup>? Group, GroupInAir;
-        public void Forget() { Group?.Dispose(); GroupInAir?.Dispose(); Group = GroupInAir = null; }
-        public void Dispose() { Forget(); View.Dispose(); Texture.Dispose(); }
-    }
+    /// <summary>The maps, which other painters can use too.</summary>
+    internal CardMaps Maps { get; }
 
     /// <summary>Paints the air beside the ground. Paint it after everything that hides what is behind it, and before lines and dots.</summary>
     public EarthAir Air { get; }
@@ -57,8 +43,6 @@ public sealed class GlobePainter : IPainter
     private readonly GraphicsCard _card;
     private readonly Owned<RenderPipeline> _pipeline;
     private readonly Owned<Sampler> _smoothly;
-    private readonly CardMap _none;
-    private readonly Dictionary<int, CardMap> _maps = [], _coming = [];
     private Owned<Dawn.Buffer>? _data;
     private int _room;
     private Globe[] _globes = [];
@@ -70,8 +54,7 @@ public sealed class GlobePainter : IPainter
         using var shader = card.MakeShader("common", "globe");
         _pipeline = card.MakePipeline(shader, "vertex", "fragment", over: false, CompareFunction.Greater, writesDepth: true);
         _smoothly = card.MakeSampler(goesRound: true, sharpness: 16);
-        _none = Begin(MapPicture.FromBgra([0, 0, 0, 255], 1, 1));
-        Send(_none, int.MaxValue);
+        Maps = new(card);
         Air = new(card);
     }
 
@@ -80,68 +63,25 @@ public sealed class GlobePainter : IPainter
 
     // ------------------------------------------------------------------ maps
 
-    /// <summary>Sends a map to the card, a part with each picture. Until all of it is there, the one before it under this number stays.</summary>
-    public void SetMap(int id, MapPicture map)
-    {
-        if (_coming.Remove(id, out var late)) late.Dispose();
-        _coming[id] = Begin(map);
-    }
-
-    public void RemoveMap(int id)
-    {
-        if (_coming.Remove(id, out var coming)) coming.Dispose();
-        if (_maps.Remove(id, out var map)) map.Dispose();
-    }
-
+    /// <inheritdoc cref="CardMaps.Set"/>
+    public void SetMap(int id, MapPicture map) => Maps.Set(id, map);
+    public void RemoveMap(int id) => Maps.Remove(id);
     /// <summary>The width of the map that is seen now, or 0.</summary>
-    public int WidthOf(int id) => _maps.TryGetValue(id, out var map) ? map.Width : 0;
+    public int WidthOf(int id) => Maps.Get(id) is var map && map != Maps.None ? map.Width : 0;
     /// <summary>A map is on its way.</summary>
-    public bool IsLoading => _coming.Count > 0;
-
-    private CardMap Begin(MapPicture map) =>
-        new(map, _card.MakeTexture(map.Width, map.Height, TextureFormat.BGRA8UnormSrgb, TextureUsage.TextureBinding | TextureUsage.CopyDst, levels: map.Levels.Count));
-
-    /// <returns>How much was sent.</returns>
-    private int Send(CardMap map, int most)
-    {
-        int sent = 0;
-        while (map.Picture is { } picture && sent < most)
-        {
-            int width = Math.Max(1, picture.Width >> map.Level), height = Math.Max(1, picture.Height >> map.Level);
-            int rows = Math.Clamp((most - sent) / (4 * width), 1, height - map.Row);
-            _card.WriteRows(map.Texture, map.Level, map.Row, width, rows, 4 * width, picture.Levels[map.Level].AsSpan(4 * width * map.Row, 4 * width * rows));
-            sent += 4 * width * rows;
-            map.Row += rows;
-            if (map.Row == height) (map.Level, map.Row) = (map.Level + 1, 0);
-            if (map.Level == picture.Levels.Count) map.Picture = null;
-        }
-        return sent;
-    }
-
-    private void SendMaps()
-    {
-        int left = BytesAPicture;
-        foreach (var (id, map) in _coming.ToList())
-        {
-            if (left <= 0) return;
-            left -= Send(map, left);
-            if (map.Picture is not null) continue;
-            _coming.Remove(id);
-            if (_maps.Remove(id, out var before)) before.Dispose();
-            _maps[id] = map;
-        }
-    }
+    public bool IsLoading => Maps.AreComing;
 
     // ------------------------------------------------------------------ a picture
 
+    public void Prepare(Frame frame) => Maps.Send();
+
     public void Draw(Frame frame)
     {
-        SendMaps();
         Air.None();
         if (_globes.Length == 0) return;
         if (_globes.Length > _room)
         {
-            foreach (var map in _maps.Values.Append(_none)) map.Forget();
+            Maps.ForgetGroups();
             Air.ForgetGlobes();
             _data?.Dispose();
             _room = _globes.Length + 16;
@@ -155,7 +95,7 @@ public sealed class GlobePainter : IPainter
         for (int k = 0; k < _globes.Length; k++)
         {
             var g = _globes[k];
-            var map = g.Map is { } id && _maps.TryGetValue(id, out var there) ? there : _none;
+            var map = Maps.Get(g.Map);
             var eye = Round(g, frame.Camera.EyeKm - g.Km) * (1 / g.RadiusKm);
             if (!(eye.Length > 1.000001) || !frame.Camera.Sees(g.Km, g.RadiusKm * (g.Air > 0 ? airEdge : 1))) continue;
             var (round, outward) = Pieces(eye.Length, frame.Camera);
@@ -164,7 +104,7 @@ public sealed class GlobePainter : IPainter
             {
                 Center = ViewCamera.To4(g.Km - frame.Camera.EyeKm, g.Glows ? 1 : 0), AxisX = ViewCamera.To4(g.Turn * new Vector3d(g.RadiusKm, 0, 0), g.PolarRatio),
                 AxisY = ViewCamera.To4(g.Turn * new Vector3d(0, g.RadiusKm, 0), MapPicture.Decode(g.Night)), AxisZ = ViewCamera.To4(g.Turn * new Vector3d(0, 0, g.RadiusKm * g.PolarRatio), g.Glows ? g.MapPart : g.Air),
-                Eye = ViewCamera.To4(eye, round), Sun = ViewCamera.To4(sun, outward), Color = Value(g.Color, map == _none ? 0 : g.MapPart), Line = Value(g.LineColor, g.Glows || _light is null ? 0 : g.LineWidth),
+                Eye = ViewCamera.To4(eye, round), Sun = ViewCamera.To4(sun, outward), Color = Value(g.Color, map == Maps.None ? 0 : g.MapPart), Line = Value(g.LineColor, g.Glows || _light is null ? 0 : g.LineWidth),
             };
             bool inAir = g.Air > 0 && !g.Glows && !hasAir && eye.Length > airEdge;
             if (inAir) Air.Begin(frame, k, eye, sun);
@@ -207,7 +147,7 @@ public sealed class GlobePainter : IPainter
 
     public void Dispose()
     {
-        foreach (var map in _maps.Values.Concat(_coming.Values).Append(_none)) map.Dispose();
+        Maps.Dispose();
         Air.Dispose();
         _data?.Dispose();
         _smoothly.Dispose();

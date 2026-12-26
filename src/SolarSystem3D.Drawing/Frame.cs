@@ -57,6 +57,20 @@ public sealed unsafe class Frame : IDisposable
         wgpuComputePassEncoderEnd(pass);
     }
 
+    /// <summary>Lets the card find how near triangles are, and nothing else: for what lies in shadow. Only before anything is painted.</summary>
+    /// <param name="depth">It is cleared to 0, which is infinitely far.</param>
+    internal void FindNearest(TextureView depth, RenderPipeline pipeline, BindGroup group, int corners, int first)
+    {
+        if (_pass is not null) throw new InvalidOperationException("The picture has been begun.");
+        var near = new RenderPassDepthStencilAttachment { View = depth, DepthLoadOp = LoadOp.Clear, DepthStoreOp = StoreOp.Store, DepthClearValue = 0 };
+        var d = new RenderPassDescriptor { DepthStencilAttachment = &near };
+        using var pass = new Owned<RenderPassEncoder>(wgpuCommandEncoderBeginRenderPass(_encoder, &d), "a pass");
+        wgpuRenderPassEncoderSetPipeline(pass, pipeline);
+        wgpuRenderPassEncoderSetBindGroup(pass, 0, group, 0, null);
+        wgpuRenderPassEncoderDraw(pass, (uint)corners, 1, 0, (uint)first);
+        wgpuRenderPassEncoderEnd(pass);
+    }
+
     /// <summary>Paints triangles.</summary>
     /// <param name="first">The number of the first of the things that are painted.</param>
     internal void Paint(RenderPipeline pipeline, BindGroup group, int corners, int times = 1, int first = 0)

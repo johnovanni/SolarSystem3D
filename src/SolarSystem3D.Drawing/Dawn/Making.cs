@@ -81,6 +81,39 @@ internal static unsafe class Making
         });
     }
 
+    /// <summary>A program that only finds how near triangles are (<see cref="Frame.FindNearest"/>).</summary>
+    public static Owned<RenderPipeline> MakeDepthPipeline(this GraphicsCard card, ShaderModule shader, string vertex)
+    {
+        byte[] v = Encoding.UTF8.GetBytes(vertex);
+        return card.Checked($"the drawing program {vertex}", () =>
+        {
+            fixed (byte* pv = v)
+            {
+                var depth = new DepthStencilState
+                {
+                    Format = Canvas.DepthFormat, DepthWriteEnabled = OptionalBool.True, DepthCompare = CompareFunction.Greater, StencilReadMask = uint.MaxValue, StencilWriteMask = uint.MaxValue,
+                };
+                var d = new RenderPipelineDescriptor
+                {
+                    Vertex = new() { Module = shader, EntryPoint = new() { Data = pv, Length = (nuint)v.Length } }, Primitive = new() { Topology = PrimitiveTopology.TriangleList }, DepthStencil = &depth,
+                    Multisample = new() { Count = 1, Mask = uint.MaxValue },
+                };
+                return new Owned<RenderPipeline>(wgpuDeviceCreateRenderPipeline(card.Device, &d), "a drawing program");
+            }
+        });
+    }
+
+    /// <summary>Compares a depth with those of a picture: 1 where it is as near as they are or nearer, and between where only some of four dots are farther.</summary>
+    public static Owned<Sampler> MakeComparer(this GraphicsCard card)
+    {
+        var d = new SamplerDescriptor
+        {
+            AddressModeU = AddressMode.ClampToEdge, AddressModeV = AddressMode.ClampToEdge, AddressModeW = AddressMode.ClampToEdge, MagFilter = FilterMode.Linear, MinFilter = FilterMode.Linear,
+            MipmapFilter = MipmapFilterMode.Nearest, Compare = CompareFunction.GreaterEqual, MaxAnisotropy = 1,
+        };
+        return new(wgpuDeviceCreateSampler(card.Device, &d), "a way of comparing");
+    }
+
     /// <summary>A program that fills tables.</summary>
     public static Owned<ComputePipeline> MakeComputePipeline(this GraphicsCard card, ShaderModule shader, string entry)
     {

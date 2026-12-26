@@ -31,3 +31,5 @@ fn angleOf(y : f32, x : f32) -> f32 {
     let half_ = select(first, pi - first, x < 0.0);
     return select(half_, -half_, y < 0.0);
 }
+
+fn grain(at : vec4f) -> vec3f { return vec3f((fract(52.9829189 * fract(dot(at.xy, vec2f(0.06711056, 0.00583715)))) - 0.5) / 255.0); } // of less than one step, against bands

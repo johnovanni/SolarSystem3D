@@ -17,11 +17,13 @@ public sealed class Drawn : IDisposable
     public BallPainter Balls { get; }
     public GlobePainter Globes { get; }
     public RingPainter Rings { get; }
+    public ShapePainter Shapes { get; }
 
     public Drawn()
     {
         Target = new(Card, Width, Height);
         (Dots, Lines, Balls, Globes, Rings) = (new(Card), new(Card), new(Card), new(Card), new(Card));
+        Shapes = new(Card, Globes);
     }
 
     public Picture Draw(ViewCamera camera, double jd, params IPainter[] painters)
@@ -39,6 +41,7 @@ public sealed class Drawn : IDisposable
         Dots.Dispose();
         Lines.Dispose();
         Balls.Dispose();
+        Shapes.Dispose();
         Globes.Dispose();
         Rings.Dispose();
         Target.Dispose();

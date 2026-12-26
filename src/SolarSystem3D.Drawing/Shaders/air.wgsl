@@ -111,8 +111,6 @@ fn skyPlace(near : vec3f) -> vec2f {
 }
 
 // ------------------------------------------------------------------ what is seen
-fn grain(at : vec4f) -> vec3f { return vec3f((fract(52.9829189 * fract(dot(at.xy, vec2f(0.06711056, 0.00583715)))) - 0.5) / 255.0); } // of less than one step, against bands
-
 @fragment fn groundInAir(p : Point) -> @location(0) vec4f {
     let g = globes[p.i];
     let on = ground(g, p.place);
