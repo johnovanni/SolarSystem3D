@@ -42,3 +42,7 @@ Saturn at 700,000 km, one month a second, 1918 x 910 dots, by turns, alone on th
 
 3,368 tests in 18.6 minutes: 3,363 passed. The other five were tests to correct, not faults of the app: one took the time while all else ran beside it (it now runs alone with the other timed ones), three did not expect that a
 second message now waits for the first, and one drag was too quick for its limit now that the test window no longer slows it down. After the correction they pass; the app was not changed in between.
+
+## Tried in the real app
+
+The Windows copy was started, stopped by force, and started again: the file of the first run was complete, the next start said so once, and after a normal close the file ends with ENDED.
