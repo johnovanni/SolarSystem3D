@@ -112,7 +112,7 @@ internal static class Snapshot
         var (clock, view) = (window.Vm.Clock, window.View);
         clock.Rate = TimeRate.All.MinBy(r => Math.Abs(r.SecondsPerSecond - 30 * 86400))!;
         clock.IsRunning = true;
-        await Task.Delay(500);
+        await Task.Delay(3000); // .NET makes its code faster in the first seconds
         window.Controller.TakeWork();
         int count = 0;
         void Count() => count++;

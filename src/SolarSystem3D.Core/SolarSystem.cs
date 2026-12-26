@@ -30,8 +30,12 @@ public sealed class SolarSystem
     public IEnumerable<Planet> Planets => _majorBodies.OfType<Planet>();
     public IEnumerable<DwarfPlanet> DwarfPlanets => _majorBodies.OfType<DwarfPlanet>();
     public IEnumerable<NaturalSatellite> Moons => _majorBodies.OfType<NaturalSatellite>();
-    public IEnumerable<Asteroid> Asteroids => _smallBodies.OfType<Asteroid>();
-    public IEnumerable<Comet> Comets => _smallBodies.OfType<Comet>();
+    public IEnumerable<Asteroid> Asteroids => _asteroids ??= [.. _smallBodies.OfType<Asteroid>()];
+    public IEnumerable<Comet> Comets => _comets ??= [.. _smallBodies.OfType<Comet>()];
+    /// <summary>Kept until the small bodies change: every picture goes through the comets, and there can be 200,000 asteroids among which to find them.</summary>
+    private Asteroid[]? _asteroids;
+    private Comet[]? _comets;
+    private void SmallBodiesChange() => (_asteroids, _comets) = (null, null);
 
     /// <summary>The asteroids and the comet that a spacecraft passes (<see cref="MissionSmallBodies"/>). Kept apart, as there can be 200,000 others to look through.</summary>
     public IReadOnlyList<CelestialBody> PassedSmallBodies => _passedSmallBodies;
@@ -75,6 +79,7 @@ public sealed class SolarSystem
 
     public void Add(CelestialBody body)
     {
+        SmallBodiesChange();
         if (body is Asteroid or Comet) _smallBodies.Add(body);
         else
         {
@@ -93,6 +98,7 @@ public sealed class SolarSystem
             else _majorBodies.Add(b);
             Register(b);
         }
+        SmallBodiesChange();
         // Stable sort by depth so planets stay in their natural order.
         var ordered = _majorBodies.OrderBy(b => b.Depth).ToList();
         _majorBodies.Clear();
@@ -110,6 +116,7 @@ public sealed class SolarSystem
             _smallBodies.Add(b);
             _byName.TryAdd(b.Name, b);
         }
+        SmallBodiesChange();
         _passedSmallBodies = _smallBodies.Where(IsPassed).ToArray();
         PlaceComets();
         if (!double.IsNaN(JulianDateTT)) Update(JulianDateTT);
