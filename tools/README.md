@@ -19,6 +19,9 @@ The app doesn't need them at run time.
    The epochs are at different hours on purpose: whole days apart, a rate that is wrong by a whole turn a day fits just as well.
    To fit only some moons and leave every other line as it is, add their numbers: `<satellites.tsv> <out.tsv> 603 613`.
 
+3. **`mend_satellites.py <satellites.tsv>`** puts right what JPL's tables or step 2 have wrong or lack: two names, the sizes of 24 small moons
+   (each with its source) and the motion of Helene, Polydeuces and Hyperion. Run it last; running it again changes nothing.
+
 Two adjustments were made by hand after calibration:
 
 - **Irregular moons** have their phase anchored to the 2026‑11‑10 Horizons sample, so they are most accurate

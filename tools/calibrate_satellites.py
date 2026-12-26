@@ -107,6 +107,7 @@ for idx, c in enumerate(rows):
             mode = 'fit'
             if resid > 10:
                 # Strongly perturbed (irregular) moon: keep JPL's mean period, fit the phase to recent epochs only.
+                # Helene, Polydeuces and Hyperion went wrong this way (SS-056): this leaves out that the axis and the node turn too. mend_satellites.py puts them right.
                 n_fit = 360.0/P
                 late = [(t, m) for t, m in samples if t - 2451545.0 >= 1000]
                 sx = sum(math.sin(math.radians(m - n_fit*(t-ep))) for t, m in late)

@@ -75,4 +75,9 @@ The rings and Halley's Comet look good. One remark:
 
 - **Uranus has two moons named Puck** (SS-054): JPL's table has it twice, from two reckonings, and the app made a moon of each, also in 1.8.1. The newer one counts now. It is within 0.7 degrees of JPL Horizons from
   2014 to 2037; the other was up to 2.7 off. No other moon was there twice. The tests failed first.
-- Found on the way, not mended: 24 inner moons, Puck among them, have a guessed radius of 5 km (SS-055).
+- Found on the way, and mended when the owner asked for it:
+  - **Helene, Polydeuces and Hyperion** were up to 167 degrees from JPL Horizons in other years (SS-056). The tool that fits the moons had left the turning of their orbits out of the speed. Beside about 800 places
+    from Horizons, 1990 to 2050 or 2060, they are now at most 17, 32 and 15 degrees off, which is their own swing. On 2026-12-26 Polydeuces is further off than before (24 degrees, was 10), Helene and Hyperion are nearer.
+  - **Megaclite and Philophrosyne** are spelled right (SS-057). JPL's table has them wrong.
+  - **24 inner moons** have their sizes, instead of 5 km for each (SS-055): 18 measured in pictures and 6 reckoned from the brightness, which the panel marks "(estimate)". `tools/mend_satellites.py` names the sources.
+    For S/2009 S 2 no size was found; 0.2 km is taken from its neighbor S/2009 S 1.

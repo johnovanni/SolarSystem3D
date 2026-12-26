@@ -148,6 +148,7 @@ A few core tests also have a limit in milliseconds. The script runs those last, 
 | Venera 7, 9, 10, 13 and 14, 1970–1982: the landers, and the orbiters of Venera 9 and 10 | Worked out for this app from published times, places and orbits (NASA's history of 2018; NASA TM-75120) | the way to Venus may be off by up to 300,000 km: on three craft with known paths the same method was off by 22,000 to 283,000 km, and that is no proven limit. The speed and angle at the top of the air agree with the published ones within 0.2 km/s and 1 degree, but for Venera 7's angle (50 degrees against 60 to 70). The landing places are known to about 150 km |
 | Vega 1 and 2, 1984–1987: the craft, a lander and a balloon each | Past Venus JPL's orbits (TDA Progress Report 42-93); the balloons as radio telescopes tracked them (NASA Planetary Data System); at Halley's Comet JPL's file of 1994 (NAIF); the rest worked out for this app | past Venus about 4 and 6 km. On the way there up to 300,000 km off, as the Veneras. From Venus on, the distance from the Sun was compared with two Russian files that were not used: Vega 2 is within 19,000 km, Vega 1 within 215,000 km before the comet and 4,000 after it. The comet is passed at 8,886 and 8,065 km (NASA: 8,889 and 8,030) |
 | Rings of Jupiter, Saturn, Uranus and Neptune | Tables of NASA's Ring-Moon Systems Node, two star measurements by Cassini, and later papers | places as in the sources; what is chosen for the eye is listed in [`RINGS-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Rings/RINGS-CREDITS.md) |
+| Helene, Polydeuces and Hyperion, moons of Saturn | JPL mean elements, fitted to Horizons over 60 to 70 years. Their slow swings about the mean place are left out | at most 17°, 32° and 15° off between 1990 and 2050 (Polydeuces) or 2060 |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
 | Dwarf planets, asteroids | JPL SBDB osculating elements, two-body propagation | Ceres 0.014°, Eris 0.01° |
 | Comets | JPL SBDB elements (elliptic, parabolic and hyperbolic) | Encke 0.6° (planetary perturbations) |
@@ -308,7 +309,7 @@ under the pull of Earth, the Moon (GRAIL's field) and the Sun, for the missions 
 Data comes from the NASA/JPL Solar System Dynamics group:
 [Small-Body Database](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html),
 [planetary satellite mean elements](https://ssd.jpl.nasa.gov/sats/elem/) and
-[physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/),
+[physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) (the sizes of 24 small moons that are missing there come from the papers named in [`mend_satellites.py`](tools/mend_satellites.py)),
 [approximate planetary positions](https://ssd.jpl.nasa.gov/planets/approx_pos.html) and
 [Horizons](https://ssd.jpl.nasa.gov/horizons/), which gives the planet, Pluto and Moon positions for 1950–2050 and was used for
 calibration and testing.

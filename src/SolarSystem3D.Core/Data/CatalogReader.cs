@@ -82,9 +82,11 @@ public static class CatalogReader
             if (int.TryParse(id, NumberStyles.None, Inv, out int naifId) && PathData.Default.Contains(naifId))
                 orbit = new FlybyMoonOrbit(PathData.Default.Track(naifId), orbit);
 
+            // "~9" is a size reckoned from the moon's brightness.
+            bool estimate = row.GetValueOrDefault("radius_km", "").StartsWith('~');
+            if (estimate) row["radius_km"] = row["radius_km"][1..];
             double radius = Num(row, "radius_km");
-            bool estimate = double.IsNaN(radius);
-            if (estimate) radius = 5;
+            if (double.IsNaN(radius)) (radius, estimate) = (5, true);
             list.Add(new NaturalSatellite(id, FormatSatelliteName(row["name"]), radius, parent, orbit, estimate)
             {
                 ColorArgb = id == "606" ? 0xFFD9A54E : 0xFFC8C8C8, // Titan is orange with haze; the others are gray until their maps show

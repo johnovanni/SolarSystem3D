@@ -71,7 +71,7 @@ public sealed class KeplerOrbit : IOrbitModel
     /// Planet-centric satellite orbit from JPL mean elements.
     /// </summary>
     /// <param name="periodDays">Orbital period; sets the mean-anomaly rate unless <paramref name="meanAnomalyRateDegPerDay"/> is given.</param>
-    /// <param name="apsisPeriodYears">Apsidal precession period (0 or NaN = none).</param>
+    /// <param name="apsisPeriodYears">Apsidal precession period (0 or NaN = none). Negative: the axis turns against the moon's motion, as that of Hyperion.</param>
     /// <param name="nodePeriodYears">Nodal regression period (0 or NaN = none).</param>
     /// <param name="meanAnomalyRateDegPerDay">Mean-anomaly rate calibrated against JPL Horizons, if available.</param>
     public static KeplerOrbit ForSatellite(double aKm, double e, double argPeriDeg, double meanAnomalyDeg, double iDeg,
@@ -81,7 +81,7 @@ public sealed class KeplerOrbit : IOrbitModel
         const double d = Frames.Deg;
         double aAu = aKm / AuKm;
         double n = meanAnomalyRateDegPerDay is double rate ? rate * d : 2 * Math.PI / periodDays;
-        double apsisRate = apsisPeriodYears > 0 ? 2 * Math.PI / (apsisPeriodYears * AstroTime.DaysPerJulianYear) : 0;
+        double apsisRate = apsisPeriodYears is > 0 or < 0 ? 2 * Math.PI / (apsisPeriodYears * AstroTime.DaysPerJulianYear) : 0;
         double nodeRate = nodePeriodYears > 0 ? -2 * Math.PI / (nodePeriodYears * AstroTime.DaysPerJulianYear) : 0;
         if (iDeg > 90) { nodeRate = -nodeRate; apsisRate = -apsisRate; } // retrograde orbits precess the other way
         // sqrt(GM_planet) implied by Kepler's third law, used only for parabolic fallbacks.
