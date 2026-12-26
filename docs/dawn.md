@@ -23,10 +23,10 @@ Only for a reason: a new Windows, macOS or graphics card that needs it, or a fau
 ## How to change it
 
 1. Choose a commit. Take the branch of the stable Chrome (`chromium/<number>`, the third number of Chrome's version), not the newest commit.
-2. Make a branch `build-dawn` with nothing in it but the recipe as `.github/workflows/dawn.yml`, with the new `DAWN_COMMIT`. Pushing it starts the build: about 20 minutes for Windows, well over an hour for the Mac.
+2. Make a branch `build-dawn` with nothing in it but the recipe as `.github/workflows/dawn.yml`, with the new `DAWN_COMMIT`. Pushing it starts the build: about 20 to 40 minutes for Windows, 10 for the Mac.
    It uses no secrets and publishes nothing.
 3. Download the results of the run (`gh run download <run> -n dawn-win-x64`, `dawn-osx-arm64`, `dawn-licenses`, `dawn-source`), each into a new, empty folder. Compare each file with the `sums.txt` beside it.
-   The two `webgpu.h` must be the same.
+   The two `webgpu.h` must have the same text (`diff --strip-trailing-cr`; the line endings differ).
 4. Put the files into `native/dawn` and write the commit, the date and the sums into `SOURCE.md`.
 5. Run the bridge's tests:
 
