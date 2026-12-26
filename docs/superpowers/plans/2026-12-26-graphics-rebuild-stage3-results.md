@@ -81,3 +81,6 @@ The rings and Halley's Comet look good. One remark:
   - **Megaclite and Philophrosyne** are spelled right (SS-057). JPL's table has them wrong.
   - **24 inner moons** have their sizes, instead of 5 km for each (SS-055): 18 measured in pictures and 6 reckoned from the brightness, which the panel marks "(estimate)". `tools/mend_satellites.py` names the sources.
     For S/2009 S 2 no size was found; 0.2 km is taken from its neighbor S/2009 S 1.
+- **Jupiter's rings are fainter** (the owner, 2026-12-26: "too bright", all else good on both computers). In truth they are about a hundred thousand times fainter than Saturn's and could not be seen
+  at all beside the planet, so any strength is a choice. The brightest ring has now 25% of the light of a full ring (before 35%), and the two wide outer ones are much nearer to a veil. Neptune's are
+  as they were. The same in the old app, which paints them by the same rule (`RingSystem.Shine`).

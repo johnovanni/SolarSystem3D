@@ -718,12 +718,12 @@ public class RingRendererTests(ITestOutputHelper output)
     });
 
     [Fact]
-    public void JupiterAndNeptuneAreBrightenedAlikeAndJupiterMoreTowardTheSun() => TestApp.OnUiThread(() =>
+    public void JupiterAndNeptuneAreBrightenedAndJupiterMoreTowardTheSun() => TestApp.OnUiThread(() =>
     {
         var jupiter = new Scene(Jupiter, new DateTime(1979, 7, 10, 0, 0, 0, DateTimeKind.Utc));
         jupiter.Look(300_000, 40);
         double front = GlowAt(jupiter, 128_700);
-        Assert.Equal(255 * RingPaint.Brightened, front, 1.0);
+        Assert.Equal(255 * jupiter.Drawn.Rings.Shine.Brightest, front, 1.0);
         Assert.True(GlowAt(jupiter, 126_000) > 1.5 * GlowAt(jupiter, 150_000));
         // From the same height above the rings, with the Sun behind the camera and in front of it.
         jupiter.LookTowardTheSun(1_000_000, 176);

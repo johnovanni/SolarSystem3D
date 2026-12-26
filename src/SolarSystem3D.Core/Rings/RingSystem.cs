@@ -73,6 +73,9 @@ public sealed record RingSystem(string PlanetId, RingLook Look, IReadOnlyList<Ri
     /// <summary>What to say about the rings among the facts of the planet.</summary>
     public string Facts => LeftOut == "" ? About : $"{About} Not drawn: {LeftOut}.";
 
+    /// <summary>Of rings that are drawn far brighter than they are: the brightest of them, of white, and how much of the difference in thickness is seen (1: all of it; 0: all are alike). Chosen.</summary>
+    public (double Brightest, double Evened) Shine { get; init; } = (RingTone.Brightened, RingTone.Evened);
+
     /// <summary>The greatest optical depth in the table.</summary>
     public double GreatestTau { get; } = Bands.Select(b => b.Tau).Concat(Narrow.Select(r => r.Tau)).Max();
 

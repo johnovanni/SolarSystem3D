@@ -75,7 +75,7 @@ internal sealed class RingProfile
             float shade = (float)_shade[x];
             if (dust)
             {
-                float level = (float)RingPaint.Level(_tau[x], Rings.GreatestTau);
+                float level = (float)RingPaint.Level(Rings, _tau[x]);
                 for (int h = 0; h < heights; h++) to[2 * h + 1] = level;
             }
             else if (_at[x] >= 0)

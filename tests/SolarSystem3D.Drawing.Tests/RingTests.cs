@@ -98,7 +98,7 @@ public class RingTests(Drawn drawn, ITestOutputHelper output) : IClassFixture<Dr
         {
             double r = km + covers * ((k + 0.5) / parts - 0.5), tau = system.TauAt(r);
             if (system.Look == RingLook.AsTheyAre) light += system.ReflectivityAt(r) * RingLight.Bright(tau, sinSun, sinView, eye.Z >= 0 == toSun.Z >= 0) / parts;
-            else value += RingTone.Level(tau, system.GreatestTau) / parts;
+            else value += RingTone.Level(system, tau) / parts;
         }
         if (system.Look == RingLook.AsTheyAre) value = RingTone.OnScreen(RingTone.Exposure * light);
         return Math.Min(1, value * RingTone.Sunward(system.Look, phase));

@@ -1,6 +1,6 @@
 // The rings of a planet, reckoned dot by dot in their own plane: where the way through a dot meets it, how many km of ring that dot covers outward, and what is there. The light is that of RingLight,
 // and the values on the screen are those of RingTone. All lengths are the true km of the planet, however large it is drawn. The numbers are those of RingPainter.cs.
-struct Narrow { way : vec4f, what : vec4f }; // its middle distance, eccentricity, least and greatest width; cosine and sine of where it is nearest to the planet, thickness, how much light it sends back
+struct Narrow { way : vec4f, what : vec4f }; // its middle distance, eccentricity, least and greatest width; cosine and sine of where it is nearest to the planet, thickness, how much light it sends back (dust: its value on the screen)
 struct Rings {
     center : vec4f, // from the eye, km as drawn; w: how much larger than it is the planet is drawn
     axisX : vec4f,  // w: how far out the flat piece goes that the rings are painted on
@@ -10,8 +10,8 @@ struct Rings {
     sun : vec4f,    // the way to the Sun, there; w: how far in the piece goes
     color : vec4f,  // w: 0 as bright as they are, 1 thin and dark, 2 dust
     counts : vec4f, // bands, narrow rings, arcs; w: how wide a line is at least, in dots
-    more : vec4f,   // the greatest thickness, how far out the arcs are, whether there is a profile, how much farther away the rings are for what is behind them
-    bands : array<vec4f, 6>, // from, to, thickness, how much light it sends back
+    more : vec4f,   // not used, how far out the arcs are, whether there is a profile, how much farther away the rings are for what is behind them
+    bands : array<vec4f, 6>, // from, to, thickness, how much light it sends back (dust: its value on the screen)
     narrow : array<Narrow, 12>,
     arcs : array<vec4f, 8>,  // the middle and half the length, in radians
 };
@@ -116,7 +116,6 @@ fn againstSun(degrees : f32) -> f32 { // RingLight.AgainstSun
 }
 fn balls(angle : f32) -> f32 { return max(0.0, (sin(angle) + (pi - angle) * cos(angle)) / pi); }
 fn onScreen(light : f32) -> f32 { return select(pow(light, 1.0 / 2.2), 0.0, light <= 0.0); }
-fn level(tau : f32, greatest : f32) -> f32 { return select(0.35 * pow(tau / greatest, 0.25), 0.0, tau <= 0.0); }
 
 struct Point { @builtin(position) at : vec4f, @location(0) @interpolate(flat) i : u32 };
 
@@ -181,7 +180,7 @@ fn seen(p : Point) -> Seen {
             let b = g.bands[k];
             let c = part(km, covers, b.x, b.y);
             hides += c * hiddenBy(b.z, sinView);
-            if (look == 0.0) { light += c * b.w * bright(b.z, sinSun, sinView, lit); } else { value += c * level(b.z, g.more.x); }
+            if (look == 0.0) { light += c * b.w * bright(b.z, sinSun, sinView, lit); } else { value += c * b.w; }
         }
     }
     let toSun = 1.0 + 0.5 * log(againstSun(degrees(phase))) / log(10.0);
@@ -200,7 +199,7 @@ fn seen(p : Point) -> Seen {
         }
         let half_ = max(width, covers * g.counts.w) * 0.5;
         let c = part(km, covers, middle - half_, middle + half_) * open; // in the shadow there is nothing to see of it
-        var own = level(tau, g.more.x) * toSun;
+        var own = ring.what.w * toSun;
         if (look == 1.0) {
             let front = bright(tau, sinSun, sinView, true);
             own = onScreen(exposure * ring.what.w * select(select(0.25, clamp(bright(tau, sinSun, sinView, lit) / max(front, 1e-12), 0.25, 1.0), front > 0.0), 1.0, lit));

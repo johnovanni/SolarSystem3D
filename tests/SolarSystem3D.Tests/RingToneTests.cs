@@ -26,8 +26,27 @@ public class RingToneTests
         Assert.Equal(1 + 0.5 * Math.Log10(2200), RingTone.Sunward(RingLook.Brightened, 179), 6);
         Assert.Equal(1, RingTone.Sunward(RingLook.AsTheyAre, 0), 6);
         Assert.Equal(RingTone.OnScreen(0.1), RingTone.Sunward(RingLook.AsTheyAre, 179), 6);
-        Assert.Equal(0.35, RingTone.Wide(Of("599"), 128_700, 0.05, 0.3, true, 30).Value, 6);
-        Assert.Equal(1, RingTone.Wide(Of("599"), 128_700, 0.05, 0.3, true, 179.5).Value * 1.0 / Math.Min(1, 0.35 * RingTone.Sunward(RingLook.Brightened, 179.5)), 6);
+        var jupiter = Of("599");
+        double front = RingTone.Wide(jupiter, 128_700, 0.05, 0.3, true, 30).Value;
+        Assert.Equal(Math.Min(1, front * RingTone.Sunward(RingLook.Brightened, 179.5)), RingTone.Wide(jupiter, 128_700, 0.05, 0.3, true, 179.5).Value, 6);
+    }
+
+    /// <summary>
+    /// Jupiter's two outer rings reach over more than half the width of all of them and are the thinnest: as bright as Neptune's narrow ones they lay over the sky like a gray sheet (the owner, December 2026).
+    /// </summary>
+    [Fact]
+    public void JupitersWideRingsAreAFaintVeilAndNeptunesNarrowOnesStayAsTheyWere()
+    {
+        double At(string id, double km) => 255 * RingTone.Wide(Of(id), km, 0.05, 0.3, true, 30).Value;
+        double halo = At("599", 110_000), main = At("599", 125_000), edge = At("599", 128_700), amalthea = At("599", 150_000), thebe = At("599", 200_000);
+        Assert.InRange(edge, 55, 70);
+        Assert.InRange(main, 45, edge - 5);
+        Assert.InRange(halo, amalthea + 3, 30); // it was 53
+        Assert.InRange(amalthea, 14, 22); // it was 45
+        Assert.InRange(thebe, 6, 12); // it was 30, and with less it could not be found on the screen at all
+        var neptune = Of("899");
+        Assert.Equal(0.35, RingTone.Narrow(neptune, neptune.Narrow[^1], 0.5, 0.5, true, 30), 6);
+        Assert.Equal(255 * 0.35 * Math.Pow(1e-4 / 3e-3, 0.25), At("899", 42_000), 6);
     }
 
     [Fact]

@@ -141,6 +141,7 @@ public sealed class RingPainter : IPainter
     private void Write(Rings r, ViewCamera camera, Span<Vector4> to)
     {
         var system = r.System;
+        float Light(double tau, double reflectivity) => (float)(system.Look == RingLook.Brightened ? RingTone.Level(system, tau) : reflectivity);
         Vector3d Own(Vector3d v) => r.Turn.Transpose() * v;
         var eye = Own(camera.EyeKm - r.Km) * (1 / r.Scale);
         var sun = _light is { } light ? Own((light - r.Km).Normalized()) : Vector3d.Zero;
@@ -158,14 +159,14 @@ public sealed class RingPainter : IPainter
         to[5] = ViewCamera.To4(sun, Math.Max(0, inner - spare));
         to[6] = new((float)system.Color.Red, (float)system.Color.Green, (float)system.Color.Blue, (float)system.Look);
         to[7] = new(system.Bands.Count, system.Narrow.Count, arcs.Count, (float)r.LineDots);
-        to[8] = new((float)system.GreatestTau, (float)system.ArcRadiusKm, system.Profile is null ? 0 : 1, (float)Math.Min(UnderDots * dot / sinEye, UnderKm / far));
-        for (int k = 0; k < system.Bands.Count; k++) to[9 + k] = new((float)system.Bands[k].InnerKm, (float)system.Bands[k].OuterKm, (float)system.Bands[k].Tau, (float)system.Bands[k].Reflectivity);
+        to[8] = new(0, (float)system.ArcRadiusKm, system.Profile is null ? 0 : 1, (float)Math.Min(UnderDots * dot / sinEye, UnderKm / far));
+        for (int k = 0; k < system.Bands.Count; k++) to[9 + k] = new((float)system.Bands[k].InnerKm, (float)system.Bands[k].OuterKm, (float)system.Bands[k].Tau, Light(system.Bands[k].Tau, system.Bands[k].Reflectivity));
         for (int k = 0; k < system.Narrow.Count; k++)
         {
             var n = system.Narrow[k];
             var (sin, cos) = Math.SinCos(n.PeriapsisDegAt(r.JdTT) * Frames.Deg);
             to[9 + MostBands + 2 * k] = new((float)n.SemiMajorKm, (float)n.Eccentricity, (float)n.MinWidthKm, (float)n.MaxWidthKm);
-            to[10 + MostBands + 2 * k] = new((float)cos, (float)sin, (float)n.Tau, (float)n.Reflectivity);
+            to[10 + MostBands + 2 * k] = new((float)cos, (float)sin, (float)n.Tau, Light(n.Tau, n.Reflectivity));
         }
         for (int k = 0; k < arcs.Count; k++) to[9 + MostBands + 2 * MostNarrow + k] = new((float)(arcs[k].MiddleDeg(r.JdTT) * Frames.Deg), (float)(arcs[k].LengthDeg / 2 * Frames.Deg), 0, 0);
     }

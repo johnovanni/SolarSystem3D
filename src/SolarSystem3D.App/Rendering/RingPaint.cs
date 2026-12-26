@@ -25,7 +25,7 @@ internal static class RingPaint
     public static (double Hides, double Glows) At(RingSystem rings, double radiusKm, double sinSun, double sinView, bool lit)
     {
         double tau = rings.TauAt(radiusKm);
-        return (RingLight.Opacity(tau, sinView), rings.Look == RingLook.Brightened ? Level(tau, rings.GreatestTau) : Shade(rings, radiusKm) * Light(tau, sinSun, sinView, lit));
+        return (RingLight.Opacity(tau, sinView), rings.Look == RingLook.Brightened ? Level(rings, tau) : Shade(rings, radiusKm) * Light(tau, sinSun, sinView, lit));
     }
 
     /// <summary>The part of a wide ring's brightness on the screen that its place alone decides. The rest is <see cref="Light"/>: the two are multiplied.</summary>
@@ -37,7 +37,7 @@ internal static class RingPaint
     /// <summary>How many times brighter or darker a ring is on the screen, for the angle between the Sun and the camera: dust shines toward the Sun, and larger bodies show their night sides.</summary>
     public static double Sunward(RingLook look, double phaseDeg) => RingTone.Sunward(look, phaseDeg);
 
-    public static double Level(double tau, double greatest) => RingTone.Level(tau, greatest);
+    public static double Level(RingSystem rings, double tau) => RingTone.Level(rings, tau);
 
     /// <summary>How bright a narrow ring is on the screen, 0 to 1.</summary>
     public static double Narrow(RingSystem rings, NarrowRing ring, RingView view) => RingTone.Narrow(rings, ring, view.SinSun, view.SinView, view.Lit, view.PhaseDeg);

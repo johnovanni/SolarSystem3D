@@ -9,7 +9,7 @@ public static class RingTone
     /// <summary>What a ring that sends back all light would look like, against white on the screen. Chosen: the B ring is then a little brighter than Saturn's face, as in pictures.</summary>
     public const double Exposure = 2.7;
 
-    /// <summary>The brightest ring of a planet whose rings are drawn far brighter than they are, of white, seen from the front; and how the fainter ones are kept from vanishing beside it.</summary>
+    /// <summary>The brightest ring of a planet whose rings are drawn far brighter than they are, of white, seen from the front; and how the fainter ones are kept from vanishing beside it. Wide rings need less: see <see cref="RingSystem.Shine"/>.</summary>
     public const double Brightened = 0.35, Evened = 0.25;
 
     /// <summary>The arcs of Neptune, of white.</summary>
@@ -25,7 +25,7 @@ public static class RingTone
     public static double OnScreen(double light) => Math.Pow(Math.Max(light, 0), 1 / 2.2);
 
     /// <summary>How bright a ring of dust is, by how thick it is beside the thickest of its planet.</summary>
-    public static double Level(double tau, double greatest) => tau <= 0 ? 0 : Brightened * Math.Pow(tau / greatest, Evened);
+    public static double Level(RingSystem rings, double tau) => tau <= 0 ? 0 : rings.Shine.Brightest * Math.Pow(tau / rings.GreatestTau, rings.Shine.Evened);
 
     /// <summary>How many times brighter or darker a ring is on the screen, for the angle between the Sun and the camera: dust shines toward the Sun, and larger bodies show their night sides.</summary>
     public static double Sunward(RingLook look, double phaseDeg) => look switch
@@ -41,7 +41,7 @@ public static class RingTone
     public static (double Hides, double Value) Wide(RingSystem rings, double radiusKm, double sinSun, double sinView, bool lit, double phaseDeg)
     {
         double tau = rings.TauAt(radiusKm);
-        double value = rings.Look == RingLook.Brightened ? Level(tau, rings.GreatestTau) : OnScreen(Exposure * rings.ReflectivityAt(radiusKm) * RingLight.Bright(tau, sinSun, sinView, lit));
+        double value = rings.Look == RingLook.Brightened ? Level(rings, tau) : OnScreen(Exposure * rings.ReflectivityAt(radiusKm) * RingLight.Bright(tau, sinSun, sinView, lit));
         return (RingLight.Opacity(tau, sinView), Math.Min(1, value * Sunward(rings.Look, phaseDeg)));
     }
 
@@ -49,7 +49,7 @@ public static class RingTone
     public static double Narrow(RingSystem rings, NarrowRing ring, double sinSun, double sinView, bool lit, double phaseDeg)
     {
         double sunward = Sunward(rings.Look, phaseDeg);
-        if (rings.Look == RingLook.Brightened) return Math.Min(1, Level(ring.Tau, rings.GreatestTau) * sunward);
+        if (rings.Look == RingLook.Brightened) return Math.Min(1, Level(rings, ring.Tau) * sunward);
         double bright = RingLight.Bright(ring.Tau, sinSun, sinView, lit);
         if (rings.Look == RingLook.AsTheyAre) return Math.Min(1, OnScreen(Exposure * ring.Reflectivity * bright) * sunward);
         double front = RingLight.Bright(ring.Tau, sinSun, sinView, lit: true);
