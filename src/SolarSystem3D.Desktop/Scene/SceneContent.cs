@@ -69,6 +69,9 @@ internal sealed class SceneContent : IScene
     public IReadOnlyList<(CelestialBody Body, Ball Ball)> Balls => _balls;
     /// <summary>Those that are painted as globes, with a map if they have one. They are among the <see cref="Balls"/> too.</summary>
     public IReadOnlyList<(CelestialBody Body, GlobeSpec Spec, Globe Globe)> Globes => _globes;
+    /// <summary>The rings in the picture and whose they are, and what has to be said of how they are drawn.</summary>
+    public IReadOnlyList<(Planet Planet, Rings Rings)> Rings { get; private set; } = [];
+    public string RingNote { get; private set; } = "";
     public GlobeMaps Maps { get; }
     /// <summary>The Sun's picture for the date.</summary>
     public SunPicture Sun { get; }
@@ -148,6 +151,7 @@ internal sealed class SceneContent : IScene
         FindMoons();
         UpdateBalls();
         UpdateGlobes();
+        UpdateRings();
         UpdateSmallDots();
         UpdateLines();
     }
@@ -250,6 +254,12 @@ internal sealed class SceneContent : IScene
         Layers.SetGlobes([.. _globes.Select(g => g.Globe)]);
         Layers.SetLight(At(_system!.Sun));
         UpdateSunPicture();
+    }
+
+    private void UpdateRings()
+    {
+        (Rings, RingNote) = DrawsGlobes ? PlanetRings.Of(this) : ([], "");
+        Layers.SetRings([.. Rings.Select(r => r.Rings)]);
     }
 
     /// <summary>The body as it is drawn, for what it hides: the radius of its equator, its axis, and how much shorter it is from pole to pole. A plain ball is round.</summary>

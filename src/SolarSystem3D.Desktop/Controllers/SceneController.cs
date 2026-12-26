@@ -128,6 +128,7 @@ internal sealed class SceneController
         _drawn = drawn;
         _pictureTime += since.TotalSeconds;
         _vm.Missions.MapNote = _scene.BlackAreasInView?.MissingNote ?? "";
+        _vm.Missions.RingNote = _ringNote.At(_scene.RingNote, _pictureTime);
         _vm.SetSunPicture(_scene.Sun.Status, _scene.Sun.Credit);
         UpdateStatus();
         _worked += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -173,6 +174,19 @@ internal sealed class SceneController
         if (wanted != _namesNoteToCome) (_namesNoteToCome, _namesNoteSince) = (wanted, _pictureTime);
         if (wanted == "" || _pictureTime - _namesNoteSince >= 1) _vm.Missions.NamesNote = wanted;
     }
+
+    /// <summary>A note that comes, changes and goes only after a second, so that it does not flicker while a world turns or passes by.</summary>
+    private sealed class LateNote
+    {
+        private string _shown = "", _toCome = "";
+        private double _since;
+        public string At(string wanted, double now)
+        {
+            if (wanted != _toCome) (_toCome, _since) = (wanted, now);
+            return _shown = now - _since >= 1 ? wanted : _shown;
+        }
+    }
+    private readonly LateNote _ringNote = new();
 
     private void UpdateStatus()
     {

@@ -8,5 +8,14 @@
     <Border Background="#CC111827" CornerRadius="3" Padding="8,4" HorizontalAlignment="Left" IsVisible="{Binding Missions.NamesNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
       <TextBlock Text="{Binding Missions.NamesNote}" FontSize="13" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" />
     </Border>
+    <Border Background="#CC111827" CornerRadius="3" Padding="8,4" HorizontalAlignment="Left" IsVisible="{Binding Missions.RingNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding Missions.RingNote}" FontSize="13" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" />
+    </Border>
+    <Border Background="#CC111827" CornerRadius="3" Padding="8,4" HorizontalAlignment="Left" IsVisible="{Binding Missions.ShapeNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding Missions.ShapeNote}" FontSize="13" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" />
+    </Border>
+    <Border Background="#CC111827" CornerRadius="3" Padding="8,4" HorizontalAlignment="Left" IsVisible="{Binding Missions.LapseNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding Missions.LapseNote}" FontSize="13" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" />
+    </Border>
   </StackPanel>
 </UserControl>

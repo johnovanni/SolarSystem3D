@@ -12,6 +12,7 @@ using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Viewing;
 using SolarSystem3D.Desktop.Controllers;
 using SolarSystem3D.Desktop.Scene;
+using SolarSystem3D.Drawing;
 
 namespace SolarSystem3D.Desktop.Tests;
 
@@ -88,6 +89,23 @@ public class ControllerTests
         Assert.EndsWith("Tycho.", vm.Missions.NamesNote); // it does not flicker while the ground passes by
         For(0.1, null);
         Assert.Equal("", vm.Missions.NamesNote); // it goes at once
+    }
+
+    [Fact]
+    public void HowRingsAreDrawnIsSaidAfterASecondAndTakenBackAfterOne()
+    {
+        var (vm, scene, to) = Load();
+        scene.SetOrigin(scene.System!.Find("Uranus")!);
+        scene.Camera.Pose = ViewPose.At(40, 50, 260_000);
+        Wait(to, 0.9);
+        Assert.Equal("", vm.Missions.RingNote);
+        Wait(to, 0.3);
+        Assert.Equal(SolarSystem3D.Core.Rings.RingCatalog.For("799")!.Note, vm.Missions.RingNote);
+        scene.Camera.DistanceKm = 9e6;
+        Wait(to, 0.9);
+        Assert.NotEqual("", vm.Missions.RingNote);
+        Wait(to, 0.3);
+        Assert.Equal("", vm.Missions.RingNote);
     }
 
     [Fact]
