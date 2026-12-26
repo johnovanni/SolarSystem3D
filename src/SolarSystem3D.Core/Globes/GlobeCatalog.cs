@@ -47,12 +47,14 @@ public static class GlobeCatalog
             "New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology", hasBlackAreas: true),
         Make("501", "Io", "io", BodyRotations.Io,
             "Voyager and Galileo pictures. Color made from infrared, green and violet light: stronger than the eye would see. " +
-            "Io's volcanoes keep changing it, so it will not match this date exactly. The last 5° around the poles are filled in.", Usgs + "; NASA/JPL (Voyager, Galileo)"),
+            "Io's volcanoes keep changing it, so it will not match this date exactly. The last 5° around the poles are filled in. " +
+            "Some pictures are much sharper than others, with straight edges where they meet.", Usgs + "; NASA/JPL (Voyager, Galileo)"),
         Make("502", "Europa", "europa", BodyRotations.Europa,
             "Black-and-white pictures from Voyager and Galileo, some much sharper than others. A small area around the south pole was not pictured (black).",
             Usgs + "; NASA/JPL (Voyager, Galileo)"),
         Make("503", "Ganymede", "ganymede", BodyRotations.Ganymede,
-            "Voyager and Galileo pictures. Color made from infrared, green and violet light: not as the eye sees. Small areas near the poles were not pictured (black).",
+            "Voyager and Galileo pictures. Color made from infrared, green and violet light: not as the eye sees. " +
+            "Near the poles the gray areas have no color pictures, and small black ones were not pictured at all. The straight edges are where pictures meet.",
             Usgs + "; NASA/JPL (Voyager, Galileo)"),
         Make("504", "Callisto", "callisto", BodyRotations.Callisto,
             "Black-and-white pictures from Voyager and Galileo, some much sharper than others. A small area near the south pole was not pictured (black).",

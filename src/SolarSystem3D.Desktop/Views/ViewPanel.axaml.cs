@@ -4,6 +4,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using SolarSystem3D.Core.Globes;
 
 namespace SolarSystem3D.Desktop.Views;
 
@@ -15,6 +16,7 @@ public sealed partial class ViewPanel : UserControl
     public ViewPanel()
     {
         InitializeComponent();
+        SunLimit.Text = $"The Sun stops at ×{GlobeLayers.StarScaleCap:0}: any larger would soon cover the planets near it.";
         AddHandler(PointerReleasedEvent, (_, _) => Dispatcher.UIThread.Post(() => Done?.Invoke()), RoutingStrategies.Bubble, handledEventsToo: true);
     }
 
@@ -36,4 +38,12 @@ public sealed class PowerOfTen : IValueConverter
     public static PowerOfTen Instance { get; } = new();
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is double v and > 0 ? Math.Log10(v) : 0.0;
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => value is double v ? Math.Pow(10, v) : 1.0;
+}
+
+/// <summary>Whether the Sun is drawn less enlarged than the rest.</summary>
+public sealed class PastTheSunsLimit : IValueConverter
+{
+    public static PastTheSunsLimit Instance { get; } = new();
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is double v && Math.Round(v) > GlobeLayers.StarScaleCap;
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }

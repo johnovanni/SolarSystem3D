@@ -64,4 +64,62 @@ public class OrbitLineTests(ITestOutputHelper output)
             Assert.InRange(corner, 0, 4);
         }
     }
+
+    /// <summary>How far the line leaves the orbit, seen from the Sun, in degrees. A line of many times the pieces is the orbit here.</summary>
+    private static double FarthestOff(IReadOnlyList<Vector3d> line, IReadOnlyList<Vector3d> orbit)
+    {
+        double most = 0;
+        foreach (var place in orbit)
+        {
+            double nearest = double.PositiveInfinity;
+            for (int k = 0; k + 1 < line.Count; k++)
+            {
+                Vector3d from = line[k], piece = line[k + 1] - from;
+                double part = Math.Clamp(Vector3d.Dot(place - from, piece) / piece.LengthSquared, 0, 1);
+                nearest = Math.Min(nearest, (from + piece * part - place).Length);
+            }
+            most = Math.Max(most, nearest / place.Length);
+        }
+        return most / Frames.Deg;
+    }
+
+    /// <summary>
+    /// The owner saw a comet's line with sharp corners from beside the Sun (2026-12-26): its last piece went from 1 AU straight to 60. A line of 96 pieces is to be as near to its orbit as a circle of 96 pieces
+    /// is to a round one, seen from the Sun: 0.03 degrees, a dot and a half in the app's window.
+    /// </summary>
+    [Theory]
+    [InlineData(0.006, 1.0)] // C/2026 A1 (MAPS)
+    [InlineData(0.325, 0.9981)] // C/2026 P3 (SWAN)
+    [InlineData(0.673, 1.008)] // C/2026 W1 (Sun-Gao)
+    [InlineData(0.668, 0.9564)] // C/2026 X2-B (Liao-Gao), all of its ellipse
+    [InlineData(0.575, 0.9679)] // Halley's Comet
+    [InlineData(0.33, 0.85)] // Encke's Comet
+    [InlineData(5, 3)]
+    [InlineData(2.5, 0.1)]
+    public void ACometsLineIsRoundSeenFromTheSun(double q, double e)
+    {
+        var orbit = KeplerOrbit.FromPerihelion(q, e, 80, 40, 50, 2_461_400);
+        var line = orbit.SamplePath(2_461_401, 96, 60);
+        double off = FarthestOff(line, orbit.SamplePath(2_461_401, 6000, 60));
+        output.WriteLine($"q {q}, e {e}: {line.Count} places, {off:F3} degrees off");
+        Assert.InRange(off, 0, 0.035);
+        Assert.InRange(line.Count, 45, 400);
+    }
+
+    /// <summary>The line of the selected comet, which is led through it.</summary>
+    [Theory]
+    [InlineData(0.325, 0.9981)]
+    [InlineData(0.668, 0.9564)]
+    [InlineData(0.05, 0.9997)]
+    public void TheSelectedCometsLineIsRoundSeenFromTheSun(double q, double e)
+    {
+        var orbit = KeplerOrbit.FromPerihelion(q, e, 80, 40, 50, 2_461_400);
+        foreach (double days in new[] { -300.0, -20, 0, 114 })
+        {
+            var line = OrbitLine.Around(orbit, 2_461_400 + days, 720);
+            double off = FarthestOff(line, orbit.SamplePath(2_461_401, 6000, 60));
+            output.WriteLine($"q {q}, e {e}, {days} days: {line.Count} places, {off:F3} degrees off");
+            Assert.InRange(off, 0, 0.035);
+        }
+    }
 }

@@ -256,6 +256,14 @@ public class MainWindowTests
         Assert.Equal((false, 1), (names.IsChecked, Math.Round(size.Value, 6)));
         Assert.Contains("Body size ×10", panel.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
 
+        // The Sun is drawn no more than ten times as large. The panel says so as soon as that shows.
+        var limit = panel.Find<TextBlock>("SunLimit");
+        Assert.False(limit.IsVisible);
+        display.BodyScale = 11;
+        Assert.True(limit.IsVisible);
+        Assert.Contains($"×{GlobeLayers.StarScaleCap}", limit.Text);
+        display.BodyScale = 10;
+
         // A click on it is not one on the picture, and gives the keyboard back.
         double distance = window.Content3D.Camera.DistanceKm;
         var on = names.TranslatePoint(new(8, names.Bounds.Height / 2), window)!.Value;

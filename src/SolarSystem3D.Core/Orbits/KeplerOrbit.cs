@@ -127,12 +127,13 @@ public sealed class KeplerOrbit : IOrbitModel
         var rot = RotationAt(jdTT);
         // All of an ellipse, after even turns: its far end is as round as the end at the Sun.
         if (IsClosed && SemiMajorAxis * (1 + Eccentricity) <= maxRadiusAu)
-            return [.. OrbitLine.EvenTurns(Eccentricity, segments).Select(around => rot * new Vector3d(SemiMajorAxis * (Math.Cos(around) - Eccentricity), SemiMajorAxis * Math.Sqrt((1 - Eccentricity) * (1 + Eccentricity)) * Math.Sin(around), 0))];
-        var curve = Conic.SamplePlaneCurve(PeriapsisDistance, Eccentricity, segments, maxRadiusAu, out _);
-        var list = new Vector3d[curve.Count];
-        for (int k = 0; k < curve.Count; k++)
-            list[k] = rot * new Vector3d(curve[k].x, curve[k].y, 0);
-        return list;
+        {
+            double a = SemiMajorAxis, narrow = Math.Sqrt((1 - Eccentricity) * (1 + Eccentricity));
+            return OrbitLine.Rounded([.. OrbitLine.EvenTurns(Eccentricity, segments)], around => rot * new Vector3d(a * (Math.Cos(around) - Eccentricity), a * narrow * Math.Sin(around), 0), segments);
+        }
+        double p = PeriapsisDistance * (1 + Eccentricity);
+        return OrbitLine.Rounded([.. Conic.SamplePlaneCurve(PeriapsisDistance, Eccentricity, segments, maxRadiusAu, out _).Select(place => Math.Atan2(place.y, place.x))],
+            from => rot * (new Vector3d(Math.Cos(from), Math.Sin(from), 0) * (p / (1 + Eccentricity * Math.Cos(from)))), segments);
     }
 
     public OrbitSummary Describe(double jdTT) => new(

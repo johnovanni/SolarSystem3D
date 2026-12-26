@@ -84,6 +84,36 @@ public static class OrbitLine
     }
 
     /// <summary>
+    /// A line through places of an orbit, with more between two of them wherever the piece would leave the orbit by too much for a camera near the Sun. A comet's line needs that: places after even angles lie at
+    /// 1 AU and then at 60, and from beside the Sun the last piece makes a sharp corner.
+    /// </summary>
+    /// <param name="angles">The first places, in order.</param>
+    /// <param name="at">The place at an angle, from the Sun or the planet.</param>
+    /// <param name="pieces">Seen from the Sun, no piece is farther off than those of a circle of so many.</param>
+    internal static IReadOnlyList<Vector3d> Rounded(IReadOnlyList<double> angles, Func<double, Vector3d> at, int pieces)
+    {
+        var line = new List<Vector3d>(2 * angles.Count);
+        if (angles.Count == 0) return line;
+        double off = Math.Tau / pieces * (Math.Tau / pieces) / 8;
+        line.Add(at(angles[0]));
+        for (int k = 1; k < angles.Count; k++) Go(angles[k - 1], line[^1], angles[k], at(angles[k]), 12);
+        return line;
+
+        void Go(double fromAngle, Vector3d from, double toAngle, Vector3d to, int halvings)
+        {
+            double angle = (fromAngle + toAngle) / 2;
+            var middle = at(angle);
+            var piece = to - from;
+            if (halvings > 0 && Vector3d.Cross(middle - from, piece).Length > off * middle.Length * piece.Length)
+            {
+                Go(fromAngle, from, angle, middle, halvings - 1);
+                Go(angle, middle, toAngle, to, halvings - 1);
+            }
+            else line.Add(to);
+        }
+    }
+
+    /// <summary>
     /// The eccentric anomalies of an ellipse, from one far end round to it again, between which its line turns by equal angles: close together at both ends, and far apart on the sides, which are nearly straight.
     /// </summary>
     internal static IEnumerable<double> EvenTurns(double e, int count)

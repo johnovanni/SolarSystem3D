@@ -9,7 +9,8 @@
       <CheckBox x:Name="Air" Content="Earth's air" IsChecked="{Binding Display.ShowEarthAir}" MinHeight="28" FontSize="13" />
       <TextBlock Text="{Binding Display.BodyScale, StringFormat='Body size ×{0:0}'}" FontSize="13" Margin="0,6,0,0" />
       <Slider x:Name="BodySize" Minimum="0" Maximum="3" SmallChange="0.05" LargeChange="0.5" Value="{Binding Display.BodyScale, Converter={x:Static views:PowerOfTen.Instance}}"
-              AutomationProperties.Name="Body size" ToolTip.Tip="Exaggerate planet and moon sizes (1 = true scale). The Sun is capped at ×10." />
+              AutomationProperties.Name="Body size" ToolTip.Tip="Exaggerate planet and moon sizes (1 = true scale). The Sun stops at ×10." />
+      <TextBlock x:Name="SunLimit" Classes="muted" TextWrapping="Wrap" Margin="0,0,0,4" IsVisible="{Binding Display.BodyScale, Converter={x:Static views:PastTheSunsLimit.Instance}}" />
       <TextBlock x:Name="MapOf" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,2" IsVisible="False" />
       <TextBlock x:Name="MapCaption" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
       <TextBlock x:Name="MapCredit" Classes="muted" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="False" />
