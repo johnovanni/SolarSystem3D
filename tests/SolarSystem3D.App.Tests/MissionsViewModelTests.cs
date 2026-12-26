@@ -569,14 +569,16 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         Assert.Equal("Next: Pale Blue Dot photo", missions.Message!.Title);
     }
 
-    /// <summary>With planets drawn too large the craft can be inside one. A note gives the number as the slider shows it, or with decimals where that would be 1.</summary>
+    /// <summary>With planets drawn too large the craft can be inside one. A note gives the number as the slider shows it, or with two decimals where that would be 1.</summary>
     [Theory]
     [InlineData(1, "")]
     [InlineData(1.003, "")]
-    [InlineData(1.12, "1.12 times")]
-    [InlineData(1.4, "1.4 times")]
-    [InlineData(1.5, "2 times")]
-    [InlineData(9.6, "10 times")]
+    [InlineData(1.04, "1.04 times")]
+    [InlineData(1.12, "1.1 times")]
+    [InlineData(1.5, "1.5 times")]
+    [InlineData(9.6, "9.6 times")]
+    [InlineData(9.96, "10 times")]
+    [InlineData(12.4, "12 times")]
     [InlineData(1000, "1000 times")]
     public void ANoteSaysHowMuchTooLargeThePlanetsAre(double scale, string times)
     {

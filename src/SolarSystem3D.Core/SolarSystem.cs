@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Missions;
@@ -8,7 +9,7 @@ namespace SolarSystem3D.Core;
 /// The collection of all simulated bodies. <see cref="Update"/> recomputes every position for a given
 /// instant, updating parents before their satellites.
 /// </summary>
-public sealed class SolarSystem
+public sealed partial class SolarSystem
 {
     private readonly List<CelestialBody> _majorBodies = new();   // Sun, planets, dwarf planets, moons (ordered by depth)
     private readonly List<CelestialBody> _smallBodies = new();   // asteroids and comets (all heliocentric)
@@ -187,10 +188,28 @@ public sealed class SolarSystem
         text = text.Trim();
         return AllBodies
             .Where(b => b.Name.Contains(text, StringComparison.OrdinalIgnoreCase) || b.Id == text)
-            .OrderBy(b => b.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
-            .ThenBy(b => b.Kind)
+            .OrderBy(HowFar)
+            .ThenBy(b => b.Kind == BodyKind.Comet ? BodyKind.Asteroid : b.Kind)
+            .ThenByDescending(b => b.Kind) // of an asteroid and a comet of the same name the comet is better known: Halley, Encke
             .Take(max);
+
+        int HowFar(CelestialBody b)
+        {
+            string name = NameAlone(b.Name);
+            return b.Id == text || name.Equals(text, StringComparison.OrdinalIgnoreCase) ? 0
+                : name.StartsWith(text, StringComparison.OrdinalIgnoreCase) || b.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+        }
     }
+
+    /// <summary>A name without its numbers: Halley for 1P/Halley and for 2688 Halley (1982 HG1), Hale-Bopp for C/1995 O1 (Hale-Bopp).</summary>
+    internal static string NameAlone(string name)
+    {
+        var match = BareName().Match(name);
+        return match.Success ? match.Groups.Values.Skip(1).First(g => g.Success).Value : name;
+    }
+
+    [GeneratedRegex(@"^\d+[PDI](?:-\w+)?/(.+)$|^\d+ (.+?)(?: \(.+\))?$|^[A-Z]/.+ \((.+)\)$|^\((.+)\)$")]
+    private static partial Regex BareName();
 
     /// <summary>Recomputes all positions for the given TT Julian date.</summary>
     public void Update(double jdTT)

@@ -164,7 +164,7 @@ public class MissionTextTests
         missions.LeaveCommand.Execute(null);
         Assert.False(vm.IsCraftSelected);
         Assert.False(missions.CanGoBack);
-        Assert.Equal("Click an object in the view, or search above.", vm.SelectedType);
+        Assert.Equal("Click an object in the view, or search for one.", vm.SelectedType);
     }
 
     /// <summary>Back only selects the craft while a mission view is on, as the user may have turned it. From another body it also goes there.</summary>

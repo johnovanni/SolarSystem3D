@@ -46,7 +46,11 @@ public sealed partial class MainViewModel : ObservableObject
         Clock.PropertyChanged += OnClockChanged;
         Missions = new MissionsViewModel(this);
         // Venus's map note depends on "Feature names" (GlobeSpec.CaptionFor).
-        Display.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(DisplayOptions.LabelFeatures)) RefreshInfo(); };
+        Display.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(DisplayOptions.LabelFeatures)) RefreshInfo();
+            if (e.PropertyName == nameof(DisplayOptions.BodyScale)) OnPropertyChanged(nameof(BodyScaleText));
+        };
     }
 
     public SimulationClock Clock { get; } = new();
@@ -54,6 +58,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>The mission that is on, if any: its timeline, messages, automatic speed and view.</summary>
     public MissionsViewModel Missions { get; }
+
+    /// <summary>How many times larger than it is a body is drawn, as the panel says it.</summary>
+    public string BodyScaleText => Times(Display.BodyScale);
+
+    /// <summary>A number of times: 1.5, 12.</summary>
+    internal static string Times(double scale) => scale.ToString(scale < 10 ? "0.#" : "0", Inv);
 
     /// <summary>The bodies, once loaded.</summary>
     internal SolarSystem? System => _system;
@@ -219,7 +229,7 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<CelestialBody> SearchResults { get; } = new();
     public ObservableCollection<InfoRow> InfoRows { get; } = new();
     public string SelectedTitle => SelectedBody?.Name ?? "Nothing selected";
-    public string SelectedType => (IsCraftSelected ? Missions.Current?.FlownBy : SelectedBody?.TypeDescription) ?? "Click an object in the view, or search above.";
+    public string SelectedType => (IsCraftSelected ? Missions.Current?.FlownBy : SelectedBody?.TypeDescription) ?? "Click an object in the view, or search for one.";
 
     /// <summary>Whether the panel is about the spacecraft of the mission that is on.</summary>
     public bool IsCraftSelected => SelectedBody is Spacecraft;
@@ -228,8 +238,13 @@ public sealed partial class MainViewModel : ObservableObject
     {
         SearchResults.Clear();
         if (_system is null) return;
-        foreach (var b in _system.Search(value, 60)) SearchResults.Add(b);
+        foreach (var b in _system.Search(value, MostSearchResults)) SearchResults.Add(b);
     }
+
+    public const int MostSearchResults = 60;
+
+    /// <summary>Other catalogs are there: what was found in the old ones is no longer in the scene.</summary>
+    internal void SearchAgain() => OnSearchTextChanged(SearchText);
 
     partial void OnSelectedSearchResultChanged(CelestialBody? value)
     {
@@ -316,14 +331,14 @@ public sealed partial class MainViewModel : ObservableObject
         {
             double d = (position - earth.PositionAt(jd)).Length;
             double lightMin = d * AuKm / 299_792.458 / 60;
-            rows.Add(("Distance from Earth", Au(d)));
-            rows.Add(("Light time from Earth", lightMin < 120 ? $"{lightMin:F1} min" : $"{lightMin / 60:F2} h"));
+            if (b.Parent != earth) rows.Add(("Distance from Earth", Au(d))); // for the Moon it is there already
+            rows.Add(("Light time from Earth", lightMin < 1 ? $"{lightMin * 60:F1} s" : lightMin < 120 ? $"{lightMin:F1} min" : $"{lightMin / 60:F2} h"));
         }
         if (b is not Star)
         {
             double lon = Frames.NormalizeDegrees(Math.Atan2(position.Y, position.X) / Frames.Deg);
             double lat = Math.Asin(position.Z / Math.Max(position.Length, 1e-30)) / Frames.Deg;
-            rows.Add(("Heliocentric ecl. lon / lat", $"{lon:F3}° / {lat:+0.000;-0.000}°"));
+            rows.Add(("Heliocentric ecl. lon / lat", $"{lon:F3}° / {lat:+0.000;-0.000;0.000}°"));
         }
 
         string radius = b.RadiusKm < 1 ? string.Create(Inv, $"{b.RadiusKm:0.00} km") : $"{b.RadiusKm:N1} km";

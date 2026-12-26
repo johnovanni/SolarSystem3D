@@ -170,7 +170,7 @@
                                 <StackPanel>
                                     <CheckBox Content="Ecliptic grid (AU rings)" IsChecked="{Binding Display.ShowEclipticGrid}"/>
                                     <TextBlock Margin="0,6,0,0">
-                                        <Run Text="Body size ×"/><Run Text="{Binding Display.BodyScale, StringFormat={}{0:0}, Mode=OneWay}"/>
+                                        <Run Text="Body size ×"/><Run Text="{Binding BodyScaleText, Mode=OneWay}"/>
                                     </TextBlock>
                                     <Slider Minimum="0" Maximum="3" SmallChange="0.05" LargeChange="0.5"
                                             Value="{Binding Display.BodyScale, Converter={StaticResource Log10}}"

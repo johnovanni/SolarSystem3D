@@ -386,7 +386,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private string _depthNote = "";
 
     /// <summary>
-    /// With "Body size" above 1 a planet can be so large that a craft in flight is inside it. The number is as the slider shows it, but with decimals where that would be 1.
+    /// With "Body size" above 1 a planet can be so large that a craft in flight is inside it. The number is as the slider shows it, but with two decimals where that would be 1.
     /// What is said depends on the state: a craft on the ground is on the larger planet's ground, and one in orbit is not shown.
     /// </summary>
     public string SizeNote
@@ -394,7 +394,8 @@ public sealed partial class MissionsViewModel : ObservableObject
         get
         {
             double scale = _main.Display.BodyScale;
-            string times = scale.ToString(scale < 1.5 ? "0.##" : "0", CultureInfo.InvariantCulture);
+            string times = MainViewModel.Times(scale);
+            if (times == "1") times = scale.ToString("0.##", CultureInfo.InvariantCulture);
             if (!IsOn || times == "1") return "";
             if (SmallWorldNear is { } near)
                 return $"{near} is drawn {times} times too large" + State switch
