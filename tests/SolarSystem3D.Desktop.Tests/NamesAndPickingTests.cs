@@ -39,6 +39,19 @@ public class NamesAndPickingTests
         Assert.Equal(names.Count, names.Select(n => n.Text).Distinct().Count());
     }
 
+    [Theory]
+    [InlineData("1P/Halley"), InlineData("2 Pallas"), InlineData("433 Eros")]
+    public void ASmallBodyInTheMiddleHasItsName(string name)
+    {
+        var (system, scene, options) = SceneContentTests.Load(1500, 900);
+        options.LabelAsteroids = options.LabelComets = true;
+        SceneContentTests.LookAt(scene, system.Find(name)!, 0.5);
+        scene.Update(Date);
+        Assert.Equal(14, Names(scene).Single(n => n.Text == name).Size); // once, and larger than the others
+        scene.Selected = scene.Origin;
+        Assert.Equal(13, Names(scene).Single(n => n.Text == name).Size);
+    }
+
     [Fact]
     public void ANameIsBesideItsBody()
     {

@@ -73,6 +73,7 @@ internal sealed class NameLayer : Control
         var view = new View(scene);
 
         if (scene.Selected is { } selected && view.Visible(scene.At(selected), 20) is { } s) Add(selected.Name, s, Palette.Selection, 13, always: true);
+        if (scene.Origin is Asteroid or Comet) Label(scene.Origin, Palette.SmallBodyLabel, 14, always: true);
         if (options.LabelPlanets)
         {
             Label(system.Sun, Palette.PlanetLabel, 13, always: true);
@@ -112,7 +113,7 @@ internal sealed class NameLayer : Control
 
         void LabelMost(IEnumerable<CelestialBody> bodies, int most, CoreRgb color)
         {
-            foreach (var body in bodies) if (Label(body, color, 11) && --most == 0) return;
+            foreach (var body in bodies) if (body != scene.Origin && Label(body, color, 11) && --most == 0) return;
         }
 
         bool Label(CelestialBody body, CoreRgb color, double size, bool always = false) => body != scene.Selected && view.Visible(scene.At(body)) is { } at && Add(body.Name, at, color, size, always);

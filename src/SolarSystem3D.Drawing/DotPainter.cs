@@ -46,8 +46,8 @@ public sealed class DotPainter : IPainter
     {
         _card = card;
         using var shader = card.MakeShader("common", "dots");
-        _place = card.MakePipeline(shader, "place", "fragment", over: true, CompareFunction.Greater, writesDepth: false);
-        _orbit = card.MakePipeline(shader, "orbit", "fragment", over: true, CompareFunction.Greater, writesDepth: false);
+        _place = card.MakePipeline(shader, "place", "fragment", over: true, CompareFunction.Greater, writesDepth: true);
+        _orbit = card.MakePipeline(shader, "orbit", "fragment", over: true, CompareFunction.Greater, writesDepth: true);
     }
 
     /// <summary>Whether the card can move a body: on a closed orbit that does not turn itself and is not too long. The others need their places from Core.</summary>

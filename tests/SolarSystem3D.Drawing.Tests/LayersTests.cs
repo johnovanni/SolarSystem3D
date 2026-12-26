@@ -46,4 +46,24 @@ public class LayersTests
         Assert.Equal(first.Dots, second.Dots);
         Assert.Equal((2, 1), (layers.Dots.Count, layers.Lines.Count));
     }
+
+    /// <summary>With 200,000 asteroids every orbit would be under dots otherwise, also one that passes in front of them.</summary>
+    [Theory]
+    [InlineData(1, true), InlineData(-1, false)]
+    public void ALineInFrontOfADotIsSeenAndOneBehindIsNot(int side, bool seen)
+    {
+        var layers = new Layers();
+        var camera = new ViewCamera { DistanceKm = 6 * AuKm }; // on the side of +X
+        layers.SetPlaces(1, [Vector3d.Zero], new(250, 0, 0), 20);
+        layers.SetLine(2, [new(side * 0.1 * AuKm, -AuKm, 0), new(side * 0.1 * AuKm, AuKm, 0)], new(0, 0, 250), 3);
+        using var card = GraphicsCard.Open();
+        layers.Open(card);
+        using var target = new PictureTarget(card, 401, 301);
+        using (var frame = new Frame(card, target, camera, Drawn.J2000)) layers.Draw(frame);
+        byte[] dots = target.Read();
+        layers.Close();
+        (byte Red, byte Blue) At(int x) => (dots[(150 * 401 + x) * 4], dots[(150 * 401 + x) * 4 + 2]);
+        Assert.Equal(seen ? ((byte)0, (byte)250) : ((byte)250, (byte)0), At(200));
+        Assert.Equal((0, 250), At(170)); // beside the dot
+    }
 }

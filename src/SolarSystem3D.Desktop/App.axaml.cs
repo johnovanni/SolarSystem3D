@@ -23,6 +23,13 @@ public sealed class App : Application
                 base.OnFrameworkInitializationCompleted();
                 return;
             }
+            if (Program.Snapshot is { } snapshot)
+            {
+                desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                Dispatcher.UIThread.Post(async () => desktop.Shutdown(await Snapshot.RunAsync(snapshot, Snapshot.Window(snapshot))));
+                base.OnFrameworkInitializationCompleted();
+                return;
+            }
             Dispatcher.UIThread.UnhandledException += (_, e) =>
             {
                 e.Handled = true;

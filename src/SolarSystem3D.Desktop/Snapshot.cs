@@ -1,0 +1,142 @@
+using System.Diagnostics;
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media.Imaging;
+using Avalonia.Rendering.Composition;
+using SolarSystem3D.App.Simulation;
+using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Diagnostics;
+
+namespace SolarSystem3D.Desktop;
+
+/// <summary><c>--snapshot</c>: draws one view into a PNG file and quits, as the app for Windows does. See <see cref="SnapshotOptions"/>. The window opens where no screen is.</summary>
+internal static class Snapshot
+{
+    private const double HeightFraction = 0.7, NarrowDeg = 5, WideDeg = 45;
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);
+
+    /// <summary>The options that wait for a later stage of the rebuild.</summary>
+    private static string? NotYet(SnapshotOptions o) => o switch
+    {
+        { MissionId: not null } => "--mission",
+        { Names: true } => "--names",
+        _ => null,
+    };
+
+    /// <summary>Reads the command line. A mistake is written beside the picture that was asked for, and to the console.</summary>
+    /// <returns>Null after a mistake: the exit code is then 1.</returns>
+    public static SnapshotOptions? Read(IReadOnlyList<string> args)
+    {
+        try
+        {
+            var options = SnapshotOptions.Parse(args);
+            if (NotYet(options) is { } flag) throw new FormatException($"This version of the app cannot do {flag} yet.");
+            return options;
+        }
+        catch (FormatException x)
+        {
+            Tell(SnapshotOptions.ReportPathOf(args), x.Message);
+            return null;
+        }
+    }
+
+    public static MainWindow Window(SnapshotOptions o)
+    {
+        var window = new MainWindow(new CatalogStore(o.CatalogFolder)) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
+        var work = window.Screens.Primary is { } screen ? screen.WorkingArea.ToRect(screen.Scaling).Size : new Size(1500, 900);
+        (window.Width, window.Height) = o.Size ?? (work.Width, work.Height);
+        var all = window.Screens.All.Aggregate(new PixelRect(), (sum, s) => sum.Union(s.Bounds));
+        window.Position = new(all.Right + 200, all.Bottom + 200);
+        return window;
+    }
+
+    /// <summary>Draws the view, saves it and gives the exit code. A mistake goes to the report beside the picture.</summary>
+    public static async Task<int> RunAsync(SnapshotOptions o, MainWindow window)
+    {
+        try
+        {
+            if (File.Exists(o.ReportPath)) File.Delete(o.ReportPath); // nothing from an earlier run
+            string? failed = null;
+            window.View.Failed += message => failed = message;
+            window.ShowPlainly();
+            window.Show();
+            var clock = Stopwatch.StartNew();
+            async Task Until(Func<bool> so, string what)
+            {
+                while (!so())
+                {
+                    if ((failed ?? window.LoadError) is { } why) throw new InvalidOperationException(why);
+                    if (clock.Elapsed > Patience) throw new TimeoutException($"Waited {Patience.TotalSeconds:0} seconds for {what}.");
+                    await Task.Delay(20);
+                }
+            }
+            await Until(() => window.Vm.IsLoaded, "the catalogs");
+            var (vm, controller) = (window.Vm, window.Controller);
+            vm.Clock.IsRunning = false;
+            vm.Clock.Utc = o.Utc;
+            if (o.BodySize is { } larger) vm.Display.BodyScale = larger;
+            var system = window.Content3D.System!;
+            var body = system.Find(o.Body) ?? system.AllBodies.FirstOrDefault(b => b.Id == o.Body) ?? throw new ArgumentException($"No body named \"{o.Body}\".");
+            vm.SelectedBody = o.Select ? body : null;
+
+            int pictures = 0;
+            window.View.AfterPicture += () => pictures++;
+            await Until(() => pictures > 0, "a picture"); // the view has its size now
+            controller.PlaceCamera(body, o.View, HeightFraction, o.FieldOfView ?? (o.DistanceKm is null ? NarrowDeg : WideDeg), o.DistanceKm);
+            pictures = 0;
+            await Until(() => pictures > 2, "a picture");
+            if (o.Bench) await BenchAsync(o, window);
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(o.OutputPath))!);
+            await SaveAsync(window, o.OutputPath);
+            return 0;
+        }
+        catch (Exception x)
+        {
+            Tell(o.ReportPath, x is ArgumentException or TimeoutException or InvalidOperationException ? x.Message : x.ToString());
+            return 1;
+        }
+    }
+
+    /// <summary>The window draws itself into a file, with what the card drew; the screen is not read.</summary>
+    public static async Task SaveAsync(Window window, string file)
+    {
+        var visual = ElementComposition.GetElementVisual(window)!;
+        using var picture = await visual.Compositor.CreateCompositionVisualSnapshot(visual, window.RenderScaling);
+        picture.Save(file, PngBitmapEncoderOptions.Default);
+    }
+
+    /// <summary>With the clock at a month a second, for three seconds.</summary>
+    private static async Task BenchAsync(SnapshotOptions o, MainWindow window)
+    {
+        var (clock, view) = (window.Vm.Clock, window.View);
+        clock.Rate = TimeRate.All.MinBy(r => Math.Abs(r.SecondsPerSecond - 30 * 86400))!;
+        clock.IsRunning = true;
+        await Task.Delay(500);
+        window.Controller.TakeWork();
+        int count = 0;
+        void Count() => count++;
+        view.AfterPicture += Count;
+        var time = Stopwatch.StartNew();
+        await Task.Delay(3000);
+        double seconds = time.Elapsed.TotalSeconds, work = window.Controller.TakeWork();
+        view.AfterPicture -= Count;
+        (clock.IsRunning, clock.Utc) = (false, o.Utc);
+        await Task.Delay(200);
+        File.WriteAllText(o.ReportPath, string.Create(CultureInfo.InvariantCulture,
+            $"Benchmark: {o.Body}, {count / seconds:0.0} pictures a second at {clock.Rate.Name}, {work:0.0} ms of work each, {view.Bounds.Width * window.RenderScaling:0} x {view.Bounds.Height * window.RenderScaling:0} dots, {(view.CopiesPictures ? "copied" : "shared")}\n"));
+    }
+
+    private static void Tell(string? report, string message)
+    {
+        string text = "Snapshot failed: " + message + Environment.NewLine;
+        Console.Error.Write(text);
+        if (report is null) return;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(report))!);
+            File.WriteAllText(report, text);
+        }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { } // the exit code still says it
+    }
+}

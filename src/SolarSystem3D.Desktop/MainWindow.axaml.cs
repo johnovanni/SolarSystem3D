@@ -47,11 +47,17 @@ public sealed partial class MainWindow : Window
         {
             View.Focus();
             try { await (load ?? Controller.LoadAsync)(); }
-            catch (Exception x) { MessageWindow.Tell(this, Title!, "Could not load the catalogs:\n" + x.Message); }
+            catch (Exception x) { LoadError = "Could not load the catalogs:\n" + x.Message; if (!_plain) MessageWindow.Tell(this, Title!, LoadError); }
             LoadingText.IsVisible = false;
         };
     }
 
+    /// <summary>For a picture of the window: no help text, and no message that waits for an answer.</summary>
+    internal void ShowPlainly() => (_plain, Help.IsVisible) = (true, false);
+    private bool _plain;
+
+    /// <summary>Why the catalogs could not be loaded, or null.</summary>
+    internal string? LoadError { get; private set; }
     internal MainViewModel Vm { get; }
     internal SceneContent Content3D { get; }
     internal SceneController Controller { get; }
@@ -79,7 +85,7 @@ public sealed partial class MainWindow : Window
         Picture.Children.Clear();
         Picture.Children.Add(View);
         Picture.Children.Add(_names);
-        Help.IsVisible = true;
+        Help.IsVisible = !_plain;
     }
 
     private double _namesMs;

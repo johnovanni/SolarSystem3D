@@ -5,6 +5,7 @@ using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Diagnostics;
 using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.SmallWorlds;
@@ -277,6 +278,25 @@ internal sealed class SceneController
         if (_flight is not null) _scene.Camera.Pose = _flightEnd;
         if (_zoom is { } zoom) _scene.Camera.DistanceKm = zoom.To;
         Freeze();
+    }
+
+    /// <summary>For a picture: at once straight at a body, from one of three sides, from a distance or from where it fills a part of the view's height.</summary>
+    internal void PlaceCamera(CelestialBody body, SnapshotView view, double heightFraction, double fieldOfView, double? distanceKm)
+    {
+        MakeOrigin(body);
+        _scene.Update(_vm.Clock.JulianDateTT);
+        var camera = _scene.Camera;
+        var way = view switch
+        {
+            SnapshotView.FromSun => body.Position,
+            SnapshotView.FromEarth => body.Position - _scene.System!.Find("Earth")!.Position,
+            _ => new(0, 11, -7.5), // that of the overview
+        };
+        if (way.Length == 0) throw new ArgumentException($"There is no way to look at {body.Name} like that ({view}).");
+        way = way.Normalized();
+        camera.FieldOfView = fieldOfView;
+        double dots = camera.Width / 2.0 / Math.Tan(fieldOfView * Math.PI / 360);
+        camera.Pose = ViewPose.At(Math.Atan2(-way.Y, -way.X) * 180 / Math.PI, Math.Asin(-way.Z) * 180 / Math.PI, distanceKm ?? 2 * _scene.DrawnRadius(body) * dots / (heightFraction * camera.Height));
     }
 
     private void MakeOrigin(CelestialBody body)

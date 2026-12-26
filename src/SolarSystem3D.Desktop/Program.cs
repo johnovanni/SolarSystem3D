@@ -1,12 +1,20 @@
 using Avalonia;
 using Avalonia.Win32;
+using SolarSystem3D.Core.Diagnostics;
 
 namespace SolarSystem3D.Desktop;
 
 internal static class Program
 {
     [STAThread]
-    public static int Main(string[] args) => Build().StartWithClassicDesktopLifetime(args);
+    public static int Main(string[] args)
+    {
+        if (SnapshotOptions.IsRequested(args) && (Snapshot = Desktop.Snapshot.Read(args)) is null) return 1; // no window for a mistake
+        return Build().StartWithClassicDesktopLifetime(args);
+    }
+
+    /// <summary>The picture that was asked for on the command line, or null.</summary>
+    internal static SnapshotOptions? Snapshot { get; private set; }
 
     /// <summary>
     /// The window as Windows and the Mac have it. On Windows pictures go to the screen by the shortest way: in the trial of December 2026 this made the difference between 39 to 48 and 60 to 70

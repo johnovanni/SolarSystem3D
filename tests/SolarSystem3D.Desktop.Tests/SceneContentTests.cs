@@ -202,7 +202,6 @@ public class SceneContentTests
                 Assert.True(off < 0.0005 * (moon.Position - moon.Parent!.Position).Length * AuKm, $"{moon.Name} is {off:0} km from the nearest line");
             }
         }
-        static double Off(Vector3d p, Vector3d a, Vector3d b) => (a + (b - a) * Math.Clamp(Vector3d.Dot(p - a, b - a) / (b - a).LengthSquared, 0, 1) - p).Length;
     }
 
     /// <summary>Its dot is drawn from Core's exact place: the card's is some km off, which would be seen from nearby.</summary>
@@ -252,5 +251,24 @@ public class SceneContentTests
         scene.Attach(system);
         scene.Update(Date);
         Assert.Equal(system.Asteroids.Count(), scene.Layers.Dots.Where(d => SceneContent.PartOf(d.Key) == Part.Asteroids).Sum(d => d.Value.Count));
+    }
+
+    private static double Off(Vector3d p, Vector3d a, Vector3d b) => (a + (b - a) * Math.Clamp(Vector3d.Dot(p - a, b - a) / (b - a).LengthSquared, 0, 1) - p).Length;
+
+    /// <summary>Pluto swings 2,100 km about the point that it and Charon go round, and the Earth 4,700 km: a line made some days before misses them.</summary>
+    [Theory]
+    [InlineData("Pluto", "Pluto", 0.001), InlineData("Charon", "Pluto", 0.001), InlineData("Earth", "Earth", 0.001), InlineData("Moon", "Earth", 0.001), InlineData("Moon", "Moon", 0.01)]
+    public void TheOrbitOfTheBodyInTheMiddleGoesThroughItOnEveryDate(string middle, string of, double au)
+    {
+        var (system, scene, _) = Load();
+        var body = system.Find(of)!;
+        LookAt(scene, system.Find(middle)!, au);
+        for (int day = 0; day < 8; day++)
+        {
+            scene.Update(Date + day * 0.7);
+            var at = scene.At(body);
+            double off = scene.Layers.Lines.Values.Where(l => l.Km.Count > 2).Min(l => Enumerable.Range(0, l.Km.Count - 1).Min(i => Off(at - l.Zero, l.Km[i], l.Km[i + 1])));
+            Assert.InRange(off, 0, 1);
+        }
     }
 }

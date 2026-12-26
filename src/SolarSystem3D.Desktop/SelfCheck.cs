@@ -1,7 +1,4 @@
 using System.Globalization;
-using Avalonia.Controls;
-using Avalonia.Media.Imaging;
-using Avalonia.Rendering.Composition;
 
 namespace SolarSystem3D.Desktop;
 
@@ -37,11 +34,7 @@ internal sealed record SelfCheck(string Report, string? Picture)
             if (failed is null) await Task.Delay(Length);
             double seconds = System.Diagnostics.Stopwatch.GetElapsedTime(from).TotalSeconds;
             if (failed is null && Picture is not null)
-            {
-                var visual = ElementComposition.GetElementVisual(window)!;
-                using var picture = await visual.Compositor.CreateCompositionVisualSnapshot(visual, window.RenderScaling);
-                picture.Save(Picture, PngBitmapEncoderOptions.Default);
-            }
+                await Snapshot.SaveAsync(window, Picture);
             await File.WriteAllTextAsync(Report, failed is not null ? $"Cannot draw: {failed}\n" : string.Create(CultureInfo.InvariantCulture,
                 $"Can draw: {view.Stage.Card.Description}\nPictures: {(count - before) / seconds:0.0} a second, {view.Bounds.Width * window.RenderScaling:0} x {view.Bounds.Height * window.RenderScaling:0} dots, {(view.CopiesPictures ? "copied" : "shared with the window")}\n"));
             return failed is null ? 0 : 1;

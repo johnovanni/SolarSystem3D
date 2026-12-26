@@ -60,5 +60,6 @@ fn less(x : f32) -> f32 { // x - sin x
 }
 @fragment fn fragment(d : Dot) -> @location(0) vec4f {
     let a = clamp(layer.color.w * 0.5 + 0.5 - length(d.off), 0.0, 1.0);
+    if (a <= 0.0) { discard; } // the corners hide nothing
     return vec4f(layer.color.rgb * a, a);
 }

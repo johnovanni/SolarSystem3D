@@ -23,7 +23,7 @@ public partial class MainWindow : Window
     internal SceneController Controller => _controller;
     internal KeyboardShortcuts Shortcuts { get; }
 
-    public MainWindow() : this(new CatalogStore(), App.Snapshot) { }
+    public MainWindow() : this(new CatalogStore(App.Snapshot?.CatalogFolder), App.Snapshot) { }
 
     /// <param name="snapshot">Set to draw one picture, out of sight, and exit.</param>
     internal MainWindow(CatalogStore store, SnapshotOptions? snapshot = null)
@@ -133,7 +133,7 @@ public partial class MainWindow : Window
     private static extern int SetWindowLong(IntPtr window, int index, int value);
 
     private const double SnapshotHeightFraction = 0.7;
-    private const double SnapshotFieldOfViewDeg = 5;
+    private const double SnapshotFieldOfViewDeg = 5, WideFieldOfViewDeg = 45;
     private static readonly TimeSpan SnapshotMapTimeout = TimeSpan.FromSeconds(60);
 
     /// <summary>
@@ -158,7 +158,7 @@ public partial class MainWindow : Window
             if (o.MissionId is { } id) await ShowMissionAsync(MissionCatalog.All.Single(m => m.Id == id), o.Utc, o.WholePath, o.CraftId);
             else _vm.Clock.Utc = o.Utc;
             if (o.Select) _vm.SelectedBody = body;
-            if (o.MissionId is null) _controller.PlaceSnapshotCamera(body, o.View, SnapshotHeightFraction, SnapshotFieldOfViewDeg);
+            if (o.MissionId is null) _controller.PlaceSnapshotCamera(body, o.View, SnapshotHeightFraction, o.FieldOfView ?? (o.DistanceKm is null ? SnapshotFieldOfViewDeg : WideFieldOfViewDeg), o.DistanceKm);
 
             // A finished map can make a larger one due (preview first, then full width), so repeat until nothing starts.
             // The Sun's picture is asked for once the clock has been still for a second, then downloaded and built.

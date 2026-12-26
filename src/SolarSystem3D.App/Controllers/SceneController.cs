@@ -666,7 +666,8 @@ public sealed class SceneController
     /// <paramref name="heightFraction"/> of the view's height, looking along <paramref name="view"/>. A narrow field of view
     /// keeps the camera far away, so the visible hemisphere is nearly what a distant observer sees.
     /// </summary>
-    public void PlaceSnapshotCamera(CelestialBody body, SnapshotView view, double heightFraction, double fieldOfViewDeg)
+    /// <param name="distanceKm">From the middle of the body, instead of what the height asks for.</param>
+    public void PlaceSnapshotCamera(CelestialBody body, SnapshotView view, double heightFraction, double fieldOfViewDeg, double? distanceKm = null)
     {
         if (_system is null || _viewport.Camera is not PerspectiveCamera cam) return;
         StopCameraAnimation(cam); // stop the start-up fly-in
@@ -688,7 +689,7 @@ public sealed class SceneController
         double radiusAu = _renderer.GreatestKm(body) / AuKm * GlobeRenderer.DrawScale(body, _vm.Display.BodyScale);
         double width = Math.Max(1, _viewport.ActualWidth), height = Math.Max(1, _viewport.ActualHeight);
         double focal = width / 2 / Math.Tan(fieldOfViewDeg * Math.PI / 360); // WPF's FieldOfView is horizontal
-        double distance = 2 * radiusAu * focal / (heightFraction * height);
+        double distance = distanceKm / AuKm ?? 2 * radiusAu * focal / (heightFraction * height);
         cam.FieldOfView = fieldOfViewDeg;
         cam.Position = new Point3D(-dir.X * distance, -dir.Y * distance, -dir.Z * distance);
         cam.LookDirection = dir * distance;

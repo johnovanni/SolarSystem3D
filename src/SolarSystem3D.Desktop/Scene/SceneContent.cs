@@ -298,10 +298,11 @@ internal sealed class SceneContent : IScene
     }
 
     /// <summary>A line that is made round the place where the body is, and anew when it has gone on.</summary>
-    /// <param name="exactly">For every date anew, however little the body has moved.</param>
+    /// <param name="exactly">For every date anew, however little the body has moved. So it is also for the body in the middle and the one that it goes round: a planet with a large moon swings about, by
+    /// thousands of km, and a line made some days before would miss it.</param>
     private void KeepAround(int id, CelestialBody body, int pieces, Vector3d zero, Rgb color, double width, bool exactly = false)
     {
-        if (!_lines.TryGetValue(id, out var made) || made.Of != body || (exactly ? made.Jd != JdTT : !OrbitLines.StillHolds(body, made.Jd, JdTT))) Draw(id, body, _orbits.Around(body, JdTT, pieces), color, width);
+        if (!_lines.TryGetValue(id, out var made) || made.Of != body || (exactly || body == Origin || body == Origin!.Parent ? made.Jd != JdTT : !OrbitLines.StillHolds(body, made.Jd, JdTT))) Draw(id, body, _orbits.Around(body, JdTT, pieces), color, width);
         Finish(id, zero, color, width);
     }
 
