@@ -51,30 +51,43 @@ fn at(i : u32, km : f32, sinSun : f32, sinView : f32, lit : bool) -> vec2f {
     return vec2f(hiddenBy(tau, sinView), sendsBack(i, km) * bright(tau, sinSun, sinView, lit));
 }
 
-// The table, one height of the eye for each call. It is made for the planet with the number of the last row.
-@compute @workgroup_size(1) fn sumUp(@builtin(global_invocation_id) id : vec3u, @builtin(num_workgroups) groups : vec3u) {
+// The table, for all heights of the eye. The card does many pieces of it at the same time: each sums up from its own first step on, and after the rows are the sums of all pieces before each.
+// It is made for the planet with the number of the last group in y.
+const pieces = 64u;
+fn stepsAPiece() -> u32 { return (u32(profile[2]) + pieces - 1u) / pieces; }
+@compute @workgroup_size(64) fn sumUp(@builtin(local_invocation_id) lane : vec3u, @builtin(workgroup_id) group : vec3u, @builtin(num_workgroups) groups : vec3u) {
     const parts = 4u;
     let i = groups.y - 1u;
-    if (id.y != i) { return; }
+    if (group.y != i) { return; }
     let sun = rings[i].sun.z;
     let lit = (sun >= 0.0) == (rings[i].eye.z >= 0.0);
-    let sinView = exp((f32(id.x) - f32(heights - 1u)) / perLog);
+    let sinView = exp((f32(lane.x) - f32(heights - 1u)) / perLog);
     let count = u32(profile[2]);
     var sum = vec2f(0.0);
-    made[id.x * count] = sum;
-    for (var k = 1u; k < count; k++) {
-        var step = vec2f(0.0);
-        for (var p = 0u; p < parts; p++) { step += at(i, profile[0] + profile[1] * (f32(k - 1u) + (f32(p) + 0.5) / f32(parts)), abs(sun), sinView, lit); }
-        sum += step / f32(parts);
-        made[id.x * count + k] = sum;
+    for (var k = group.x * stepsAPiece(); k < min((group.x + 1u) * stepsAPiece(), count); k++) {
+        if (k > 0u) {
+            var step = vec2f(0.0);
+            for (var p = 0u; p < parts; p++) { step += at(i, profile[0] + profile[1] * (f32(k - 1u) + (f32(p) + 0.5) / f32(parts)), abs(sun), sinView, lit); }
+            sum += step / f32(parts);
+        }
+        made[lane.x * count + k] = sum;
     }
 }
+@compute @workgroup_size(64) fn addPieces(@builtin(local_invocation_id) lane : vec3u) {
+    let count = u32(profile[2]);
+    var sum = vec2f(0.0);
+    for (var k = 0u; k < pieces; k++) {
+        made[heights * count + lane.x * pieces + k] = sum;
+        let last = min((k + 1u) * stepsAPiece(), count) - 1u;
+        if (k * stepsAPiece() < count) { sum += made[lane.x * count + last]; }
+    }
+}
+fn upTo(row : u32, k : u32) -> vec2f { return table[row * u32(profile[2]) + k] + table[heights * u32(profile[2]) + row * pieces + k / stepsAPiece()]; }
 fn summed(row : u32, step : f32) -> vec2f {
     let last = profile[2] - 1.0;
     let s = clamp(step, 0.0, last);
     let k = min(floor(s), last - 1.0);
-    let first = row * u32(profile[2]) + u32(k);
-    return mix(table[first], table[first + 1u], s - k);
+    return mix(upTo(row, u32(k)), upTo(row, u32(k) + 1u), s - k);
 }
 // The mean over what a dot covers.
 fn wide(i : u32, km : f32, covers : f32, sinView : f32) -> vec2f {
@@ -110,7 +123,7 @@ struct Point { @builtin(position) at : vec4f, @location(0) @interpolate(flat) i 
 // A flat ring that the rings lie in, with some dots to spare at its edges.
 fn piece(corner : u32, i : u32) -> vec4f {
     const round = 96u;
-    let g = rings[i];
+    let g = &rings[i]; // not a copy: that would be 600 bytes
     let cell = vec2u(corner / 6u, corner % 6u);
     let outside = cell.y == 1u || cell.y == 2u || cell.y == 4u;
     let turn = 2.0 * pi * f32((cell.x + select(0u, 1u, cell.y == 2u || cell.y == 4u || cell.y == 5u)) % round) / f32(round);
@@ -120,22 +133,22 @@ fn piece(corner : u32, i : u32) -> vec4f {
 }
 @vertex fn vertex(@builtin(vertex_index) corner : u32, @builtin(instance_index) i : u32) -> Point { return Point(piece(corner, i), i); }
 
-fn inRings(g : Rings, v : vec3f) -> vec3f { return vec3f(dot(v, g.axisX.xyz), dot(v, g.axisY.xyz), dot(v, g.axisZ.xyz)); }
+fn inRings(i : u32, v : vec3f) -> vec3f { return vec3f(dot(v, rings[i].axisX.xyz), dot(v, rings[i].axisY.xyz), dot(v, rings[i].axisZ.xyz)); }
 fn part(km : f32, covers : f32, from_ : f32, to : f32) -> f32 { return max(min(km + covers * 0.5, to) - max(km - covers * 0.5, from_), 0.0) / covers; }
 
 struct Seen { @location(0) color : vec4f, @builtin(frag_depth) near : f32 }; // the light and how much is hidden
 fn seen(p : Point) -> Seen {
-    let g = rings[p.i];
+    let g = &rings[p.i];
     let look = g.color.w;
-    let way = inRings(g, scene.forward.xyz + scene.right.xyz * (p.at.x / scene.view.x * 2.0 - 1.0) + scene.up.xyz * (1.0 - p.at.y / scene.view.y * 2.0));
+    let way = inRings(p.i, scene.forward.xyz + scene.right.xyz * (p.at.x / scene.view.x * 2.0 - 1.0) + scene.up.xyz * (1.0 - p.at.y / scene.view.y * 2.0));
     let far = -g.eye.z / way.z;
     if (!(far > 0.0)) { return Seen(vec4f(0.0), 0.0); }
     let place = g.eye.xy + way.xy * far;
     let km = max(length(place), 1.0);
     let outward = place / km;
     // How the place moves from dot to dot, to the right and up.
-    let r = inRings(g, scene.right.xyz) * (2.0 / scene.view.x);
-    let u = inRings(g, scene.up.xyz) * (2.0 / scene.view.y);
+    let r = inRings(p.i, scene.right.xyz) * (2.0 / scene.view.x);
+    let u = inRings(p.i, scene.up.xyz) * (2.0 / scene.view.y);
     let dx = (r.xy - way.xy * (r.z / way.z)) * far;
     let dy = (u.xy - way.xy * (u.z / way.z)) * far;
     let covers = max(length(vec2f(dot(dx, outward), dot(dy, outward))), 1e-3);

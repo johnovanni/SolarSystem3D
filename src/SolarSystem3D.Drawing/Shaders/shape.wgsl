@@ -50,9 +50,10 @@ fn haze(s : Shape, eye : vec3f, way : vec3f, to : f32, at : vec4f) -> f32 {
     let b = min(min(max(one.x, two.x), max(one.y, two.y)), select(to, min(top, to), go.z > 0.0));
     var dark = 0.0;
     if (b > a) {
-        const steps = 24;
         let low = atan((a - along) / off);
-        let step = (atan((b - along) / off) - low) / f32(steps);
+        let angle = atan((b - along) / off) - low;
+        let steps = clamp(i32(ceil(angle * 10.0)), 3, 16); // none is wider than 6 degrees, or 11 where the way passes the rock from far to far
+        let step = angle / f32(steps);
         let first = fract(52.9829189 * fract(dot(at.xy, vec2f(0.06711056, 0.00583715))));
         for (var i = 0; i < steps; i++) { dark += 1.0 - open(s, eye + way * (along + off * tan(low + (f32(i) + first) * step)), 0.0); }
         dark *= step / off;

@@ -27,16 +27,16 @@ public sealed record Rings(RingSystem System, Vector3d Km, double Scale, Matrix3
 public sealed class RingPainter : IPainter
 {
     private const int MostBands = 6, MostNarrow = 12, MostArcs = 8, Size = 9 + MostBands + 2 * MostNarrow + MostArcs; // in groups of four numbers
-    private const int Heights = 64, Pieces = 96;
+    private const int Heights = 64, TablePieces = 64, Pieces = 96;
 
     /// <summary>Lines and dots in the plane of the rings lie on them, and are not half in them: for what is behind them the rings are this many dots farther away, and this many km at most.</summary>
     private const double UnderDots = 0.8, UnderKm = 3000;
 
     private readonly GraphicsCard _card;
     private readonly Owned<RenderPipeline> _paint, _cover;
-    private readonly Owned<ComputePipeline> _sumUp;
+    private readonly Owned<ComputePipeline> _sumUp, _addPieces;
     private Owned<Dawn.Buffer>? _numbers, _profile, _table;
-    private Owned<BindGroup>? _group, _coverGroup, _tableGroup;
+    private Owned<BindGroup>? _group, _coverGroup, _tableGroup, _addGroup;
     private int _room;
     private Rings[] _rings = [];
     private Vector3d? _light;
@@ -51,6 +51,7 @@ public sealed class RingPainter : IPainter
         _paint = card.MakePipeline(shader, "vertex", "fragment", over: true, CompareFunction.Greater, writesDepth: false);
         _cover = card.MakePipeline(shader, "vertex", "covered", over: true, CompareFunction.Greater, writesDepth: true);
         _sumUp = card.MakeComputePipeline(shader, "sumUp");
+        _addPieces = card.MakeComputePipeline(shader, "addPieces");
     }
 
     /// <param name="light">Where the light comes from. With null the rings are dark.</param>
@@ -93,12 +94,14 @@ public sealed class RingPainter : IPainter
         var sun = numbers[number * Size + 5];
         double sin = Math.Abs(sun.Z);
         bool lit = sun.Z >= 0 == numbers[number * Size + 4].Z >= 0;
-        // The Sun moves slowly over the rings. A part in two thousand of its height is not seen.
-        if (_tableFor is { } made && made.System == _rings[number].System && made.Lit == lit && Math.Abs(made.SinSun - sin) <= 5e-4 * Math.Max(sin, 1e-5)) return;
+        // The Sun moves slowly over the rings. A part in five hundred of its height is not seen: that changes no value by a third of one step of the screen.
+        if (_tableFor is { } made && made.System == _rings[number].System && made.Lit == lit && Math.Abs(made.SinSun - sin) <= 2e-3 * Math.Max(sin, 1e-5)) return;
         _tableFor = (_rings[number].System, sin, lit);
         TablesMade++;
         _tableGroup ??= _card.MakeGroup(_sumUp, (1, _numbers!), (2, _profile!), (4, _table!));
-        frame.Compute(_sumUp, _tableGroup, Heights, number + 1); // the last row is that of this planet
+        _addGroup ??= _card.MakeGroup(_addPieces, (2, _profile!), (4, _table!));
+        frame.Compute(_sumUp, _tableGroup, TablePieces, number + 1); // the last row is that of this planet
+        frame.Compute(_addPieces, _addGroup, 1, 1);
     }
 
     public void Draw(Frame frame)
@@ -122,7 +125,7 @@ public sealed class RingPainter : IPainter
         profile?.Taus.CopyTo(numbers.AsSpan(3));
         _profile = _card.MakeBuffer((ulong)numbers.Length * 4, BufferUsage.Storage);
         _card.Write<float>(_profile, numbers);
-        _table = _card.MakeBuffer((ulong)(count * Heights * 8), BufferUsage.Storage);
+        _table = _card.MakeBuffer((ulong)((count + TablePieces) * Heights * 8), BufferUsage.Storage);
     }
 
     private void Forget()
@@ -130,7 +133,8 @@ public sealed class RingPainter : IPainter
         _group?.Dispose();
         _coverGroup?.Dispose();
         _tableGroup?.Dispose();
-        (_group, _coverGroup, _tableGroup, _tableFor) = (null, null, null, null);
+        _addGroup?.Dispose();
+        (_group, _coverGroup, _tableGroup, _addGroup, _tableFor) = (null, null, null, null, null);
     }
 
     /// <summary>As <c>Rings</c> in rings.wgsl.</summary>
@@ -169,6 +173,6 @@ public sealed class RingPainter : IPainter
     public void Dispose()
     {
         Forget();
-        foreach (IDisposable? d in (IDisposable?[])[_table, _profile, _numbers, _sumUp, _cover, _paint]) d?.Dispose();
+        foreach (IDisposable? d in (IDisposable?[])[_table, _profile, _numbers, _addPieces, _sumUp, _cover, _paint]) d?.Dispose();
     }
 }

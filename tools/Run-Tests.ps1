@@ -108,13 +108,15 @@ for ($k = 0; $k -lt $Parts; $k++) {
 $window = 'ControllerTests', 'MainWindowTests', 'SnapshotTests'
 $speed = 'FullyQualifiedName~SceneSpeedTests.'
 $memory = 'FullyQualifiedName~CardMemoryTests.'
+$cardSpeed = 'FullyQualifiedName~CardSpeedTests.'
 function New-Run($Name, $Project, $Turn, $Filter) { [pscustomobject]@{ Name = $Name; Project = $Project; Settings = $oneAtATime; Turn = $Turn; Filter = $Filter } }
-$runs += New-Run 'drawing' $drawingProject 2 ($memory -replace '~', '!~')
+$runs += New-Run 'drawing' $drawingProject 2 (($memory, $cardSpeed -replace '~', '!~') -join '&')
 $runs += New-Run 'window 1 of 2' $desktopProject 2 (($window | ForEach-Object { "FullyQualifiedName~Tests.$_." }) -join '|')
 $runs += New-Run 'window 2 of 2' $desktopProject 2 (($speed -replace '~', '!~') + -join ($window | ForEach-Object { "&FullyQualifiedName!~Tests.$_." }))
 $runs += New-Run 'core, timed' $coreProject 3 (($timed | ForEach-Object { "FullyQualifiedName=$_" }) -join '|')
 $runs += New-Run 'scene, timed' $desktopProject 4 $speed
 $runs += New-Run 'card memory' $drawingProject 5 $memory
+$runs += New-Run 'card, timed' $drawingProject 6 $cardSpeed
 
 if (Test-Path $results) { Remove-Item $results -Recurse -Force }
 $null = New-Item -ItemType Directory $results
