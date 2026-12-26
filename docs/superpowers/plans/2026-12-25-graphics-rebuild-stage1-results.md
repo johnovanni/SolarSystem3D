@@ -58,7 +58,7 @@ second at the end. This run is of the code before the fixes from the review.
 
 ## Tests
 
-All 783 tests of the old app's windows and all 2,066 of the core pass after the move of the shared parts. Of the new app's 192, 190 pass; two wait for the Mac's Dawn file. The card is opened and closed
+All 783 tests of the old app's windows and all 2,066 of the core pass after the move of the shared parts. So do all 192 of the new app, two of them only since the Mac's Dawn file is there. The card is opened and closed
 200 times with our own Dawn without its memory growing.
 
 ## The review
@@ -70,7 +70,7 @@ One fresh reviewer read the whole branch. Nothing critical; three important find
 
 ## Not checked
 
-- **Anything of the new app on the Mac.** GitHub's Mac ran out of memory while it built Dawn; a corrected recipe (three files at a time) is being built.
+- **Anything of the new app on the Mac.** It is packed (73 MB) with the Dawn file from GitHub's Mac, which has every command that our bridge uses, but it has not run yet.
 - **Sleep, a new driver, and pulling out a USB screen**, with a real computer. The tests take the card away in every way we could think of, but only by our own hand.
 - **Fingers on a touch screen, and the pinch on a Mac's touch pad.**
 - **Speed on the USB screens** (75 Hz).
