@@ -46,6 +46,7 @@ internal sealed class SceneContent : IScene
 
     public SceneContent(DisplayOptions options) => _options = options;
 
+    public DisplayOptions Options => _options;
     public ViewCamera Camera { get; } = new() { DistanceKm = 13 * AuKm };
     public double JdTT { get; private set; }
     public Rgb Background => Palette.Background;

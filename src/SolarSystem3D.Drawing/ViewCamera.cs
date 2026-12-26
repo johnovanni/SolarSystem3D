@@ -124,6 +124,13 @@ public sealed class ViewCamera
         return (_width / 2.0 + (Vector3d.Dot(from, _right) / ahead - _slideX) / Dot, _height / 2.0 - (Vector3d.Dot(from, _up) / ahead - _slideY) / Dot);
     }
 
+    /// <summary>The way from the eye to what is at a place in the picture, given in dots; of length 1.</summary>
+    public Vector3d WayTo(double x, double y)
+    {
+        Know();
+        return (_forward + _right * (_slideX + (x - _width / 2.0) * Dot) + _up * (_slideY + (_height / 2.0 - y) * Dot)).Normalized();
+    }
+
     /// <summary>How far ahead of the eye a place is, square to the picture. Negative behind it.</summary>
     public double AheadKm(Vector3d km) { Know(); return Vector3d.Dot(km - _eye, _forward); }
 
