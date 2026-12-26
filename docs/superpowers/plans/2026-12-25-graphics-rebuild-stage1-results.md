@@ -70,7 +70,7 @@ One fresh reviewer read the whole branch. Nothing critical; three important find
 
 ## Not checked
 
-- **Anything of the new app on the Mac.** It is packed (73 MB) with the Dawn file from GitHub's Mac, which has every command that our bridge uses, but it has not run yet.
+- **The new app on the Mac, by numbers.** The owner tried it on a MacBook Air M2 on 2026-12-26 and it works. Its speed, memory and accuracy there have not been measured. One finding: a MacBook has no Home key (SS-051, for later).
 - **Sleep, a new driver, and pulling out a USB screen**, with a real computer. The tests take the card away in every way we could think of, but only by our own hand.
 - **Fingers on a touch screen, and the pinch on a Mac's touch pad.**
 - **Speed on the USB screens** (75 Hz).
