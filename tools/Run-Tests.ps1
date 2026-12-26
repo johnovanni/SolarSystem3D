@@ -58,6 +58,7 @@ $timed = @(
     'MissionGeometryTests.ApoapsesAreTheFarthestPointOfEachOrbit'
     'MissionGeometryTests.LongOrbitLineShowsTwoOrbits'
     'MoonStayTests.GrailsYearIsTightAtOnce'
+    'SearchTests.ASearchInTheLargestCatalogIsQuick'
     'ShapeTests.HeightsAreQuick'
     'ThousandsOfOrbitsTests.AtMostThreeHundredOrbitsAreDrawn'
     'ThousandsOfOrbitsTests.FromTheSunATightStayIsCutLikeItsPlanet'

@@ -359,13 +359,13 @@ public class MainWindowTests
         var camera = window.Content3D.Camera;
         var middle = Of(window, "Sun");
         ulong ms = 0;
-        window.Gestures.Time = _ => ms += 4; // 15 units each 4 ms or more: quick
+        window.Gestures.Time = _ => ms += 4; // 5 units each 4 ms: quick
         window.MouseDown(middle, MouseButton.Left);
-        for (int k = 1; k <= 4; k++) window.MouseMove(middle + new Point(15 * k, 0), RawInputModifiers.LeftMouseButton);
-        window.MouseUp(middle + new Point(60, 0), MouseButton.Left);
+        for (int k = 1; k <= 4; k++) window.MouseMove(middle + new Point(5 * k, 0), RawInputModifiers.LeftMouseButton);
+        window.MouseUp(middle + new Point(20, 0), MouseButton.Left);
         double then = camera.Longitude;
         await Settled(window);
-        Assert.InRange(then - camera.Longitude, 1, 180); // on, the same way, and then it rests
+        Assert.InRange(then - camera.Longitude, 20, 120); // on, the same way, and then it rests
         window.Close();
     });
 

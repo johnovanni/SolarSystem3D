@@ -247,10 +247,16 @@ public class WindowTests
     {
         var window = Show(new Panel());
         MessageWindow.Tell(window, "Title", "First");
-        MessageWindow.Tell(window, "Title", "Second");
+        for (int k = 0; k < 3; k++) MessageWindow.Tell(window, "Title", "Second"); // an error in every picture says the same
+        void Ok()
+        {
+            MessageWindow.Showing!.Find<Button>("Ok").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+        }
         Assert.Equal("First", MessageWindow.Showing!.Text);
-        MessageWindow.Showing.Find<Button>("Ok").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-        Dispatcher.UIThread.RunJobs();
+        Ok();
+        Assert.Equal("Second", MessageWindow.Showing?.Text);
+        Ok();
         Assert.Null(MessageWindow.Showing);
         window.Close();
     });

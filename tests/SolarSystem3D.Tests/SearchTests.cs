@@ -51,7 +51,7 @@ public class SearchTests
         var time = global::System.Diagnostics.Stopwatch.StartNew();
         int sum = names.Sum(n => SolarSystem.Rank(BodyKind.Asteroid, "1", n, "a"));
         Assert.True(sum > 0);
-        Assert.True(time.ElapsedMilliseconds < 400, $"{time.ElapsedMilliseconds} ms"); // about 60 here
+        Assert.True(time.ElapsedMilliseconds < 400, $"{time.ElapsedMilliseconds} ms");
     }
 
     [Theory]
