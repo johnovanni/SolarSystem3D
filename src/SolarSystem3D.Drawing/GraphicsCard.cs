@@ -30,7 +30,9 @@ public sealed unsafe class GraphicsCard : IDisposable
     private Owned<Device>? _device;
     private Owned<Queue>? _queue;
     private Canvas? _canvas;
-    private volatile string? _lost, _trouble;
+    private volatile string? _lost;
+    private string? _trouble;
+    private readonly Dictionary<Type, IDisposable> _kept = [];
     private bool _lostSaid, _closing;
 
     /// <summary>For people: "Intel(R) Iris(R) Xe Graphics".</summary>
@@ -48,6 +50,8 @@ public sealed unsafe class GraphicsCard : IDisposable
     internal TextureFormat Format { get; } = OperatingSystem.IsMacOS() ? TextureFormat.BGRA8Unorm : TextureFormat.RGBA8Unorm;
     internal Device Device => _device!.Handle;
     internal Queue Queue => _queue!.Handle;
+    /// <summary>The number that Windows knows the card by, if it was asked for by its number.</summary>
+    internal (uint Low, uint High)? WindowsNumber { get; }
     /// <summary>What every program is told about the picture that is being made.</summary>
     internal Owned<Dawn.Buffer> Scene { get; private set; } = null!;
 
@@ -55,18 +59,28 @@ public sealed unsafe class GraphicsCard : IDisposable
     public static GraphicsCard Open(CardChoice choice = CardChoice.Best)
     {
         DawnLibrary.Load();
-        return new GraphicsCard(choice);
+        return new GraphicsCard(choice == CardChoice.Best ? null : OperatingSystem.IsWindows() ? WindowsCards.SoftwareNumber() : throw new NoGraphicsException("Drawing without a graphics card is there on Windows only."));
     }
 
-    private GraphicsCard(CardChoice choice)
+    /// <summary>Opens the card that the window is drawn with: on a computer with two, a picture can be handed over only on the same one.</summary>
+    /// <param name="windowsNumber">The number that Windows knows it by (LUID, 8 bytes), or null for the best card.</param>
+    /// <exception cref="NoGraphicsException">As above.</exception>
+    public static GraphicsCard Open(byte[]? windowsNumber)
     {
+        DawnLibrary.Load();
+        return new GraphicsCard(windowsNumber is { Length: 8 } n && OperatingSystem.IsWindows() ? (BitConverter.ToUInt32(n, 0), BitConverter.ToUInt32(n, 4)) : null);
+    }
+
+    private GraphicsCard((uint Low, uint High)? number)
+    {
+        WindowsNumber = number;
         var timed = InstanceFeatureName.TimedWaitAny;
         var instance = new InstanceDescriptor { RequiredFeatureCount = 1, RequiredFeatures = &timed };
         _instance = new(wgpuCreateInstance(&instance), "a beginning");
         Open_[_number] = this;
         try
         {
-            FindAdapter(choice);
+            FindAdapter();
             FindDevice();
             _queue = new(wgpuDeviceGetQueue(Device), "a queue");
             Scene = this.MakeBuffer((ulong)sizeof(SceneNumbers), BufferUsage.Uniform);
@@ -74,17 +88,16 @@ public sealed unsafe class GraphicsCard : IDisposable
         catch { Dispose(); throw; }
     }
 
-    private void FindAdapter(CardChoice choice)
+    private void FindAdapter()
     {
         var options = new RequestAdapterOptions
         {
             FeatureLevel = FeatureLevel.Core, PowerPreference = PowerPreference.HighPerformance, BackendType = OperatingSystem.IsMacOS() ? BackendType.Metal : BackendType.D3D11,
         };
         var numbered = new RequestAdapterOptionsLUID { Chain = new() { SType = SType.RequestAdapterOptionsLUID } };
-        if (choice == CardChoice.Software)
+        if (WindowsNumber is { } n)
         {
-            if (!OperatingSystem.IsWindows()) throw new NoGraphicsException("Drawing without a graphics card is there on Windows only.");
-            (numbered.AdapterLUIDLowPart, numbered.AdapterLUIDHighPart) = WindowsSoftwareCard.Number();
+            (numbered.AdapterLUIDLowPart, numbered.AdapterLUIDHighPart) = n;
             options.NextInChain = &numbered.Chain; // Dawn's "fallback" is never one of Direct3D
         }
         var answer = new Answer();
@@ -136,10 +149,11 @@ public sealed unsafe class GraphicsCard : IDisposable
     {
         wgpuInstanceProcessEvents(_instance);
         if (_lost is { } lost) throw new NoGraphicsException($"The connection to the graphics card was lost. ({lost.Trim()})");
-        string? trouble = _trouble;
-        _trouble = null;
-        if (trouble is not null) throw new NoGraphicsException($"The graphics card refused a command. ({trouble.Trim()})");
+        if (TakeTrouble() is { } trouble) throw new NoGraphicsException($"The graphics card refused a command. ({trouble.Trim()})");
     }
+
+    /// <summary>What the card has refused since the last time, in Dawn's words, or null.</summary>
+    internal string? TakeTrouble() => Interlocked.Exchange(ref _trouble, null);
 
     /// <summary>Waits until the card has done all that it was told.</summary>
     public void Finish()
@@ -184,6 +198,15 @@ public sealed unsafe class GraphicsCard : IDisposable
         return _canvas = new Canvas(this, width, height);
     }
 
+    /// <summary>Something that is made once for this card and closed with it.</summary>
+    internal T Kept<T>(Func<T> make) where T : class, IDisposable
+    {
+        if (_kept.TryGetValue(typeof(T), out var made)) return (T)made;
+        var one = make();
+        _kept[typeof(T)] = one;
+        return one;
+    }
+
     /// <summary>Loses the card, as sleep or a driver's update does. For tests.</summary>
     internal void Lose() => wgpuDeviceDestroy(Device);
 
@@ -191,6 +214,7 @@ public sealed unsafe class GraphicsCard : IDisposable
     {
         if (_closing) return;
         _closing = true;
+        foreach (var one in _kept.Values) one.Dispose();
         _canvas?.Dispose();
         Scene?.Dispose();
         _queue?.Dispose();
@@ -242,7 +266,7 @@ public sealed unsafe class GraphicsCard : IDisposable
     [UnmanagedCallersOnly]
     private static void ErrorCame(Device* device, ErrorType type, StringView message, void* number, void* b)
     {
-        try { if (Open_.TryGetValue((nint)number, out var card)) card._trouble ??= $"{type}: {message}"; }
+        try { if (Open_.TryGetValue((nint)number, out var card)) Interlocked.CompareExchange(ref card._trouble, $"{type}: {message}", null); }
         catch (Exception) { }
     }
 }

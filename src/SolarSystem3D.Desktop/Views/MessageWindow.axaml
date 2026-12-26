@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SolarSystem3D.Desktop.Views.MessageWindow" Icon="/Assets/SolarSystem3D.ico"
+        SizeToContent="WidthAndHeight" MinWidth="320" MaxWidth="620" MaxHeight="600" CanResize="False" CanMinimize="False" WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="20">
+    <Button x:Name="Ok" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,16,0,0" MinWidth="90" HorizontalContentAlignment="Center" IsDefault="True" IsCancel="True" Content="OK" />
+    <ScrollViewer>
+      <SelectableTextBlock x:Name="Words" TextWrapping="Wrap" FontSize="14" />
+    </ScrollViewer>
+  </DockPanel>
+</Window>

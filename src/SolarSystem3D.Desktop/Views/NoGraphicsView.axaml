@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SolarSystem3D.Desktop.Views.NoGraphicsView" Background="#04060E">
+  <ScrollViewer>
+    <StackPanel MaxWidth="640" Margin="30" Spacing="16" VerticalAlignment="Center">
+      <TextBlock FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" Text="Solar System 3D cannot draw on this computer" />
+      <SelectableTextBlock x:Name="Reason" FontSize="15" TextWrapping="Wrap" />
+      <SelectableTextBlock x:Name="Advice" FontSize="15" TextWrapping="Wrap" />
+      <SelectableTextBlock x:Name="Address" FontSize="15" TextWrapping="Wrap" Foreground="#8FC7FF" />
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Button x:Name="OpenPage" Content="Open that page" />
+        <Button x:Name="Again" Content="Try again" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

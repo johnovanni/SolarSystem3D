@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="SolarSystem3D.Drawing.Tests" />
+    <InternalsVisibleTo Include="SolarSystem3D.Desktop.Tests" />
   </ItemGroup>
 
 </Project>

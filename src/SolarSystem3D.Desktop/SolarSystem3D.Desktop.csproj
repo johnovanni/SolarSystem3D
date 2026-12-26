@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The app for Windows and the Mac that will be version 2.0. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>..\SolarSystem3D.App\Assets\SolarSystem3D.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SolarSystem3D.Core\SolarSystem3D.Core.csproj" />
+    <ProjectReference Include="..\SolarSystem3D.Presentation\SolarSystem3D.Presentation.csproj" />
+    <ProjectReference Include="..\SolarSystem3D.Drawing\SolarSystem3D.Drawing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\SolarSystem3D.App\Assets\SolarSystem3D.ico" Link="Assets\SolarSystem3D.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SolarSystem3D.Desktop.Tests" />
+  </ItemGroup>
+
+  <Import Project="..\..\native\dawn\Dawn.targets" />
+
+</Project>

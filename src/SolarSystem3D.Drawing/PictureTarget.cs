@@ -33,30 +33,32 @@ public sealed unsafe class PictureTarget : Target, IDisposable
     }
 
     /// <summary>Red, green, blue and opacity of every dot, row by row from the top.</summary>
-    public byte[] Read()
+    public byte[] Read() => Read(_card, _texture, Width, Height);
+
+    internal static byte[] Read(GraphicsCard card, Texture texture, int width, int height)
     {
-        int row = (Width * 4 + 255) / 256 * 256; // the card wants rows of a multiple of 256 bytes
-        ulong size = (ulong)row * (ulong)Height;
-        using var buffer = _card.MakeBuffer(size, BufferUsage.MapRead | BufferUsage.CopyDst);
-        using (var encoder = new Owned<CommandEncoder>(wgpuDeviceCreateCommandEncoder(_card.Device, null), "a list of commands"))
+        int row = (width * 4 + 255) / 256 * 256; // the card wants rows of a multiple of 256 bytes
+        ulong size = (ulong)row * (ulong)height;
+        using var buffer = card.MakeBuffer(size, BufferUsage.MapRead | BufferUsage.CopyDst);
+        using (var encoder = new Owned<CommandEncoder>(wgpuDeviceCreateCommandEncoder(card.Device, null), "a list of commands"))
         {
-            var from = new TexelCopyTextureInfo { Texture = _texture };
-            var to = new TexelCopyBufferInfo { Buffer = buffer, Layout = new() { BytesPerRow = (uint)row, RowsPerImage = (uint)Height } };
-            var extent = new Extent3D { Width = (uint)Width, Height = (uint)Height, DepthOrArrayLayers = 1 };
+            var from = new TexelCopyTextureInfo { Texture = texture };
+            var to = new TexelCopyBufferInfo { Buffer = buffer, Layout = new() { BytesPerRow = (uint)row, RowsPerImage = (uint)height } };
+            var extent = new Extent3D { Width = (uint)width, Height = (uint)height, DepthOrArrayLayers = 1 };
             wgpuCommandEncoderCopyTextureToBuffer(encoder, &from, &to, &extent);
             using var commands = new Owned<CommandBuffer>(wgpuCommandEncoderFinish(encoder, null), "a list of commands");
             var one = commands.Handle;
-            wgpuQueueSubmit(_card.Queue, 1, &one);
+            wgpuQueueSubmit(card.Queue, 1, &one);
         }
         var answer = new GraphicsCard.Answer();
-        _card.Wait(wgpuBufferMapAsync(buffer, MapMode.Read, 0, (nuint)size, new() { Mode = CallbackMode.WaitAnyOnly, Callback = &GraphicsCard.Mapped, Userdata1 = answer.Hand() }), answer);
-        _card.ThrowIfRefused();
+        card.Wait(wgpuBufferMapAsync(buffer, MapMode.Read, 0, (nuint)size, new() { Mode = CallbackMode.WaitAnyOnly, Callback = &GraphicsCard.Mapped, Userdata1 = answer.Hand() }), answer);
+        card.ThrowIfRefused();
         if (answer.Object == 0) throw new NoGraphicsException($"The picture could not be read. ({answer.Text.Trim()})");
         byte* data = (byte*)wgpuBufferGetConstMappedRange(buffer, 0, (nuint)size);
-        var picture = new byte[Width * Height * 4];
-        for (int y = 0; y < Height; y++) new ReadOnlySpan<byte>(data + (long)y * row, Width * 4).CopyTo(picture.AsSpan(y * Width * 4));
+        var picture = new byte[width * height * 4];
+        for (int y = 0; y < height; y++) new ReadOnlySpan<byte>(data + (long)y * row, width * 4).CopyTo(picture.AsSpan(y * width * 4));
         wgpuBufferUnmap(buffer);
-        if (_card.Format == TextureFormat.BGRA8Unorm)
+        if (card.Format == TextureFormat.BGRA8Unorm)
             for (int i = 0; i < picture.Length; i += 4) (picture[i], picture[i + 2]) = (picture[i + 2], picture[i]);
         return picture;
     }
