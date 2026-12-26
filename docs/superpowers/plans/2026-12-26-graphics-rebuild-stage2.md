@@ -48,7 +48,7 @@ The owner said yes on 2026-12-26 ("Yes, go ahead. After that we need to stop so 
 - `Making.MakeSampler(card, bool repeats, ushort sharpness)`, `MakeComputePipeline(card, shader, entry)`, `MakeGroup(card, pipeline, params Bound[])` with `Bound.Of(uint, Buffer | TextureView | Sampler)`, `WriteTexture(card, texture, level, y, width, rows, bytesPerPixel, data)`.
 - `Frame.Compute(ComputePipeline, BindGroup, int x, int y)`, only before the first `Paint`; `Frame.Paint(..., int first = 0)`.
 
-- [ ] Tests: a picture of black and white squares becomes `188` (half of the light), not `128`; sizes go down to 1 × 1; a wrong length throws. See them fail, build, see them pass, commit.
+- [x] Tests: a picture of black and white squares becomes `188` (half of the light), not `128`; sizes go down to 1 × 1; a wrong length throws. See them fail, build, see them pass, commit.
 
 ### Task 2: The globe
 
@@ -62,7 +62,7 @@ GlobePainter.Set(IReadOnlyList<Globe>, Vector3d? lightKm); SetMap(int id, MapPic
 Layers.SetGlobes(globes, lightKm); SetBalls(balls, lightKm = null); SetMap; RemoveMap; MapWidth(id); bool MapsAreLoading
 ```
 
-- [ ] Tests, each seen to fail first:
+- [x] Tests, each seen to fail first:
   - The edge of a globe is where the ellipsoid's is, within 0.5 dot, from 6 radii and slid far aside, for polar ratios 1 and 0.9 (Saturn), seen from the side and from a pole.
   - **Gate:** a map with a few bright spots at known latitudes and longitudes: the middle of each spot in the picture is within 0.5 dot of `Project(Km + Turn · GlobeGeometry.SurfacePoint · RadiusKm)`, for Earth at a real date, Mars and Saturn's ratio, at 4 radii and at 1.05.
   - The map's left and right edges meet without a seam.
@@ -71,7 +71,7 @@ Layers.SetGlobes(globes, lightKm); SetBalls(balls, lightKm = null); SetMap; Remo
   - The Sun's brightness from the middle to the edge is `LimbDarkening.Relative` within 2 of 255.
   - A globe hides what is behind it and not what is before it; near the ground it fills the lower half.
   - `Layers`: a new card gets the globes again and says that the maps are gone.
-- [ ] Commit.
+- [x] Commit.
 
 ### Task 3: Earth's air
 
@@ -79,12 +79,12 @@ Layers.SetGlobes(globes, lightKm); SetBalls(balls, lightKm = null); SetMap; Remo
 
 **Produces:** `GlobePainter.DrawAir(Frame)` (beside the ground, after balls and globes, before dots and lines); `internal int ExactSteps` for the tests.
 
-- [ ] Tests, each seen to fail first:
+- [x] Tests, each seen to fail first:
   - **Gate:** the quick air is within 2 of 255 of the one reckoned in 300 steps for each dot, except on dots of the edge, from 6 radii (day, sunset, night) and from 1.05.
   - Beside the day side there is blue light outside the ground's edge, up to about 100 km and none from 110 km on; on the night side none.
   - The Moon behind the air is seen through it; the Moon before it is not changed.
   - Without the switch, the picture is that of Task 2. With "Body size" 100, the ring of air is as thick, in radii, as at 1.
-- [ ] Commit.
+- [x] Commit.
 
 ### Task 4: Bodies become globes
 
@@ -92,8 +92,8 @@ Layers.SetGlobes(globes, lightKm); SetBalls(balls, lightKm = null); SetMap; Remo
 
 **Produces:** `SceneContent.Globes : IReadOnlyList<(CelestialBody Body, GlobeSpec Spec, Globe Globe)>`, `SceneContent.Maps`, `GlobeMaps.IsIdle`, `GlobeSpec? SceneContent.BlackAreasInView`, `DateTime SceneContent.Utc`.
 
-- [ ] Tests: each of the 17 files can be read, at both widths; a file that is missing leaves the globe plain; a globe asks for its map at 24 pixels and for the large one at 400; Venus and Titan have a map only with feature names; the ninth large map takes the place of the longest unseen one; `Turn` is `BodyFixedToEcliptic` of the date; the switch for the air; after a lost card the maps come again; `EverySwitchIsTested` has the new one.
-- [ ] Commit.
+- [x] Tests: each of the 17 files can be read, at both widths; a file that is missing leaves the globe plain; a globe asks for its map at 24 pixels and for the large one at 400; Venus and Titan have a map only with feature names; the ninth large map takes the place of the longest unseen one; `Turn` is `BodyFixedToEcliptic` of the date; the switch for the air; after a lost card the maps come again; `EverySwitchIsTested` has the new one.
+- [x] Commit.
 
 ### Task 5: The Sun's picture
 
@@ -101,21 +101,21 @@ Layers.SetGlobes(globes, lightKm); SetBalls(balls, lightKm = null); SetMap; Remo
 
 **Produces:** `SunPicture(SunPictureService?, Func<DateTime> now)` with `Update(double diameterPx, DateTime clockUtc)`, `MapPicture? TakeNew()`, `bool IsShown`, `string? Status`, `string Credit`, `bool IsIdle`; the rules of `SunGlobe` (rulings R12 and R15 of the globes' design).
 
-- [ ] Tests with a service that answers from memory: a picture is asked for once the clock has settled; it stays while it is usable; it goes when the clock is a day away and comes back; offline is said and not asked for again within a minute; an answer that comes too late is not shown. No test uses the network.
-- [ ] Commit.
+- [x] Tests with a service that answers from memory: a picture is asked for once the clock has settled; it stays while it is usable; it goes when the clock is a day away and comes back; offline is said and not asked for again within a minute; an answer that comes too late is not shown. No test uses the network.
+- [x] Commit.
 
 ### Task 6: Names of places, notes, the small panel, `--names`
 
 **Files:** Modify `NameLayer.cs`, `SceneController.cs`, `Snapshot.cs`, `MainWindow.axaml(.cs)`; create `src/SolarSystem3D.Desktop/Views/ViewPanel.axaml(.cs)`, `Views/Notes.axaml(.cs)`; test `NamesAndPickingTests.cs`, `MainWindowTests.cs`, `ControllerTests.cs`, `SnapshotTests.cs`.
 
-- [ ] Tests: with feature names on, the names of the Moon's side in view come, 40 at most, none behind the horizon or behind another ball, each beside its dot; the dot is where the place is (within 0.5 dot); planets' names go first; "None of the names on … is in view. The nearest is …" after a second; the note about black areas; the panel's switches and the slider (0 to 3, tenth powers) change `DisplayOptions` and the other way round; the panel keeps the mouse; `--names` works and the picture waits for the maps and the Sun.
-- [ ] Commit.
+- [x] Tests: with feature names on, the names of the Moon's side in view come, 40 at most, none behind the horizon or behind another ball, each beside its dot; the dot is where the place is (within 0.5 dot); planets' names go first; "None of the names on … is in view. The nearest is …" after a second; the note about black areas; the panel's switches and the slider (0 to 3, tenth powers) change `DisplayOptions` and the other way round; the panel keeps the mouse; `--names` works and the picture waits for the maps and the Sun.
+- [x] Commit.
 
 ### Task 7: Side by side, speed, tests, review, copies
 
-- [ ] The same view from 1.8.1 and from the new app for all 17 bodies: looked at side by side. The new one with and without names for Venus and Titan.
-- [ ] Speed, alone on the computer: the ten views of stage 1, and Earth from 6, 2 and 1.05 radii with air. Goal 60 (30 with 200,000 asteroids).
-- [ ] Memory while all 17 globes are visited one after another.
-- [ ] `pwsh tools/Run-Tests.ps1`: everything, also the old app.
-- [ ] Review of the whole stage by a fresh reviewer; fixes with a failing test first.
-- [ ] Copies for Windows and the Mac in `artifacts/stage2/`; results in `2026-12-26-graphics-rebuild-stage2-results.md`. Then stop.
+- [x] The same view from 1.8.1 and from the new app for all 17 bodies: looked at side by side. The new one with and without names for Venus and Titan.
+- [x] Speed, alone on the computer: the ten views of stage 1, and Earth from 6, 2 and 1.05 radii with air. Goal 60 (30 with 200,000 asteroids).
+- [x] Memory while all 17 globes are visited one after another.
+- [x] `pwsh tools/Run-Tests.ps1`: everything, also the old app.
+- [x] Review of the whole stage by a fresh reviewer; fixes with a failing test first.
+- [x] Copies for Windows and the Mac in `artifacts/stage2/`; results in `2026-12-26-graphics-rebuild-stage2-results.md`. Then stop.

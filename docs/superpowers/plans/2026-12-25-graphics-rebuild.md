@@ -1,6 +1,6 @@
 # One SolarSystem3D for Windows and Mac: the Graphics Rebuild
 
-**Status:** written 2026-12-25 for the owner to read. Decided by the owner on 2026-12-25: our own bridge to Dawn, no WebGPUSharp; the four choices as picked below; no city lights; stage 1 is to be built ("Yes, build stage 1"). Stages 2 to 6 each need their own plan and yes.
+**Status:** written 2026-12-25 for the owner to read. Decided by the owner on 2026-12-25: our own bridge to Dawn, no WebGPUSharp; the four choices as picked below; no city lights; stage 1 is to be built ("Yes, build stage 1"). Stage 1 was built on 2026-12-25 and stage 2 on 2026-12-26 (see their results). Stages 3 to 6 each need their own plan and yes.
 
 The first part is for the owner. The second part is for whoever builds it.
 
