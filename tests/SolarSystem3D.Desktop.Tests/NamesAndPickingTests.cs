@@ -259,6 +259,53 @@ public class NamesAndPickingTests
     }
 
     [Fact]
+    public void AMoonThatIsInsideALargerDrawnPlanetHasNoNamesOnIt()
+    {
+        var (system, scene, options) = SceneContentTests.Load(1500, 900);
+        var earth = system.Find("Earth")!;
+        options.LabelFeatures = true;
+        options.BodyScale = 100;
+        SceneContentTests.LookAt(scene, earth, 3 * 100 * earth.RadiusKm / AuKm);
+        scene.Update(Date);
+        var ofEarth = SolarSystem3D.Core.Globes.FeatureNames.Load(scene.Globes.Single(g => g.Body == earth).Spec.FeatureFile).Select(f => f.Name).ToHashSet();
+        int all = 0;
+        for (int k = 0; k < 24; k++)
+        {
+            scene.Camera.Pose = Drawing.ViewPose.At(15 * k, 10, scene.Camera.DistanceKm);
+            scene.Update(Date);
+            all += Places(scene).Count;
+            Assert.All(Places(scene), n => Assert.Contains(n.Text, ofEarth));
+        }
+        Assert.True(all > 10, $"{all}");
+    }
+
+    /// <summary>Saturn is 2,000 km wider at its equator than its mean radius says, and 3,900 km narrower at its poles.</summary>
+    [Fact]
+    public void AMoonGoesBehindAFlattenedPlanetWhereItsEdgeIsSeen()
+    {
+        var (system, scene, _) = SceneContentTests.Load(1500, 900);
+        var (saturn, titan) = (system.Find("Saturn")!, system.Find("Titan")!);
+        SceneContentTests.LookAt(scene, saturn, 0.003);
+        scene.Update(Date);
+        var way = -scene.At(titan).Normalized();
+        double longitude = Math.Atan2(way.Y, way.X) * 180 / Math.PI, latitude = Math.Asin(way.Z) * 180 / Math.PI;
+        int behind = 0, beside = 0;
+        for (int k = 0; k < 400; k++)
+        {
+            double turn = k % 8 * Math.PI / 4, off = 8 + k / 8 * 0.1; // round the edge, from well behind it to well beside it
+            scene.Camera.Pose = Drawing.ViewPose.At(longitude + off * Math.Cos(turn), latitude + off * Math.Sin(turn), 450_000);
+            scene.Update(Date);
+            var globe = scene.Globes.Single(g => g.Body == saturn).Globe;
+            bool hidden = SolarSystem3D.Core.Viewing.Occlusion.IsHidden(scene.Camera.EyeKm, scene.At(titan), new(globe.Km, globe.RadiusKm), globe.Turn * new Vector3d(0, 0, 1), globe.PolarRatio);
+            scene.Selected = titan;
+            Assert.Equal(hidden, NameLayer.SelectionPlace(scene) is null);
+            Assert.Equal(hidden ? saturn : titan, Picker.At(scene, On(scene, titan)));
+            if (hidden) behind++; else beside++;
+        }
+        Assert.True(behind > 50 && beside > 50, $"{behind} behind, {beside} beside");
+    }
+
+    [Fact]
     public void WhereNoNameIsInViewTheNearestIsGiven()
     {
         var (system, scene, options) = SceneContentTests.Load(1500, 900);

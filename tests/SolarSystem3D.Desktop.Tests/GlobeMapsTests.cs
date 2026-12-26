@@ -148,6 +148,19 @@ public class GlobeMapsTests
         Assert.Equal((4096, 1024), (shelf.Width("499"), shelf.Width("301")));
     }
 
+    [Fact]
+    public void ACardThatGoesWhileAMapIsOnItsWay()
+    {
+        using var shelf = new Shelf();
+        shelf.Maps.Begin();
+        shelf.Maps.Want(Spec("499"), 500);
+        shelf.Layers.Close();
+        shelf.Layers.Open(shelf.Card);
+        shelf.Show(("499", 500));
+        Assert.Equal(4096, shelf.Width("499"));
+        Assert.True(shelf.Maps.IsIdle);
+    }
+
     // ------------------------------------------------------------------ in the scene
 
     private static Globe? GlobeOf(SceneContent scene, string name) => scene.Globes.Where(g => g.Body.Name == name).Select(g => g.Globe).SingleOrDefault();

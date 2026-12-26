@@ -252,6 +252,13 @@ internal sealed class SceneContent : IScene
         UpdateSunPicture();
     }
 
+    /// <summary>The body as it is drawn, for what it hides: the radius of its equator, its axis, and how much shorter it is from pole to pole. A plain ball is round.</summary>
+    public (Sphere Ball, Vector3d Pole, double PolarRatio) FormOf(CelestialBody body, Ball ball)
+    {
+        foreach (var (b, _, globe) in _globes) if (b == body) return (new(globe.Km, globe.RadiusKm), globe.Turn * new Vector3d(0, 0, 1), globe.PolarRatio);
+        return (new(ball.Km, ball.RadiusKm), new(0, 0, 1), 1);
+    }
+
     private (MapPicture? Picture, int Card) _onTheSun;
 
     private void UpdateSunPicture()

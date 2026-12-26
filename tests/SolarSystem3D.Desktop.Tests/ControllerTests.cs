@@ -53,6 +53,27 @@ public class ControllerTests
         Assert.Equal(1260, (vm.Clock.Utc - Utc).TotalSeconds, 0.001);
     }
 
+    /// <summary>The globe is wider at its equator than the mean radius says. The camera must be pushed out of the whole of it, and of Earth's air.</summary>
+    [Theory]
+    [InlineData("Earth"), InlineData("Mars"), InlineData("Saturn"), InlineData("Moon")]
+    public void ABodyThatIsMadeLargerPushesTheCameraOut(string name)
+    {
+        var (vm, scene, to) = Load();
+        vm.SelectedBody = scene.System!.Find(name);
+        vm.CenterOnSelectedCommand.Execute(null);
+        Wait(to, 5);
+        double before = scene.Camera.DistanceKm;
+        for (double power = 0; power <= 3; power += 0.01)
+        {
+            vm.Display.BodyScale = Math.Pow(10, power);
+            to.Frame(TimeSpan.FromSeconds(1 / 60.0));
+            to.Frame(TimeSpan.FromSeconds(1 / 60.0));
+            double radius = scene.Globes.Single(g => g.Body.Name == name).Globe.RadiusKm;
+            Assert.True(scene.Camera.DistanceKm > 1.0135 * radius, $"{name} at x{vm.Display.BodyScale:0}: {scene.Camera.DistanceKm / radius:0.0000} radii from its middle");
+        }
+        Assert.True(scene.Camera.DistanceKm > before);
+    }
+
     [Fact]
     public void ThatNoNameIsInViewIsSaidAfterASecond()
     {
@@ -257,7 +278,7 @@ public class MainWindowTests
         {
             vm.SelectedBody = system.Find(name); vm.CenterOnSelectedCommand.Execute(null);
             await Settled(window);
-            return string.Join("|", window.Panel.Find<TextBlock>("MapOf").Text, window.Panel.Find<TextBlock>("MapCaption").Text, window.Panel.Find<TextBlock>("MapCredit").Text);
+            return string.Join("|", new[] { "MapOf", "MapCaption", "MapCredit" }.Select(n => window.Panel.Find<TextBlock>(n)).Select(t => t.IsEffectivelyVisible ? t.Text : ""));
         }
         GlobeSpec Spec(string name) => GlobeCatalog.All.Single(g => g.Name == name);
         Assert.Equal($"The map of Mars|{Spec("Mars").Caption}|{Spec("Mars").Credit}", await At("Mars"));
@@ -265,7 +286,22 @@ public class MainWindowTests
         vm.Display.LabelFeatures = true;
         Assert.Equal($"The map of Venus|{Spec("Venus").Caption}|{Spec("Venus").Credit}", await At("Venus"));
         Assert.StartsWith($"The Sun|{SolarSystem3D.Core.Sun.SunCaption.Note}", await At("Sun"));
-        Assert.False(window.Panel.Find<TextBlock>("MapOf").IsVisible && await At("Phobos") != "||");
+        Assert.Equal("||", await At("Phobos")); // it has no map
+        window.Close();
+    });
+
+    [Fact]
+    public void InASmallWindowThePanelScrollsToTheCredit() => Screen.Run(async () =>
+    {
+        var window = await Show(640, 400);
+        window.Vm.SelectedBody = window.Content3D.System!.Find("Saturn");
+        window.Vm.CenterOnSelectedCommand.Execute(null);
+        await Settled(window);
+        var credit = window.Panel.Find<TextBlock>("MapCredit");
+        double End() => credit.TranslatePoint(new(0, credit.Bounds.Height), window.View)!.Value.Y;
+        Assert.True(End() > window.View.Bounds.Height, "it fits: the test needs a smaller window");
+        credit.BringIntoView(new(0, credit.Bounds.Height - 1, 1, 1));
+        await Screen.Until(() => End() <= window.View.Bounds.Height, "the end of the credit in view");
         window.Close();
     });
 

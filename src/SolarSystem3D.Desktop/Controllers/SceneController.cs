@@ -118,7 +118,14 @@ internal sealed class SceneController
         _vm.Clock.Advance(TimeSpan.FromSeconds(seconds));
         MoveCamera(seconds);
         _scene.Update(_vm.Clock.JulianDateTT);
-        if (_flight is null) _scene.Camera.DistanceKm = Math.Max(_scene.Camera.DistanceKm, Math.Min(ClosestKm, 1.0001 * _scene.Camera.RadiusKm)); // never in a body that was made larger
+        var drawn = (_scene.Origin, _scene.Camera.RadiusKm);
+        // A body that is made larger pushes the camera before it: as far as the wheel lets it come, which is outside its equator and outside Earth's air.
+        if (_flight is null && (drawn.Origin == _drawn.Body && drawn.RadiusKm > _drawn.RadiusKm || _scene.Camera.DistanceKm < 1.0001 * drawn.RadiusKm) && _scene.Camera.DistanceKm < ClosestKm)
+        {
+            _scene.Camera.DistanceKm = ClosestKm;
+            _scene.Update(_vm.Clock.JulianDateTT);
+        }
+        _drawn = drawn;
         _pictureTime += since.TotalSeconds;
         _vm.Missions.MapNote = _scene.BlackAreasInView?.MissingNote ?? "";
         _vm.SetSunPicture(_scene.Sun.Status, _scene.Sun.Credit);
@@ -152,6 +159,7 @@ internal sealed class SceneController
         }
     }
 
+    private (CelestialBody? Body, double RadiusKm) _drawn;
     private double _pictureTime, _namesNoteSince;
     private string _namesNoteToCome = "";
 

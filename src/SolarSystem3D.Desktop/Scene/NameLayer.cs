@@ -140,6 +140,8 @@ internal sealed class NameLayer : Control
             {
                 double size = scene.PixelsAcross(2 * globe.RadiusKm, globe.Km);
                 if (size < GlobeThresholds.NamesPx || FeaturesOf(spec) is not { Count: > 0 } features) continue;
+                // Drawn a hundred times as large, Earth has the whole Moon in it: nothing of that is seen, so its places have no names.
+                if (scene.Balls.Any(b => b.Body != body && b.Ball.RadiusKm > globe.RadiusKm && (b.Ball.Km - globe.Km).LengthSquared < b.Ball.RadiusKm * b.Ball.RadiusKm)) continue;
                 var eye = globe.Turn.Transpose() * (scene.Camera.EyeKm - globe.Km);
                 int before = names.Count;
                 foreach (var f in FeatureNames.Facing(features, eye, minCos: FeatureNames.MinCosForCamera(eye.Length / globe.RadiusKm)))
@@ -188,19 +190,19 @@ internal sealed class NameLayer : Control
     private sealed class View
     {
         private readonly SceneContent _scene;
-        private readonly List<Sphere> _balls;
+        private readonly List<(Sphere Ball, Vector3d Pole, double PolarRatio)> _balls;
 
         public View(SceneContent scene)
         {
             _scene = scene;
             Size = new(scene.Camera.Width / scene.DotsPerPixel, scene.Camera.Height / scene.DotsPerPixel);
-            _balls = [.. scene.Balls.Where(b => scene.PixelsAcross(2 * b.Ball.RadiusKm, b.Ball.Km) >= HidesFrom).Select(b => new Sphere(b.Ball.Km, b.Ball.RadiusKm))];
+            _balls = [.. scene.Balls.Where(b => scene.PixelsAcross(2 * b.Ball.RadiusKm, b.Ball.Km) >= HidesFrom).Select(b => scene.FormOf(b.Body, b.Ball))];
         }
 
         public Size Size { get; }
 
         /// <summary>Where a place is in the view, or null: outside it by more than a margin, or behind a ball.</summary>
         public Point? Visible(Vector3d km, double margin = 0) =>
-            _scene.Camera.Project(km) is { } p && _scene.Camera.IsInPicture(p, margin * _scene.DotsPerPixel) && !Occlusion.IsHidden(_scene.Camera.EyeKm, km, _balls) ? new(p.X / _scene.DotsPerPixel, p.Y / _scene.DotsPerPixel) : null;
+            _scene.Camera.Project(km) is { } p && _scene.Camera.IsInPicture(p, margin * _scene.DotsPerPixel) && !_balls.Exists(b => Occlusion.IsHidden(_scene.Camera.EyeKm, km, b.Ball, b.Pole, b.PolarRatio)) ? new(p.X / _scene.DotsPerPixel, p.Y / _scene.DotsPerPixel) : null;
     }
 }

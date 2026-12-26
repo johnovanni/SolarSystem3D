@@ -14,16 +14,18 @@ namespace SolarSystem3D.Desktop.Tests;
 /// <summary>When the Sun's picture is asked for and shown. All answers come from memory: no test uses the network.</summary>
 public class SunPictureTests
 {
-    private static readonly DateTime Date = new(2026, 3, 5, 12, 10, 0, DateTimeKind.Utc);
+    internal static readonly DateTime Date = new(2026, 3, 5, 12, 10, 0, DateTimeKind.Utc);
     private const double SpotLatitude = 20, SpotFromMiddle = -30;
 
     /// <summary>Answers as Helioviewer does, with a gray Sun that has one spot.</summary>
-    private sealed class Archive : HttpMessageHandler
+    internal sealed class Archive : HttpMessageHandler
     {
         public readonly List<string> Asked = [];
         public Func<string, HttpResponseMessage>? Instead;
         public TaskCompletionSource? Wait;
         public DateTime? Taken;
+        /// <summary>One that keeps its pictures in a new folder.</summary>
+        public SunPictureService Service(Func<DateTime> now) => new(new HttpClient(this), Path.Combine(Path.GetTempPath(), "SolarSystem3D-sun-" + Guid.NewGuid().ToString("N")), now);
         private readonly byte[] _png = Png();
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)

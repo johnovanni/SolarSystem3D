@@ -88,12 +88,20 @@ internal static class Snapshot
             window.View.AfterPicture += () => pictures++;
             await Until(() => pictures > 0, "a picture"); // the view has its size now
             controller.PlaceCamera(body, o.View, HeightFraction, o.FieldOfView ?? (o.DistanceKm is null ? NarrowDeg : WideDeg), o.DistanceKm);
-            pictures = 0;
-            await Until(() => pictures > 2 && scene.Maps.IsIdle && scene.Sun.IsIdle, "the maps");
-            pictures = 0;
-            await Until(() => pictures > 2, "a picture");
-            if (o.Bench) await BenchAsync(o, window);
+            async Task AllThere()
+            {
+                pictures = 0;
+                await Until(() => pictures > 2 && scene.Maps.IsIdle && scene.Sun.IsIdle, "the maps");
+                pictures = 0;
+                await Until(() => pictures > 2, "a picture");
+            }
+            await AllThere();
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(o.OutputPath))!);
+            if (o.Bench)
+            {
+                await BenchAsync(o, window);
+                await AllThere(); // the Sun's picture of the date went while the clock ran
+            }
             await SaveAsync(window, o.OutputPath);
             return 0;
         }

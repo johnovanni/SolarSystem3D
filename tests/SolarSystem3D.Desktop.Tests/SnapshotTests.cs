@@ -54,6 +54,20 @@ public class SnapshotTests : IDisposable
     });
 
     [Fact]
+    public void ThePictureOfTheSunIsWaitedForAlsoAfterABenchmark() => Screen.Run(async () =>
+    {
+        var archive = new SunPictureTests.Archive();
+        var options = SnapshotOptions.Parse(["--snapshot", "Sun", "2026-03-05T12:10:00Z", Png, "--size", "1000x640", "--bench"]);
+        var window = Snapshot.Window(options, archive.Service(() => DateTime.UtcNow));
+        var run = Snapshot.RunAsync(options, window);
+        await Screen.Until(() => run.IsCompleted, "the picture", 90);
+        Assert.True(await run == 0, File.ReadAllText(options.ReportPath));
+        Assert.NotNull(window.Content3D.Sun.Picture);
+        Assert.Equal(2048, window.Content3D.Layers.MapWidth(GlobeMaps.NumberOf(SolarSystem3D.Core.Globes.GlobeCatalog.All.Single(g => g.Emissive))));
+        window.Close();
+    });
+
+    [Fact]
     public void ABodyThatIsNotThereIsSaid() => Screen.Run(async () =>
     {
         var options = SnapshotOptions.Parse(["--snapshot", "Vulcan", "2026-12-08T00:00:00Z", Png]);

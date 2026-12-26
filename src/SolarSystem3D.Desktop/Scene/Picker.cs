@@ -21,10 +21,12 @@ internal static class Picker
         double ground = double.PositiveInfinity;
         foreach (var (body, ball) in scene.Balls)
         {
-            var from = ball.Km - eye;
-            double along = Vector3d.Dot(from, way), aside2 = from.LengthSquared - along * along, r2 = ball.RadiusKm * ball.RadiusKm;
-            if (along <= 0 || aside2 >= r2 || from.LengthSquared <= r2) continue; // beside it, behind the eye, or the eye is inside it, where nothing of it shows
-            double far = along - Math.Sqrt(r2 - aside2);
+            var (sphere, pole, ratio) = scene.FormOf(body, ball);
+            Vector3d Round(Vector3d v) => v + pole * (Vector3d.Dot(v, pole) * (1 / ratio - 1)); // stretched along its axis it is a ball, and straight ways stay straight
+            Vector3d from = Round(sphere.Centre - eye), to = Round(way);
+            double r2 = sphere.Radius * sphere.Radius, along = Vector3d.Dot(from, to), square = to.LengthSquared, under = along * along - square * (from.LengthSquared - r2);
+            if (along <= 0 || under <= 0 || from.LengthSquared <= r2) continue; // beside it, behind the eye, or the eye is inside it, where nothing of it shows
+            double far = (along - Math.Sqrt(under)) / square;
             if (far < ground) (on, ground) = (body, far);
         }
 
@@ -44,7 +46,7 @@ internal static class Picker
             var at = scene.At(body);
             if (camera.Project(at) is not { } dots) return;
             double x = dots.X / scale - click.X, y = dots.Y / scale - click.Y, off = Math.Sqrt(x * x + y * y);
-            if (off > tolerance && off > scene.PixelsAcross(scene.DrawnRadius(body), at)) return;
+            if (body != on && off > tolerance && off > scene.PixelsAcross(scene.DrawnRadius(body), at)) return;
             if (off + handicap >= bestScore || (body != on && (at - eye).Length > ground)) return;
             (best, bestScore) = (body, off + handicap);
         }
