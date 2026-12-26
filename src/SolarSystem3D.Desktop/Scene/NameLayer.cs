@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using AstroCore.Astronomy;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.Core.Bodies;
@@ -11,7 +12,8 @@ using CoreRgb = SolarSystem3D.Core.Viewing.Rgb;
 namespace SolarSystem3D.Desktop.Scene;
 
 /// <summary>A name in the view, in units of the window.</summary>
-internal readonly record struct Name(string Text, Rect Place, CoreRgb Color, double Size);
+/// <param name="Dot">For a place on a globe: where it is. It has a dot there, and its name a dark ground, so that it can be read on any map.</param>
+internal readonly record struct Name(string Text, Rect Place, CoreRgb Color, double Size, Point? Dot = null);
 
 /// <summary>The names over the picture and the ring round the selected body. Mouse and touch go through it.</summary>
 internal sealed class NameLayer : Control
@@ -20,6 +22,9 @@ internal sealed class NameLayer : Control
     /// <summary>A ball smaller than this hides no names.</summary>
     private const double HidesFrom = 3;
     private const double Gap = 6, RingSize = 22, RingWidth = 1.5;
+    /// <summary>Of places on globes: the dark ground goes beyond the letters by this, and the dot has a dark rim.</summary>
+    private const double PadX = 3, PadY = 1, DotSize = 3, RimSize = 5.5, DotLift = 1.001;
+    private static readonly IBrush Ground = new ImmutableSolidColorBrush(Color.FromArgb(170, 8, 12, 20)), Rim = new ImmutableSolidColorBrush(Color.FromRgb(8, 12, 20));
     private const int MostAsteroids = 40, MostComets = 30, AsteroidsToTry = 5000;
 
     private readonly SceneContent _scene;
@@ -30,12 +35,15 @@ internal sealed class NameLayer : Control
     public NameLayer(SceneContent scene) => (_scene, IsHitTestVisible, ClipToBounds) = (scene, false, true);
 
     public IReadOnlyList<Name> Names => _names;
+    /// <summary>The globe that fills the view, if names of places are asked for and none of them is in view, and the name that is nearest.</summary>
+    public (CelestialBody World, string Nearest)? WithoutNames { get; private set; }
 
     /// <summary>Puts the names where the bodies are in the picture just made.</summary>
     public void Refresh()
     {
         if (_texts.Count > 2000) _texts.Clear();
-        _names = Place(_scene, (text, size) => { var t = Text(text, size, default); return new(t.Width, t.Height); });
+        _names = Place(_scene, (text, size) => { var t = Text(text, size, default); return new(t.Width, t.Height); }, out var without);
+        WithoutNames = without;
         _selection = SelectionPlace(_scene);
         InvalidateVisual();
     }
@@ -44,7 +52,15 @@ internal sealed class NameLayer : Control
     {
         if (_selection is { } at)
             context.DrawEllipse(null, new Pen(new SolidColorBrush(ToAvalonia(Palette.Selection)), RingWidth), at, (RingSize - RingWidth) / 2, (RingSize - RingWidth) / 2);
-        foreach (var name in _names) context.DrawText(Text(name.Text, name.Size, name.Color), name.Place.Position);
+        foreach (var name in _names)
+        {
+            var text = Text(name.Text, name.Size, name.Color);
+            if (name.Dot is not { } dot) { context.DrawText(text, name.Place.Position); continue; }
+            context.DrawEllipse(Rim, null, dot, RimSize / 2, RimSize / 2);
+            context.DrawEllipse(new SolidColorBrush(ToAvalonia(name.Color)), null, dot, DotSize / 2, DotSize / 2);
+            context.FillRectangle(Ground, name.Place);
+            context.DrawText(text, name.Place.Position + new Point(PadX, PadY));
+        }
     }
 
     private FormattedText Text(string text, double size, CoreRgb color)
@@ -65,8 +81,12 @@ internal sealed class NameLayer : Control
     /// Chooses the names to show, the most important first; one that would cover another is left out. The selected body, the Sun and moons that look large always have theirs, on another side if need be.
     /// </summary>
     /// <param name="measure">How large a text is at a size.</param>
-    public static List<Name> Place(SceneContent scene, Func<string, double, Size> measure)
+    public static List<Name> Place(SceneContent scene, Func<string, double, Size> measure) => Place(scene, measure, out _);
+
+    /// <param name="without">See <see cref="WithoutNames"/>.</param>
+    public static List<Name> Place(SceneContent scene, Func<string, double, Size> measure, out (CelestialBody World, string Nearest)? without)
     {
+        without = null;
         var names = new List<Name>();
         if (scene.System is not { } system) return names;
         var options = scene.Options;
@@ -84,6 +104,7 @@ internal sealed class NameLayer : Control
             foreach (var m in scene.VisibleMoons.Where(m => (!m.IsIrregular || options.LabelIrregularMoons) &&
                          scene.PixelsAcross((m.Position - m.Parent!.Position).Length * AuKm, scene.At(m.Parent!)) > (m.IsIrregular ? 60 : 30)).OrderBy(m => m.IsIrregular).ThenByDescending(m => m.RadiusKm))
                 Label(m, Palette.MoonLabel, 11, always: LooksLarge(m));
+        if (options.LabelFeatures) without = LabelPlaces();
         if (options.LabelAsteroids && options.ShowAsteroids)
         {
             var bright = scene.AsteroidsByBrightness;
@@ -111,6 +132,27 @@ internal sealed class NameLayer : Control
 
         bool LooksLarge(CelestialBody body) => scene.PixelsAcross(2 * scene.DrawnRadius(body), scene.At(body)) >= GlobeThresholds.FineBallPx && scene.Camera.Sees(scene.At(body), scene.DrawnRadius(body));
 
+        (CelestialBody, string)? LabelPlaces()
+        {
+            (CelestialBody, string)? none = null;
+            double widest = 0;
+            foreach (var (body, spec, globe) in scene.Globes)
+            {
+                double size = scene.PixelsAcross(2 * globe.RadiusKm, globe.Km);
+                if (size < GlobeThresholds.NamesPx || FeaturesOf(spec) is not { Count: > 0 } features) continue;
+                var eye = globe.Turn.Transpose() * (scene.Camera.EyeKm - globe.Km);
+                int before = names.Count;
+                foreach (var f in FeatureNames.Facing(features, eye, minCos: FeatureNames.MinCosForCamera(eye.Length / globe.RadiusKm)))
+                {
+                    var km = globe.Km + globe.Turn * GlobeGeometry.SurfacePoint(spec, f.LatDeg, f.LonEastDeg) * (globe.RadiusKm * DotLift);
+                    if (view.Visible(km) is { } at) Add(f.Name, at, Palette.FeatureLabel, 12, isPlace: true);
+                }
+                if (size > widest && eye.Length > globe.RadiusKm && scene.Camera.Sees(globe.Km, globe.RadiusKm))
+                    (none, widest) = (names.Count == before ? (body, FeatureNames.Nearest(features, eye)!.Name) : null, size);
+            }
+            return none;
+        }
+
         void LabelMost(IEnumerable<CelestialBody> bodies, int most, CoreRgb color)
         {
             foreach (var body in bodies) if (body != scene.Origin && Label(body, color, 11) && --most == 0) return;
@@ -118,18 +160,28 @@ internal sealed class NameLayer : Control
 
         bool Label(CelestialBody body, CoreRgb color, double size, bool always = false) => body != scene.Selected && view.Visible(scene.At(body)) is { } at && Add(body.Name, at, color, size, always);
 
-        bool Add(string text, Point at, CoreRgb color, double size, bool always = false)
+        bool Add(string text, Point at, CoreRgb color, double size, bool always = false, bool isPlace = false)
         {
             var (w, h) = measure(text, size);
+            if (isPlace) (w, h) = (w + 2 * PadX, h + 2 * PadY);
             foreach (var place in Places().Take(always ? 4 : 1))
                 if (place.Right >= 0 && place.Left <= view.Size.Width && place.Bottom >= 0 && place.Top <= view.Size.Height && !names.Exists(n => n.Place.Intersects(place)))
                 {
-                    names.Add(new(text, place, color, size));
+                    names.Add(new(text, place, color, size, isPlace ? at : null));
                     return true;
                 }
             return false;
             IEnumerable<Rect> Places() => [new(at.X + Gap, at.Y - h / 2, w, h), new(at.X - Gap - w, at.Y - h / 2, w, h), new(at.X + Gap, at.Y + h / 2 + 1, w, h), new(at.X + Gap, at.Y - 1.5 * h - 1, w, h)];
         }
+    }
+
+    private static readonly Dictionary<string, IReadOnlyList<FeatureName>> Features = [];
+
+    private static IReadOnlyList<FeatureName>? FeaturesOf(GlobeSpec spec)
+    {
+        if (spec.FeatureFile is not { } file) return null;
+        if (!Features.TryGetValue(file, out var read)) Features[file] = read = FeatureNames.Load(file);
+        return read;
     }
 
     /// <summary>What the camera sees, in units of the window, and what is behind a ball.</summary>

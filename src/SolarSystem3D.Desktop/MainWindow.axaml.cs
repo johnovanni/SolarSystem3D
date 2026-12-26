@@ -35,12 +35,13 @@ public sealed partial class MainWindow : Window
         Gestures = new Gestures(View, Controller);
         Keys.Listen(this, Vm);
         Clock.Done += () => View.Focus();
+        Options.Done += () => View.Focus();
         View.BeforePicture += since => { Content3D.DotsPerPixel = RenderScaling; Controller.Frame(since); };
         View.AfterPicture += AfterPicture;
         View.Failed += why =>
         {
             Picture.Children.Clear();
-            Help.IsVisible = false;
+            Help.IsVisible = Options.IsVisible = false;
             var says = new NoGraphicsView(why);
             says.TryAgain += ShowPicture;
             Picture.Children.Add(says);
@@ -55,8 +56,8 @@ public sealed partial class MainWindow : Window
         };
     }
 
-    /// <summary>For a picture of the window: no help text, and no message that waits for an answer.</summary>
-    internal void ShowPlainly() => (_plain, Help.IsVisible) = (true, false);
+    /// <summary>For a picture of the window: no help text and no panel, and no message that waits for an answer.</summary>
+    internal void ShowPlainly() => (_plain, Help.IsVisible, Options.IsVisible) = (true, false, false);
     private bool _plain;
 
     /// <summary>Why the catalogs could not be loaded, or null.</summary>
@@ -67,6 +68,7 @@ public sealed partial class MainWindow : Window
     internal Gestures Gestures { get; }
     internal SceneView View { get; }
     internal ClockBar Bar => Clock;
+    internal ViewPanel Panel => Options;
     internal NoGraphicsView? NoGraphics => Picture.Children.OfType<NoGraphicsView>().FirstOrDefault();
 
     /// <summary>Before the window opens: it will fill the screen, and when made smaller fit on it.</summary>
@@ -88,7 +90,7 @@ public sealed partial class MainWindow : Window
         Picture.Children.Clear();
         Picture.Children.Add(View);
         Picture.Children.Add(_names);
-        Help.IsVisible = !_plain;
+        Help.IsVisible = Options.IsVisible = !_plain;
     }
 
     private double _namesMs;
@@ -98,6 +100,8 @@ public sealed partial class MainWindow : Window
     {
         long start = Stopwatch.GetTimestamp();
         _names.Refresh();
+        Controller.NoteNames(_names.WithoutNames);
+        Options.TellOfMap(Content3D.MapOfTheMiddle());
         _namesMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         _namesCount++;
         if (View.PicturesASecond == _pictures) return; // it changes once a second

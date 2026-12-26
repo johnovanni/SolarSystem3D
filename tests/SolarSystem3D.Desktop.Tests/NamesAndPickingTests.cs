@@ -192,4 +192,85 @@ public class NamesAndPickingTests
         scene.Update(Date);
         Assert.Equal(moon, Picker.At(scene, On(scene, moon)));
     }
+
+    // ------------------------------------------------------------------ places on the globes
+
+    private static List<Name> Places(SceneContent scene) => [.. Names(scene).Where(n => n.Dot is not null)];
+
+    [Theory]
+    [InlineData("Moon", 4, 1), InlineData("Moon", 2, 1.5), InlineData("Mars", 5, 1), InlineData("Venus", 5, 2), InlineData("Earth", 4, 1)]
+    public void NamesOfPlacesAreBesideTheirPlace(string world, double radii, double dotsPerPixel)
+    {
+        var (system, scene, options) = SceneContentTests.Load(1500, 900);
+        scene.DotsPerPixel = dotsPerPixel;
+        var body = system.Find(world)!;
+        SceneContentTests.LookAt(scene, body, radii * body.RadiusKm / AuKm);
+        scene.Update(Date);
+        Assert.Empty(Places(scene));
+        options.LabelFeatures = true;
+        scene.Update(Date);
+        var (_, spec, globe) = scene.Globes.Single(g => g.Body == body);
+        var features = SolarSystem3D.Core.Globes.FeatureNames.Load(spec.FeatureFile);
+        // From the side where most are: the lists are short, and some sides have none.
+        scene.Camera.Pose = Enumerable.Range(0, 24).Select(k => Drawing.ViewPose.At(15 * k, 10, radii * body.RadiusKm)).MaxBy(p => { scene.Camera.Pose = p; scene.Update(Date); return Places(scene).Count; });
+        scene.Update(Date);
+        var places = Places(scene);
+        Assert.InRange(places.Count, 4, 40);
+        foreach (var name in places)
+        {
+            Assert.Contains(features.Where(f => f.Name == name.Text), f =>
+            {
+                var normal = globe.Turn * SolarSystem3D.Core.Globes.GlobeGeometry.SurfacePoint(spec, f.LatDeg, f.LonEastDeg);
+                var p = scene.Camera.Project(normal * (spec.EquatorialKm * 1.001))!.Value;
+                bool isThere = Math.Abs(p.X / dotsPerPixel - name.Dot!.Value.X) < 0.01 && Math.Abs(p.Y / dotsPerPixel - name.Dot.Value.Y) < 0.01;
+                return isThere && Vector3d.Dot(normal, (scene.Camera.EyeKm - normal * spec.EquatorialKm).Normalized()) > 0; // on this side
+            });
+            Assert.Equal(name.Dot!.Value.X + 6, name.Place.X, 9);
+            Assert.Equal(name.Dot.Value.Y, name.Place.Center.Y, 9);
+            Assert.Equal(12, name.Size);
+        }
+        Assert.DoesNotContain(Names(scene).SelectMany((a, k) => Names(scene).Skip(k + 1).Select(b => (a, b))), pair => pair.a.Place.Intersects(pair.b.Place));
+    }
+
+    [Fact]
+    public void SmallGlobesHaveNoNamesOfPlacesAndTheMoonHidesThoseBehindIt()
+    {
+        var (system, scene, options) = SceneContentTests.Load(1500, 900);
+        options.LabelFeatures = true;
+        var mars = system.Find("Mars")!;
+        SceneContentTests.LookAt(scene, mars, 1e-3);
+        double au = 1e-3 * scene.PixelsAcross(2 * 3396.19, Vector3d.Zero);
+        SceneContentTests.LookAt(scene, mars, au / 149);
+        scene.Update(Date);
+        Assert.Empty(Places(scene));
+        SceneContentTests.LookAt(scene, mars, au / 151);
+        scene.Update(Date);
+        Assert.NotEmpty(Places(scene));
+        // From behind Phobos, near it, Mars is hidden in part: fewer names than without its moons.
+        var phobos = system.Find("Phobos")!;
+        scene.SetOrigin(phobos);
+        var way = (scene.At(phobos) - scene.At(mars)).Normalized();
+        scene.Camera.Pose = Drawing.ViewPose.At(Math.Atan2(way.Y, way.X) * 180 / Math.PI, Math.Asin(way.Z) * 180 / Math.PI, 30);
+        scene.Update(Date);
+        int behind = Places(scene).Count;
+        options.ShowMoons = false;
+        scene.Update(Date);
+        Assert.True(Places(scene).Count > behind);
+    }
+
+    [Fact]
+    public void WhereNoNameIsInViewTheNearestIsGiven()
+    {
+        var (system, scene, options) = SceneContentTests.Load(1500, 900);
+        var moon = system.Find("Moon")!;
+        SceneContentTests.LookAt(scene, moon, 5 * moon.RadiusKm / AuKm);
+        (CelestialBody World, string Nearest)? Without() { scene.Update(Date); NameLayer.Place(scene, Measure, out var without); return without; }
+        Assert.Null(Without());
+        options.LabelFeatures = true;
+        Assert.Null(Without());
+        SceneContentTests.LookAt(scene, moon, 1.01 * moon.RadiusKm / AuKm);
+        var found = Enumerable.Range(0, 60).Select(k => { scene.Camera.Pose = Drawing.ViewPose.At(k * 6, 50, 1.01 * moon.RadiusKm); return Without(); }).First(w => w is not null);
+        Assert.Equal(moon, found!.Value.World);
+        Assert.NotEqual("", found.Value.Nearest);
+    }
 }

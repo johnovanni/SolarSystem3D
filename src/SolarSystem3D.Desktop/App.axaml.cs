@@ -27,7 +27,7 @@ public sealed class App : Application
             if (Program.Snapshot is { } snapshot)
             {
                 desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-                Dispatcher.UIThread.Post(async () => desktop.Shutdown(await Snapshot.RunAsync(snapshot, Snapshot.Window(snapshot))));
+                Dispatcher.UIThread.Post(async () => desktop.Shutdown(await Snapshot.RunAsync(snapshot, Snapshot.Window(snapshot, SunPictures()))));
                 base.OnFrameworkInitializationCompleted();
                 return;
             }

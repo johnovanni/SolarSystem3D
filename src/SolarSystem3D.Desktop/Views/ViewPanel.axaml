@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
+             xmlns:views="clr-namespace:SolarSystem3D.Desktop.Views"
+             x:Class="SolarSystem3D.Desktop.Views.ViewPanel" x:DataType="vm:MainViewModel" Width="270">
+  <Border Background="#E6111827" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1" CornerRadius="3" Padding="12,8">
+    <StackPanel>
+      <CheckBox x:Name="Names" Content="Feature names (large or key features)" IsChecked="{Binding Display.LabelFeatures}" MinHeight="28" FontSize="13" />
+      <CheckBox x:Name="Air" Content="Earth's air" IsChecked="{Binding Display.ShowEarthAir}" MinHeight="28" FontSize="13" />
+      <TextBlock Text="{Binding Display.BodyScale, StringFormat='Body size ×{0:0}'}" FontSize="13" Margin="0,6,0,0" />
+      <Slider x:Name="BodySize" Minimum="0" Maximum="3" SmallChange="0.05" LargeChange="0.5" Value="{Binding Display.BodyScale, Converter={x:Static views:PowerOfTen.Instance}}"
+              AutomationProperties.Name="Body size" ToolTip.Tip="Exaggerate planet and moon sizes (1 = true scale). The Sun is capped at ×10." />
+      <TextBlock x:Name="MapOf" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,2" IsVisible="False" />
+      <TextBlock x:Name="MapCaption" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
+      <TextBlock x:Name="MapCredit" Classes="muted" TextWrapping="Wrap" Margin="0,4,0,0" IsVisible="False" />
+    </StackPanel>
+  </Border>
+</UserControl>

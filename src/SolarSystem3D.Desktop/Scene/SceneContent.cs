@@ -6,6 +6,7 @@ using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Orbits;
 using SolarSystem3D.Core.SmallWorlds;
+using SolarSystem3D.Core.Sun;
 using SolarSystem3D.Core.Viewing;
 using SolarSystem3D.Drawing;
 
@@ -262,6 +263,15 @@ internal sealed class SceneContent : IScene
         int number = GlobeMaps.NumberOf(GlobeCatalog.All.First(g => g.Emissive));
         if (Sun.Picture is { } picture) Layers.SetMap(number, picture);
         else Layers.RemoveMap(number);
+    }
+
+    /// <summary>What the map of the body in the middle is and whose it is, or empty texts.</summary>
+    public (string Title, string Caption, string Credit) MapOfTheMiddle()
+    {
+        if (Origin is not (Star or Planet or DwarfPlanet or NaturalSatellite) || !GlobeCatalog.TryGet(Origin.Id, out var spec)) return ("", "", "");
+        if (spec.Emissive) return ("The Sun", SunCaption.Note + (Sun.Status is { } status ? " " + status : ""), Sun.Credit);
+        bool shown = GlobeLayers.ShowSurfaceMap(spec, _options.LabelFeatures);
+        return (shown ? $"The map of {MissionFacts.Called(Origin)}" : Origin.Name, spec.CaptionFor(_options.LabelFeatures), shown ? spec.Credit : "");
     }
 
     /// <summary>The date on the clock for one in Terrestrial Time.</summary>

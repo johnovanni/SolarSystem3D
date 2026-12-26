@@ -7,6 +7,7 @@ using Avalonia.Rendering.Composition;
 using SolarSystem3D.App.Simulation;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Diagnostics;
+using SolarSystem3D.Core.Sun;
 
 namespace SolarSystem3D.Desktop;
 
@@ -20,7 +21,6 @@ internal static class Snapshot
     private static string? NotYet(SnapshotOptions o) => o switch
     {
         { MissionId: not null } => "--mission",
-        { Names: true } => "--names",
         _ => null,
     };
 
@@ -41,9 +41,10 @@ internal static class Snapshot
         }
     }
 
-    public static MainWindow Window(SnapshotOptions o)
+    /// <param name="sun">Gets the Sun's pictures. Without it, as in tests, the network is not used.</param>
+    public static MainWindow Window(SnapshotOptions o, SunPictureService? sun = null)
     {
-        var window = new MainWindow(new CatalogStore(o.CatalogFolder), sun: App.SunPictures()) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
+        var window = new MainWindow(new CatalogStore(o.CatalogFolder), sun: sun) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
         var work = window.Screens.Primary is { } screen ? screen.WorkingArea.ToRect(screen.Scaling).Size : new Size(1500, 900);
         (window.Width, window.Height) = o.Size ?? (work.Width, work.Height);
         var all = window.Screens.All.Aggregate(new PixelRect(), (sum, s) => sum.Union(s.Bounds));
@@ -76,7 +77,10 @@ internal static class Snapshot
             vm.Clock.IsRunning = false;
             vm.Clock.Utc = o.Utc;
             if (o.BodySize is { } larger) vm.Display.BodyScale = larger;
-            var system = window.Content3D.System!;
+            vm.Display.LabelFeatures = o.Names;
+            var scene = window.Content3D;
+            scene.DrawsGlobes = !o.NoGlobes;
+            var system = scene.System!;
             var body = system.Find(o.Body) ?? system.AllBodies.FirstOrDefault(b => b.Id == o.Body) ?? throw new ArgumentException($"No body named \"{o.Body}\".");
             vm.SelectedBody = o.Select ? body : null;
 
@@ -84,6 +88,8 @@ internal static class Snapshot
             window.View.AfterPicture += () => pictures++;
             await Until(() => pictures > 0, "a picture"); // the view has its size now
             controller.PlaceCamera(body, o.View, HeightFraction, o.FieldOfView ?? (o.DistanceKm is null ? NarrowDeg : WideDeg), o.DistanceKm);
+            pictures = 0;
+            await Until(() => pictures > 2 && scene.Maps.IsIdle && scene.Sun.IsIdle, "the maps");
             pictures = 0;
             await Until(() => pictures > 2, "a picture");
             if (o.Bench) await BenchAsync(o, window);

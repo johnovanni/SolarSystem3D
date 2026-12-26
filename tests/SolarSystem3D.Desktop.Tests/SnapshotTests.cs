@@ -1,5 +1,6 @@
 using Avalonia.Media.Imaging;
 using SolarSystem3D.Core.Diagnostics;
+using SolarSystem3D.Desktop.Scene;
 
 namespace SolarSystem3D.Desktop.Tests;
 
@@ -12,7 +13,7 @@ public class SnapshotTests : IDisposable
     private string[] Args(params string[] more) => ["--snapshot", "Mars", "2026-12-08T00:00:00Z", Png, "--size", "1000x640", .. more];
 
     [Theory]
-    [InlineData("--sideways", "Unknown option"), InlineData("--names", "cannot do --names yet"), InlineData("--distance", "needs a value")]
+    [InlineData("--sideways", "Unknown option"), InlineData("--distance", "needs a value")]
     public void AWrongOptionGivesASentence(string option, string sentence)
     {
         Assert.Null(Snapshot.Read(Args(option)));
@@ -34,6 +35,21 @@ public class SnapshotTests : IDisposable
         Assert.Equal(("Mars", "Mars"), (window.Vm.SelectedBody?.Name, window.Vm.FocusName));
         Assert.Equal(options.Utc, window.Vm.Clock.Utc);
         using (var picture = new Bitmap(Png)) Assert.Equal((1000, 640), (picture.PixelSize.Width, picture.PixelSize.Height));
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData(true), InlineData(false)]
+    public void ThePictureWaitsForTheMap(bool globes) => Screen.Run(async () =>
+    {
+        var options = Snapshot.Read(globes ? Args("--names", "--distance", "12000") : Args("--no-globes"))!;
+        var window = Snapshot.Window(options);
+        var run = Snapshot.RunAsync(options, window);
+        await Screen.Until(() => run.IsCompleted, "the picture", 90);
+        Assert.Equal(0, await run);
+        Assert.Equal(globes ? 4096 : 0, window.Content3D.Layers.MapWidth(GlobeMaps.NumberOf(SolarSystem3D.Core.Globes.GlobeCatalog.All.Single(g => g.Name == "Mars"))));
+        Assert.Equal(globes, window.Vm.Display.LabelFeatures);
+        Assert.False(window.Panel.IsVisible);
         window.Close();
     });
 

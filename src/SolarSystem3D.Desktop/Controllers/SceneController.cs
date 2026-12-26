@@ -119,6 +119,8 @@ internal sealed class SceneController
         MoveCamera(seconds);
         _scene.Update(_vm.Clock.JulianDateTT);
         if (_flight is null) _scene.Camera.DistanceKm = Math.Max(_scene.Camera.DistanceKm, Math.Min(ClosestKm, 1.0001 * _scene.Camera.RadiusKm)); // never in a body that was made larger
+        _pictureTime += since.TotalSeconds;
+        _vm.Missions.MapNote = _scene.BlackAreasInView?.MissingNote ?? "";
         _vm.SetSunPicture(_scene.Sun.Status, _scene.Sun.Credit);
         UpdateStatus();
         _worked += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -148,6 +150,20 @@ internal sealed class SceneController
             (_turnX, _turnY) = (_turnX * left, _turnY * left);
             if (Math.Abs(_turnX) + Math.Abs(_turnY) < 2) (_turnX, _turnY) = (0, 0);
         }
+    }
+
+    private double _pictureTime, _namesNoteSince;
+    private string _namesNoteToCome = "";
+
+    /// <summary>
+    /// Says why there are no names of places when they are asked for: near the ground there is often none within the view, and it would look as if the choice had done nothing. The note goes at once
+    /// when a name shows. It comes, or changes, only after a second, so that it does not flicker while the ground passes by.
+    /// </summary>
+    public void NoteNames((CelestialBody World, string Nearest)? without)
+    {
+        string wanted = without is var (world, nearest) ? $"None of the names on {MissionFacts.Called(world)} is in view. The nearest is {nearest}." : "";
+        if (wanted != _namesNoteToCome) (_namesNoteToCome, _namesNoteSince) = (wanted, _pictureTime);
+        if (wanted == "" || _pictureTime - _namesNoteSince >= 1) _vm.Missions.NamesNote = wanted;
     }
 
     private void UpdateStatus()

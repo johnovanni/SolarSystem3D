@@ -8,6 +8,7 @@ using AstroCore.Astronomy;
 using SolarSystem3D.App.Simulation;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Viewing;
 using SolarSystem3D.Desktop.Controllers;
 using SolarSystem3D.Desktop.Scene;
@@ -50,6 +51,22 @@ public class ControllerTests
         Assert.Equal(900, (vm.Clock.Utc - Utc).TotalSeconds, 0.001);
         to.Frame(TimeSpan.FromSeconds(0.1));
         Assert.Equal(1260, (vm.Clock.Utc - Utc).TotalSeconds, 0.001);
+    }
+
+    [Fact]
+    public void ThatNoNameIsInViewIsSaidAfterASecond()
+    {
+        var (vm, scene, to) = Load();
+        var moon = scene.System!.Find("Moon")!;
+        void For(double seconds, string? nearest) { for (double t = 0; t < seconds; t += 0.05) { to.Frame(TimeSpan.FromSeconds(0.05)); to.NoteNames(nearest is null ? null : (moon, nearest)); } }
+        For(0.9, "Tycho");
+        Assert.Equal("", vm.Missions.NamesNote);
+        For(0.3, "Tycho");
+        Assert.Equal("None of the names on the Moon is in view. The nearest is Tycho.", vm.Missions.NamesNote);
+        For(0.5, "Copernicus");
+        Assert.EndsWith("Tycho.", vm.Missions.NamesNote); // it does not flicker while the ground passes by
+        For(0.1, null);
+        Assert.Equal("", vm.Missions.NamesNote); // it goes at once
     }
 
     [Fact]
@@ -202,6 +219,56 @@ public class ControllerTests
 /// <summary>The whole window: mouse, touch, keys and the clock bar.</summary>
 public class MainWindowTests
 {
+    [Fact]
+    public void ThePanelShowsAndChangesTheOptions() => Screen.Run(async () =>
+    {
+        var window = await Show();
+        var (panel, display) = (window.Panel, window.Vm.Display);
+        var names = panel.Find<CheckBox>("Names");
+        var air = panel.Find<CheckBox>("Air");
+        var size = panel.Find<Slider>("BodySize");
+        Assert.Equal((false, true, 0), (names.IsChecked, air.IsChecked, size.Value));
+        (names.IsChecked, air.IsChecked, size.Value) = (true, false, 2);
+        Assert.Equal((true, false, 100), (display.LabelFeatures, display.ShowEarthAir, Math.Round(display.BodyScale, 6)));
+        display.BodyScale = 10;
+        display.LabelFeatures = false;
+        Assert.Equal((false, 1), (names.IsChecked, Math.Round(size.Value, 6)));
+        Assert.Contains("Body size ×10", panel.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
+
+        // A click on it is not one on the picture, and gives the keyboard back.
+        double distance = window.Content3D.Camera.DistanceKm;
+        var on = names.TranslatePoint(new(8, names.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(on, MouseButton.Left);
+        window.MouseUp(on, MouseButton.Left);
+        window.MouseWheel(on, new Vector(0, 1));
+        await Settled(window);
+        Assert.True(display.LabelFeatures);
+        Assert.Equal(distance, window.Content3D.Camera.DistanceKm);
+        Assert.True(window.View.IsFocused);
+        window.Close();
+    });
+
+    [Fact]
+    public void ThePanelTellsOfTheMapInTheMiddle() => Screen.Run(async () =>
+    {
+        var window = await Show();
+        var (vm, system) = (window.Vm, window.Content3D.System!);
+        async Task<string> At(string name)
+        {
+            vm.SelectedBody = system.Find(name); vm.CenterOnSelectedCommand.Execute(null);
+            await Settled(window);
+            return string.Join("|", window.Panel.Find<TextBlock>("MapOf").Text, window.Panel.Find<TextBlock>("MapCaption").Text, window.Panel.Find<TextBlock>("MapCredit").Text);
+        }
+        GlobeSpec Spec(string name) => GlobeCatalog.All.Single(g => g.Name == name);
+        Assert.Equal($"The map of Mars|{Spec("Mars").Caption}|{Spec("Mars").Credit}", await At("Mars"));
+        Assert.Equal($"Venus|{Spec("Venus").CaptionWithoutNames}|", await At("Venus"));
+        vm.Display.LabelFeatures = true;
+        Assert.Equal($"The map of Venus|{Spec("Venus").Caption}|{Spec("Venus").Credit}", await At("Venus"));
+        Assert.StartsWith($"The Sun|{SolarSystem3D.Core.Sun.SunCaption.Note}", await At("Sun"));
+        Assert.False(window.Panel.Find<TextBlock>("MapOf").IsVisible && await At("Phobos") != "||");
+        window.Close();
+    });
+
     private static async Task<MainWindow> Show(double width = 900, double height = 600)
     {
         var window = new MainWindow(SceneContentTests.BuiltIn) { Width = width, Height = height };

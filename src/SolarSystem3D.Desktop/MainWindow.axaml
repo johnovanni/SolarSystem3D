@@ -7,12 +7,16 @@
     <views:StatusBar x:Name="Status" DockPanel.Dock="Bottom" />
     <Grid ClipToBounds="True">
       <Panel x:Name="Picture" />
-      <!-- Until there is a panel for it, on the right as in the app for Windows. -->
-      <Border x:Name="Help" Background="#CC111827" CornerRadius="3" Padding="8,4" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8">
+      <!-- Until there is a panel for all this, on the right as in the app for Windows. -->
+      <views:ViewPanel x:Name="Options" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" />
+      <StackPanel HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8" Spacing="6" IsHitTestVisible="False">
+      <views:Notes HorizontalAlignment="Left" />
+      <Border x:Name="Help" Background="#CC111827" CornerRadius="3" Padding="8,4" HorizontalAlignment="Left">
         <TextBlock FontSize="13" Foreground="{StaticResource TextBrush}" xml:space="preserve">Left-drag: go around      Right-drag: slide the picture; near the ground, look around
 Click: select      Mouse wheel: zoom toward it      Double-click: center and zoom on an object
 Space: play/pause      Home: overview      F: center on selected</TextBlock>
       </Border>
+      </StackPanel>
       <TextBlock x:Name="LoadingText" Text="Loading catalogs…" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
     </Grid>
   </DockPanel>
