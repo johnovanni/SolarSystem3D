@@ -1,0 +1,142 @@
+# Builds Dawn (https://dawn.googlesource.com/dawn), which draws on the graphics card, from one fixed commit of its source.
+# It runs only when the branch build-dawn is pushed. It uses no secrets and publishes nothing: the results are artifacts of the run.
+name: Build Dawn
+
+on:
+  push:
+    branches: [build-dawn]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-dawn
+  cancel-in-progress: true
+
+env:
+  DAWN_COMMIT: 0538bada48babf48af3401c0a34706536fd46a3d # branch chromium/8154, the Dawn of Chrome 159 stable
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  library:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: win-x64
+            file: webgpu_dawn.dll
+            options: >-
+              -A x64
+              -D CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+              -D ABSL_MSVC_STATIC_RUNTIME=ON
+              -D DAWN_ENABLE_D3D11=ON
+              -D DAWN_ENABLE_D3D12=ON
+              -D DAWN_USE_BUILT_DXC=OFF
+              -D DAWN_FORCE_SYSTEM_COMPONENT_LOAD=ON
+          - os: macos-latest
+            name: osx-arm64
+            file: webgpu_dawn.dylib
+            options: >-
+              -D CMAKE_OSX_ARCHITECTURES=arm64
+              -D CMAKE_OSX_DEPLOYMENT_TARGET=14.0
+              -D DAWN_ENABLE_METAL=ON
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    steps:
+      - name: Get the source
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+          git init -q dawn
+          cd dawn
+          git remote add origin https://dawn.googlesource.com/dawn
+          git fetch -q --depth 1 origin "$DAWN_COMMIT"
+          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$DAWN_COMMIT"
+
+      - name: Set up
+        working-directory: dawn
+        run: |
+          cmake --version
+          cmake -B out ${{ matrix.options }} \
+            -D CMAKE_BUILD_TYPE=Release \
+            -D CMAKE_POLICY_DEFAULT_CMP0091=NEW \
+            -D CMAKE_POLICY_DEFAULT_CMP0092=NEW \
+            -D DAWN_FETCH_DEPENDENCIES=ON \
+            -D DAWN_BUILD_MONOLITHIC_LIBRARY=SHARED \
+            -D BUILD_SHARED_LIBS=OFF \
+            -D DAWN_ENABLE_VULKAN=OFF \
+            -D DAWN_ENABLE_NULL=OFF \
+            -D DAWN_ENABLE_DESKTOP_GL=OFF \
+            -D DAWN_ENABLE_OPENGLES=OFF \
+            -D DAWN_USE_GLFW=OFF \
+            -D DAWN_BUILD_SAMPLES=OFF \
+            -D DAWN_BUILD_TESTS=OFF \
+            -D TINT_BUILD_TESTS=OFF \
+            -D TINT_BUILD_CMD_TOOLS=OFF
+
+      - name: Build
+        working-directory: dawn
+        run: cmake --build out --config Release --target webgpu_dawn --parallel
+
+      - name: Collect
+        run: |
+          mkdir -p result
+          built=$(find dawn/out -type f \( -name 'webgpu_dawn.dll' -o -name 'libwebgpu_dawn*.dylib' \) | head -1)
+          test -n "$built"
+          cp "$built" "result/${{ matrix.file }}"
+          if [ "$RUNNER_OS" = macOS ]; then
+            strip -x "result/${{ matrix.file }}"
+            codesign --force --sign - "result/${{ matrix.file }}"
+          fi
+          cp dawn/out/gen/include/dawn/webgpu.h result/webgpu.h
+          grep -E '^(CMAKE_CXX_COMPILER|CMAKE_GENERATOR|CMAKE_SYSTEM_VERSION|CMAKE_VS_WINDOWS|DAWN_|TINT_BUILD|CMAKE_OSX|CMAKE_MSVC_RUNTIME)' dawn/out/CMakeCache.txt > result/options.txt
+          (cd result && python -c "import hashlib,os; [print(hashlib.sha256(open(f,'rb').read()).hexdigest(), f) for f in sorted(os.listdir('.'))]") | tee sums.txt
+          mv sums.txt result/
+
+      - name: Does it load?
+        run: python -c "import ctypes,os; d=ctypes.CDLL(os.path.abspath('result/${{ matrix.file }}')); d.wgpuCreateInstance.restype=ctypes.c_void_p; i=d.wgpuCreateInstance(None); print('instance', bool(i)); assert i"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dawn-${{ matrix.name }}
+          path: result/
+          if-no-files-found: error
+
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: The source with everything it needs
+        run: |
+          git init -q dawn
+          cd dawn
+          git remote add origin https://dawn.googlesource.com/dawn
+          git fetch -q --depth 1 origin "$DAWN_COMMIT"
+          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$DAWN_COMMIT"
+          python3 tools/fetch_dawn_dependencies.py --shallow
+          cd ..
+          du -sh dawn
+          mkdir -p source licenses
+          tar --exclude=.git -cJf "source/dawn-source-$DAWN_COMMIT.tar.xz" dawn
+          ls -l source
+          cp dawn/LICENSE licenses/Dawn.txt
+          for f in dawn/third_party/*/LICENSE* dawn/third_party/*/src/LICENSE* dawn/third_party/*/COPYING*; do
+            [ -f "$f" ] && cp "$f" "licenses/$(echo "${f#dawn/third_party/}" | tr '/' '_').txt" || true
+          done
+          ls licenses
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dawn-source
+          path: source/
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dawn-licenses
+          path: licenses/
