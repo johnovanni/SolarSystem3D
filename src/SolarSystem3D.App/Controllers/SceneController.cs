@@ -406,6 +406,7 @@ public sealed class SceneController
     internal MissionRenderer MissionLines => _renderer.Mission;
 
     internal RingRenderer Rings => _renderer.Rings;
+    internal IReadOnlyCollection<NaturalSatellite> MoonsInView => _renderer.VisibleMoons;
 
     /// <summary>The names on the view now.</summary>
     internal IEnumerable<string> Labels => _renderer.LabelTexts;

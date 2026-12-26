@@ -127,6 +127,26 @@ public sealed class ViewCamera
     /// <summary>How far ahead of the eye a place is, square to the picture. Negative behind it.</summary>
     public double AheadKm(Vector3d km) { Know(); return Vector3d.Dot(km - _eye, _forward); }
 
+    /// <summary>
+    /// Whether any part of a ball can be in the picture, or in the round window about it. By angles, and not by where its middle is: near the ground of a planet that is far outside the picture, or
+    /// behind the eye, while the ground fills the view.
+    /// </summary>
+    public bool Sees(Vector3d km, double radiusKm)
+    {
+        Know();
+        var way = km - _eye;
+        double far = way.Length;
+        if (far <= radiusKm) return true;
+        double across = Across, high = across * _height / _width, widest = 0;
+        var middle = _forward + _right * _slideX + _up * _slideY;
+        foreach (var (x, y) in new[] { (-across, -high), (across, -high), (-across, high), (across, high) }) widest = Math.Max(widest, Angle(middle, middle + _right * x + _up * y));
+        return Angle(middle, way) - Math.Asin(radiusKm / far) < widest;
+        static double Angle(Vector3d a, Vector3d b) => Math.Atan2(Vector3d.Cross(a, b).Length, Vector3d.Dot(a, b));
+    }
+
+    /// <summary>Whether a place in the picture (<see cref="Project"/>) is inside it, or not farther than a margin outside.</summary>
+    public bool IsInPicture((double X, double Y) dots, double margin = 0) => dots.X >= -margin && dots.Y >= -margin && dots.X <= _width + margin && dots.Y <= _height + margin;
+
     /// <summary>How many dots a length has at a place, seen from the side.</summary>
     public double DotsAcross(double km, Vector3d at) => km / Math.Max((at - EyeKm).Length, 1e-9) / Dot;
 

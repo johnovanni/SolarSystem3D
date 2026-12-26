@@ -173,4 +173,21 @@ public class ViewCameraTests
         camera.Slide(1, 1);
         Assert.True(double.IsFinite(camera.Project(Vector3d.Zero)!.Value.X));
     }
+
+    /// <summary>A ball is in view as soon as a part of it can be, also when its middle is beside the picture or behind the eye.</summary>
+    [Fact]
+    public void ABallIsSeenAsSoonAsAPartOfItCanBe()
+    {
+        var camera = new ViewCamera { RadiusKm = 1000, DistanceKm = 10000, Longitude = -90 }; // at (0, -10000, 0), looking along y, 45 degrees wide
+        camera.Resize(1000, 1000);
+        Assert.True(camera.Sees(Vector3d.Zero, 1));
+        Assert.False(camera.Sees(new(0, -20000, 0), 1000));
+        Assert.True(camera.Sees(new(0, -20000, 0), 10001)); // the eye is inside it
+        Assert.True(camera.Sees(new(4000, 0, 0), 1));
+        Assert.False(camera.Sees(new(9000, 0, 0), 1));
+        Assert.True(camera.Sees(new(9000, 0, 0), 4000));
+        camera.Slide(-900, 0); // now what was far to the right is in the picture, and the ball in the middle is not
+        Assert.True(camera.Sees(new(7000, 0, 0), 1));
+        Assert.False(camera.Sees(new(-5000, 0, 0), 1));
+    }
 }

@@ -1,0 +1,321 @@
+using AstroCore.Astronomy;
+using SolarSystem3D.App.Rendering;
+using SolarSystem3D.Core;
+using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.Missions;
+using SolarSystem3D.Core.Orbits;
+using SolarSystem3D.Core.SmallWorlds;
+using SolarSystem3D.Core.Viewing;
+using SolarSystem3D.Drawing;
+
+namespace SolarSystem3D.Desktop.Scene;
+
+/// <summary>What a line or a layer of dots belongs to. They are painted in this order.</summary>
+internal enum Part { Grid, Asteroids, Comets, Dwarfs, Moons, Planets, Selected, Middle }
+
+/// <summary>
+/// Decides what is in the picture: which moons, orbits and dots show, where, and in which color, by the display options and by where the camera is. All places are km from the body in the middle, so that
+/// they are exact there. The card moves the dots of nearly all asteroids and comets by itself.
+/// </summary>
+internal sealed class SceneContent : IScene
+{
+    private const double AuKm = GlobeGeometry.AuKm;
+    /// <summary>Sizes of dots and widths of lines, in units of the window. A dot of a body is the least size of its ball.</summary>
+    private const double SunDot = 9, PlanetDot = 6, DwarfDot = 4.5, MoonDot = 3.5, CometDot = 2.5, AsteroidDot = 2, PassedDot = 4.5;
+    /// <summary>A moon shows when its orbit has this radius on the screen; its orbit shows from the second size on.</summary>
+    private const double MoonFrom = 4, IrregularFrom = 24, MoonOrbitFrom = 10, IrregularOrbitFrom = 25;
+    private static readonly Rgb SunMarker = new(255, 220, 90);
+
+    private readonly DisplayOptions _options;
+    private readonly OrbitLines _orbits = new();
+    private SolarSystem? _system;
+    private readonly List<(CelestialBody Body, Ball Ball)> _balls = [];
+    private readonly List<NaturalSatellite> _visibleMoons = [];
+    private readonly HashSet<CelestialBody> _moonsShown = [], _moonsWithOrbit = [];
+
+    /// <summary>The small bodies that the card cannot move: their places come from Core.</summary>
+    private sealed record Placed(int Id, Rgb Color, double Size, IReadOnlyList<CelestialBody> Bodies);
+    private readonly List<Placed> _placed = [];
+    private List<Asteroid> _asteroidsByBrightness = [];
+    private (bool Asteroids, bool Comets, CelestialBody? Apart)? _smallBodiesFor; // what their layers were made for
+
+    /// <summary>For each line: whose it is, the date it was made for, and the points it was made from.</summary>
+    private readonly Dictionary<int, (CelestialBody? Of, double Jd, object? Path)> _lines = [];
+    private readonly HashSet<int> _wanted = [];
+
+    public SceneContent(DisplayOptions options) => _options = options;
+
+    public ViewCamera Camera { get; } = new() { DistanceKm = 13 * AuKm };
+    public double JdTT { get; private set; }
+    public Rgb Background => Palette.Background;
+    /// <summary>The dots of the screen for one unit of the window: 1.5 where Windows draws everything half as large again.</summary>
+    public double DotsPerPixel { get; set; } = 1;
+
+    /// <summary>The body in the middle of things, which the camera goes with.</summary>
+    public CelestialBody? Origin { get; private set; }
+    public CelestialBody? Selected { get; set; }
+    public SolarSystem? System => _system;
+
+    /// <summary>The moons that are far enough from their planet in the picture, as of the last <see cref="Update"/>.</summary>
+    public IReadOnlyList<NaturalSatellite> VisibleMoons => _visibleMoons;
+    /// <summary>The balls in the picture and whose they are.</summary>
+    public IReadOnlyList<(CelestialBody Body, Ball Ball)> Balls => _balls;
+    public IReadOnlyList<Asteroid> AsteroidsByBrightness => _asteroidsByBrightness;
+    public Layers Layers { get; } = new();
+
+    public static Part PartOf(int id) => (Part)(id >> 20);
+    private static int Id(Part part, int number) => ((int)part << 20) + number;
+
+    // ------------------------------------------------------------------ the card
+
+    public void Open(GraphicsCard card) => Layers.Open(card);
+    public void Close() => Layers.Close();
+    public void Draw(Frame frame) => Layers.Draw(frame);
+
+    // ------------------------------------------------------------------ bodies
+
+    /// <summary>Shows a solar system, or the same one with other asteroids and comets. If the body in the middle is one that is gone, the Sun takes its place.</summary>
+    public void Attach(SolarSystem system)
+    {
+        bool same = system == _system;
+        _system = system;
+        _asteroidsByBrightness = [.. system.Asteroids.OrderBy(a => a.AbsoluteMagnitude)];
+        _orbits.Clear();
+        foreach (int id in Layers.Lines.Keys.ToList()) Layers.RemoveLine(id);
+        _lines.Clear();
+        _smallBodiesFor = null;
+        if (!same) Origin = null;
+        SetOrigin((Origin is null ? null : system.Current(Origin)) ?? system.Sun);
+        if (Selected is not null) Selected = system.Current(Selected);
+    }
+
+    /// <summary>Where a body is, in km from the one in the middle.</summary>
+    public Vector3d At(CelestialBody body) => (body.Position - (Origin?.Position ?? Vector3d.Zero)) * AuKm;
+
+    /// <summary>Puts a body in the middle. Nothing moves in the picture: the eye stays where it is.</summary>
+    public void SetOrigin(CelestialBody body)
+    {
+        if (body is Asteroid or Comet && JdTT != 0) body.UpdatePosition(JdTT);
+        var shift = Origin is null ? Vector3d.Zero : At(body);
+        Origin = body;
+        Camera.MoveOrigin(shift, DrawnRadius(body));
+    }
+
+    /// <summary>The radius that a body is drawn with, in km.</summary>
+    public double DrawnRadius(CelestialBody body) => body.RadiusKm * GlobeLayers.DrawScale(body, _options.BodyScale);
+
+    /// <summary>The size in the picture of a length at a place, in units of the window.</summary>
+    public double PixelsAcross(double km, Vector3d at) => Camera.DotsAcross(km, at) / DotsPerPixel;
+
+    /// <summary>Brings the asteroids and comets to the date of the picture too. It is not done for each picture, as the card needs it not; there can be 200,000.</summary>
+    public void UpdateSmallBodies()
+    {
+        if (_smallBodiesAt == JdTT || _system is null) return;
+        _system.Update(JdTT);
+        _smallBodiesAt = JdTT;
+    }
+    private double _smallBodiesAt = double.NaN;
+
+    // ------------------------------------------------------------------ a picture
+
+    /// <summary>Puts everything where it is on a date, as the camera sees it now.</summary>
+    public void Update(double jdTT)
+    {
+        if (_system is null) return;
+        JdTT = jdTT;
+        _system.UpdateMajorBodies(jdTT);
+        foreach (var body in new[] { Origin, Selected }) if (body is Asteroid or Comet) body.UpdatePosition(jdTT);
+        Camera.RadiusKm = DrawnRadius(Origin!);
+        FindMoons();
+        UpdateBalls();
+        UpdateSmallDots();
+        UpdateLines();
+    }
+
+    private bool IsSelectedOrbitShown => _options.ShowSelectedOrbit && Selected?.Orbit is not null;
+
+    /// <summary>A moon shows once its orbit is large enough to tell it from its planet. One can also be in view with its planet far off to the side.</summary>
+    private void FindMoons()
+    {
+        _visibleMoons.Clear();
+        _moonsShown.Clear();
+        _moonsWithOrbit.Clear();
+        if (!_options.ShowMoons) return;
+        foreach (var moon in _system!.Moons)
+        {
+            var parent = At(moon.Parent!);
+            double size = PixelsAcross((moon.Position - moon.Parent!.Position).Length * AuKm, parent);
+            if (size < (moon.IsIrregular ? IrregularFrom : MoonFrom)) continue;
+            bool withPlanet = Camera.Project(parent) is { } p && Camera.IsInPicture(p, size * DotsPerPixel);
+            if (!withPlanet && !Camera.Sees(At(moon), DrawnRadius(moon))) continue;
+            _visibleMoons.Add(moon);
+            _moonsShown.Add(moon);
+            bool orbit = moon.IsIrregular ? _options.ShowIrregularMoonOrbits && size > IrregularOrbitFrom : size > MoonOrbitFrom;
+            if (withPlanet && orbit && _options.ShowMoonOrbits) _moonsWithOrbit.Add(moon);
+        }
+    }
+
+    private void UpdateBalls()
+    {
+        _balls.Clear();
+        Add(_system!.Sun, SunDot, SunMarker);
+        foreach (var body in _system.MajorBodies)
+        {
+            switch (body)
+            {
+                case Planet: Add(body, PlanetDot, Rgb.FromArgb(body.ColorArgb)); break;
+                case DwarfPlanet when _options.ShowDwarfPlanets: Add(body, DwarfDot, Palette.DwarfMarker); break;
+                case NaturalSatellite when _options.ShowMoons && !_moonsShown.Contains(body): // no dot of its own, but it may be a ball already, drawn too large
+                    if (Camera.DotsAcross(2 * DrawnRadius(body), At(body)) >= 1) Add(body, 0, default);
+                    break;
+            }
+        }
+        foreach (var moon in _visibleMoons) Add(moon, MoonDot, Palette.MoonMarker);
+        if (IsShownAsWorld(Origin!)) Add(Origin!, PassedDot, Palette.SmallBodyLabel, Palette.RockBall);
+        Layers.SetBalls([.. _balls.Select(b => b.Ball)]);
+    }
+
+    /// <summary>A small world that the app knows the shape of. In the middle it is a ball, whatever the switch for asteroids says.</summary>
+    private static bool IsShownAsWorld(CelestialBody body) => body is Asteroid or Comet && SmallWorldCatalog.TryGet(body.Id, out var world) && world is { Shape: not null, Spin: not null };
+
+    /// <param name="marker">The color while it is only a dot. It goes over to the ball's own while the ball grows out of it.</param>
+    private void Add(CelestialBody body, double dot, Rgb marker, Rgb? own = null)
+    {
+        var at = At(body);
+        double radius = DrawnRadius(body), least = dot * _options.MarkerSize * DotsPerPixel;
+        var color = own ?? Rgb.FromArgb(body.ColorArgb);
+        if (least > 0) color = Between(marker, color, Math.Clamp(Camera.DotsAcross(2 * radius, at) / least - 1, 0, 1));
+        _balls.Add((body, new Ball(at, radius, color, body is Star, least)));
+    }
+
+    private static Rgb Between(Rgb a, Rgb b, double part)
+    {
+        byte Mix(byte x, byte y) => (byte)Math.Round(x + (y - x) * part);
+        return new(Mix(a.R, b.R), Mix(a.G, b.G), Mix(a.B, b.B));
+    }
+
+    // ------------------------------------------------------------------ asteroids and comets
+
+    private void UpdateSmallDots()
+    {
+        double marker = _options.MarkerSize * DotsPerPixel;
+        var middle = Origin is Asteroid or Comet ? Origin : null;
+        var made = (_options.ShowAsteroids, _options.ShowComets, middle);
+        if (made != _smallBodiesFor)
+        {
+            _smallBodiesFor = made;
+            foreach (int id in Layers.Dots.Keys.ToList()) Layers.RemoveDots(id);
+            _placed.Clear();
+            if (_options.ShowAsteroids)
+                foreach (var group in _system!.Asteroids.Where(a => a != middle).GroupBy(Palette.GroupOf))
+                    Share(Part.Asteroids, 2 * (int)group.Key, group, Palette.ColorOf(group.Key), AsteroidDot);
+            if (_options.ShowComets)
+                Share(Part.Comets, 0, _system!.Comets.Where(c => c != middle), Palette.CometMarker, CometDot);
+        }
+        var sun = At(_system!.Sun);
+        foreach (var layer in _placed)
+            Layers.SetPlaces(layer.Id, [.. layer.Bodies.Where(b => b is not Comet c || c.IsPlausiblyPresent(JdTT)).Select(Moved).Where(b => b is not Comet c || c.HasDot(JdTT)).Select(b => b.Position * AuKm)], layer.Color, layer.Size * marker);
+        foreach (var (id, dots) in Layers.Dots.ToList())
+        {
+            Layers.PlaceDots(id, sun);
+            Layers.StyleDots(id, dots.Color, (PartOf(id) == Part.Asteroids ? AsteroidDot : CometDot) * marker);
+        }
+
+        // The one in the middle is drawn from its exact place: the card's is some km off, which would be seen from nearby.
+        int own = Id(Part.Middle, 0);
+        bool shown = middle is not null && !IsShownAsWorld(middle) && middle switch { Asteroid => _options.ShowAsteroids, Comet c => _options.ShowComets && c.HasDot(JdTT), _ => false };
+        if (shown) Layers.SetPlaces(own, [Vector3d.Zero], middle is Asteroid a ? Palette.ColorOf(Palette.GroupOf(a)) : Palette.CometMarker, (middle is Asteroid ? AsteroidDot : CometDot) * marker);
+        else Layers.RemoveDots(own);
+
+        CelestialBody Moved(CelestialBody body) { body.UpdatePosition(JdTT); return body; }
+    }
+
+    /// <summary>Gives each body to the card if that can move it, and else to the list of those that are placed for each picture.</summary>
+    private void Share(Part part, int number, IEnumerable<CelestialBody> bodies, Rgb color, double size)
+    {
+        List<OrbitDot> moved = [];
+        List<CelestialBody> placed = [];
+        foreach (var body in bodies)
+        {
+            if (body.Orbit is not KeplerOrbit orbit || !DotPainter.CanMove(orbit)) placed.Add(body);
+            else if (body is Comet comet) moved.Add(new(orbit, comet.PlausiblyPresent.FromJd, comet.PlausiblyPresent.UntilJd, Comet.FarthestDotAu));
+            else moved.Add(new(orbit));
+        }
+        if (moved.Count > 0) Layers.SetOrbits(Id(part, number), moved, color, size);
+        if (placed.Count > 0) _placed.Add(new(Id(part, number + 1), color, size, placed));
+    }
+
+    // ------------------------------------------------------------------ lines
+
+    private void UpdateLines()
+    {
+        _wanted.Clear();
+        double jd = JdTT;
+        var sun = At(_system!.Sun);
+        if (_options.ShowEclipticGrid)
+        {
+            _grid ??= [.. OrbitLines.Grid()];
+            for (int k = 0; k < _grid.Count; k++) Keep(Id(Part.Grid, k), null, _grid[k], sun, Palette.Grid, 0.8);
+        }
+        if (_options.ShowAsteroids && _options.ShowAsteroidOrbits)
+            for (int k = 0; k < Math.Min(_options.AsteroidOrbitCount, _asteroidsByBrightness.Count); k++)
+                Keep(Id(Part.Asteroids, k), _asteroidsByBrightness[k], _orbits.Kept(_asteroidsByBrightness[k], jd, 128), sun, Palette.AsteroidOrbit, 0.8);
+        if (_options.ShowComets && (_options.ShowCometOrbits || _options.ShowPeriodicCometOrbits))
+        {
+            int k = 0;
+            foreach (var comet in _system.Comets)
+            {
+                if ((_options.ShowCometOrbits && Math.Abs(jd - comet.PerihelionJd) < 365) || (_options.ShowPeriodicCometOrbits && comet.IsNumberedPeriodic))
+                    Keep(Id(Part.Comets, k), comet, _orbits.Kept(comet, jd, 96, 60), sun, Palette.CometOrbit, 0.8);
+                k++;
+            }
+        }
+        int number = 0;
+        foreach (var body in _system.MajorBodies)
+        {
+            number++;
+            if (body is Planet && _options.ShowPlanetOrbits && !(body == Selected && _options.ShowSelectedOrbit)) KeepAround(Id(Part.Planets, number), body, 360, sun, Rgb.FromArgb(body.ColorArgb).Dim(0.55), 1.1);
+            else if (body is DwarfPlanet && _options.ShowDwarfPlanets && _options.ShowDwarfPlanetOrbits) KeepAround(Id(Part.Dwarfs, number), body, 256, sun, Palette.DwarfOrbit, 1);
+            else if (body is NaturalSatellite moon && _moonsWithOrbit.Contains(moon)) KeepAround(Id(Part.Moons, number), moon, moon.IsIrregular ? 96 : 192, At(moon.Parent!), Palette.MoonOrbit, 1);
+        }
+        if (IsSelectedOrbitShown) KeepAround(Id(Part.Selected, 0), Selected!, 720, Selected!.Parent is null ? sun : At(Selected.Parent), Palette.Selection, 1.6, exactly: true);
+
+        foreach (int id in _lines.Keys.Where(id => !_wanted.Contains(id)).ToList())
+        {
+            _lines.Remove(id);
+            Layers.RemoveLine(id);
+        }
+    }
+    private IReadOnlyList<IReadOnlyList<Vector3d>>? _grid;
+
+    /// <summary>A line through points that stay as they are until there is another list of them.</summary>
+    private void Keep(int id, CelestialBody? of, IReadOnlyList<Vector3d> path, Vector3d zero, Rgb color, double width)
+    {
+        if (!_lines.TryGetValue(id, out var made) || made.Of != of || !ReferenceEquals(made.Path, path)) Draw(id, of, path, color, width);
+        Finish(id, zero, color, width);
+    }
+
+    /// <summary>A line that is made round the place where the body is, and anew when it has gone on.</summary>
+    /// <param name="exactly">For every date anew, however little the body has moved.</param>
+    private void KeepAround(int id, CelestialBody body, int pieces, Vector3d zero, Rgb color, double width, bool exactly = false)
+    {
+        if (!_lines.TryGetValue(id, out var made) || made.Of != body || (exactly ? made.Jd != JdTT : !OrbitLines.StillHolds(body, made.Jd, JdTT))) Draw(id, body, _orbits.Around(body, JdTT, pieces), color, width);
+        Finish(id, zero, color, width);
+    }
+
+    private void Draw(int id, CelestialBody? of, IReadOnlyList<Vector3d> path, Rgb color, double width)
+    {
+        var km = new Vector3d[path.Count];
+        for (int k = 0; k < km.Length; k++) km[k] = path[k] * AuKm;
+        Layers.SetLine(id, km, color, width * DotsPerPixel);
+        _lines[id] = (of, JdTT, path);
+    }
+
+    private void Finish(int id, Vector3d zero, Rgb color, double width)
+    {
+        _wanted.Add(id);
+        Layers.StyleLine(id, color, width * DotsPerPixel);
+        Layers.PlaceLine(id, zero);
+    }
+}

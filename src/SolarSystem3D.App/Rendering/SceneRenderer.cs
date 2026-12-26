@@ -620,7 +620,7 @@ public sealed class SceneRenderer
         return pending;
     }
 
-    private static bool HasDot(Comet comet, double jd) => comet.Position.LengthSquared < 100 * 100 && comet.IsPlausiblyPresent(jd);
+    private static bool HasDot(Comet comet, double jd) => comet.HasDot(jd);
 
     /// <summary>Finds the asteroids and comets to draw apart, and draws the one in the middle of the view. True if they are others than before.</summary>
     private bool UpdateDrawnApart()

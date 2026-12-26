@@ -82,10 +82,10 @@ public sealed class GlobeRenderer
     }
 
     /// <summary>The Sun is drawn at most 10 times its true size, whatever the body-scale slider says; every other body at the slider's scale.</summary>
-    public const double StarScaleCap = 10;
+    public const double StarScaleCap = GlobeLayers.StarScaleCap;
 
     /// <summary>The scale <paramref name="body"/> is drawn at for the slider value <paramref name="bodyScale"/>.</summary>
-    public static double DrawScale(CelestialBody body, double bodyScale) => body is Star ? Math.Min(bodyScale, StarScaleCap) : bodyScale;
+    public static double DrawScale(CelestialBody body, double bodyScale) => GlobeLayers.DrawScale(body, bodyScale);
 
     /// <summary>Raised on the UI thread after a map has been applied to a globe.</summary>
     public event EventHandler? MapApplied;

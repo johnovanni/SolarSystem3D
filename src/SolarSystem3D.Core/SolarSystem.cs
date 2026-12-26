@@ -190,12 +190,29 @@ public sealed class SolarSystem
     {
         JulianDateTT = jdTT;
         foreach (var b in _majorBodies) b.UpdatePosition(jdTT);
+        UpdateSmallBodies(jdTT);
+        foreach (var c in Crafts) c.UpdatePosition(jdTT);
+    }
+
+    /// <summary>
+    /// The same without the asteroids and comets, except those that a spacecraft passes: for a picture in which the graphics card moves their dots. The others stay where they were last.
+    /// </summary>
+    public void UpdateMajorBodies(double jdTT)
+    {
+        JulianDateTT = jdTT;
+        foreach (var b in _majorBodies) b.UpdatePosition(jdTT);
+        foreach (var b in _passedSmallBodies) b.UpdatePosition(jdTT);
+        foreach (var c in Crafts) c.UpdatePosition(jdTT);
+    }
+
+    private IEnumerable<Spacecraft> Crafts => _craft is null ? _otherCraft : _otherCraft.Prepend(_craft);
+
+    private void UpdateSmallBodies(double jdTT)
+    {
         // Small bodies are independent and all orbit the Sun, so compute them in parallel.
         if (_smallBodies.Count > 2000)
             Parallel.For(0, _smallBodies.Count, i => _smallBodies[i].UpdatePosition(jdTT));
         else
             foreach (var b in _smallBodies) b.UpdatePosition(jdTT);
-        _craft?.UpdatePosition(jdTT);
-        foreach (var c in _otherCraft) c.UpdatePosition(jdTT);
     }
 }

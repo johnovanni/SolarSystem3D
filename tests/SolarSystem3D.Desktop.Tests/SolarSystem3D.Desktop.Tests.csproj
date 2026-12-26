@@ -25,6 +25,10 @@
     <ProjectReference Include="..\..\src\SolarSystem3D.Desktop\SolarSystem3D.Desktop.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\Data\moons-in-view.txt" Link="moons-in-view.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <Import Project="..\..\native\dawn\Dawn.targets" />
 
 </Project>

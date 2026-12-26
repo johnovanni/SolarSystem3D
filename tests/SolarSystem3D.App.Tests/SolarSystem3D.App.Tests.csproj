@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <None Include="Data\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Data\moons-in-view.txt" Link="moons-in-view.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
