@@ -27,7 +27,7 @@ public sealed partial class MainWindow : Window
     internal MainWindow(CatalogStore store, Func<GraphicsCard>? open = null, Func<Task>? load = null, SunPictureService? sun = null)
     {
         InitializeComponent();
-        DataContext = Vm = new MainViewModel(store);
+        DataContext = Vm = new MainViewModel(store) { DrawsShadowsAndHaze = true };
         Content3D = new SceneContent(Vm.Display, sun: new(sun, () => DateTime.UtcNow));
         Controller = new SceneController(Vm, Content3D);
         View = new SceneView(Content3D, open);

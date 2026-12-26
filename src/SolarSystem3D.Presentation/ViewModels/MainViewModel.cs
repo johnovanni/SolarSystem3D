@@ -67,6 +67,9 @@ public sealed partial class MainViewModel : ObservableObject
             .Append(new LegendItem("Dwarf planet", Palette.DwarfMarker))
             .ToList();
 
+    /// <summary>The app draws the shadows of one part of a small world on another, and the dust of an active comet. The one for Windows alone (WPF) does not.</summary>
+    public bool DrawsShadowsAndHaze { get; init; }
+
     // ------------------------------------------------------------------ events for the scene controller
 
     /// <summary>Raised when the user asks to centre the view on a body.</summary>
@@ -352,10 +355,7 @@ public sealed partial class MainViewModel : ObservableObject
                 rows.Add(("Surface map", map.Caption));
                 rows.Add(("Map credit", map.Credit));
             }
-            rows.Add(("Shape", (world.IsSmooth ? "A smooth ball, flattened by its turning, with the measured radii."
-                : world.Doubt is { } doubt ? $"{doubt.From} {doubt.At(jd)}. Plain gray: not its real color."
-                : world.Map is not null ? "As measured from pictures." : "As measured from pictures or by laser. Plain gray: not its real color.")
-                + (world.IsSmooth ? "" : b is Comet ? " There are no shadows of one part on another, and no haze or tail." : " There are no shadows of one part on another.")));
+            rows.Add(("Shape", ShapeWords.Of(world, b, jd, DrawsShadowsAndHaze)));
             rows.Add(("Shape credit", world.Source));
         }
         else if (world is not null && b.Orbit is not Core.Missions.FlybyMoonOrbit { IsUsed: false }) rows.Add(("Shape", "A plain ball of about the right size: the app has no measured shape of it."));

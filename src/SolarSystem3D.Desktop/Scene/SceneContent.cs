@@ -69,6 +69,13 @@ internal sealed class SceneContent : IScene
     public IReadOnlyList<(CelestialBody Body, Ball Ball)> Balls => _balls;
     /// <summary>Those that are painted as globes, with a map if they have one. They are among the <see cref="Balls"/> too.</summary>
     public IReadOnlyList<(CelestialBody Body, GlobeSpec Spec, Globe Globe)> Globes => _globes;
+    /// <summary>The worlds that are painted with their measured shape. They are among the <see cref="Balls"/> too.</summary>
+    public IReadOnlyList<(CelestialBody Body, SmallWorld World, Shape Shape)> Shapes => _shapes;
+    private readonly List<(CelestialBody Body, SmallWorld World, Shape Shape)> _shapes = [];
+    /// <summary>What has to be said of a shape in view, or nothing.</summary>
+    public string ShapeNote { get; private set; } = "";
+    /// <summary>The small worlds that are not shown turned as they are now, and the dates whose turns they show; for one that tumbles, how it is shown turned (<see cref="TimeLapse"/>).</summary>
+    public IReadOnlyList<(string Id, DateTime Utc, Matrix3d? Axes)> HeldWorlds { get; set; } = [];
     /// <summary>The rings in the picture and whose they are, and what has to be said of how they are drawn.</summary>
     public IReadOnlyList<(Planet Planet, Rings Rings)> Rings { get; private set; } = [];
     public string RingNote { get; private set; } = "";
@@ -122,8 +129,8 @@ internal sealed class SceneContent : IScene
         Camera.MoveOrigin(shift, DrawnRadius(body));
     }
 
-    /// <summary>The radius that a body is drawn with, in km.</summary>
-    public double DrawnRadius(CelestialBody body) => body.RadiusKm * GlobeLayers.DrawScale(body, _options.BodyScale);
+    /// <summary>The radius that a body is drawn with, in km. For one with a measured shape: to its farthest point.</summary>
+    public double DrawnRadius(CelestialBody body) => SmallWorlds.GreatestKm(body) * GlobeLayers.DrawScale(body, _options.BodyScale);
 
     /// <summary>The size in the picture of a length at a place, in units of the window.</summary>
     public double PixelsAcross(double km, Vector3d at) => Camera.DotsAcross(km, at) / DotsPerPixel;
@@ -151,6 +158,7 @@ internal sealed class SceneContent : IScene
         FindMoons();
         UpdateBalls();
         UpdateGlobes();
+        ShapeNote = SmallWorlds.NoteOf(this);
         UpdateRings();
         UpdateSmallDots();
         UpdateLines();
@@ -195,18 +203,18 @@ internal sealed class SceneContent : IScene
             }
         }
         foreach (var moon in _visibleMoons) Add(moon, MoonDot, Palette.MoonMarker);
-        if (IsShownAsWorld(Origin!)) Add(Origin!, PassedDot, Palette.SmallBodyLabel, Palette.RockBall);
+        if (IsShownAsWorld(Origin!)) Add(Origin!, PassedDot, Palette.SmallBodyLabel);
     }
 
     /// <summary>A small world that the app knows the shape of. In the middle it is a ball, whatever the switch for asteroids says.</summary>
-    private static bool IsShownAsWorld(CelestialBody body) => body is Asteroid or Comet && SmallWorldCatalog.TryGet(body.Id, out var world) && world is { Shape: not null, Spin: not null };
+    private static bool IsShownAsWorld(CelestialBody body) => body is Asteroid or Comet && SmallWorlds.Has(body, out _);
 
     /// <param name="marker">The color while it is only a dot. It goes over to the ball's own while the ball grows out of it.</param>
-    private void Add(CelestialBody body, double dot, Rgb marker, Rgb? own = null)
+    private void Add(CelestialBody body, double dot, Rgb marker)
     {
         var at = At(body);
-        double radius = DrawnRadius(body), least = dot * _options.MarkerSize * DotsPerPixel;
-        var color = own ?? Rgb.FromArgb(body.ColorArgb);
+        double radius = body.RadiusKm * GlobeLayers.DrawScale(body, _options.BodyScale), least = dot * _options.MarkerSize * DotsPerPixel;
+        var color = SmallWorlds.Has(body, out _) ? Palette.RockBall : Rgb.FromArgb(body.ColorArgb);
         if (least > 0) color = Between(marker, color, Math.Clamp(Camera.DotsAcross(2 * radius, at) / least - 1, 0, 1));
         _balls.Add((body, new Ball(at, radius, color, body is Star, least)));
     }
@@ -222,6 +230,7 @@ internal sealed class SceneContent : IScene
     private void UpdateGlobes()
     {
         _globes.Clear();
+        _shapes.Clear();
         Maps.Begin();
         GlobeSpec? black = null;
         double widest = 0;
@@ -229,6 +238,11 @@ internal sealed class SceneContent : IScene
         foreach (var (body, ball) in _balls)
         {
             double from = Math.Max(GlobeFrom * ball.LeastDots, GlobeFromDots);
+            if (SmallWorlds.Has(body, out var world))
+            {
+                if (!DrawsGlobes || !AddShape(body, world, ball, from)) balls.Add(ball);
+                continue;
+            }
             if (!DrawsGlobes || !(Camera.DotsAcross(2.2 * ball.RadiusKm, ball.Km) >= from) || body is not (Star or Planet or DwarfPlanet or NaturalSatellite) || !GlobeCatalog.TryGet(body.Id, out var spec))
             {
                 balls.Add(ball);
@@ -251,9 +265,28 @@ internal sealed class SceneContent : IScene
         }
         BlackAreasInView = black;
         Layers.SetBalls(balls);
+        Layers.SetShapes([.. _shapes.Select(s => s.Shape)]);
         Layers.SetGlobes([.. _globes.Select(g => g.Globe)]);
         Layers.SetLight(At(_system!.Sun));
         UpdateSunPicture();
+
+        bool AddShape(CelestialBody body, SmallWorld world, Ball ball, double from)
+        {
+            double radius = DrawnRadius(body), dots = Camera.DotsAcross(2 * radius, ball.Km);
+            if (!(dots >= from)) return false;
+            double part = Math.Clamp(dots / from - 1, 0, 1);
+            var held = HeldWorlds.FirstOrDefault(h => h.Id == world.Id);
+            var turn = held.Axes ?? world.Spin!.BodyFixedToEcliptic(held.Id is null ? Utc : held.Utc);
+            var map = SmallWorlds.MapOf(world);
+            _shapes.Add((body, world, new Shape(SmallWorlds.MeshOf(world), ball.Km, radius / world.Shape!.GreatestRadiusKm, turn, Palette.RockBall)
+            {
+                Map = map is null ? null : GlobeMaps.NumberOf(map), MapPart = part, Night = NightSide, ShadesItself = !world.IsSmooth, Dust = SmallWorlds.DustOf(body, world, part),
+            }));
+            if (map is null || !Camera.Sees(ball.Km, radius)) return true;
+            Maps.Want(map, dots);
+            if (dots >= GlobeThresholds.TerminatorPx * DotsPerPixel && dots > widest && Maps.ShowsBlackAreas(map, turn.Transpose() * (Camera.EyeKm - ball.Km) * (1 / radius))) (black, widest) = (map, dots);
+            return true;
+        }
     }
 
     private void UpdateRings()
@@ -262,12 +295,16 @@ internal sealed class SceneContent : IScene
         Layers.SetRings([.. Rings.Select(r => r.Rings)]);
     }
 
-    /// <summary>The body as it is drawn, for what it hides: the radius of its equator, its axis, and how much shorter it is from pole to pole. A plain ball is round.</summary>
+    /// <summary>The body as it is drawn, for what it hides: the radius of its equator, its axis, and how much shorter it is from pole to pole. A plain ball is round. Of a measured shape only the ball that is all inside it: for the rest see <see cref="ShapesInView"/>.</summary>
     public (Sphere Ball, Vector3d Pole, double PolarRatio) FormOf(CelestialBody body, Ball ball)
     {
         foreach (var (b, _, globe) in _globes) if (b == body) return (new(globe.Km, globe.RadiusKm), globe.Turn * new Vector3d(0, 0, 1), globe.PolarRatio);
+        foreach (var (b, world, shape) in _shapes) if (b == body) return (new(shape.Km, SmallWorlds.InnerKm(world) * shape.Scale), new(0, 0, 1), 1);
         return (new(ball.Km, ball.RadiusKm), new(0, 0, 1), 1);
     }
+
+    /// <summary>The worlds with their shapes, to ask what they hide.</summary>
+    public List<(CelestialBody Body, SmallWorld World, ShapeInView Shape)> ShapesInView() => [.. _shapes.Select(s => (s.Body, s.World, new ShapeInView(s.World, s.Shape, Camera.EyeKm)))];
 
     private (MapPicture? Picture, int Card) _onTheSun;
 
@@ -285,6 +322,8 @@ internal sealed class SceneContent : IScene
     /// <summary>What the map of the body in the middle is and whose it is, or empty texts.</summary>
     public (string Title, string Caption, string Credit) MapOfTheMiddle()
     {
+        if (Origin is not null && SmallWorlds.Has(Origin, out var world))
+            return SmallWorlds.MapOf(world) is { } map ? ($"The map of {world.Name}", map.Caption, map.Credit) : ($"The shape of {world.Name}", ShapeWords.Of(world, Origin, JdTT, withShadowsAndHaze: true), world.Source);
         if (Origin is not (Star or Planet or DwarfPlanet or NaturalSatellite) || !GlobeCatalog.TryGet(Origin.Id, out var spec)) return ("", "", "");
         if (spec.Emissive) return ("The Sun", SunCaption.Note + (Sun.Status is { } status ? " " + status : ""), Sun.Credit);
         bool shown = GlobeLayers.ShowSurfaceMap(spec, _options.LabelFeatures);

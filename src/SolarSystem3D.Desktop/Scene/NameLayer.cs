@@ -6,6 +6,7 @@ using AstroCore.Astronomy;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.SmallWorlds;
 using SolarSystem3D.Core.Viewing;
 using CoreRgb = SolarSystem3D.Core.Viewing.Rgb;
 
@@ -137,22 +138,32 @@ internal sealed class NameLayer : Control
             (CelestialBody, string)? none = null;
             double widest = 0;
             foreach (var (body, spec, globe) in scene.Globes)
+                Of(body, spec, globe.Km, globe.RadiusKm, globe.Turn, eye => FeatureNames.MinCosForCamera(eye.Length / globe.RadiusKm), f =>
+                    view.Visible(globe.Km + globe.Turn * GlobeGeometry.SurfacePoint(spec, f.LatDeg, f.LonEastDeg) * (globe.RadiusKm * DotLift)));
+            foreach (var (body, world, shape) in view.Shapes)
+                if (SmallWorlds.MapOf(world) is { } map)
+                    Of(body, map, shape.Shape.Km, shape.Shape.RadiusKm, shape.Shape.Turn, _ => 0, f =>
+                    {
+                        // On the hills, wherever the ground is there; and one can be behind another.
+                        var (sinLat, cosLat) = Math.SinCos(f.LatDeg * Math.PI / 180);
+                        var (sinLon, cosLon) = Math.SinCos(f.LonEastDeg * Math.PI / 180);
+                        if (shape.Body.GroundBelow(new(cosLat * cosLon, cosLat * sinLon, sinLat)) is not { } ground) return null;
+                        return view.Visible(shape.InThePicture(ground * 1.002), onTheGroundOf: body);
+                    });
+            return none;
+
+            void Of(CelestialBody body, GlobeSpec spec, Vector3d middle, double radius, Matrix3d turn, Func<Vector3d, double> minCos, Func<FeatureName, Point?> placeOf)
             {
-                double size = scene.PixelsAcross(2 * globe.RadiusKm, globe.Km);
-                if (size < GlobeThresholds.NamesPx || FeaturesOf(spec) is not { Count: > 0 } features) continue;
+                double size = scene.PixelsAcross(2 * radius, middle);
+                if (size < GlobeThresholds.NamesPx || FeaturesOf(spec) is not { Count: > 0 } features) return;
                 // Drawn a hundred times as large, Earth has the whole Moon in it: nothing of that is seen, so its places have no names.
-                if (scene.Balls.Any(b => b.Body != body && b.Ball.RadiusKm > globe.RadiusKm && (b.Ball.Km - globe.Km).LengthSquared < b.Ball.RadiusKm * b.Ball.RadiusKm)) continue;
-                var eye = globe.Turn.Transpose() * (scene.Camera.EyeKm - globe.Km);
+                if (scene.Balls.Any(b => b.Body != body && b.Ball.RadiusKm > radius && (b.Ball.Km - middle).LengthSquared < b.Ball.RadiusKm * b.Ball.RadiusKm)) return;
+                var eye = turn.Transpose() * (scene.Camera.EyeKm - middle);
                 int before = names.Count;
-                foreach (var f in FeatureNames.Facing(features, eye, minCos: FeatureNames.MinCosForCamera(eye.Length / globe.RadiusKm)))
-                {
-                    var km = globe.Km + globe.Turn * GlobeGeometry.SurfacePoint(spec, f.LatDeg, f.LonEastDeg) * (globe.RadiusKm * DotLift);
-                    if (view.Visible(km) is { } at) Add(f.Name, at, Palette.FeatureLabel, 12, isPlace: true);
-                }
-                if (size > widest && eye.Length > globe.RadiusKm && scene.Camera.Sees(globe.Km, globe.RadiusKm))
+                foreach (var f in FeatureNames.Facing(features, eye, minCos: minCos(eye))) if (placeOf(f) is { } at) Add(f.Name, at, Palette.FeatureLabel, 12, isPlace: true);
+                if (size > widest && eye.Length > radius && scene.Camera.Sees(middle, radius))
                     (none, widest) = (names.Count == before ? (body, FeatureNames.Nearest(features, eye)!.Name) : null, size);
             }
-            return none;
         }
 
         void LabelMost(IEnumerable<CelestialBody> bodies, int most, CoreRgb color)
@@ -196,13 +207,16 @@ internal sealed class NameLayer : Control
         {
             _scene = scene;
             Size = new(scene.Camera.Width / scene.DotsPerPixel, scene.Camera.Height / scene.DotsPerPixel);
+            Shapes = scene.ShapesInView();
             _balls = [.. scene.Balls.Where(b => scene.PixelsAcross(2 * b.Ball.RadiusKm, b.Ball.Km) >= HidesFrom).Select(b => scene.FormOf(b.Body, b.Ball))];
         }
 
         public Size Size { get; }
+        /// <summary>The worlds with measured shapes that are large enough to hide a name.</summary>
+        public List<(CelestialBody Body, SmallWorld World, ShapeInView Shape)> Shapes { get; }
 
         /// <summary>Where a place is in the view, or null: outside it by more than a margin, or behind a ball.</summary>
-        public Point? Visible(Vector3d km, double margin = 0) =>
-            _scene.Camera.Project(km) is { } p && _scene.Camera.IsInPicture(p, margin * _scene.DotsPerPixel) && !_balls.Exists(b => Occlusion.IsHidden(_scene.Camera.EyeKm, km, b.Ball, b.Pole, b.PolarRatio)) ? new(p.X / _scene.DotsPerPixel, p.Y / _scene.DotsPerPixel) : null;
+        public Point? Visible(Vector3d km, double margin = 0, CelestialBody? onTheGroundOf = null) =>
+            _scene.Camera.Project(km) is { } p && _scene.Camera.IsInPicture(p, margin * _scene.DotsPerPixel) && !_balls.Exists(b => Occlusion.IsHidden(_scene.Camera.EyeKm, km, b.Ball, b.Pole, b.PolarRatio)) && !Shapes.Exists(s => s.Shape.Hides(km, s.Body == onTheGroundOf)) ? new(p.X / _scene.DotsPerPixel, p.Y / _scene.DotsPerPixel) : null;
     }
 }

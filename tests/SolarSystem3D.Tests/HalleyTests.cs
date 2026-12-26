@@ -224,4 +224,12 @@ public class HalleyTests(ITestOutputHelper output)
         Assert.StartsWith("About 8,900 km", rows.Single(r => r.Label == "Distance to Halley's Comet").Value);
         Assert.StartsWith("79", rows.Single(r => r.Label == "Speed relative to Halley's Comet").Value);
     }
+
+    [Fact]
+    public void ACometHasAllItsDustNearTheSunAndNoneFarFromIt()
+    {
+        Assert.Equal((1.0, 1.0, 0.0, 0.0), (SmallWorld.HazeAt(0.6), SmallWorld.HazeAt(1), SmallWorld.HazeAt(3), SmallWorld.HazeAt(35)));
+        for (double au = 1; au < 3; au += 0.1) Assert.InRange(SmallWorld.HazeAt(au + 0.1), 0, SmallWorld.HazeAt(au));
+        Assert.Equal(Halley, Assert.Single(SmallWorldCatalog.All, w => w.HazeKm > 0).Id);
+    }
 }

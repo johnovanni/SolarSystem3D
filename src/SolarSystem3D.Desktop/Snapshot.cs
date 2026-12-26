@@ -75,6 +75,7 @@ internal static class Snapshot
             await Until(() => window.Vm.IsLoaded, "the catalogs");
             var (vm, controller) = (window.Vm, window.Controller);
             vm.Clock.IsRunning = false;
+            controller.NotesAtOnce = true;
             vm.Clock.Utc = o.Utc;
             if (o.BodySize is { } larger) vm.Display.BodyScale = larger;
             vm.Display.LabelFeatures = o.Names;

@@ -19,8 +19,11 @@ internal static class Picker
         // The globe that the click is on, and how far it is.
         CelestialBody? on = null;
         double ground = double.PositiveInfinity;
+        var shapes = scene.ShapesInView();
+        foreach (var (body, _, shape) in shapes) if (shape.FarAlong(way) is { } far && far < ground) (on, ground) = (body, far);
         foreach (var (body, ball) in scene.Balls)
         {
+            if (shapes.Exists(s => s.Body == body)) continue;
             var (sphere, pole, ratio) = scene.FormOf(body, ball);
             Vector3d Round(Vector3d v) => v + pole * (Vector3d.Dot(v, pole) * (1 / ratio - 1)); // stretched along its axis it is a ball, and straight ways stay straight
             Vector3d from = Round(sphere.Centre - eye), to = Round(way);
@@ -46,7 +49,7 @@ internal static class Picker
             var at = scene.At(body);
             if (camera.Project(at) is not { } dots) return;
             double x = dots.X / scale - click.X, y = dots.Y / scale - click.Y, off = Math.Sqrt(x * x + y * y);
-            if (body != on && off > tolerance && off > scene.PixelsAcross(scene.DrawnRadius(body), at)) return;
+            if (body != on && off > tolerance && (off > scene.PixelsAcross(scene.DrawnRadius(body), at) || shapes.Exists(s => s.Body == body))) return;
             if (off + handicap >= bestScore || (body != on && (at - eye).Length > ground)) return;
             (best, bestScore) = (body, off + handicap);
         }

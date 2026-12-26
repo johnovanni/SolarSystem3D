@@ -80,7 +80,7 @@ public static class SmallWorldCatalog
         Visited(1000036, "Halley's Comet", new TumblingSpin(6.78, -60.42, 66, 3.69, 7.1, HalleySeenJd, 239.70, 283.80), 4.58,
             "Stooke and Abergel, Stooke small bodies shape models V1.0 (2025), NASA Planetary Data System, doi:10.26033/yt84-5y91; spin: Belton et al. (1991), Icarus 93, 183") with
         {
-            OnlyOnItsMission = true,
+            OnlyOnItsMission = true, HazeKm = 0.3,
             Doubt = new("Worked out from the blurred pictures of Vega 1, Vega 2 and Giotto (1986).", "Halley's shape is known to about 1 km, and which way it faced to about 10°", "Halley's shape is known to about 1 km. Which way it faces on this date is not known", HalleySeenJd, 30),
         },
         new("401", "Phobos", new IauRotationModel(new(new(317.67071657, -0.10844326, 0), new(52.88627266, -0.06134706, 0),

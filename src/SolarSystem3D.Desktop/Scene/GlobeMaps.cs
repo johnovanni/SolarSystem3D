@@ -11,7 +11,7 @@ using SolarSystem3D.Drawing;
 namespace SolarSystem3D.Desktop.Scene;
 
 /// <summary>
-/// The maps of the globes: reads them on another thread when a globe is large enough to show one (<see cref="MapLoadPolicy"/>), and gives them to the card. Only the thread of the pictures calls it.
+/// The maps of the globes, and of the small worlds that have one: reads them on another thread when a globe is large enough to show one (<see cref="MapLoadPolicy"/>), and gives them to the card. Only the thread of the pictures calls it.
 /// The large ones take 43 MB each on the card. So there are only so many of them, and the one that has not been seen for the longest time becomes a small one again.
 /// </summary>
 internal sealed class GlobeMaps
@@ -44,6 +44,7 @@ internal sealed class GlobeMaps
     public static int NumberOf(GlobeSpec spec)
     {
         for (int k = 0; k < GlobeCatalog.All.Count; k++) if (ReferenceEquals(GlobeCatalog.All[k], spec)) return k;
+        for (int k = 0; k < SmallWorlds.Maps.Count; k++) if (ReferenceEquals(SmallWorlds.Maps[k], spec)) return GlobeCatalog.All.Count + k;
         throw new ArgumentException($"{spec.Name} is not in the catalog.");
     }
 

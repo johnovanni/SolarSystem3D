@@ -45,6 +45,7 @@ internal sealed class SceneController
         vm.ResetViewRequested += (_, _) => ResetView();
         vm.CatalogsReloadRequested += async (_, _) => await ReloadSmallBodiesAsync();
         vm.PropertyChanged += OnViewModelChanged;
+        vm.Clock.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.Clock.Utc) && !vm.Clock.IsMovingOn) ResetLapse(); };
     }
 
     /// <summary>The camera moves by itself: it flies, zooms or turns on.</summary>
@@ -71,6 +72,7 @@ internal sealed class SceneController
     public async Task LoadAsync()
     {
         var store = _vm.Store;
+        _ = SmallWorldCatalog.PrepareShapes(); // so that none keeps a picture waiting later
         var (system, report) = await Task.Run(() => (new SolarSystemFactory(store).Create(out var r), r));
         Attach(system, report);
     }
@@ -116,6 +118,7 @@ internal sealed class SceneController
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
         double seconds = Math.Min(since.TotalSeconds, LongestStep);
         _vm.Clock.Advance(TimeSpan.FromSeconds(seconds));
+        AdvanceLapse(seconds);
         MoveCamera(seconds);
         _scene.Update(_vm.Clock.JulianDateTT);
         var drawn = (_scene.Origin, _scene.Camera.RadiusKm);
@@ -128,7 +131,9 @@ internal sealed class SceneController
         _drawn = drawn;
         _pictureTime += since.TotalSeconds;
         _vm.Missions.MapNote = _scene.BlackAreasInView?.MissingNote ?? "";
-        _vm.Missions.RingNote = _ringNote.At(_scene.RingNote, _pictureTime);
+        _vm.Missions.RingNote = _ringNote.At(_scene.RingNote, _pictureTime, NotesAtOnce);
+        _vm.Missions.ShapeNote = _shapeNote.At(_scene.ShapeNote, _pictureTime, NotesAtOnce);
+        _vm.Missions.LapseNote = _scene.Shapes.Any(s => s.World.Id == _lapse.WorldId) ? _lapse.Note : ""; // not about the turns of a world that is only a dot
         _vm.SetSunPicture(_scene.Sun.Status, _scene.Sun.Credit);
         UpdateStatus();
         _worked += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -180,13 +185,40 @@ internal sealed class SceneController
     {
         private string _shown = "", _toCome = "";
         private double _since;
-        public string At(string wanted, double now)
+        public string At(string wanted, double now, bool atOnce)
         {
             if (wanted != _toCome) (_toCome, _since) = (wanted, now);
-            return _shown = now - _since >= 1 ? wanted : _shown;
+            return _shown = atOnce || now - _since >= 1 ? wanted : _shown;
         }
     }
-    private readonly LateNote _ringNote = new();
+    private readonly LateNote _ringNote = new(), _shapeNote = new();
+
+    /// <summary>For a picture that is saved: what has to be said is there from the first moment.</summary>
+    internal bool NotesAtOnce { get; set; }
+
+    // ------------------------------------------------------------------ the time lapse of a small world
+
+    /// <summary>Holds the small world in the middle still while the clock runs too fast to show its turns.</summary>
+    private readonly TimeLapse _lapse = new();
+
+    /// <summary>A date was set: the world is shown turned as it was then, with nothing to make up for.</summary>
+    internal void ResetLapse()
+    {
+        _lapse.Reset();
+        _scene.HeldWorlds = [];
+    }
+
+    private void AdvanceLapse(double seconds)
+    {
+        var clock = _vm.Clock;
+        double jd = clock.JulianDateTT, rate = clock.IsRunning ? (clock.AutoSecondsPerSecond ?? clock.Rate.SecondsPerSecond) * (clock.IsReversed ? -1 : 1) : 0;
+        // Not a moon: that keeps one face to its planet while it goes round.
+        var world = SmallWorldCatalog.TryGet(_scene.Origin!.Id, out var found) && found.TrackId is not null ? found : null;
+        _lapse.Advance(jd, rate, seconds, null, world);
+        double shown = _lapse.WorldJd(jd);
+        var axes = _lapse.WorldAxes(jd);
+        _scene.HeldWorlds = world is not null && (shown != jd || axes is not null) ? [(world.Id, LandingSite.UtcOf(shown), axes)] : [];
+    }
 
     private void UpdateStatus()
     {

@@ -25,8 +25,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="..\SolarSystem3D.App\Assets\SolarSystem3D.ico" Link="Assets\SolarSystem3D.ico" />
-    <!-- Those of Vesta and Ceres come with their shapes, in stage 3. -->
-    <AvaloniaResource Include="..\SolarSystem3D.App\Assets\Maps\*.jpg" Exclude="..\SolarSystem3D.App\Assets\Maps\vesta.jpg;..\SolarSystem3D.App\Assets\Maps\ceres.jpg" Link="Assets\Maps\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\SolarSystem3D.App\Assets\Maps\*.jpg" Link="Assets\Maps\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
