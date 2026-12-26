@@ -312,7 +312,8 @@ public class MainWindowTests
         vm.Display.LabelFeatures = true;
         Assert.Equal($"The map of Venus|{Spec("Venus").Caption}|{Spec("Venus").Credit}", await At("Venus"));
         Assert.StartsWith($"The Sun|{SolarSystem3D.Core.Sun.SunCaption.Note}", await At("Sun"));
-        Assert.Equal("||", await At("Phobos")); // it has no map
+        Assert.StartsWith("The shape of Phobos|As measured from pict", await At("Phobos")); // it has no map
+        Assert.Equal("||", await At("Himalia")); // it has neither
         window.Close();
     });
 

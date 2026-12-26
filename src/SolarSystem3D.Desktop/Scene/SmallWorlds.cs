@@ -22,6 +22,14 @@ internal static class SmallWorlds
     /// <summary>From its middle to its farthest point, in km; for a ball its radius.</summary>
     public static double GreatestKm(CelestialBody body) => Has(body, out var world) ? world.Shape!.GreatestRadiusKm : body.RadiusKm;
 
+    /// <summary>Whether a shape can be drawn at once. If not, it is made ready on another thread, and until then the world is a ball.</summary>
+    public static bool IsReady(BodyShape shape)
+    {
+        if (shape.IsPrepared) return true;
+        _ = SmallWorldCatalog.PrepareShapes();
+        return false;
+    }
+
     public static ShapeMesh MeshOf(SmallWorld world) => MadeOf(world).Mesh;
 
     /// <summary>The radius of the largest ball about its middle that is all inside it.</summary>
@@ -55,10 +63,10 @@ internal static class SmallWorlds
         foreach (var (_, world, shape) in scene.Shapes)
         {
             double wide = scene.PixelsAcross(2 * shape.RadiusKm, shape.Km);
-            if (wide <= widest || !scene.Camera.Sees(shape.Km, shape.RadiusKm)) continue;
+            if (wide <= widest) continue;
             List<string> parts = [];
-            if (world.Doubt is { } doubt && wide >= GlobeThresholds.TerminatorPx) parts.Add(doubt.At(scene.JdTT));
-            if (shape.Dust is not null) parts.Add("Its dust is drawn as a haze. How bright that is was chosen, and its tail is not shown");
+            if (world.Doubt is { } doubt && wide >= GlobeThresholds.TerminatorPx && scene.Camera.Sees(shape.Km, shape.RadiusKm)) parts.Add(doubt.At(scene.JdTT));
+            if (shape.Dust is not null) parts.Add($"The dust of {world.Name} is drawn as a haze. How bright that is was chosen, and its tail is not shown");
             if (parts.Count > 0) (note, widest) = (string.Join(". ", parts), wide);
         }
         return note;

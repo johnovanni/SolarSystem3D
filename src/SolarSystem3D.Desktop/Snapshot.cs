@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Rendering.Composition;
 using SolarSystem3D.App.Simulation;
+using SolarSystem3D.Core.SmallWorlds;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Diagnostics;
 using SolarSystem3D.Core.Sun;
@@ -92,7 +93,7 @@ internal static class Snapshot
             async Task AllThere()
             {
                 pictures = 0;
-                await Until(() => pictures > 2 && scene.Maps.IsIdle && scene.Sun.IsIdle, "the maps");
+                await Until(() => pictures > 2 && SmallWorldCatalog.PrepareShapes().IsCompleted && scene.Maps.IsIdle && scene.Sun.IsIdle, "the maps");
                 pictures = 0;
                 await Until(() => pictures > 2, "a picture");
             }

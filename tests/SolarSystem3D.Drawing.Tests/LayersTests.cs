@@ -1,5 +1,7 @@
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Orbits;
+using SolarSystem3D.Core.Rings;
+using SolarSystem3D.Core.SmallWorlds;
 
 namespace SolarSystem3D.Drawing.Tests;
 
@@ -45,6 +47,44 @@ public class LayersTests
         Assert.True(first.Dots.Where((_, k) => k % 4 != 3).Count(d => d > 0) > 2000);
         Assert.Equal(first.Dots, second.Dots);
         Assert.Equal((2, 1), (layers.Dots.Count, layers.Lines.Count));
+    }
+
+    /// <summary>Saturn with its rings, and a comet with its shadows and its dust before them: the same picture after a lost card. What is nearer hides what is farther, whatever kind it is.</summary>
+    [Fact]
+    public void ANewCardGetsTheRingsAndTheShapesToo()
+    {
+        SmallWorldCatalog.TryGet("1000036", out var halley);
+        var body = halley!.Shape!;
+        var layers = new Layers();
+        var camera = new ViewCamera { DistanceKm = 400_000, RadiusKm = 60_268, Longitude = 20, Latitude = 25 };
+        camera.Resize(800, 600);
+        var before = camera.EyeKm * 0.5;
+        layers.SetLight(new Vector3d(1, 0.5, 0.2) * 1.4e9);
+        layers.SetGlobes([new Globe(Vector3d.Zero, 60_268, 0.9, Matrix3d.Identity, new(200, 180, 120))]);
+        layers.SetRings([new Rings(RingCatalog.For("699")!, Vector3d.Zero, 1, Matrix3d.Identity, 60_268, 0.9, Drawn.J2000)]);
+        layers.SetShapes([new Shape(new(body.CornersKm, body.CornerNormals(), body.Triangles), before, 2000, Matrix3d.Identity, new(180, 180, 180)) { Dust = new(0.04, new(255, 255, 255)) }]);
+        Picture Draw()
+        {
+            using var card = GraphicsCard.Open();
+            layers.Open(card);
+            using var target = new PictureTarget(card, 800, 600);
+            using (var frame = new Frame(card, target, camera, Drawn.J2000)) layers.Draw(frame);
+            layers.Close();
+            return new(target.Read(), 800, 600);
+        }
+        var first = Draw();
+        Assert.Equal(first.Dots, Draw().Dots);
+        var shapes = layers.Shapes;
+        layers.SetShapes([]);
+        var ringsOnly = Draw();
+        layers.SetRings([]);
+        var globeOnly = Draw();
+        int Differ(Picture a, Picture b) => Enumerable.Range(0, 800 * 600).Count(k => a.Dots[4 * k] != b.Dots[4 * k]);
+        Assert.True(Differ(first, ringsOnly) > 10_000 && Differ(ringsOnly, globeOnly) > 10_000);
+        // The rock is in the middle, before Saturn. Farther away than Saturn, nothing of it is seen there.
+        layers.SetShapes([shapes[0] with { Km = before * -1, Dust = null }]);
+        Assert.Equal(globeOnly.Color(400, 300, 0), Draw().Color(400, 300, 0));
+        Assert.NotEqual(globeOnly.Color(400, 300, 0), first.Color(400, 300, 0));
     }
 
     /// <summary>With 200,000 asteroids every orbit would be under dots otherwise, also one that passes in front of them.</summary>

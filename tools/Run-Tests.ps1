@@ -24,6 +24,9 @@
 .PARAMETER SaveTimes
   Writes the times measured in this run to tools/test-times.csv, if everything passes. Use it when test classes are added or become much slower.
 
+.PARAMETER NewAppOnly
+  Runs only the tests of the new app and of its drawing. For a change that touches nothing else.
+
 .EXAMPLE
   pwsh tools/Run-Tests.ps1
 #>
@@ -32,8 +35,10 @@ param(
     [ValidateRange(1, 16)][int]$Parts = 4,
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug',
     [switch]$NoBuild,
-    [switch]$SaveTimes
+    [switch]$SaveTimes,
+    [switch]$NewAppOnly
 )
+if ($NewAppOnly -and $SaveTimes) { throw 'The times to save are those of the old app.' }
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -117,6 +122,7 @@ $runs += New-Run 'core, timed' $coreProject 3 (($timed | ForEach-Object { "Fully
 $runs += New-Run 'scene, timed' $desktopProject 4 $speed
 $runs += New-Run 'card memory' $drawingProject 5 $memory
 $runs += New-Run 'card, timed' $drawingProject 6 $cardSpeed
+if ($NewAppOnly) { $runs = @($runs | Where-Object Project -in $drawingProject, $desktopProject) }
 
 if (Test-Path $results) { Remove-Item $results -Recurse -Force }
 $null = New-Item -ItemType Directory $results

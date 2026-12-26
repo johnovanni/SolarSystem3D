@@ -18,6 +18,8 @@ namespace SolarSystem3D.Desktop.Tests;
 /// <summary>The worlds with measured shapes in the scene: which are drawn so, how they are turned, their names, notes and dust, and their time lapse.</summary>
 public class SmallWorldsTests
 {
+    public SmallWorldsTests() => SmallWorldCatalog.PrepareShapes().Wait();
+
     private const string Vesta = "20000004", Eros = "20000433", Halley = "1000036";
     private static CelestialBody Of(SolarSystem system, string id) => system.AllBodies.First(b => b.Id == id && SmallWorlds.Has(b, out _));
     private static double Jd(int year, int month, int day) => AstroTime.ToJulianDayTT(new DateTime(year, month, day, 0, 0, 0, DateTimeKind.Utc));
@@ -58,6 +60,16 @@ public class SmallWorldsTests
         }
         Assert.True(seen >= 10, $"{seen}");
         foreach (string id in new[] { "20000001", Vesta, Eros, Halley, "1000012", "401", "402" }) Assert.Contains(system.AllBodies, b => b.Id == id);
+    }
+
+    /// <summary>To sort the triangles of a shape can take a tenth of a second. The picture does not wait for that.</summary>
+    [Fact]
+    public void AShapeThatIsNotReadyIsABallUntilThen()
+    {
+        var shape = BodyShape.Ellipsoid(10, 8, 6, 24);
+        Assert.False(SmallWorlds.IsReady(shape));
+        shape.Prepare();
+        Assert.True(SmallWorlds.IsReady(shape));
     }
 
     [Fact]
@@ -221,6 +233,13 @@ public class SmallWorldsTests
         Assert.Null(DustOn(SceneContentTests.Date));
         Assert.Equal("Halley's shape is known to about 1 km. Which way it faces on this date is not known", scene.ShapeNote);
         Assert.True(DustOn(Jd(1986, 2, 9), 12)!.Brightness < 0.5 * passed); // it comes softly
+        DustOn(Jd(1986, 2, 9), 20);
+        Assert.Equal("The dust of Halley's Comet is drawn as a haze. How bright that is was chosen, and its tail is not shown", scene.ShapeNote); // says whose, also where the shape is too small to tell
+        DustOn(Jd(1986, 2, 9), 200);
+        scene.Camera.Place(new(40, 0, 0), new(1, 0, 0), new(0, 0, 1)); // in the haze, looking away from the rock
+        scene.Update(Jd(1986, 2, 9));
+        Assert.Contains("How bright that is was chosen", scene.ShapeNote);
+        Assert.DoesNotContain("known to about", scene.ShapeNote);
         Look(scene, halley, 40);
         Assert.Equal("", scene.ShapeNote); // too small to tell its shape
         scene.Camera.Place(new(100, 0, 0), new(1, 0, 0), new(0, 0, 1));

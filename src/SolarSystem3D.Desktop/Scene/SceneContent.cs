@@ -273,7 +273,7 @@ internal sealed class SceneContent : IScene
         bool AddShape(CelestialBody body, SmallWorld world, Ball ball, double from)
         {
             double radius = DrawnRadius(body), dots = Camera.DotsAcross(2 * radius, ball.Km);
-            if (!(dots >= from)) return false;
+            if (!(dots >= from) || !SmallWorlds.IsReady(world.Shape!)) return false;
             double part = Math.Clamp(dots / from - 1, 0, 1);
             var held = HeldWorlds.FirstOrDefault(h => h.Id == world.Id);
             var turn = held.Axes ?? world.Spin!.BodyFixedToEcliptic(held.Id is null ? Utc : held.Utc);

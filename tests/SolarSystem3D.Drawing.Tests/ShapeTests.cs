@@ -276,6 +276,16 @@ public class ShapeTests(Drawn drawn, ITestOutputHelper output) : IClassFixture<D
                         if (Math.Abs(Mean(x + 1) - Mean(x - 5)) > 0.03) jumps++;
                     }
                 Assert.True(jumps < 14, $"{jumps} jumps from {radii} radii");
+                // And down, where an edge can be as well.
+                jumps = 0;
+                for (int x = 8; x < Drawn.Width - 8; x += 91)
+                    for (int y = 8; y < Drawn.Height - 8; y++)
+                    {
+                        if (Enumerable.Range(-6, 13).Any(k => rock.Light(x, y + k) > 0 || rock.Light(x + 6, y + k) > 0 || rock.Light(x - 6, y + k) > 0)) continue;
+                        double Mean(int at) => Enumerable.Range(0, 25).Average(k => with.Light(x + k % 5 - 2, at + k / 5));
+                        if (Math.Abs(Mean(y + 1) - Mean(y - 5)) > 0.03) jumps++;
+                    }
+                Assert.True(jumps < 14, $"{jumps} jumps downward from {radii} radii");
             }
         // From very far the whole of it is smaller than a dot, and then nothing.
         var afar = Draw(Camera(r, 3e6, 10, 5), new Vector3d(0, 1, 0) * 1e9, Halley());
@@ -285,7 +295,7 @@ public class ShapeTests(Drawn drawn, ITestOutputHelper output) : IClassFixture<D
         {
             var far = Draw(Camera(r, radii, 10, 5), new Vector3d(0, 1, 0) * 1e9, Halley());
             double most = Enumerable.Range(0, 400).Max(k => far.Light(Drawn.Width / 2 - 200 + k, Drawn.Height / 2 + 3));
-            Assert.True(most <= last, $"{radii}: {most}");
+            Assert.True(most <= last && (radii > 300 || most > 0.02), $"{radii}: {most}");
             last = most;
         }
     }
