@@ -42,7 +42,7 @@ internal enum SType : uint
 internal enum SharedFenceType : uint { MTLSharedEvent = 5 }
 
 internal enum OptionalBool : uint { False = 0, True = 1, Undefined = 2 }
-internal enum TextureFormat : uint { Undefined = 0, R8Unorm = 1, RGBA8Unorm = 0x16, RGBA8UnormSrgb = 0x17, BGRA8Unorm = 0x1B, RGBA16Float = 0x28, Depth32Float = 0x30 }
+internal enum TextureFormat : uint { Undefined = 0, R8Unorm = 1, RGBA8Unorm = 0x16, RGBA8UnormSrgb = 0x17, BGRA8Unorm = 0x1B, BGRA8UnormSrgb = 0x1C, RGBA16Float = 0x28, Depth32Float = 0x30 }
 internal enum TextureDimension : uint { Undefined = 0, _2D = 2 }
 internal enum TextureViewDimension : uint { Undefined = 0, _2D = 2 }
 internal enum TextureAspect : uint { Undefined = 0, All = 1 }

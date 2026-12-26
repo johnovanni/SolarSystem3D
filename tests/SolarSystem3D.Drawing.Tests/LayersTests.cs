@@ -66,4 +66,44 @@ public class LayersTests
         Assert.Equal(seen ? ((byte)0, (byte)250) : ((byte)250, (byte)0), At(200));
         Assert.Equal((0, 250), At(170)); // beside the dot
     }
+
+    /// <summary>The globes come back by themselves, and it is said that their maps do not.</summary>
+    [Fact]
+    public void ANewCardGetsTheGlobesAndAsksForTheirMaps()
+    {
+        var layers = new Layers();
+        var camera = new ViewCamera { DistanceKm = 5000, RadiusKm = 1000 };
+        layers.SetLight(new(AuKm, 0, 0));
+        layers.SetGlobes([new Globe(Vector3d.Zero, 1000, 1, Matrix3d.Identity, new(0, 0, 200)) { Map = 7, Night = 1 }]);
+        layers.SetBalls([new Ball(new(0, 1500, 0), 200, new(200, 0, 0), false, 0)]); // lit by the same light
+        var white = GlobeTests.Map(2048, (_, _) => true); // 11 MB: it needs three pictures
+        (int Red, int Blue) Middle(Picture p) => (p.Color(400, 300, 0), p.Color(400, 300, 2));
+        Assert.False(layers.SetMap(7, white));
+        for (int round = 0; round < 2; round++)
+        {
+            using var card = GraphicsCard.Open();
+            layers.Open(card);
+            using var target = new PictureTarget(card, 800, 600);
+            Picture Draw()
+            {
+                using (var frame = new Frame(card, target, camera, Drawn.J2000)) layers.Draw(frame);
+                return new(target.Read(), 800, 600);
+            }
+            var before = Draw();
+            Assert.Equal((0, 200), Middle(before));
+            var ball = camera.Project(new(200, 1500, 0))!.Value;
+            Assert.True(before.Color((int)ball.X, (int)ball.Y, 0) > 180);
+            Assert.Equal(0, layers.MapWidth(7));
+            Assert.True(layers.SetMap(7, white));
+            Assert.Equal((0, 200), Middle(Draw())); // not all of it is there
+            Assert.True(layers.MapsAreComing);
+            for (int k = 0; k < 3; k++) Draw();
+            Assert.Equal((false, 2048), (layers.MapsAreComing, layers.MapWidth(7)));
+            Assert.Equal((255, 255), Middle(Draw()));
+            layers.RemoveMap(7);
+            Assert.Equal((0, 200), Middle(Draw()));
+            card.ThrowIfRefused();
+            layers.Close();
+        }
+    }
 }

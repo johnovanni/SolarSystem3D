@@ -46,14 +46,26 @@ public sealed unsafe class Frame : IDisposable
         return (high, new((float)(v.X - high.X), (float)(v.Y - high.Y), (float)(v.Z - high.Z), lowW));
     }
 
+    /// <summary>Lets the card fill a table. Only before anything is painted.</summary>
+    internal void Compute(ComputePipeline pipeline, BindGroup group, int x, int y)
+    {
+        if (_pass is not null) throw new InvalidOperationException("The picture has been begun.");
+        using var pass = new Owned<ComputePassEncoder>(wgpuCommandEncoderBeginComputePass(_encoder, null), "a pass");
+        wgpuComputePassEncoderSetPipeline(pass, pipeline);
+        wgpuComputePassEncoderSetBindGroup(pass, 0, group, 0, null);
+        wgpuComputePassEncoderDispatchWorkgroups(pass, (uint)x, (uint)y, 1);
+        wgpuComputePassEncoderEnd(pass);
+    }
+
     /// <summary>Paints triangles.</summary>
-    internal void Paint(RenderPipeline pipeline, BindGroup group, int corners, int times = 1)
+    /// <param name="first">The number of the first of the things that are painted.</param>
+    internal void Paint(RenderPipeline pipeline, BindGroup group, int corners, int times = 1, int first = 0)
     {
         if (corners <= 0 || times <= 0) return;
         var pass = Pass();
         wgpuRenderPassEncoderSetPipeline(pass, pipeline);
         wgpuRenderPassEncoderSetBindGroup(pass, 0, group, 0, null);
-        wgpuRenderPassEncoderDraw(pass, (uint)corners, (uint)times, 0, 0);
+        wgpuRenderPassEncoderDraw(pass, (uint)corners, (uint)times, 0, (uint)first);
     }
 
     private RenderPassEncoder Pass()

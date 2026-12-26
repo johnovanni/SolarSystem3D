@@ -16,15 +16,6 @@ public class BallTests(Drawn drawn) : IClassFixture<Drawn>
         return picture;
     }
 
-    /// <summary>The edges of what is drawn, in dots, to a part of one: how much of the last dot is covered counts.</summary>
-    private static (double Left, double Top, double Right, double Bottom) Edges(Picture p)
-    {
-        var columns = Enumerable.Range(0, p.Width).Select(x => Enumerable.Range(0, p.Height).Max(y => p.Light(x, y))).ToArray();
-        var rows = Enumerable.Range(0, p.Height).Select(y => Enumerable.Range(0, p.Width).Max(x => p.Light(x, y))).ToArray();
-        int l = Array.FindIndex(columns, v => v > 0.1), r = Array.FindLastIndex(columns, v => v > 0.1), t = Array.FindIndex(rows, v => v > 0.1), b = Array.FindLastIndex(rows, v => v > 0.1);
-        return (l + 1 - columns[l], t + 1 - rows[t], r + columns[r], b + rows[b]);
-    }
-
     [Theory]
     [InlineData(6, 0, 0), InlineData(6, 500, 100), InlineData(6, -540, 0), InlineData(40, 850, -400), InlineData(4.8, 0, 0)]
     public void TheOutlineIsWhereProjectPutsItAndRound(double radii, double dx, double dy)
@@ -33,7 +24,7 @@ public class BallTests(Drawn drawn) : IClassFixture<Drawn>
         camera.Resize(Drawn.Width, Drawn.Height);
         for (int k = 0; k < 50; k++) camera.Slide(dx / 50, dy / 50);
         var picture = Draw(camera, new Ball(Vector3d.Zero, Radius, White, true, 4));
-        var (left, top, right, bottom) = Edges(picture);
+        var (left, top, right, bottom) = picture.Edges();
         var (x, y) = camera.Project(Vector3d.Zero)!.Value;
         double half = 1 / Math.Sqrt(radii * radii - 1) * 1920 / 2 / Math.Tan(22.5 * Math.PI / 180);
         Assert.Equal(x - half, left, 0.5);

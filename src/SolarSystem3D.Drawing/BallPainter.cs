@@ -22,6 +22,7 @@ public sealed class BallPainter : IPainter
     private Owned<Dawn.Buffer>? _data;
     private Owned<BindGroup>? _group;
     private Ball[] _balls = [];
+    private Vector3d? _light;
     private BallNumbers[] _numbers = [];
     private int _room;
 
@@ -32,7 +33,8 @@ public sealed class BallPainter : IPainter
         _pipeline = card.MakePipeline(shader, "vertex", "fragment", over: false, CompareFunction.Greater, writesDepth: true);
     }
 
-    public void Set(IReadOnlyList<Ball> balls) => _balls = [.. balls];
+    /// <param name="light">Where the light comes from, or null for the first ball that glows. With neither, all are lit from everywhere.</param>
+    public void Set(IReadOnlyList<Ball> balls, Vector3d? light = null) => (_balls, _light) = ([.. balls], light);
 
     public void Draw(Frame frame)
     {
@@ -46,8 +48,8 @@ public sealed class BallPainter : IPainter
             _data = _card.MakeBuffer((ulong)_room * (ulong)Marshal.SizeOf<BallNumbers>(), BufferUsage.Storage);
             _group = _card.MakeGroup(_pipeline, (0, _card.Scene), (1, _data));
         }
-        Vector3d eye = frame.Camera.EyeKm, sun = Array.Find(_balls, b => b.Glows).Km;
-        bool isLit = Array.Exists(_balls, b => b.Glows);
+        Vector3d eye = frame.Camera.EyeKm, sun = _light ?? Array.Find(_balls, b => b.Glows).Km;
+        bool isLit = _light is not null || Array.Exists(_balls, b => b.Glows);
         for (int k = 0; k < _balls.Length; k++)
         {
             var b = _balls[k];

@@ -4,6 +4,7 @@ struct Ball {
     color : vec4f,  // w: the least size in dots
 };
 @group(0) @binding(1) var<storage, read> balls : array<Ball>;
+const night = 0.0331048; // 0.2 on the screen
 struct Point {
     @builtin(position) at : vec4f,
     @location(0) @interpolate(perspective, sample) off : vec3f, // from the ball's middle, square to the way to it, in radii
@@ -49,8 +50,8 @@ struct Painted { @location(0) color : vec4f, @builtin(frag_depth) depth : f32 };
     let clip = scene.viewProjection * vec4f(place, 1.0);
     if (clip.w < scene.view.z) { discard; }
     out.depth = clamp(clip.z / clip.w, 0.0, 1.0);
-    // As in the app before: full light where the Sun is overhead, and a little everywhere.
-    let light = mix(1.0, 0.2 + max(dot(normal, b.toSun.xyz), 0.0), p.lit * (1.0 - b.toSun.w));
-    out.color = vec4f(min(b.color.rgb * light, b.color.rgb), 1.0);
+    // The same light as on a globe (globe.wgsl), with the same night.
+    let light = mix(1.0, night + (1.0 - night) * max(dot(normal, b.toSun.xyz), 0.0), p.lit * (1.0 - b.toSun.w));
+    out.color = vec4f(select(toValue(toLight(b.color.rgb) * light), b.color.rgb, light >= 1.0), 1.0);
     return out;
 }

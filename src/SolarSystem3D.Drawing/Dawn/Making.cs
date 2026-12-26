@@ -81,15 +81,64 @@ internal static unsafe class Making
         });
     }
 
-    /// <summary>The buffers of a program, by their binding numbers.</summary>
-    public static Owned<BindGroup> MakeGroup(this GraphicsCard card, RenderPipeline pipeline, params (uint Binding, Buffer Buffer)[] buffers) => card.Checked("a set of buffers", () =>
+    /// <summary>A program that fills tables.</summary>
+    public static Owned<ComputePipeline> MakeComputePipeline(this GraphicsCard card, ShaderModule shader, string entry)
     {
-        using var layout = new Owned<BindGroupLayout>(wgpuRenderPipelineGetBindGroupLayout(pipeline, 0), "a layout");
-        var entries = buffers.Select(b => new BindGroupEntry { Binding = b.Binding, Buffer = b.Buffer, Size = ulong.MaxValue }).ToArray();
+        byte[] e = Encoding.UTF8.GetBytes(entry);
+        return card.Checked($"the program {entry}", () =>
+        {
+            fixed (byte* p = e)
+            {
+                var d = new ComputePipelineDescriptor { Compute = new() { Module = shader, EntryPoint = new() { Data = p, Length = (nuint)e.Length } } };
+                return new Owned<ComputePipeline>(wgpuDeviceCreateComputePipeline(card.Device, &d), "a program");
+            }
+        });
+    }
+
+    /// <summary>How a program reads between the dots of a picture.</summary>
+    /// <param name="goesRound">To the right of the right edge is the left edge, as on a map of the world.</param>
+    /// <param name="sharpness">From 1 to 16: how well a picture is read that is seen at a slant.</param>
+    public static Owned<Sampler> MakeSampler(this GraphicsCard card, bool goesRound = false, ushort sharpness = 1)
+    {
+        var d = new SamplerDescriptor
+        {
+            AddressModeU = goesRound ? AddressMode.Repeat : AddressMode.ClampToEdge, AddressModeV = AddressMode.ClampToEdge, AddressModeW = AddressMode.ClampToEdge,
+            MagFilter = FilterMode.Linear, MinFilter = FilterMode.Linear, MipmapFilter = MipmapFilterMode.Linear, LodMaxClamp = 32, MaxAnisotropy = sharpness,
+        };
+        return new(wgpuDeviceCreateSampler(card.Device, &d), "a way of reading pictures");
+    }
+
+    /// <summary>Puts some rows into a picture on the card.</summary>
+    public static void WriteRows(this GraphicsCard card, Texture texture, int level, int firstRow, int width, int rows, int bytesInARow, ReadOnlySpan<byte> data)
+    {
+        var to = new TexelCopyTextureInfo { Texture = texture, MipLevel = (uint)level, Origin = new() { Y = (uint)firstRow }, Aspect = TextureAspect.All };
+        var layout = new TexelCopyBufferLayout { BytesPerRow = (uint)bytesInARow, RowsPerImage = (uint)rows };
+        var size = new Extent3D { Width = (uint)width, Height = (uint)rows, DepthOrArrayLayers = 1 };
+        fixed (byte* p = data) wgpuQueueWriteTexture(card.Queue, &to, p, (nuint)data.Length, &layout, &size);
+    }
+
+    /// <summary>The buffers and pictures of a program, by their binding numbers.</summary>
+    public static Owned<BindGroup> MakeGroup(this GraphicsCard card, RenderPipeline pipeline, params Bound[] things) => card.MakeGroup(() => wgpuRenderPipelineGetBindGroupLayout(pipeline, 0), things);
+    public static Owned<BindGroup> MakeGroup(this GraphicsCard card, ComputePipeline pipeline, params Bound[] things) => card.MakeGroup(() => wgpuComputePipelineGetBindGroupLayout(pipeline, 0), things);
+
+    private static Owned<BindGroup> MakeGroup(this GraphicsCard card, Func<BindGroupLayout> layoutOf, Bound[] things) => card.Checked("a set of buffers", () =>
+    {
+        using var layout = new Owned<BindGroupLayout>(layoutOf(), "a layout");
+        var entries = things.Select(b => b.Entry).ToArray();
         fixed (BindGroupEntry* p = entries)
         {
             var d = new BindGroupDescriptor { Layout = layout, EntryCount = (nuint)entries.Length, Entries = p };
             return new Owned<BindGroup>(wgpuDeviceCreateBindGroup(card.Device, &d), "a set of buffers");
         }
     });
+}
+
+/// <summary>A thing that a program uses, under its binding number.</summary>
+internal sealed class Bound
+{
+    internal readonly BindGroupEntry Entry;
+    private Bound(BindGroupEntry entry) => Entry = entry;
+    public static implicit operator Bound((int Binding, Owned<Buffer> Is) b) => new(new() { Binding = (uint)b.Binding, Buffer = b.Is, Size = ulong.MaxValue });
+    public static implicit operator Bound((int Binding, Owned<TextureView> Is) b) => new(new() { Binding = (uint)b.Binding, TextureView = b.Is });
+    public static implicit operator Bound((int Binding, Owned<Sampler> Is) b) => new(new() { Binding = (uint)b.Binding, Sampler = b.Is });
 }

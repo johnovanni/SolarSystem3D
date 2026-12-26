@@ -13,20 +13,48 @@ public sealed record DotLayer(IReadOnlyList<Vector3d>? Places, IReadOnlyList<Orb
 }
 
 /// <summary>
-/// Balls, lines and dots, each under a number of its own. It keeps what was given, so that things can be set before there is a card, and a new card gets them all again after the old one was lost.
+/// Globes, balls, lines and dots. It keeps what was given, so that things can be set before there is a card, and a new card gets them all again after the old one was lost. Only the maps of the globes
+/// are too large for that: they have to be set again after <see cref="Open"/>.
 /// </summary>
 public sealed class Layers
 {
     private readonly SortedDictionary<int, LineLayer> _lines = [];
     private readonly SortedDictionary<int, DotLayer> _dots = [];
     private IReadOnlyList<Ball> _balls = [];
-    private (BallPainter Balls, LinePainter Lines, DotPainter Dots)? _painters;
+    private (GlobePainter Globes, BallPainter Balls, LinePainter Lines, DotPainter Dots)? _painters;
+    private IReadOnlyList<Globe> _globes = [];
+    private Vector3d? _light;
 
     public IReadOnlyList<Ball> Balls => _balls;
     public IReadOnlyDictionary<int, LineLayer> Lines => _lines;
     public IReadOnlyDictionary<int, DotLayer> Dots => _dots;
 
-    public void SetBalls(IReadOnlyList<Ball> balls) { _balls = balls; _painters?.Balls.Set(balls); }
+    public void SetBalls(IReadOnlyList<Ball> balls) { _balls = balls; _painters?.Balls.Set(balls, _light); }
+
+    public IReadOnlyList<Globe> Globes => _globes;
+    public void SetGlobes(IReadOnlyList<Globe> globes) { _globes = globes; _painters?.Globes.Set(globes, _light); }
+
+    /// <summary>Where the light comes from that globes and balls are lit by. With null it is the first ball that glows.</summary>
+    public void SetLight(Vector3d? km)
+    {
+        _light = km;
+        _painters?.Globes.Set(_globes, km);
+        _painters?.Balls.Set(_balls, km);
+    }
+
+    /// <summary>Gives a globe its map. It is sent to the card with the next pictures.</summary>
+    /// <returns>False if there is no card to send it to.</returns>
+    public bool SetMap(int id, MapPicture map)
+    {
+        _painters?.Globes.SetMap(id, map);
+        return _painters is not null;
+    }
+
+    public void RemoveMap(int id) => _painters?.Globes.RemoveMap(id);
+    /// <summary>The width of a map that is on the card, or 0.</summary>
+    public int MapWidth(int id) => _painters?.Globes.WidthOf(id) ?? 0;
+    /// <summary>A map is still on its way to the card.</summary>
+    public bool MapsAreComing => _painters?.Globes.IsLoading ?? false;
 
     /// <param name="km">From the line's zero (<see cref="PlaceLine"/>). Do not change the list afterwards.</param>
     public void SetLine(int id, IReadOnlyList<Vector3d> km, Rgb color, double width, double opacity = 1)
@@ -85,9 +113,10 @@ public sealed class Layers
 
     public void Open(GraphicsCard card)
     {
-        var p = (Balls: new BallPainter(card), Lines: new LinePainter(card), Dots: new DotPainter(card));
+        var p = (Globes: new GlobePainter(card), Balls: new BallPainter(card), Lines: new LinePainter(card), Dots: new DotPainter(card));
         _painters = p;
-        p.Balls.Set(_balls);
+        p.Globes.Set(_globes, _light);
+        p.Balls.Set(_balls, _light);
         foreach (var (id, line) in _lines) { p.Lines.Set(id, line.Km, line.Color, line.Width, line.Opacity); p.Lines.Place(id, line.Zero); }
         foreach (var (id, dots) in _dots)
         {
@@ -101,6 +130,7 @@ public sealed class Layers
     {
         if (_painters is not { } p) return;
         _painters = null;
+        p.Globes.Dispose();
         p.Balls.Dispose();
         p.Lines.Dispose();
         p.Dots.Dispose();
@@ -109,7 +139,8 @@ public sealed class Layers
     public void Draw(Frame frame)
     {
         if (_painters is not { } p) throw new InvalidOperationException("No card is open.");
-        p.Balls.Draw(frame); // they hide what is behind them
+        p.Globes.Draw(frame); // they hide what is behind them
+        p.Balls.Draw(frame);
         p.Dots.Draw(frame);
         p.Lines.Draw(frame); // seen where they pass in front of dots
     }

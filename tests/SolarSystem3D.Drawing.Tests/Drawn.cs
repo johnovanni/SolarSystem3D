@@ -15,11 +15,12 @@ public sealed class Drawn : IDisposable
     public DotPainter Dots { get; }
     public LinePainter Lines { get; }
     public BallPainter Balls { get; }
+    public GlobePainter Globes { get; }
 
     public Drawn()
     {
         Target = new(Card, Width, Height);
-        (Dots, Lines, Balls) = (new(Card), new(Card), new(Card));
+        (Dots, Lines, Balls, Globes) = (new(Card), new(Card), new(Card), new(Card));
     }
 
     public Picture Draw(ViewCamera camera, double jd, params IPainter[] painters)
@@ -33,6 +34,7 @@ public sealed class Drawn : IDisposable
         Dots.Dispose();
         Lines.Dispose();
         Balls.Dispose();
+        Globes.Dispose();
         Target.Dispose();
         Card.Dispose();
     }
@@ -54,6 +56,18 @@ public sealed class Drawn : IDisposable
 public sealed record Picture(byte[] Dots, int Width, int Height)
 {
     public double Light(int x, int y) => (uint)x < Width && (uint)y < Height ? (Dots[(y * Width + x) * 4] + Dots[(y * Width + x) * 4 + 1] + Dots[(y * Width + x) * 4 + 2]) / 765.0 : 0;
+
+    /// <summary>The edges of what is drawn, in dots, to a part of one: how much of the last dot is covered counts.</summary>
+    public (double Left, double Top, double Right, double Bottom) Edges()
+    {
+        var columns = Enumerable.Range(0, Width).Select(x => Enumerable.Range(0, Height).Max(y => Light(x, y))).ToArray();
+        var rows = Enumerable.Range(0, Height).Select(y => Enumerable.Range(0, Width).Max(x => Light(x, y))).ToArray();
+        int l = Array.FindIndex(columns, v => v > 0.1), r = Array.FindLastIndex(columns, v => v > 0.1), t = Array.FindIndex(rows, v => v > 0.1), b = Array.FindLastIndex(rows, v => v > 0.1);
+        return (l + 1 - columns[l], t + 1 - rows[t], r + columns[r], b + rows[b]);
+    }
+
+    /// <summary>One color of a dot, from 0 to 255: 0 for red, 1 for green and 2 for blue.</summary>
+    public int Color(int x, int y, int which) => (uint)x < Width && (uint)y < Height ? Dots[(y * Width + x) * 4 + which] : 0;
 
     /// <summary>The middle of all light in a part of the picture, and how much light there is.</summary>
     public (double X, double Y, double Light) Middle(double x, double y, int half = 60)

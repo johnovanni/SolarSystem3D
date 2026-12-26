@@ -8,3 +8,26 @@ struct Scene {
 @group(0) @binding(0) var<uniform> scene : Scene;
 const pi = 3.14159265358979;
 const nowhere = vec4f(2.0, 2.0, 2.0, 1.0);
+
+// Colors come as the values of the screen. Light is reckoned with what they are in truth, and then turned back.
+fn toLight(value : vec3f) -> vec3f { return select(pow((value + 0.055) / 1.055, vec3f(2.4)), value / 12.92, value <= vec3f(0.04045)); }
+fn toValue(light : vec3f) -> vec3f {
+    let l = clamp(light, vec3f(0.0), vec3f(1.0));
+    return select(1.055 * pow(l, vec3f(1.0 / 2.4)) - 0.055, 12.92 * l, l <= vec3f(0.0031308));
+}
+
+// The angle of a place from the x axis, to 7 digits. The card's own atan2 may be off by as much as it likes; on one of Intel it was half a dot near the ground.
+// The formula is that of the Cephes library (atanf): below tan(pi/8) as it is, above it by way of pi/4.
+fn angleOf(y : f32, x : f32) -> f32 {
+    let a = abs(x);
+    let b = abs(y);
+    let low = min(a, b);
+    let high = max(max(a, b), 1e-30);
+    let over = low > 0.41421356 * high;
+    let t = select(low / high, (low - high) / (low + high), over);
+    let z = t * t;
+    let part = select(0.0, 0.78539816, over) + (((8.05374449538e-2 * z - 1.38776856032e-1) * z + 1.99777106478e-1) * z - 3.33329491539e-1) * z * t + t;
+    let first = select(part, 1.57079633 - part, b > a);
+    let half_ = select(first, pi - first, x < 0.0);
+    return select(half_, -half_, y < 0.0);
+}

@@ -104,7 +104,7 @@ public sealed class DotPainter : IPainter
             layer.Orbits = orbits;
             layer.Room = numbers.Length + numbers.Length / 4;
             layer.Data = _card.MakeBuffer((ulong)layer.Room * (ulong)Unsafe.SizeOf<T>(), BufferUsage.Storage);
-            layer.Group = _card.MakeGroup(orbits ? _orbit : _place, (0, _card.Scene), (1, layer.Numbers), (orbits ? 3u : 2u, layer.Data));
+            layer.Group = _card.MakeGroup(orbits ? _orbit : _place, (0, _card.Scene), (1, layer.Numbers), (orbits ? 3 : 2, layer.Data));
         }
         _card.Write(layer.Data!, numbers);
     }
