@@ -28,6 +28,7 @@ jobs:
         include:
           - os: windows-latest
             name: win-x64
+            jobs: 4
             file: webgpu_dawn.dll
             options: >-
               -A x64
@@ -39,6 +40,7 @@ jobs:
               -D DAWN_FORCE_SYSTEM_COMPONENT_LOAD=ON
           - os: macos-latest
             name: osx-arm64
+            jobs: 3 # it must be a number: without one make starts all files at once, and the runner dies for want of memory
             file: webgpu_dawn.dylib
             options: >-
               -D CMAKE_OSX_ARCHITECTURES=arm64
@@ -81,7 +83,7 @@ jobs:
 
       - name: Build
         working-directory: dawn
-        run: cmake --build out --config Release --target webgpu_dawn --parallel
+        run: cmake --build out --config Release --target webgpu_dawn --parallel ${{ matrix.jobs }}
 
       - name: Collect
         run: |
