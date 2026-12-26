@@ -25,17 +25,17 @@ The rings throw no shadow on their planet, as in 1.8.1.
 
 ## Speed
 
-At one month a second, 1915 x 940 dots, alone on the computer. The goal is 60. The copy of stage 2, which draws neither rings nor small worlds, was measured beside it.
+At one month a second, 1915 x 940 dots, alone on the computer. The goal is 60. Jupiter and Saturn were measured by turns with the copy of stage 2, which draws no rings.
 
-| View | Pictures a second | Stage 2 |
+| View | Pictures a second | Stage 2, without rings |
 |---|---|---|
 | Halley's Comet with its haze, 40 km | 58 | - |
 | Vesta with its map and names, 1,300 km | 58 | - |
-| Jupiter with its rings, 700,000 km | 48 to 55 | 58 |
-| Saturn with its rings, 700,000 km | 42 | 54, without rings |
+| Jupiter, 700,000 km | 57 (48 to 57 in five runs) | 60 |
+| Saturn, 700,000 km | 39 to 42 | 42 |
 
-Saturn does not reach the goal. It ran at 14 before the drawing of the rings was made faster; the card now needs about 7 ms for them instead of up to 73. The numbers that say how much light the rings send are
-made anew whenever the Sun's height over them changes, and at a month a second that is often. The rest of the difference was not looked into. In a larger window (2373 x 1140) it is 35 to 40.
+Saturn does not reach the goal, but its rings cost only about 3 pictures a second of that: stage 2 had the same trouble. The likely cause is the paths of its many moons, which are made anew for each picture; that was
+not measured by itself. The rings took up to 73 ms a picture on the card at first and now take about 7. In a larger window (2373 x 1140) Saturn is at about 35.
 
 New tests hold the time on the card (`CardSpeedTests`): at most 12 ms for rings, 20 for dust.
 
