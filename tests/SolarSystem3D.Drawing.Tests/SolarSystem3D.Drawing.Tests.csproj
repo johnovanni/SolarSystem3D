@@ -24,4 +24,6 @@
     <ProjectReference Include="..\..\src\SolarSystem3D.Drawing\SolarSystem3D.Drawing.csproj" />
   </ItemGroup>
 
+  <Import Project="..\..\native\dawn\Dawn.targets" />
+
 </Project>
