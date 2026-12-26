@@ -38,7 +38,8 @@ public static class CatalogReader
     public static List<NaturalSatellite> ReadSatellites(TextReader reader, SolarSystem system)
     {
         var list = new List<NaturalSatellite>();
-        foreach (var row in ReadTsv(reader))
+        // JPL's table has Puck twice, from two reckonings. The newer one of a moon counts.
+        foreach (var row in ReadTsv(reader).GroupBy(r => r["id"]).Select(g => g.MaxBy(r => Num(r, "epoch_jd", 0))!))
         {
             string id = row["id"];
             if (id == "301") continue; // the Moon uses the built-in lunar theory

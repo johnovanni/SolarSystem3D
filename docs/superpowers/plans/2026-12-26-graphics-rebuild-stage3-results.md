@@ -68,3 +68,11 @@ For stage 5: the mission texts at Comet 67P and Philae say that no shadows and n
 - **The new graphics card** with rings and shapes was tried by taking the card away in a test, not with a real driver change or sleep.
 - **Touch and the USB screens** with the new things.
 - Which worlds were compared by eye with 1.8.1: Saturn, Uranus, Vesta and Eros. Halley and Phobos were looked at in the new app only. Jupiter's and Neptune's rings and the other small worlds only by the tests.
+
+## The owner's try on Windows, 2026-12-26
+
+The rings and Halley's Comet look good. One remark:
+
+- **Uranus has two moons named Puck** (SS-054): JPL's table has it twice, from two reckonings, and the app made a moon of each, also in 1.8.1. The newer one counts now. It is within 0.7 degrees of JPL Horizons from
+  2014 to 2037; the other was up to 2.7 off. No other moon was there twice. The tests failed first.
+- Found on the way, not mended: 24 inner moons, Puck among them, have a guessed radius of 5 km (SS-055).

@@ -48,7 +48,7 @@ public class MoonPeriodTests
         var lines = reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries).Where(l => l[0] != '#').ToList();
         int column = Array.IndexOf(lines[0].Split('\t'), "P_days");
         return lines.Skip(1).Select(l => l.Split('\t')).Where(c => c[0] != "301")
-            .Select(c => (c[0], double.Parse(c[column], CultureInfo.InvariantCulture))).ToList();
+            .Select(c => (c[0], double.Parse(c[column], CultureInfo.InvariantCulture))).DistinctBy(p => p.Item1).ToList(); // JPL has Puck twice, with the same period
     }
 
     /// <summary>The mean time for one turn: the angle swept in small steps through the time of twenty of JPL's periods.</summary>
@@ -73,7 +73,6 @@ public class MoonPeriodTests
     public void EveryMoonGoesRoundInJplsPeriod()
     {
         var periods = JplPeriods();
-        // Paired in order, not by number: the catalog has Puck (715) twice.
         var moons = System.Value.Moons.OfType<NaturalSatellite>().Where(m => m.Id != "301").ToList();
         Assert.Equal(periods.Select(p => p.Id).Order(), moons.Select(m => m.Id).Order());
 
@@ -88,6 +87,30 @@ public class MoonPeriodTests
             if (right == Excused.ContainsKey(moon.Id)) wrong.Add(moon.Name);
         }
         Assert.True(wrong.Count == 0, $"Wrong period: {string.Join(", ", wrong)}");
+    }
+
+    /// <summary>JPL's table has Puck twice, from two reckonings, and there were two of it at Uranus (SS-054).</summary>
+    [Fact]
+    public void NoMoonIsThereTwice()
+    {
+        var moons = System.Value.Moons.ToList();
+        Assert.Empty(moons.GroupBy(m => m.Id).Where(g => g.Count() > 1).Select(g => g.First().Name));
+        Assert.Empty(moons.GroupBy(m => m.Name).Where(g => g.Count() > 1).Select(g => g.Key));
+        Assert.Equal(29, moons.OfType<NaturalSatellite>().Count(m => m.Parent!.Name == "Uranus"));
+    }
+
+    /// <summary>JPL Horizons (ura184), Uranus-centered J2000 ecliptic, km, TDB. Of the two rows for Puck the newer one is within 0.7 degrees here, the older one up to 2.7 off.</summary>
+    [Theory]
+    [InlineData(2456902, 8.078536049596283E+04, -1.433897316605726E+04, 2.371738534954540E+04)]
+    [InlineData(2460311, -2.855788890703231E+04, 1.604107986626612E+04, 7.934737313707368E+04)]
+    [InlineData(2461285, 3.159848489007012E+04, -1.906879661207092E+04, -7.683379702899915E+04)]
+    [InlineData(2464694, 7.408384227419368E+04, -1.064105177285829E+04, 4.326570853166901E+04)]
+    [InlineData(2465181, 4.115931134638387E+04, -1.963939141371268E+04, -7.291993146556479E+04)]
+    public void PuckIsWhereHorizonsHasIt(double jd, double x, double y, double z)
+    {
+        double off = AngleDeg(System.Value.Moons.Last(m => m.Id == "715").Orbit!.PositionAt(jd), new(x, y, z));
+        Assert.True(off < 0.7, $"{off:0.00} degrees");
+        Assert.Single(System.Value.Moons, m => m.Id == "715");
     }
 
     /// <summary>JPL Horizons, planet-centered J2000 ecliptic, AU, TDB: four times in 2026, none of them 00:00 or 12:00.</summary>

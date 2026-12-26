@@ -237,6 +237,7 @@ Added 2026-12-20 (stage 3C2). Sources and links are in the *-CREDITS.md pages of
 | 11 | **Setebos, a moon of Uranus.** JPL's table says that its orbit turns once in 48 years, both ways of turning. Horizons shows about 1,100 and 2,100 years. | The same kind of mismatch; it makes the app's Setebos drift. | Open (SS-010) |
 | 12 | **S/2023 S 28, a small moon of Saturn.** JPL's table has 1,047 days, Horizons 1,164. | Perhaps the same cause as item 10. | Open (SS-010) |
 | 13 | **Outer moons that go round backward.** The app turns the long axis of these orbits the wrong way, so many drift from JPL's places (Carme by about 7 degrees a year). In all 36 that were sampled, Horizons has the axis turning the other way. | This one is the app's fault, not the sources'. | Open (SS-009) |
+| 170 | **Where Puck is.** JPL's table of mean elements has this moon of Uranus twice, with dates of 2000 and 2025. Beside JPL Horizons from 2000 to 2040, the older row is up to 2.7 degrees off and the newer one up to 1.6, mostly under 0.6. | The two come from different reckonings of the same orbit, and the table does not say which to use. The app took them for two moons until the owner saw both (SS-054). | Fixed; the app uses the newer one |
 
 ## The planets' pictures
 
