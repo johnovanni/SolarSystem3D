@@ -46,7 +46,9 @@ internal sealed class SceneContent : IScene
     private readonly HashSet<int> _wanted = [];
 
     /// <param name="readMap">Reads a map in another way, for tests.</param>
-    public SceneContent(DisplayOptions options, Func<string, int, MapPicture>? readMap = null) => (_options, Maps) = (options, new(Layers, readMap ?? GlobeMaps.Read));
+    /// <param name="sun">Gets the Sun's picture. Without it the Sun is plain.</param>
+    public SceneContent(DisplayOptions options, Func<string, int, MapPicture>? readMap = null, SunPicture? sun = null) =>
+        (_options, Maps, Sun) = (options, new(Layers, readMap ?? GlobeMaps.Read), sun ?? new(null, () => DateTime.UtcNow));
 
     public DisplayOptions Options => _options;
     public ViewCamera Camera { get; } = new() { DistanceKm = 13 * AuKm };
@@ -67,6 +69,8 @@ internal sealed class SceneContent : IScene
     /// <summary>Those that are painted as globes, with a map if they have one. They are among the <see cref="Balls"/> too.</summary>
     public IReadOnlyList<(CelestialBody Body, GlobeSpec Spec, Globe Globe)> Globes => _globes;
     public GlobeMaps Maps { get; }
+    /// <summary>The Sun's picture for the date.</summary>
+    public SunPicture Sun { get; }
     /// <summary>False for plain balls only, to measure what the globes cost.</summary>
     public bool DrawsGlobes { get; set; } = true;
     /// <summary>The largest globe in view of which a clear part has no picture in its map, or null.</summary>
@@ -244,6 +248,20 @@ internal sealed class SceneContent : IScene
         Layers.SetBalls(balls);
         Layers.SetGlobes([.. _globes.Select(g => g.Globe)]);
         Layers.SetLight(At(_system!.Sun));
+        UpdateSunPicture();
+    }
+
+    private (MapPicture? Picture, int Card) _onTheSun;
+
+    private void UpdateSunPicture()
+    {
+        var sun = _globes.Find(g => g.Spec.Emissive);
+        Sun.Update(sun.Globe is { } globe && Camera.Sees(globe.Km, globe.RadiusKm) ? PixelsAcross(2 * globe.RadiusKm, globe.Km) : 0, Utc);
+        if (_onTheSun == (Sun.Picture, Layers.Cards) || !Layers.IsOpen) return;
+        _onTheSun = (Sun.Picture, Layers.Cards);
+        int number = GlobeMaps.NumberOf(GlobeCatalog.All.First(g => g.Emissive));
+        if (Sun.Picture is { } picture) Layers.SetMap(number, picture);
+        else Layers.RemoveMap(number);
     }
 
     /// <summary>The date on the clock for one in Terrestrial Time.</summary>

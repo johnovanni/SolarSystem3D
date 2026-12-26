@@ -119,6 +119,7 @@ internal sealed class SceneController
         MoveCamera(seconds);
         _scene.Update(_vm.Clock.JulianDateTT);
         if (_flight is null) _scene.Camera.DistanceKm = Math.Max(_scene.Camera.DistanceKm, Math.Min(ClosestKm, 1.0001 * _scene.Camera.RadiusKm)); // never in a body that was made larger
+        _vm.SetSunPicture(_scene.Sun.Status, _scene.Sun.Credit);
         UpdateStatus();
         _worked += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         _frames++;

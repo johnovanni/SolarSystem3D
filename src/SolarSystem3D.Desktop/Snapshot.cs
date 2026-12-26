@@ -43,7 +43,7 @@ internal static class Snapshot
 
     public static MainWindow Window(SnapshotOptions o)
     {
-        var window = new MainWindow(new CatalogStore(o.CatalogFolder)) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
+        var window = new MainWindow(new CatalogStore(o.CatalogFolder), sun: App.SunPictures()) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
         var work = window.Screens.Primary is { } screen ? screen.WorkingArea.ToRect(screen.Scaling).Size : new Size(1500, 900);
         (window.Width, window.Height) = o.Size ?? (work.Width, work.Height);
         var all = window.Screens.All.Aggregate(new PixelRect(), (sum, s) => sum.Union(s.Bounds));

@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.Data;
+using SolarSystem3D.Core.Sun;
 using SolarSystem3D.Core.Viewing;
 using SolarSystem3D.Desktop.Controllers;
 using SolarSystem3D.Desktop.Scene;
@@ -17,15 +18,17 @@ public sealed partial class MainWindow : Window
     private readonly NameLayer _names;
     private double _pictures;
 
+    /// <summary>For the designer.</summary>
     public MainWindow() : this(new CatalogStore()) { }
 
     /// <param name="open">Opens another card than the window's, for tests.</param>
     /// <param name="load">Loads the catalogs in another way, for tests.</param>
-    internal MainWindow(CatalogStore store, Func<GraphicsCard>? open = null, Func<Task>? load = null)
+    /// <param name="sun">Gets the Sun's pictures. Without it, as in tests, the network is not used.</param>
+    internal MainWindow(CatalogStore store, Func<GraphicsCard>? open = null, Func<Task>? load = null, SunPictureService? sun = null)
     {
         InitializeComponent();
         DataContext = Vm = new MainViewModel(store);
-        Content3D = new SceneContent(Vm.Display);
+        Content3D = new SceneContent(Vm.Display, sun: new(sun, () => DateTime.UtcNow));
         Controller = new SceneController(Vm, Content3D);
         View = new SceneView(Content3D, open);
         _names = new NameLayer(Content3D);
