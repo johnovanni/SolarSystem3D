@@ -136,7 +136,10 @@ internal sealed class GlobeMaps
     public static MapPicture Read(string file, int width)
     {
         using var stream = AssetLoader.Open(new Uri($"avares://SolarSystem3D.Desktop/Assets/Maps/{file}"));
-        using var bitmap = width < FullWidth ? Bitmap.DecodeToWidth(stream, width) : new Bitmap(stream);
+        using var read = width < FullWidth ? Bitmap.DecodeToWidth(stream, width) : new Bitmap(stream);
+        // A file with shades of gray only, as those of Vesta and Ceres, stays in a form that cannot be copied. Another picture of the same size, made from it, has the usual one.
+        using var usual = read.Format is null ? read.CreateScaledBitmap(read.PixelSize) : null;
+        var bitmap = usual ?? read;
         return MapPicture.FromBgra(PixelsOf(bitmap), bitmap.PixelSize.Width, bitmap.PixelSize.Height);
     }
 

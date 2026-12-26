@@ -113,7 +113,22 @@ public class SmallWorldsTests
     [Fact]
     public void TheirMapsAreInTheApp() => Screen.Run(() =>
     {
-        foreach (var map in SmallWorlds.Maps) Assert.Equal(1024, GlobeMaps.Read(map.MapFile!, 1024).Width);
+        foreach (var map in SmallWorlds.Maps)
+        {
+            // Their files have shades of gray only. The small picture and the large one show the same.
+            var (small, large) = (GlobeMaps.Read(map.MapFile!, 1024), GlobeMaps.Read(map.MapFile!, GlobeMaps.FullWidth));
+            Assert.Equal((1024, 4096), (small.Width, large.Width));
+            double off = 0, count = 0;
+            for (int y = 100; y < 400; y += 7)
+                for (int x = 0; x < 1024; x += 11)
+                {
+                    int one = 4 * (y * 1024 + x);
+                    Assert.Equal((small.Levels[0][one], small.Levels[0][one + 1]), (small.Levels[0][one + 1], small.Levels[0][one + 2]));
+                    off += Math.Abs(small.Levels[0][one] - large.Levels[2][one]);
+                    count++;
+                }
+            Assert.InRange(off / count, 0, 5);
+        }
         Assert.Equal(2, SmallWorlds.Maps.Count);
     });
 
