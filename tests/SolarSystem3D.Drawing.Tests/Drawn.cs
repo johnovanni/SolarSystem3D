@@ -14,11 +14,12 @@ public sealed class Drawn : IDisposable
     public PictureTarget Target { get; }
     public DotPainter Dots { get; }
     public LinePainter Lines { get; }
+    public BallPainter Balls { get; }
 
     public Drawn()
     {
         Target = new(Card, Width, Height);
-        (Dots, Lines) = (new(Card), new(Card));
+        (Dots, Lines, Balls) = (new(Card), new(Card), new(Card));
     }
 
     public Picture Draw(ViewCamera camera, double jd, params IPainter[] painters)
@@ -31,6 +32,7 @@ public sealed class Drawn : IDisposable
     {
         Dots.Dispose();
         Lines.Dispose();
+        Balls.Dispose();
         Target.Dispose();
         Card.Dispose();
     }
