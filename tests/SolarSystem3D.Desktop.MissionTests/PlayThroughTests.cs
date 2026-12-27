@@ -78,6 +78,41 @@ public class PlayThroughTests(ITestOutputHelper output)
         Assert.True(times.Where(t => t.At > 1).Max(t => t.Ms) <= 100, summary);
     });
 
+    /// <summary>Riding along and with the whole path, a little after every event, with each craft of the mission: none of the pictures takes long. With the whole path as Philae was released the app stood still
+    /// for most of a minute (SS-064). A second is far more than any needs, so that a busy computer does not matter.</summary>
+    [Theory]
+    [MemberData(nameof(Ids))]
+    public void NoViewStopsThePicture(string id) => TestApp.OnUiThread(() =>
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == id);
+        var s = new TestScene();
+        s.Missions.StartCommand.Execute(m);
+        s.Vm.Clock.IsRunning = false;
+        Assert.True(SpinWait.SpinUntil(() => s.Controller.Missions.OrbitsFound.IsCompleted, TimeSpan.FromSeconds(60)));
+        s.Seconds(1);
+        foreach (var e in m.Events)
+            foreach (var c in m.Craft)
+                foreach (bool whole in new[] { false, true })
+                {
+                    s.Missions.GoToEventCommand.Execute(e);
+                    s.Vm.Clock.Utc = e.Utc.AddMinutes(3);
+                    s.Frame();
+                    if (s.Missions.Session.Following != c)
+                    {
+                        if (!s.Missions.FollowCraftCommand.CanExecute(c)) continue;
+                        s.Missions.FollowCraftCommand.Execute(c);
+                    }
+                    (whole ? s.Missions.WholePathCommand : s.Missions.RideAlongCommand).Execute(null);
+                    for (int k = 0; k < 20; k++)
+                    {
+                        long start = Stopwatch.GetTimestamp();
+                        s.Frame(0.1);
+                        double ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                        Assert.True(ms < 1000, $"{ms:F0} ms for picture {k} of {m.Name}, {c.Name}, {(whole ? "whole path" : "ride along")}, after {e.Name}");
+                    }
+                }
+    });
+
     /// <summary>The line from the eye to the craft meets a planet, a moon or the Sun, taken as a ball that is larger than it is: they are not quite round, and Vesta is not at all.</summary>
     private static bool IsBehindSomething(TestScene s)
     {

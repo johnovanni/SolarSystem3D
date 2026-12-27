@@ -29,6 +29,31 @@ public class RosettaTests(ITestOutputHelper output)
     public void ClosestApproachesMatchThePublished(string name, double publishedKm, bool fromSurface, double? aboveRadiusKm = null) =>
         output.WriteLine($"{name}: {ClosestApproach(Rosetta, name, publishedKm, fromSurface, aboveRadiusKm):F1} km");
 
+    /// <summary>
+    /// With the whole path, seen from the Sun, the hours of a lander at a small world are a short piece of its way along with it. Cut as finely as seen from the world, 262,144 pieces were made anew for
+    /// each picture, and the app stood still for most of a minute.
+    /// </summary>
+    [Theory]
+    [InlineData("rosetta", "philae")]
+    [InlineData("hayabusa2", "mascot")]
+    public void SeenFromTheSunALanderAtASmallWorldTakesFewPieces(string mission, string id)
+    {
+        var craft = Spacecraft.For(MissionCatalog.All.Single(m => m.Id == mission).CraftFor(id), Sky);
+        var track = craft.Track;
+        foreach (double part in new[] { 0, 0.3, 0.99 })
+        {
+            double now = track.StartJd + part * (track.EndJd - track.StartJd);
+            var at = PathLines.PositionIn(track, PathLines.SunId, now, craft.BodyPositionAt);
+            var (past, future, _) = PathLines.BuildDated(track, PathLines.SunId, now, track.StartJd, track.EndJd, craft.BodyPositionAt, new(at + new Vector3d(0, 0, 5), 1500), shortestAu: PathLines.ShortestToTheGroundAu);
+            output.WriteLine($"{id} at {part}: {(past.Count + future.Count) / 2} pieces");
+            Assert.InRange((past.Count + future.Count) / 2, 1, 200);
+            // The line still goes where the craft went: from each piece's middle to the path is less than the world is large.
+            var line = past.Concat(future).ToList();
+            for (int k = 0; k + 1 < line.Count; k += 2)
+                Assert.InRange(((line[k].At + line[k + 1].At) * 0.5 - PathLines.PositionIn(track, PathLines.SunId, (line[k].Jd + line[k + 1].Jd) / 2, craft.BodyPositionAt)).Length * 149_597_870.7, 0, 100);
+        }
+    }
+
     /// <summary>What the pictures leave out is said where it matters: a comet's tail and most comets' haze, and Hayabusa2's hopping robots. Both apps say the same, so it has to be true in both:
     /// only the new one draws shadows, and Halley's haze. The Shape row of the facts has what each draws.</summary>
     [Fact]

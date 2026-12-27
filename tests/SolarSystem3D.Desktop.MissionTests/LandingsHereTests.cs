@@ -33,6 +33,15 @@ public class LandingsHereTests(ITestOutputHelper output)
         return s;
     }
 
+    /// <summary>Over the ground of Titan its middle is far below the picture, but it is in view: the status line does not say "0 moons in view".</summary>
+    [Fact]
+    public void TheMoonUnderTheCraftIsCountedAsInView() => TestApp.OnUiThread(() =>
+    {
+        var m = Find("cassini-huygens");
+        var s = On(m, m.Craft.Single(c => c.Name == "Huygens"), new(2005, 1, 14, 11, 0, 0, DateTimeKind.Utc));
+        Assert.Equal(1, NameLayer.MoonsInView(s.Scene));
+    });
+
     /// <summary>Every craft with ground under it in the end, but those on the Moon, which come with part 3.</summary>
     public static TheoryData<string, string> OnABall()
     {

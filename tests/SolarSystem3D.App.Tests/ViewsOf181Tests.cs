@@ -6,15 +6,12 @@ using SolarSystem3D.Core.Missions;
 namespace SolarSystem3D.App.Tests;
 
 /// <summary>
-/// What version 1.8.1 shows at every event of the missions in deep space, riding along and with the whole path: where the camera is, what is in the middle, and what the notes say. Both apps are to show the
+/// What version 1.8.1 shows at every event of every mission but those to the Moon, riding along and with the whole path: where the camera is, what is in the middle, and what the notes say. Both apps are to show the
 /// same. The file was written by these tests in the code of 1.8.1 (423e86c), with SOLARSYSTEM3D_VIEWS_OUT set to a folder.
 /// </summary>
 public class ViewsOf181Tests
 {
-    private static readonly string[] Ids =
-        ["pioneer-10", "pioneer-11", "voyager-1", "voyager-2", "new-horizons", "juno", "mariner-2", "mariner-4", "magellan", "messenger", "akatsuki", "bepicolombo", "dawn"];
-
-    public static TheoryData<string> Missions { get { var ids = new TheoryData<string>(); foreach (string id in Ids) ids.Add(id); return ids; } }
+    public static TheoryData<string> Missions { get { var ids = new TheoryData<string>(); foreach (var m in MissionCatalog.All.Where(m => !m.StaysNearEarth)) ids.Add(m.Id); return ids; } }
 
     [Theory]
     [MemberData(nameof(Missions))]

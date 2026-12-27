@@ -117,7 +117,10 @@ internal sealed class NameLayer : Control
     {
         if (scene.VisibleMoons.Count == 0) return 0;
         var view = new Sight(scene);
-        return scene.VisibleMoons.Count(m => view.Visible(scene.At(m), scene.PixelsAcross(scene.DrawnRadius(m), scene.At(m))) is not null);
+        return scene.VisibleMoons.Count(m => view.Visible(scene.At(m), scene.PixelsAcross(scene.DrawnRadius(m), scene.At(m))) is not null || IsUnderTheEye(m));
+
+        // From near its ground a moon's middle can be far beside the picture that its edge fills, as at Huygens' landing.
+        bool IsUnderTheEye(NaturalSatellite m) => (scene.At(m) - scene.Camera.EyeKm).Length < 3 * scene.DrawnRadius(m) && scene.Camera.Sees(scene.At(m), scene.DrawnRadius(m));
     }
 
     /// <summary>

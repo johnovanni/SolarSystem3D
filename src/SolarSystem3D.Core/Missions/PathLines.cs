@@ -371,14 +371,14 @@ public static class PathLines
         private readonly IReadOnlyList<(double Start, double End, string CenterId)> _smallStays;
         private readonly IReadOnlyList<(double Start, double End, string CenterId)> _longStays;
         private IReadOnlyList<(double Start, double End, string CenterId)>? _tightStays;
-        private readonly bool _loops;
+        private readonly bool _loops, _isAllAtASmallWorld;
 
         /// <summary>
         /// In a stay at a small world, seen from the Sun, the path is that of the world: the craft goes round it by some km while both go a billion. Cut for the distance between
         /// the two, the line would have millions of pieces.
-        /// <para>The same goes for such a craft's passes of other small worlds: the path hardly bends there.</para>
+        /// <para>The same goes for such a craft's passes of other small worlds: the path hardly bends there. And for a lander whose own path is all at one, though it takes only hours: Philae and MASCOT.</para>
         /// </summary>
-        private bool IsAtASmallWorld(double jd) => (_smallStays.Count > 0 && ViewLimits.IsSmall(_track.CenterIdAt(jd), out _)) || IsInATightStay(jd);
+        private bool IsAtASmallWorld(double jd) => ((_smallStays.Count > 0 || _isAllAtASmallWorld) && ViewLimits.IsSmall(_track.CenterIdAt(jd), out _)) || IsInATightStay(jd);
 
         /// <summary>The same for a long stay whose orbits keep close to the planet (<see cref="MissionPace.TightStays"/>).</summary>
         /// Asked only inside a long stay, so that a line that does not reach one never waits for its farthest points.
@@ -400,6 +400,7 @@ public static class PathLines
             // around the frame's own body, as Chandrayaan-3's orbits of Earth seen from Earth, is drawn as any other part.
             bool whole = frame == SunId || frame == track.WholeFrameId;
             _smallStays = whole ? MissionPace.SmallStays(track).Where(s => s.CenterId != frame).ToList() : [];
+            _isAllAtASmallWorld = whole && track.Stretches.All(s => ViewLimits.IsSmall(s.CenterId, out _));
             _longStays = whole ? MissionPace.LongStays(track).Where(s => s.CenterId != frame).ToList() : [];
             // A craft that stays at a small world, or in a tight orbit of a planet, goes round the Sun many times on its way (MESSENGER some fifteen). Whether a stay is
             // tight waits for its farthest points, found on another thread, except at the Moon, where it is known at once (GRAIL's year, seen from Earth).
