@@ -53,7 +53,7 @@ internal sealed class TestScene
         var control = new SceneController(Vm, Scene);
         Controller = new(control, Scene);
         Camera = new(control, Scene);
-        Viewport = new(Scene);
+        Viewport = new(Scene, Camera, control);
         TestApp.ViewModel(out var loaded);
         // The missions do not need thousands of asteroids, and the tests are quicker. They need those that a craft passes.
         loaded.ReplaceSmallBodies(loaded.SmallBodies.Where((b, k) => k < 40 || MissionSmallBodies.Find(b.Id) is not null).ToList());
@@ -88,28 +88,67 @@ internal sealed class TestScene
 }
 
 /// <summary>The view, whose size a test can change.</summary>
-internal sealed class TestView(SceneContent scene)
+internal sealed class TestView(SceneContent scene, PerspectiveCamera camera, SceneController app)
 {
+    public PerspectiveCamera Camera => camera;
+    public TestTurner CameraController { get; } = new(app);
     public double ActualWidth => scene.Camera.Width;
     public double ActualHeight => scene.Camera.Height;
     public void Measure(Size size) { }
     public void Arrange(Rect place) => scene.Camera.Resize((int)place.Width, (int)place.Height);
 }
 
+/// <summary>What the arrow keys and the view cube do.</summary>
+internal sealed class TestTurner(SceneController app)
+{
+    public void AddRotateForce(double right, double down) => app.TurnOn(200 * right, 200 * down);
+    public void ChangeDirection(Vector3D look, Vector3D up, double ms) => app.LookFrom(new Vector3d(-look.X, -look.Y, -look.Z));
+}
+
+/// <summary>The scene under the names of the other app's whole window. This app's own window is tested elsewhere.</summary>
+internal sealed class TestWindow : IDisposable
+{
+    private readonly TestScene _scene = new();
+    public static void Run(Action test) => test();
+    public TestWindow Load() => this;
+    public MainViewModel Vm => _scene.Vm;
+    public TestControls Controller => _scene.Controller;
+    public TestView Viewport => _scene.Viewport;
+    /// <summary>The time from one frame to the next, which is what this app's frames are told.</summary>
+    public TimeSpan Now(double seconds) => TimeSpan.FromSeconds(seconds);
+    public void Seconds(double seconds) => _scene.Seconds(seconds);
+    public void StopAnimations() => _scene.Settle();
+    public void Dispose() { }
+}
+
 /// <summary>The controller of the new app under the names of the other one.</summary>
 internal sealed class TestControls(SceneController app, SceneContent scene)
 {
     public SceneController App => app;
+    public SceneContent Shown => scene;
     public MissionCamera Missions => app.Missions;
     public TestLines MissionLines { get; } = new(scene.Mission.Paths);
     public CelestialBody? Center => scene.Origin;
+    public SolarSystem? System => scene.System;
+    public void Frame(TimeSpan since) => app.Frame(since);
+    /// <summary>The points of the orbits of comets that are drawn, in AU from the Sun.</summary>
+    public IReadOnlyList<Point3D> CometOrbitLines => [.. scene.Layers.Lines.Where(l => SceneContent.PartOf(l.Key) == Part.Comets).SelectMany(l => l.Value.Km).Select(p => new Point3D(p.X / 149_597_870.7, p.Y / 149_597_870.7, p.Z / 149_597_870.7))];
     public CelestialBody? ZoomToward => app.ZoomToward;
     public string? PathSeenFrom => scene.Mission.Paths.FrameBodyId;
     public Point? CraftMarker => scene.Mission.Marks().Craft is { } p ? new(p.X, p.Y) : null;
-    /// <summary>The mark of a landing place comes with the landings.</summary>
-    public Point? LandingPlaceMarker => null;
+    public Point? LandingPlaceMarker => scene.Mission.Marks().LandingPlace is { } p ? new(p.X, p.Y) : null;
     public IReadOnlyList<Point> OtherCraftMarkers => [.. scene.Mission.Marks().Others.Select(o => new Point(o.At.X, o.At.Y))];
-    public IEnumerable<string> Labels => NameLayer.Place(scene, (text, size) => new(text.Length * size * 0.55, size + 4)).Select(n => n.Text);
+    private List<Name> Placed => NameLayer.Place(scene, (text, size) => new(text.Length * size * 0.55, size + 4));
+    public IEnumerable<string> Labels => Placed.Select(n => n.Text);
+    public Rect PlaceOfName(string text) => Placed.Single(n => n.Text == text).Place is var p ? new(p.X, p.Y, p.Width, p.Height) : default;
+    public IReadOnlyList<(string Text, Rect Place)> PlacesOfCraftNames => [.. Placed.Where(n => n.IsBacked).Select(n => (n.Text, new Rect(n.Place.X, n.Place.Y, n.Place.Width, n.Place.Height)))];
+    /// <summary>How wide the map is that a globe asks for. Without a graphics card none is read.</summary>
+    public int MapWidthShown(CelestialBody body)
+    {
+        var (_, _, globe) = scene.Globes.FirstOrDefault(g => g.Body == body);
+        if (globe?.Map is null || !scene.Camera.Sees(globe.Km, globe.RadiusKm)) return 0;
+        return scene.Camera.DotsAcross(2 * globe.RadiusKm, globe.Km) >= SolarSystem3D.Core.Globes.GlobeThresholds.FullResPx ? GlobeMaps.FullWidth : SolarSystem3D.Core.Globes.GlobeThresholds.PreviewWidth;
+    }
     public void Wheel(int delta) => app.Wheel(delta / 120.0);
     public void RefreshNow() => app.RefreshNow();
     public CelestialBody? BodyAt(Point at) => Picker.At(scene, new(at.X, at.Y));
@@ -131,20 +170,20 @@ internal sealed class TestControls(SceneController app, SceneContent scene)
 /// <summary>The lines of the mission as they are drawn: pairs of ends, in AU.</summary>
 internal sealed class TestLines(MissionPaths paths)
 {
-    private readonly Dictionary<PathPart, (IReadOnlyList<Vector3d> Drawn, List<Point3D> Points)> _made = [];
+    private readonly Dictionary<PathPart, (IReadOnlyList<Vector3d> Drawn, Point3DCollection Points)> _made = [];
 
     /// <summary>The same list until the line is made anew.</summary>
-    private List<Point3D> Of(PathPart part)
+    private Point3DCollection Of(PathPart part)
     {
         if (!_made.TryGetValue(part, out var made) || !ReferenceEquals(made.Drawn, paths[part])) _made[part] = made = (paths[part], [.. paths[part].Select(p => new Point3D(p.X, p.Y, p.Z))]);
         return made.Points;
     }
 
-    public List<Point3D> PastPoints => Of(PathPart.Past);
-    public List<Point3D> FuturePoints => Of(PathPart.Future);
-    public List<Point3D> OtherPoints => Of(PathPart.Others);
-    public List<Point3D> OrbitPoints => Of(PathPart.Orbits);
-    public List<Point3D> OrbitDashPoints => Of(PathPart.Dashes);
+    public Point3DCollection PastPoints => Of(PathPart.Past);
+    public Point3DCollection FuturePoints => Of(PathPart.Future);
+    public Point3DCollection OtherPoints => Of(PathPart.Others);
+    public Point3DCollection OrbitPoints => Of(PathPart.Orbits);
+    public Point3DCollection OrbitDashPoints => Of(PathPart.Dashes);
     public IReadOnlyList<Vector3d> OrbitLines => paths.OrbitLines;
     public bool HasMoreToDraw => paths.HasMoreToDraw;
     public string? FrameBodyId => paths.FrameBodyId;

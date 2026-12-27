@@ -29,6 +29,9 @@ internal sealed class NameLayer : Control
     private static readonly IPen WhitePen = new ImmutablePen(Brushes.White.ToImmutable(), 2);
     /// <summary>The mark of the craft that is followed is a white dot in a ring, that of another a smaller ring.</summary>
     private const double CraftRing = 16, CraftDot = 7, OtherRing = 12, CraftNameSize = 14;
+    /// <summary>The upright line at a landing place, in white on a wider dark one, and the dot at its foot.</summary>
+    private const double PinHeight = 24, PinWidth = 2, PinEdge = 1.5, PinFoot = 7;
+    private static readonly IPen RimPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.FromArgb(170, 8, 12, 20)));
     private const int MostAsteroids = 40, MostComets = 30, AsteroidsToTry = 5000;
 
     private readonly SceneContent _scene;
@@ -61,6 +64,12 @@ internal sealed class NameLayer : Control
         {
             context.DrawEllipse(Ground, WhitePen, craft, (CraftRing - 2) / 2, (CraftRing - 2) / 2);
             context.DrawEllipse(Brushes.White, null, craft, CraftDot / 2, CraftDot / 2);
+            if (_marks is { IsLanded: true, LandingPlace: null }) DrawPin(craft - new Point(0, CraftRing / 2)); // on top of the ring
+        }
+        if (_marks.LandingPlace is { } landing)
+        {
+            DrawPin(landing);
+            context.DrawEllipse(Brushes.White, RimPen, landing, (PinFoot - 1) / 2, (PinFoot - 1) / 2);
         }
         if (_selection is { } at)
             context.DrawEllipse(null, new Pen(new SolidColorBrush(ToAvalonia(Palette.Selection)), RingWidth), at, (RingSize - RingWidth) / 2, (RingSize - RingWidth) / 2);
@@ -75,6 +84,12 @@ internal sealed class NameLayer : Control
             }
             context.FillRectangle(Ground, name.Place, name.IsBacked ? 3 : 0);
             context.DrawText(text, name.Place.Position + new Point(PadX, PadY));
+        }
+
+        void DrawPin(Point foot)
+        {
+            context.FillRectangle(Ground, new(foot.X - PinWidth / 2 - PinEdge, foot.Y - PinHeight - PinEdge, PinWidth + 2 * PinEdge, PinHeight + PinEdge));
+            context.FillRectangle(Brushes.White, new(foot.X - PinWidth / 2, foot.Y - PinHeight, PinWidth, PinHeight));
         }
     }
 
@@ -106,7 +121,7 @@ internal sealed class NameLayer : Control
     }
 
     /// <summary>
-    /// Chooses the names to show, the most important first; one that would cover another is left out. The selected body, the Sun and moons that look large always have theirs, on another side if need be.
+    /// Chooses the names to show, the most important first; one that would cover another is left out. The selected body, the Sun and moons that look large always have theirs, on another side or below the craft's if need be.
     /// </summary>
     /// <param name="measure">How large a text is at a size.</param>
     public static List<Name> Place(SceneContent scene, Func<string, double, Size> measure) => Place(scene, measure, out _);
@@ -122,11 +137,20 @@ internal sealed class NameLayer : Control
 
         // The spacecraft before everything else, so that nothing takes their place.
         List<Rect> marks = [];
-        var (craftAt, others) = scene.Mission.Marks(view);
+        var found = scene.Mission.Marks(view);
+        var (craftAt, others) = (found.Craft, found.Others);
         if (craftAt is { } place) marks.Add(Around(place, CraftRing));
         marks.AddRange(others.Select(o => Around(o.At, OtherRing)));
-        if (craftAt is { } mark) AddCraft(system.Craft!.Name, mark, CraftRing);
+        if (found.LandingPlace is { } landing)
+        {
+            // The way ahead stays clear: the craft's name is on the side that it comes from, below its path, and the landing place's beyond the pin.
+            marks.Add(new(landing.X - PinWidth / 2 - PinEdge, landing.Y - PinHeight - PinEdge, PinWidth + 2 * PinEdge, PinHeight + PinEdge + PinFoot / 2));
+            if (craftAt is { } coming) AddCraft(system.Craft!.Name, coming, CraftRing, onTheLeft: found.FromTheLeft, below: true);
+            AddCraft("Landing place", landing, 2, onTheLeft: !found.FromTheLeft, color: new(255, 255, 255));
+        }
+        else if (craftAt is { } mark) AddCraft(system.Craft!.Name, mark, CraftRing);
         foreach (var (other, at) in others) AddCraft(other.Name, at, OtherRing);
+        int ofCraft = names.Count;
 
         if (scene.Selected is { } selected and not Spacecraft && view.Visible(scene.At(selected), 20) is { } s) Add(selected.Name, s, Palette.Selection, 13, always: true);
         foreach (var body in scene.ShownApart) Label(body, Palette.SmallBodyLabel, 14, always: true);
@@ -170,23 +194,25 @@ internal sealed class NameLayer : Control
         static Rect Around(Point at, double wide) => new(at.X - wide / 2, at.Y - wide / 2, wide, wide);
 
         // Always there: to the right of its mark or to the left, or else below or above what is in its way.
-        void AddCraft(string text, Point at, double ring)
+        // On a side that is asked for it stays, a little higher or lower if need be, as long as there is a place.
+        void AddCraft(string text, Point at, double ring, bool? onTheLeft = null, bool below = false, CoreRgb? color = null)
         {
             var (w, h) = measure(text, CraftNameSize);
             (w, h) = (w + 2 * PadX, h + 2 * PadY);
             double right = at.X + ring / 2 + 5, left = at.X - ring / 2 - 5 - w, highest = Math.Max(0, view.Size.Height - h);
             Rect? first = null;
-            foreach (int step in new[] { 0, 1, -1, 2, -2, 3, -3, 4, -4 })
-                foreach (double x in new[] { right, left })
-                {
-                    var place = new Rect(x, Math.Clamp(at.Y - h / 2 + step * (h / 2 + 2), 0, highest), w, h);
-                    if (place.Left < 0 || place.Right > view.Size.Width) continue;
-                    first ??= place;
-                    if (names.Exists(n => n.Place.Intersects(place)) || marks.Exists(m => m.Intersects(place)) || scene.Covered.Any(c => c.Intersects(place))) continue;
-                    names.Add(new(text, place, Palette.Mission, CraftNameSize, IsBacked: true));
-                    return;
-                }
-            names.Add(new(text, first ?? new(Math.Max(0, left), Math.Clamp(at.Y - h / 2, 0, highest), w, h), Palette.Mission, CraftNameSize, IsBacked: true));
+            double[] sides = onTheLeft == true ? [left, right] : [right, left];
+            int[] steps = [0, 1, -1, 2, -2, 3, -3, 4, -4];
+            foreach (var (x, step) in onTheLeft is null ? steps.SelectMany(s => sides.Select(x => (x, s))) : sides.SelectMany(x => steps.Select(s => (x, s))))
+            {
+                var place = new Rect(x, Math.Clamp((below ? at.Y + 2 : at.Y - h / 2) + step * (h / 2 + 2), 0, highest), w, h);
+                if (place.Left < 0 || place.Right > view.Size.Width) continue;
+                first ??= place;
+                if (names.Exists(n => n.Place.Intersects(place)) || marks.Exists(m => m.Intersects(place)) || scene.Covered.Any(c => c.Intersects(place))) continue;
+                names.Add(new(text, place, color ?? Palette.Mission, CraftNameSize, IsBacked: true));
+                return;
+            }
+            names.Add(new(text, first ?? new(Math.Max(0, left), Math.Clamp(at.Y - h / 2, 0, highest), w, h), color ?? Palette.Mission, CraftNameSize, IsBacked: true));
         }
 
         bool LooksLarge(CelestialBody body) => scene.PixelsAcross(2 * scene.DrawnRadius(body), scene.At(body)) >= GlobeThresholds.FineBallPx && scene.Camera.Sees(scene.At(body), scene.DrawnRadius(body));
@@ -235,7 +261,7 @@ internal sealed class NameLayer : Control
         {
             var (w, h) = measure(text, size);
             if (isPlace) (w, h) = (w + 2 * PadX, h + 2 * PadY);
-            foreach (var place in Places().Take(always ? 4 : 1))
+            foreach (var place in always ? Places().Concat(names.Take(ofCraft).Select(n => new Rect(at.X + Gap, n.Place.Bottom + 1, w, h))) : Places().Take(1))
                 if (place.Right >= 0 && place.Left <= view.Size.Width && place.Bottom >= 0 && place.Top <= view.Size.Height && !names.Exists(n => n.Place.Intersects(place)) && !marks.Exists(m => m.Intersects(place)) && !scene.Covered.Any(c => c.Intersects(place)))
                 {
                     names.Add(new(text, place, color, size, isPlace ? at : null));

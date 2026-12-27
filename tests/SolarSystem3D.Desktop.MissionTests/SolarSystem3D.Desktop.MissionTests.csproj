@@ -32,6 +32,13 @@
     <Compile Include="..\SolarSystem3D.App.Tests\PlanetLapseTests.cs" />
     <Compile Include="..\SolarSystem3D.App.Tests\WholePathDashesTests.cs" />
     <Compile Include="..\SolarSystem3D.App.Tests\ViewsOf181Tests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\MissionSceneLandingTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\VikingSceneTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\MapNearTheGroundTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\VeneraSceneTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\SmallWorldSceneTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\VegaSceneTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\GalileoSceneTests.cs" />
     <Compile Include="..\SolarSystem3D.App.Tests\BesideVoyager.cs" />
     <Compile Include="..\SolarSystem3D.Tests\NumberedMissions.cs" />
   </ItemGroup>

@@ -105,10 +105,8 @@ public class MissionPanelsTests
     [Fact]
     public void AMissionThatIsNotHereYetSaysWhenItComes() => Screen.Run(async () =>
     {
-        Assert.Equal(["pioneer-10", "pioneer-11", "voyager-1", "voyager-2", "new-horizons", "juno", "dawn", "mariner-2", "mariner-4", "magellan", "messenger", "akatsuki", "bepicolombo"],
-            ReadyMissions.All.Select(m => m.Id), new Unordered());
-        Assert.Equal((23, 17), (MissionCatalog.All.Count(m => ReadyMissions.Comes(m) == "Comes in part 2"), MissionCatalog.All.Count(m => ReadyMissions.Comes(m) == "Comes in part 3")));
-        Assert.All(MissionCatalog.All.Where(m => ReadyMissions.Comes(m) == "Comes in part 3"), m => Assert.Equal("The Moon", m.Group));
+        Assert.Equal((36, 17), (ReadyMissions.All.Count(), MissionCatalog.All.Count(m => ReadyMissions.Comes(m) == "Comes in part 3")));
+        Assert.All(MissionCatalog.All, m => Assert.Equal(m.Group == "The Moon", ReadyMissions.Comes(m) == "Comes in part 3"));
         var window = await Show(1500, 900);
         window.Explore.ShowsMissions = true;
         Screen.Tick();
@@ -117,14 +115,10 @@ public class MissionPanelsTests
         Click(window, apollo);
         Assert.False(window.Vm.Missions.IsOn);
         Assert.True(Button(window.Explore, "Juno, NASA, launched 2011").IsEffectivelyEnabled);
+        Assert.True(Button(window.Explore, $"{Named("curiosity").Name}, {Named("curiosity").FlownBy}").IsEffectivelyEnabled);
         window.Close();
     });
 
-    private sealed class Unordered : IEqualityComparer<IEnumerable<string>>
-    {
-        public bool Equals(IEnumerable<string>? a, IEnumerable<string>? b) => a!.Order().SequenceEqual(b!.Order());
-        public int GetHashCode(IEnumerable<string> a) => 0;
-    }
 
     [Fact]
     public void InANarrowWindowTheListGivesWayToThePicture() => Screen.Run(async () =>

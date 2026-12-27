@@ -114,8 +114,8 @@ for ($k = 0; $k -lt $Parts; $k++) {
 # The last part of the window's tests has every class that the others do not name.
 $window = 'ControllerTests', 'MainWindowTests', 'SnapshotTests'
 $panels = 'MissionPanelsTests', 'StepTests'
-# The same tests of the missions as the app for Windows has, on the new app. Those marked part2 or part3 need missions that are not in it yet.
-$missions = 'NewApp!=part2&NewApp!=part3&FullyQualifiedName!~Stall&FullyQualifiedName!~AsQuickAsVoyagers'
+# The same tests of the missions as the app for Windows has, on the new app. Those marked part3 would need missions that are not in it yet.
+$missions = 'NewApp!=part3&FullyQualifiedName!~Stall&FullyQualifiedName!~AsQuickAsVoyagers'
 $missionParts = [ordered]@{ 1 = 'MissionSceneTests.A', 'MissionSceneTests.B', 'MissionSceneTests.C', 'MissionSceneTests.D', 'MissionSceneTests.E', 'MissionSceneTests.F', 'MissionSceneTests.G', 'MissionSceneTests.H'
     2 = 'JunoSceneTests.', 'CraftBehindTests.', 'PlanetLapseTests.', 'WholePathDashesTests.'; 3 = 'PlayThroughTests.', 'ViewsOf181Tests.' }
 $speed = 'FullyQualifiedName~SceneSpeedTests.'
@@ -132,7 +132,7 @@ foreach ($part in $missionParts.Keys) {
 $runs += New-Run 'missions 4 of 4' $missionProject 2 ($missions + -join ($missionParts.Values | ForEach-Object { $_ } | ForEach-Object { "&FullyQualifiedName!~Tests.$_" }))
 $runs += New-Run 'core, timed' $coreProject 3 (($timed | ForEach-Object { "FullyQualifiedName=$_" }) -join '|')
 $runs += New-Run 'scene, timed' $desktopProject 4 $speed
-$runs += New-Run 'missions, timed' $missionProject 5 'NewApp!=part2&NewApp!=part3&(FullyQualifiedName~Stall|FullyQualifiedName~AsQuickAsVoyagers)'
+$runs += New-Run 'missions, timed' $missionProject 5 'NewApp!=part3&(FullyQualifiedName~Stall|FullyQualifiedName~AsQuickAsVoyagers)'
 $runs += New-Run 'card memory' $drawingProject 6 $memory
 $runs += New-Run 'card, timed' $drawingProject 7 $cardSpeed
 if ($NewAppOnly) { $runs = @($runs | Where-Object Project -in $drawingProject, $desktopProject, $missionProject) }

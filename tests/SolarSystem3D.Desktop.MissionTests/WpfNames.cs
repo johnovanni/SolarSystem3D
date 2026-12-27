@@ -22,6 +22,11 @@ namespace System.Windows
     internal readonly record struct Rect(double X, double Y, double Width, double Height)
     {
         public Rect(Size size) : this(0, 0, size.Width, size.Height) { }
+        public double Left => X;
+        public double Top => Y;
+        public double Right => X + Width;
+        public double Bottom => Y + Height;
+        public bool IntersectsWith(Rect other) => other.Left <= Right && other.Right >= Left && other.Top <= Bottom && other.Bottom >= Top;
     }
 }
 
@@ -37,6 +42,8 @@ namespace System.Windows.Media.Media3D
         public bool Equals(Point3D other) => (this - other).Length <= 1e-13 * ((Vector3D)this).Length;
         public override int GetHashCode() => 0;
     }
+
+    internal sealed class Point3DCollection : List<Point3D>;
 
     internal record struct Vector3D(double X, double Y, double Z)
     {
@@ -93,8 +100,17 @@ namespace System.Windows.Media.Media3D
         internal SceneController Control => control;
 
         public Point3D Position { get => (Point3D)Of(Stage.Pose.Position); set => Stage.Pose = Stage.Pose with { Position = new(value.X, value.Y, value.Z) }; }
-        public Vector3D LookDirection { get => Of(Stage.Pose.Look); set => Stage.Pose = Stage.Pose with { Look = new(value.X, value.Y, value.Z) }; }
-        public Vector3D UpDirection { get => Of(Stage.Pose.Up); set => Stage.Pose = Stage.Pose with { Up = new(value.X, value.Y, value.Z) }; }
+        public Vector3D LookDirection { get => Of(Stage.Pose.Look); set => LookAlong(new(value.X, value.Y, value.Z), Stage.Pose.Up); }
+        public Vector3D UpDirection { get => Of(Stage.Pose.Up); set => LookAlong(Stage.Pose.Look, new(value.X, value.Y, value.Z)); }
+
+        /// <summary>With WPF, up need not be square to the way that the camera looks. The new app's own parts always give it so.</summary>
+        private void LookAlong(Vector3d look, Vector3d up)
+        {
+            var square = up - look * (Vector3d.Dot(up, look) / look.LengthSquared);
+            if (square.Length > 1e-6 * up.Length) up = square;
+            Stage.Pose = Stage.Pose with { Look = look, Up = up };
+        }
+
         public double FieldOfView => scene.Camera.FieldOfView;
         public bool HasAnimatedProperties => Stage.IsMoving;
 

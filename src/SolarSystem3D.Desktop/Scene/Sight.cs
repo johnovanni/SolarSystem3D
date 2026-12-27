@@ -39,21 +39,55 @@ internal sealed class Sight
         InView(km, margin) is { } at && !_balls.Exists(b => Occlusion.IsHidden(_scene.Camera.EyeKm, km, b.Ball, b.Pole, b.PolarRatio)) && !Shapes.Exists(s => s.Shape.Hides(km, s.Body == onTheGroundOf)) ? at : null;
 
     /// <summary>
-    /// Where a spacecraft is in the view, or null: it has no position on this date, or is out of view or behind a ball. However low it flies, it is hidden as soon as it is round the edge. Only a
-    /// planet drawn too large does not hide a craft that is inside it, and none hides anything while the eye is inside.
+    /// Where a spacecraft is in the view, or null: it has no position on this date, or is out of view or behind a ball. One that has landed is on the ground of its world as that is drawn.
     /// </summary>
     public Point? Visible(Spacecraft craft)
     {
         if (!craft.HasPosition) return null;
-        Vector3d eye = _scene.Camera.EyeKm, km = _scene.At(craft);
-        if (InView(km, 0) is not { } at || Shapes.Exists(s => s.Shape.Hides(km))) return null;
+        if (craft.IsLanded) return Visible(craft.Landing!);
+        var km = _scene.At(craft);
+        // Galileo's probe sinks below Jupiter's cloud tops, just inside the globe as it is drawn. Its mark shows as long as the cloud tops straight above it do.
+        return InView(km, 0) is { } at && !IsBehind(CloudTopsAbove(craft) ?? km, craft.Landing) ? at : null;
+    }
+
+    /// <summary>Where a landing place is in the view, or null if it is out of view, round the edge of its world, or behind another ball.</summary>
+    public Point? Visible(LandingSite site)
+    {
+        if (_scene.WorldOf(site.BodyId) is not { } world) return null;
+        var km = _scene.At(world) + site.FromCenterAt(_scene.TurnedAsOnJd(site.BodyId), GlobeLayers.DrawScale(world, _scene.Options.BodyScale)) * GlobeGeometry.AuKm;
+        return InView(km, 0) is { } at && !IsBehind(km, site) ? at : null;
+    }
+
+    /// <summary>
+    /// Whether a craft at a place is behind a ball. However low it flies, it is hidden as soon as it is round the edge. Only a planet drawn too large does not hide a craft that is inside it, and none
+    /// hides anything while the eye is inside.
+    /// </summary>
+    /// <param name="near">A landing place that it is at, or may be near: the planet there hides everything round its edge, down to the ground.</param>
+    private bool IsBehind(Vector3d km, LandingSite? near)
+    {
+        var eye = _scene.Camera.EyeKm;
+        if (Shapes.Exists(s => s.Shape.Hides(km, onTheGround: s.Body.Id == near?.BodyId))) return true;
         foreach (var (body, ball, pole, ratio) in _balls)
         {
             if (Shapes.Exists(s => s.Body == body) || IsInside(eye, ball, pole, ratio)) continue;
-            bool tooLarge = GlobeLayers.DrawScale(body, _scene.Options.BodyScale) > 1.001 && IsInside(km, ball, pole, ratio);
-            if (tooLarge ? Occlusion.IsHidden(eye, km, ball, pole, ratio) : Occlusion.IsOverTheHorizon(eye, km, ball, pole, ratio)) return null;
+            double scale = GlobeLayers.DrawScale(body, _scene.Options.BodyScale);
+            if (body.Id == near?.BodyId && GlobeCatalog.TryGet(body.Id, out var ground))
+            {
+                if (Occlusion.IsOverTheHorizon(eye, km, ball with { Radius = ground.EquatorialKm * scale }, near.AxesAt(_scene.JdTT) * new Vector3d(0, 0, 1), ground.PolarRatio)) return true;
+            }
+            else if (scale > 1.001 && IsInside(km, ball, pole, ratio) ? Occlusion.IsHidden(eye, km, ball, pole, ratio) : Occlusion.IsOverTheHorizon(eye, km, ball, pole, ratio)) return true;
         }
-        return at;
+        return false;
+    }
+
+    /// <summary>
+    /// The place on the globe straight above a craft that has sunk a little way into a planet with no ground, or null: for any other craft, for one still outside, and with the planet drawn too large.
+    /// </summary>
+    private Vector3d? CloudTopsAbove(Spacecraft craft)
+    {
+        if (craft.Landing is not { HasGround: false } site || _scene.WorldOf(site.BodyId) is not { } planet || GlobeLayers.DrawScale(planet, _scene.Options.BodyScale) > 1.001) return null;
+        double height = SurfaceHeight.Km(planet, craft.Position, _scene.Utc);
+        return height < 0 ? _scene.At(craft) - (craft.Position - planet.Position).Normalized() * height : null;
     }
 
     private Point? InView(Vector3d km, double margin) =>

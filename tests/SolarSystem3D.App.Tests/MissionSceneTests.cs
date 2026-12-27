@@ -1668,7 +1668,7 @@ public class MissionSceneTests(ITestOutputHelper output)
     });
 
     /// <summary>With "Body size" 50 the marker stays on the ground of the Titan that is drawn (inside Saturn, which is drawn 50 times too large as well), and the camera stays outside.</summary>
-    [Fact, Trait("NewApp", "part2")]
+    [Fact]
     public void MarkerIsOnTheEnlargedTitan() => TestApp.OnUiThread(() =>
     {
         const double scale = 50;

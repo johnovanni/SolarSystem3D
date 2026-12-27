@@ -1,5 +1,7 @@
 using System.Windows;
+#if !NEW_APP
 using System.Windows.Controls;
+#endif
 using System.Windows.Media.Media3D;
 using AstroCore.Astronomy;
 using SolarSystem3D.App.Rendering;
@@ -240,6 +242,7 @@ public class VegaSceneTests(ITestOutputHelper output)
         Assert.Contains(Near, Row("Shape"));
     });
 
+#if !NEW_APP // LandingsHereTests has it for the new app.
     /// <summary>In the app's own window: the words are there while the comet shows its shape, at the flyby and in Explore, and large enough to read. They are not there when it is a dot, or behind the camera.</summary>
     [Fact]
     public void TheScreenSaysHowWellTheShapeIsKnown() => TestWindow.Run(() =>
@@ -283,6 +286,7 @@ public class VegaSceneTests(ITestOutputHelper output)
         w.Seconds(3);
         Assert.Equal("", w.Vm.Missions.ShapeNote);
     });
+#endif
 
     /// <summary>After its last event Auto stops, with words, although the lander still stands on Venus.</summary>
     [Theory]
@@ -300,6 +304,7 @@ public class VegaSceneTests(ITestOutputHelper output)
         Assert.Equal(m.Main.EndNote, s.Missions.Message!.Text);
     });
 
+#if !NEW_APP // LandingsHereTests has it for the new app, for each of its missions with more than one craft.
     /// <summary>Two craft that are not followed can be side by side: the lander and the balloon, seen from the craft that flies on. Each name can still be read, also at the edges of the view.</summary>
     [Theory]
     [InlineData(100, 200, 500, 300, 512, 302)]   // the followed craft far off, as when Vega passes Venus
@@ -325,4 +330,5 @@ public class VegaSceneTests(ITestOutputHelper output)
         Assert.False(names[0].IntersectsWith(names[1]) || names[0].IntersectsWith(names[2]) || names[1].IntersectsWith(names[2]), "two names cover each other");
         Assert.All(names.Skip(1), n => Assert.True(Math.Abs(n.Top + n.Height / 2 - y1) < 50, $"{n} is far from its marker"));
     });
+#endif
 }

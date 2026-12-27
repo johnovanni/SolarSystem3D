@@ -163,8 +163,8 @@ internal sealed class SceneController
         Missions.KeepAboveGround();
         _scene.Update();
         var drawn = (_scene.Origin, _scene.Camera.RadiusKm);
-        // A body that is made larger pushes the camera before it: as far as the wheel lets it come, which is outside its equator and outside Earth's air.
-        if (_flight is null && (drawn.Origin == _drawn.Body && drawn.RadiusKm > _drawn.RadiusKm || _scene.Camera.DistanceKm < 1.0001 * drawn.RadiusKm) && _scene.Camera.DistanceKm < ClosestKm)
+        // A body that is made larger pushes the camera before it: as far as the wheel lets it come, which is outside its equator and outside Earth's air. Beside a craft the mission's own camera sees to that.
+        if (_flight is null && drawn.Origin is not Spacecraft && (drawn.Origin == _drawn.Body && drawn.RadiusKm > _drawn.RadiusKm || _scene.Camera.DistanceKm < 1.0001 * drawn.RadiusKm) && _scene.Camera.DistanceKm < ClosestKm)
         {
             _scene.Camera.DistanceKm = ClosestKm;
             _scene.Update();

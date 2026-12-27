@@ -322,6 +322,12 @@ internal sealed class SceneContent : IScene
         }
     }
 
+    /// <summary>A planet, moon or small world that a craft of a mission can be at, by its Horizons id.</summary>
+    internal CelestialBody? WorldOf(string? id) => _system?.MajorBodies.FirstOrDefault(b => b.Id == id) ?? _system?.PassedSmallBodies.FirstOrDefault(b => b.Id == id);
+
+    /// <summary>The date for which a world is shown turned: another than the picture's while a time lapse holds it.</summary>
+    internal double TurnedAsOnJd(string id) => HeldWorlds.FirstOrDefault(h => h.Id == id) is { Id: not null } held ? AstroTime.ToJulianDayTT(held.Utc) : JdTT;
+
     /// <summary>How a small world is shown turned.</summary>
     private Matrix3d TurnOf(SmallWorld world)
     {

@@ -143,6 +143,39 @@ public class SmallWorldsTests
         Assert.Equal(2, SmallWorlds.Maps.Count);
     });
 
+    /// <summary>The map of Ceres lies on it the right way round: at the published place of Occator, 19.82 N, 239.33 E, are the bright spots, seen from above at noon there.</summary>
+    [Fact]
+    public void TheBrightSpotsAreInOccator() => Screen.Run(() =>
+    {
+        const string Ceres = "20000001";
+        var system = new SolarSystemFactory(SceneContentTests.BuiltIn).Create(out _);
+        using var card = GraphicsCard.Open();
+        using var target = new PictureTarget(card, 900, 700);
+        var scene = new SceneContent(new DisplayOptions(), GlobeMaps.Read);
+        scene.Camera.Resize(900, 700);
+        scene.Attach(system);
+        scene.Open(card);
+        var ceres = Of(system, Ceres);
+        double latitude = 19.82 * Math.PI / 180, longitude = 239.33 * Math.PI / 180;
+        var place = new Vector3d(Math.Cos(latitude) * Math.Cos(longitude), Math.Cos(latitude) * Math.Sin(longitude), Math.Sin(latitude));
+        SmallWorldCatalog.TryGet(Ceres, out var world);
+        double noon = Enumerable.Range(0, 110).Select(k => new DateTime(2016, 3, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(5 * k))
+            .Select(t => (Jd: AstroTime.ToJulianDayTT(t), Out: world!.Spin!.BodyFixedToEcliptic(t) * place)).MaxBy(t => Vector3d.Dot(t.Out, -ceres.PositionAt(t.Jd).Normalized())).Jd;
+        Look(scene, ceres, 600, jd: noon);
+        var up = scene.Shapes.Single(s => s.Body == ceres).Shape.Turn * place;
+        var north = (new Vector3d(0, 0, 1) - up * up.Z).Normalized(); // square to the look
+        void Above() { scene.Camera.Place(up * 1200, up * -1, north); scene.Update(noon); }
+        Above();
+        for (int k = 0; k < 500 && !(scene.Maps.IsIdle && scene.Shapes[0].Shape.MapPart == 1); k++) { Thread.Sleep(10); Above(); using var wait = new Frame(card, target, scene.Camera, scene.JdTT); scene.Draw(wait); }
+        Above();
+        using (var frame = new Frame(card, target, scene.Camera, scene.JdTT)) scene.Draw(frame);
+        var dots = target.Read();
+        double Bright(int right, int down) => (from y in Enumerable.Range(340 + down, 21) from x in Enumerable.Range(440 + right, 21) select (double)dots[4 * (y * 900 + x) + 1]).Average();
+        double middle = Bright(0, 0), around = new[] { (120, 0), (-120, 0), (0, 120), (0, -120) }.Average(p => Bright(p.Item1, p.Item2));
+        scene.Close();
+        Assert.True(middle > 1.2 * around && around > 20, $"{middle:F0} in the middle, {around:F0} around it");
+    });
+
     // ------------------------------------------------------------------ names and clicks
 
     [Fact]

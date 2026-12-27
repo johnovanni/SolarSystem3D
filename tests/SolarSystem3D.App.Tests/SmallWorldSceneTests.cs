@@ -359,6 +359,7 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         Assert.Empty(s.Controller.Labels.Intersect(names));
     });
 
+#if !NEW_APP // MissionPanelsTests and SmallWorldsTests have it for the new app.
     /// <summary>The north of Vesta's map and the south of that of Ceres are black, as it was dark there. During a mission a note says so when that is in view, as for the planets.</summary>
     [Theory]
     [InlineData("2012-02-01", "20000004", 1, "Vesta")]
@@ -386,7 +387,9 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         Assert.Equal($"Parts of {name} are missing from the map and show as black", Seen(new(0, 0, pole)));
         Assert.Equal("", Seen(new(1, 0, 0))); // over the equator
     });
+#endif
 
+#if !NEW_APP // SmallWorldsTests has it for the new app.
     /// <summary>The map lies on its world where the names are: the bright spots of Ceres in the crater Occator. Seen from right above, the middle of the picture is much brighter than around it.</summary>
     [Fact]
     public void TheBrightSpotsAreInOccator() => TestWindow.Run(() =>
@@ -421,6 +424,7 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         Assert.True(names.Count > 5); // not Occator itself: the name of Ceres stands there, as it is selected
         Assert.Contains(TestWindow.Texts(w.Root), t => t.Contains("Occator are salt") || t.Contains("pictures by Dawn"));
     });
+#endif
 
     /// <summary>At a day a second Eros holds still, the orbit stands as a ring and the marker rests on it, the note says why, and the date goes on. With the clock stopped, all is at its true place soon.</summary>
     [Fact]
@@ -584,6 +588,7 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         Assert.Equal("", s.Missions.LapseNote); // nothing of that is in view
     });
 
+#if !NEW_APP // LandingsHereTests has it for the new app.
     /// <summary>The sides of the view cube, on the ground of Eros: the camera goes to each, over the ground where that is in the way, and stays there.</summary>
     [Fact]
     public void TheViewCubeWorksOnASmallWorld() => TestWindow.Run(() =>
@@ -632,6 +637,7 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         }
         Assert.InRange(blocked, 1, 5);
     });
+#endif
 
     /// <summary>The first height above a shape takes a tenth of a second and more, so every shape is made ready off the drawing thread, soon after the start.</summary>
     [Fact]

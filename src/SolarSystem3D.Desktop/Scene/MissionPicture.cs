@@ -10,7 +10,10 @@ using SolarSystem3D.Core.Viewing;
 namespace SolarSystem3D.Desktop.Scene;
 
 /// <summary>Where the marks of a mission's craft are in the view, in units of the window: of the one that is followed, and of the others.</summary>
-internal readonly record struct MissionMarks(Point? Craft, IReadOnlyList<(Spacecraft Craft, Point At)> Others);
+/// <param name="IsLanded">The craft that is followed stands on the ground: its mark has a short upright line then, as a pin in a map.</param>
+/// <param name="LandingPlace">The place where it will land, while it comes down.</param>
+/// <param name="FromTheLeft">It comes down to there from the left, as seen in the picture.</param>
+internal readonly record struct MissionMarks(Point? Craft, IReadOnlyList<(Spacecraft Craft, Point At)> Others, bool IsLanded = false, Point? LandingPlace = null, bool FromTheLeft = true);
 
 /// <summary>The spacecraft of the mission that is on, and their paths, in the picture.</summary>
 internal sealed class MissionPicture
@@ -25,6 +28,7 @@ internal sealed class MissionPicture
     private const double LostWorld = 24;
 
     private readonly SceneContent _scene;
+    private LandingView? _landing;
 
     public MissionPicture(SceneContent scene)
     {
@@ -43,7 +47,7 @@ internal sealed class MissionPicture
     public void Show(Spacecraft craft, PathFrame frame, LandingView? landing, IReadOnlyList<Spacecraft> others)
     {
         var system = _scene.System ?? throw new InvalidOperationException("There is no solar system yet.");
-        (system.Craft, system.OtherCraft) = (craft, others);
+        (system.Craft, system.OtherCraft, _landing) = (craft, others, landing);
         if (_scene.Origin is Spacecraft) _scene.ReplaceOrigin(craft); // the one before stands still from now on
         Paths.Show(craft, frame, landing, others);
     }
@@ -52,6 +56,7 @@ internal sealed class MissionPicture
     public void Hide()
     {
         if (_scene.System is { } system) (system.Craft, system.OtherCraft) = (null, []);
+        _landing = null;
         _scene.PassedAsteroids = [];
         Paths.Hide();
     }
@@ -82,8 +87,25 @@ internal sealed class MissionPicture
     {
         if (_scene.System is not { Craft: { } craft } system) return new(null, []);
         List<(Spacecraft, Point)> others = [];
-        foreach (var other in system.OtherCraft) if (sight.Visible(other) is { } at && !CoversItsWorld(other, at)) others.Add((other, at));
-        return new(sight.Visible(craft), others);
+        foreach (var other in system.OtherCraft) if (sight.Visible(other) is { } there && !CoversItsWorld(other, there)) others.Add((other, there));
+        var (at, place) = (sight.Visible(craft), LandingPlace(sight, craft));
+        return new(at, others, craft.IsLanded, place, place is not { } pin || ComesFromTheLeft(craft, at, pin));
+    }
+
+    /// <summary>Where to mark the place that the craft will land on, or null: only while it comes in, not where its world looks small, and not on a planet with no ground.</summary>
+    private Point? LandingPlace(Sight sight, Spacecraft craft) =>
+        _landing?.IsComingDown(_scene.JdTT) == true && craft is { Lands: true, Landing: { } site } && _scene.WorldOf(site.BodyId) is { } world
+            && _scene.PixelsAcross(2 * _scene.DrawnRadius(world), _scene.At(world)) >= GlobeThresholds.NamesPx ? sight.Visible(site) : null;
+
+    /// <summary>
+    /// Whether the craft comes in from the left, as seen in the picture: the pin is to its right. When the two are nearly one above the other, the whole way down decides, so that the answer stays the
+    /// same at the end.
+    /// </summary>
+    private bool ComesFromTheLeft(Spacecraft craft, Point? mark, Point pin)
+    {
+        if (mark is { } at && Math.Abs(pin.X - at.X) > 10) return pin.X > at.X;
+        var km = _scene.At(craft);
+        return _scene.Camera.Project(km) is { } now && _scene.Camera.Project(km + _landing!.IncomingAt(_scene.JdTT) * (0.01 * AuKm)) is { } later && later.X > now.X;
     }
 
     /// <summary>
@@ -94,8 +116,7 @@ internal sealed class MissionPicture
     {
         double jd = _scene.JdTT;
         string? id = craft.IsLanded ? craft.Landing!.BodyId : craft.Track.Covers(jd) ? craft.Track.CenterIdAt(jd) : null;
-        var system = _scene.System!;
-        if (id is null || (system.MajorBodies.FirstOrDefault(b => b.Id == id) ?? system.PassedSmallBodies.FirstOrDefault(b => b.Id == id)) is not { } world || world is Star) return false;
+        if (_scene.WorldOf(id) is not { } world || world is Star) return false;
         var middle = _scene.At(world);
         if (_scene.PixelsAcross(2 * world.RadiusKm * GlobeLayers.DrawScale(world, _scene.Options.BodyScale), middle) >= LostWorld || _scene.Camera.Project(middle) is not { } p) return false;
         double x = p.X / _scene.DotsPerPixel - at.X, y = p.Y / _scene.DotsPerPixel - at.Y;

@@ -29,13 +29,16 @@ public class RosettaTests(ITestOutputHelper output)
     public void ClosestApproachesMatchThePublished(string name, double publishedKm, bool fromSurface, double? aboveRadiusKm = null) =>
         output.WriteLine($"{name}: {ClosestApproach(Rosetta, name, publishedKm, fromSurface, aboveRadiusKm):F1} km");
 
-    /// <summary>What the pictures leave out is said where it matters: the cliff's shade over Philae, the comet's haze and tail, and Hayabusa2's hopping robots.</summary>
+    /// <summary>What the pictures leave out is said where it matters: a comet's tail and most comets' haze, and Hayabusa2's hopping robots. Both apps say the same, so it has to be true in both:
+    /// only the new one draws shadows, and Halley's haze. The Shape row of the facts has what each draws.</summary>
     [Fact]
     public void TheMessagesSayWhatIsNotShown()
     {
         string Message(string mission, string name) => MissionCatalog.All.Single(m => m.Id == mission).Events.Single(e => e.Name == name).Message;
-        Assert.Contains("no shadows", Message("rosetta", "Philae comes to rest"));
-        Assert.Contains("haze", Message("rosetta", "At the comet"));
+        Assert.DoesNotContain("shadow", Message("rosetta", "Philae comes to rest"));
+        Assert.EndsWith("Its haze and tail are not shown.", Message("rosetta", "At the comet"));
+        Assert.EndsWith("The comet's tail is not shown.", Message("vega-1", "Halley's Comet"));
+        Assert.DoesNotContain(MissionCatalog.All.SelectMany(m => m.Events), e => e.Message.Contains("no shadows"));
         Assert.Contains("robots", Message("hayabusa2", "MASCOT is released"));
         Assert.DoesNotContain("no engine", Message("rosetta", "Philae is released")); // it had a small thruster to press it down, which failed
     }

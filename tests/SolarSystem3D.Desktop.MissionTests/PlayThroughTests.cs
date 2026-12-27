@@ -35,10 +35,23 @@ public class PlayThroughTests(ITestOutputHelper output)
         var unseen = new List<string>();
         var times = new List<(double At, DateTime Utc, double Ms)>();
         int hidden = 0, away = 0;
+        double onward = double.PositiveInfinity; // when to go on from the ground
         for (double at = 0; s.Vm.Clock.Utc < m.EndUtc; at += step)
         {
             Assert.True(at < 3 * 3600, $"still at {s.Vm.Clock.Utc:u} after three hours");
-            Assert.True(s.Vm.Clock.IsRunning, $"the clock stopped at {s.Vm.Clock.Utc:u}");
+            if (!s.Vm.Clock.IsRunning)
+            {
+                // A day after a landing Auto stops, and says so. If there are later events, it says to press Next event: at an hour a second Spirit's seven years on Mars would take 17 hours.
+                Assert.True(s.Missions.State == MissionState.Landed && s.Missions.Message is { } said && said.Text.StartsWith("Stopped "), $"the clock stopped at {s.Vm.Clock.Utc:u}: {s.Missions.Message?.Text}");
+                onward = at;
+            }
+            if (at >= onward && s.Missions.State == MissionState.Landed)
+            {
+                if (reached.Count == m.Events.Count) break;
+                s.Missions.NextEventCommand.Execute(null);
+                s.Vm.Clock.IsRunning = true;
+                onward = at + 20; // each is looked at for 20 seconds
+            }
             var pause = GC.GetTotalPauseDuration();
             long start = Stopwatch.GetTimestamp();
             s.Frame(step);
@@ -57,7 +70,7 @@ public class PlayThroughTests(ITestOutputHelper output)
         output.WriteLine(summary);
         Assert.True(unseen.Count == 0, $"{unseen.Count} times no marker though nothing is before the craft: {string.Join(", ", unseen.Take(10))}");
         Assert.InRange(away, 0, 5 / step); // five seconds of a whole mission: Magellan has five such flights, where its tracked orbits begin and end
-        Assert.Equal(m.EndUtc, s.Vm.Clock.Utc);
+        if (s.Missions.State != MissionState.Landed) Assert.Equal(m.EndUtc, s.Vm.Clock.Utc);
         Assert.Equal(m.Events.Count, reached.Count);
         if (Folder is null) return;
         File.WriteAllLines(Path.Combine(Folder, id + ".txt"), times.Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.At:0.00}\t{t.Utc:u}\t{t.Ms:0.00}")).Prepend(summary));
