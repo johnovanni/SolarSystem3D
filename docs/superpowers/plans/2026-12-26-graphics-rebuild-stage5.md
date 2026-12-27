@@ -177,7 +177,7 @@ public sealed class MissionCamera(IMissionStage stage, MainViewModel vm) : IMiss
 - [ ] The play-through: each mission from the launch to its end on Auto. Every event is reached, no error, the marker is there whenever the craft is not behind something, no picture takes longer than 100 ms after the first second, and 95 of 100 take at most 13 ms of the app's own work. The errors are looked for in eight processes at once; the times are taken alone, on a quiet computer.
 - [ ] **Both apps against each other:** at every event of the 13 missions, riding along and with the whole path, both write down the pose of the camera, the body in the middle and the notes. The poses agree to one part in a million.
 - [ ] Four pairs of pictures, 1.8.1 beside the new app, looked at: Voyager 2 at Neptune, Juno's orbits, Dawn at Ceres, the whole path of BepiColombo.
-- [ ] All tests of both apps; one fresh reviewer; copies for Windows and the Mac; **the owner tries part 1.**
+- [ ] All tests of both apps; one fresh reviewer; copies for Windows and the Mac; **the owner tries part 1** (done 2026-12-27: "It works").
 
 ---
 
