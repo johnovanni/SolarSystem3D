@@ -71,7 +71,8 @@ public class ViewCubeTests
             Assert.Equal(1, camera.DistanceKm / distance, 9);
             Assert.True((camera.LookKm + eye).Length < 1e-6);
         }
-        Assert.Equal(["−Y", "N"], cube.Seen().Select(s => s.Side.Name)); // the overview
+        // The overview. Once, among other tests, +X was seen too, and why is not known: if that comes again, this says how far the view was turned.
+        Assert.True(cube.Seen().Select(s => s.Side.Name).SequenceEqual(["−Y", "N"]), $"{string.Join(", ", cube.Seen().Select(s => $"{s.Side.Name} {s.Seen:R}"))}; eye {camera.EyeKm}, moving {window.Controller.IsMoving}");
         await Click("−Y"); From(0, -1, 0);
         await Click("−Y"); From(0, 1, 0);
         await Click("+Y"); From(0, -1, 0);

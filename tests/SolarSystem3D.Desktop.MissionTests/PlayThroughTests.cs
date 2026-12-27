@@ -27,6 +27,7 @@ public class PlayThroughTests(ITestOutputHelper output)
     {
         var m = MissionCatalog.All.Single(x => x.Id == id);
         var s = new TestScene();
+        Assert.True(SolarSystem3D.Core.SmallWorlds.SmallWorldCatalog.PrepareShapes().Wait(TimeSpan.FromSeconds(60))); // begun when the app starts; here 13 years to Arrokoth take 8 seconds
         double step = Folder is null ? 1 / 6.0 : 1 / 30.0;
         s.Missions.StartCommand.Execute(m);
         Assert.True(s.Missions.IsAuto && s.Vm.Clock.IsRunning);
@@ -55,7 +56,7 @@ public class PlayThroughTests(ITestOutputHelper output)
             $"{m.Name}: {times.Count * step / 60:0.0} minutes, {times.Count:#,0} pictures, {hidden} with the craft behind something; ms of the app's own work: half {ms[ms.Length / 2]:0.0}, 95 in 100 {ms[(int)(0.95 * ms.Length)]:0.0}, worst after the first second {times.Where(t => t.At > 1).Max(t => t.Ms):0.0} at {times.Where(t => t.At > 1).MaxBy(t => t.Ms).Utc:u}");
         output.WriteLine(summary);
         Assert.True(unseen.Count == 0, $"{unseen.Count} times no marker though nothing is before the craft: {string.Join(", ", unseen.Take(10))}");
-        Assert.InRange(away, 0, 3 / step); // three seconds of a whole mission
+        Assert.InRange(away, 0, 5 / step); // five seconds of a whole mission: Magellan has five such flights, where its tracked orbits begin and end
         Assert.Equal(m.EndUtc, s.Vm.Clock.Utc);
         Assert.Equal(m.Events.Count, reached.Count);
         if (Folder is null) return;

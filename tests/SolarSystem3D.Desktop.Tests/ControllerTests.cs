@@ -9,6 +9,7 @@ using SolarSystem3D.App.Simulation;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Viewing;
 using SolarSystem3D.Desktop.Controllers;
 using SolarSystem3D.Desktop.Scene;
@@ -73,6 +74,80 @@ public class ControllerTests
             Assert.True(scene.Camera.DistanceKm > 1.0135 * radius, $"{name} at x{vm.Display.BodyScale:0}: {scene.Camera.DistanceKm / radius:0.0000} radii from its middle");
         }
         Assert.True(scene.Camera.DistanceKm > before);
+    }
+
+    // ------------------------------------------------------------------ during a mission
+
+    private static readonly Mission Voyager1 = MissionCatalog.All.Single(m => m.Id == "voyager-1");
+
+    /// <summary>"Download latest" and "Use built-in snapshot" put other asteroids and comets in place of those there are. The craft stays in the middle, and the ride goes on past the next event.</summary>
+    [Fact]
+    public void NewCatalogsLeaveARideAsItIs()
+    {
+        var (vm, scene, to) = Load();
+        var missions = vm.Missions;
+        missions.StartCommand.Execute(Voyager1);
+        vm.Clock.IsRunning = false;
+        vm.Clock.Utc = new DateTime(1980, 11, 11, 0, 0, 0, DateTimeKind.Utc); // a day before Titan and Saturn
+        missions.RideAlongCommand.Execute(null);
+        Wait(to, 5);
+        var craft = missions.Craft!;
+        Assert.Same(craft, scene.Origin);
+        var (eye, look, selected) = (scene.Camera.EyeKm, scene.Camera.LookKm, scene.Selected);
+        to.ReplaceSmallBodies(new SolarSystemFactory(SceneContentTests.BuiltIn).Create(out _).SmallBodies.ToList());
+        Assert.Same(craft, scene.Origin);
+        Assert.Equal(("Voyager 1", selected), (vm.FocusName, scene.Selected));
+        Assert.True((scene.Camera.EyeKm - eye).Length < 0.001 && (scene.Camera.LookKm - look).Length < 1e-9); // a meter
+        int before = missions.EventIndex;
+        vm.Clock.IsRunning = true;
+        for (int k = 0; k < 2000 && missions.EventIndex == before; k++) to.Frame(TimeSpan.FromSeconds(0.05));
+        Assert.NotEqual(before, missions.EventIndex);
+        Wait(to, 3);
+        Assert.Same(craft, scene.Origin);
+        var (x, y) = scene.Camera.Project(scene.At(craft))!.Value;
+        Assert.Equal((600, 400), (x, y), (a, b) => Math.Abs(a.Item1 - b.Item1) < 1 && Math.Abs(a.Item2 - b.Item2) < 1);
+    }
+
+    /// <summary>In the middle of a flight of the mission's camera a gesture takes the camera where it is: no jump, the clock goes on if it waited, and the ride does not take it back by itself.</summary>
+    [Theory]
+    [InlineData("drag"), InlineData("slide"), InlineData("two fingers"), InlineData("arrow key"), InlineData("cube")]
+    public void AGestureTakesTheCameraOfAMission(string gesture)
+    {
+        void Do(SceneController to)
+        {
+            switch (gesture)
+            {
+                case "drag": to.Turn(1, 0); break;
+                case "slide": to.Slide(1, 0); break;
+                case "two fingers": to.Pinch(1.001); break;
+                case "arrow key": to.TurnOn(3, 0); break;
+                case "cube": to.LookFrom(new(1, 0, 0)); break;
+            }
+        }
+        var (vm, scene, to) = Load();
+        vm.Missions.StartCommand.Execute(Voyager1);
+        Wait(to, 4);
+        vm.Missions.GoToEventCommand.Execute(Voyager1.Events.Single(e => e.Name == "Saturn"));
+        vm.Clock.IsRunning = true;
+        Wait(to, 0.3);
+        Assert.True(to.Missions.IsFlying && to.Missions.ClockWaits);
+        var (utc, eye, far) = (vm.Clock.Utc, scene.Camera.EyeKm, scene.Camera.DistanceKm);
+        Do(to);
+        Assert.False(to.Missions.IsFlying);
+        Assert.True((scene.Camera.EyeKm - eye).Length < 0.02 * far, $"{gesture}: a jump of {(scene.Camera.EyeKm - eye).Length / far:0.000} of the distance");
+        Wait(to, 0.1);
+        Assert.True(vm.Clock.Utc > utc);
+
+        vm.Clock.Utc = new DateTime(1985, 1, 1, 0, 0, 0, DateTimeKind.Utc); // years from any event
+        Wait(to, 0.3);
+        Assert.True(to.Missions.IsFlying);
+        Do(to);
+        Wait(to, 3); // what a key or the cube began has come to rest
+        var (look, distance) = (scene.Camera.LookKm, scene.Camera.DistanceKm);
+        Wait(to, 3);
+        Assert.True(vm.Clock.Utc.Year < 1990);
+        Assert.Equal(1, scene.Camera.DistanceKm / distance, 1e-6);
+        Assert.True((scene.Camera.LookKm - look).Length < 1e-6);
     }
 
     [Fact]

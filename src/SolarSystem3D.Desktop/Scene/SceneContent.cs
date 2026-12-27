@@ -122,8 +122,10 @@ internal sealed class SceneContent : IScene
         _lines.Clear();
         _smallBodiesFor = null;
         if (!same) Origin = null;
-        SetOrigin((Origin is null ? null : system.Current(Origin)) ?? system.Sun);
-        if (Selected is not null) Selected = system.Current(Selected);
+        // A spacecraft belongs to its mission and is in no catalog, so new catalogs leave it where it is.
+        CelestialBody? Still(CelestialBody? body) => body is null || same && body is Spacecraft ? body : system.Current(body);
+        SetOrigin(Still(Origin) ?? system.Sun);
+        Selected = Still(Selected);
     }
 
     /// <summary>Where a body is, in km from the one in the middle.</summary>
