@@ -17,7 +17,7 @@
   </UserControl.Styles>
   <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="0,0,1,0">
     <TabControl x:Name="Tabs" Padding="0">
-      <TabItem Header="Explore">
+      <TabItem Header="Explore" AutomationProperties.Name="Explore">
         <ScrollViewer x:Name="Scroll">
           <StackPanel Margin="10,4,14,12">
             <TextBlock Classes="title" Text="Find an object" />
@@ -132,7 +132,7 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="Missions">
+      <TabItem Header="Missions" AutomationProperties.Name="Missions">
         <views:MissionsPanel x:Name="Missions" DataContext="{Binding Missions}" />
       </TabItem>
     </TabControl>
