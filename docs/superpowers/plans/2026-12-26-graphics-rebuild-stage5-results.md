@@ -125,3 +125,14 @@ Left as they are for now:
 - After a lander's last date, the camera can be taken under the ground by hand. Version 1.8.1 has the same.
 - With Body size above 1, zooming in at a flyby can take the camera into the planet. Version 1.8.1 has the same.
 - Two tests are weaker than their names say: no map is really read in the one of maps near the ground, and with Body size 3 a missing pin is let pass.
+
+## Tests
+
+- All tests of both apps: 4,010, of which 4,007 passed, in 31 minutes. The three others are one test at three window sizes, that nothing covers the craft in the whole path. It still expected the number of views of part 1's
+  13 missions. With that put right it passes for all 36. Only the test was changed.
+
+## Not checked
+
+- **The Mac.** Only Windows was tried here.
+- What Narrator and VoiceOver say, touch, and 150 to 200% scaling.
+- The graphics card lost, or the window minimized, in the middle of one of these missions: that was only read in the code.

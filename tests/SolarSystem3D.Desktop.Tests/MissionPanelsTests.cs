@@ -459,6 +459,7 @@ public class MissionPanelsTests
         var (missions, scene) = (window.Vm.Missions, window.Content3D);
         var wrong = new List<string>();
         int seen = 0;
+        var others = new List<string>();
         foreach (var m in ReadyMissions.All)
         {
             missions.StartCommand.Execute(m);
@@ -484,10 +485,12 @@ public class MissionPanelsTests
                     if (!view.Contains(ring)) wrong.Add($"{at}: {ring} is outside the picture {view}");
                     if (ring.Intersects(message)) wrong.Add($"{at}: {ring} is under the message {message}");
                 }
+                else if (missions.State is not (MissionState.Landed or MissionState.AfterEnd or MissionState.InOrbit)) others.Add($"{at}: {missions.State}");
             }
         }
         window.Close();
-        Assert.InRange(seen, 50, 65);
+        Assert.True(others.Count == 0, string.Join("\n", others));
+        Assert.True(seen >= 100, $"{seen} views in flight");
         Assert.True(wrong.Count == 0, $"{wrong.Count} times\n{string.Join("\n", wrong.Take(8))}");
     });
 
