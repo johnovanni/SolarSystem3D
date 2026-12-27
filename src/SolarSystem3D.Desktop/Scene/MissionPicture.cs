@@ -92,10 +92,10 @@ internal sealed class MissionPicture
         return new(at, others, craft.IsLanded, place, place is not { } pin || ComesFromTheLeft(craft, at, pin));
     }
 
-    /// <summary>Where to mark the place that the craft will land on, or null: only while it comes in, not where its world looks small, and not on a planet with no ground.</summary>
+    /// <summary>Where to mark the place that the craft will land on, or null: only while it comes in, not where its world looks small or is switched off, and not on a planet with no ground.</summary>
     private Point? LandingPlace(Sight sight, Spacecraft craft) =>
         _landing?.IsComingDown(_scene.JdTT) == true && craft is { Lands: true, Landing: { } site } && _scene.WorldOf(site.BodyId) is { } world
-            && _scene.PixelsAcross(2 * _scene.DrawnRadius(world), _scene.At(world)) >= GlobeThresholds.NamesPx ? sight.Visible(site) : null;
+            && _scene.Balls.Any(b => b.Body == world) && _scene.PixelsAcross(2 * _scene.DrawnRadius(world), _scene.At(world)) >= GlobeThresholds.NamesPx ? sight.Visible(site) : null;
 
     /// <summary>
     /// Whether the craft comes in from the left, as seen in the picture: the pin is to its right. When the two are nearly one above the other, the whole way down decides, so that the answer stays the

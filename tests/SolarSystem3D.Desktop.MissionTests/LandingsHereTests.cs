@@ -208,6 +208,7 @@ public class LandingsHereTests(ITestOutputHelper output)
             output.WriteLine($"{side}: {off:F0} degrees off, {Height():F2} km up, at the lowest {lowest:F3}");
             Assert.True(lowest > 0.02, $"{side}: {lowest:F3} km above the ground");
             Assert.True(Vector3D.AngleBetween(there, s.Camera.LookDirection) < 1, $"{side}: the view is taken back");
+            Assert.True(off < 1, $"{side}: {off:F0} degrees off");
         }
     });
 
@@ -233,20 +234,42 @@ public class LandingsHereTests(ITestOutputHelper output)
         Assert.DoesNotContain("shape is known", s.Missions.ShapeNote); // its haze may still be in view
     });
 
-    /// <summary>Vega 1's message says that from there the comet's haze is not shown. This app draws it, but only from nearer by: riding along it is not to be seen all the way past.</summary>
+    /// <summary>With a message or the view cube over the Sun and all about it, its name is left out. It is not written far from it, where there is nothing.</summary>
     [Fact]
-    public void FromVegaHalleysHazeIsNotShownAsItsMessageSays() => TestApp.OnUiThread(() =>
+    public void ANameWithNoRoomBesideItsBodyIsLeftOut() => TestApp.OnUiThread(() =>
     {
-        var m = Find("vega-1");
-        var pass = m.Events.Single(e => e.Name == "Halley's Comet");
-        Assert.Contains("From here the comet's haze and tail are not shown.", pass.Message);
-        var s = On(m, m.Main, pass.Utc.AddMinutes(-10));
-        for (int second = -600; second <= 600; second += 20)
-        {
-            s.Vm.Clock.Utc = pass.Utc.AddSeconds(second);
-            s.Frames(3);
-            Assert.DoesNotContain(s.Scene.Shapes, x => x.Shape.Dust is not null);
-        }
+        var m = Find("voyager-1");
+        var s = On(m, m.Main, new(1978, 6, 1, 0, 0, 0, DateTimeKind.Utc));
+        var camera = s.Scene.Camera;
+        // The craft in the middle, and the Sun straight above it.
+        var toSun = s.Scene.At(s.System.Sun);
+        toSun *= 1 / toSun.Length;
+        var side = Vector3d.Cross(toSun, new(0, 0, 1));
+        var up = Vector3d.Cross(side * (1 / side.Length), toSun);
+        var (sin, cos) = Math.SinCos(12 * Math.PI / 180);
+        var look = toSun * cos - up * sin;
+        camera.Place(look * -camera.EyeKm.Length, look, up * cos + toSun * sin);
+        var (x, y) = camera.Project(s.Scene.At(s.System.Sun))!.Value;
+        output.WriteLine($"the Sun at {x:F0}, {y:F0}");
+        Assert.InRange(y, 80, 300);
+        var name = s.Controller.PlaceOfName("Sun");
+        Assert.True(Math.Abs(name.Left - x) < 60 && Math.Abs(name.Top - y) < 40, $"{name}");
+        s.Scene.Covered = [new(x - 200, y - 60, 400, 120)];
+        Assert.DoesNotContain("Sun", s.Names);
+    });
+
+    /// <summary>With the moons switched off Titan is not drawn, and so there is no pin in empty space.</summary>
+    [Fact]
+    public void WithoutTheMoonsThereIsNoPinOnTitan() => TestApp.OnUiThread(() =>
+    {
+        var m = Find("cassini-huygens");
+        var huygens = m.Craft.Single(c => c.Name == "Huygens");
+        var s = On(m, huygens, huygens.Landing!.TouchdownUtc.AddMinutes(-2));
+        Assert.NotNull(s.Controller.LandingPlaceMarker);
+        s.Vm.Display.ShowMoons = false;
+        s.Frames(3);
+        Assert.Null(s.Controller.LandingPlaceMarker);
+        Assert.DoesNotContain("Landing place", s.Names);
     });
 
     /// <summary>The names of the craft of a mission that has let some go: none covers another, whichever is followed, and all are inside the window.</summary>
@@ -273,5 +296,6 @@ public class LandingsHereTests(ITestOutputHelper output)
                     for (int b = 0; b < a; b++) Assert.False(names[a].Place.IntersectsWith(names[b].Place), $"{names[a]} covers {names[b]}");
             }
         output.WriteLine($"{several} views with several names");
+        Assert.True(several > 0, "never two names at once");
     });
 }

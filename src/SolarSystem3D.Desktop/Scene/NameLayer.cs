@@ -264,7 +264,8 @@ internal sealed class NameLayer : Control
         {
             var (w, h) = measure(text, size);
             if (isPlace) (w, h) = (w + 2 * PadX, h + 2 * PadY);
-            foreach (var place in always ? Places().Concat(names.Take(ofCraft).Select(n => new Rect(at.X + Gap, n.Place.Bottom + 1, w, h))) : Places().Take(1))
+            // The last places are just below the names of craft that are in the way. Of others, such as one far down the picture, they would be nowhere near the body.
+            foreach (var place in always ? Places().Concat(names.Take(ofCraft).Where(n => Places().Any(n.Place.Intersects)).Select(n => new Rect(at.X + Gap, n.Place.Bottom + 1, w, h))) : Places().Take(1))
                 if (place.Right >= 0 && place.Left <= view.Size.Width && place.Bottom >= 0 && place.Top <= view.Size.Height && !names.Exists(n => n.Place.Intersects(place)) && !marks.Exists(m => m.Intersects(place)) && !scene.Covered.Any(c => c.Intersects(place)))
                 {
                     names.Add(new(text, place, color, size, isPlace ? at : null));

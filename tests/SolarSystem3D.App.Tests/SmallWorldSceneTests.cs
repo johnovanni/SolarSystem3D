@@ -345,6 +345,7 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
     [Fact]
     public void NoNamesWithoutTheirWorld() => TestApp.OnUiThread(() =>
     {
+        SmallWorldCatalog.PrepareShapes().Wait(); // until then Ceres is a ball, and has no names
         var s = new TestScene(names: true);
         s.Vm.Clock.IsRunning = false;
         s.Vm.SelectedBody = s.System.Body("20000001");

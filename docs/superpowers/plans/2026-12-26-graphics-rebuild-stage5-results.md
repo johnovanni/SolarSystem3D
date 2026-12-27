@@ -1,6 +1,7 @@
 # Graphics rebuild, stage 5: results
 
 Plan: `2026-12-26-graphics-rebuild-stage5.md`. Branch `graphics-rebuild`. Part 1: the owner tried it ("It works", 2026-12-27) and it was pushed that day; not merged into main.
+Part 2: built 2026-12-27, not yet tried by the owner, not pushed.
 
 # Part 1: Deep space (2026-12-26)
 
@@ -69,3 +70,58 @@ Small things that the review found and that are left as they are for now:
 - **The Mac.** Only Windows was tried here.
 - What Narrator and VoiceOver say, touch, and 150 to 200% scaling with the new panels.
 - Only four of the ten notes (path, orbits, depth, body size) are in the comparison of the 174 views. The others have tests of their own.
+
+# Part 2: Landings and small worlds (2026-12-27)
+
+## What is there now
+
+Twenty-three more missions run on the new app, 36 of the 53: Cassini and Huygens, Viking 1 and 2, Mars Pathfinder, Spirit, Opportunity, Phoenix, Curiosity, InSight, Perseverance and Tianwen-1, Venera 7, 9, 10, 13 and 14, Galileo and
+its probe, NEAR, Rosetta and Philae, Hayabusa2 and MASCOT, OSIRIS-REx and its capsule, Vega 1 and 2 with their landers and balloons. The 17 missions to the Moon are listed, gray, and say "Comes in part 3".
+
+- **A pin** marks the landing place while a craft comes down, and where it stands afterwards. It is hidden beyond the edge of the globe, and on Eros, 67P and Ryugu behind the measured hills.
+- **Names keep to their side**: that of a craft coming down stays clear of the way ahead of it.
+- **Galileo's probe** can be seen as long as the clouds above it can.
+- **With Body size above 1** the app's own push of the camera out of an enlarged world was taken for a move of the user's, and the mission let go of the camera (seen at Titan). That is mended.
+- The status line counts the moon whose ground fills the picture: over Titan it said "0 moons in view".
+
+## Three messages, true in both apps
+
+Both apps show the same messages, and only the new one draws shadows, and a haze about Halley's Comet.
+
+- Philae: "The app draws no shadows." is gone. In the new app Philae now lies in the shade of its cliff.
+- Vega 1 at Halley: "The comet's tail is not shown.", no longer "its haze and tail": the new app draws the haze from nearer by.
+- Rosetta at 67P keeps "Its haze and tail are not shown.", though the plan would have changed it: 67P has no haze in the new app either.
+
+## Checked against 1.8.1
+
+- **546 views**: every event of all 36 missions, riding along and with the whole path, written down with the code of 1.8.1. Both apps show the same, to one part in a million.
+- **Five pairs of pictures**, looked at: Huygens over Titan, Curiosity coming down, Venera 9 on the ground, Philae on 67P, Vega 1 at Halley. They agree.
+- The map of Ceres: at the published place of the crater Occator are its bright spots.
+
+## Found while building
+
+- **Philae with the whole path stopped the picture for most of a minute** (SS-064), and MASCOT for shorter. Version 1.8.1 has the same. Seen from the Sun, their hours at the small world were cut into 262,144 pieces, made anew for each
+  picture while the camera moved. Now they are a part of the way round the Sun, as the longer stays already were. A new test goes over every event, craft and view of the 36 missions, so that no picture takes long.
+
+## Played through
+
+All 36 missions from launch to end on Auto, in the released build with nothing else running: 295 minutes on the clock on the wall, 530,743 pictures. Every event was reached, without an error.
+
+- The app's own work for a picture: in every mission half of them within 0.3 to 0.8 ms, 95 of 100 within 0.4 to 5.3 ms. The limits were 13 ms for 95 of 100, and 100 ms for the slowest.
+- The slowest single picture took 47 ms (Rosetta, August 2004). That is without the graphics card's own work. It was measured just before the review's corrections, which are too small to change it.
+
+## Review
+
+A fresh reviewer read all of part 2 and found one important fault and eight small ones. Mended, each with a test:
+
+- With a message or the view cube over a body and all about it, its name could be written far from it, over empty space. Now it is left out.
+- With the moons switched off, the pin for Huygens stood in empty space without Titan.
+- The message of Vega 1 at Halley was not true once one had gone near the comet.
+- Two tests proved too little: the view cube on Eros, and the names of several craft.
+
+Left as they are for now:
+
+- At the landing of the OSIRIS-REx capsule the camera can be dragged to 50 km above Earth. Below 100 km the blue air goes out at once. The air seen from inside is a task of part 3.
+- After a lander's last date, the camera can be taken under the ground by hand. Version 1.8.1 has the same.
+- With Body size above 1, zooming in at a flyby can take the camera into the planet. Version 1.8.1 has the same.
+- Two tests are weaker than their names say: no map is really read in the one of maps near the ground, and with Body size 3 a missing pin is let pass.
