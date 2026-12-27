@@ -1,7 +1,7 @@
 # Graphics rebuild, stage 5: results
 
 Plan: `2026-12-26-graphics-rebuild-stage5.md`. Branch `graphics-rebuild`. Part 1: the owner tried it ("It works", 2026-12-27) and it was pushed that day; not merged into main.
-Part 2: built 2026-12-27, not yet tried by the owner, not pushed.
+Part 2: built 2026-12-27; the owner tried it ("It works") and it was pushed that day; not merged into main.
 
 # Part 1: Deep space (2026-12-26)
 
