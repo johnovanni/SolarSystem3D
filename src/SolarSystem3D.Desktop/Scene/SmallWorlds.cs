@@ -48,7 +48,8 @@ internal static class SmallWorlds
         .. SmallWorldCatalog.All.Where(w => w is { Map: not null, Shape: not null, Spin: not null }).Select(w => new GlobeSpec(w.Id, w.Name, w.Map!.File, w.Spin!, w.Shape!.GreatestRadiusKm,
             w.Shape.CornersKm.Max(c => Math.Abs(c.Z)), w.Map.Caption, w.Map.Credit, w.Map.FeatureFile, HasBlackAreas: true)),
     ];
-    public static GlobeSpec? MapOf(SmallWorld world) => Maps.FirstOrDefault(m => m.BodyId == world.Id);
+    public static IReadOnlyDictionary<string, GlobeSpec> MapsById { get; } = Maps.ToDictionary(m => m.BodyId);
+    public static GlobeSpec? MapOf(SmallWorld world) => MapsById.GetValueOrDefault(world.Id);
 
     /// <summary>The dust about a comet that is active on this date, or null.</summary>
     /// <param name="part">How much of it is seen, from 0 to 1, so that it can come in softly.</param>

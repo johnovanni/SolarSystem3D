@@ -45,14 +45,17 @@
                     <Ellipse Classes="mark" Classes.now="{Binding IsCurrent}" />
                     <Ellipse Classes="center" Classes.now="{Binding IsCurrent}" IsVisible="{Binding IsReached}" />
                   </Panel>
-                  <StackPanel IsVisible="{Binding !$parent[views:MissionBar].IsNarrow}">
-                    <Panel>
-                      <!-- Keeps room for the bold name, so that the bar does not change its height when it is this event's turn. -->
-                      <TextBlock Classes="name" Text="{Binding Name}" FontWeight="SemiBold" Opacity="0" AutomationProperties.AccessibilityView="Raw" />
+                  <Panel IsVisible="{Binding !$parent[views:MissionBar].IsNarrow}">
+                    <!-- Keeps room for the bold name, so that the bar does not change its height when it is this event's turn. -->
+                    <StackPanel Opacity="0" AutomationProperties.AccessibilityView="Raw">
+                      <TextBlock Classes="name" Text="{Binding Name}" FontWeight="SemiBold" AutomationProperties.AccessibilityView="Raw" />
+                      <TextBlock Classes="name" Text="{Binding Year}" AutomationProperties.AccessibilityView="Raw" />
+                    </StackPanel>
+                    <StackPanel>
                       <TextBlock Classes="name" Classes.now="{Binding IsCurrent}" Text="{Binding Name}" />
-                    </Panel>
-                    <TextBlock Classes="name" Text="{Binding Year}" />
-                  </StackPanel>
+                      <TextBlock Classes="name" Text="{Binding Year}" />
+                    </StackPanel>
+                  </Panel>
                 </StackPanel>
               </Button>
             </Panel>

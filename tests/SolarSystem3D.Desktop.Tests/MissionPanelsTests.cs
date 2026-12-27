@@ -37,7 +37,9 @@ public class MissionPanelsTests
     }
 
     private static IEnumerable<T> Visible<T>(Visual root) where T : Visual => root.GetVisualDescendants().OfType<T>().Where(v => v.IsEffectivelyVisible);
-    private static List<string> Texts(Visual root) => [.. Visible<TextBlock>(root).Where(t => !string.IsNullOrEmpty(t.Text) && t.Opacity > 0).Select(t => t.Text!)];
+    /// <summary>Not one of those that only keep room.</summary>
+    private static bool IsSeen(TextBlock text) => !string.IsNullOrEmpty(text.Text) && text.GetSelfAndVisualAncestors().All(v => v.Opacity > 0);
+    private static List<string> Texts(Visual root) => [.. Visible<TextBlock>(root).Where(IsSeen).Select(t => t.Text!)];
     private static Button Button(Visual root, string name) => Visible<Button>(root).Single(b => (AutomationProperties.GetName(b) ?? b.Content as string) == name);
     private static Rect Of(Window window, Visual v) => new Rect(v.Bounds.Size).TransformToAABB(v.TransformToVisual(window)!.Value);
 
@@ -288,6 +290,31 @@ public class MissionPanelsTests
     });
 
     [Fact]
+    public void AYearIsRightBelowItsName() => Screen.Run(async () =>
+    {
+        var window = await Show(1500, 900);
+        foreach (var m in ReadyMissions.All)
+        {
+            window.Vm.Missions.StartCommand.Execute(m);
+            window.Vm.Clock.IsRunning = false;
+            foreach (int width in new[] { 1500, 1400, 1300, 1200, 1100 })
+            {
+                window.Width = width;
+                Screen.Tick();
+                if (window.MissionBar.IsNarrow) continue;
+                foreach (var item in window.Vm.Missions.Timeline)
+                {
+                    var texts = Visible<TextBlock>(window.MissionBar).Where(t => t.DataContext == item && IsSeen(t)).ToList();
+                    var (name, year) = (texts.Single(t => t.Text == item.Name), texts.Single(t => t.Text == $"{item.Year}"));
+                    double gap = Of(window, year).Top - Of(window, name).Top - name.TextLayout.Height;
+                    Assert.True(Math.Abs(gap) < 1, $"{m.Name} at {width}, {item.Name}: {gap} between");
+                }
+            }
+        }
+        window.Close();
+    });
+
+    [Fact]
     public void TheBarKeepsItsHeight() => Screen.Run(async () =>
     {
         var window = await Show(1500, 900);
@@ -388,7 +415,7 @@ public class MissionPanelsTests
                     foreach (var part in new Control[] { window.MissionBar, window.MissionMessage }.Concat(Visible<CraftPanel>(window)))
                     {
                         var around = Of(window, part).Inflate(0.6);
-                        foreach (var text in Visible<TextBlock>(part).Where(t => !string.IsNullOrEmpty(t.Text) && t.Opacity > 0))
+                        foreach (var text in Visible<TextBlock>(part).Where(IsSeen))
                         {
                             if (text.FontSize < (part is MissionMessage && text.Text != "Close" ? 18 : 14)) wrong.Add($"{where}: \"{text.Text}\" has size {text.FontSize}");
                             if (!around.Contains(Of(window, text))) wrong.Add($"{where}: \"{text.Text}\" runs out of its part");

@@ -14,7 +14,7 @@
       <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:CraftChoice">
-          <Button Classes="mission" Classes.on="{Binding IsFollowed}" AutomationProperties.Name="{Binding SpokenName}" CommandParameter="{Binding Craft}"
+          <Button Classes="mission" HorizontalAlignment="Stretch" Classes.on="{Binding IsFollowed}" AutomationProperties.Name="{Binding SpokenName}" CommandParameter="{Binding Craft}"
                   Command="{Binding $parent[views:CraftPanel].((vm:MainViewModel)DataContext).Missions.FollowCraftCommand}">
             <TextBlock Text="{Binding Text}" TextWrapping="Wrap" TextAlignment="Center" />
           </Button>

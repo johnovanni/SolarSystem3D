@@ -13,7 +13,7 @@
       <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
     </Style>
     <Style Selector="TabItem:selected"><Setter Property="Foreground" Value="{StaticResource TextBrush}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
-    <Style Selector="TabItem /template/ Border#PART_SelectedPipe"><Setter Property="Background" Value="{StaticResource AccentBrush}" /></Style>
+    <Style Selector="TabItem:selected /template/ Border#PART_SelectedPipe"><Setter Property="Background" Value="{StaticResource AccentBrush}" /></Style>
   </UserControl.Styles>
   <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="0,0,1,0">
     <TabControl x:Name="Tabs" Padding="0">

@@ -97,8 +97,8 @@ public class SmallWorldsTests
         var scene = new SceneContent(new DisplayOptions(), (file, width) =>
         {
             lock (read) read.Add(file);
-            var dots = new byte[4 * width * width / 2]; // black in the south, gray in the north
-            for (int k = 0; k < dots.Length; k++) dots[k] = k % 4 == 3 ? (byte)255 : k < dots.Length / 2 ? (byte)120 : (byte)0;
+            var dots = new byte[4 * width * width / 2]; // black in the south, gray in the north; and in a small picture the black is lost, as happens to thin strips of it
+            for (int k = 0; k < dots.Length; k++) dots[k] = k % 4 == 3 ? (byte)255 : k < dots.Length / 2 || width < 4096 ? (byte)120 : (byte)0;
             return MapPicture.FromBgra(dots, width, width / 2);
         });
         scene.Camera.Resize(900, 700);

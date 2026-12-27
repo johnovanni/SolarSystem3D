@@ -101,7 +101,12 @@ internal sealed class GlobeMaps
             try
             {
                 var read = _read(file, width);
-                if (findBlack) black = new(read.Levels[0], read.Width, read.Height, spec.FilledNorthOf, spec.PlainColor);
+                if (findBlack)
+                {
+                    // In a small picture of Ceres' map the thin black strips are averaged away: 5 parts in 100 of what is seen from the south are black then, and 13 in the full one.
+                    var whole = width < FullWidth && SmallWorlds.MapsById.ContainsKey(spec.BodyId) ? _read(file, FullWidth) : read;
+                    black = new(whole.Levels[0], whole.Width, whole.Height, spec.FilledNorthOf, spec.PlainColor);
+                }
                 map = read;
             }
             catch (Exception x) { Debug.WriteLine($"The map {file} ({width}) could not be read: {x}"); } // the globe stays as it is
