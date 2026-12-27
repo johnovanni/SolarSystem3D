@@ -61,6 +61,9 @@ Small things that the review found and that are left as they are for now:
 - All tests of both apps after this: 3,661 of 3,661 passed, in 24 minutes.
 - Left: the Moon's own line does not quite close on its far side (1.6% of the distance, SS-062), and outside the flyby the four small moons go round Pluto and not the common center (SS-061).
 
+- **Juno still said "Earth, October 9, 2013" just before Jupiter in July 2016** (2026-12-27, SS-063). Version 1.8.1 does the same when a mission is played from its launch: its messages fit the date only on a date set by hand, after a
+  craft button and in reverse. Now, also forward, the message of an event gives way to "Next: Arrival at Jupiter" once there was time to read it and the event is no longer near. All 53 missions were played through for it.
+
 ## Not checked
 
 - **The Mac.** Only Windows was tried here.

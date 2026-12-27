@@ -392,6 +392,9 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         var shown = new List<string>();
         missions.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(missions.Message)) shown.Add(missions.Message?.Title ?? "none"); };
         while (vm.Clock.IsRunning) vm.Clock.Advance(Frame);
+        // Between two events far apart the first gives way to "Next:" with the name of the second.
+        for (int k = 0; k + 1 < shown.Count; k++) if (shown[k].StartsWith("Next: ")) Assert.Equal("Next: " + shown[k + 1], shown[k]);
+        Assert.NotEqual(0, shown.RemoveAll(t => t.StartsWith("Next: ")));
         Assert.Equal([.. m.Events.Skip(1).Select(e => e.Name), "After the path ends"], shown);
         Assert.Equal(m.Events.Count - 1, scene.Asked.Count(a => a == "event"));
 
@@ -428,7 +431,7 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         Assert.Equal("Io", missions.Message!.Title);
     }
 
-    /// <summary>SS-050: the message about what comes next goes when the clock gets there, and the clock running does not change it before.</summary>
+    /// <summary>SS-050: the message about what comes next goes when the clock gets there. That of Jupiter gives way in its turn, when Io is nearer.</summary>
     [Fact]
     public void AfterADateSetByHandTheMessageSaysWhatComesNextUntilItComes()
     {
@@ -443,7 +446,7 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         missions.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(missions.Message)) shown.Add(missions.Message?.Title ?? "none"); };
         vm.Clock.IsRunning = true;
         while (vm.Clock.Utc < Named(Voyager1, "Io").Utc.AddMinutes(-30)) vm.Clock.Advance(Frame);
-        Assert.Equal(["Jupiter"], shown);
+        Assert.Equal(["Jupiter", "Next: Io"], shown);
 
         // By hand to the time between Jupiter and Io, and back again.
         vm.Clock.IsRunning = false;
@@ -451,6 +454,78 @@ public class MissionsViewModelTests(ITestOutputHelper output)
         Assert.Equal("Next: Io", missions.Message!.Title);
         vm.Clock.Utc = Named(Voyager1, "Jupiter").Utc.AddMinutes(10);
         Assert.Equal("Jupiter", missions.Message!.Title);
+    }
+
+    /// <summary>
+    /// The owner's find on Juno (2026-12-27): played forward, "Earth, October 9, 2013" still stood there in July 2016, seconds before Jupiter. Once there was time to read a message and its event is not near any more, it says what
+    /// comes next, as on a date set by hand.
+    /// </summary>
+    [Fact]
+    public void PlayedForwardAnEventsMessageGivesWayToWhatComesNext()
+    {
+        var juno = MissionCatalog.All.Single(m => m.Id == "juno");
+        var (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(juno);
+        var earth = Named(juno, "Earth");
+        while (vm.Clock.Utc < earth.Utc) vm.Clock.Advance(Frame);
+        Assert.Equal(MissionMessages.For(earth), missions.Message);
+        double seconds = 0;
+        while (missions.Message == MissionMessages.For(earth))
+        {
+            vm.Clock.Advance(Frame);
+            seconds += Frame.TotalSeconds;
+            Assert.True(seconds < 60, "the message stays");
+        }
+        output.WriteLine($"{seconds:0.0} s, {vm.Clock.Utc:u}");
+        Assert.InRange(seconds, MissionMessages.For(earth).ReadingSeconds - 0.1, 40);
+        var coming = new MissionMessage("Next: Arrival at Jupiter", "July 5, 2016, 02:30 UTC", "Latest event: Earth, October 9, 2013.");
+        Assert.Equal(coming, missions.Message);
+        while (vm.Clock.Utc < new DateTime(2016, 7, 5, 2, 29, 37, DateTimeKind.Utc)) vm.Clock.Advance(Frame);
+        Assert.Equal(coming, missions.Message);
+
+        // Closed, it stays closed until the next event.
+        missions.GoToEventCommand.Execute(earth);
+        missions.CloseMessageCommand.Execute(null);
+        while (vm.Clock.Utc < new DateTime(2016, 7, 5, 2, 29, 0, DateTimeKind.Utc))
+        {
+            vm.Clock.Advance(Frame);
+            Assert.Null(missions.Message);
+        }
+        while (vm.Clock.Utc < Named(juno, "Arrival at Jupiter").Utc) vm.Clock.Advance(Frame);
+        Assert.Equal("Arrival at Jupiter", missions.Message!.Title);
+    }
+
+    /// <summary>In every mission, played from its launch to its last event: no message is about an event long past once there was time to read it, and none is gone too soon to be read.</summary>
+    [Fact]
+    public void PlayedForwardEveryMessageFitsTheDate()
+    {
+        var hurried = new List<string>();
+        foreach (var m in MissionCatalog.All)
+        {
+            var (vm, missions, _, _) = Open();
+            missions.StartCommand.Execute(m);
+            const double step = 0.25;
+            double seconds = 0, old = 0;
+            var before = missions.Message;
+            for (int k = 0; k < 4 * 60 * 40 && vm.Clock.Utc < m.Events[^1].Utc; k++)
+            {
+                if (!vm.Clock.IsRunning) vm.Clock.IsRunning = true; // it stops a day after a landing
+                vm.Clock.Advance(TimeSpan.FromSeconds(step));
+                if (missions.Message != before)
+                {
+                    // An event soon after another one comes when it comes; but no message about what comes next cuts another short, nor flashes up for a moment.
+                    if (missions.Message is { } now && now.Title.StartsWith("Next: ") && before is not null && seconds < before.ReadingSeconds - step) hurried.Add($"{m.Name}: {before.Title} {seconds:0.0} s, then {now.Title}");
+                    if (before is not null && before.Title.StartsWith("Next: ") && seconds < 3) hurried.Add($"{m.Name}: {before.Title} for {seconds:0.0} s");
+                    (before, seconds) = (missions.Message, 0);
+                }
+                seconds += step;
+                var told = m.Events.FirstOrDefault(e => MissionMessages.For(e) == missions.Message);
+                bool past = told is not null && MissionMessages.At(m, told, vm.Clock.Utc) != missions.Message;
+                old = past ? old + step : 0;
+                Assert.True(old <= 25, $"{m.Name}, {vm.Clock.Utc:u}: {missions.Message}");
+            }
+        }
+        Assert.True(hurried.Count == 0, string.Join("\n", hurried));
     }
 
     /// <summary>

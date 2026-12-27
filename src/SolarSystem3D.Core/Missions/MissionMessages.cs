@@ -3,7 +3,7 @@ using AstroCore.Astronomy;
 
 namespace SolarSystem3D.Core.Missions;
 
-/// <summary>A message shown at the top of the view until the next event or until it is closed.</summary>
+/// <summary>A message shown at the top of the view, until another takes its place or until it is closed.</summary>
 /// <param name="DateText">The event's date, or empty for a message about a date outside the path.</param>
 public sealed record MissionMessage(string Title, string DateText, string Text)
 {

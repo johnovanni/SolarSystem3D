@@ -131,7 +131,7 @@ path it is drawn as seen from the Sun. Moon missions are always drawn as seen fr
 - Choosing any other speed turns Auto off. Outside a mission, Auto is not offered.
 
 ### 5.7 Messages
-- Each event shows a short written message at the top of the view. It stays until the next event or until it is closed.
+- Each event shows a short written message at the top of the view. It stays until it was read and its event is no longer near, and then says what comes next (changed 2026-12-27, SS-063; before, it stayed until the next event), or until it is closed.
 - If the clock goes before launch or after the mission's data ends, the marker is hidden and a message says why.
 
 ### 5.8 Facts

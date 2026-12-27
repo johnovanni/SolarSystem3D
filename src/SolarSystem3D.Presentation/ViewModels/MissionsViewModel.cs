@@ -56,7 +56,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private DateTime _lastUtc;
     private bool _wasAuto, _goingToEvent;
     private MissionEvent? _messageEvent; // what the message is about, unless it says why the craft is hidden
-    private double _backSeconds; // real seconds that the clock has run in reverse with the message of an event that is still to come
+    private double _toldSeconds; // real seconds that the clock has run with the message of an event
     private MissionCraft? _messageCraft; // the craft whose button was pressed for the message, until the next event; null for the whole mission's
     private MissionEvent? _closedEvent; // the event whose message the user closed, until another message of an event shows
     /// <summary>The clock stopped by itself a Mars day after a landing. The window gives the view the keyboard, so that the space bar plays.</summary>
@@ -148,7 +148,7 @@ public sealed partial class MissionsViewModel : ObservableObject
 
     private static string Named(MissionEventItem e) => $"{e.Name}, {e.Year}";
 
-    /// <summary>The message to show, or null for none. While the clock runs it stays until the next event or until it is closed.</summary>
+    /// <summary>The message to show, or null for none. While the clock runs, that of an event stays until there was time to read it and the event is no longer near; then it says what comes next.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CloseMessageCommand))]
     private MissionMessage? _message;
@@ -481,7 +481,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private bool HasMessage() => Message is not null;
 
     /// <summary>Any other message than the stop is not the stop. (The stop sets its flag after the message.)</summary>
-    partial void OnMessageChanged(MissionMessage? value) => _stopShown = false;
+    partial void OnMessageChanged(MissionMessage? value) => (_stopShown, _toldSeconds) = (false, 0);
 
     private void GoTo(MissionEvent e)
     {
@@ -585,7 +585,7 @@ public sealed partial class MissionsViewModel : ObservableObject
             else if (Message is not null && _messageCraft is not null && _messageCraft == Session.Following) ShowForCraft(_messageCraft);
             else if (Message is not null) ShowForDate(latest == _closedEvent ? null : latest);
         }
-        SayWhatComesInReverse(realSeconds);
+        SayWhatComes(realSeconds);
         if (stopped)
         {
             (Message, _messageEvent, _stopShown) = (MissionMessages.StoppedAfterLanding(GroundFacts.For(Session.Following!.Landing!), Events.Any(e => e.Utc > Clock.Utc)), null, true);
@@ -595,26 +595,35 @@ public sealed partial class MissionsViewModel : ObservableObject
         if (!Clock.IsMovingOn) Scene?.DateSet();
     }
 
+    /// <summary>A message that would be gone sooner than this, in real seconds, is not worth showing.</summary>
+    private const double NoticeSeconds = 4;
+
     /// <summary>
-    /// In reverse, the message of an event that the clock has gone back over is about something still to come. Once there was time to read it, it gives way to
-    /// one that says so, or that says why the craft is not shown.
+    /// While the clock runs, the message of an event gives way once there was time to read it: in reverse when the clock has gone back over the event, and forward when the event is no longer near (<see cref="MissionMessages.At"/>).
+    /// Then it says what comes next, or why the craft is not shown.
     /// </summary>
-    private void SayWhatComesInReverse(double realSeconds)
+    private void SayWhatComes(double realSeconds)
     {
-        if (!Clock.IsMovingOn || !Clock.IsReversed || Message is null || _messageEvent is not { } told || told.Utc <= Clock.Utc || Message != MissionMessages.For(told))
+        if (!Clock.IsMovingOn || Message is null || _messageEvent is not { } told || Message != MissionMessages.For(told) || (Clock.IsReversed && told.Utc <= Clock.Utc))
         {
-            _backSeconds = 0;
+            _toldSeconds = 0;
             return;
         }
-        _backSeconds += realSeconds;
-        if (_backSeconds < Message.ReadingSeconds) return;
-        (_backSeconds, _messageEvent, _messageCraft) = (0, null, null);
-        if (State is MissionState.Flying or MissionState.Landed)
+        _toldSeconds += realSeconds;
+        if (_toldSeconds < Message.ReadingSeconds) return;
+        bool toCome = told.Utc > Clock.Utc;
+        var coming = toCome ? null : MissionMessages.At(Current!, told, Clock.Utc, _messageCraft);
+        if (coming == Message) return; // still near
+        // The next message is about to come, of the next event or of the stop after a landing: another before it would only flash up.
+        double ahead = (Clock.AutoSecondsPerSecond ?? Clock.Rate.SecondsPerSecond) * NoticeSeconds;
+        if (!toCome && (_stopAt is { } stop && stop > Clock.Utc && (stop - Clock.Utc).TotalSeconds < ahead || Events.Any(e => e.Utc > Clock.Utc && (e.Utc - Clock.Utc).TotalSeconds < ahead))) return;
+        if (State is not (MissionState.Flying or MissionState.Landed)) (Message, _messageEvent, _messageCraft) = (MissionMessages.Hidden(Current!, Session.Following!, State, Clock.Utc), null, null);
+        else if (coming is not null) Message = coming;
+        else
         {
-            _messageEvent = EventIndex >= 0 ? Events[EventIndex] : null;
+            (_messageEvent, _messageCraft) = (EventIndex >= 0 ? Events[EventIndex] : null, null);
             Message = MissionMessages.Next(Current!, Events[EventIndex + 1], _messageEvent);
         }
-        else Message = MissionMessages.Hidden(Current!, Session.Following!, State, Clock.Utc);
     }
 
     /// <summary>The craft that is followed has sent its last data while it fell, into a planet with no ground.</summary>
@@ -623,7 +632,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     /// <summary>Shows the message of an event, or none for null.</summary>
     private void Show(MissionEvent? e)
     {
-        (_messageEvent, _messageCraft, _backSeconds) = (e, null, 0);
+        (_messageEvent, _messageCraft, _toldSeconds) = (e, null, 0);
         if (e is not null) _closedEvent = null;
         Message = e is null ? null : MissionMessages.For(e);
     }
