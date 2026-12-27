@@ -3,6 +3,7 @@ using AstroCore.Astronomy;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Orbits;
 using SolarSystem3D.Desktop.Scene;
@@ -204,6 +205,24 @@ public class SceneContentTests
                 double off = scene.Layers.Lines.Where(l => SceneContent.PartOf(l.Key) == Part.Moons).Min(l => Enumerable.Range(0, l.Value.Km.Count - 1).Min(i => Off(at - l.Value.Zero, l.Value.Km[i], l.Value.Km[i + 1])));
                 Assert.True(off < 0.0005 * (moon.Position - moon.Parent!.Position).Length * AuKm, $"{moon.Name} is {off:0} km from the nearest line");
             }
+        }
+    }
+
+    /// <summary>Over the first and last day of JPL's places a moon glides between them and the app's own orbit. For Phoebe those are 70% of its distance apart, so it leaves a line that was made some hours before.</summary>
+    [Fact]
+    public void AMoonStaysOnItsLineWhileItGlidesToJplsPlaces()
+    {
+        var (system, scene, _) = Load();
+        var phoebe = system.Find("Phoebe")!;
+        double start = PathData.Default.Track(609).Stretches[^1].Start;
+        LookAt(scene, system.Find("Saturn")!, 0.3);
+        for (int k = 0; k <= 24; k++)
+        {
+            scene.Update(start - 0.1 + 0.05 * k);
+            Assert.Contains(phoebe, scene.VisibleMoons);
+            var at = (phoebe.Position - scene.Origin!.Position) * AuKm;
+            double off = scene.Layers.Lines.Where(l => SceneContent.PartOf(l.Key) == Part.Moons).Min(l => Enumerable.Range(0, l.Value.Km.Count - 1).Min(i => Off(at - l.Value.Zero, l.Value.Km[i], l.Value.Km[i + 1])));
+            Assert.True(off < 0.0005 * (phoebe.Position - phoebe.Parent!.Position).Length * AuKm, $"{0.05 * k - 0.1:0.00} days: Phoebe is {off:0} km from the nearest line");
         }
     }
 

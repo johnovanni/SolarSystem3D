@@ -27,10 +27,13 @@ public static class OrbitLine
         var kepler = orbit as KeplerOrbit ?? (orbit as FlybyMoonOrbit)?.Outside as KeplerOrbit;
         // Plain loops: the lines of a hundred moons are made anew while the clock runs fast.
         int half = Math.Max(1, samples / 2);
+        // A moon's line is its orbit as it lies on the date; any other body's goes through the places where it is within half a period.
+        var at = kepler is null ? null : orbit is FlybyMoonOrbit moon ? moon.LineAt(jdTT) : kepler.LineAt(jdTT);
+        at ??= part => orbit.PositionAt(jdTT + period * part);
         if (kepler is not { IsClosed: true, Eccentricity: > Long })
         {
             var even = new Vector3d[2 * half + 1];
-            for (int k = -half; k <= half; k++) even[k + half] = orbit.PositionAt(jdTT + period / 2 * Cube(k, half));
+            for (int k = -half; k <= half; k++) even[k + half] = at(Cube(k, half) / 2);
             return even;
         }
 
@@ -54,7 +57,7 @@ public static class OrbitLine
             if (ahead - last < Same) continue;
             last = ahead;
             // From the eccentric anomaly to the date, by Kepler's equation; counted from the body's own place, so that it is exactly there.
-            places.Add(orbit.PositionAt(jdTT + (ahead - e * (Math.Sin(now + ahead) - sinNow)) / Math.Tau * period));
+            places.Add(at((ahead - e * (Math.Sin(now + ahead) - sinNow)) / Math.Tau));
         }
         return places;
     }

@@ -50,6 +50,17 @@ Small things that the review found and that are left as they are for now:
 - In a very low window the path gets at most half of the height under a message, not the 0.6 that a line of the code asks for.
 - Tests: the whole path is not checked against the cube and the corner buttons, and none loses the graphics card with a mission on.
 
+## Found by the owner
+
+- **Pluto's small moons on dented orbits** (2026-12-27, SS-060, New Horizons). Version 1.8.1 has the same. The line went through the places of a moon within half a turn before and after the date: JPL's for some days, then the
+  app's own, which do not meet; and JPL's are counted from Pluto, which itself swings 2,100 km about its common center with Charon. Now the line is the orbit that the moon is on at that date, from JPL's place and speed. For
+  the four small moons it is a circle about the common center of Pluto and Charon.
+- All 26 moons that JPL has near a flyby were checked: their lines are closed and within 0.3% of JPL's places (Hyperion 0.5%, Pluto's small moons 2%). Before, the gap was up to 19% of the distance (Hyperion).
+- The same gap was in the lines of 317 of the 460 moons on any day, mostly far ones whose orbits turn within a few dozen years. Those lines are closed too.
+- The second purple line near Pluto is right: it is Sedna's orbit, 940 AU away, behind Pluto by chance.
+- All tests of both apps after this: 3,661 of 3,661 passed, in 24 minutes.
+- Left: the Moon's own line does not quite close on its far side (1.6% of the distance, SS-062), and outside the flyby the four small moons go round Pluto and not the common center (SS-061).
+
 ## Not checked
 
 - **The Mac.** Only Windows was tried here.

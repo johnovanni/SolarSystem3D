@@ -80,7 +80,7 @@ public static class CatalogReader
                 Num(row, "epoch_jd", AstroTime.J2000), frame, planeName, calibrated ? nFit : null);
             // The moons the Voyagers passed are where JPL has them during the flybys.
             if (int.TryParse(id, NumberStyles.None, Inv, out int naifId) && PathData.Default.Contains(naifId))
-                orbit = new FlybyMoonOrbit(PathData.Default.Track(naifId), orbit);
+                orbit = new FlybyMoonOrbit(PathData.Default.Track(naifId), orbit, MoonPull.On(parent.Name, naifId));
 
             // "~9" is a size reckoned from the moon's brightness.
             bool estimate = row.GetValueOrDefault("radius_km", "").StartsWith('~');

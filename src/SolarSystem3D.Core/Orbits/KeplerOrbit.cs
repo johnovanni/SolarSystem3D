@@ -122,6 +122,22 @@ public sealed class KeplerOrbit : IOrbitModel
         return RotationAt(jdTT) * new Vector3d(x, y, 0);
     }
 
+    /// <summary>
+    /// The orbit as it lies on a date: the place after a part of a turn from where the body is then. Null for an orbit that does not turn, whose places are the same on every date. One that turns does not come back to where it
+    /// began, and the line of its places would have a gap.
+    /// </summary>
+    internal Func<double, Vector3d>? LineAt(double jdTT)
+    {
+        if (_cachedRotation.HasValue || !IsClosed) return null;
+        var rot = RotationAt(jdTT);
+        double now = MeanAnomalyAtEpoch + MeanMotion * (jdTT - Epoch);
+        return part =>
+        {
+            var (x, y) = Conic.PlanePositionFromMeanAnomaly(SemiMajorAxis, Eccentricity, now + Math.Tau * part);
+            return rot * new Vector3d(x, y, 0);
+        };
+    }
+
     public IReadOnlyList<Vector3d> SamplePath(double jdTT, int segments, double maxRadiusAu)
     {
         var rot = RotationAt(jdTT);
