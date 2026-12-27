@@ -43,14 +43,38 @@ public sealed class LinePainter : IPainter
     /// <param name="opacity">From 0 to 1.</param>
     public void Set(int id, IReadOnlyList<Vector3d> km, Rgb color, double width, double opacity)
     {
-        if (!_lines.TryGetValue(id, out var line) || line.Places.Length < km.Count)
-        {
-            _lines[id] = line = new() { Places = new (Vector4, Vector4)[km.Count], Zero = line?.Zero ?? Vector3d.Zero };
-            _anew = true;
-        }
+        var line = Room(id, km.Count, grows: false);
         for (int k = 0; k < km.Count; k++) line.Places[k] = Frame.Split(km[k], 0, k == km.Count - 1 ? 1 : 0);
-        for (int k = km.Count; k < line.Places.Length; k++) line.Places[k] = (Vector4.Zero, new(0, 0, 0, 1)); // nothing
-        (line.Count, line.Color, line.Width, line.Opacity, line.Sent) = (km.Count, color, width, opacity, false);
+        Fill(line, km.Count, color, width, opacity);
+    }
+
+    /// <summary>A line of pieces: pairs of ends. Pieces that meet are joined. It may grow in every picture: it has room for more.</summary>
+    public void SetPieces(int id, IReadOnlyList<Vector3d> pairs, Rgb color, double width, double opacity)
+    {
+        if (pairs.Count % 2 != 0) throw new ArgumentException("Every piece has two ends.", nameof(pairs));
+        int count = 0;
+        for (int k = 0; k < pairs.Count; k += 2) count += k > 0 && pairs[k] == pairs[k - 1] ? 1 : 2;
+        var line = Room(id, count, grows: true);
+        int at = 0;
+        for (int k = 0; k < pairs.Count; k += 2)
+        {
+            if (k == 0 || pairs[k] != pairs[k - 1]) line.Places[at++] = Frame.Split(pairs[k], 0, 0);
+            line.Places[at++] = Frame.Split(pairs[k + 1], 0, k + 2 < pairs.Count && pairs[k + 2] == pairs[k + 1] ? 0 : 1);
+        }
+        Fill(line, count, color, width, opacity);
+    }
+
+    private Line Room(int id, int count, bool grows)
+    {
+        if (_lines.TryGetValue(id, out var line) && line.Places.Length >= count) return line;
+        _anew = true;
+        return _lines[id] = new() { Places = new (Vector4, Vector4)[grows ? Math.Max(64, count + count / 2) : count], Zero = line?.Zero ?? Vector3d.Zero };
+    }
+
+    private static void Fill(Line line, int count, Rgb color, double width, double opacity)
+    {
+        for (int k = count; k < line.Places.Length; k++) line.Places[k] = (Vector4.Zero, new(0, 0, 0, 1)); // nothing
+        (line.Count, line.Color, line.Width, line.Opacity, line.Sent) = (count, color, width, opacity, false);
     }
 
     /// <summary>Another color, width or opacity for a line that is there.</summary>
@@ -60,6 +84,9 @@ public sealed class LinePainter : IPainter
     public void Place(int id, Vector3d zeroKm) { if (_lines.TryGetValue(id, out var line)) line.Zero = zeroKm; }
 
     public void Remove(int id) => _anew |= _lines.Remove(id);
+
+    /// <summary>How often all the lines were sent to the card together.</summary>
+    internal int LaidOut { get; private set; }
 
     public void Draw(Frame frame)
     {
@@ -83,6 +110,7 @@ public sealed class LinePainter : IPainter
         if (_anew)
         {
             _anew = false;
+            LaidOut++;
             _count = _lines.Values.Sum(l => l.Places.Length);
             if (_count == 0) return;
             if (_count > _room || _lines.Count > _roomForLines)

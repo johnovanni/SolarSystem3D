@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
+             xmlns:views="clr-namespace:SolarSystem3D.Desktop.Views"
+             x:Class="SolarSystem3D.Desktop.Views.MissionsPanel" x:DataType="vm:MissionsViewModel" AutomationProperties.Name="Missions">
+  <UserControl.Styles><StyleInclude Source="/Views/MissionStyles.axaml" /></UserControl.Styles>
+  <ScrollViewer x:Name="Scroll">
+    <StackPanel Margin="10,8,14,12">
+      <TextBlock Classes="heading" Text="Find a mission" Margin="0,0,0,4" />
+      <TextBox x:Name="FindBox" Text="{Binding FindText, Mode=TwoWay}" FontSize="14" AutomationProperties.Name="Find a mission" AutomationProperties.HelpText="Type a name or a place, such as Saturn." />
+      <TextBlock Classes="mission" Text="Type a name or a place, such as Saturn." Margin="0,4,0,0" />
+
+      <TextBlock x:Name="Nothing" Classes="mission" Text="{Binding NothingFound}" Margin="0,16,0,0" IsVisible="{Binding NothingFound, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Polite" />
+      <ItemsControl x:Name="Groups" ItemsSource="{Binding Groups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:MissionGroup">
+            <StackPanel>
+              <TextBlock Classes="heading" Text="{Binding Name}" Margin="0,16,0,4" />
+              <ItemsControl ItemsSource="{Binding Missions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MissionItem">
+                    <Button Classes="mission" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,3" CommandParameter="{Binding Mission}"
+                            Command="{Binding $parent[views:MissionsPanel].((vm:MissionsViewModel)DataContext).StartCommand}" AutomationProperties.Name="{Binding SpokenName}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Mission.Name}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Mission.FlownBy}" TextWrapping="Wrap" />
+                        <TextBlock Text="✓ Showing now" FontWeight="SemiBold" Foreground="{StaticResource MissionBrush}" IsVisible="{Binding IsOn}" />
+                        <TextBlock Text="{Binding Comes}" IsVisible="{Binding !IsReady}" />
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Classes="heading" Text="The spacecraft's path" Margin="0,20,0,4" />
+      <StackPanel Orientation="Horizontal" Margin="0,2" Spacing="12">
+        <Line EndPoint="52,0" Stroke="{StaticResource MissionBrush}" StrokeThickness="3" VerticalAlignment="Center" Width="52" />
+        <TextBlock Classes="mission" Text="Tracked" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Margin="0,2" Spacing="12">
+        <Line EndPoint="52,0" Stroke="{StaticResource MissionBrush}" StrokeThickness="3" StrokeDashArray="4,2.2" VerticalAlignment="Center" Width="52" />
+        <TextBlock Classes="mission" Text="Not tracked" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

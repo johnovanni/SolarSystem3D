@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
+             xmlns:views="clr-namespace:SolarSystem3D.Desktop.Views"
+             x:Class="SolarSystem3D.Desktop.Views.CraftPanel" x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="/Views/MissionStyles.axaml" />
+    <Style Selector="UniformGrid Button.mission"><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="VerticalAlignment" Value="Stretch" /><Setter Property="Padding" Value="4,5" /></Style>
+  </UserControl.Styles>
+  <!-- What the panel on the right shows about the spacecraft, under its name. -->
+  <StackPanel>
+    <TextBlock Classes="mission" Text="{Binding SelectedType}" Margin="0,2,0,8" />
+    <!-- A mission with two craft: a button for each, the one followed as a view that is on. One that cannot be followed is gray, and why is said under them. -->
+    <ItemsControl x:Name="CraftButtons" ItemsSource="{Binding Missions.CraftChoices}" Margin="-3,0" IsVisible="{Binding Missions.HasCraftChoices}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:CraftChoice">
+          <Button Classes="mission" Classes.on="{Binding IsFollowed}" AutomationProperties.Name="{Binding SpokenName}" CommandParameter="{Binding Craft}"
+                  Command="{Binding $parent[views:CraftPanel].((vm:MainViewModel)DataContext).Missions.FollowCraftCommand}">
+            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" TextAlignment="Center" />
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock x:Name="WhyNot" Classes="mission" Text="{Binding Missions.CraftNote}" Margin="0,2,0,6" IsVisible="{Binding Missions.CraftNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <!-- Pressing a view that is on brings the camera back to it. -->
+    <UniformGrid x:Name="ViewButtons" Columns="2" Margin="-3,0">
+      <Button x:Name="RideButton" Classes="mission" Classes.on="{Binding Missions.IsRideAlong}" Command="{Binding Missions.RideAlongCommand}" />
+      <Button x:Name="PathButton" Classes="mission" Classes.on="{Binding Missions.IsWholePath}" Command="{Binding Missions.WholePathCommand}" />
+      <Button x:Name="LeaveButton" Classes="mission" Content="Leave mission" Command="{Binding Missions.LeaveCommand}" />
+      <!-- Only while a moon with a map is near. -->
+      <Button x:Name="CloseUpButton" Classes="mission" Command="{Binding Missions.CloseUpCommand}" IsVisible="{Binding Missions.HasCloseUp}" AutomationProperties.Name="{Binding Missions.CloseUpText}">
+        <TextBlock Text="{Binding Missions.CloseUpText}" TextWrapping="Wrap" TextAlignment="Center" />
+      </Button>
+    </UniformGrid>
+    <ItemsControl x:Name="Rows" ItemsSource="{Binding InfoRows}" Margin="0,10,0,0">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:InfoRow">
+          <Grid ColumnDefinitions="118,*" Margin="0,4">
+            <TextBlock Classes="mission" Text="{Binding Label}" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0" />
+            <TextBlock Grid.Column="1" Classes="mission" Text="{Binding Value}" />
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Classes="heading" Text="Keys during a mission" Margin="0,16,0,4" />
+    <TextBlock x:Name="KeysText" Classes="mission" />
+  </StackPanel>
+</UserControl>

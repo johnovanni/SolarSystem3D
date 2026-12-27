@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia;
 using AstroCore.Astronomy;
+using SolarSystem3D.App.Missions;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
@@ -41,6 +42,7 @@ internal sealed class SceneController
     public SceneController(MainViewModel vm, SceneContent scene)
     {
         (_vm, _scene) = (vm, scene);
+        Missions = new(new MissionStage(this, scene), vm);
         vm.FocusRequested += (_, body) => Focus(body);
         vm.ResetViewRequested += (_, _) => ResetView();
         vm.CatalogsReloadRequested += async (_, _) => await ReloadSmallBodiesAsync();
@@ -48,11 +50,26 @@ internal sealed class SceneController
         vm.Clock.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.Clock.Utc) && !vm.Clock.IsMovingOn) ResetLapse(); };
     }
 
+    /// <summary>The camera while a mission is on.</summary>
+    internal MissionCamera Missions { get; }
+
+    /// <summary>How much lower than usual the messages of a mission are, for the two buttons above them.</summary>
+    internal double MessageTop { get; set; }
+
     /// <summary>The user did something with the view: what, and whether it is of a kind that comes many times a second.</summary>
     internal event Action<string, bool>? Did;
 
     /// <summary>The camera moves by itself: it flies, zooms or turns on.</summary>
-    public bool IsMoving => _flight is not null || _zoom is not null || _turnX != 0 || _turnY != 0;
+    public bool IsMoving => IsOnItsWay || _turnX != 0 || _turnY != 0 || Missions.IsFlying;
+
+    /// <summary>It flies or zooms to a place that this app chose, and not the camera of the missions.</summary>
+    internal bool IsOnItsWay => _flight is not null || _zoom is not null;
+
+    /// <summary>Where it will be then, or is.</summary>
+    internal ViewPose WhereItGoes => _flight is not null ? _flightEnd : _zoom is { } zoom ? _scene.Camera.Pose with { DistanceKm = zoom.To } : _scene.Camera.Pose;
+
+    /// <summary>What the next turn of the wheel makes the middle of things.</summary>
+    internal CelestialBody? ZoomToward { get => _zoomToward; set => _zoomToward = value; }
 
     /// <summary>The work for a picture in ms, on average since this was last asked.</summary>
     public double TakeWork()
@@ -66,7 +83,7 @@ internal sealed class SceneController
     {
         if (e.PropertyName != nameof(MainViewModel.SelectedBody)) return;
         _scene.Selected = _vm.SelectedBody;
-        if (_zoomToward != _vm.SelectedBody) _zoomToward = null;
+        _zoomToward = _vm.SelectedBody;
     }
 
     // ------------------------------------------------------------------ loading
@@ -102,15 +119,25 @@ internal sealed class SceneController
             return (read, CatalogReader.ReadComets(rc));
         });
         if (_vm.SelectedBody is Asteroid or Comet) _vm.SelectedBody = null;
-        system.ReplaceSmallBodies(asteroids.Cast<CelestialBody>().Concat(comets));
+        ReplaceSmallBodies(asteroids.Cast<CelestialBody>().Concat(comets));
+        _vm.CatalogStatus = $"{system.Moons.Count():N0} moons, {system.DwarfPlanets.Count()} dwarf planets, {asteroids.Count:N0} asteroids, {comets.Count:N0} comets" +
+                            (store.HasDownloadedCopy(CatalogStore.AsteroidsFile) ? "  (downloaded from JPL)" : "  (built-in snapshot)");
+    }
+
+    /// <summary>
+    /// Puts other asteroids and comets in place of those there are. A view centered on one of them goes on with the new one in its place, as the old one no longer moves with the clock, or goes back to
+    /// the Sun if there is none.
+    /// </summary>
+    internal void ReplaceSmallBodies(IEnumerable<CelestialBody> bodies)
+    {
+        var system = _scene.System!;
+        system.ReplaceSmallBodies(bodies);
         _vm.SearchAgain();
         if (_zoomToward is Asteroid or Comet) _zoomToward = system.Current(_zoomToward);
         bool gone = _scene.Origin is Asteroid or Comet && system.Current(_scene.Origin) is null;
         _scene.Attach(system);
         _vm.FocusName = _scene.Origin!.Name; // the new catalog can have another name for it
         if (gone) ResetView();
-        _vm.CatalogStatus = $"{system.Moons.Count():N0} moons, {system.DwarfPlanets.Count()} dwarf planets, {asteroids.Count:N0} asteroids, {comets.Count:N0} comets" +
-                            (store.HasDownloadedCopy(CatalogStore.AsteroidsFile) ? "  (downloaded from JPL)" : "  (built-in snapshot)");
     }
 
     // ------------------------------------------------------------------ each picture
@@ -121,28 +148,41 @@ internal sealed class SceneController
         if (_scene.System is null) return;
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
         double seconds = Math.Min(since.TotalSeconds, LongestStep);
-        _vm.Clock.Advance(TimeSpan.FromSeconds(seconds));
-        AdvanceLapse(seconds);
+        if (!Missions.ClockWaits)
+        {
+            var state = _vm.Missions.State;
+            _vm.Clock.Advance(TimeSpan.FromSeconds(seconds));
+            if (_vm.Missions.State != state) Missions.StateChangedByItself();
+        }
+        _lapse.Pass(seconds);
+        AdvanceLapse();
         MoveCamera(seconds);
-        _scene.Update(_vm.Clock.JulianDateTT);
+        UpdateBodies();
+        Missions.FollowClock();
+        Missions.Move(seconds, bodiesMoved: true);
+        Missions.KeepAboveGround();
+        _scene.Update();
         var drawn = (_scene.Origin, _scene.Camera.RadiusKm);
         // A body that is made larger pushes the camera before it: as far as the wheel lets it come, which is outside its equator and outside Earth's air.
         if (_flight is null && (drawn.Origin == _drawn.Body && drawn.RadiusKm > _drawn.RadiusKm || _scene.Camera.DistanceKm < 1.0001 * drawn.RadiusKm) && _scene.Camera.DistanceKm < ClosestKm)
         {
             _scene.Camera.DistanceKm = ClosestKm;
-            _scene.Update(_vm.Clock.JulianDateTT);
+            _scene.Update();
         }
         _drawn = drawn;
         _pictureTime += since.TotalSeconds;
-        _vm.Missions.MapNote = _scene.BlackAreasInView?.MissingNote ?? "";
+        Missions.NotePath();
         _vm.Missions.RingNote = _ringNote.At(_scene.RingNote, _pictureTime, NotesAtOnce);
         _vm.Missions.ShapeNote = _shapeNote.At(_scene.ShapeNote, _pictureTime, NotesAtOnce);
-        _vm.Missions.LapseNote = _scene.Shapes.Any(s => s.World.Id == _lapse.WorldId) ? _lapse.Note : ""; // not about the turns of a world that is only a dot
+        _vm.Missions.LapseNote = _lapse.Note;
         _vm.SetSunPicture(_scene.Sun.Status, _scene.Sun.Credit);
         UpdateStatus();
         _worked += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         _frames++;
     }
+
+    /// <summary>Moves the bodies to the clock's date.</summary>
+    internal void UpdateBodies() => _scene.MoveBodies(_vm.Clock.JulianDateTT);
 
     private void MoveCamera(double seconds)
     {
@@ -200,28 +240,31 @@ internal sealed class SceneController
     /// <summary>For a picture that is saved: what has to be said is there from the first moment.</summary>
     internal bool NotesAtOnce { get; set; }
 
-    // ------------------------------------------------------------------ the time lapse of a small world
+    // ------------------------------------------------------------------ the time lapse
 
-    /// <summary>Holds the small world in the middle still while the clock runs too fast to show its turns.</summary>
-    private readonly TimeLapse _lapse = new();
+    /// <summary>Holds a small world still, or the craft that go round it, while the clock runs too fast to show their turns.</summary>
+    private readonly SceneLapse _lapse = new();
 
-    /// <summary>A date was set: the world is shown turned as it was then, with nothing to make up for.</summary>
+    /// <summary>A date was set: everything is shown where it was then, with nothing to make up for.</summary>
     internal void ResetLapse()
     {
-        _lapse.Reset();
-        _scene.HeldWorlds = [];
+        _lapse.Reset(_scene.System);
+        _scene.HeldWorlds = _lapse.Held;
     }
 
-    private void AdvanceLapse(double seconds)
+    private void AdvanceLapse()
     {
-        var clock = _vm.Clock;
-        double jd = clock.JulianDateTT, rate = clock.IsRunning ? (clock.AutoSecondsPerSecond ?? clock.Rate.SecondsPerSecond) * (clock.IsReversed ? -1 : 1) : 0;
-        // Not a moon: that keeps one face to its planet while it goes round.
-        var world = SmallWorldCatalog.TryGet(_scene.Origin!.Id, out var found) && found.TrackId is not null ? found : null;
-        _lapse.Advance(jd, rate, seconds, null, world);
-        double shown = _lapse.WorldJd(jd);
-        var axes = _lapse.WorldAxes(jd);
-        _scene.HeldWorlds = world is not null && (shown != jd || axes is not null) ? [(world.Id, LandingSite.UtcOf(shown), axes)] : [];
+        _lapse.Advance(_scene.System!, _vm.Clock, Missions.ClockWaits, _scene.Origin, body => _scene.Shapes.Any(s => s.Body == body));
+        _scene.HeldWorlds = _lapse.Held;
+    }
+
+    /// <summary>The picture of this moment, with everything that is said about it, without moving anything on.</summary>
+    internal void RefreshNow()
+    {
+        UpdateBodies();
+        _scene.Update();
+        Missions.NotePath();
+        (_vm.Missions.RingNote, _vm.Missions.ShapeNote) = (_scene.RingNote, _scene.ShapeNote);
     }
 
     private void UpdateStatus()
@@ -264,6 +307,7 @@ internal sealed class SceneController
         if (notches == 0 || _scene.System is null) return;
         Did?.Invoke(notches > 0 ? "nearer" : "farther", true);
         var camera = _scene.Camera;
+        if (_zoomToward is Spacecraft { HasPosition: false }) _zoomToward = null; // it is hidden, so there is nothing to go to
         if (_zoomToward is { } body && body != _scene.Origin)
         {
             MakeOrigin(body);
@@ -271,6 +315,8 @@ internal sealed class SceneController
             return;
         }
         _zoomToward = null;
+        if (Missions.ZoomFlight((int)Math.Round(notches * 120, MidpointRounding.AwayFromZero), ClosestKm / AuKm)) return;
+        Missions.HandOver();
         if (_flight is not null)
         {
             FlyTo(_flightEnd with { DistanceKm = Nearer(_flightEnd.DistanceKm, notches) }, Math.Max(ZoomSeconds, FlySeconds / 2), atFullSpeed: true);
@@ -285,7 +331,7 @@ internal sealed class SceneController
     {
         if (!(factor > 0) || _scene.System is null) return;
         Did?.Invoke("two fingers", true);
-        Freeze();
+        Take();
         _scene.Camera.DistanceKm = Nearer(_scene.Camera.DistanceKm, Math.Log(factor) / Math.Log(WheelZoom.StepFactor));
     }
 
@@ -295,7 +341,7 @@ internal sealed class SceneController
         return ground + WheelZoom.NewDistance(distance - ground, (int)Math.Round(notches * 120, MidpointRounding.AwayFromZero), ClosestKm - ground, WheelZoom.MaxDistanceAu * AuKm - ground);
     }
 
-    private double ClosestKm => Math.Max(_scene.DrawnRadius(_scene.Origin!) * ClosestInRadii, 1e-3);
+    private double ClosestKm => _scene.Origin is Spacecraft craft ? Missions.ClosestToCraftAu(craft) * AuKm : Math.Max(_scene.DrawnRadius(_scene.Origin!) * ClosestInRadii, 1e-3);
 
     // ------------------------------------------------------------------ drags and keys
 
@@ -303,7 +349,7 @@ internal sealed class SceneController
     public void Turn(double dx, double dy)
     {
         Did?.Invoke("turn", true);
-        Freeze();
+        Take();
         TurnBy(dx, dy);
     }
 
@@ -319,6 +365,7 @@ internal sealed class SceneController
     public void TurnOn(double x, double y)
     {
         Did?.Invoke("turn on", true);
+        Missions.HandOver();
         _flight = null;
         (_turnX, _turnY) = (_turnX + x, _turnY + y);
     }
@@ -327,8 +374,19 @@ internal sealed class SceneController
     public void Slide(double dx, double dy)
     {
         Did?.Invoke("slide", true);
-        Freeze();
+        Take();
         _scene.Camera.Slide(dx * _scene.DotsPerPixel, dy * _scene.DotsPerPixel);
+    }
+
+    /// <summary>A button or a finger is down in the view, or none any more. The camera of a mission waits meanwhile: this can be a click or a drag.</summary>
+    public void Press() => Missions.Press();
+    public void Release() => Missions.Release();
+
+    /// <summary>The camera is the user's.</summary>
+    private void Take()
+    {
+        Freeze();
+        Missions.HandOver();
     }
 
     /// <summary>Stops where the camera is now.</summary>
@@ -343,7 +401,12 @@ internal sealed class SceneController
     /// <summary>Puts a body in the middle and flies to where it is seen well.</summary>
     public void Focus(CelestialBody body)
     {
-        if (_scene.System is null || body is Spacecraft) return;
+        if (_scene.System is null) return;
+        if (body is Spacecraft)
+        {
+            _vm.Missions.RideAlongCommand.Execute(null); // its own view, which also knows where to look while it is hidden
+            return;
+        }
         Did?.Invoke($"fly to {body.Name}", false);
         MakeOrigin(body);
         FlyTo(StraightAt(ViewingDistanceKm(body)), FlySeconds);
@@ -369,7 +432,7 @@ internal sealed class SceneController
         ViewPose From(Vector3d way) => ViewPose.At(Math.Abs(way.Z) > 0.5 ? now.Longitude : Math.Atan2(way.Y, way.X) * 180 / Math.PI, Math.Asin(way.Z) * 180 / Math.PI, distance);
         var end = From(side);
         if (IsThere(now, end)) end = From(-side);
-        Freeze();
+        Take();
         FlyTo(end, FlySeconds);
 
         static bool IsThere(ViewPose a, ViewPose b) =>
@@ -405,10 +468,20 @@ internal sealed class SceneController
 
     private void MakeOrigin(CelestialBody body)
     {
-        Freeze();
         _zoomToward = null;
+        Missions.CenteredByUser(body);
+        CenterOn(body);
+    }
+
+    /// <summary>Puts a body in the middle. Nothing visibly moves; a move of the camera that is still going on stops.</summary>
+    /// <param name="update">False leaves the bodies where they were last, though the clock may have moved on.</param>
+    internal void CenterOn(CelestialBody body, bool update = true)
+    {
+        Freeze();
         _scene.SetOrigin(body);
         _vm.FocusName = body.Name;
+        Missions.ChooseFrame();
+        if (update) UpdateBodies();
     }
 
     /// <summary>From the side where one looks from now, straight at the body in the middle.</summary>
@@ -418,6 +491,17 @@ internal sealed class SceneController
         var from = -camera.LookKm;
         bool above = Math.Abs(from.X) + Math.Abs(from.Y) < 1e-9; // then any longitude would do
         return ViewPose.At(above ? camera.Longitude : Math.Atan2(from.Y, from.X) * 180 / Math.PI, Math.Asin(Math.Clamp(from.Z, -1, 1)) * 180 / Math.PI, distanceKm);
+    }
+
+    /// <summary>The same to a view given in AU.</summary>
+    internal void FlyTo(CameraPose end, double seconds)
+    {
+        var camera = _scene.Camera;
+        var now = camera.Pose;
+        camera.Place(end.Position * AuKm, end.Look, end.Up);
+        var there = camera.Pose;
+        camera.Pose = now;
+        FlyTo(there, seconds);
     }
 
     private void FlyTo(ViewPose end, double seconds, bool atFullSpeed = false)

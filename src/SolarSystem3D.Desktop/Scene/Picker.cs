@@ -7,10 +7,15 @@ namespace SolarSystem3D.Desktop.Scene;
 /// <summary>Finds the body that a click means.</summary>
 internal static class Picker
 {
+    /// <summary>Just over the ring of a spacecraft's mark.</summary>
+    private const double OnTheMark = 10;
+
     /// <summary>The body drawn nearest to a place in the view (in units of the window), or null. What is behind the globe that is clicked on is not meant.</summary>
     public static CelestialBody? At(SceneContent scene, Point click)
     {
         if (scene.System is not { } system) return null;
+        // The mark of a spacecraft is drawn over everything, so a click on it means the craft, also in front of a planet.
+        if (scene.Mission.Marks().Craft is { } mark && (mark.X - click.X) * (mark.X - click.X) + (mark.Y - click.Y) * (mark.Y - click.Y) <= OnTheMark * OnTheMark) return system.Craft;
         scene.UpdateSmallBodies(); // the card moves their dots: Core's places can be old
         var camera = scene.Camera;
         var (options, scale, eye) = (scene.Options, scene.DotsPerPixel, camera.EyeKm);
@@ -39,6 +44,7 @@ internal static class Picker
         foreach (var p in system.Planets) Consider(p, 14, 0);
         if (options.ShowDwarfPlanets) foreach (var d in system.DwarfPlanets) Consider(d, 12, 1);
         foreach (var m in scene.VisibleMoons) Consider(m, 10, 2);
+        foreach (var body in scene.ShownApart) Consider(body, 10, 2);
         if (scene.Origin is Asteroid or Comet) Consider(scene.Origin, 10, 2);
         if (options.ShowComets) foreach (var c in system.Comets) if (c.HasDot(scene.JdTT)) Consider(c, 7, 4);
         if (options.ShowAsteroids) foreach (var a in scene.AsteroidsByBrightness) Consider(a, 7, 5);

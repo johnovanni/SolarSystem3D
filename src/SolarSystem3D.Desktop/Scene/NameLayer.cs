@@ -6,6 +6,7 @@ using AstroCore.Astronomy;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.SmallWorlds;
 using SolarSystem3D.Core.Viewing;
 using CoreRgb = SolarSystem3D.Core.Viewing.Rgb;
@@ -14,24 +15,27 @@ namespace SolarSystem3D.Desktop.Scene;
 
 /// <summary>A name in the view, in units of the window.</summary>
 /// <param name="Dot">For a place on a globe: where it is. It has a dot there, and its name a dark ground, so that it can be read on any map.</param>
-internal readonly record struct Name(string Text, Rect Place, CoreRgb Color, double Size, Point? Dot = null);
+/// <param name="IsBacked">The name of a spacecraft: it has a dark ground too.</param>
+internal readonly record struct Name(string Text, Rect Place, CoreRgb Color, double Size, Point? Dot = null, bool IsBacked = false);
 
 /// <summary>The names over the picture and the ring round the selected body. Mouse and touch go through it.</summary>
 internal sealed class NameLayer : Control
 {
     private const double AuKm = GlobeGeometry.AuKm;
-    /// <summary>A ball smaller than this hides no names.</summary>
-    private const double HidesFrom = 3;
     private const double Gap = 6, RingSize = 22, RingWidth = 1.5;
     /// <summary>Of places on globes: the dark ground goes beyond the letters by this, and the dot has a dark rim.</summary>
     private const double PadX = 3, PadY = 1, DotSize = 3, RimSize = 5.5, DotLift = 1.001;
     private static readonly IBrush Ground = new ImmutableSolidColorBrush(Color.FromArgb(170, 8, 12, 20)), Rim = new ImmutableSolidColorBrush(Color.FromRgb(8, 12, 20));
+    private static readonly IPen WhitePen = new ImmutablePen(Brushes.White.ToImmutable(), 2);
+    /// <summary>The mark of the craft that is followed is a white dot in a ring, that of another a smaller ring.</summary>
+    private const double CraftRing = 16, CraftDot = 7, OtherRing = 12, CraftNameSize = 14;
     private const int MostAsteroids = 40, MostComets = 30, AsteroidsToTry = 5000;
 
     private readonly SceneContent _scene;
     private readonly Dictionary<(string, double, CoreRgb), FormattedText> _texts = [];
     private IReadOnlyList<Name> _names = [];
     private Point? _selection;
+    private MissionMarks _marks = new(null, []);
 
     public NameLayer(SceneContent scene) => (_scene, IsHitTestVisible, ClipToBounds) = (scene, false, true);
 
@@ -45,21 +49,31 @@ internal sealed class NameLayer : Control
         if (_texts.Count > 2000) _texts.Clear();
         _names = Place(_scene, (text, size) => { var t = Text(text, size, default); return new(t.Width, t.Height); }, out var without);
         WithoutNames = without;
+        _marks = _scene.Mission.Marks();
         _selection = SelectionPlace(_scene);
         InvalidateVisual();
     }
 
     public override void Render(DrawingContext context)
     {
+        foreach (var (_, place) in _marks.Others) context.DrawEllipse(Ground, WhitePen, place, (OtherRing - 2) / 2, (OtherRing - 2) / 2);
+        if (_marks.Craft is { } craft)
+        {
+            context.DrawEllipse(Ground, WhitePen, craft, (CraftRing - 2) / 2, (CraftRing - 2) / 2);
+            context.DrawEllipse(Brushes.White, null, craft, CraftDot / 2, CraftDot / 2);
+        }
         if (_selection is { } at)
             context.DrawEllipse(null, new Pen(new SolidColorBrush(ToAvalonia(Palette.Selection)), RingWidth), at, (RingSize - RingWidth) / 2, (RingSize - RingWidth) / 2);
         foreach (var name in _names)
         {
             var text = Text(name.Text, name.Size, name.Color);
-            if (name.Dot is not { } dot) { context.DrawText(text, name.Place.Position); continue; }
-            context.DrawEllipse(Rim, null, dot, RimSize / 2, RimSize / 2);
-            context.DrawEllipse(new SolidColorBrush(ToAvalonia(name.Color)), null, dot, DotSize / 2, DotSize / 2);
-            context.FillRectangle(Ground, name.Place);
+            if (name.Dot is null && !name.IsBacked) { context.DrawText(text, name.Place.Position); continue; }
+            if (name.Dot is { } dot)
+            {
+                context.DrawEllipse(Rim, null, dot, RimSize / 2, RimSize / 2);
+                context.DrawEllipse(new SolidColorBrush(ToAvalonia(name.Color)), null, dot, DotSize / 2, DotSize / 2);
+            }
+            context.FillRectangle(Ground, name.Place, name.IsBacked ? 3 : 0);
             context.DrawText(text, name.Place.Position + new Point(PadX, PadY));
         }
     }
@@ -76,13 +90,18 @@ internal sealed class NameLayer : Control
     // ------------------------------------------------------------------ where they go
 
     /// <summary>Where the ring round the selected body is, or null: nothing is selected, or it is out of view or behind a ball.</summary>
-    public static Point? SelectionPlace(SceneContent scene) => scene.Selected is { } body && scene.System is not null ? new View(scene).Visible(scene.At(body), 20) : null;
+    public static Point? SelectionPlace(SceneContent scene) => scene switch
+    {
+        { System: null } or { Selected: null } => null,
+        { Selected: Spacecraft craft } => craft == scene.System.Craft ? scene.Mission.Marks().Craft : null,
+        _ => new Sight(scene).Visible(scene.At(scene.Selected), 20),
+    };
 
     /// <summary>How many moons are in the picture: not those beside it, and not those behind a ball.</summary>
     public static int MoonsInView(SceneContent scene)
     {
         if (scene.VisibleMoons.Count == 0) return 0;
-        var view = new View(scene);
+        var view = new Sight(scene);
         return scene.VisibleMoons.Count(m => view.Visible(scene.At(m), scene.PixelsAcross(scene.DrawnRadius(m), scene.At(m))) is not null);
     }
 
@@ -99,10 +118,19 @@ internal sealed class NameLayer : Control
         var names = new List<Name>();
         if (scene.System is not { } system) return names;
         var options = scene.Options;
-        var view = new View(scene);
+        var view = new Sight(scene);
 
-        if (scene.Selected is { } selected && view.Visible(scene.At(selected), 20) is { } s) Add(selected.Name, s, Palette.Selection, 13, always: true);
-        if (scene.Origin is Asteroid or Comet) Label(scene.Origin, Palette.SmallBodyLabel, 14, always: true);
+        // The spacecraft before everything else, so that nothing takes their place.
+        List<Rect> marks = [];
+        var (craftAt, others) = scene.Mission.Marks(view);
+        if (craftAt is { } place) marks.Add(Around(place, CraftRing));
+        marks.AddRange(others.Select(o => Around(o.At, OtherRing)));
+        if (craftAt is { } mark) AddCraft(system.Craft!.Name, mark, CraftRing);
+        foreach (var (other, at) in others) AddCraft(other.Name, at, OtherRing);
+
+        if (scene.Selected is { } selected and not Spacecraft && view.Visible(scene.At(selected), 20) is { } s) Add(selected.Name, s, Palette.Selection, 13, always: true);
+        foreach (var body in scene.ShownApart) Label(body, Palette.SmallBodyLabel, 14, always: true);
+        if (scene.Origin is Asteroid or Comet && !scene.ShownApart.Contains(scene.Origin)) Label(scene.Origin, Palette.SmallBodyLabel, 14, always: true);
         if (options.LabelPlanets)
         {
             Label(system.Sun, Palette.PlanetLabel, 13, always: true);
@@ -138,6 +166,28 @@ internal sealed class NameLayer : Control
             }
         }
         return names;
+
+        static Rect Around(Point at, double wide) => new(at.X - wide / 2, at.Y - wide / 2, wide, wide);
+
+        // Always there: to the right of its mark or to the left, or else below or above what is in its way.
+        void AddCraft(string text, Point at, double ring)
+        {
+            var (w, h) = measure(text, CraftNameSize);
+            (w, h) = (w + 2 * PadX, h + 2 * PadY);
+            double right = at.X + ring / 2 + 5, left = at.X - ring / 2 - 5 - w, highest = Math.Max(0, view.Size.Height - h);
+            Rect? first = null;
+            foreach (int step in new[] { 0, 1, -1, 2, -2, 3, -3, 4, -4 })
+                foreach (double x in new[] { right, left })
+                {
+                    var place = new Rect(x, Math.Clamp(at.Y - h / 2 + step * (h / 2 + 2), 0, highest), w, h);
+                    if (place.Left < 0 || place.Right > view.Size.Width) continue;
+                    first ??= place;
+                    if (names.Exists(n => n.Place.Intersects(place)) || marks.Exists(m => m.Intersects(place)) || scene.Covered.Any(c => c.Intersects(place))) continue;
+                    names.Add(new(text, place, Palette.Mission, CraftNameSize, IsBacked: true));
+                    return;
+                }
+            names.Add(new(text, first ?? new(Math.Max(0, left), Math.Clamp(at.Y - h / 2, 0, highest), w, h), Palette.Mission, CraftNameSize, IsBacked: true));
+        }
 
         bool LooksLarge(CelestialBody body) => scene.PixelsAcross(2 * scene.DrawnRadius(body), scene.At(body)) >= GlobeThresholds.FineBallPx && scene.Camera.Sees(scene.At(body), scene.DrawnRadius(body));
 
@@ -176,7 +226,7 @@ internal sealed class NameLayer : Control
 
         void LabelMost(IEnumerable<CelestialBody> bodies, int most, CoreRgb color)
         {
-            foreach (var body in bodies) if (body != scene.Origin && Label(body, color, 11) && --most == 0) return;
+            foreach (var body in bodies) if (body != scene.Origin && !scene.ShownApart.Contains(body) && Label(body, color, 11) && --most == 0) return;
         }
 
         bool Label(CelestialBody body, CoreRgb color, double size, bool always = false) => body != scene.Selected && view.Visible(scene.At(body)) is { } at && Add(body.Name, at, color, size, always);
@@ -186,7 +236,7 @@ internal sealed class NameLayer : Control
             var (w, h) = measure(text, size);
             if (isPlace) (w, h) = (w + 2 * PadX, h + 2 * PadY);
             foreach (var place in Places().Take(always ? 4 : 1))
-                if (place.Right >= 0 && place.Left <= view.Size.Width && place.Bottom >= 0 && place.Top <= view.Size.Height && !names.Exists(n => n.Place.Intersects(place)) && !scene.Covered.Any(c => c.Intersects(place)))
+                if (place.Right >= 0 && place.Left <= view.Size.Width && place.Bottom >= 0 && place.Top <= view.Size.Height && !names.Exists(n => n.Place.Intersects(place)) && !marks.Exists(m => m.Intersects(place)) && !scene.Covered.Any(c => c.Intersects(place)))
                 {
                     names.Add(new(text, place, color, size, isPlace ? at : null));
                     return true;
@@ -203,28 +253,5 @@ internal sealed class NameLayer : Control
         if (spec.FeatureFile is not { } file) return null;
         if (!Features.TryGetValue(file, out var read)) Features[file] = read = FeatureNames.Load(file);
         return read;
-    }
-
-    /// <summary>What the camera sees, in units of the window, and what is behind a ball.</summary>
-    private sealed class View
-    {
-        private readonly SceneContent _scene;
-        private readonly List<(Sphere Ball, Vector3d Pole, double PolarRatio)> _balls;
-
-        public View(SceneContent scene)
-        {
-            _scene = scene;
-            Size = new(scene.Camera.Width / scene.DotsPerPixel, scene.Camera.Height / scene.DotsPerPixel);
-            Shapes = scene.ShapesInView();
-            _balls = [.. scene.Balls.Where(b => scene.PixelsAcross(2 * b.Ball.RadiusKm, b.Ball.Km) >= HidesFrom).Select(b => scene.FormOf(b.Body, b.Ball))];
-        }
-
-        public Size Size { get; }
-        /// <summary>The worlds with measured shapes that are large enough to hide a name.</summary>
-        public List<(CelestialBody Body, SmallWorld World, ShapeInView Shape)> Shapes { get; }
-
-        /// <summary>Where a place is in the view, or null: outside it by more than a margin, or behind a ball.</summary>
-        public Point? Visible(Vector3d km, double margin = 0, CelestialBody? onTheGroundOf = null) =>
-            _scene.Camera.Project(km) is { } p && _scene.Camera.IsInPicture(p, margin * _scene.DotsPerPixel) && !_balls.Exists(b => Occlusion.IsHidden(_scene.Camera.EyeKm, km, b.Ball, b.Pole, b.PolarRatio)) && !Shapes.Exists(s => s.Shape.Hides(km, s.Body == onTheGroundOf)) ? new(p.X / _scene.DotsPerPixel, p.Y / _scene.DotsPerPixel) : null;
     }
 }

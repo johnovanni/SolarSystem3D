@@ -151,7 +151,7 @@ public sealed class SceneRenderer
         _system.OtherCraft = others ?? [];
         if (Origin is Spacecraft) Origin = craft; // the one before stands still from now on
         _layersDirty = true; // Halley's Comet has another orbit during a mission to it
-        _mission.Show(craft, frame, landing, others);
+        _mission.Paths.Show(craft, frame, landing, others);
     }
 
     /// <summary>
@@ -160,15 +160,15 @@ public sealed class SceneRenderer
     /// </summary>
     public (Spacecraft Craft, OrbitFrame Frame, PathExtent Extent)? MissionOrbits
     {
-        get => _mission.Orbits;
-        set => _mission.Orbits = value;
+        get => _mission.Paths.Orbits;
+        set => _mission.Paths.Orbits = value;
     }
 
     /// <summary>Where the path is seen from. Changing it moves neither the craft nor the camera.</summary>
     public PathFrame MissionFrame
     {
-        get => _mission.Frame;
-        set => _mission.Frame = value;
+        get => _mission.Paths.Frame;
+        set => _mission.Paths.Frame = value;
     }
 
     /// <summary>
@@ -177,10 +177,10 @@ public sealed class SceneRenderer
     public string? MissionFrameBodyId => _mission.FrameBodyId;
 
     /// <summary>Whether the path is drawn over the turning ground of the planet that the craft lands on.</summary>
-    public bool MissionTurnsWithTheGround => _mission.TurnsWithTheGround;
+    public bool MissionTurnsWithTheGround => _mission.Paths.TurnsWithTheGround;
 
     /// <summary>Whether a part of the path that was still being worked out is ready, so that <see cref="UpdateView"/> draws it.</summary>
-    public bool MissionHasMoreToDraw => _mission.HasMoreToDraw;
+    public bool MissionHasMoreToDraw => _mission.Paths.HasMoreToDraw;
 
     /// <summary>
     /// The ids of the asteroids that the mission passes about now (<see cref="MissionSession.AsteroidsToShow"/>). Each shows with its name, whatever the switches for
@@ -220,7 +220,7 @@ public sealed class SceneRenderer
         _landing = null;
         MissionAsteroids = [];
         _layersDirty = true;
-        _mission.Hide();
+        _mission.Paths.Hide();
     }
 
     /// <summary>Where the spacecraft's marker is on screen since the last <see cref="UpdateView"/>, or null while it is hidden.</summary>
@@ -616,7 +616,7 @@ public sealed class SceneRenderer
             _selectedOrbit.Points = Segments(DensePath(Selected, jd, 720), parentP);
         }
         else _selectedOrbit.Points = new Point3DCollection();
-        if (!_mission.CanWait(jd)) UpdateMission(); // otherwise UpdateView does it, which always follows
+        if (!_mission.Paths.CanWait(jd)) UpdateMission(); // otherwise UpdateView does it, which always follows
         return pending;
     }
 

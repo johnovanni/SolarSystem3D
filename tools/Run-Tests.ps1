@@ -46,6 +46,7 @@ $coreProject = Join-Path $root 'tests\SolarSystem3D.Tests\SolarSystem3D.Tests.cs
 $appProject = Join-Path $root 'tests\SolarSystem3D.App.Tests\SolarSystem3D.App.Tests.csproj'
 $drawingProject = Join-Path $root 'tests\SolarSystem3D.Drawing.Tests\SolarSystem3D.Drawing.Tests.csproj'
 $desktopProject = Join-Path $root 'tests\SolarSystem3D.Desktop.Tests\SolarSystem3D.Desktop.Tests.csproj'
+$missionProject = Join-Path $root 'tests\SolarSystem3D.Desktop.MissionTests\SolarSystem3D.Desktop.MissionTests.csproj'
 $timesFile = Join-Path $PSScriptRoot 'test-times.csv'
 $results = Join-Path $root 'artifacts\tests' # not in git
 
@@ -72,7 +73,7 @@ $clock = [Diagnostics.Stopwatch]::StartNew()
 function Format-Time([double]$Seconds) { '{0}:{1:00}' -f [int][Math]::Floor($Seconds / 60), [int][Math]::Floor($Seconds % 60) }
 
 if (-not $NoBuild) {
-    foreach ($project in $coreProject, $appProject, $drawingProject, $desktopProject) {
+    foreach ($project in $coreProject, $appProject, $drawingProject, $desktopProject, $missionProject) {
         dotnet build $project -c $Configuration --nologo -v quiet "-clp:ErrorsOnly;NoSummary"
         if ($LASTEXITCODE -ne 0) { Write-Host 'The build failed.' -ForegroundColor Red; exit 1 }
     }
@@ -110,20 +111,31 @@ for ($k = 0; $k -lt $Parts; $k++) {
     # One test at a time in each process: side by side they would only wait for the one WPF thread, and their times would count the waiting.
     $runs += [pscustomobject]@{ Name = "app $($k + 1) of $Parts"; Project = $appProject; Settings = $oneAtATime; Turn = 1; Filter = $appFilter + $mine }
 }
-# The second part of the window's tests has every class that the first does not name.
+# The last part of the window's tests has every class that the others do not name.
 $window = 'ControllerTests', 'MainWindowTests', 'SnapshotTests'
+$panels = 'MissionPanelsTests', 'StepTests'
+# The same tests of the missions as the app for Windows has, on the new app. Those marked part2 or part3 need missions that are not in it yet.
+$missions = 'NewApp!=part2&NewApp!=part3&FullyQualifiedName!~Stall&FullyQualifiedName!~AsQuickAsVoyagers'
+$missionParts = [ordered]@{ 1 = 'MissionSceneTests.A', 'MissionSceneTests.B', 'MissionSceneTests.C', 'MissionSceneTests.D', 'MissionSceneTests.E', 'MissionSceneTests.F', 'MissionSceneTests.G', 'MissionSceneTests.H'
+    2 = 'JunoSceneTests.', 'CraftBehindTests.', 'PlanetLapseTests.', 'WholePathDashesTests.'; 3 = 'PlayThroughTests.', 'ViewsOf181Tests.' }
 $speed = 'FullyQualifiedName~SceneSpeedTests.'
 $memory = 'FullyQualifiedName~CardMemoryTests.'
 $cardSpeed = 'FullyQualifiedName~CardSpeedTests.'
 function New-Run($Name, $Project, $Turn, $Filter) { [pscustomobject]@{ Name = $Name; Project = $Project; Settings = $oneAtATime; Turn = $Turn; Filter = $Filter } }
 $runs += New-Run 'drawing' $drawingProject 2 (($memory, $cardSpeed -replace '~', '!~') -join '&')
-$runs += New-Run 'window 1 of 2' $desktopProject 2 (($window | ForEach-Object { "FullyQualifiedName~Tests.$_." }) -join '|')
-$runs += New-Run 'window 2 of 2' $desktopProject 2 (($speed -replace '~', '!~') + -join ($window | ForEach-Object { "&FullyQualifiedName!~Tests.$_." }))
+$runs += New-Run 'window 1 of 3' $desktopProject 2 (($window | ForEach-Object { "FullyQualifiedName~Tests.$_." }) -join '|')
+$runs += New-Run 'window 2 of 3' $desktopProject 2 (($panels | ForEach-Object { "FullyQualifiedName~Tests.$_." }) -join '|')
+$runs += New-Run 'window 3 of 3' $desktopProject 2 (($speed -replace '~', '!~') + -join ($window + $panels | ForEach-Object { "&FullyQualifiedName!~Tests.$_." }))
+foreach ($part in $missionParts.Keys) {
+    $runs += New-Run "missions $part of 4" $missionProject 2 ("$missions&(" + (($missionParts[$part - 1] | ForEach-Object { "FullyQualifiedName~Tests.$_" }) -join '|') + ')')
+}
+$runs += New-Run 'missions 4 of 4' $missionProject 2 ($missions + -join ($missionParts.Values | ForEach-Object { $_ } | ForEach-Object { "&FullyQualifiedName!~Tests.$_" }))
 $runs += New-Run 'core, timed' $coreProject 3 (($timed | ForEach-Object { "FullyQualifiedName=$_" }) -join '|')
 $runs += New-Run 'scene, timed' $desktopProject 4 $speed
-$runs += New-Run 'card memory' $drawingProject 5 $memory
-$runs += New-Run 'card, timed' $drawingProject 6 $cardSpeed
-if ($NewAppOnly) { $runs = @($runs | Where-Object Project -in $drawingProject, $desktopProject) }
+$runs += New-Run 'missions, timed' $missionProject 5 'NewApp!=part2&NewApp!=part3&(FullyQualifiedName~Stall|FullyQualifiedName~AsQuickAsVoyagers)'
+$runs += New-Run 'card memory' $drawingProject 6 $memory
+$runs += New-Run 'card, timed' $drawingProject 7 $cardSpeed
+if ($NewAppOnly) { $runs = @($runs | Where-Object Project -in $drawingProject, $desktopProject, $missionProject) }
 
 if (Test-Path $results) { Remove-Item $results -Recurse -Force }
 $null = New-Item -ItemType Directory $results

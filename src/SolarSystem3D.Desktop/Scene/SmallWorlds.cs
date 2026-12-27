@@ -84,13 +84,15 @@ internal readonly struct ShapeInView(SmallWorld world, Shape shape, Vector3d eye
     public Vector3d Own(Vector3d km) => Shape.Turn.Transpose() * (km - Shape.Km) * (1 / Shape.Scale);
     public Vector3d InThePicture(Vector3d own) => Shape.Km + Shape.Turn * own * Shape.Scale;
 
-    /// <summary>Whether the ground is between the eye and a place. What is inside the world, as its own middle, is not hidden by it.</summary>
+    /// <summary>
+    /// Whether the ground is between the eye and a place. What is inside the world is not hidden by it, and never its own middle, which is outside the ground of a world of two lobes such as Arrokoth.
+    /// </summary>
     /// <param name="onTheGround">The place is on its ground, which does not hide it then right there.</param>
     public bool Hides(Vector3d km, bool onTheGround = false)
     {
         var to = Own(km);
         double greatest = Body.GreatestRadiusKm;
-        if (!onTheGround && to.Length < greatest && Body.HeightKm(to) < 0 || Eye.Length < greatest && Body.HeightKm(Eye) < 0) return false;
+        if (!onTheGround && (to.Length < 1e-6 * greatest || to.Length < greatest && Body.HeightKm(to) < 0) || Eye.Length < greatest && Body.HeightKm(Eye) < 0) return false;
         return Body.IsBetween(Eye, to, (onTheGround ? 0.01 : 0.001) * Math.Min(greatest, (to - Eye).Length));
     }
 

@@ -24,6 +24,7 @@ public sealed partial class ExplorePanel : UserControl
         Results.AddHandler(KeyDownEvent, OnListKey, RoutingStrategies.Tunnel);
         Results.Tapped += (_, e) => { if (BodyOf(e.Source) is { } body && _vm is not null) _vm.SelectedBody = body; }; // also the one that is chosen in the list already
         Results.DoubleTapped += (_, e) => GoTo(BodyOf(e.Source));
+        Missions.AddHandler(Button.ClickEvent, (_, _) => Dispatcher.UIThread.Post(() => Done?.Invoke())); // a mission starts: Space is to pause it, and not to start it again
         AddHandler(PointerReleasedEvent, (_, e) =>
         {
             // The mouse is done with a switch, a slider or a button. The search, its list and the sizes of the catalogs keep the keyboard.
@@ -46,10 +47,15 @@ public sealed partial class ExplorePanel : UserControl
     /// <summary>The keyboard goes to the search.</summary>
     public void Find()
     {
+        Tabs.SelectedIndex = 0;
+        UpdateLayout();
         SearchBox.BringIntoView();
         SearchBox.Focus(NavigationMethod.Directional);
         SearchBox.SelectAll();
     }
+
+    /// <summary>The list of the missions is open, and not the search and the switches.</summary>
+    public bool ShowsMissions { get => Tabs.SelectedIndex == 1; set => Tabs.SelectedIndex = value ? 1 : 0; }
 
     private static CelestialBody? BodyOf(object? source) => (source as StyledElement)?.DataContext as CelestialBody;
 

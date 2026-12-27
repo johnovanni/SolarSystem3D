@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The mission tests of the app for Windows, run on the new app: the same files, which want the same views on the same dates. WpfNames.cs has the few names of WPF that they use, and TestScene.cs the
+    scene, for the new app. When the app for Windows goes, its files move here.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <DefineConstants>$(DefineConstants);NEW_APP</DefineConstants>
+    <NoWarn>$(NoWarn);xUnit1031</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="SolarSystem3D.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SolarSystem3D.App.Tests\MissionSceneTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\JunoSceneTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\CraftBehindTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\PlanetLapseTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\WholePathDashesTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\ViewsOf181Tests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\BesideVoyager.cs" />
+    <Compile Include="..\SolarSystem3D.Tests\NumberedMissions.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SolarSystem3D.Desktop\SolarSystem3D.Desktop.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\SolarSystem3D.App.Tests\Data\*" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Import Project="..\..\native\dawn\Dawn.targets" />
+
+</Project>

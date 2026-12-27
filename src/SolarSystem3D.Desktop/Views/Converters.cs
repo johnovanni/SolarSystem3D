@@ -44,6 +44,8 @@ public static class KeysInWords
 {
     public static string OverviewTip => "Back to the whole solar system " + (OperatingSystem.IsMacOS() ? "(H)" : "(H or Home)");
 
+    public static string Missions(bool mac) => $"{(mac ? "Command" : "Ctrl")}+Left: previous event\n{(mac ? "Command" : "Ctrl")}+Right: next event\nEsc: close the message";
+
     public static string Help(bool mac) => $"""
         Left-drag: go around
         Right-drag: slide the picture; near the ground, look around

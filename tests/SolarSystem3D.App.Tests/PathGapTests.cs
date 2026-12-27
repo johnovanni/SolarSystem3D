@@ -96,7 +96,7 @@ public class PathGapTests(ITestOutputHelper output)
         w.Vm.Clock.Utc = triton.Utc.AddMinutes(5);
         w.Seconds(2);
         var renderer = Field<MissionRenderer>(Field<SceneRenderer>(w.Controller, "_renderer"), "_mission");
-        ThinLines[] parts = [Field<ThinLines>(renderer, "_past"), Field<ThinLines>(renderer, "_future")];
+        ThinLines[] parts = Field<ThinLines[]>(renderer, "_lines")[..2]; // behind the craft and ahead of it
         w.Vm.Clock.IsRunning = true;
         double longest = 0;
         int views = 0;

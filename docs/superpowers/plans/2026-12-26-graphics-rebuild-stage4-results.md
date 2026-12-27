@@ -32,7 +32,7 @@ Saturn at 700,000 km, one month a second, 1918 x 910 dots, by turns, alone on th
 
 ## Not checked
 
-- **The Mac:** the owner said of stage 4 on 2026-12-26 that it works. Whether that was on the Mac too was not said.
+- **The Mac:** the owner said of stage 4 on 2026-12-26 that it works. They had tried it on the Mac too.
 - **Logging off, or an installer that closes the app:** whether the file then ends as it should. If not, the next start would say once that the app did not end well.
 - **Real touch** on the panels, 150 to 200% scaling, several screens, and what Narrator and VoiceOver say.
 - The search in the largest catalog in the window itself. To sort out 200,000 names takes 0.18 s in the slow build for tests; the released build is quicker.

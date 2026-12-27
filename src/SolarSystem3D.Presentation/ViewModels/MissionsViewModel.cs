@@ -193,7 +193,14 @@ public sealed partial class MissionsViewModel : ObservableObject
         Clock.IsRunning = true;
     }
 
-    private bool CanStart(Mission? mission) => _main.IsLoaded;
+    private bool CanStart(Mission? mission) => _main.IsLoaded && (mission is null || _items.First(i => i.Mission == mission).IsReady);
+
+    /// <summary>While an app is being built: says of each mission when it comes, or nothing if it is ready.</summary>
+    internal void Announce(Func<Mission, string> comes)
+    {
+        foreach (var item in _items) item.Comes = comes(item.Mission);
+        StartCommand.NotifyCanExecuteChanged();
+    }
 
     /// <summary>What <see cref="BeforeMission.View"/> holds.</summary>
     private sealed record BeforeView(CelestialBody? Selected, object? Scene);

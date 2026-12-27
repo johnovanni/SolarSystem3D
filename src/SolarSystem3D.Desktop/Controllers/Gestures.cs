@@ -34,7 +34,12 @@ internal sealed class Gestures
         view.PointerPressed += OnPressed;
         view.PointerMoved += OnMoved;
         view.PointerReleased += OnReleased;
-        view.PointerCaptureLost += (_, e) => { _fingers.Remove(e.Pointer); if (_press?.Pointer == e.Pointer) _press = null; };
+        view.PointerCaptureLost += (_, e) =>
+        {
+            _fingers.Remove(e.Pointer);
+            if (_press?.Pointer == e.Pointer) _press = null;
+            LetGo();
+        };
         view.PointerWheelChanged += (_, e) => { _to.Wheel(e.Delta.Y); e.Handled = true; };
         view.PointerTouchPadGestureMagnify += (_, e) => { _to.Pinch(1 / Math.Max(0.1, 1 + e.Delta.X)); e.Handled = true; };
         view.KeyDown += OnKey;
@@ -46,6 +51,7 @@ internal sealed class Gestures
         var point = e.GetCurrentPoint(_view);
         e.Pointer.Capture(_view);
         e.Handled = true;
+        _to.Press();
         if (e.Pointer.Type == PointerType.Touch)
         {
             _fingers[e.Pointer] = point.Position;
@@ -83,7 +89,15 @@ internal sealed class Gestures
         _trail.Enqueue((Time(e), at));
     }
 
+    private void LetGo() { if (_press is null && _fingers.Count == 0) _to.Release(); }
+
     private void OnReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        LiftOff(e);
+        LetGo();
+    }
+
+    private void LiftOff(PointerReleasedEventArgs e)
     {
         _fingers.Remove(e.Pointer);
         if (_press is not { } press || press.Pointer != e.Pointer) return;

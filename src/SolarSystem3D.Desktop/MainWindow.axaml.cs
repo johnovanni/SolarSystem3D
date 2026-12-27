@@ -40,7 +40,15 @@ public sealed partial class MainWindow : Window
         _names = new NameLayer(Content3D);
         Gestures = new Gestures(View, Controller);
         Middle.PointerWheelChanged += (_, e) => { Controller.Wheel(e.Delta.Y); e.Handled = true; }; // over the cube and the buttons too; the picture has seen to its own
+        Vm.Missions.Announce(ReadyMissions.Comes);
+        Vm.Missions.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MissionsViewModel.Current)) OnMission(); };
+        Vm.Missions.ClockStoppedForLanding += (_, _) => View.Focus(); // the space bar plays on
         Keys.Listen(this, Vm, Find, Controller.LookFrom);
+        foreach (var over in new Control[] { Message, Events }) // after the mouse the picture has the keyboard again
+            over.AddHandler(PointerReleasedEvent, (_, _) => Dispatcher.UIThread.Post(() => View.Focus()), RoutingStrategies.Bubble, handledEventsToo: true);
+        Middle.SizeChanged += (_, _) => PlaceMessage();
+        // A button that goes away when it is pressed ("Close", "Back to Voyager 1", "Leave mission") would take the keyboard with it.
+        AddHandler(Button.ClickEvent, (_, _) => Dispatcher.UIThread.Post(() => { if (FocusManager?.GetFocusedElement() is not Visual { IsEffectivelyVisible: true }) View.Focus(); }), RoutingStrategies.Bubble, handledEventsToo: true);
         Clock.Done += () => View.Focus();
         ExploreSide.Done += () => View.Focus();
         FactsSide.Done += () => View.Focus();
@@ -121,7 +129,30 @@ public sealed partial class MainWindow : Window
     {
         _controls = shown && !_plain;
         ExploreButton.IsVisible = FactsButton.IsVisible = Cube.IsVisible = _controls;
+        PlaceMessage();
         ShowPanels();
+    }
+
+    // ------------------------------------------------------------------ a mission
+
+    /// <summary>With less width than this, a message would be so high that it covers the craft.</summary>
+    private const double MissionWidth = 560;
+
+    /// <summary>In a picture lower than this a message takes the place of the buttons in the corners until it is closed.</summary>
+    private const double LowPicture = 300;
+
+    /// <summary>Where the picture is narrow, the list gives way to it when a mission starts.</summary>
+    private void OnMission()
+    {
+        if (Vm.Missions.IsOn && ExploreSide.IsVisible && Middle.Bounds.Width < MissionWidth) Toggle(ExploreSide, FactsSide);
+    }
+
+    /// <summary>The message is between the buttons in the corners, or below them where there is no room for that.</summary>
+    private void PlaceMessage()
+    {
+        double beside = 2 * (Math.Max(ExploreButton.Bounds.Width, FactsButton.Bounds.Width) + 2 * 8);
+        Controller.MessageTop = !_controls || Middle.Bounds.Width >= Message.MaxWidth + beside || Middle.Bounds.Height < LowPicture ? 0 : ExploreButton.Bounds.Height + 6;
+        Message.Margin = new(8, 8 + Controller.MessageTop, 8, 8);
     }
 
     /// <summary>The keyboard goes to the search, and its panel opens if need be.</summary>
@@ -144,6 +175,8 @@ public sealed partial class MainWindow : Window
     internal ExplorePanel Explore => ExploreSide;
     internal FactsPanel Facts => FactsSide;
     internal ViewCube ViewCube => Cube;
+    internal MissionBar MissionBar => Events;
+    internal MissionMessage MissionMessage => Message;
     internal NoGraphicsView? NoGraphics => Picture.Children.OfType<NoGraphicsView>().FirstOrDefault();
 
     /// <summary>Before the window opens: it will fill the screen, and when made smaller fit on it.</summary>
@@ -174,7 +207,7 @@ public sealed partial class MainWindow : Window
     private void AfterPicture()
     {
         long start = Stopwatch.GetTimestamp();
-        Content3D.Covered = _controls ? [Cube.Bounds, ExploreButton.Bounds, FactsButton.Bounds] : [];
+        Content3D.Covered = [.. _controls ? [Cube.Bounds, ExploreButton.Bounds, FactsButton.Bounds] : Array.Empty<Rect>(), .. Message.IsVisible ? [Message.Bounds] : Array.Empty<Rect>()];
         _names.Refresh();
         Controller.NoteNames(_names.WithoutNames);
         Cube.Follow(Content3D.Camera);

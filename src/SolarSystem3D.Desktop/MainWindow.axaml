@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:SolarSystem3D.Desktop.Views"
-        x:Class="SolarSystem3D.Desktop.MainWindow" Title="Solar System 3D" Icon="/Assets/SolarSystem3D.ico"
+        xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
+        x:Class="SolarSystem3D.Desktop.MainWindow" x:DataType="vm:MainViewModel" Title="Solar System 3D" Icon="/Assets/SolarSystem3D.ico"
         Width="1500" Height="920" MinWidth="640" MinHeight="400" WindowStartupLocation="CenterScreen" Background="#04060E">
   <Window.Styles>
     <!-- The buttons in the picture's upper corners that show and hide the panels. -->
@@ -25,26 +26,30 @@
     <!-- The Tab key goes from left to right. -->
     <Grid ColumnDefinitions="Auto,*,Auto">
       <views:ExplorePanel x:Name="ExploreSide" />
-      <Grid x:Name="Middle" Grid.Column="1" ClipToBounds="True">
-        <Panel x:Name="Picture" />
-        <ToggleButton x:Name="ExploreButton" Classes="side" HorizontalAlignment="Left" ToolTip.Tip="Show or hide the search and the switches" AutomationProperties.Name="Explore">
-          <StackPanel Orientation="Horizontal" Spacing="7">
-            <Path Data="M7,0 L0,5 L7,10 Z" IsVisible="{Binding #ExploreButton.IsChecked}" />
-            <Path Data="M0,0 L7,5 L0,10 Z" IsVisible="{Binding !#ExploreButton.IsChecked}" />
-            <TextBlock Text="Explore" />
-          </StackPanel>
-        </ToggleButton>
-        <ToggleButton x:Name="FactsButton" Classes="side" HorizontalAlignment="Right" ToolTip.Tip="Show or hide the facts about the selected object" AutomationProperties.Name="Facts">
-          <StackPanel Orientation="Horizontal" Spacing="7">
-            <TextBlock Text="Facts" />
-            <Path Data="M0,0 L7,5 L0,10 Z" IsVisible="{Binding #FactsButton.IsChecked}" />
-            <Path Data="M7,0 L0,5 L7,10 Z" IsVisible="{Binding !#FactsButton.IsChecked}" />
-          </StackPanel>
-        </ToggleButton>
-        <views:Notes HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,8,100,8" IsHitTestVisible="False" />
-        <views:ViewCube x:Name="Cube" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6" />
-        <TextBlock x:Name="LoadingText" Text="Loading catalogs…" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
-      </Grid>
+      <DockPanel Grid.Column="1">
+        <views:MissionBar x:Name="Events" DockPanel.Dock="Bottom" DataContext="{Binding Missions}" IsVisible="{Binding IsOn, DataType={x:Type vm:MissionsViewModel}}" />
+        <Grid x:Name="Middle" ClipToBounds="True">
+          <Panel x:Name="Picture" />
+          <ToggleButton x:Name="ExploreButton" Classes="side" HorizontalAlignment="Left" ToolTip.Tip="Show or hide the search and the switches" AutomationProperties.Name="Explore">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Data="M7,0 L0,5 L7,10 Z" IsVisible="{Binding #ExploreButton.IsChecked}" />
+              <Path Data="M0,0 L7,5 L0,10 Z" IsVisible="{Binding !#ExploreButton.IsChecked}" />
+              <TextBlock Text="Explore" />
+            </StackPanel>
+          </ToggleButton>
+          <ToggleButton x:Name="FactsButton" Classes="side" HorizontalAlignment="Right" ToolTip.Tip="Show or hide the facts about the selected object" AutomationProperties.Name="Facts">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <TextBlock Text="Facts" />
+              <Path Data="M0,0 L7,5 L0,10 Z" IsVisible="{Binding #FactsButton.IsChecked}" />
+              <Path Data="M7,0 L0,5 L7,10 Z" IsVisible="{Binding !#FactsButton.IsChecked}" />
+            </StackPanel>
+          </ToggleButton>
+          <views:MissionMessage x:Name="Message" DataContext="{Binding Missions}" VerticalAlignment="Top" Margin="8" />
+          <views:Notes HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,8,100,8" IsHitTestVisible="False" />
+          <views:ViewCube x:Name="Cube" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6" />
+          <TextBlock x:Name="LoadingText" Text="Loading catalogs…" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+        </Grid>
+      </DockPanel>
       <views:FactsPanel x:Name="FactsSide" Grid.Column="2" />
     </Grid>
   </DockPanel>

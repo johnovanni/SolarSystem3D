@@ -1,0 +1,80 @@
+using System.Diagnostics;
+using System.Globalization;
+using AstroCore.Astronomy;
+using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Missions;
+using SolarSystem3D.Desktop.Controllers;
+using Xunit.Abstractions;
+
+namespace SolarSystem3D.App.Tests;
+
+/// <summary>
+/// Every mission that is here played from its launch to its end on Auto, 30 pictures to a second: no error, every event reached, and the craft marked whenever nothing is before it.
+/// <para>
+/// The times of the app's own work mean something only with nothing else running and in a Release build, so they are looked at only when SOLARSYSTEM3D_PLAY_OUT names a folder, where they are then written. In Debug
+/// builds and beside other tests each fifth picture is enough.
+/// </para>
+/// </summary>
+public class PlayThroughTests(ITestOutputHelper output)
+{
+    private static readonly string? Folder = Environment.GetEnvironmentVariable("SOLARSYSTEM3D_PLAY_OUT") is { Length: > 0 } folder ? folder : null;
+
+    public static TheoryData<string> Ids { get { var ids = new TheoryData<string>(); foreach (var m in ReadyMissions.All) ids.Add(m.Id); return ids; } }
+
+    [Theory]
+    [MemberData(nameof(Ids))]
+    public void PlayedToItsEnd(string id) => TestApp.OnUiThread(() =>
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == id);
+        var s = new TestScene();
+        double step = Folder is null ? 1 / 6.0 : 1 / 30.0;
+        s.Missions.StartCommand.Execute(m);
+        Assert.True(s.Missions.IsAuto && s.Vm.Clock.IsRunning);
+        var reached = new HashSet<MissionEvent>();
+        var unseen = new List<string>();
+        var times = new List<(double At, DateTime Utc, double Ms)>();
+        int hidden = 0, away = 0;
+        for (double at = 0; s.Vm.Clock.Utc < m.EndUtc; at += step)
+        {
+            Assert.True(at < 3 * 3600, $"still at {s.Vm.Clock.Utc:u} after three hours");
+            Assert.True(s.Vm.Clock.IsRunning, $"the clock stopped at {s.Vm.Clock.Utc:u}");
+            var pause = GC.GetTotalPauseDuration();
+            long start = Stopwatch.GetTimestamp();
+            s.Frame(step);
+            _ = s.Names; // they are placed anew for each picture
+            times.Add((at, s.Vm.Clock.Utc, Stopwatch.GetElapsedTime(start).TotalMilliseconds - (GC.GetTotalPauseDuration() - pause).TotalMilliseconds));
+            if (s.Missions.EventIndex >= 0) reached.Add(m.Events[s.Missions.EventIndex]);
+            Assert.True(double.IsFinite(s.Camera.LookDirection.Length) && s.Camera.LookDirection.Length > 0, $"no view at {s.Vm.Clock.Utc:u}");
+            if (s.Missions.State != MissionState.Flying || s.Controller.CraftMarker is not null) continue;
+            if (IsBehindSomething(s)) hidden++;
+            else if (s.Controller.Missions.IsFlying) away++; // on its way to another view the camera may lose it for a moment
+            else unseen.Add($"{s.Vm.Clock.Utc:u}");
+        }
+        double[] ms = [.. times.Select(t => t.Ms).Order()];
+        string summary = string.Create(CultureInfo.InvariantCulture,
+            $"{m.Name}: {times.Count * step / 60:0.0} minutes, {times.Count:#,0} pictures, {hidden} with the craft behind something; ms of the app's own work: half {ms[ms.Length / 2]:0.0}, 95 in 100 {ms[(int)(0.95 * ms.Length)]:0.0}, worst after the first second {times.Where(t => t.At > 1).Max(t => t.Ms):0.0} at {times.Where(t => t.At > 1).MaxBy(t => t.Ms).Utc:u}");
+        output.WriteLine(summary);
+        Assert.True(unseen.Count == 0, $"{unseen.Count} times no marker though nothing is before the craft: {string.Join(", ", unseen.Take(10))}");
+        Assert.InRange(away, 0, 3 / step); // three seconds of a whole mission
+        Assert.Equal(m.EndUtc, s.Vm.Clock.Utc);
+        Assert.Equal(m.Events.Count, reached.Count);
+        if (Folder is null) return;
+        File.WriteAllLines(Path.Combine(Folder, id + ".txt"), times.Select(t => string.Create(CultureInfo.InvariantCulture, $"{t.At:0.00}\t{t.Utc:u}\t{t.Ms:0.00}")).Prepend(summary));
+        Assert.True(ms[(int)(0.95 * ms.Length)] <= 13, summary);
+        Assert.True(times.Where(t => t.At > 1).Max(t => t.Ms) <= 100, summary);
+    });
+
+    /// <summary>The line from the eye to the craft meets a planet, a moon or the Sun, taken as a ball that is larger than it is: they are not quite round, and Vesta is not at all.</summary>
+    private static bool IsBehindSomething(TestScene s)
+    {
+        var craft = s.System.Craft!;
+        var eye = s.Controller.Center!.Position + new Vector3d(s.Camera.Position.X, s.Camera.Position.Y, s.Camera.Position.Z);
+        var way = craft.Position - eye;
+        return s.System.AllBodies.Where(b => b != craft && b.RadiusKm > 0).Any(b =>
+        {
+            var to = b.Position - eye;
+            double along = Math.Clamp(Vector3d.Dot(to, way) / Vector3d.Dot(way, way), 0, 1);
+            return (to - way * along).Length * 149_597_870.7 < (s.Controller.IsDrawnAsShape(b) ? 1.2 : 1.03) * b.RadiusKm;
+        });
+    }
+}

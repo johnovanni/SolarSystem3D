@@ -191,6 +191,32 @@ public class StepTests : IDisposable
 
     /// <summary>A drag is not a line for each picture.</summary>
     [Fact]
+    public void ItSaysWhatAMissionDoes() => Screen.Run(async () =>
+    {
+        var window = new MainWindow(SceneContentTests.BuiltIn) { Width = 1200, Height = 700 };
+        using var steps = Begin();
+        App.KeepSteps(steps, window, []);
+        window.Show();
+        await Screen.Until(() => window.Vm.IsLoaded, "the catalogs", 60);
+        var missions = window.Vm.Missions;
+        missions.StartCommand.Execute(SolarSystem3D.Core.Missions.MissionCatalog.All.Single(m => m.Id == "voyager-2"));
+        window.Vm.Clock.IsRunning = false;
+        missions.NextEventCommand.Execute(null);
+        missions.WholePathCommand.Execute(null);
+        missions.LeaveCommand.Execute(null);
+        await Settled(window);
+        window.Close();
+        string all = string.Join("\n", Lines(steps.PathName!));
+        int at = 0;
+        foreach (string line in new[] { "mission Voyager 2 started", "mission view RideAlong, Voyager 2", "mission event Ganymede", "mission view WholePath, Voyager 2", "mission left" })
+        {
+            int found = all.IndexOf(line, at, StringComparison.Ordinal);
+            Assert.True(found >= 0, $"no \"{line}\" after {at} in\n{all}");
+            at = found;
+        }
+    });
+
+    [Fact]
     public void WhatComesManyTimesIsWrittenOnceASecond() => Screen.Run(async () =>
     {
         var window = await Show();

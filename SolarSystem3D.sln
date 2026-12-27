@@ -31,6 +31,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SolarSystem3D.Drawing.Tests
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SolarSystem3D.Desktop.Tests", "tests\SolarSystem3D.Desktop.Tests\SolarSystem3D.Desktop.Tests.csproj", "{24C1596F-300D-4A6D-9DEB-3506AC3D4442}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SolarSystem3D.Desktop.MissionTests", "tests\SolarSystem3D.Desktop.MissionTests\SolarSystem3D.Desktop.MissionTests.csproj", "{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -173,6 +175,18 @@ Global
 		{24C1596F-300D-4A6D-9DEB-3506AC3D4442}.Release|x64.Build.0 = Release|Any CPU
 		{24C1596F-300D-4A6D-9DEB-3506AC3D4442}.Release|x86.ActiveCfg = Release|Any CPU
 		{24C1596F-300D-4A6D-9DEB-3506AC3D4442}.Release|x86.Build.0 = Release|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Debug|x64.Build.0 = Debug|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Debug|x86.Build.0 = Debug|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Release|x64.ActiveCfg = Release|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Release|x64.Build.0 = Release|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Release|x86.ActiveCfg = Release|Any CPU
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -189,5 +203,6 @@ Global
 		{B9AE9EE7-0FD5-49E5-B367-69208D836FBA} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{1C933098-E0D8-4D98-814A-E8A1B4AAF4F4} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{24C1596F-300D-4A6D-9DEB-3506AC3D4442} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{6E0B7C52-93D4-4E0A-8C1B-5D2F7A94E613} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

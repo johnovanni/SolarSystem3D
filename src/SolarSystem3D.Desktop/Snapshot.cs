@@ -5,10 +5,13 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Rendering.Composition;
 using SolarSystem3D.App.Simulation;
+using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.SmallWorlds;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Diagnostics;
+using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Sun;
+using SolarSystem3D.Desktop.Controllers;
 
 namespace SolarSystem3D.Desktop;
 
@@ -18,13 +21,6 @@ internal static class Snapshot
     private const double HeightFraction = 0.7, NarrowDeg = 5, WideDeg = 45;
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);
 
-    /// <summary>The options that wait for a later stage of the rebuild.</summary>
-    private static string? NotYet(SnapshotOptions o) => o switch
-    {
-        { MissionId: not null } => "--mission",
-        _ => null,
-    };
-
     /// <summary>Reads the command line. A mistake is written beside the picture that was asked for, and to the console.</summary>
     /// <returns>Null after a mistake: the exit code is then 1.</returns>
     public static SnapshotOptions? Read(IReadOnlyList<string> args)
@@ -32,7 +28,7 @@ internal static class Snapshot
         try
         {
             var options = SnapshotOptions.Parse(args);
-            if (NotYet(options) is { } flag) throw new FormatException($"This version of the app cannot do {flag} yet.");
+            if (options.MissionId is not null && MissionOf(options) is var mission && ReadyMissions.Comes(mission) != "") throw new FormatException($"This version of the app cannot show {mission.Name} yet.");
             return options;
         }
         catch (FormatException x)
@@ -41,6 +37,8 @@ internal static class Snapshot
             return null;
         }
     }
+
+    private static Mission MissionOf(SnapshotOptions o) => MissionCatalog.All.Single(m => m.Id == o.MissionId);
 
     /// <param name="sun">Gets the Sun's pictures. Without it, as in tests, the network is not used.</param>
     public static MainWindow Window(SnapshotOptions o, SunPictureService? sun = null)
@@ -89,7 +87,23 @@ internal static class Snapshot
             int pictures = 0;
             window.View.AfterPicture += () => pictures++;
             await Until(() => pictures > 0, "a picture"); // the view has its size now
-            controller.PlaceCamera(body, o.View, HeightFraction, o.FieldOfView ?? (o.DistanceKm is null ? NarrowDeg : WideDeg), o.DistanceKm);
+            if (o.MissionId is null) controller.PlaceCamera(body, o.View, HeightFraction, o.FieldOfView ?? (o.DistanceKm is null ? NarrowDeg : WideDeg), o.DistanceKm);
+            else
+            {
+                Show(o, vm);
+                await Until(() => controller.Missions.OrbitsFound.IsCompleted, "the orbits"); // the picture is to have the whole line
+                // The view is made anew after the bar and the message have taken their places. On some dates its last digits go on changing: less than a billionth of its size is standing still.
+                var camera = scene.Camera;
+                var (eye, look, up, seen, still) = (camera.EyeKm, camera.LookKm, camera.UpKm, pictures, 0);
+                await Until(() =>
+                {
+                    if (pictures == seen) return false;
+                    seen = pictures;
+                    bool moved = controller.IsMoving || (camera.EyeKm - eye).Length > 1e-9 * camera.DistanceKm || (camera.LookKm - look).Length > 1e-9 || (camera.UpKm - up).Length > 1e-9;
+                    (eye, look, up, still) = (camera.EyeKm, camera.LookKm, camera.UpKm, moved ? 0 : still + 1);
+                    return still >= 10;
+                }, "the camera to stand still");
+            }
             async Task AllThere()
             {
                 pictures = 0;
@@ -112,6 +126,20 @@ internal static class Snapshot
             Tell(o.ReportPath, x is ArgumentException or TimeoutException or InvalidOperationException ? x.Message : x.ToString());
             return 1;
         }
+    }
+
+    /// <summary>Turns a mission on as its button does, stops the clock at the date, and follows a craft of it as its button does, or the main one.</summary>
+    private static void Show(SnapshotOptions o, MainViewModel vm)
+    {
+        var (mission, missions) = (MissionOf(o), vm.Missions);
+        missions.StartCommand.Execute(mission);
+        (vm.Clock.IsRunning, vm.Clock.Utc) = (false, o.Utc);
+        if (o.CraftId is not null && mission.CraftFor(o.CraftId) is var craft && missions.Session.Following != craft)
+        {
+            if (!missions.FollowCraftCommand.CanExecute(craft)) throw new InvalidOperationException($"{craft.Name} cannot be followed on {o.Utc:yyyy-MM-ddTHH:mm:ssZ}: {missions.CraftNote}");
+            missions.FollowCraftCommand.Execute(craft);
+        }
+        (o.WholePath ? missions.WholePathCommand : missions.RideAlongCommand).Execute(null);
     }
 
     /// <summary>The window draws itself into a file, with what the card drew; the screen is not read.</summary>

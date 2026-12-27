@@ -36,6 +36,7 @@ internal sealed class StepLog
         vm.PropertyChanged += OnViewModel;
         vm.Display.PropertyChanged += (_, e) => Often("switch " + e.PropertyName, $"{e.PropertyName} = {Value(vm.Display, e.PropertyName)}");
         vm.Clock.PropertyChanged += OnClock;
+        vm.Missions.PropertyChanged += OnMission;
         window.Controller.Did += (what, much) => { if (much) Often(what, what); else Write(what); };
         window.View.AfterPicture += OnPicture;
         window.View.Stage.WasLost += why => Write("graphics card lost" + (why is null ? "" : ": " + why));
@@ -111,6 +112,17 @@ internal sealed class StepLog
             case nameof(vm.FocusName): Write($"centered on {vm.FocusName}"); break;
             case nameof(vm.CatalogStatus): Often("catalogs", "catalogs: " + vm.CatalogStatus); break;
             case nameof(vm.UseLocalTime): Write($"local time = {vm.UseLocalTime}"); break;
+        }
+    }
+
+    private void OnMission(object? sender, PropertyChangedEventArgs e)
+    {
+        var missions = _window.Vm.Missions;
+        switch (e.PropertyName)
+        {
+            case nameof(missions.Current): Write(missions.Current is { } mission ? $"mission {mission.Name} started" : "mission left"); break;
+            case nameof(missions.View) when missions.IsOn: Write($"mission view {missions.View}, {missions.Session.Following?.Name}"); break;
+            case nameof(missions.EventIndex) when missions.IsOn && missions.EventIndex >= 0: Write($"mission event {missions.Events[missions.EventIndex].Name}"); break;
         }
     }
 

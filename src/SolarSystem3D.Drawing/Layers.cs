@@ -4,7 +4,8 @@ using SolarSystem3D.Core.Viewing;
 namespace SolarSystem3D.Drawing;
 
 /// <summary>A line as it was given. See <see cref="LinePainter"/>.</summary>
-public sealed record LineLayer(IReadOnlyList<Vector3d> Km, Rgb Color, double Width, double Opacity, Vector3d Zero);
+/// <param name="InPieces">The points are pairs of ends, and not one after another along the line.</param>
+public sealed record LineLayer(IReadOnlyList<Vector3d> Km, Rgb Color, double Width, double Opacity, Vector3d Zero, bool InPieces = false);
 
 /// <summary>Dots as they were given: either places or orbits. See <see cref="DotPainter"/>.</summary>
 public sealed record DotLayer(IReadOnlyList<Vector3d>? Places, IReadOnlyList<OrbitDot>? Orbits, Rgb Color, double Size, Vector3d Zero)
@@ -73,6 +74,14 @@ public sealed class Layers
         _painters?.Lines.Set(id, km, color, width, opacity);
     }
 
+    /// <summary>The same for a line of pieces, which may grow in every picture.</summary>
+    /// <param name="pairs">Pairs of ends. Pieces that meet are joined.</param>
+    public void SetPieces(int id, IReadOnlyList<Vector3d> pairs, Rgb color, double width, double opacity = 1)
+    {
+        _lines[id] = new(pairs, color, width, opacity, _lines.TryGetValue(id, out var before) ? before.Zero : Vector3d.Zero, InPieces: true);
+        _painters?.Lines.SetPieces(id, pairs, color, width, opacity);
+    }
+
     public void StyleLine(int id, Rgb color, double width, double opacity = 1)
     {
         if (!_lines.TryGetValue(id, out var line) || (line.Color, line.Width, line.Opacity) == (color, width, opacity)) return;
@@ -135,7 +144,12 @@ public sealed class Layers
         p.Balls.Set(_balls, _light);
         p.Shapes.Set(_shapes, _light);
         p.Rings.Set(_rings, _light);
-        foreach (var (id, line) in _lines) { p.Lines.Set(id, line.Km, line.Color, line.Width, line.Opacity); p.Lines.Place(id, line.Zero); }
+        foreach (var (id, line) in _lines) 
+        {
+            if (line.InPieces) p.Lines.SetPieces(id, line.Km, line.Color, line.Width, line.Opacity);
+            else p.Lines.Set(id, line.Km, line.Color, line.Width, line.Opacity);
+            p.Lines.Place(id, line.Zero);
+        }
         foreach (var (id, dots) in _dots)
         {
             if (dots.Orbits is { } orbits) p.Dots.SetOrbits(id, orbits, dots.Color, dots.Size);

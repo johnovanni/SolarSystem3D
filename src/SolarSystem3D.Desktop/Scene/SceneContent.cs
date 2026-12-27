@@ -13,7 +13,7 @@ using SolarSystem3D.Drawing;
 namespace SolarSystem3D.Desktop.Scene;
 
 /// <summary>What a line or a layer of dots belongs to. They are painted in this order.</summary>
-internal enum Part { Grid, Asteroids, Comets, Dwarfs, Moons, Planets, Selected, Middle }
+internal enum Part { Grid, Asteroids, Comets, Dwarfs, Moons, Planets, Selected, Mission, Middle }
 
 /// <summary>
 /// Decides what is in the picture: which moons, orbits and dots show, where, and in which color, by the display options and by where the camera is. All places are km from the body in the middle, so that
@@ -40,7 +40,7 @@ internal sealed class SceneContent : IScene
     private sealed record Placed(int Id, Rgb Color, double Size, IReadOnlyList<CelestialBody> Bodies);
     private readonly List<Placed> _placed = [];
     private List<Asteroid> _asteroidsByBrightness = [];
-    private (bool Asteroids, bool Comets, CelestialBody? Apart)? _smallBodiesFor; // what their layers were made for
+    private (bool Asteroids, bool Comets, IReadOnlyList<CelestialBody> Apart)? _smallBodiesFor; // what their layers were made for
 
     /// <summary>For each line: whose it is, the date it was made for, and the points it was made from.</summary>
     private readonly Dictionary<int, (CelestialBody? Of, double Jd, object? Path)> _lines = [];
@@ -49,7 +49,7 @@ internal sealed class SceneContent : IScene
     /// <param name="readMap">Reads a map in another way, for tests.</param>
     /// <param name="sun">Gets the Sun's picture. Without it the Sun is plain.</param>
     public SceneContent(DisplayOptions options, Func<string, int, MapPicture>? readMap = null, SunPicture? sun = null) =>
-        (_options, Maps, Sun) = (options, new(Layers, readMap ?? GlobeMaps.Read), sun ?? new(null, () => DateTime.UtcNow));
+        (_options, Maps, Sun, Mission) = (options, new(Layers, readMap ?? GlobeMaps.Read), sun ?? new(null, () => DateTime.UtcNow), new(this));
 
     public DisplayOptions Options => _options;
     public ViewCamera Camera { get; } = new() { DistanceKm = 13 * AuKm };
@@ -64,6 +64,13 @@ internal sealed class SceneContent : IScene
     public CelestialBody? Origin { get; private set; }
     public CelestialBody? Selected { get; set; }
     public SolarSystem? System => _system;
+    /// <summary>The craft of the mission that is on, and their paths.</summary>
+    public MissionPicture Mission { get; }
+    /// <summary>The ids of the asteroids that the mission passes about now. Each shows with its name, whatever the switches for asteroids say. One that has no measured shape is a plain ball.</summary>
+    public IReadOnlyList<string> PassedAsteroids { get; set; } = [];
+    /// <summary>The small bodies that are shown apart from the layers of all of them, from their exact places: those passed, and a world with a measured shape in the middle.</summary>
+    public IReadOnlyList<CelestialBody> ShownApart => _apart;
+    private List<CelestialBody> _apart = [];
 
     /// <summary>The moons that are far enough from their planet in the picture, as of the last <see cref="Update"/>.</summary>
     public IReadOnlyList<NaturalSatellite> VisibleMoons => _visibleMoons;
@@ -94,7 +101,7 @@ internal sealed class SceneContent : IScene
     public Layers Layers { get; } = new();
 
     public static Part PartOf(int id) => (Part)(id >> 20);
-    private static int Id(Part part, int number) => ((int)part << 20) + number;
+    internal static int Id(Part part, int number) => ((int)part << 20) + number;
 
     // ------------------------------------------------------------------ the card
 
@@ -111,7 +118,7 @@ internal sealed class SceneContent : IScene
         _system = system;
         _asteroidsByBrightness = [.. system.Asteroids.OrderBy(a => a.AbsoluteMagnitude)];
         _orbits.Clear();
-        foreach (int id in Layers.Lines.Keys.ToList()) Layers.RemoveLine(id);
+        foreach (int id in Layers.Lines.Keys.Where(id => PartOf(id) != Part.Mission).ToList()) Layers.RemoveLine(id);
         _lines.Clear();
         _smallBodiesFor = null;
         if (!same) Origin = null;
@@ -129,6 +136,13 @@ internal sealed class SceneContent : IScene
         var shift = Origin is null ? Vector3d.Zero : At(body);
         Origin = body;
         Camera.MoveOrigin(shift, DrawnRadius(body));
+    }
+
+    /// <summary>Another body takes the place of the one in the middle, and the camera has the same place beside it.</summary>
+    internal void ReplaceOrigin(CelestialBody body)
+    {
+        Origin = body;
+        Camera.RadiusKm = DrawnRadius(body);
     }
 
     /// <summary>The radius that a body is drawn with, in km. For one with a measured shape: to its farthest point.</summary>
@@ -151,12 +165,27 @@ internal sealed class SceneContent : IScene
     /// <summary>Puts everything where it is on a date, as the camera sees it now.</summary>
     public void Update(double jdTT)
     {
+        MoveBodies(jdTT);
+        Update();
+    }
+
+    /// <summary>Moves the bodies to a date, without a picture yet. The camera goes with the one in the middle.</summary>
+    public void MoveBodies(double jdTT)
+    {
         if (_system is null) return;
         JdTT = jdTT;
         Utc = UtcOf(jdTT);
         _system.UpdateMajorBodies(jdTT);
         foreach (var body in new[] { Origin, Selected }) if (body is Asteroid or Comet) body.UpdatePosition(jdTT);
+    }
+
+    /// <summary>Puts everything where it is as the camera sees it now, on the date that the bodies were moved to.</summary>
+    public void Update()
+    {
+        if (_system is null) return;
         Camera.RadiusKm = DrawnRadius(Origin!);
+        _apart = [.. _system.PassedSmallBodies.Where(b => PassedAsteroids.Contains(b.Id))];
+        if (IsShownAsWorld(Origin!) && !_apart.Contains(Origin!)) _apart.Add(Origin!);
         FindMoons();
         UpdateBalls();
         UpdateGlobes();
@@ -164,6 +193,7 @@ internal sealed class SceneContent : IScene
         UpdateRings();
         UpdateSmallDots();
         UpdateLines();
+        Mission.Update();
     }
 
     private bool IsSelectedOrbitShown => _options.ShowSelectedOrbit && Selected?.Orbit is not null;
@@ -205,7 +235,7 @@ internal sealed class SceneContent : IScene
             }
         }
         foreach (var moon in _visibleMoons) Add(moon, MoonDot, Palette.MoonMarker);
-        if (IsShownAsWorld(Origin!)) Add(Origin!, PassedDot, Palette.SmallBodyLabel);
+        foreach (var body in _apart) Add(body, PassedDot, Palette.SmallBodyLabel);
     }
 
     /// <summary>A small world that the app knows the shape of. In the middle it is a ball, whatever the switch for asteroids says.</summary>
@@ -277,8 +307,7 @@ internal sealed class SceneContent : IScene
             double radius = DrawnRadius(body), dots = Camera.DotsAcross(2 * radius, ball.Km);
             if (!(dots >= from) || !SmallWorlds.IsReady(world.Shape!)) return false;
             double part = Math.Clamp(dots / from - 1, 0, 1);
-            var held = HeldWorlds.FirstOrDefault(h => h.Id == world.Id);
-            var turn = held.Axes ?? world.Spin!.BodyFixedToEcliptic(held.Id is null ? Utc : held.Utc);
+            var turn = TurnOf(world);
             var map = SmallWorlds.MapOf(world);
             _shapes.Add((body, world, new Shape(SmallWorlds.MeshOf(world), ball.Km, radius / world.Shape!.GreatestRadiusKm, turn, Palette.RockBall)
             {
@@ -289,6 +318,35 @@ internal sealed class SceneContent : IScene
             if (dots >= GlobeThresholds.TerminatorPx * DotsPerPixel && dots > widest && Maps.ShowsBlackAreas(map, turn.Transpose() * (Camera.EyeKm - ball.Km) * (1 / radius))) (black, widest) = (map, dots);
             return true;
         }
+    }
+
+    /// <summary>How a small world is shown turned.</summary>
+    private Matrix3d TurnOf(SmallWorld world)
+    {
+        var held = HeldWorlds.FirstOrDefault(h => h.Id == world.Id);
+        return held.Axes ?? world.Spin!.BodyFixedToEcliptic(held.Id is null ? Utc : held.Utc);
+    }
+
+    /// <summary>
+    /// A place, in km from the one in the middle, that is inside a small world as it is drawn or hardly above its ground: moved straight up to a little above it. Null if it is well clear.
+    /// </summary>
+    /// <param name="clearRadii">How far above, in greatest radii of the world.</param>
+    public Vector3d? AboveShape(CelestialBody body, Vector3d km, double clearRadii)
+    {
+        if (!SmallWorlds.Has(body, out var world) || !SmallWorlds.IsReady(world.Shape!)) return null;
+        var (shape, turn, middle) = (world.Shape!, TurnOf(world), At(body));
+        double larger = GlobeLayers.DrawScale(body, _options.BodyScale), clear = clearRadii * shape.GreatestRadiusKm;
+        var own = turn.Transpose() * (km - middle) * (1 / larger);
+        if (own.Length > shape.GreatestRadiusKm + clear || !(own.Length > 0) || shape.HeightKm(own) >= clear) return null;
+        var way = own.Normalized();
+        double low = Math.Max(own.Length, shape.GroundBelow(own)?.Length ?? 0), high = shape.GreatestRadiusKm + clear;
+        for (int k = 0; k < 30 && high - low > 1e-4 * clear; k++)
+        {
+            double between = (low + high) / 2;
+            if (shape.HeightKm(way * between) < clear) low = between;
+            else high = between;
+        }
+        return middle + turn * way * (high * larger);
     }
 
     private void UpdateRings()
@@ -341,17 +399,17 @@ internal sealed class SceneContent : IScene
     {
         double marker = _options.MarkerSize * DotsPerPixel;
         var middle = Origin is Asteroid or Comet ? Origin : null;
-        var made = (_options.ShowAsteroids, _options.ShowComets, middle);
-        if (made != _smallBodiesFor)
+        IReadOnlyList<CelestialBody> apart = middle is null || _apart.Contains(middle) ? _apart : [.. _apart, middle];
+        if (_smallBodiesFor is not { } made || (made.Asteroids, made.Comets) != (_options.ShowAsteroids, _options.ShowComets) || !made.Apart.SequenceEqual(apart))
         {
-            _smallBodiesFor = made;
+            _smallBodiesFor = (_options.ShowAsteroids, _options.ShowComets, apart);
             foreach (int id in Layers.Dots.Keys.ToList()) Layers.RemoveDots(id);
             _placed.Clear();
             if (_options.ShowAsteroids)
-                foreach (var group in _system!.Asteroids.Where(a => a != middle).GroupBy(Palette.GroupOf))
+                foreach (var group in _system!.Asteroids.Where(a => !apart.Contains(a)).GroupBy(Palette.GroupOf))
                     Share(Part.Asteroids, 2 * (int)group.Key, group, Palette.ColorOf(group.Key), AsteroidDot);
             if (_options.ShowComets)
-                Share(Part.Comets, 0, _system!.Comets.Where(c => c != middle), Palette.CometMarker, CometDot);
+                Share(Part.Comets, 0, _system!.Comets.Where(c => !apart.Contains(c)), Palette.CometMarker, CometDot);
         }
         var sun = At(_system!.Sun);
         foreach (var layer in _placed)

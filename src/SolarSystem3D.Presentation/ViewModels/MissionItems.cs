@@ -12,8 +12,12 @@ public sealed partial class MissionItem(Mission mission) : ObservableObject
     [NotifyPropertyChangedFor(nameof(SpokenName))]
     private bool _isOn;
 
+    /// <summary>For a mission that the app cannot show yet, when it will: "Comes in part 2". Then it cannot be started. Otherwise empty.</summary>
+    public string Comes { get; internal set; } = "";
+    public bool IsReady => Comes == "";
+
     /// <summary>For a screen reader.</summary>
-    public string SpokenName => $"{Mission.Name}, {Mission.FlownBy}{(IsOn ? ", showing now" : "")}";
+    public string SpokenName => $"{Mission.Name}, {Mission.FlownBy}{(IsOn ? ", showing now" : "")}{(IsReady ? "" : ", " + Comes)}";
 }
 
 /// <summary>The missions under one heading.</summary>

@@ -8,6 +8,7 @@
     <SolidColorBrush x:Key="TextBrush" Color="#D8DEE9" />
     <SolidColorBrush x:Key="MutedBrush" Color="#8792A8" />
     <SolidColorBrush x:Key="AccentBrush" Color="#FFD84D" />
+    <SolidColorBrush x:Key="MissionBrush" Color="#1EF0C3" />
     <SolidColorBrush x:Key="WarningBrush" Color="#FFB060" />
     <SolidColorBrush x:Key="ControlBrush" Color="#1B2436" />
     <SolidColorBrush x:Key="ControlHoverBrush" Color="#26324A" />

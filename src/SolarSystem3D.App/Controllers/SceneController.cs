@@ -7,12 +7,14 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Media3D;
 using AstroCore.Astronomy;
 using HelixToolkit.Wpf;
+using SolarSystem3D.App.Missions;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Diagnostics;
+using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Sun;
 using SolarSystem3D.Core.SmallWorlds;
@@ -48,7 +50,7 @@ public sealed class SceneController
     /// </summary>
     private CelestialBody? _zoomToward;
 
-    private readonly MissionController _missions;
+    private readonly MissionCamera _missions;
 
     /// <param name="drawGlobes">False draws every body as a plain ball (the <c>--no-globes</c> snapshot baseline).</param>
     /// <param name="sunPictures">Fetches the Sun's white-light pictures; null shows the plain Sun only.</param>
@@ -60,7 +62,7 @@ public sealed class SceneController
         _renderer = new SceneRenderer(viewport, overlay, vm.Display, drawGlobes, sunPictures);
         _renderer.SunPictureChanged += (_, _) => _vm.SetSunPicture(_renderer.SunStatusText, _renderer.SunCredit);
 
-        _missions = new MissionController(this, _renderer, viewport, vm);
+        _missions = new MissionCamera(new MissionStage(this, _renderer, viewport), vm);
 
         vm.Clock.PropertyChanged += (_, e) =>
         {
@@ -82,6 +84,7 @@ public sealed class SceneController
         viewport.PreviewMouseDown += OnAnyButtonDown;
         viewport.PreviewMouseMove += OnMouseMove;
         viewport.PreviewMouseUp += OnAnyButtonUp;
+        viewport.PreviewKeyDown += (_, e) => { if (e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Back) _missions.HandOver(); }; // the keys that HelixToolkit moves the camera with
 
         CompositionTarget.Rendering += OnRendering;
     }
@@ -185,7 +188,7 @@ public sealed class SceneController
             if (_vm.Missions.State != state) _missions.StateChangedByItself();
         }
 
-        _lapseSeconds = Math.Min(0.25, _lapseSeconds + elapsed.TotalSeconds);
+        _lapse.Pass(elapsed.TotalSeconds);
         bool bodiesMoved = _worldDirty && now - _lastWorldUpdate >= MinWorldInterval;
         if (bodiesMoved)
         {
@@ -264,61 +267,22 @@ public sealed class SceneController
 
     // ------------------------------------------------------------------ time lapse at a small world
 
-    /// <summary>For a small world in the middle of the view that the mission's craft is not at, or without a mission. A spacecraft has its own.</summary>
-    private readonly TimeLapse _lapse = new();
-    private double _lapseSeconds; // of real time since it was brought up to date
+    private readonly SceneLapse _lapse = new();
 
     /// <summary>A date was set: everything is shown where it was then, with nothing to make up for.</summary>
     internal void ResetLapse()
     {
-        _lapse.Reset();
-        if (_system is null) return;
-        _system.Craft?.Lapse.Reset();
-        foreach (var other in _system.OtherCraft) other.Lapse.Reset();
-        _renderer.HeldWorlds = [];
+        _lapse.Reset(_system);
+        _renderer.HeldWorlds = _lapse.Held;
     }
 
-    /// <summary>
-    /// Holds the small world that the mission's craft is at, or that is in the middle of the view, and the markers of the craft that go round it, while the clock runs too fast to show their turns
-    /// (<see cref="TimeLapse"/>). Call before the bodies are moved to the clock's date.
-    /// </summary>
     private void AdvanceLapse()
     {
-        double seconds = _lapseSeconds, jd = _vm.Clock.JulianDateTT;
-        _lapseSeconds = 0;
-        double rate = _vm.Clock.IsRunning && !_missions.ClockWaits ? (_vm.Clock.AutoSecondsPerSecond ?? _vm.Clock.Rate.SecondsPerSecond) * (_vm.Clock.IsReversed ? -1 : 1) : 0;
-        var craft = _system!.Craft;
-        string? WorldOf(Spacecraft c) => c.IsLandedAt(jd) ? c.Landing!.BodyId : c.Track.Covers(jd) ? c.Track.CenterIdAt(jd) : null;
-        string? id = craft is null ? null : WorldOf(craft), inTheMiddle = _renderer.Origin?.Id;
-        IsHeldWorld(id ?? "", out var world);
-        IsHeldWorld(inTheMiddle ?? "", out var middle);
-        if (middle == world) middle = null;
-        // At a planet only the trips round it are held, never the planet (Cassini's last orbits took a week).
-        (string, string)? PlanetOf(Spacecraft c) => c.LongStayAt(jd) is { } at && WorldOf(c) == at && _system.MajorBodies.FirstOrDefault(b => b.Id == at) is { } p ? (p.Id, p.Name) : null;
-        craft?.Lapse.Advance(jd, rate, seconds, craft, world, craft is null ? null : PlanetOf(craft));
-        foreach (var other in _system.OtherCraft)
-        {
-            var at = middle is not null && WorldOf(other) == middle.Id ? middle : world; // MASCOT lies on Ryugu also when Hayabusa2 has left
-            other.Lapse.Advance(jd, rate, seconds, other, at, at is null ? PlanetOf(other) : null);
-        }
-        _lapse.Advance(jd, rate, seconds, null, middle);
-        var held = new List<(string, DateTime, Matrix3d?)>();
-        foreach (var lapse in new[] { craft?.Lapse, _lapse })
-            if (lapse?.WorldId is { } shownId && (lapse.WorldJd(jd), lapse.WorldAxes(jd)) is var (shown, axes) && (shown != jd || axes is not null)) held.Add((shownId, LandingSite.UtcOf(shown), axes));
-        _renderer.HeldWorlds = held;
-        // Of what is in view: the craft and the world that it is at, or the other world in the middle.
-        _vm.Missions.LapseNote = middle is not null ? NoteOf(_lapse) : craft is not null && (inTheMiddle == craft.Id || (inTheMiddle == id && (world is not null || craft.Lapse.HoldsCraft))) ? NoteOf(craft.Lapse) : "";
-        if (_lapse.IsCatchingUp || craft is { Lapse.IsCatchingUp: true } || _system.OtherCraft.Any(c => c.Lapse.IsCatchingUp)) _worldDirty = true; // also with the clock stopped
+        _lapse.Advance(_system!, _vm.Clock, _missions.ClockWaits, _renderer.Origin, IsDrawnAsShape);
+        _renderer.HeldWorlds = _lapse.Held;
+        _vm.Missions.LapseNote = _lapse.Note;
+        if (_lapse.IsCatchingUp) _worldDirty = true; // also with the clock stopped
     }
-
-    /// <summary>What a time lapse says, if that can be seen: not about the turns of a world that is only a dot.</summary>
-    private string NoteOf(TimeLapse lapse) => lapse.HoldsCraft || (lapse.HoldsWorld && _system!.PassedSmallBodies.Concat(_system.DwarfPlanets).FirstOrDefault(b => b.Id == lapse.WorldId) is { } world && IsDrawnAsShape(world)) ? lapse.Note : "";
-
-    /// <summary>
-    /// Whether a body is a small world where a time lapse can be: not a moon, which keeps one face to its planet while it goes round. The craft's trips are held also round a world whose own
-    /// turning is not known (Apophis).
-    /// </summary>
-    private static bool IsHeldWorld(string id, out SmallWorld? world) => SmallWorldCatalog.TryGet(id, out world) && world.TrackId is not null || (world = null) is not null;
 
     private void UpdateStatus()
     {
@@ -385,7 +349,7 @@ public sealed class SceneController
     internal SolarSystem? System => _system;
 
     /// <summary>The camera during a mission.</summary>
-    internal MissionController Missions => _missions;
+    internal MissionCamera Missions => _missions;
 
     /// <summary>The body in the scene's center.</summary>
     internal CelestialBody? Center => _renderer.Origin;
@@ -490,7 +454,7 @@ public sealed class SceneController
         if (next == dist) return;
         var target = pos + look;
         var newLook = look * (next / dist);
-        var newPos = _missions.ZoomWholePath(pos, look, next / dist) ?? target - newLook;
+        var newPos = _missions.ZoomWholePath(new(pos.X, pos.Y, pos.Z), new(look.X, look.Y, look.Z), next / dist) is { } p ? new Point3D(p.X, p.Y, p.Z) : target - newLook;
         // After a pan the target is not the body's centre: never move into the body either way.
         double newFromCentre = ((Vector3D)newPos).Length;
         if (delta > 0 && newFromCentre < minDistance && newFromCentre < ((Vector3D)pos).Length) return;
@@ -548,26 +512,9 @@ public sealed class SceneController
     {
         var body = _renderer.Origin;
         if (body is null) return 0;
-        if (body is Spacecraft craft) return ClosestToCraft(craft); // it has no surface to stop at
+        if (body is Spacecraft craft) return _missions.ClosestToCraftAu(craft); // it has no surface to stop at
         double scale = GlobeRenderer.DrawScale(body, _vm.Display.BodyScale); // as SceneRenderer draws it
         return _renderer.GreatestKm(body) / AuKm * scale * WheelZoom.SurfaceMargin;
-    }
-
-    /// <summary>A craft that is landing, or has landed, may be looked at from nearer by, as there is ground to see. With its planet drawn too large, from as near above that.</summary>
-    private double ClosestToCraft(Spacecraft craft)
-    {
-        if (craft.HasPosition && _missions.SmallWorldAt(craft) is { } world)
-        {
-            double far = (craft.Position - world.Position).Length * AuKm;
-            var limits = ViewLimits.For(world.Id, far);
-            double larger = Math.Max(0, GlobeRenderer.DrawScale(world, _vm.Display.BodyScale) - 1);
-            return ((craft.IsLanded || far < limits.NearGroundKm ? limits.ClosestNearGroundKm : limits.ClosestKm) + (craft.IsLanded ? far * larger : 0)) / AuKm;
-        }
-        if (craft is not { HasPosition: true, Landing: { } site } || _system!.MajorBodies.FirstOrDefault(b => b.Id == site.BodyId) is not { } planet)
-            return Spacecraft.ClosestViewKm / AuKm;
-        double height = (craft.Position - planet.Position).Length * AuKm - planet.RadiusKm;
-        double extra = craft.IsLanded ? planet.RadiusKm * Math.Max(0, GlobeRenderer.DrawScale(planet, _vm.Display.BodyScale) - 1) : 0;
-        return ((height < craft.NearGroundKm ? Spacecraft.ClosestNearGroundKm : Spacecraft.ClosestViewKm) + extra) / AuKm;
     }
 
     private static void StopCameraAnimation(ProjectionCamera cam)

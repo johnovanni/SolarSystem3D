@@ -68,6 +68,35 @@ public class SnapshotTests : IDisposable
         window.Close();
     });
 
+    [Theory]
+    [InlineData(false, "Neptune", "1989-08-25T03:56:00Z"), InlineData(true, "Sun", "2020-01-01T00:00:00Z")]
+    public void ThePictureOfAMissionHasItsOwnView(bool whole, string middle, string date) => Screen.Run(async () =>
+    {
+        string[] more = ["--mission", "voyager-2", .. whole ? new[] { "--whole-path" } : []];
+        var options = Snapshot.Read(["--snapshot", "Neptune", date, Png, "--size", "1000x640", .. more])!;
+        var window = Snapshot.Window(options);
+        var run = Snapshot.RunAsync(options, window);
+        await Screen.Until(() => run.IsCompleted, "the picture", 90);
+        Assert.True(await run == 0, File.Exists(options.ReportPath) ? File.ReadAllText(options.ReportPath) : "");
+        var missions = window.Vm.Missions;
+        Assert.Equal(("voyager-2", whole, options.Utc, false), (missions.Current?.Id, missions.IsWholePath, window.Vm.Clock.Utc, window.Vm.Clock.IsRunning));
+        Assert.Equal(whole ? "Sun" : "Voyager 2", window.Content3D.Origin!.Name);
+        Assert.Contains(middle, new[] { window.Content3D.Origin.Name, missions.PathNote.Split(' ')[^1] });
+        Assert.False(window.Controller.IsMoving);
+        Assert.NotNull(window.Content3D.Mission.Marks().Craft);
+        Assert.True(window.MissionBar.IsVisible);
+        Assert.True(new FileInfo(Png).Length > 10_000);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("voyager-3", "No mission \"voyager-3\""), InlineData("apollo11", "cannot show Apollo 11 yet")]
+    public void AMissionThatIsNotThereIsSaid(string id, string sentence)
+    {
+        Assert.Null(Snapshot.Read(Args("--mission", id)));
+        Assert.Contains(sentence, File.ReadAllText(Png + ".txt"));
+    }
+
     [Fact]
     public void ABodyThatIsNotThereIsSaid() => Screen.Run(async () =>
     {
