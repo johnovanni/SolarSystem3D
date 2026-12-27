@@ -494,6 +494,33 @@ public class MissionPanelsTests
         Assert.True(wrong.Count == 0, $"{wrong.Count} times\n{string.Join("\n", wrong.Take(8))}");
     });
 
+    /// <summary>In the smallest window no message is taller than its place. So the wheel over it zooms, as everywhere in the picture, and there is nothing to scroll.</summary>
+    [Fact]
+    public void InTheSmallestWindowEveryMessageIsSeenWhole() => Screen.Run(async () =>
+    {
+        var window = await Show(640, 400);
+        var missions = window.Vm.Missions;
+        var scroll = window.MissionMessage.Find<ScrollViewer>("Says")!;
+        var cut = new List<string>();
+        foreach (var m in ReadyMissions.All)
+        {
+            missions.StartCommand.Execute(m);
+            window.Vm.Clock.IsRunning = false;
+            foreach (var message in m.Events.Select(MissionMessages.For).Concat(Coming(m)))
+            {
+                missions.Message = message;
+                Screen.Tick();
+                Assert.True(scroll.Viewport.Height > 20);
+                if (scroll.Extent.Height > scroll.Viewport.Height + 0.5) cut.Add($"{m.Name}: {scroll.Extent.Height:F0} in {scroll.Viewport.Height:F0}: {message.Text}");
+            }
+        }
+        missions.Message = missions.Message! with { Text = string.Join(" ", Enumerable.Repeat("One that is far too long.", 40)) };
+        Screen.Tick();
+        Assert.True(scroll.Extent.Height > scroll.Viewport.Height + 0.5, "a message that is too long is not noticed");
+        window.Close();
+        Assert.True(cut.Count == 0, $"{cut.Count} messages\n{string.Join("\n", cut.Take(12))}");
+    });
+
     // ------------------------------------------------------------------ the keyboard
 
     [Theory]
