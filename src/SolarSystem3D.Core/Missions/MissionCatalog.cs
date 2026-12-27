@@ -915,7 +915,7 @@ public static class MissionCatalog
             Balloon(Event("The balloon's last signal", "1985-06-13 00:32:17", "The balloon's battery is empty after 46 hours. It has drifted some 11,600 km, almost a third of the way around Venus, from night into day.",
                 SeparationSlow, "the last signal", null)),
             Other("Toward the comet", "1985-06-25 12:00", "the burn", "Vega 1 fires its engine to meet Halley's Comet in March. The day is published, but not the hour or the size: about 190 m/s by its path."),
-            Event("Halley's Comet", "1986-03-06 07:20:06", "Vega 1 passes about 8,890 km from Halley's Comet, at 79 km/s, and takes over 500 pictures. The comet's tail is not shown.",
+            Event("Halley's Comet", "1986-03-06 07:20:06", "Vega 1 passes about 8,890 km from Halley's Comet, at 79 km/s, and takes over 500 pictures. From here the comet's haze and tail are not shown.",
                 CometSlow, "Halley's Comet", Halley),
             Other("Last contact", "1987-01-30 12:00", "the last contact", "Vega 1 is heard for the last time, 11 months after the comet. It goes on around the Sun."),
         })) { SearchWords = "halley comet flyby lander balloon soviet union russia venera 1985 1986 giotto pathfinder", Source = VegaSource, EndUtc = VegaOneEnd,

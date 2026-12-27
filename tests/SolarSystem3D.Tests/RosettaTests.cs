@@ -62,7 +62,7 @@ public class RosettaTests(ITestOutputHelper output)
         string Message(string mission, string name) => MissionCatalog.All.Single(m => m.Id == mission).Events.Single(e => e.Name == name).Message;
         Assert.DoesNotContain("shadow", Message("rosetta", "Philae comes to rest"));
         Assert.EndsWith("Its haze and tail are not shown.", Message("rosetta", "At the comet"));
-        Assert.EndsWith("The comet's tail is not shown.", Message("vega-1", "Halley's Comet"));
+        Assert.EndsWith("From here the comet's haze and tail are not shown.", Message("vega-1", "Halley's Comet"));
         Assert.DoesNotContain(MissionCatalog.All.SelectMany(m => m.Events), e => e.Message.Contains("no shadows"));
         Assert.Contains("robots", Message("hayabusa2", "MASCOT is released"));
         Assert.DoesNotContain("no engine", Message("rosetta", "Philae is released")); // it had a small thruster to press it down, which failed

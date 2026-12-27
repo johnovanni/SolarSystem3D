@@ -233,6 +233,22 @@ public class LandingsHereTests(ITestOutputHelper output)
         Assert.DoesNotContain("shape is known", s.Missions.ShapeNote); // its haze may still be in view
     });
 
+    /// <summary>Vega 1's message says that from there the comet's haze is not shown. This app draws it, but only from nearer by: riding along it is not to be seen all the way past.</summary>
+    [Fact]
+    public void FromVegaHalleysHazeIsNotShownAsItsMessageSays() => TestApp.OnUiThread(() =>
+    {
+        var m = Find("vega-1");
+        var pass = m.Events.Single(e => e.Name == "Halley's Comet");
+        Assert.Contains("From here the comet's haze and tail are not shown.", pass.Message);
+        var s = On(m, m.Main, pass.Utc.AddMinutes(-10));
+        for (int second = -600; second <= 600; second += 20)
+        {
+            s.Vm.Clock.Utc = pass.Utc.AddSeconds(second);
+            s.Frames(3);
+            Assert.DoesNotContain(s.Scene.Shapes, x => x.Shape.Dust is not null);
+        }
+    });
+
     /// <summary>The names of the craft of a mission that has let some go: none covers another, whichever is followed, and all are inside the window.</summary>
     [Theory]
     [InlineData("vega-1"), InlineData("vega-2"), InlineData("cassini-huygens"), InlineData("galileo"), InlineData("rosetta"), InlineData("hayabusa2"), InlineData("osiris-rex"), InlineData("venera-9")]
