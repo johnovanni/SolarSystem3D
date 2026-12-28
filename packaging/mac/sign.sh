@@ -22,6 +22,7 @@ else
   how=(--force --options runtime --sign -)
 fi
 
+# The only right that is asked for in entitlements.plist: .NET turns the code of the app into that of the computer while it runs. (No remarks in that file: macOS cannot read them there.)
 # From the inside to the outside: each library, then the program together with the whole application.
 find "$app/Contents/MacOS" -type f ! -name SolarSystem3D.App -print0 | while IFS= read -r -d '' file; do
   codesign "${how[@]}" "$file"
