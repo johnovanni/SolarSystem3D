@@ -181,7 +181,7 @@ What counts is that it levels off, and it does.
 
 ## An hour of random missions
 
-445 missions, 4,000 random steps (clicks, drags, the wheel, dates, speeds, other sizes of the window, hidden and shown again), 15 windows, 111,008 pictures, with Windows' memory checks on, as for SS-058. The graphics card was taken away 74 times.
+445 missions, about 4,400 random steps (clicks, drags, the wheel, dates, speeds, other sizes of the window, hidden and shown again), 15 windows, 111,008 pictures, with Windows' memory checks on, as for SS-058. The graphics card was taken away 74 times.
 
 - No crash, no damaged memory (22,201 checks), no error, no lost picture; after each loss the lines of the mission were back.
 - After a lost card the picture stood still for 2 to 6 seconds, up to 15 while the computer was also busy with tests. Else the longest wait was 0.8 seconds, when a mission was started.
