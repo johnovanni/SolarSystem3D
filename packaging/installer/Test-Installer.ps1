@@ -68,7 +68,8 @@ if ($DamagedSetup) {
     "An installer whose program cannot draw stopped, and all $($before.Count) files are as before."
 }
 
-$installed = Install-App $Setup
+# Without the box for a desktop icon: who had one of version 1 gets one all the same.
+$installed = Install-App $Setup @('/MERGETASKS=!desktopicon')
 if ($installed -ne $Version) { throw "Windows lists version $installed, not $Version." }
 "Installed the new version: $installed"
 
@@ -112,7 +113,7 @@ foreach ($name in $pictures.Keys) {
 $code = Invoke-Program "$app\unins000.exe" @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') 5
 if ($code -ne 0) { throw "The uninstaller ended with exit code $code." }
 $deadline = (Get-Date).AddMinutes(1) # the uninstaller finishes in a copy of itself
-while ((Test-Path "$app\SolarSystem3D.App.exe") -or (Test-Path $key)) {
+while ((Test-Path "$app\SolarSystem3D.App.exe") -or (Test-Path $key) -or (Test-Path "$app\unins*")) {
     if ((Get-Date) -gt $deadline) { throw "The uninstaller left the program in $app." }
     Start-Sleep -Milliseconds 500
 }

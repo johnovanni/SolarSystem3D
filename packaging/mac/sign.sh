@@ -42,11 +42,12 @@ if [[ -n $identity ]]; then
   answer="$(mktemp)"
   key=(--key "$NOTARY_KEY" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER")
   ditto -c -k --keepParent "$app" "$sent"
-  xcrun notarytool submit "$sent" "${key[@]}" --wait --timeout 60m --output-format json > "$answer"
-  status=$(plutil -extract status raw -o - "$answer")
+  xcrun notarytool submit "$sent" "${key[@]}" --wait --timeout 60m --output-format json > "$answer" || true # what went wrong is said below
+  status=$(plutil -extract status raw -o - "$answer" || true)
   echo "Apple's check: $status"
   if [[ $status != Accepted ]]; then
-    xcrun notarytool log "$(plutil -extract id raw -o - "$answer")" "${key[@]}" || true
+    cat "$answer"
+    id=$(plutil -extract id raw -o - "$answer") && xcrun notarytool log "$id" "${key[@]}" || true
     exit 1
   fi
   # With the ticket inside, the app also opens on a Mac without the internet.

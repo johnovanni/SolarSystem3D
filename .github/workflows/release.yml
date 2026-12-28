@@ -265,8 +265,8 @@ jobs:
           program="unpacked/$(basename "$APP")/Contents/MacOS/SolarSystem3D.App"
           code=0
           "$program" --check "$PWD/test-pictures/check.txt" "$PWD/test-pictures/check.png" || code=$?
-          cat test-pictures/check.txt
-          if [[ $code -gt 2 ]] || grep -q "file of this app" test-pictures/check.txt; then echo "::error::The app does not run (exit code $code)."; exit 1; fi
+          cat test-pictures/check.txt || echo "There is no report."
+          if [[ $code -gt 2 || ! -s test-pictures/check.txt ]] || grep -q "file of this app" test-pictures/check.txt; then echo "::error::The app does not run (exit code $code)."; exit 1; fi
           if [[ $code -ne 0 ]]; then echo "::warning::This computer gave no picture, so the Mac's app was not seen drawing here."; exit 0; fi
           "$program" --snapshot Titan 2005-01-14T13:00:00Z "$PWD/test-pictures/huygens-on-titan.png" --mission cassini-huygens --craft huygens --names --size 1000x640
           "$program" --snapshot Earth 2026-12-17T12:00:00Z "$PWD/test-pictures/about.png" --about

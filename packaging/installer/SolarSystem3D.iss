@@ -77,11 +77,17 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
 [Code]
 var
   CheckPage: TOutputProgressWizardPage;
-  OldDesktopIcon: Boolean;
+  OldDesktopIcon, OldProgram: Boolean;
 
 function HadDesktopIcon: Boolean;
 begin
   Result := OldDesktopIcon;
+end;
+
+{ Whether version 1 is in the folder that was chosen. Another program there may have files with the same names, and keeps them. }
+function HadVersion1: Boolean;
+begin
+  Result := OldProgram;
 end;
 
 procedure InitializeWizard;
@@ -125,6 +131,7 @@ var
 begin
   Result := '';
   OldDesktopIcon := FileExists(ExpandConstant('{autodesktop}\{#OldName}.lnk'));
+  OldProgram := FileExists(ExpandConstant('{app}\{#AppExe}')) and FileExists(ExpandConstant('{app}\PresentationFramework.dll'));
   if IsAskedFor('/NOCHECK') then
     Exit;
   if FileExists(ExpandConstant('{app}\{#AppExe}')) then
