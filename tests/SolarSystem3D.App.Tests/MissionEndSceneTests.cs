@@ -11,7 +11,7 @@ public class MissionEndSceneTests(ITestOutputHelper output)
 {
     public static IEnumerable<object[]> Ids => MissionCatalog.All.Select(m => new object[] { m.Id });
 
-    /// <summary>Riding along, the path drawn a minute before the mission's end is still drawn when the clock stops there, and a day later.</summary>
+    /// <summary>Riding along, the path drawn a minute before the mission's end is still drawn when the clock stops there, and a day later. Then it goes, with its note (the owner on MESSENGER, 2026-12-28), and only the whole path shows it.</summary>
     [Theory]
     [MemberData(nameof(Ids))]
     public void ThePathIsStillThereAtTheEnd(string id) => TestApp.OnUiThread(() =>
@@ -32,12 +32,22 @@ public class MissionEndSceneTests(ITestOutputHelper output)
             said.Add($"{name} {s.Missions.State} {points} points from {s.Controller.PathSeenFrom ?? "-"}");
             return points;
         }
-        int before = At("before:", m.EndUtc.AddMinutes(-1)), end = At("end:", m.EndUtc), after = At("a day later:", m.EndUtc.AddDays(1));
+        int before = At("before:", m.EndUtc.AddMinutes(-1)), end = At("end:", m.EndUtc), after = At("a day later:", m.EndUtc.AddDays(1)), later = At("three years later:", m.EndUtc.AddYears(3));
+        string note = s.Missions.PathNote;
         output.WriteLine($"{id,-14} {s.Missions.Craft!.Name,-20} {string.Join("; ", said)}");
         Assert.True(before == 0 || end > 0, string.Join("; ", said));
         // Past its end a craft that landed is gone, with its path; and seen from the Sun there is no planet to stay at.
         var track = s.Missions.Craft.Track;
-        if (!s.Missions.Craft.Lands && track.CenterIdAt(track.EndJd) != "10") Assert.True(after > 0, string.Join("; ", said));
+        if (s.Missions.Craft.Lands || track.CenterIdAt(track.EndJd) == "10") return;
+        // The Viking orbiters were switched off two years before the clock stops, when the landers fell silent.
+        bool endedBefore = LandingSite.UtcOf(track.EndJd) < m.EndUtc.AddDays(-1);
+        Assert.Equal(id is "viking-1" or "viking-2", endedBefore);
+        Assert.True(after > 0 != endedBefore, string.Join("; ", said));
+        Assert.True(later == 0, string.Join("; ", said));
+        Assert.Equal(s.Controller.MissionLines.OtherPoints.Count == 0, note == "");
+        s.Missions.WholePathCommand.Execute(null);
+        s.Seconds(4);
+        Assert.NotEmpty(s.Controller.MissionLines.PastPoints);
     });
 
     /// <summary>

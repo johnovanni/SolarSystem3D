@@ -64,7 +64,9 @@ internal sealed class MissionPaths(Action<PathPart, Vector3d[]> draw)
     public (Spacecraft Craft, OrbitFrame Frame, PathExtent Extent)? Orbits { get; set; }
 
     /// <summary>The Horizons id of the body the path is drawn around, or null while none shows.</summary>
-    public string? FrameBodyId => Orbits is { } o ? o.Frame.BodyId : _line?.FrameBodyId;
+    public string? FrameBodyId => Orbits is { } o ? o.Frame.BodyId : _line is { IsOver: true } && !_showsOthers ? null : _line?.FrameBodyId;
+
+    private bool _showsOthers; // a path of a craft that is not followed is drawn
 
     /// <summary>Whether the path is drawn over the turning ground of the planet that the craft lands on.</summary>
     public bool TurnsWithTheGround => Orbits is null && _line is { TurnsWithTheGround: true };
@@ -87,7 +89,7 @@ internal sealed class MissionPaths(Action<PathPart, Vector3d[]> draw)
 
     public void Hide()
     {
-        (_line, _followed, _plain, Orbits, _brightOrbit, _orbitsShown) = (null, null, [], null, null, false);
+        (_line, _followed, _plain, Orbits, _brightOrbit, _orbitsShown, _showsOthers) = (null, null, [], null, null, false, false);
         foreach (var part in Enum.GetValues<PathPart>()) Draw(part, []);
     }
 
@@ -115,7 +117,7 @@ internal sealed class MissionPaths(Action<PathPart, Vector3d[]> draw)
         // At a small world the marker can rest on the line, while the clock runs too fast to show its trips.
         bool changed = _line.Update(jdTT, Frame, origin, view, Frame == PathFrame.Flyby ? _followed!.Lapse.CraftJd(jdTT) : null, Frame == PathFrame.Flyby ? _followed!.Lapse.BesideThePath : null) || left;
         // During a flyby the path can go behind the planet and its moons.
-        ClearFrom = FrameBodyId is null or PathLines.SunId ? double.PositiveInfinity : 2 * (_line.CenterInScene - view.Eye).Length;
+        ClearFrom = _line.FrameBodyId is null or PathLines.SunId ? double.PositiveInfinity : 2 * (_line.CenterInScene - view.Eye).Length;
         // After the end of the craft followed the others go on: each is drawn on the orbit that it is on now. After a way home, not from before it set off.
         UpdateOthers(jdTT, _line.FrameBodyId, c =>
         {
@@ -189,7 +191,10 @@ internal sealed class MissionPaths(Action<PathPart, Vector3d[]> draw)
         bool changed = false;
         foreach (var (craft, line) in _plain)
             changed |= line.Update(jdTT, craft == except ? null : frameBodyId, spanOf(craft), origin, view, placed, ground);
-        if (changed) Draw(PathPart.Others, _plain.SelectMany(p => p.Line.InScene));
+        if (!changed) return;
+        var points = _plain.SelectMany(p => p.Line.InScene).ToList();
+        _showsOthers = points.Count > 0;
+        Draw(PathPart.Others, points);
     }
 
     /// <summary>The lines of every orbit that were made into <see cref="PathPart.Orbits"/>, as the extent gave them.</summary>

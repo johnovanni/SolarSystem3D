@@ -16,7 +16,7 @@ public enum PathFrame
 /// The line of one spacecraft, kept up to date as the clock and the camera move. It always ends exactly at the craft. The rest of it is built
 /// again only when the craft has moved enough to show, or when the camera has moved enough to change how long the dashes look.
 /// <para>
-/// When the craft has landed, or is in an orbit that is not drawn, the path flown so far stays.
+/// When the craft has landed, or is in an orbit that is not drawn, the path flown so far stays. That of a craft that ended at a planet or moon stays for a day (<see cref="IsOver"/>).
 /// </para>
 /// <para>
 /// Seen from the planet that it lands on, the way down is drawn over the turning ground, from where the <see cref="LandingView"/> begins: each place of
@@ -99,10 +99,10 @@ public sealed class MissionLine
     /// Pairs of points where the craft has been, in AU from the center of <see cref="FrameBodyId"/>. Around a planet that the craft lands on they are in axes
     /// that turn with it: <see cref="InScene"/> turns them.
     /// </summary>
-    public IReadOnlyList<Vector3d> Past => _past;
+    public IReadOnlyList<Vector3d> Past => IsOver ? [] : _past;
 
     /// <summary>Pairs of points where the craft is going.</summary>
-    public IReadOnlyList<Vector3d> Future => _future;
+    public IReadOnlyList<Vector3d> Future => IsOver ? [] : _future;
 
     /// <summary>Whether the line is drawn over the turning ground of the planet that the craft lands on: from where the <see cref="LandingView"/> begins.</summary>
     public bool TurnsWithTheGround => EndedAt is null && _ground is not null && _groundJd >= _landing!.FromJd;
@@ -112,6 +112,14 @@ public sealed class MissionLine
     /// stage that struck the Moon, a splashdown), and if the craft came down to the ground it turns with that, so that it goes on ending at the place struck.
     /// </summary>
     public string? EndedAt { get; private set; }
+
+    /// <summary>
+    /// Whether the craft ended at a planet or moon more than a day ago. Its last path is then no longer drawn, as nothing flies on it any more, but in the view of the whole path, which looks back.
+    /// </summary>
+    public bool IsOver { get; private set; }
+
+    /// <summary>How long the last path stays after the craft's end, in days: one, and some minutes, as the clock stops at a whole minute.</summary>
+    private const double StaysDays = 1 + 5 / 1440.0;
 
     /// <summary>How much higher than the body's greatest radius, as a part of it, a path may end and still have struck the ground: the real ground is not the app's smooth ball.</summary>
     private const double StruckWithin = 0.005;
@@ -201,6 +209,13 @@ public sealed class MissionLine
     /// <param name="onPathJd">Where on the path the marker is shown, if not at its place of now: while a <see cref="TimeLapse"/> holds it.</param>
     /// <param name="besideAt">Where the marker is shown while a time lapse has it on its way to the path, from the center of the body the path is centered on; the line ends there.</param>
     public bool Update(double jdNow, PathFrame seenFrom, Vector3d origin, PathView view, double? onPathJd = null, Vector3d? besideAt = null)
+    {
+        bool changed = UpdateLine(jdNow, seenFrom, origin, view, onPathJd, besideAt), wasOver = IsOver;
+        IsOver = EndedAt is not null && seenFrom == PathFrame.Flyby && jdNow > _track.EndJd + StaysDays;
+        return changed || IsOver != wasOver;
+    }
+
+    private bool UpdateLine(double jdNow, PathFrame seenFrom, Vector3d origin, PathView view, double? onPathJd, Vector3d? besideAt)
     {
         double jdClock = jdNow;
         jdNow = onPathJd ?? jdNow;

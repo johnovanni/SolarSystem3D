@@ -98,7 +98,7 @@ public class ChangeSceneTests(ITestOutputHelper output)
 
     /// <summary>
     /// Found by the owner on Chang'e 5: every line went at the impact. The orbiter goes on, so its orbit stays, thin, with its marker on it; and the stage's last path stays, to the place that
-    /// it struck, which turns with the Moon.
+    /// it struck, which turns with the Moon. A day later the stage's path goes (the owner on MESSENGER, 2026-12-28), and the orbiter's stays.
     /// </summary>
     [Theory]
     [InlineData("change5", 0.1)]
@@ -130,9 +130,10 @@ public class ChangeSceneTests(ITestOutputHelper output)
         s.Seconds(2);
         Assert.Equal((MissionState.AfterEnd, "301"), (s.Missions.State, s.Controller.PathSeenFrom));
         var past = FromMoon(s.Controller.MissionLines.PastPoints);
-        Assert.InRange(past.Count, 100, 2_000);
+        bool isADayAgo = minutes > 1_440;
+        Assert.InRange(past.Count, isADayAgo ? 0 : 100, isADayAgo ? 0 : 2_000);
         Assert.Empty(s.Controller.MissionLines.FuturePoints);
-        double off = (ground.ToBodyFixedKm(past[^1], s.Vm.Clock.JulianDateTT) - struck).Length;
+        double off = isADayAgo ? 0 : (ground.ToBodyFixedKm(past[^1], s.Vm.Clock.JulianDateTT) - struck).Length;
         var others = FromMoon(s.Controller.MissionLines.OtherPoints);
         Assert.InRange(others.Count, 100, 2_000);
         var orbiter = s.System.OtherCraft.Single(c => c.Id == m.Main.NaifId.ToString(System.Globalization.CultureInfo.InvariantCulture)).Position - Moon();

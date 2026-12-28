@@ -220,6 +220,11 @@ The next day, with the copies that had this fix, the owner reported another.
 - Of sampled orbits, seen from the body, it was so in all 62 of Magellan's first mapping cycle, 46 of 61 of MESSENGER's, 24 of 78 of Vikram's, 9 of 61 of each GRAIL craft's, 12 of 190 of Chandrayaan-3's module's, and one each of MPO's and Endeavour's.
 - Now a piece that is more than half an orbit is always cut in two. A new test compares the line of every craft with a long stay with its path; eight failed for this before the fix. Hayabusa2's line leaves out one small move while it hovers, 110 m in 5 hours: another matter, left as it is. The full suite after it: 4,398 of 4,398 passed, in 39:16.
 
+And then the last one of part 3.
+
+- **MESSENGER's last path was still drawn years after it fell onto Mercury** (SS-071). Version 1.8.1 has the same code: since 1.6.0 the last path stayed for good, so that it does not go at the moment where the clock stops. Now it stays for one day after the craft's end and then goes, with the note "Path shown as seen from Mercury"; the whole path still shows it at any date. The same for all 42 craft whose path ends at a planet or moon, also those that did not crash. A lander's path stays with the lander, as before.
+- A new test for each of the 42, which all failed before the fix. The full run after it: 4,438 of 4,440. The two others are speed tests (Earth 10.3 ms, Saturn 9.7 ms, limit 8), which start no mission. In 12 runs each, in turns with the version before the fix, both versions were now and then over the limit (that version up to 11.0 ms), and the last three runs of the new one passed. Something else used the processor meanwhile.
+
 ## Not checked
 
 - **The Mac**, by the tests: they run on Windows only. (The owner tried part 3 there, before the fixes of SS-068 and SS-070.)

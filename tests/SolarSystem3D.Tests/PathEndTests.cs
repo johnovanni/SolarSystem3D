@@ -29,6 +29,34 @@ public class PathEndTests
         foreach (double days in (double[])[1 / 1440.0, 1, 30]) Assert.InRange((From(end + days) - From(end)).Length, 0, 1);
     }
 
+    /// <summary>
+    /// The last path stays for a day after the end of the craft and then goes: MESSENGER's orbits were still drawn years after it fell onto Mercury (the owner, 2026-12-28). The view of the whole path
+    /// keeps it.
+    /// </summary>
+    [Theory, MemberData(nameof(Names))]
+    public void ItsLineGoesADayLater(string name)
+    {
+        var craft = Spacecraft.For(Ending[name].Craft, Sky);
+        double end = craft.Track.EndJd;
+        string body = craft.Track.CenterIdAt(end);
+        craft.Track.FindOrbits();
+        foreach (var from in new[] { PathFrame.Flyby, PathFrame.Sun })
+        {
+            var line = new MissionLine(craft, null);
+            int Points(double days)
+            {
+                var origin = Sky.PositionAt(body, end + days);
+                line.Update(end + days, from, origin, new PathView(new Vector3d(0.001, 0.001, 0.001), 1100));
+                Assert.Empty(line.Future);
+                return line.Past.Count;
+            }
+            Assert.True(Points(0.001) > 0, "at the end");
+            Assert.True(Points(1) > 0, "a day later");
+            foreach (double days in new[] { 1.1, 30, 1_700 }) Assert.True(Points(days) > 0 == (from == PathFrame.Sun), $"{days} days later, {from}: {line.Past.Count}");
+            Assert.True(Points(0.5) > 0, "back at half a day later");
+        }
+    }
+
     public static IEnumerable<object[]> Missions => MissionCatalog.All.Select(m => new object[] { m.Id });
 
     /// <summary>
