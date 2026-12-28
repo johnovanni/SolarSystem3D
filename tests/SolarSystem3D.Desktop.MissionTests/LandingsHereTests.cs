@@ -42,11 +42,11 @@ public class LandingsHereTests(ITestOutputHelper output)
         Assert.Equal(1, NameLayer.MoonsInView(s.Scene));
     });
 
-    /// <summary>Every craft with ground under it in the end, but those on the Moon, which come with part 3.</summary>
+    /// <summary>Every craft with ground under it in the end.</summary>
     public static TheoryData<string, string> OnABall()
     {
         var all = new TheoryData<string, string>();
-        foreach (var m in MissionCatalog.All.Where(m => !m.StaysNearEarth))
+        foreach (var m in MissionCatalog.All)
             foreach (var c in m.Craft.Where(c => c.Landing is { HasGround: true, BodyFixedKm: null })) all.Add(m.Id, c.Name);
         return all;
     }

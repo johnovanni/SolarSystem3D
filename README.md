@@ -77,7 +77,7 @@ Or open `SolarSystem3D.sln` in Visual Studio 2026 and run `SolarSystem3D.App`.
 ### The new app for Windows and the Mac
 
 `src/SolarSystem3D.Desktop` is the beginning of version 2.0: one app for Windows and for Macs with Apple's own chips (macOS 26 or newer), made with [Avalonia](https://avaloniaui.net) and
-drawn by the graphics card through [Dawn](docs/dawn.md). It has the first of six stages, the Solar System with its clock, orbits and names; the maps, rings, panels and missions follow. Until then the app above is
+drawn by the graphics card through [Dawn](docs/dawn.md). It shows the worlds, orbits, panels and all missions of the app above, and draws shadows and Earth's air besides. Until version 2.0 is released the app above is
 the one to use.
 
 ```bash

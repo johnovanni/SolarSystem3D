@@ -2,6 +2,7 @@
 
 Plan: `2026-12-26-graphics-rebuild-stage5.md`. Branch `graphics-rebuild`. Part 1: the owner tried it ("It works", 2026-12-27) and it was pushed that day; not merged into main.
 Part 2: built 2026-12-27; the owner tried it ("It works") and it was pushed that day; not merged into main.
+Part 3: built 2026-12-27 in local commits; waits for the owner's try.
 
 # Part 1: Deep space (2026-12-26)
 
@@ -136,3 +137,52 @@ Left as they are for now:
 - **The Mac.** Only Windows was tried here.
 - What Narrator and VoiceOver say, touch, and 150 to 200% scaling.
 - The graphics card lost, or the window minimized, in the middle of one of these missions: that was only read in the code.
+
+# Part 3: The Moon (2026-12-27)
+
+## What is there now
+
+All 53 missions run on the new app. New are the 17 to the Moon: Apollo 8 and 10 to 17, GRAIL, Chang'e 3 to 6, Chandrayaan-3, Artemis I and II. Nothing is gray in the list anymore.
+
+- **Earth's air from inside.** It is 100 km thick. An eye below that sees the sky above it and the haze before the ground, by the same calculation as from outside. When the camera comes into it, the picture does not jump. In a mission the
+  camera is inside only when it is turned down to the horizon by hand near a landing on Earth: it stays 300 km from the craft.
+- **Heights on the Moon** (SS-024) say what they count from: "Height above the Moon's average surface". The app's Moon is a smooth ball, and the true landing places are up to about 5 km below that.
+
+## Checked against 1.8.1
+
+- **858 views**: every event of all 53 missions (429), riding along and with the whole path, written down with the code of 1.8.1. Both apps show the same, but for one that was wrong in 1.8.1: Chang'e 3 at its launch (below).
+- **Five pairs of pictures**, looked at: Eagle coming down, Columbia's and Chang'e 5's return, Artemis II before its splashdown, GRAIL's whole path. They agree.
+- **All controls** of the missions in 1.8.1 are in the new app: the search, the mission's button, Ride along, Whole path, Leave mission, Close-up, Back to the craft, the buttons of the craft, the marks of the events, Previous and Next event,
+  Close, Auto in the speed box, and all ten notes.
+
+## Found while building
+
+- **Chang'e 3 was hidden at its launch** (SS-065), in 1.8.1 as well. The camera stood aside until the craft showed past the edge of a round Earth. The true Earth is flattened, and Chang'e 3 was just behind its edge.
+- **A dark hairline at Earth's horizon**, one or two dots wide, seen from a little above 100 km. It was there since stage 2.
+- **A gap between an event's name and its year** (SS-066) with Apollo 13 in a window 1400 wide.
+
+## Played through
+
+All 53 missions from launch to end on Auto, in the released build with nothing else running: 395 minutes on the clock on the wall, 711,412 pictures. Every event was reached, without an error.
+
+- The app's own work for a picture: in every mission half of them within 0.3 to 0.9 ms, 95 of 100 within 0.5 to 4.6 ms. The limits were 13 ms for 95 of 100, and 100 ms for the slowest.
+- The slowest single picture took 55 ms (Apollo 12). That is without the graphics card's own work.
+- **Chang'e 6 just after its launch** (SS-026): the pause does not occur here. Its first second takes 1.5 ms a picture at most, its slowest picture 11 ms.
+- The wrong mission name for `--snapshot` that ended 1.8.1 (SS-038) gets a plain message here.
+
+## Memory
+
+The plan allowed 200 MB more after all 53 missions than after the first. **That is not met, and it was the wrong measure**: the first mission needs none of the large maps, and the app keeps up to eight of them on purpose, 43 MB each.
+What counts is that it levels off, and it does.
+
+- About 500 MB after the first mission, 950 MB after all 53, 1,080 MB at most in three rounds of all 53. What lies outside .NET was 556, 608 and 616 MB after the rounds, what .NET really held 148, 150 and 158 MB.
+- With longer stays at each event it was 1,560 MB at most.
+@@HOUR@@
+
+@@REVIEW@@
+
+## Not checked
+
+- **The Mac.** Only Windows was tried here.
+- What Narrator and VoiceOver say, touch, and 150 to 200% scaling.
+- The window minimized in the middle of a mission. (It was hidden and shown again, which is much the same to the app.)
