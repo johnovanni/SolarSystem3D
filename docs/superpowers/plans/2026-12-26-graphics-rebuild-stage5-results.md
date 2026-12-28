@@ -145,8 +145,8 @@ Left as they are for now:
 All 53 missions run on the new app. New are the 17 to the Moon: Apollo 8 and 10 to 17, GRAIL, Chang'e 3 to 6, Chandrayaan-3, Artemis I and II. Nothing is gray in the list anymore.
 
 - **Earth's air from inside.** It is 100 km thick. An eye below that sees the sky above it and the haze before the ground, by the same calculation as from outside. When the camera comes into it, the picture does not jump. In a mission the
-  camera is inside only when it is turned down to the horizon by hand near a landing on Earth: it stays 300 km from the craft.
-- **Heights on the Moon** (SS-024) say what they count from: "Height above the Moon's average surface". The app's Moon is a smooth ball, and the true landing places are up to about 5 km below that.
+  camera gets inside only by hand, near a launch or a landing on Earth: turned down to the horizon, or with the wheel.
+- **Heights on the Moon** (SS-024) say what they count from: "Height above the Moon's average surface". The app's Moon is a smooth ball, and the true landing places are up to about 6 km below that.
 
 ## Checked against 1.8.1
 

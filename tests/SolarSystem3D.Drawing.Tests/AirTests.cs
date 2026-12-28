@@ -196,7 +196,7 @@ public class AirTests(Drawn drawn) : IClassFixture<Drawn>
 
     /// <summary>At 100 km the air is drawn in another way than from outside. The picture must not jump there.</summary>
     [Theory]
-    [InlineData(40, 0), InlineData(40, 80), InlineData(88, 80), InlineData(97, 80)]
+    [InlineData(40, 0), InlineData(40, 80), InlineData(88, 80), InlineData(97, 80), InlineData(40, 95), InlineData(40, 110), InlineData(88, 110)]
     public void ComingIntoTheAirThePictureDoesNotJump(double sunAt, int lookUp)
     {
         Picture At(double km)

@@ -3,6 +3,7 @@ using AstroCore.Astronomy;
 using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.SmallWorlds;
+using SolarSystem3D.Core.Viewing;
 using SolarSystem3D.App.Missions;
 using SolarSystem3D.App.Simulation;
 using SolarSystem3D.Desktop.Scene;
@@ -79,6 +80,62 @@ public class LandingsHereTests(ITestOutputHelper output)
                 Assert.True(pin is { } p && Math.Abs(p.X - x) < 0.5 && Math.Abs(p.Y - y) < 0.5, $"{(landed ? "landed" : "coming down")}, {scale} times: {pin} against {x:F2}, {y:F2}");
             }
         }
+    });
+
+    public static TheoryData<string> Ids { get { var ids = new TheoryData<string>(); foreach (var m in MissionCatalog.All) ids.Add(m.Id); return ids; } }
+
+    /// <summary>
+    /// At every event of a mission, as near as the wheel goes: however the view is dragged, the camera stays above the ground of the world that the craft is at. At its launch Chang'e 3 was followed
+    /// 1,700 km below the ground of Earth, as only the world of a landing was looked at.
+    /// </summary>
+    [Theory, MemberData(nameof(Ids))]
+    public void NoDragTakesTheCameraUnderAnyGround(string id) => DragAtEveryEvent(id, 1);
+
+    /// <summary>The same with planets drawn too large, where the craft itself is inside them. The view then rests, without trembling.</summary>
+    [Theory]
+    [InlineData("magellan", 3), InlineData("grail", 3), InlineData("change3", 5), InlineData("galileo", 3), InlineData("apollo11", 20)]
+    public void NorIntoAPlanetDrawnTooLarge(string id, double scale) => DragAtEveryEvent(id, scale);
+
+    private static void DragAtEveryEvent(string id, double scale) => TestApp.OnUiThread(() =>
+    {
+        var m = Find(id);
+        var s = new TestScene();
+        s.Vm.Display.BodyScale = scale;
+        s.Missions.StartCommand.Execute(m);
+        s.Vm.Clock.IsRunning = false;
+        var under = new List<string>();
+        foreach (var e in m.Events)
+        {
+            s.Missions.GoToEventCommand.Execute(e);
+            s.Vm.Clock.IsRunning = false;
+            s.Frames(2);
+            s.Settle();
+            if (s.Missions.State is not (MissionState.Flying or MissionState.Landed)) continue;
+            for (int k = 0; k < 40; k++) s.Controller.Wheel(120);
+            s.Seconds(1);
+            double lowest = double.PositiveInfinity;
+            string at = "";
+            foreach (var (right, down) in new[] { (0, -1), (1, 0), (0, 1), (-1, 0) })
+                for (int k = 0; k < 40; k++)
+                {
+                    s.Controller.App.Turn(15 * right, 15 * down);
+                    s.Frame();
+                    foreach (var (body, ball) in s.Scene.Balls.Where(b => !ViewLimits.IsSmall(b.Body.Id, out _) && b.Body.Id != "10"))
+                    {
+                        var (sphere, pole, ratio) = s.Scene.FormOf(body, ball);
+                        var from = s.Scene.Camera.EyeKm - sphere.Centre;
+                        double height = (from + pole * (Vector3d.Dot(from, pole) * (1 / ratio - 1))).Length - sphere.Radius;
+                        if (height < lowest) (lowest, at) = (height, body.Name);
+                    }
+                }
+            s.Seconds(6);
+            var rests = s.Scene.Camera.EyeKm;
+            s.Seconds(1);
+            double moved = (s.Scene.Camera.EyeKm - rests).Length;
+            if (moved > 1) under.Add($"{e.Name}: it moves {moved:F0} km in a second");
+            if (lowest < 40) under.Add($"{e.Name}: {lowest:F0} km over {at}");
+        }
+        Assert.True(under.Count == 0, string.Join("; ", under));
     });
 
     /// <summary>

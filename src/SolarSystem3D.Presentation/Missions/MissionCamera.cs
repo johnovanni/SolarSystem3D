@@ -688,7 +688,7 @@ internal sealed class MissionCamera : IMissionScene
     private const double ReplacedSeconds = 0.5;
 
     /// <summary>
-    /// With a craft that lands in the middle, the camera stays above the ground of its planet as that is drawn: under it there would be nothing to see, as a
+    /// With a craft in the middle, the camera stays above the ground of the world that it is at, and of the one that it lands on, as they are drawn: under it there would be nothing to see, as a
     /// globe shows only from outside. Whatever moved the camera (a drag, the spin after it, the wheel, a key, the view cube), this raises it again before the
     /// picture is drawn. A view that turns on by itself goes on from where it is, so it is not fought with. Call at the end of every frame.
     /// </summary>
@@ -699,11 +699,14 @@ internal sealed class MissionCamera : IMissionScene
             KeepOutOfASmallWorld(small);
             return;
         }
-        if (_landing is null || Missions.State is not (MissionState.Flying or MissionState.Landed) || _scene.Center != Missions.Craft) return;
-        var planet = Body(_landing.BodyId);
-        var craft = Missions.Craft!.Position - planet.Position;
-        double lowest = (_landing.GroundRadiusKm * GlobeLayers.DrawScale(planet, _vm.Display.BodyScale) + LowestKm) / AuKm;
-        CameraPose Kept(CameraPose view) => RideCamera.KeptAbove(view, craft, lowest);
+        if (Missions.State is not (MissionState.Flying or MissionState.Landed) || _scene.Center != Missions.Craft || Missions.Craft is not { } craft) return;
+        var worlds = WorldsAt(craft);
+        if (worlds.Count == 0) return;
+        CameraPose Kept(CameraPose view)
+        {
+            foreach (var world in worlds) view = RideCamera.KeptAbove(view, craft.Position - world.Position, (Flattened(world)?.RadiusAu ?? DrawnRadius(world)) + LowestKm / AuKm); // as if its equator were everywhere
+            return view;
+        }
 
         if (_scene.IsMoving)
         {
@@ -719,6 +722,16 @@ internal sealed class MissionCamera : IMissionScene
         if (kept == view) return;
         _scene.Pose = kept;
         if (view == _left) _left = _scene.Pose; // otherwise the user moved it, and Move must still find that out
+    }
+
+    /// <summary>The worlds that a camera near the craft could get into: the one that its path goes around, a moon that it passes, and the one that it lands on.</summary>
+    private List<CelestialBody> WorldsAt(Spacecraft craft)
+    {
+        var ids = new List<string>();
+        if (!craft.IsLanded && craft.Track.Covers(Now) && craft.Track.CenterIdAt(Now) is var near && near != PathLines.SunId) ids.Add(near);
+        if (BodyToWatch() is { } passed && passed.Id != PathLines.SunId && !ids.Contains(passed.Id)) ids.Add(passed.Id);
+        if (_landing is { } landing && !ids.Contains(landing.BodyId)) ids.Add(landing.BodyId);
+        return [.. ids.Where(id => !ViewLimits.IsSmall(id, out _)).Select(Body)];
     }
 
     /// <summary>The camera stays this far above the ground of a small world, in km, or this part of its greatest radius if that is less: the landing's own view comes within 36 m.</summary>

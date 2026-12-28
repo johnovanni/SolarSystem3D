@@ -37,7 +37,7 @@ public sealed class GlobePainter : IPainter
     /// <summary>The maps, which other painters can use too.</summary>
     internal CardMaps Maps { get; }
 
-    /// <summary>Paints the air beside the ground. Paint it after everything that hides what is behind it, and before lines and dots.</summary>
+    /// <summary>Paints the air beside the ground, or the sky for an eye inside it. Paint it after everything that hides what is behind it, and before lines and dots.</summary>
     public EarthAir Air { get; }
 
     private readonly GraphicsCard _card;

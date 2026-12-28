@@ -153,7 +153,7 @@ fn abovePlace(way : vec3f, part : f32) -> vec2f {
     return vec4f(mix(toValue(mix(bare, inAir, g.axisZ.w)) + grain(p.at), g.line.rgb, on.line), 1.0);
 }
 
-// A ring about the ground, from a little inside its edge to a little outside the air, through the places that are nearest to the middle of the Earth. It writes no depth, so what is behind shines through.
+// A ring about the ground, from a little inside its edge to a little outside the air. It writes no depth, so what is behind shines through.
 @vertex fn ring(@builtin(vertex_index) corner : u32, @builtin(instance_index) i : u32) -> Point {
     const round = 256u;
     let g = globes[i];
@@ -177,7 +177,7 @@ fn abovePlace(way : vec3f, part : f32) -> vec2f {
     let to = p.place * earth;
     let way = normalize(to - sky.eye.xyz);
     let near = to - way * dot(to, way);
-    if (length(near) >= earth + thick) { discard; }
+    if (length(near) >= earth + thick || dot(way, sky.eye.xyz) >= 0.0) { discard; } // or its air lies behind the eye: just above the air the ring reaches overhead
     let at = skyPlace(near);
     var a = Air(textureSampleLevel(airLight, evenly, at, 0.0).rgb, textureSampleLevel(airThrough, evenly, at, 0.0).rgb);
     if (sky.eye.w > 0.0) { a = airBeside(near, way, i32(sky.eye.w)); }
