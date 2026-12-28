@@ -16,6 +16,9 @@ public static class OrbitLine
     /// <summary>Two places nearer to each other than this, in radians round the orbit, are one. Close to the Sun a date, which is good to 40 microseconds, could not tell them apart, and the line between would point anywhere.</summary>
     private const double Same = 1e-7;
 
+    /// <summary>Only the Moon's path is computed and shorter than this, in days.</summary>
+    private const double Month = 60;
+
     /// <summary>The line over one period with the body in the middle of it, from its far side round to its far side.</summary>
     /// <param name="orbit">An orbit with a period.</param>
     /// <param name="jdTT">The date.</param>
@@ -29,7 +32,7 @@ public static class OrbitLine
         int half = Math.Max(1, samples / 2);
         // A moon's line is its orbit as it lies on the date; any other body's goes through the places where it is within half a period.
         var at = kepler is null ? null : orbit is FlybyMoonOrbit moon ? moon.LineAt(jdTT) : kepler.LineAt(jdTT);
-        at ??= part => orbit.PositionAt(jdTT + period * part);
+        at ??= kepler is null && period < Month ? Closed(part => orbit.PositionAt(jdTT + period * part)) : part => orbit.PositionAt(jdTT + period * part);
         if (kepler is not { IsClosed: true, Eccentricity: > Long })
         {
             var even = new Vector3d[2 * half + 1];
@@ -60,6 +63,16 @@ public static class OrbitLine
             places.Add(at((ahead - e * (Math.Sin(now + ahead) - sinNow)) / Math.Tau));
         }
         return places;
+    }
+
+    /// <summary>
+    /// A path over one turn, with its ends brought together. The Sun changes the Moon's orbit from month to month, so on the far side they are up to 12,000 km apart (SS-062). Each place gives way by a share of that gap
+    /// that grows with the third power of its distance from the body: nothing near it, and half of the gap at each end.
+    /// </summary>
+    private static Func<double, Vector3d> Closed(Func<double, Vector3d> path)
+    {
+        var gap = path(0.5) - path(-0.5);
+        return part => path(part) - gap * (4 * part * part * part);
     }
 
     /// <summary>A line that was made without the body, with places added on both sides of it, so that it goes through it.</summary>

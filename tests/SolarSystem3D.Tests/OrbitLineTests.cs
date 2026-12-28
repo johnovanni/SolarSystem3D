@@ -120,7 +120,7 @@ public class OrbitLineTests(ITestOutputHelper output)
 
     /// <summary>
     /// The far moons' orbits turn, some of them once in a few dozen years, so a line of all the places within a turn does not close: 317 of the 460 moons had a gap of more than 2% of their distance, a few of nearly half. The
-    /// line is the orbit as it lies on the date, on every date. Only the Moon's is still its real path, which does not close either.
+    /// line is the orbit as it lies on the date, on every date. The Moon's has a test of its own.
     /// </summary>
     [Fact]
     public void EveryMoonsLineIsClosed()
@@ -142,6 +142,40 @@ public class OrbitLineTests(ITestOutputHelper output)
         output.WriteLine($"{moons.Count} moons: gap {gap:P4}, corner {corner:F1} degrees");
         Assert.InRange(gap, 0, 1e-7);
         Assert.InRange(corner, 0, 12);
+    }
+
+    /// <summary>
+    /// The Moon's line is its real path from half a month before to half a month after. The Sun changes that orbit all the time, so the two ends were up to thousands of km apart (SS-062). Now they meet, and the line
+    /// is still the real path near the Moon.
+    /// </summary>
+    [Fact]
+    public void TheMoonsLineIsClosed()
+    {
+        var orbit = HalleyTests.System().Moons.Single(m => m.Id == "301").Orbit!;
+        double period = orbit.PeriodDays!.Value, widest = 0, gap = 0, corner = 0, near = 0, far = 0;
+        foreach (double year in new[] { 2_440_400.0, 2_461_042.0, 2_250_000.0 }) // 1969, 2026, and 1448, where the approximate model holds
+            for (int month = 0; month < 12; month++)
+            {
+                double jd = year + 30.4 * month;
+                var line = OrbitLine.Around(orbit, jd, 192);
+                double size = line.Average(p => p.Length);
+                widest = Math.Max(widest, (orbit.PositionAt(jd - period / 2) - orbit.PositionAt(jd + period / 2)).Length / size);
+                gap = Math.Max(gap, (line[0] - line[^1]).Length / size);
+                corner = Math.Max(corner, SharpestCorner([.. line, .. line.Skip(1).Take(3)])); // also where the ends meet
+                Assert.Contains(orbit.PositionAt(jd), line);
+                for (int k = -50; k <= 50; k++)
+                {
+                    double off = FromLine(line, orbit.PositionAt(jd + period * k / 100)) / size;
+                    if (Math.Abs(k) <= 10) near = Math.Max(near, off);
+                    far = Math.Max(far, off);
+                }
+            }
+        output.WriteLine($"the real path's ends up to {widest:P2} apart; the line's {gap:P5}, corner {corner:F1} degrees, off the path {near:P3} within 36 degrees of the Moon, {far:P2} at most");
+        Assert.InRange(widest, 0.01, 0.1);
+        Assert.InRange(gap, 0, 1e-7);
+        Assert.InRange(corner, 0, 9);
+        Assert.InRange(near, 0, 0.002);
+        Assert.InRange(far, 0, widest * 0.6);
     }
 
     private static double FromLine(IReadOnlyList<Vector3d> line, Vector3d place)
