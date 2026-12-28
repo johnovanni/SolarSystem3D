@@ -223,7 +223,7 @@ public sealed class MissionCamera(IMissionStage stage, MainViewModel vm) : IMiss
 ## For stage 6
 
 - The tests of the shared code that still live in the old app's test project (`MissionsViewModelTests`, `MissionTextTests`, `MissionClockTests` and others) must move before the old app leaves the repo.
-- An About window (SS-069, the owner on 2026-12-28: with 2.0): name, version and build code, copyright, "Built with Claude, an AI made by Anthropic", credits, libraries and licenses, links; also in the app menu of the Mac, in place of any "About Avalonia". The right version in the file properties, which say 1.0.0 now. To ask first: "Qapow Solar System 3D" as the name shown?
+- An About window (SS-069, the owner on 2026-12-28: with 2.0): name, version and build code, copyright, "Built with Claude, an AI made by Anthropic", credits, libraries and licenses, links; also in the app menu of the Mac, in place of any "About Avalonia". The right version in the file properties, which say 1.0.0 now. The name shown is "Qapow Solar System 3D" (the owner, 2026-12-28), also in the window title.
 
 ## Not in this stage
 
