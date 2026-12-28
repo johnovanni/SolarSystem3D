@@ -4,6 +4,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Sun;
@@ -41,7 +42,7 @@ public sealed partial class MainWindow : Window
         Gestures = new Gestures(View, Controller);
         Middle.PointerWheelChanged += (_, e) => { Controller.Wheel(e.Delta.Y); e.Handled = true; }; // over the cube and the buttons too; the picture has seen to its own
         Vm.Missions.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MissionsViewModel.Current)) OnMission(); };
-        Vm.Missions.ClockStoppedForLanding += (_, _) => View.Focus(); // the space bar plays on
+        Vm.Missions.ClockStoppedForLanding += (_, _) => { if (!IsTypedIn()) View.Focus(); }; // the space bar plays on
         Keys.Listen(this, Vm, Find, Controller.LookFrom);
         foreach (var over in new Control[] { Message, Events }) // after the mouse the picture has the keyboard again
             over.AddHandler(PointerReleasedEvent, (_, _) => Dispatcher.UIThread.Post(() => View.Focus()), RoutingStrategies.Bubble, handledEventsToo: true);
@@ -153,6 +154,10 @@ public sealed partial class MainWindow : Window
         Controller.MessageTop = !_controls || Middle.Bounds.Width >= Message.MaxWidth + beside || Middle.Bounds.Height < LowPicture ? 0 : ExploreButton.Bounds.Height + 6;
         Message.Margin = new(8, 8 + Controller.MessageTop, 8, 8);
     }
+
+    /// <summary>A box has the keyboard. It keeps it when the clock stops by itself: the rest of the typing would be read as shortcuts.</summary>
+    private bool IsTypedIn() => FocusManager?.GetFocusedElement() is Control focused
+        && (focused is TextBox || focused.FindAncestorOfType<ComboBox>(includeSelf: true) is not null || focused.FindAncestorOfType<CalendarDatePicker>(includeSelf: true) is not null);
 
     /// <summary>The keyboard goes to the search, and its panel opens if need be.</summary>
     private void Find()

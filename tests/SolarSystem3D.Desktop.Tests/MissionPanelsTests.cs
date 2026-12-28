@@ -21,12 +21,12 @@ namespace SolarSystem3D.Desktop.Tests;
 /// <summary>What the window shows of a mission: the list, the bar with the events, the message, the panel of the craft and the notes, with the mouse and with the keyboard.</summary>
 public class MissionPanelsTests
 {
-    private static Mission Named(string id) => MissionCatalog.All.Single(m => m.Id == id);
-    private static readonly Mission Voyager1 = Named("voyager-1"), Voyager2 = Named("voyager-2");
+    internal static Mission Named(string id) => MissionCatalog.All.Single(m => m.Id == id);
+    internal static readonly Mission Voyager1 = Named("voyager-1"), Voyager2 = Named("voyager-2");
 
-    private static void Press(Window window, Key key, PhysicalKey physical, RawInputModifiers with = RawInputModifiers.None) { window.KeyPress(key, with, physical, null); window.KeyRelease(key, with, physical, null); Screen.Tick(); }
+    internal static void Press(Window window, Key key, PhysicalKey physical, RawInputModifiers with = RawInputModifiers.None) { window.KeyPress(key, with, physical, null); window.KeyRelease(key, with, physical, null); Screen.Tick(); }
 
-    private static void Click(Window window, Control c)
+    internal static void Click(Window window, Control c)
     {
         c.BringIntoView();
         Screen.Tick();
@@ -36,14 +36,14 @@ public class MissionPanelsTests
         Screen.Tick();
     }
 
-    private static IEnumerable<T> Visible<T>(Visual root) where T : Visual => root.GetVisualDescendants().OfType<T>().Where(v => v.IsEffectivelyVisible);
+    internal static IEnumerable<T> Visible<T>(Visual root) where T : Visual => root.GetVisualDescendants().OfType<T>().Where(v => v.IsEffectivelyVisible);
     /// <summary>Not one of those that only keep room.</summary>
     private static bool IsSeen(TextBlock text) => !string.IsNullOrEmpty(text.Text) && text.GetSelfAndVisualAncestors().All(v => v.Opacity > 0);
-    private static List<string> Texts(Visual root) => [.. Visible<TextBlock>(root).Where(IsSeen).Select(t => t.Text!)];
-    private static Button Button(Visual root, string name) => Visible<Button>(root).Single(b => (AutomationProperties.GetName(b) ?? b.Content as string) == name);
-    private static Rect Of(Window window, Visual v) => new Rect(v.Bounds.Size).TransformToAABB(v.TransformToVisual(window)!.Value);
+    internal static List<string> Texts(Visual root) => [.. Visible<TextBlock>(root).Where(IsSeen).Select(t => t.Text!)];
+    internal static Button Button(Visual root, string name) => Visible<Button>(root).Single(b => (AutomationProperties.GetName(b) ?? b.Content as string) == name);
+    internal static Rect Of(Window window, Visual v) => new Rect(v.Bounds.Size).TransformToAABB(v.TransformToVisual(window)!.Value);
 
-    private static async Task<MainWindow> Started(Mission mission, double width = 1500, double height = 900)
+    internal static async Task<MainWindow> Started(Mission mission, double width = 1500, double height = 900)
     {
         var window = await Show(width, height);
         window.Explore.ShowsMissions = true;
@@ -53,7 +53,7 @@ public class MissionPanelsTests
         return window;
     }
 
-    private static void GoTo(MainWindow window, MissionEvent e) { window.Vm.Missions.GoToEventCommand.Execute(e); Screen.Tick(); }
+    internal static void GoTo(MainWindow window, MissionEvent e) { window.Vm.Missions.GoToEventCommand.Execute(e); Screen.Tick(); }
 
     // ------------------------------------------------------------------ the list
 
@@ -412,7 +412,7 @@ public class MissionPanelsTests
         Assert.True(wrong.Count == 0, $"{wrong.Count} times\n{string.Join("\n", wrong.Take(8))}");
     });
 
-    private static bool IsCut(TextBlock text)
+    internal static bool IsCut(TextBlock text)
     {
         TextBlock Copy(string words, TextWrapping wrapping) => new() { Text = words, FontSize = text.FontSize, FontFamily = text.FontFamily, FontWeight = text.FontWeight, TextWrapping = wrapping };
         var copy = Copy(text.Text!, text.TextWrapping);

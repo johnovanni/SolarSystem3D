@@ -48,6 +48,7 @@ public sealed partial class CraftPanel : UserControl
     private void KeepTheKeyboard()
     {
         var buttons = CraftButtons.GetVisualDescendants().OfType<Button>().ToList();
-        if (buttons.Exists(b => b.IsFocused && !b.IsEffectivelyEnabled)) buttons.Find(b => b.IsEffectivelyEnabled)?.Focus();
+        static bool CanFollow(Button b) => b.DataContext is CraftChoice { CanFollow: true }; // the button itself turns gray only after this, and has lost the keyboard by then
+        if (buttons.Exists(b => b.IsFocused && !CanFollow(b))) buttons.Find(CanFollow)?.Focus();
     }
 }
