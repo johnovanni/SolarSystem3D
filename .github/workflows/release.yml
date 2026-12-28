@@ -1,44 +1,51 @@
 name: Release
 
-# Builds a signed Windows installer, SolarSystem3D-Setup.exe, that puts the app in C:\Program Files\Qapow\SolarSystem3D
-# by default (the user can pick another folder; the script is packaging/installer/SolarSystem3D.iss),
-# plus the same self-contained Windows x64 zip as before, for people who'd rather not install.
-# Pull requests: the installer and zip are uploaded as a workflow artifact so the build can be checked (unsigned).
-# Version tags (v1.0.0): both files and their SHA-256 checksums are attached to a GitHub Release,
-# which qapow.com can link to as releases/latest/download/SolarSystem3D-Setup.exe (or SolarSystem3D-win-x64.zip).
+# Builds the app for Windows and for the Mac.
 #
-# Tag and manual runs sign the app's .exe and its own DLLs, then the installer, with Azure Artifact Signing
-# (account JohnApolloni, profile JohnApolloniPublic), the same setup VoiceCoach uses.
-# They run in the "release" environment and sign in to Azure with GitHub's OIDC token, which needs
-# repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID, and an Entra app
-# with a federated credential for the "release" environment that holds the "Artifact Signing
-# Certificate Profile Signer" role on the account. With GitHub's immutable OIDC subject, the
-# credential's subject is repo:johnovanni@11181099/SolarSystem3D@1453492525:environment:release.
+# Windows: a signed installer, SolarSystem3D-Setup.exe, that puts the app in C:\Program Files\Qapow\SolarSystem3D by default (the user can pick another
+# folder; the script is packaging/installer/SolarSystem3D.iss), and the same self-contained app as a zip for people who'd rather not install.
+# The Mac: a zip with the application (tools/pack-mac.py, packaging/mac/sign.sh), signed and checked by Apple. For Macs with Apple's own chips.
+#
+# Pull requests: both are built and uploaded as workflow artifacts so that the build can be checked (unsigned; no secret is given to them).
+# Version tags (v2.0.0): when both systems' files are finished and tested, they and their SHA-256 checksums are attached to a GitHub Release.
+# The tag must be the version in Directory.Build.props, and docs/releases/<tag>.md must be there: it is what the release's page says.
+# qapow.com can link to releases/latest/download/SolarSystem3D-Setup.exe (or SolarSystem3D-win-x64.zip, SolarSystem3D-mac.zip).
+#
+# Tag and manual runs sign with the "release" environment.
+# Windows: Azure Artifact Signing (account JohnApolloni, profile JohnApolloniPublic), the same setup VoiceCoach uses. It signs in to Azure with GitHub's OIDC token,
+# which needs repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID, and an Entra app with a federated credential for the "release"
+# environment that holds the "Artifact Signing Certificate Profile Signer" role on the account. With GitHub's immutable OIDC subject, the credential's subject is
+# repo:johnovanni@11181099/SolarSystem3D@1453492525:environment:release.
+# The Mac: secrets of the "release" environment, listed in docs/apple-signing.md.
 
 on:
   push:
     tags: ['v*']
   pull_request:
-    paths: ['.github/workflows/release.yml', 'packaging/installer/**']
+    paths: ['.github/workflows/release.yml', 'packaging/**', 'tools/pack-mac.py']
   workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write # OIDC sign-in to Azure for code signing
+  contents: read
 
 env:
-  PROJECT: src/SolarSystem3D.App/SolarSystem3D.App.csproj
+  PROJECT: src/SolarSystem3D.Desktop/SolarSystem3D.Desktop.csproj
   ZIP: SolarSystem3D-win-x64.zip
   SETUP: SolarSystem3D-Setup.exe
-  # Pull request builds skip signing, so they never need Azure access.
+  MAC: SolarSystem3D-mac.zip
+  AVALONIA_TELEMETRY_OPTOUT: 1
+  # Pull request builds skip signing, so they never need Azure or Apple.
   SIGN: ${{ github.event_name != 'pull_request' }}
 
 jobs:
-  release:
+  windows:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     # The Azure federated credential trusts this environment, so only runs that use it can sign.
     environment: ${{ github.event_name != 'pull_request' && 'release' || '' }}
+    permissions:
+      contents: read
+      id-token: write # OIDC sign-in to Azure for code signing
 
     steps:
       - uses: actions/checkout@v4
@@ -48,6 +55,17 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+
+      - name: Version
+        shell: pwsh
+        run: |
+          $version = "$(([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version)".Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "'$version' is not a version." }
+          if ('${{ github.ref_type }}' -eq 'tag') {
+            if ('${{ github.ref_name }}' -ne "v$version") { throw "The tag is ${{ github.ref_name }}, but Directory.Build.props says $version." }
+            if (-not (Test-Path "docs/releases/v$version.md")) { throw "There are no notes: docs/releases/v$version.md." }
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
 
       - name: Publish
         run: dotnet publish $env:PROJECT -c Release -r win-x64 --self-contained true -o publish
@@ -60,7 +78,7 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-      # Signs only the files we build; third-party DLLs keep their publishers' signatures.
+      # Signs only the files we build, Dawn among them; the other DLLs keep their publishers' signatures.
       - name: Sign
         if: env.SIGN == 'true'
         uses: Azure/artifact-signing-action@v2.0.0
@@ -73,10 +91,10 @@ jobs:
             ${{ github.workspace }}\publish\SolarSystem3D.App.dll
             ${{ github.workspace }}\publish\SolarSystem3D.Core.dll
             ${{ github.workspace }}\publish\SolarSystem3D.Presentation.dll
+            ${{ github.workspace }}\publish\SolarSystem3D.Drawing.dll
             ${{ github.workspace }}\publish\AstroCore.dll
             ${{ github.workspace }}\publish\AstroCore.Ephemeris.dll
-            ${{ github.workspace }}\publish\GlobeCore.dll
-            ${{ github.workspace }}\publish\GlobeCore.Wpf.dll
+            ${{ github.workspace }}\publish\webgpu_dawn.dll
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
@@ -85,7 +103,7 @@ jobs:
         if: env.SIGN == 'true'
         shell: pwsh
         run: |
-          $bad = 'SolarSystem3D.App.exe', 'SolarSystem3D.App.dll', 'SolarSystem3D.Core.dll', 'SolarSystem3D.Presentation.dll', 'AstroCore.dll', 'AstroCore.Ephemeris.dll', 'GlobeCore.dll', 'GlobeCore.Wpf.dll' |
+          $bad = 'SolarSystem3D.App.exe', 'SolarSystem3D.App.dll', 'SolarSystem3D.Core.dll', 'SolarSystem3D.Presentation.dll', 'SolarSystem3D.Drawing.dll', 'AstroCore.dll', 'AstroCore.Ephemeris.dll', 'webgpu_dawn.dll' |
             ForEach-Object { Get-AuthenticodeSignature "publish\$_" } |
             Where-Object Status -ne 'Valid'
           if ($bad) { $bad | Format-Table Path, Status, StatusMessage; throw 'Signature check failed.' }
@@ -94,9 +112,6 @@ jobs:
       - name: Build installer
         shell: pwsh
         run: |
-          # The installer's version comes from the tag (v1.2.3 -> 1.2.3); other runs build 0.0.0.
-          $version = '0.0.0'
-          if ('${{ github.ref_type }}' -eq 'tag') { $version = '${{ github.ref_name }}'.TrimStart('v') }
           $iscc = Get-Command iscc -ErrorAction SilentlyContinue
           if (-not $iscc) {
             $iscc = Get-Item "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" -ErrorAction SilentlyContinue
@@ -105,7 +120,13 @@ jobs:
             choco install innosetup --no-progress -y | Out-Null
             $iscc = Get-Item "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           }
-          & $iscc.Source "/DAppVersion=$version" "/DPublishDir=$PWD\publish" "/DOutputDir=$PWD\out" packaging\installer\SolarSystem3D.iss
+          & $iscc "/DAppVersion=$env:VERSION" "/DPublishDir=$PWD\publish" "/DOutputDir=$PWD\out" packaging\installer\SolarSystem3D.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE." }
+          # For the test only: the same with a damaged Dawn, so that the program in it cannot draw.
+          Copy-Item publish damaged -Recurse
+          $dawn = "$PWD\damaged\webgpu_dawn.dll"
+          [IO.File]::WriteAllBytes($dawn, [byte[]][IO.File]::ReadAllBytes($dawn)[0..99999])
+          & $iscc /DQuick "/DAppVersion=$env:VERSION" "/DPublishDir=$PWD\damaged" "/DOutputDir=$PWD\test-setup" /FDamaged packaging\installer\SolarSystem3D.iss
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE." }
 
       - name: Sign installer
@@ -131,15 +152,13 @@ jobs:
       # Installs the latest release, upgrades it, runs the installed app and uninstalls it. Nothing is published if this fails.
       - name: Test installer
         shell: pwsh
-        timeout-minutes: 15
+        timeout-minutes: 20
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download --repo $env:GITHUB_REPOSITORY --pattern $env:SETUP --dir old
           if ($LASTEXITCODE -ne 0) { throw 'Could not download the latest release.' }
-          $version = '0.0.0'
-          if ('${{ github.ref_type }}' -eq 'tag') { $version = '${{ github.ref_name }}'.TrimStart('v') }
-          ./packaging/installer/Test-Installer.ps1 -Setup "out\$env:SETUP" -OldSetup "old\$env:SETUP" -PublishDir publish -Version $version -PictureDir test-pictures
+          ./packaging/installer/Test-Installer.ps1 -Setup "out\$env:SETUP" -OldSetup "old\$env:SETUP" -DamagedSetup test-setup\Damaged.exe -PublishDir publish -Version $env:VERSION -PictureDir test-pictures
 
       - name: Upload test pictures
         if: ${{ !cancelled() }}
@@ -153,35 +172,151 @@ jobs:
         shell: pwsh
         run: |
           Compress-Archive -Path publish\* -DestinationPath $env:ZIP
-          $hash = (Get-FileHash $env:ZIP -Algorithm SHA256).Hash.ToLower()
-          "$hash  $env:ZIP" | Out-File "$env:ZIP.sha256" -Encoding ascii -NoNewline
           Move-Item "out\$env:SETUP" $env:SETUP
-          $hash = (Get-FileHash $env:SETUP -Algorithm SHA256).Hash.ToLower()
-          "$hash  $env:SETUP" | Out-File "$env:SETUP.sha256" -Encoding ascii -NoNewline
+          foreach ($file in $env:ZIP, $env:SETUP) {
+            $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
+            "$hash  $file" | Out-File "$file.sha256" -Encoding ascii -NoNewline
+          }
           Get-Item $env:ZIP, $env:SETUP | Select-Object Name, Length
 
       - name: Upload build
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@v4
         with:
           name: SolarSystem3D-win-x64
+          if-no-files-found: error
           path: |
             ${{ env.SETUP }}
             ${{ env.SETUP }}.sha256
             ${{ env.ZIP }}
             ${{ env.ZIP }}.sha256
 
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 90 # Apple's check can take its time
+    environment: ${{ github.event_name != 'pull_request' && 'release' || '' }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test the packing
+        run: python3 -m unittest tools/test_pack_mac.py
+
+      - name: Publish and pack
+        run: |
+          dotnet publish "$PROJECT" -c Release -r osx-arm64 --self-contained true -o publish
+          product=$(python3 -c "import xml.etree.ElementTree as t; print(t.parse('Directory.Build.props').getroot().findtext('PropertyGroup/Product').strip())")
+          echo "APP=out/$product.app" >> "$GITHUB_ENV"
+          python3 tools/pack-mac.py publish "out/$product.app"
+
+      # The certificate goes into a keychain of its own, which is deleted at the end.
+      - name: Get the certificate
+        if: env.SIGN == 'true'
+        env:
+          MAC_CERTIFICATE: ${{ secrets.MAC_CERTIFICATE }}
+          MAC_CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          if [[ -z $MAC_CERTIFICATE || -z $APPLE_API_KEY ]]; then
+            if [[ $GITHUB_REF_TYPE == tag ]]; then echo "::error::A release needs Apple's certificate and key: docs/apple-signing.md."; exit 1; fi
+            echo "::warning::There is no certificate of Apple's yet, so the app is signed for a try only."
+            exit 0
+          fi
+          umask 077
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          printf %s "$MAC_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          printf %s "$APPLE_API_KEY" > "$RUNNER_TEMP/key.p8"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$MAC_CERTIFICATE_PASSWORD" -f pkcs12 -k "$keychain" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          identity=$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
+          if [[ -z $identity ]]; then echo "::error::The certificate is not a valid Developer ID Application certificate with its private key."; exit 1; fi
+          echo "SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "NOTARY_KEY=$RUNNER_TEMP/key.p8" >> "$GITHUB_ENV"
+
+      - name: Sign, have it checked, and zip
+        env:
+          NOTARY_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: packaging/mac/sign.sh "$APP" "$MAC"
+
+      - name: Delete the certificate
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2> /dev/null || true
+          rm -f "$RUNNER_TEMP/key.p8" "$RUNNER_TEMP/certificate.p12"
+
+      # The app as users get it, out of the zip. A computer of GitHub's may have no graphics for Metal: that is said, and is no failure.
+      # Everything else is one: an app that does not start, or that is not allowed to load a library of its own.
+      - name: Test the application
+        run: |
+          mkdir -p unpacked test-pictures
+          ditto -x -k "$MAC" unpacked
+          program="unpacked/$(basename "$APP")/Contents/MacOS/SolarSystem3D.App"
+          code=0
+          "$program" --check "$PWD/test-pictures/check.txt" "$PWD/test-pictures/check.png" || code=$?
+          cat test-pictures/check.txt
+          if [[ $code -gt 2 ]] || grep -q "file of this app" test-pictures/check.txt; then echo "::error::The app does not run (exit code $code)."; exit 1; fi
+          if [[ $code -ne 0 ]]; then echo "::warning::This computer gave no picture, so the Mac's app was not seen drawing here."; exit 0; fi
+          "$program" --snapshot Titan 2005-01-14T13:00:00Z "$PWD/test-pictures/huygens-on-titan.png" --mission cassini-huygens --craft huygens --names --size 1000x640
+          "$program" --snapshot Earth 2026-12-17T12:00:00Z "$PWD/test-pictures/about.png" --about
+          ls -l test-pictures
+
+      - name: Upload test pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-test-pictures
+          path: test-pictures
+          if-no-files-found: ignore
+
+      - name: Checksum
+        run: printf %s "$(shasum -a 256 "$MAC")" > "$MAC.sha256"
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SolarSystem3D-mac
+          if-no-files-found: error
+          path: |
+            ${{ env.MAC }}
+            ${{ env.MAC }}.sha256
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: SolarSystem3D-*
+          path: files
+          merge-multiple: true
+
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "${{ github.ref_name }}"
-          $files = $env:SETUP, "$env:SETUP.sha256", $env:ZIP, "$env:ZIP.sha256"
-          gh release view $tag *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag @files --clobber
-          } else {
-            gh release create $tag @files --title "$tag" --generate-notes
-          }
+          (cd files && for sum in *.sha256; do sha256sum --check <(cat "$sum"; echo); done)
+          tag=$GITHUB_REF_NAME
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" files/* --clobber
+          else
+            gh release create "$tag" files/* --title "Qapow Solar System 3D ${tag#v}" --notes-file "docs/releases/$tag.md"
+          fi

@@ -1,6 +1,6 @@
 # Dawn, the part that draws on the graphics card
 
-The new app (`src/SolarSystem3D.Desktop`) draws with [Dawn](https://dawn.googlesource.com/dawn), Google's implementation of WebGPU, the one inside Chrome. The app carries its own copy in
+The app (`src/SolarSystem3D.Desktop`) draws with [Dawn](https://dawn.googlesource.com/dawn), Google's implementation of WebGPU, the one inside Chrome. The app carries its own copy in
 `native/dawn` and never uses Chrome's. That copy changes only when somebody follows this page.
 
 ## What is where
@@ -15,6 +15,8 @@ The new app (`src/SolarSystem3D.Desktop`) draws with [Dawn](https://dawn.googles
 | `src/SolarSystem3D.Drawing/Dawn/` | Our bridge: the commands, structures and numbers that we use, in C# |
 
 `native/dawn/Dawn.targets` puts the right library beside each program.
+
+On Windows the app asks for Dawn's "core" level, which Dawn gives only to cards with Direct3D feature level 11.1 or higher (`SupportsFeatureLevel` in `src/dawn/native/d3d11/PhysicalDeviceD3D11.cpp`).
 
 ## When to change it
 
