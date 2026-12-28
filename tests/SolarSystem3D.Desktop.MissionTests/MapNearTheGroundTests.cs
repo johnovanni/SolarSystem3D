@@ -1,7 +1,4 @@
 using System.Windows.Media.Media3D;
-#if !NEW_APP
-using System.Windows.Threading;
-#endif
 using SolarSystem3D.Core.Missions;
 using Xunit.Abstractions;
 
@@ -54,7 +51,6 @@ public class MapNearTheGroundTests(ITestOutputHelper output)
         w.Vm.Display.LabelFeatures = true;
         var venus = w.Vm.System!.Find("Venus")!;
         WidthAfterWaiting(w, venus);
-#if NEW_APP
         // White ground under a high Sun is 1 there, and the night has a little light of its own on every globe.
         double Night(Core.Bodies.CelestialBody body) => w.Controller.Shown.Globes.Single(g => g.Body == body).Globe.Night;
         double onVenus = Night(venus);
@@ -64,18 +60,6 @@ public class MapNearTheGroundTests(ITestOutputHelper output)
         double onMars = Night(w.Vm.System!.Find("Mars")!);
         output.WriteLine($"{onVenus:F2} on Venus, {onMars:F2} on Mars");
         Assert.InRange((onVenus - onMars) / (1 - onMars), 0.1, 0.2);
-#else
-        var parts = Assert.IsType<MaterialGroup>(w.Controller.MaterialShown(venus)).Children;
-        double own = Assert.Single(parts.OfType<EmissiveMaterial>()).Color.R / 255.0, lit = Assert.Single(parts.OfType<DiffuseMaterial>()).Color.R / 255.0;
-        Assert.InRange(own, 0.1, 0.2); // 0.5 was too light: the owner could hardly tell day from night (2026-12-24)
-        Assert.Equal(1, own + lit, 0.01);
-        w.Vm.Missions.LeaveCommand.Execute(null);
-        w.Vm.GoToCommand.Execute("Mars");
-        w.Seconds(3);
-        var mars = w.Vm.System!.Find("Mars")!;
-        WidthAfterWaiting(w, mars);
-        Assert.IsType<DiffuseMaterial>(w.Controller.MaterialShown(mars));
-#endif
     });
 
     /// <summary>Straight to the ground of every world with a landing, and just before it: the whole map, not a plain ball nor the small map of a globe far away.</summary>
@@ -102,10 +86,6 @@ public class MapNearTheGroundTests(ITestOutputHelper output)
         for (int k = 0; k < 100 && w.Controller.MapWidthShown(body) < 4096; k++) // at most 5 seconds of frames, and as much time for the map to load
         {
             w.Seconds(0.05);
-#if !NEW_APP
-            Thread.Sleep(50);
-            TestWindow.Pump(DispatcherPriority.Background);
-#endif
         }
         var eye = w.Viewport.Camera!.Position;
         var center = w.Controller.Center!.Position;

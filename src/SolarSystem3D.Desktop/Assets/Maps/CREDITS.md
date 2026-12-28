@@ -368,7 +368,7 @@ It was found and examined, and was not used, for these reasons:
 
 No Sun picture is shipped in the app; two small reference pictures (one SOHO/MDI, one SDO/HMI) are in the test data, `tests/SolarSystem3D.Tests/Data/Sun/`, with their credit lines in the README there. When the Sun is at least 24 px across, the app downloads the white-light (continuum) picture nearest the
 clock's hour from Helioviewer and caches it in `%LOCALAPPDATA%\SolarSystem3D\SunPictures` (at most 100 MB, least recently used
-dropped). Requests carry only a date and image settings. Code: `src/SolarSystem3D.Core/Sun/` and `src/SolarSystem3D.App/Rendering/SunGlobe.cs`.
+dropped). Requests carry only a date and image settings. Code: `src/SolarSystem3D.Core/Sun/` and `src/SolarSystem3D.Desktop/Scene/SunPicture.cs`.
 Pages were read on 2026-12-08.
 
 | | |

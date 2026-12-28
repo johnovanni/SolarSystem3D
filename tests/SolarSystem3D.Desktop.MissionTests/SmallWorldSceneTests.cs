@@ -360,72 +360,7 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         Assert.Empty(s.Controller.Labels.Intersect(names));
     });
 
-#if !NEW_APP // MissionPanelsTests and SmallWorldsTests have it for the new app.
-    /// <summary>The north of Vesta's map and the south of that of Ceres are black, as it was dark there. During a mission a note says so when that is in view, as for the planets.</summary>
-    [Theory]
-    [InlineData("2012-02-01", "20000004", 1, "Vesta")]
-    [InlineData("2016-03-01", "20000001", -1, "Ceres")]
-    public void TheBlackPartsOfTheMapsAreExplained(string utc, string id, int pole, string name) => TestWindow.Run(() =>
-    {
-        using var w = new TestWindow().Load();
-        w.Vm.Missions.StartCommand.Execute(Get("dawn"));
-        w.Vm.Clock.IsRunning = false;
-        w.Vm.Clock.Utc = Utc(utc);
-        var world = w.Vm.System!.Body(id);
-        w.Vm.SelectedBody = world;
-        w.Vm.CenterOnSelectedCommand.Execute(null);
-        w.StopAnimations();
-        w.Seconds(0.5);
-        Assert.True(SpinWait.SpinUntil(() => { TestWindow.Pump(System.Windows.Threading.DispatcherPriority.Background); return w.Controller.WhenGlobesIdle().IsCompleted; }, TimeSpan.FromSeconds(30)));
-        string Seen(Vector3d from)
-        {
-            var at = w.Controller.ShapeAxes(world)!.Value * from;
-            var way = new Vector3D(at.X, at.Y, at.Z) * (1_500 / AuKm);
-            (w.Camera().Position, w.Camera().LookDirection, w.Camera().UpDirection) = ((Point3D)way, -way, new Vector3D(0.1, 1, 0.1));
-            w.Seconds(0.3);
-            return w.Vm.Missions.MapNote;
-        }
-        Assert.Equal($"Parts of {name} are missing from the map and show as black", Seen(new(0, 0, pole)));
-        Assert.Equal("", Seen(new(1, 0, 0))); // over the equator
-    });
-#endif
 
-#if !NEW_APP // SmallWorldsTests has it for the new app.
-    /// <summary>The map lies on its world where the names are: the bright spots of Ceres in the crater Occator. Seen from right above, the middle of the picture is much brighter than around it.</summary>
-    [Fact]
-    public void TheBrightSpotsAreInOccator() => TestWindow.Run(() =>
-    {
-        using var w = new TestWindow().Load();
-        w.Vm.Clock.IsRunning = false;
-        w.Vm.Clock.Utc = Utc("2016-03-01");
-        var ceres = w.Vm.System!.Body("20000001");
-        w.Vm.SelectedBody = ceres;
-        w.Vm.CenterOnSelectedCommand.Execute(null);
-        w.StopAnimations();
-        w.Vm.Display.ShowEclipticGrid = w.Vm.Display.ShowSelectedOrbit = w.Vm.Display.LabelDwarfPlanets = false;
-        SmallWorldCatalog.TryGet("20000001", out var world);
-        // At the hour when the Sun stands highest over Occator, from right above it.
-        double latitude = 19.82 * Math.PI / 180, longitude = -120.67 * Math.PI / 180;
-        var place = new Vector3d(Math.Cos(latitude) * Math.Cos(longitude), Math.Cos(latitude) * Math.Sin(longitude), Math.Sin(latitude));
-        var noon = Enumerable.Range(0, 110).Select(k => Utc("2016-03-01").AddMinutes(5 * k)).MaxBy(t => Vector3d.Dot(world!.Spin!.BodyFixedToEcliptic(t) * place, -ceres.PositionAt(AstroTime.ToJulianDayTT(t)).Normalized()));
-        w.Vm.Clock.Utc = noon;
-        w.Seconds(0.5);
-        Assert.True(SpinWait.SpinUntil(() => { TestWindow.Pump(System.Windows.Threading.DispatcherPriority.Background); return w.Controller.WhenGlobesIdle().IsCompleted; }, TimeSpan.FromSeconds(30)));
-        var up = w.Controller.ShapeAxes(ceres)!.Value * place;
-        var way = new Vector3D(up.X, up.Y, up.Z) * (1_200 / AuKm);
-        (w.Camera().Position, w.Camera().LookDirection, w.Camera().UpDirection) = ((Point3D)way, -way, new Vector3D(0, 0, 1));
-        w.Seconds(0.2);
-        double middle = w.Brightness(0, 0, 10), around = new[] { (120, 0), (-120, 0), (0, 120), (0, -120) }.Average(p => w.Brightness(p.Item1, p.Item2, 10));
-        output.WriteLine($"{middle:F0} in the middle, {around:F0} around it");
-        Assert.True(middle > 1.2 * around);
-        w.Vm.Display.LabelFeatures = true;
-        w.Seconds(0.2);
-        var names = FeatureNames.Load("ceres.tsv").Select(f => f.Name).Intersect(TestWindow.Texts(w.Root)).ToList();
-        output.WriteLine(string.Join(", ", names));
-        Assert.True(names.Count > 5); // not Occator itself: the name of Ceres stands there, as it is selected
-        Assert.Contains(TestWindow.Texts(w.Root), t => t.Contains("Occator are salt") || t.Contains("pictures by Dawn"));
-    });
-#endif
 
     /// <summary>At a day a second Eros holds still, the orbit stands as a ring and the marker rests on it, the note says why, and the date goes on. With the clock stopped, all is at its true place soon.</summary>
     [Fact]
@@ -589,56 +524,6 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
         Assert.Equal("", s.Missions.LapseNote); // nothing of that is in view
     });
 
-#if !NEW_APP // LandingsHereTests has it for the new app.
-    /// <summary>The sides of the view cube, on the ground of Eros: the camera goes to each, over the ground where that is in the way, and stays there.</summary>
-    [Fact]
-    public void TheViewCubeWorksOnASmallWorld() => TestWindow.Run(() =>
-    {
-        using var w = MissionSceneLandingTests.Landing(Get("near"), LandingSites.Near.TouchdownUtc.AddHours(30));
-        var eros = w.Vm.System!.Find("433 Eros")!;
-        Assert.True(SmallWorldCatalog.TryGet("20000433", out var world));
-        double Height(Point3D? point = null)
-        {
-            var p = point ?? w.Camera().Position;
-            var at = new Vector3d(p.X, p.Y, p.Z) + w.Vm.Missions.Craft!.Position - eros.Position;
-            return world!.Shape!.HeightKm(w.Controller.ShapeAxes(eros)!.Value.Transpose() * at * AuKm);
-        }
-        int blocked = 0;
-        foreach (var look in new[] { new Vector3D(1, 0, 0), new Vector3D(-1, 0, 0), new Vector3D(0, 1, 0), new Vector3D(0, -1, 0), new Vector3D(0, 0, 1), new Vector3D(0, 0, -1) })
-        {
-            var from = w.Camera().Position;
-            w.Controller.Missions.Press();
-            w.Viewport.CameraController!.ChangeDirection(look, Math.Abs(look.Z) > 0.5 ? new Vector3D(0, 1, 0) : new Vector3D(0, 0, 1), 500);
-            w.Controller.Missions.Release();
-            // HelixToolkit's own move goes straight there, and here that stands still. If Eros is in the way, the app's own flight takes its place, around it.
-            var to = w.Camera().Position;
-            var clock = new System.Windows.Media.Animation.Point3DAnimation(from, to, TimeSpan.FromSeconds(0.5), System.Windows.Media.Animation.FillBehavior.Stop).CreateClock();
-            w.Camera().ApplyAnimationClock(ProjectionCamera.PositionProperty, clock); // at its start, as in the first frame
-            clock.Controller!.SeekAlignedToLastTick(TimeSpan.Zero, System.Windows.Media.Animation.TimeSeekOrigin.BeginTime);
-            Assert.True((w.Camera().Position - from).Length < 1e-12);
-            bool through = Enumerable.Range(1, 40).Any(k => Height(from + k / 40.0 * (to - from)) < 0.02);
-            output.WriteLine($"{look}: from {Height(from):F1} km up to {Height(to):F1}, {w.Camera().LookDirection.Length * AuKm:F1} km from the craft, at the lowest {Enumerable.Range(0, 41).Min(k => Height(from + k / 40.0 * (to - from))):F1}; {Vector3D.AngleBetween(w.Camera().LookDirection, look):F0} degrees");
-            w.Controller.Frame(w.Now(1 / 30.0));
-            Assert.Equal(through, !w.Camera().HasAnimatedProperties);
-            blocked += through ? 1 : 0;
-            bool under = Height(to) < 0.03;
-            for (int k = 0; k < 60; k++)
-            {
-                w.Controller.Frame(w.Now(1 / 30.0));
-                Assert.True(Height() > 0.02, $"{look}: {Height():F3} km above the ground");
-            }
-            w.StopAnimations();
-            w.Seconds(0.5);
-            var there = w.Camera().LookDirection;
-            w.Seconds(3);
-            double off = Vector3D.AngleBetween(look, w.Camera().LookDirection);
-            output.WriteLine($"{look}: {off:F0} degrees off, {Height():F2} km up");
-            Assert.True(Vector3D.AngleBetween(there, w.Camera().LookDirection) < 1, $"{look}: the view is taken back");
-            Assert.True(under || off < 1, $"{look}: {off:F0} degrees off"); // it got there, unless that is under the ground
-        }
-        Assert.InRange(blocked, 1, 5);
-    });
-#endif
 
     /// <summary>The first height above a shape takes a tenth of a second and more, so every shape is made ready off the drawing thread, soon after the start.</summary>
     [Fact]

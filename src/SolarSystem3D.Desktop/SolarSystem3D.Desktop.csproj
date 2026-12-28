@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The app for Windows and the Mac that will be version 2.0. -->
+  <!-- The app for Windows and the Mac. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <ApplicationIcon>..\SolarSystem3D.App\Assets\SolarSystem3D.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\SolarSystem3D.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
@@ -24,8 +24,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="..\SolarSystem3D.App\Assets\SolarSystem3D.ico" Link="Assets\SolarSystem3D.ico" />
-    <AvaloniaResource Include="..\SolarSystem3D.App\Assets\Maps\*.jpg" Link="Assets\Maps\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="Assets\SolarSystem3D.ico" />
+    <AvaloniaResource Include="Assets\Maps\*.jpg" />
   </ItemGroup>
 
   <ItemGroup>

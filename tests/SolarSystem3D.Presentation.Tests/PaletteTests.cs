@@ -1,6 +1,4 @@
-using System.Windows.Media;
 using SolarSystem3D.App.Rendering;
-using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.Viewing;
 
 namespace SolarSystem3D.App.Tests;
@@ -16,9 +14,6 @@ public class PaletteTests
     }
 
     [Fact]
-    public void WpfGetsTheSameColorAndSolid() => Assert.Equal(Color.FromArgb(255, 30, 240, 195), Palette.Mission.ToWpf());
-
-    [Fact]
     public void DimRoundsDownAsBefore() => Assert.Equal(new Rgb(35, 33, 31), new Rgb(176, 168, 158).Dim(0.2));
 
     [Fact]
@@ -26,12 +21,5 @@ public class PaletteTests
     {
         TestApp.ViewModel(out var system);
         Assert.All(system.AllBodies.Concat(system.PassedSmallBodies), b => Assert.Equal(0xFFu, b.ColorArgb >> 24));
-    }
-
-    [Fact]
-    public void TheLegendGetsABrush()
-    {
-        var brush = Assert.IsType<SolidColorBrush>(new ColorToBrushConverter().Convert(new Rgb(1, 2, 3), typeof(Brush), null!, null!));
-        Assert.Equal(Color.FromRgb(1, 2, 3), brush.Color);
     }
 }

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The new app's window without a screen. -->
+  <!-- The app's window without a screen. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <None Include="..\Data\moons-in-view.txt" Link="moons-in-view.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Data\MainWindow-1.8.1.xaml" Link="MainWindow-1.8.1.xaml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Import Project="..\..\native\dawn\Dawn.targets" />

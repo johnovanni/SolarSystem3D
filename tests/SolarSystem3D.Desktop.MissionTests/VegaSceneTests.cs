@@ -1,7 +1,4 @@
 using System.Windows;
-#if !NEW_APP
-using System.Windows.Controls;
-#endif
 using System.Windows.Media.Media3D;
 using AstroCore.Astronomy;
 using SolarSystem3D.App.Rendering;
@@ -242,51 +239,6 @@ public class VegaSceneTests(ITestOutputHelper output)
         Assert.Contains(Near, Row("Shape"));
     });
 
-#if !NEW_APP // LandingsHereTests has it for the new app.
-    /// <summary>In the app's own window: the words are there while the comet shows its shape, at the flyby and in Explore, and large enough to read. They are not there when it is a dot, or behind the camera.</summary>
-    [Fact]
-    public void TheScreenSaysHowWellTheShapeIsKnown() => TestWindow.Run(() =>
-    {
-        using var w = new TestWindow().Load();
-        w.Vm.Clock.IsRunning = false;
-        w.Seconds(1.5);
-        Assert.Equal("", w.Vm.Missions.ShapeNote);
-        var comet = w.Controller.System!.AllBodies.Single(b => b.Id == Halley);
-        void Closer()
-        {
-            w.Vm.SelectedBody = comet;
-            w.Vm.CenterOnSelectedCommand.Execute(null);
-            w.StopAnimations();
-            for (int k = 0; k < 80 && comet.RadiusKm * 2 / AuKm / w.Camera().LookDirection.Length < 0.15; k++)
-            {
-                w.Controller.Wheel(120);
-                w.StopAnimations();
-            }
-            w.Seconds(3);
-        }
-        Closer();
-        Assert.True(w.Controller.IsDrawnAsShape(comet));
-        Assert.Equal(Later, w.Vm.Missions.ShapeNote);
-
-        w.Vm.Missions.StartCommand.Execute(MissionCatalog.All.Single(x => x.Id == "vega-2"));
-        w.Vm.Missions.GoToEventCommand.Execute(w.Vm.Missions.Events.Single(e => e.Name == "Halley's Comet"));
-        comet = w.Controller.System!.AllBodies.Single(b => b.Id == Halley);
-        Closer();
-        Assert.True(w.Controller.IsDrawnAsShape(comet));
-        Assert.Equal(Near, w.Vm.Missions.ShapeNote);
-        w.Layout();
-        var note = TestWindow.Visible<TextBlock>(w.Root).Single(t => t.Text == Near);
-        Assert.True(note.FontSize >= 14 && note.TextWrapping == TextWrapping.Wrap);
-
-        w.Camera().LookDirection = w.Camera().LookDirection * -1; // away from it
-        w.Seconds(3);
-        Assert.Equal("", w.Vm.Missions.ShapeNote);
-        w.Vm.ResetViewCommand.Execute(null);
-        w.StopAnimations();
-        w.Seconds(3);
-        Assert.Equal("", w.Vm.Missions.ShapeNote);
-    });
-#endif
 
     /// <summary>After its last event Auto stops, with words, although the lander still stands on Venus.</summary>
     [Theory]
@@ -304,31 +256,4 @@ public class VegaSceneTests(ITestOutputHelper output)
         Assert.Equal(m.Main.EndNote, s.Missions.Message!.Text);
     });
 
-#if !NEW_APP // LandingsHereTests has it for the new app, for each of its missions with more than one craft.
-    /// <summary>Two craft that are not followed can be side by side: the lander and the balloon, seen from the craft that flies on. Each name can still be read, also at the edges of the view.</summary>
-    [Theory]
-    [InlineData(100, 200, 500, 300, 512, 302)]   // the followed craft far off, as when Vega passes Venus
-    [InlineData(500, 300, 505, 301, 512, 302)]   // all three together
-    [InlineData(500, 300, 505, 322, 512, 324)]   // the second already just below the first
-    [InlineData(100, 200, 500, 595, 512, 597)]   // at the bottom
-    [InlineData(500, 598, 505, 597, 512, 596)]
-    [InlineData(500, 2, 505, 3, 512, 1)]         // at the top
-    public void NoCraftsNameCoversAnother(double x0, double y0, double x1, double y1, double x2, double y2) => TestApp.OnUiThread(() =>
-    {
-        var canvas = new Canvas();
-        canvas.Measure(new Size(800, 600));
-        canvas.Arrange(new Rect(0, 0, 800, 600));
-        var labels = new LabelOverlay(canvas);
-        labels.Begin();
-        labels.ShowCraft("Vega 2", new Point(x0, y0));
-        labels.ShowOtherCraft("Lander", new Point(x1, y1));
-        labels.ShowOtherCraft("Balloon", new Point(x2, y2));
-        var names = labels.CraftNames;
-        output.WriteLine(string.Join("; ", names));
-        Assert.Equal(3, names.Count);
-        Assert.All(names, n => Assert.True(n.Top >= 0 && n.Bottom <= 600, $"{n} is cut off"));
-        Assert.False(names[0].IntersectsWith(names[1]) || names[0].IntersectsWith(names[2]) || names[1].IntersectsWith(names[2]), "two names cover each other");
-        Assert.All(names.Skip(1), n => Assert.True(Math.Abs(n.Top + n.Height / 2 - y1) < 50, $"{n} is far from its marker"));
-    });
-#endif
 }

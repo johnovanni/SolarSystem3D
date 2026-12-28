@@ -380,28 +380,10 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ the user's camera stays above the ground
 
-#if NEW_APP
     private static void HelixDrag(TestWindow w, double right, double down) => w.Controller.App.Turn(right, down);
 
     /// <summary>The new app's own frame has turned the view on already.</summary>
     private static void HelixFrame(TestWindow w, double seconds) => w.Controller.Missions.KeepAboveGround();
-#else
-    /// <summary>HelixToolkit's own way to turn the view, as its mouse handler does for each move of the mouse: about the point looked at, half a degree a pixel.</summary>
-    private static void HelixDrag(TestWindow w, double right, double down)
-    {
-        var controller = w.Viewport.CameraController!;
-        var handler = controller.GetType().GetField("rotateHandler", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(controller)!;
-        handler.GetType().GetMethod("RotateTurntable")!.Invoke(handler, [new Vector(right, down), w.Camera().Position + w.Camera().LookDirection]);
-    }
-
-    /// <summary>What HelixToolkit does in a frame of its own, after ours: the view spins on after a drag or an arrow key.</summary>
-    private static void HelixFrame(TestWindow w, double seconds)
-    {
-        var controller = w.Viewport.CameraController!;
-        controller.GetType().GetMethod("OnTimeStep", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(controller, [seconds]);
-        w.Controller.Missions.KeepAboveGround(); // as after every frame of HelixToolkit's
-    }
-#endif
 
     internal static TestWindow Landing(Mission m, DateTime utc, double bodyScale = 1)
     {
@@ -693,16 +675,7 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         w.Vm.Missions.StartCommand.Execute(m);
         w.Vm.Clock.IsRunning = false;
         w.Vm.Display.BodyScale = scale;
-#if NEW_APP
         Rect Label(string text) => w.Controller.PlaceOfName(text);
-#else
-        var overlay = w.Named<System.Windows.Controls.Canvas>("Overlay");
-        Rect Label(string text)
-        {
-            var box = TestWindow.Visible<System.Windows.Controls.Border>(overlay).Single(b => b.Child is System.Windows.Controls.TextBlock t && t.Text == text);
-            return new Rect(System.Windows.Controls.Canvas.GetLeft(box), System.Windows.Controls.Canvas.GetTop(box), box.ActualWidth, box.ActualHeight);
-        }
-#endif
         var sides = new List<bool>();
         for (double minutes = -8; minutes < (Touchdown(m) - Entry(m).Utc).TotalMinutes - 0.2; minutes += 1)
         {

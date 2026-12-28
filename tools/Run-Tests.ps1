@@ -1,22 +1,22 @@
 #Requires -Version 7
 <#
 .SYNOPSIS
-  Builds once, then runs the core tests and the app tests at the same time, on several cores, and after them those of the new app for Windows and the Mac.
+  Builds once, then runs all tests, on several cores.
 
 .DESCRIPTION
-  Every app test that uses WPF runs on one thread of its process, so one process uses one core however many there are. This script runs the app tests
-  as several processes, each with some of the test classes, or some of the tests of a very slow class. They are shared out by the times in
-  tools/test-times.csv. The last part runs everything that no other part names, so a new test always runs, and no test runs twice.
+  The tests of the window share one thread of their process, and so do those of the missions, so one process uses one core however many there are. This script runs them as several
+  processes, each with some of the test classes, or some of the tests of a very slow class. They are shared out by the times in tools/test-times.csv. The last part of each
+  runs everything that no other part names, so a new test always runs, and no test runs twice.
 
-  The new app's tests come next: those of the drawing, and those of the window in two processes, as its tests share a thread too.
-
-  The tests with a limit in milliseconds or in memory run at the end, one part after another, when nothing else does. The tests that time the app's frames are left out: the README says
-  how to run them, alone.
+  The core tests, which use every core by themselves, run first. The tests with a limit in milliseconds or in memory run at the end, one part after another, when nothing else does.
 
   Ends with exit code 1 if a test fails, if a part does not finish, or if a part runs no test at all.
 
-.PARAMETER Parts
-  How many processes share the app tests.
+.PARAMETER MissionParts
+  How many processes share the tests of the missions.
+
+.PARAMETER WindowParts
+  How many processes share the tests of the window.
 
 .PARAMETER NoBuild
   Uses what was built last.
@@ -24,35 +24,30 @@
 .PARAMETER SaveTimes
   Writes the times measured in this run to tools/test-times.csv, if everything passes. Use it when test classes are added or become much slower.
 
-.PARAMETER NewAppOnly
-  Runs only the tests of the new app and of its drawing. For a change that touches nothing else.
-
 .EXAMPLE
   pwsh tools/Run-Tests.ps1
 #>
 [CmdletBinding()]
 param(
-    [ValidateRange(1, 16)][int]$Parts = 4,
+    [ValidateRange(1, 16)][int]$MissionParts = 5,
+    [ValidateRange(1, 16)][int]$WindowParts = 3,
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug',
     [switch]$NoBuild,
-    [switch]$SaveTimes,
-    [switch]$NewAppOnly
+    [switch]$SaveTimes
 )
-if ($NewAppOnly -and $SaveTimes) { throw 'The times to save are those of the old app.' }
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $coreProject = Join-Path $root 'tests\SolarSystem3D.Tests\SolarSystem3D.Tests.csproj'
-$appProject = Join-Path $root 'tests\SolarSystem3D.App.Tests\SolarSystem3D.App.Tests.csproj'
+$presentationProject = Join-Path $root 'tests\SolarSystem3D.Presentation.Tests\SolarSystem3D.Presentation.Tests.csproj'
 $drawingProject = Join-Path $root 'tests\SolarSystem3D.Drawing.Tests\SolarSystem3D.Drawing.Tests.csproj'
 $desktopProject = Join-Path $root 'tests\SolarSystem3D.Desktop.Tests\SolarSystem3D.Desktop.Tests.csproj'
 $missionProject = Join-Path $root 'tests\SolarSystem3D.Desktop.MissionTests\SolarSystem3D.Desktop.MissionTests.csproj'
 $timesFile = Join-Path $PSScriptRoot 'test-times.csv'
 $results = Join-Path $root 'artifacts\tests' # not in git
 
-# Tests that must run alone (timed), or only when asked for.
+# Tests that run only when asked for.
 $coreFilter = 'Category!=Network'
-$appFilter = 'Category!=Network&Category!=PlayThrough&FullyQualifiedName!~DoesNotStall&FullyQualifiedName!~AsQuickAsVoyagers&FullyQualifiedName!~ADateIn2012'
 
 # Core tests with a limit in milliseconds: they run after all the others, one at a time. Add new ones here.
 $timed = @(
@@ -73,69 +68,62 @@ $clock = [Diagnostics.Stopwatch]::StartNew()
 function Format-Time([double]$Seconds) { '{0}:{1:00}' -f [int][Math]::Floor($Seconds / 60), [int][Math]::Floor($Seconds % 60) }
 
 if (-not $NoBuild) {
-    foreach ($project in $coreProject, $appProject, $drawingProject, $desktopProject, $missionProject) {
+    foreach ($project in $coreProject, $presentationProject, $drawingProject, $desktopProject, $missionProject) {
         dotnet build $project -c $Configuration --nologo -v quiet "-clp:ErrorsOnly;NoSummary"
         if ($LASTEXITCODE -ne 0) { Write-Host 'The build failed.' -ForegroundColor Red; exit 1 }
     }
     Write-Host "Built in $(Format-Time $clock.Elapsed.TotalSeconds)."
 }
 
-# Shares out the classes and tests: the slowest first, each to the part with the least to do.
 $known = @(Import-Csv $timesFile | ForEach-Object {
     [pscustomobject]@{
+        Project = if ($_.Class -like 'SolarSystem3D.Desktop.Tests.*') { $desktopProject } else { $missionProject }
         Name = if ($_.Test) { "$($_.Class).$($_.Test)" } else { $_.Class }
         Is = if ($_.Test) { "FullyQualifiedName=$($_.Class).$($_.Test)" } else { "FullyQualifiedName~$($_.Class)." }
         IsNot = if ($_.Test) { "FullyQualifiedName!=$($_.Class).$($_.Test)" } else { "FullyQualifiedName!~$($_.Class)." }
         Seconds = [double]::Parse($_.Seconds, [Globalization.CultureInfo]::InvariantCulture)
     }
 })
-$bins = @(1..$Parts | ForEach-Object { [pscustomobject]@{ Seconds = 0.0; Work = @() } })
-foreach ($work in $known | Sort-Object Seconds -Descending) {
-    $bin = $bins | Sort-Object Seconds | Select-Object -First 1
-    $bin.Seconds += $work.Seconds
-    $bin.Work += $work
-}
-# The part with the least to do is the last one, which also gets the tests that have no time yet.
-$bins = @($bins | Sort-Object Seconds -Descending)
 
-$runs = @([pscustomobject]@{
-    Name = 'core'; Project = $coreProject; Settings = ''; Turn = 1
-    Filter = $coreFilter + -join ($timed | ForEach-Object { "&FullyQualifiedName!=$_" })
-})
-for ($k = 0; $k -lt $Parts; $k++) {
-    if ($k -lt $Parts - 1) {
-        if ($bins[$k].Work.Count -eq 0) { continue }
-        $mine = '&(' + ($bins[$k].Work.Is -join '|') + ')'
+# One test at a time in each process: side by side they would only wait for the one thread of the window, and their times would count the waiting.
+function New-Run($Name, $Project, $Turn, $Filter, $Settings = $oneAtATime) { [pscustomobject]@{ Name = $Name; Project = $Project; Settings = $Settings; Turn = $Turn; Filter = $Filter } }
+
+# Shares out the classes and tests of a project: the slowest first, each to the part with the least to do.
+function New-Parts($Name, $Project, [int]$Parts, $Turn, $Always) {
+    $bins = @(1..$Parts | ForEach-Object { [pscustomobject]@{ Seconds = 0.0; Work = @() } })
+    foreach ($work in $known | Where-Object Project -eq $Project | Sort-Object Seconds -Descending) {
+        $bin = $bins | Sort-Object Seconds | Select-Object -First 1
+        $bin.Seconds += $work.Seconds
+        $bin.Work += $work
     }
-    else { $mine = -join ($bins | Select-Object -First ($Parts - 1) | ForEach-Object { $_.Work } | ForEach-Object { "&$($_.IsNot)" }) }
-    # One test at a time in each process: side by side they would only wait for the one WPF thread, and their times would count the waiting.
-    $runs += [pscustomobject]@{ Name = "app $($k + 1) of $Parts"; Project = $appProject; Settings = $oneAtATime; Turn = 1; Filter = $appFilter + $mine }
+    # The part with the least to do is the last one, which also gets the tests that have no time yet.
+    $bins = @($bins | Sort-Object Seconds -Descending)
+    for ($k = 0; $k -lt $Parts; $k++) {
+        if ($k -lt $Parts - 1) {
+            if ($bins[$k].Work.Count -eq 0) { continue }
+            $mine = '&(' + ($bins[$k].Work.Is -join '|') + ')'
+        }
+        else { $mine = -join ($bins | Select-Object -First ($Parts - 1) | ForEach-Object { $_.Work } | ForEach-Object { "&$($_.IsNot)" }) }
+        New-Run "$Name $($k + 1) of $Parts" $Project $Turn ($Always + $mine)
+    }
 }
-# The last part of the window's tests has every class that the others do not name.
-$window = 'ControllerTests', 'MainWindowTests', 'SnapshotTests'
-$panels = @('MissionPanelsTests')
-# The same tests of the missions as the app for Windows has, on the new app.
-$missions = 'FullyQualifiedName!~Stall&FullyQualifiedName!~AsQuickAsVoyagers'
-$missionParts = [ordered]@{ 1 = 'MissionSceneTests.A', 'MissionSceneTests.B', 'MissionSceneTests.C', 'MissionSceneTests.D', 'MissionSceneTests.E', 'MissionSceneTests.F', 'MissionSceneTests.G', 'MissionSceneTests.H'
-    2 = 'JunoSceneTests.', 'CraftBehindTests.', 'PlanetLapseTests.', 'WholePathDashesTests.'; 3 = 'PlayThroughTests.', 'ViewsOf181Tests.' }
+
+# With a limit in milliseconds or in memory: alone.
 $speed = 'FullyQualifiedName~SceneSpeedTests.'
 $memory = 'FullyQualifiedName~CardMemoryTests.'
 $cardSpeed = 'FullyQualifiedName~CardSpeedTests.'
-function New-Run($Name, $Project, $Turn, $Filter) { [pscustomobject]@{ Name = $Name; Project = $Project; Settings = $oneAtATime; Turn = $Turn; Filter = $Filter } }
-$runs += New-Run 'drawing' $drawingProject 2 (($memory, $cardSpeed -replace '~', '!~') -join '&')
-$runs += New-Run 'window 1 of 3' $desktopProject 2 (($window | ForEach-Object { "FullyQualifiedName~Tests.$_." }) -join '|')
-$runs += New-Run 'window 2 of 3' $desktopProject 2 (($panels | ForEach-Object { "FullyQualifiedName~Tests.$_." }) -join '|')
-$runs += New-Run 'window 3 of 3' $desktopProject 2 (($speed -replace '~', '!~') + -join ($window + $panels | ForEach-Object { "&FullyQualifiedName!~Tests.$_." }))
-foreach ($part in $missionParts.Keys) {
-    $runs += New-Run "missions $part of 4" $missionProject 2 ("$missions&(" + (($missionParts[$part - 1] | ForEach-Object { "FullyQualifiedName~Tests.$_" }) -join '|') + ')')
-}
-$runs += New-Run 'missions 4 of 4' $missionProject 2 ($missions + -join ($missionParts.Values | ForEach-Object { $_ } | ForEach-Object { "&FullyQualifiedName!~Tests.$_" }))
-$runs += New-Run 'core, timed' $coreProject 3 (($timed | ForEach-Object { "FullyQualifiedName=$_" }) -join '|')
-$runs += New-Run 'scene, timed' $desktopProject 4 $speed
-$runs += New-Run 'missions, timed' $missionProject 5 'FullyQualifiedName~Stall|FullyQualifiedName~AsQuickAsVoyagers'
-$runs += New-Run 'card memory' $drawingProject 6 $memory
-$runs += New-Run 'card, timed' $drawingProject 7 $cardSpeed
-if ($NewAppOnly) { $runs = @($runs | Where-Object Project -in $drawingProject, $desktopProject, $missionProject) }
+$runs = @(
+    New-Run 'core' $coreProject 1 ($coreFilter + -join ($timed | ForEach-Object { "&FullyQualifiedName!=$_" })) ''
+    New-Run 'presentation' $presentationProject 1 $coreFilter ''
+    New-Parts 'missions' $missionProject $MissionParts 2 'FullyQualifiedName!~Stall&FullyQualifiedName!~AsQuickAsVoyagers'
+    New-Parts 'window' $desktopProject $WindowParts 2 ($speed -replace '~', '!~')
+    New-Run 'drawing' $drawingProject 2 (($memory, $cardSpeed -replace '~', '!~') -join '&')
+    New-Run 'core, timed' $coreProject 3 (($timed | ForEach-Object { "FullyQualifiedName=$_" }) -join '|')
+    New-Run 'scene, timed' $desktopProject 4 $speed
+    New-Run 'missions, timed' $missionProject 5 'FullyQualifiedName~Stall|FullyQualifiedName~AsQuickAsVoyagers'
+    New-Run 'card memory' $drawingProject 6 $memory
+    New-Run 'card, timed' $drawingProject 7 $cardSpeed
+)
 
 if (Test-Path $results) { Remove-Item $results -Recurse -Force }
 $null = New-Item -ItemType Directory $results
@@ -166,7 +154,7 @@ function Read-Run($Run) {
         elseif ($Run.Process.ExitCode -ne 0) { "dotnet test ended with code $($Run.Process.ExitCode)" }
         elseif ($passed -eq 0) { 'no test ran' }
         else { '' })
-    $line = '{0,-13} {1,5} passed, {2} failed, {3} skipped, after {4}' -f $Run.Name, $passed, $failed.Count, $skipped, (Format-Time $Run.Seconds)
+    $line = '{0,-16} {1,5} passed, {2} failed, {3} skipped, after {4}' -f $Run.Name, $passed, $failed.Count, $skipped, (Format-Time $Run.Seconds)
     if ($Run.Problem) {
         Write-Host "$line  FAILED: $($Run.Problem). Log: $(Join-Path $results "$($Run.File).log")" -ForegroundColor Red
         foreach ($test in $failed) { Write-Host "  $($test.Name)`n    $($test.Message -replace '\r?\n', "`n    ")" -ForegroundColor Red }
@@ -185,7 +173,7 @@ function Start-Run($Run) {
 }
 
 try {
-    Write-Host "Running the core tests and $Parts parts of the app tests, then the new app's ..."
+    Write-Host 'Running the core tests, then those of the missions, the window and the drawing ...'
     foreach ($turn in $runs.Turn | Sort-Object -Unique) {
         $waiting = @($runs | Where-Object Turn -eq $turn)
         foreach ($run in $waiting) { Start-Run $run }
@@ -209,9 +197,9 @@ $bad = @($runs | Where-Object Problem)
 $total = '{0} tests: {1} passed, {2} failed, {3} skipped, in {4}.' -f $tests.Count, @($tests | Where-Object Outcome -eq 'Passed').Count,
     @($tests | Where-Object Outcome -eq 'Failed').Count, @($tests | Where-Object { $_.Outcome -notin 'Passed', 'Failed' }).Count, (Format-Time $clock.Elapsed.TotalSeconds)
 
-$appTests = @($runs | Where-Object Project -eq $appProject | ForEach-Object { $_.Tests })
+$shared = @($runs | Where-Object { $_.Turn -eq 2 -and $_.Project -in $missionProject, $desktopProject } | ForEach-Object { $_.Tests })
 if ($SaveTimes -and $bad.Count -eq 0) {
-    $times = foreach ($class in $appTests | Group-Object Class) {
+    $times = foreach ($class in $shared | Group-Object Class) {
         $seconds = ($class.Group | Measure-Object Seconds -Sum).Sum
         if ($seconds -le $longClass) { [pscustomobject]@{ Class = $class.Name; Test = ''; Seconds = $seconds } }
         else {
@@ -226,7 +214,7 @@ if ($SaveTimes -and $bad.Count -eq 0) {
     Write-Host "Wrote $timesFile."
 }
 else {
-    $new = @($appTests | Where-Object { $_.Class -notin $known.Name -and "$($_.Class).$($_.Test)" -notin $known.Name })
+    $new = @($shared | Where-Object { $_.Class -notin $known.Name -and "$($_.Class).$($_.Test)" -notin $known.Name })
     if ($new.Count -gt 0) {
         Write-Host ('Tests that have no time yet, in {0}: {1}, {2:F0} s in all. They ran in the last part; -SaveTimes shares them out.' -f
             (($new.Class | ForEach-Object { $_.Split('.')[-1] } | Sort-Object -Unique) -join ', '), $new.Count, ($new | Measure-Object Seconds -Sum).Sum)

@@ -338,7 +338,7 @@ Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
 ## Map credits
 
 The globe maps (the planets, the Moon, Pluto, Ceres, Vesta, and the moons Io, Europa, Ganymede, Callisto, Titan and Triton) and the feature names are credited in full
-(sources, licenses and conversions) in [`src/SolarSystem3D.App/Assets/Maps/CREDITS.md`](src/SolarSystem3D.App/Assets/Maps/CREDITS.md).
+(sources, licenses and conversions) in [`src/SolarSystem3D.Desktop/Assets/Maps/CREDITS.md`](src/SolarSystem3D.Desktop/Assets/Maps/CREDITS.md).
 
 - Earth: NASA Earth Observatory (Blue Marble Next Generation)
 - Moon: NASA's Scientific Visualization Studio (CGI Moon Kit, LROC WAC)

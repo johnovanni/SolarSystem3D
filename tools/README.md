@@ -35,6 +35,6 @@ That is the opposite of the IAU "north" pole, and it matches JPL's Uranian satel
 
 # Globe map tools
 
-The globe maps (`src/SolarSystem3D.App/Assets/Maps/`) and the globes' feature names
+The globe maps (`src/SolarSystem3D.Desktop/Assets/Maps/`) and the globes' feature names
 (`src/SolarSystem3D.Core/Data/Embedded/Features/`) are made by the scripts in `tools/maps/`; see
 [`tools/maps/README.md`](maps/README.md).

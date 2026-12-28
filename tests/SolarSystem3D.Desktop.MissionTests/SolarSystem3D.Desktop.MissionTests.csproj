@@ -1,16 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!--
-    The mission tests of the app for Windows, run on the new app: the same files, which want the same views on the same dates. WpfNames.cs has the few names of WPF that they use, and TestScene.cs the
-    scene, for the new app. When the app for Windows goes, its files move here.
-  -->
+  <!-- The missions in the new app's scene, without a window: what each view shows, on which date. They were written for version 1 and use a few of its names, which are in WpfNames.cs. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <DefineConstants>$(DefineConstants);NEW_APP</DefineConstants>
     <NoWarn>$(NoWarn);xUnit1031</NoWarn>
   </PropertyGroup>
 
@@ -26,25 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\SolarSystem3D.App.Tests\MissionSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\JunoSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\CraftBehindTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\PlanetLapseTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\WholePathDashesTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\ViewsOf181Tests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\MissionSceneLandingTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\VikingSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\MapNearTheGroundTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\VeneraSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\SmallWorldSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\VegaSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\GalileoSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\MoonSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\MissionEndSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\ApolloSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\ChangeSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\WayToTheMoonSceneTests.cs" />
-    <Compile Include="..\SolarSystem3D.App.Tests\BesideVoyager.cs" />
     <Compile Include="..\SolarSystem3D.Tests\NumberedMissions.cs" />
   </ItemGroup>
 
@@ -53,7 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\SolarSystem3D.App.Tests\Data\*" LinkBase="Data" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Import Project="..\..\native\dawn\Dawn.targets" />

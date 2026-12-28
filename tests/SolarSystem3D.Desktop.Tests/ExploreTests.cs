@@ -45,7 +45,7 @@ public class ExploreTests
     {
         var window = await Show(1500, 900);
         OpenAll(window.Explore);
-        var sides = System.Xml.Linq.XDocument.Load(Path.Combine(Path.GetDirectoryName(Here())!, "../../src/SolarSystem3D.App/MainWindow.xaml")).Root!.Elements().First(e => e.Name.LocalName == "DockPanel").Elements()
+        var sides = System.Xml.Linq.XDocument.Load(Path.Combine(AppContext.BaseDirectory, "MainWindow-1.8.1.xaml")).Root!.Elements().First(e => e.Name.LocalName == "DockPanel").Elements()
             .Where(e => (string?)e.Attribute("DockPanel.Dock") is "Left" or "Right").ToList();
         Assert.Equal(2, sides.Count);
         var now = new Control[] { window.Explore, window.Facts }.SelectMany(p => p.GetVisualDescendants().OfType<Control>()).ToList();

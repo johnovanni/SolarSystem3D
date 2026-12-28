@@ -548,14 +548,6 @@ public class MissionSceneTests(ITestOutputHelper output)
             Assert.True((Sun() - before).Length < 0.01);
         }
 
-#if !NEW_APP // There everything keeps its place in the picture, wherever one looks.
-        // Moved to look at something else, it zooms toward that, as everywhere.
-        s.Camera.Position += new Vector3D(3, 0, 0);
-        var target = s.Camera.Position + s.Camera.LookDirection;
-        s.Controller.Wheel(120);
-        s.Settle();
-        Assert.True((s.Camera.Position + s.Camera.LookDirection - target).Length < 1e-9);
-#endif
     });
 
     [Fact]

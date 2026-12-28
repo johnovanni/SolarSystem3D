@@ -1,18 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Tests of the app's own code: the clock, the view models and the camera. No window is ever opened. -->
+  <!-- What the app shows and remembers: the clock, the missions, their words and the colors. No window and no scene. -->
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <UseWPF>true</UseWPF>
-
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="coverlet.collector" Version="6.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
     <PackageReference Include="xunit" Version="2.5.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
@@ -25,12 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Data\**\*" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\Data\moons-in-view.txt" Link="moons-in-view.txt" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\SolarSystem3D.App\SolarSystem3D.App.csproj" />
+    <ProjectReference Include="..\..\src\SolarSystem3D.Presentation\SolarSystem3D.Presentation.csproj" />
   </ItemGroup>
 
 </Project>

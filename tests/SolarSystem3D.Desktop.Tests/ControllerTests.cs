@@ -554,9 +554,7 @@ public class MainWindowTests
     public void TheClockBarHasAllThatTheOldOneHas() => Screen.Run(async () =>
     {
         var window = await Show();
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(folder.FullName, "SolarSystem3D.sln"))) folder = folder.Parent!;
-        var old = System.Xml.Linq.XDocument.Load(Path.Combine(folder.FullName, "src/SolarSystem3D.App/MainWindow.xaml")).Root!;
+        var old = System.Xml.Linq.XDocument.Load(Path.Combine(AppContext.BaseDirectory, "MainWindow-1.8.1.xaml")).Root!;
         var bar = old.Elements().First(e => e.Name.LocalName == "DockPanel").Elements().First();
         string[] tips = [.. bar.Descendants().Select(e => (string?)e.Attribute("ToolTip")).OfType<string>()];
         string[] words = [.. bar.Descendants().Where(e => e.Name.LocalName is "Button" or "CheckBox").Select(e => (string)e.Attribute("Content")!).Where(c => !c.StartsWith('{') && !"◀▶".Contains(c[0]))];

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- What the app shows and remembers, without a window: both apps use it. The namespaces are still those of the first app. -->
+  <!-- What the app shows and remembers, without a window. The namespaces are still those of the first app, version 1. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>SolarSystem3D.App</RootNamespace>
@@ -17,8 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="SolarSystem3D.App" />
-    <InternalsVisibleTo Include="SolarSystem3D.App.Tests" />
+    <InternalsVisibleTo Include="SolarSystem3D.Presentation.Tests" />
     <InternalsVisibleTo Include="SolarSystem3D.Desktop" />
     <InternalsVisibleTo Include="SolarSystem3D.Desktop.Tests" />
     <InternalsVisibleTo Include="SolarSystem3D.Desktop.MissionTests" />

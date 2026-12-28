@@ -1,4 +1,4 @@
-// The few names of WPF and HelixToolkit that the linked tests use, for the new app. Places are in AU from the body in the middle.
+// The few names of WPF and HelixToolkit that the mission tests use, as they were written for version 1. Places are in AU from the body in the middle.
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Viewing;
