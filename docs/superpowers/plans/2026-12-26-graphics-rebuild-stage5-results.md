@@ -177,9 +177,33 @@ What counts is that it levels off, and it does.
 
 - About 500 MB after the first mission, 950 MB after all 53, 1,080 MB at most in three rounds of all 53. What lies outside .NET was 556, 608 and 616 MB after the rounds, what .NET really held 148, 150 and 158 MB.
 - With longer stays at each event it was 1,560 MB at most.
-@@HOUR@@
+- 45 lost graphics cards in a row, and 18 windows opened and closed, leave nothing behind: after the first few it stays within 25 MB, and 40 MB for the windows.
 
-@@REVIEW@@
+## An hour of random missions
+
+445 missions, 4,000 random steps (clicks, drags, the wheel, dates, speeds, other sizes of the window, hidden and shown again), 15 windows, 111,008 pictures, with Windows' memory checks on, as for SS-058. The graphics card was taken away 74 times.
+
+- No crash, no damaged memory (22,201 checks), no error, no lost picture; after each loss the lines of the mission were back.
+- After a lost card the picture stood still for 2 to 6 seconds, up to 15 while the computer was also busy with tests. Else the longest wait was 0.8 seconds, when a mission was started.
+- Memory: 820 to 1,430 MB from minute to minute, 1,543 MB at the very end. Its low points outside .NET went up by some 100 MB in the hour. The missions, the lost cards and the windows, each measured alone, level off; so it may be
+  the memory checks themselves, but that was not shown.
+- It ran before the review's two corrections.
+
+## Review
+
+A fresh reviewer read all of part 3 and ran experiments of its own. Nothing critical, one important finding, eight small ones. Mended at once:
+
+- **A drag could take the camera deep under the ground** (SS-067), up to 2,700 km, near any world that the craft does not land on: in nearly every orbit, at launches and flybys. In 1.8.1 as well. The camera now stays 50 km above the ground
+  there too, also with planets drawn too large. Checked at every event of all 53 missions.
+- **The sky in a wrong color** for a camera between 100.0 and 100.65 km high that looks up.
+- Two wrong statements in this document, two old comments.
+
+Left as they are, all in tests: the one that nothing covers the craft in the whole path looks at no date in flight for 12 of the missions to Mars and Venus; the mended view of Chang'e 3 is compared with nothing;
+that the sky covers no ground below the horizon was tried by the reviewer, but no test in the repo does it.
+
+## Tests
+
+All tests of both apps: 4,330, all passed, in 38 minutes. (After part 2: 4,010.)
 
 ## Not checked
 
