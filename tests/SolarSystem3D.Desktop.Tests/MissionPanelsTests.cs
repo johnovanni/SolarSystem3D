@@ -449,7 +449,7 @@ public class MissionPanelsTests
             var last = m.EndUtc < new DateTime(2049, 1, 1) ? m.EndUtc : new(2049, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             for (int k = 1; k <= 5; k++)
             {
-                window.Vm.Clock.Utc = m.Events[0].Utc + (last - m.Events[0].Utc) * (k / 6.0) - TimeSpan.FromDays(1);
+                window.Vm.Clock.Utc = m.Events[0].Utc + (last - m.Events[0].Utc) * (k / 6.0);
                 missions.WholePathCommand.Execute(null);
                 missions.Message = tallest;
                 Screen.Tick();

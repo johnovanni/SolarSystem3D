@@ -28,7 +28,8 @@
   </UserControl.Styles>
   <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="0,1,0,0" Padding="6,4,6,5">
     <StackPanel>
-      <ItemsControl x:Name="Events" ItemsSource="{Binding Timeline}">
+      <!-- Not rounded to whole dots: an event would be measured a little narrower than it then gets, and a name that takes one line fewer there leaves a gap above its year. -->
+      <ItemsControl x:Name="Events" ItemsSource="{Binding Timeline}" UseLayoutRounding="False">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:MissionEventItem">
