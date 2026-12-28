@@ -1,8 +1,8 @@
 # Globe map and feature-name tools
 
-These scripts make the globe maps in `src/SolarSystem3D.App/Assets/Maps/` and the feature-name tables in
+These scripts make the globe maps in `src/SolarSystem3D.Desktop/Assets/Maps/` and the feature-name tables in
 `src/SolarSystem3D.Core/Data/Embedded/Features/`. The app doesn't need them at run time. Sources, licenses,
-conventions and conversion steps are recorded in `src/SolarSystem3D.App/Assets/Maps/CREDITS.md`.
+conventions and conversion steps are recorded in `src/SolarSystem3D.Desktop/Assets/Maps/CREDITS.md`.
 
 Map format: JPEG quality 85, 4096×2048, equirectangular, east-positive longitude, left edge −180°, top edge +90°,
 planetocentric latitude (texture u = (lon + 180) / 360, v = (90 − lat) / 180).
@@ -17,7 +17,7 @@ tools/maps/.cache/venv/Scripts/python -m pip install -r tools/maps/requirements.
 ```
 
 Downloads are kept in `tools/maps/.cache/downloads/` and treated as data only. Run the scripts with `python -I`.
-The GlobeCore submodule must be checked out (the Earth map's source is in it).
+For the Earth map, GlobeCore must be checked out beside this repo, as `../GlobeCore` (the map's source is in it).
 
 ## No Venus cloud map
 

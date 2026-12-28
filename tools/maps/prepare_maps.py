@@ -1,12 +1,12 @@
 """Prepare the Earth, Moon, Mars (Stage 1) and Mercury, Venus radar, Pluto, Jupiter, Saturn, Uranus, Neptune (Stage 2) globe maps.
 
 Output format (Global Constraints): JPEG quality 85, 4096x2048, equirectangular, east-positive longitude,
-left edge -180, top edge +90, planetocentric latitude. Files: src/SolarSystem3D.App/Assets/Maps/<body>.jpg.
+left edge -180, top edge +90, planetocentric latitude. Files: src/SolarSystem3D.Desktop/Assets/Maps/<body>.jpg.
 
-Sources and their documented conventions (details and licences in src/SolarSystem3D.App/Assets/Maps/CREDITS.md):
+Sources and their documented conventions (details and licences in src/SolarSystem3D.Desktop/Assets/Maps/CREDITS.md):
 
 - Earth: GlobeCore's bluemarble-8192.jpg (NASA Blue Marble Next Generation, July 2004, topography and bathymetry),
-  read from the GlobeCore submodule. NASA's own GeoTIFF of the same image is WGS 84 geographic, left edge -180,
+  read from a GlobeCore checkout beside this one. NASA's own GeoTIFF of the same image is WGS 84 geographic, left edge -180,
   top edge +90, east-positive, so its latitude is geodetic. Steps: 2:1 box average in longitude; rows resampled
   from geodetic to planetocentric (geocentric) latitude on the WGS 84 ellipsoid with an exact box filter.
   Before converting, the file is compared with NASA's GeoTIFF (best shift must be 0, 0).
@@ -64,11 +64,11 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "tools" / "maps" / ".cache" / "downloads"
-OUT_DIR = ROOT / "src" / "SolarSystem3D.App" / "Assets" / "Maps"
+OUT_DIR = ROOT / "src" / "SolarSystem3D.Desktop" / "Assets" / "Maps"
 WIDTH, HEIGHT = 4096, 2048
 JPEG_QUALITY = 85
 
-EARTH_SOURCE = ROOT / "external" / "GlobeCore" / "src" / "GlobeCore.Earth" / "Assets" / "bluemarble-8192.jpg"
+EARTH_SOURCE = ROOT.parent / "GlobeCore" / "src" / "GlobeCore.Earth" / "Assets" / "bluemarble-8192.jpg"
 EARTH_REFERENCE_GEOTIFF = ("https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/"
                            "bmng-topography-bathymetry/july/world.topo.bathy.200407.3x5400x2700_geo.tif")
 WGS84_F = 1.0 / 298.257223563
@@ -274,7 +274,7 @@ def verify_earth_source(src):
 
 def prepare_earth(verify):
     print("== Earth")
-    print(f"  source {EARTH_SOURCE.relative_to(ROOT)} (sha256 {sha256(EARTH_SOURCE)})")
+    print(f"  source {EARTH_SOURCE.relative_to(ROOT.parent)} (sha256 {sha256(EARTH_SOURCE)})")
     src = Image.open(EARTH_SOURCE).convert("RGB")
     assert src.size == (8192, 4096), src.size
     if verify:
