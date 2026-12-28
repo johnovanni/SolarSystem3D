@@ -183,9 +183,9 @@ public sealed class SceneController
         if (elapsed > TimeSpan.FromSeconds(0.25)) elapsed = TimeSpan.FromSeconds(0.25); // after a stall, don't jump
         if (!_missions.ClockWaits)
         {
-            var state = _vm.Missions.State;
+            var state = _vm.Missions.ShownState;
             _vm.Clock.Advance(elapsed);
-            if (_vm.Missions.State != state) _missions.StateChangedByItself();
+            if (_vm.Missions.ShownState != state) _missions.StateChangedByItself();
         }
 
         _lapse.Pass(elapsed.TotalSeconds);

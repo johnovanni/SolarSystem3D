@@ -4,6 +4,7 @@ using AstroCore.Astronomy;
 using AstroCore.Orbits;
 using HelixToolkit.Wpf;
 using SolarSystem3D.App.Rendering;
+using SolarSystem3D.App.Simulation;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Missions;
@@ -1146,6 +1147,78 @@ public class MissionSceneTests(ITestOutputHelper output)
         }
         output.WriteLine($"{steps} steps, {holes} in a hole; the camera at most {farthest:N0} km from Venus, Venus at most {widest:F1} degrees from the middle");
         Assert.True(holes > 0, "no step fell in a hole");
+    });
+
+    /// <summary>
+    /// With the clock running over holes in a path that are close together, the view and the message stay calm (SS-068: in August 1993 the view went to and fro between Magellan and Venus five times
+    /// in 3.4 seconds, and the message came and went): no middle of the view, and no message, lasts less than four seconds. In a hole the message says why no marker shows, and not what comes next.
+    /// </summary>
+    [Theory]
+    [InlineData("magellan", null, "1993-05-28", "1993-10-05", null, false)]
+    [InlineData("magellan", null, "1993-10-05", "1993-06-10", null, true)]
+    [InlineData("magellan", null, "1990-08-12", "1990-12-01", null, false)]
+    [InlineData("magellan", null, "1990-12-01", "1990-08-12", null, true)]
+    [InlineData("magellan", null, "1994-10-10", "1994-10-12 23:00", null, false)]
+    [InlineData("magellan", null, "1993-07-22 18:00", "1993-07-23 14:00", "1 hour / s", false)]
+    [InlineData("magellan", null, "1993-07-10", "1993-10-01", "1 week / s", false)]
+    [InlineData("chandrayaan3", "module", "2023-08-25", "2023-10-12", null, false)]
+    [InlineData("chandrayaan3", "module", "2023-08-25", "2023-10-12", "1 day / s", false)]
+    [InlineData("chandrayaan3", "module", "2023-10-12", "2023-08-25", "1 day / s", true)]
+    public void HolesCloseTogetherLeaveTheViewCalm(string id, string? craft, string from, string to, string? speed, bool backward) => TestApp.OnUiThread(() =>
+    {
+        const double Step = 1 / 30.0;
+        DateTime At(string date) => DateTime.Parse(date, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal);
+        var m = MissionCatalog.All.Single(x => x.Id == id);
+        var s = Riding(m);
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = At(from);
+        if (craft is not null) s.Missions.FollowCraftCommand.Execute(m.Craft.Single(c => c.Id == craft));
+        s.Seconds(3);
+        if (speed is not null) s.Vm.Clock.Rate = TimeRate.All.Single(r => r.Name == speed);
+        s.Vm.Clock.IsReversed = backward;
+        s.Vm.Clock.IsRunning = true;
+        var track = PathData.Default.Track(s.Missions.Session.Following!.NaifId);
+        var seen = new List<(double At, DateTime Utc, string What)>[] { [], [] };
+        var wrong = new List<string>();
+        int holes = 0;
+        for (double t = 0; (backward ? s.Vm.Clock.Utc > At(to) : s.Vm.Clock.Utc < At(to)) && s.Vm.Clock.IsRunning; t += Step)
+        {
+            Assert.True(t < 300, $"still at {s.Vm.Clock.Utc:u}");
+            s.Frame(Step);
+            string[] now = [s.Controller.Center!.Name, s.Missions.Message?.Text ?? ""];
+            for (int k = 0; k < 2; k++) if (seen[k].Count == 0 || seen[k][^1].What != now[k]) seen[k].Add((t, s.Vm.Clock.Utc, now[k]));
+            if (!track.IsInGap(AstroTime.ToJulianDayTT(s.Vm.Clock.Utc))) continue;
+            holes++;
+            if (s.Missions.Message?.Title.StartsWith("Next") == true) wrong.Add($"{s.Vm.Clock.Utc:u}: {s.Missions.Message.Title}");
+        }
+        foreach (var x in seen[0].Concat(seen[1])) output.WriteLine($"{x.At,6:F1} s, {x.Utc:u}: {x.What}");
+        Assert.True(holes > 0 || speed is null, "no picture fell in a hole");
+        Assert.True(wrong.Count == 0, $"{wrong.Count} pictures in a hole say what comes next: {wrong.FirstOrDefault()}");
+        foreach (var list in seen)
+            for (int k = 1; k + 1 < list.Count; k++)
+                Assert.True(list[k + 1].At - list[k].At >= 4 || list[k].What == "" && list == seen[1], $"for {list[k + 1].At - list[k].At:F1} s, from {list[k].Utc:u}: {list[k].What}");
+        Assert.True(seen[1].Count(x => x.What == "") <= 1 + (seen[1][0].What == "" ? 1 : 0), "the message comes and goes");
+    });
+
+    /// <summary>Between two holes the view stays at Venus (SS-068), but not for a user who asks for the craft.</summary>
+    [Fact]
+    public void BetweenTwoHolesRideAlongGoesToTheCraftAtOnce() => TestApp.OnUiThread(() =>
+    {
+        var s = Riding(MissionCatalog.All.Single(m => m.Id == "magellan"));
+        s.Vm.Clock.IsRunning = false;
+        s.Vm.Clock.Utc = new DateTime(1993, 8, 2, 0, 0, 0, DateTimeKind.Utc); // in a hole of five days
+        s.Seconds(1);
+        s.Vm.Clock.IsRunning = true;
+        while (s.Vm.Clock.Utc < new DateTime(1993, 8, 4, 0, 0, 0, DateTimeKind.Utc)) s.Frame(1 / 30.0);
+        Assert.Equal(MissionState.Flying, s.Missions.State);
+        Assert.Equal("Venus", s.Controller.Center!.Name);
+        s.Missions.RideAlongCommand.Execute(null);
+        for (int k = 0; k < 6; k++)
+        {
+            s.Frame(1 / 30.0);
+            Assert.Equal("Magellan", s.Controller.Center!.Name);
+        }
+        Assert.Equal(MissionState.Flying, s.Missions.State);
     });
 
     private static double TurnedBetween((Point3D, Vector3D, Vector3D) a, (Point3D, Vector3D, Vector3D) b) => Vector3D.AngleBetween(a.Item2, b.Item2);

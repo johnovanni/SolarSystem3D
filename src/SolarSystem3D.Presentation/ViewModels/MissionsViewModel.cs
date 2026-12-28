@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
+using AstroCore.Astronomy;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SolarSystem3D.App.Rendering;
@@ -272,6 +273,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private void Ride(bool waitForCamera)
     {
         if (!IsOn) return;
+        ShowTheCraft();
         View = MissionView.RideAlong;
         Scene?.RideAlong(waitForCamera);
         _main.SelectedBody = Craft;
@@ -484,6 +486,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         try { Clock.Utc = e.Utc; }
         finally { _goingToEvent = false; }
         Session.FollowFor(e); // the event's own craft: Huygens for its separation, Cassini for Enceladus
+        ShowTheCraft();
         FollowClock();
         Show(e);
         Ride(waitForCamera: true);
@@ -519,7 +522,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     private void OnTimeChanged()
     {
         if (Current is null || _goingToEvent) return;
-        var (from, was, had) = (_lastUtc, State, EventIndex);
+        var (from, was, had, wasShown, followed) = (_lastUtc, State, EventIndex, ShownState, Session.Following);
         // The clock stopped by itself where it was told to stop for the landing: not at the end of the mission, and not by the user.
         bool stopped = Clock.IsMovingOn && !Clock.IsRunning && _stopAt is { } stop && Clock.Utc == stop;
         _lastUtc = Clock.Utc;
@@ -544,6 +547,7 @@ public sealed partial class MissionsViewModel : ObservableObject
             }
         }
         FollowClock();
+        StayCalm(realSeconds, goOn: reached is null && Session.Following == followed);
 
         // Landed counts with Flying: the craft is shown, and no message says why it is hidden.
         if (State is not (MissionState.Flying or MissionState.Landed))
@@ -551,13 +555,15 @@ public sealed partial class MissionsViewModel : ObservableObject
             // An event reached by running while in orbit shows its own message, and is not hidden under the one about the orbit. Not an event that was only
             // passed on the way back into the orbit, such as the entry, nor the launch on the way back past it: there the message says why the craft is gone.
             if (State == MissionState.InOrbit && reached is not null && (reached == Events[EventIndex] || Session.StateAt(reached.Utc) == MissionState.InOrbit)) Show(reached);
-            else if (State != was)
+            else if (State != was && !(Clock.IsMovingOn && ShownState == wasShown)) // between two gaps close together the message stays, or stays closed
             {
                 // Running into the orbit from the event that is the latest, as Next event then Play does, keeps that event's message.
                 // So does a craft that falls silent in the air, as Galileo's probe does: its path ends seconds after its last data, and nobody could read the message.
                 var latest = EventIndex >= 0 ? Events[EventIndex] : null;
                 if (EndedInTheAir && reached is not null && reached == latest) Show(reached);
-                bool keep = Clock.IsMovingOn && (State == MissionState.InOrbit || EndedInTheAir) && Message is not null && latest is not null && _messageEvent == latest;
+                // In reverse an event passed a moment ago keeps its message too, until there was time to read it (SayWhatComes). One that says what comes next gives way.
+                bool keep = Clock.IsMovingOn && Message is not null && (EndedInTheAir ? latest is not null && _messageEvent == latest
+                    : State == MissionState.InOrbit && _messageEvent is { } told && reached is null && Message == MissionMessages.For(told));
                 if (!keep) (Message, _messageEvent) = (MissionMessages.Hidden(Current, Session.Following!, State, Clock.Utc), null);
             }
             // With a later date set by hand, the message says why the craft is not shown.
@@ -567,7 +573,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         else if (Clock.IsMovingOn)
         {
             if (reached is not null) Show(reached);
-            else if (was is not (MissionState.Flying or MissionState.Landed)) Message = null; // it said why the craft was hidden
+            else if (wasShown is not (MissionState.Flying or MissionState.Landed) && ShownState != wasShown) Message = null; // it said why the craft was hidden
         }
         else
         {
@@ -587,6 +593,36 @@ public sealed partial class MissionsViewModel : ObservableObject
         if (reached is not null) Scene?.EventReached();
         if (!Clock.IsMovingOn) Scene?.DateSet();
     }
+
+    /// <summary>How long the view stays at least, in real seconds, with the planet for a gap in the path, and with the craft before the next one.</summary>
+    private const double CalmSeconds = 6;
+
+    /// <summary>For how many real seconds the view has been with the planet, as the path has a gap; null while it is with the craft.</summary>
+    private double? _atPlanetSeconds;
+
+    /// <summary>
+    /// What the ride-along view and the message go by: <see cref="State"/>, but between two gaps that the clock runs over quickly, still <see cref="MissionState.InOrbit"/>. Magellan's tapes have four gaps
+    /// within a month, which take a few seconds: the view flew to and fro.
+    /// </summary>
+    internal MissionState ShownState => State == MissionState.Flying && _atPlanetSeconds is not null ? MissionState.InOrbit : State;
+
+    /// <summary>The user wants to see the craft, or another one is followed: no longer the planet.</summary>
+    internal void ShowTheCraft() => _atPlanetSeconds = null;
+
+    /// <param name="goOn">Whether nothing has happened that is to be seen at the craft.</param>
+    private void StayCalm(double realSeconds, bool goOn)
+    {
+        if (State == MissionState.InOrbit) _atPlanetSeconds = Clock.IsMovingOn ? (_atPlanetSeconds ?? 0) + realSeconds : CalmSeconds;
+        else if (_atPlanetSeconds is { } so)
+        {
+            bool stays = State == MissionState.Flying && Clock.IsMovingOn && goOn && (so < CalmSeconds || SecondsToGap() < CalmSeconds);
+            _atPlanetSeconds = stays ? so + realSeconds : null;
+        }
+    }
+
+    /// <summary>In how many real seconds the clock runs into the next gap of the path, at its speed now.</summary>
+    private double SecondsToGap() => PathData.Default.Track(Session.Following!.NaifId).DaysToGap(AstroTime.ToJulianDayTT(Clock.Utc), Clock.IsReversed) * 86_400
+        / Math.Abs(Clock.AutoSecondsPerSecond ?? Clock.Rate.SecondsPerSecond);
 
     /// <summary>A message that would be gone sooner than this, in real seconds, is not worth showing.</summary>
     private const double NoticeSeconds = 4;
@@ -609,6 +645,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         if (coming == Message) return; // still near
         // The next message is about to come, of the next event or of the stop after a landing: another before it would only flash up.
         double ahead = (Clock.AutoSecondsPerSecond ?? Clock.Rate.SecondsPerSecond) * NoticeSeconds;
+        if (State == MissionState.Flying && (ShownState != State || Session.Following is { DocksWithId: null } && SecondsToGap() < NoticeSeconds)) return; // so too the one that says why no marker shows
         if (!toCome && (_stopAt is { } stop && stop > Clock.Utc && (stop - Clock.Utc).TotalSeconds < ahead || Events.Any(e => e.Utc > Clock.Utc && (e.Utc - Clock.Utc).TotalSeconds < ahead))) return;
         if (State is not (MissionState.Flying or MissionState.Landed)) (Message, _messageEvent, _messageCraft) = (MissionMessages.Hidden(Current!, Session.Following!, State, Clock.Utc), null, null);
         else if (coming is not null) Message = coming;
@@ -810,6 +847,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         }
         (_easeFrom, _easeElapsed) = (IsAuto ? Clock.AutoSecondsPerSecond : null, 0);
         Session.Follow(craft.Id);
+        ShowTheCraft();
         FollowClock();
         if (State is not (MissionState.Flying or MissionState.Landed)) (Message, _messageEvent) = (MissionMessages.Hidden(Current, craft, State, Clock.Utc), null);
         else if (Message is not null && !_stopShown && (_messageEvent is null || Message != MissionMessages.For(_messageEvent) || Current.CraftFor(_messageEvent.CraftId) != craft))

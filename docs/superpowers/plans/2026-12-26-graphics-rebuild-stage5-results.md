@@ -205,8 +205,17 @@ that the sky covers no ground below the horizon was tried by the reviewer, but n
 
 All tests of both apps: 4,330, all passed, in 38 minutes. (After part 2: 4,010.)
 
+## Found by the owner
+
+The owner tried part 3 on Windows and on the Mac on December 27, 2026, and reported one issue.
+
+- **Magellan: the view and the message jumped about in August 1993** (SS-068). Version 1.8.1 does the same. The path has holes where the navigation team's forecast had drifted from the true path: four that begin in July and August 1993, of 10 minutes to a year. In a hole the view goes to Venus and the message says why no marker shows. At a day a second the view went to and fro between Magellan and Venus five times in 3.4 seconds, the message came and went with it, and in the first hole it still said "Next: The end".
+- Now the view stays at Venus for at least 6 seconds, and longer if the next hole is less than 6 seconds ahead; the message stays with it. An event, a date set by hand, Ride along, or another craft takes the view to the craft at once.
+- The message now says "Magellan is in orbit. Where the app has no tracked orbit for it, no marker shows.", as it also stays up between two holes, where the marker does show. An event's message is no longer cut short by a hole.
+- Checked with a new test that plays over the holes of Magellan (1990, 1993, 1994) and of Chandrayaan-3's module, forward, in reverse, and at three set speeds. All ten cases failed before the fix. The full suite after it: 4,357 of 4,357 passed, in 39:06.
+
 ## Not checked
 
-- **The Mac.** Only Windows was tried here.
+- **The Mac**, by the tests: they run on Windows only. (The owner tried part 3 there, before the fix of SS-068.)
 - What Narrator and VoiceOver say, touch, and 150 to 200% scaling.
 - The window minimized in the middle of a mission. (It was hidden and shown again, which is much the same to the app.)

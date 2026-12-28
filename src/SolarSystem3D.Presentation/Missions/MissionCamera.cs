@@ -335,6 +335,7 @@ internal sealed class MissionCamera : IMissionScene
     {
         HandOver();
         if (!Missions.IsOn) return;
+        if (body == Missions.Craft) Missions.ShowTheCraft();
         _shownFor = Missions.State;
         Missions.CloseUpNote = "";
         Missions.View = body == Missions.Craft ? MissionView.RideAlong : MissionView.Elsewhere;
@@ -400,7 +401,7 @@ internal sealed class MissionCamera : IMissionScene
     /// </summary>
     private void FollowState()
     {
-        var state = Missions.State;
+        var state = Missions.ShownState;
         if (!Missions.IsRideAlong || state == _shownFor) return;
         CelestialBody from = RideCenter(_shownFor), to = RideCenter(state);
         bool touchdown = (_shownFor, state) is (MissionState.Flying, MissionState.Landed) or (MissionState.Landed, MissionState.Flying);
@@ -421,6 +422,7 @@ internal sealed class MissionCamera : IMissionScene
     private Vector3d BesidePlanet(CelestialBody planet)
     {
         var track = Missions.Craft!.Track;
+        if (track.Covers(Now) && track.CenterIdAt(Now) == planet.Id) return track.RelativeAt(Now); // the view stayed at the planet for longer than the gap
         double nearest = track.Stretches.Where(s => s.CenterId == planet.Id).SelectMany(s => new[] { s.Start, s.End }).MinBy(jd => Math.Abs(jd - Now));
         return planet == Earth ? track.RelativeAt(track.StartJd) : track.RelativeAt(nearest);
     }

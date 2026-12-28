@@ -150,9 +150,9 @@ internal sealed class SceneController
         double seconds = Math.Min(since.TotalSeconds, LongestStep);
         if (!Missions.ClockWaits)
         {
-            var state = _vm.Missions.State;
+            var state = _vm.Missions.ShownState;
             _vm.Clock.Advance(TimeSpan.FromSeconds(seconds));
-            if (_vm.Missions.State != state) Missions.StateChangedByItself();
+            if (_vm.Missions.ShownState != state) Missions.StateChangedByItself();
         }
         _lapse.Pass(seconds);
         AdvanceLapse();

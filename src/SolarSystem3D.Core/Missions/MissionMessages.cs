@@ -135,9 +135,11 @@ public static class MissionMessages
             case MissionState.InOrbit:
                 // Why no marker, where the craft is, and when the marker is back: the gap in the path ends on the day of the landing.
                 string? body = craft.Landing is { } landing ? GroundFacts.For(landing).Name : null;
-                string back = craft.Landing is { } site ? string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, the day its lander touches down") : "the path continues";
-                return new MissionMessage(body is null ? "In orbit" : $"In orbit around {body}", "",
-                    $"{Of(m, craft)} is {(body is null ? "in orbit" : $"circling {body}")}. The app has no tracked orbit for it, so no marker shows until {back}.");
+                // Without a landing there may be several gaps close together, over which the message stays: it must be true between them too, when the marker shows.
+                string gone = craft.Landing is { } site
+                    ? string.Create(Inv, $"The app has no tracked orbit for it, so no marker shows until {site.TouchdownUtc:MMMM d, yyyy}, the day its lander touches down.")
+                    : "Where the app has no tracked orbit for it, no marker shows.";
+                return new MissionMessage(body is null ? "In orbit" : $"In orbit around {body}", "", $"{Of(m, craft)} is {(body is null ? "in orbit" : $"circling {body}")}. {gone}");
             default:
                 throw new ArgumentOutOfRangeException(nameof(state), state, "The spacecraft is not hidden.");
         }

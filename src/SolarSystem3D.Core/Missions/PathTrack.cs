@@ -366,6 +366,14 @@ public sealed class PathTrack
         return (Stretches[first].Start, Stretches[last].End);
     }
 
+    /// <summary>How many days it is from a date that the path covers to the next gap, forward or backward in time. Infinite if there is none that way, or if the path does not cover the date.</summary>
+    public double DaysToGap(double jdTT, bool backward)
+    {
+        if (Find(jdTT) is null) return double.PositiveInfinity;
+        var (start, end) = RunAt(jdTT);
+        return backward ? start > StartJd ? jdTT - start : double.PositiveInfinity : end < EndJd ? end - jdTT : double.PositiveInfinity;
+    }
+
     /// <summary>The body that the track was centered on just before the gap that holds the date, by its Horizons id: the one the craft is orbiting.</summary>
     public string GapCenterIdAt(double jdTT)
     {

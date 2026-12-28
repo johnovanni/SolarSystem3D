@@ -131,4 +131,14 @@ public class MagellanTests(ITestOutputHelper output)
     [InlineData("radar")]
     [InlineData("aerobraking")]
     public void SearchFindsIt(string text) => Assert.Contains(MissionCatalog.Search(text), m => m.Id == "magellan");
+
+    /// <summary>How long the clock has until the next hole, by which the view decides whether to leave Venus (SS-068): four holes lie in July and August 1993.</summary>
+    [Theory]
+    [InlineData("1993-08-04", false, 1.82)]   // to 08-05 19:44
+    [InlineData("1993-08-04", true, 0.51)]    // back to 08-03 11:40
+    [InlineData("1994-10-12 20:00", false, double.PositiveInfinity)] // the last run
+    [InlineData("1990-08-10 12:00", true, double.PositiveInfinity)]  // the first run
+    [InlineData("1993-08-01", false, double.PositiveInfinity)]       // in a hole
+    public void TheTrackTellsHowFarTheNextHoleIs(string date, bool backward, double days) =>
+        Assert.Equal(days, Craft.Track.DaysToGap(Jd(date), backward), days > 1e9 ? 0 : 0.01);
 }
