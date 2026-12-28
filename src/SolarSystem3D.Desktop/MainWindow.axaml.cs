@@ -75,7 +75,7 @@ public sealed partial class MainWindow : Window
         {
             View.Focus();
             try { await (load ?? Controller.LoadAsync)(); }
-            catch (Exception x) { LoadError = "Could not load the catalogs:\n" + x.Message; if (!_plain) MessageWindow.Tell(this, Title!, LoadError); }
+            catch (Exception x) { LoadError = "Could not load the catalogs:\n" + x.Message; if (!AsksNothing) MessageWindow.Tell(this, Title!, LoadError); }
             LoadingText.IsVisible = false;
         };
     }
@@ -83,10 +83,13 @@ public sealed partial class MainWindow : Window
     /// <summary>For a picture of the window: no panel and no buttons over it, and no message that waits for an answer.</summary>
     internal void ShowPlainly()
     {
-        _plain = true;
+        _plain = AsksNothing = true;
         ShowControls(false);
     }
     private bool _plain;
+
+    /// <summary>No message opens beside the window: nobody is there to close it.</summary>
+    internal bool AsksNothing { get; set; }
 
     // ------------------------------------------------------------------ the panels on both sides
 

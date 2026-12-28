@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 
 namespace SolarSystem3D.Desktop;
 
@@ -21,7 +22,12 @@ internal sealed record SelfCheck(string Report, string? Picture)
     internal TimeSpan Warmth { get; init; } = TimeSpan.FromSeconds(1.5);
     internal TimeSpan Length { get; init; } = TimeSpan.FromSeconds(3);
 
-    private int _done;
+    /// <summary>How long the program may take to end after its answer.</summary>
+    internal TimeSpan Goodbye { get; init; } = TimeSpan.FromSeconds(10);
+
+    private readonly ManualResetEventSlim _answered = new();
+    private readonly Lock _writing = new();
+    private int _code = NoAnswer;
 
     public static SelfCheck? From(IReadOnlyList<string> args)
     {
@@ -29,26 +35,49 @@ internal sealed record SelfCheck(string Report, string? Picture)
         return at < 0 || at + 1 >= args.Count ? null : new(Path.GetFullPath(args[at + 1]), at + 2 < args.Count && !args[at + 2].StartsWith("--") ? Path.GetFullPath(args[at + 2]) : null);
     }
 
-    /// <summary>Ends the program after a minute and a half, even if the window's thread hangs in the driver of the card. Call it before anything else is done.</summary>
-    public void Watch() => Watch(Limit, () =>
-    {
-        new Thread(() => { Thread.Sleep(5000); Process.GetCurrentProcess().Kill(); }) { IsBackground = true }.Start(); // if leaving hangs too
-        Environment.Exit(NoAnswer);
-    });
+    /// <summary>
+    /// Ends the program after a minute and a half without an answer, and soon after the answer if it has not ended by itself: a bad driver can hang the window's thread at any time, also while the window closes,
+    /// and an installer waits for the end of the program. Call it before anything else is done.
+    /// </summary>
+    public void Watch() => Watch(Limit, EndAtOnce);
 
-    internal void Watch(TimeSpan limit, Action leave) => new Thread(() =>
+    internal void Watch(TimeSpan limit, Action<int> leave) => new Thread(() =>
     {
-        Thread.Sleep(limit);
-        if (Write($"No answer: the check was not finished after {limit.TotalSeconds:0.#} seconds.\n")) leave();
+        if (_answered.Wait(limit)) Thread.Sleep(Goodbye);
+        else Answer(NoAnswer, $"No answer: the check was not finished after {limit.TotalSeconds:0.#} seconds.\n");
+        leave(_code);
     }) { IsBackground = true, Name = "watch" }.Start();
 
-    /// <returns>Whether it was the first to write. There is one answer.</returns>
-    private bool Write(string answer)
+    /// <summary>Without asking the libraries, as <see cref="Environment.Exit"/> does: the driver's could hang there too.</summary>
+    private static void EndAtOnce(int code)
     {
-        if (Interlocked.Exchange(ref _done, 1) != 0) return false;
-        try { File.WriteAllText(Report, answer); }
-        catch (Exception x) when (x is IOException or UnauthorizedAccessException) { } // the exit code still says it
-        return true;
+        if (OperatingSystem.IsWindows()) TerminateProcess(-1, (uint)code);
+        else ExitNow(code);
+    }
+
+    [DllImport("kernel32.dll")]
+    private static extern int TerminateProcess(nint process, uint code);
+
+    [DllImport("libc", EntryPoint = "_exit")]
+    private static extern void ExitNow(int code);
+
+    /// <summary>For an error that came from somewhere else in the app. Answers "cannot draw" if there is no answer yet.</summary>
+    /// <returns>The exit code.</returns>
+    public int Fail(Exception x) => Answer(CannotDraw, $"Cannot draw: {x}\n");
+
+    /// <summary>There is one answer, the first.</summary>
+    /// <returns>Its exit code.</returns>
+    private int Answer(int code, string text)
+    {
+        lock (_writing)
+        {
+            if (_answered.IsSet) return _code;
+            _code = code;
+            try { File.WriteAllText(Report, text); }
+            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { } // the exit code still says it
+            _answered.Set();
+            return code;
+        }
     }
 
     public async Task<int> RunAsync(MainWindow window)
@@ -61,12 +90,10 @@ internal sealed record SelfCheck(string Report, string? Picture)
             int count = 0;
             view.Failed += why => { failed = why.Message; first.TrySetResult(); };
             view.AfterPicture += () => { count++; first.TrySetResult(); };
+            window.AsksNothing = true;
             window.Show();
             if (await Task.WhenAny(first.Task, Task.Delay(Patience)) != first.Task)
-            {
-                Write($"No answer: no picture came within {Patience.TotalSeconds:0.#} seconds.\n");
-                return NoAnswer;
-            }
+                return Answer(NoAnswer, $"No answer: no picture came within {Patience.TotalSeconds:0.#} seconds.\n");
             double start = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds;
             if (failed is null) await Task.Delay(Warmth);
             int before = count;
@@ -75,19 +102,14 @@ internal sealed record SelfCheck(string Report, string? Picture)
             double seconds = Stopwatch.GetElapsedTime(from).TotalSeconds;
             if (failed is null && Picture is not null) await Snapshot.SaveAsync(window, Picture);
             if (failed is not null)
-            {
-                Write($"Cannot draw: {failed}\n");
-                return CannotDraw;
-            }
+                return Answer(CannotDraw, $"Cannot draw: {failed}\n");
             var card = view.Stage.Card;
-            Write(string.Create(CultureInfo.InvariantCulture,
+            return Answer(CanDraw, string.Create(CultureInfo.InvariantCulture,
                 $"Can draw: {card.Description}{(card.IsSoftware ? ", software" : "")}\nPictures: {(count - before) / seconds:0.0} a second, {view.Bounds.Width * window.RenderScaling:0} x {view.Bounds.Height * window.RenderScaling:0} dots, {(view.CopiesPictures ? "copied" : "shared with the window")}\nFirst picture: {start:0.0} seconds after the start\n"));
-            return CanDraw;
         }
         catch (Exception x)
         {
-            Write($"Cannot draw: {x}\n");
-            return CannotDraw;
+            return Fail(x);
         }
     }
 }

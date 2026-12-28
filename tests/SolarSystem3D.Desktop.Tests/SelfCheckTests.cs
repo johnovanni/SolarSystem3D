@@ -54,21 +54,45 @@ public class SelfCheckTests : IDisposable
     public void AWindowThatHangsIsLeftAfterTheLimit() => Screen.Run(() =>
     {
         using var left = new ManualResetEventSlim();
-        Quick().Watch(TimeSpan.FromMilliseconds(200), left.Set);
+        int code = -1;
+        Quick().Watch(TimeSpan.FromMilliseconds(200), c => { code = c; left.Set(); });
         Assert.True(left.Wait(10_000)); // and this is the window's thread, which does nothing else
+        Assert.Equal(SelfCheck.NoAnswer, code);
         Assert.StartsWith("No answer: ", File.ReadAllText(_report));
     });
 
+    /// <summary>A driver can also hang while the window closes. The installer waits for the end of the program, not for the answer.</summary>
     [Fact]
-    public void ThereIsOneAnswer() => Screen.Run(async () =>
+    public void AProgramThatHangsAfterItsAnswerIsLeftWithThatAnswer() => Screen.Run(async () =>
+    {
+        var check = Quick() with { Goodbye = TimeSpan.FromMilliseconds(300) };
+        var left = new TaskCompletionSource<int>();
+        check.Watch(TimeSpan.FromSeconds(60), left.SetResult);
+        Assert.Equal(SelfCheck.CanDraw, await Run(check, new MainWindow(SceneContentTests.BuiltIn)));
+        Assert.Same(left.Task, await Task.WhenAny(left.Task, Task.Delay(10_000)));
+        Assert.Equal(SelfCheck.CanDraw, await left.Task);
+        Assert.StartsWith("Can draw: ", File.ReadAllText(_report));
+    });
+
+    [Fact]
+    public void AnErrorAnywhereIsToldAndTheFirstAnswerStays()
     {
         var check = Quick();
-        Assert.Equal(SelfCheck.CanDraw, await Run(check, new MainWindow(SceneContentTests.BuiltIn)));
-        bool left = false;
-        check.Watch(TimeSpan.FromMilliseconds(50), () => left = true);
-        await Task.Delay(400);
-        Assert.False(left);
-        Assert.StartsWith("Can draw: ", File.ReadAllText(_report));
+        Assert.Equal(SelfCheck.CannotDraw, check.Fail(new InvalidOperationException("Something broke.")));
+        Assert.StartsWith("Cannot draw: System.InvalidOperationException: Something broke.", File.ReadAllText(_report));
+        check.Fail(new InvalidOperationException("And again."));
+        Assert.DoesNotContain("And again.", File.ReadAllText(_report));
+    }
+
+    [Fact]
+    public void CatalogsThatCannotBeReadOpenNoMessage() => Screen.Run(async () =>
+    {
+        var window = new MainWindow(SceneContentTests.BuiltIn, load: () => throw new IOException("The file is damaged."));
+        var running = Quick().RunAsync(window);
+        await Screen.Until(() => running.IsCompleted, "the check", 40);
+        Assert.NotNull(window.LoadError);
+        Assert.Empty(window.OwnedWindows);
+        window.Close();
     });
 
     [Theory]

@@ -30,6 +30,7 @@ public sealed class App : Application
             if (Program.SelfCheck is { } check)
             {
                 desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                Dispatcher.UIThread.UnhandledException += (_, e) => { e.Handled = true; desktop.Shutdown(check.Fail(e.Exception)); };
                 Dispatcher.UIThread.Post(async () => desktop.Shutdown(await check.RunAsync(new MainWindow(new CatalogStore()))));
                 base.OnFrameworkInitializationCompleted();
                 return;
