@@ -17,7 +17,7 @@ public readonly record struct PathView(Vector3d Eye, double PixelsPerRadian);
 /// </para>
 /// <para>
 /// A solid piece is short enough when it is small beside its distance from the craft, from the frame's center and from the body being
-/// passed, and when the path hardly turns along it. It does not depend on the camera.
+/// passed, and when the path hardly turns along it, and never when it is more than half an orbit. It does not depend on the camera.
 /// </para>
 /// </summary>
 public static class PathLines
@@ -372,6 +372,7 @@ public static class PathLines
         private readonly IReadOnlyList<(double Start, double End, string CenterId)> _longStays;
         private IReadOnlyList<(double Start, double End, string CenterId)>? _tightStays;
         private readonly bool _loops, _isAllAtASmallWorld;
+        private double _halfTurn = double.PositiveInfinity; // in days, of the quickest orbit around the frame's body among those being cut
 
         /// <summary>
         /// In a stay at a small world, seen from the Sun, the path is that of the world: the craft goes round it by some km while both go a billion. Cut for the distance between
@@ -430,12 +431,37 @@ public static class PathLines
 
         public void Add(double from, double to, bool solid)
         {
+            _halfTurn = HalfTurnIn(from, to);
             Point a = At(from), b = At(to);
             if (solid) Solid(a, b);
             else Dashes(a, b);
         }
 
-        public void AddDash(double from, double to) => Dash(At(from), At(to));
+        public void AddDash(double from, double to)
+        {
+            _halfTurn = HalfTurnIn(from, to);
+            Dash(At(from), At(to));
+        }
+
+        /// <summary>Half of the shortest turn around the frame's body that a craft makes between two dates of a stay there, in days; infinite if it is on no such stay.</summary>
+        private double HalfTurnIn(double from, double to)
+        {
+            double least = double.PositiveInfinity;
+            if (_frame == SunId) return least;
+            foreach (var (start, end, center) in MissionPace.LongStays(_track).Concat(MissionPace.SmallStays(_track)))
+            {
+                if (center != _frame || end <= from || start >= to) continue;
+                foreach (var trip in _track.TripsIn((start, end)))
+                    if (trip.GoesRound && trip.To > from && trip.From < to) least = Math.Min(least, trip.TurnDays / 2);
+            }
+            return least;
+        }
+
+        /// <summary>
+        /// Whether a piece is more than half an orbit, however short it looks. The line of a stay goes from one farthest point to another, two orbits on: that piece's ends and its middle are
+        /// all at about the same place, and it was taken for a short one (Magellan's orbits were two straight lines).
+        /// </summary>
+        private bool GoesRound(Point a, Point b) => b.Jd - a.Jd > _halfTurn;
 
         private Point At(double jd)
         {
@@ -462,7 +488,7 @@ public static class PathLines
             var middle = Middle(a, b);
             // In a tight stay seen from the Sun the craft goes round within 50,000 km of the planet, under a pixel from any distance the Sun's frame is used at: its turns are
             // not followed, or thousands of orbits would be (MESSENGER: 122,582 points and 75 ms a build), only its way along with the planet.
-            if (CanCut(a, middle, b) && (HasCraft(a, b) || (!(_longStays.Count > 0 && IsInATightStay(a.Jd) && IsInATightStay(b.Jd)) && Turns(a, middle, b)) ||
+            if (GoesRound(a, b) || CanCut(a, middle, b) && (HasCraft(a, b) || (!(_longStays.Count > 0 && IsInATightStay(a.Jd) && IsInATightStay(b.Jd)) && Turns(a, middle, b)) ||
                 (middle.At - a.At).Length + (b.At - middle.At).Length > Math.Min(Longest(a), Math.Min(Longest(middle), Longest(b)))))
             {
                 Solid(a, middle);
@@ -477,10 +503,11 @@ public static class PathLines
             Point middle = Middle(a, b), early = Middle(a, middle), late = Middle(middle, b);
             Clearance = Math.Min(Clearance, Math.Min(FromEye(a).Length, Math.Min(FromEye(middle).Length, FromEye(b).Length)));
             bool hasCraft = HasCraft(a, b);
-            if (CanCut(a, middle, b))
+            bool goesRound = GoesRound(a, b);
+            if (goesRound || CanCut(a, middle, b))
             {
                 double pixels = Pixels(a, early) + Pixels(early, middle) + Pixels(middle, late) + Pixels(late, b);
-                if (pixels >= (hasCraft ? LargestCraftDashPixels : LargestDashPixels) || !hasCraft && HasRoom(a, middle) && HasRoom(middle, b))
+                if (goesRound || pixels >= (hasCraft ? LargestCraftDashPixels : LargestDashPixels) || !hasCraft && HasRoom(a, middle) && HasRoom(middle, b))
                 {
                     Dashes(a, middle);
                     Dashes(middle, b);
@@ -532,7 +559,7 @@ public static class PathLines
         private void Dash(Point a, Point b)
         {
             var middle = Middle(a, b);
-            if (CanCut(a, middle, b) && Turns(a, middle, b))
+            if (GoesRound(a, b) || CanCut(a, middle, b) && Turns(a, middle, b))
             {
                 Dash(a, middle);
                 Dash(middle, b);

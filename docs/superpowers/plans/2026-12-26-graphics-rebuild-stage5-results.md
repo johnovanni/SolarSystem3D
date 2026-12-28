@@ -214,8 +214,14 @@ The owner tried part 3 on Windows and on the Mac on December 27, 2026, and repor
 - The message now says "Magellan is in orbit. Where the app has no tracked orbit for it, no marker shows.", as it also stays up between two holes, where the marker does show. An event's message is no longer cut short by a hole.
 - Checked with a new test that plays over the holes of Magellan (1990, 1993, 1994) and of Chandrayaan-3's module, forward, in reverse, and at three set speeds. All ten cases failed before the fix. The full suite after it: 4,357 of 4,357 passed, in 39:06.
 
+The next day, with the copies that had this fix, the owner reported another.
+
+- **Magellan's orbit was drawn as a stick with sharp corners, or through Venus** (SS-070), from September 15, 1990 on. Version 1.8.1 has the same code. The line of a craft in orbit goes from one farthest point to another, two orbits on, and is halved until its pieces are short. The two ends and the middle of those two orbits are at nearly the same place: under 10 km apart in all, they were taken for one short piece, and only two straight lines to the craft were left. The marker and the facts were right.
+- Of sampled orbits, seen from the body, it was so in all 62 of Magellan's first mapping cycle, 46 of 61 of MESSENGER's, 24 of 78 of Vikram's, 9 of 61 of each GRAIL craft's, 12 of 190 of Chandrayaan-3's module's, and one each of MPO's and Endeavour's.
+- Now a piece that is more than half an orbit is always cut in two. A new test compares the line of every craft with a long stay with its path; eight failed for this before the fix. Hayabusa2's line leaves out one small move while it hovers, 110 m in 5 hours: another matter, left as it is. The full suite after it: 4,398 of 4,398 passed, in 39:16.
+
 ## Not checked
 
-- **The Mac**, by the tests: they run on Windows only. (The owner tried part 3 there, before the fix of SS-068.)
+- **The Mac**, by the tests: they run on Windows only. (The owner tried part 3 there, before the fixes of SS-068 and SS-070.)
 - What Narrator and VoiceOver say, touch, and 150 to 200% scaling.
 - The window minimized in the middle of a mission. (It was hidden and shown again, which is much the same to the app.)
