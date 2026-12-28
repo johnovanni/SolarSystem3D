@@ -29,6 +29,7 @@ public class SelfCheckTests : IDisposable
         Assert.StartsWith("Can draw: ", lines[0]);
         if (choice == CardChoice.Software) Assert.EndsWith(", software", lines[0]);
         Assert.Matches(@"^Pictures: \d+\.\d a second, \d+ x \d+ dots, ", lines[1]);
+        Assert.Matches(@"^First picture: \d+\.\d seconds after the start$", lines[2]);
     });
 
     [Fact]

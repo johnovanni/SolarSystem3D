@@ -15,6 +15,12 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 
+  <!-- On the Mac everything beside the program has to be a program or a library that Apple's signature can cover, so .NET's own libraries go inside it (tools/pack-mac.py). -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('osx'))">
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\SolarSystem3D.Core\SolarSystem3D.Core.csproj" />
     <ProjectReference Include="..\SolarSystem3D.Presentation\SolarSystem3D.Presentation.csproj" />
@@ -43,4 +49,10 @@
 
   <Import Project="..\..\native\dawn\Dawn.targets" />
 
+  <!-- Skia and HarfBuzz bring 105 MB of files for debugging them. -->
+  <Target Name="LeaveOutOthersDebugFiles" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb' and $([System.String]::Copy('%(Filename)').StartsWith('lib'))" />
+    </ItemGroup>
+  </Target>
 </Project>
