@@ -14,10 +14,10 @@ internal sealed record SelfCheck(string Report, string? Picture)
     /// <summary>The exit codes. An installer should take any other one as <see cref="NoAnswer"/>.</summary>
     public const int CanDraw = 0, CannotDraw = 1, NoAnswer = 2;
 
-    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(120);
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(90);
 
     /// <summary>How long it waits for the first picture, then lets .NET warm up, then counts.</summary>
-    internal TimeSpan Patience { get; init; } = TimeSpan.FromSeconds(90);
+    internal TimeSpan Patience { get; init; } = TimeSpan.FromSeconds(70);
     internal TimeSpan Warmth { get; init; } = TimeSpan.FromSeconds(1.5);
     internal TimeSpan Length { get; init; } = TimeSpan.FromSeconds(3);
 
@@ -29,7 +29,7 @@ internal sealed record SelfCheck(string Report, string? Picture)
         return at < 0 || at + 1 >= args.Count ? null : new(Path.GetFullPath(args[at + 1]), at + 2 < args.Count && !args[at + 2].StartsWith("--") ? Path.GetFullPath(args[at + 2]) : null);
     }
 
-    /// <summary>Ends the program after two minutes, even if the window's thread hangs in the driver of the card. Call it before anything else is done.</summary>
+    /// <summary>Ends the program after a minute and a half, even if the window's thread hangs in the driver of the card. Call it before anything else is done.</summary>
     public void Watch() => Watch(Limit, () =>
     {
         new Thread(() => { Thread.Sleep(5000); Process.GetCurrentProcess().Kill(); }) { IsBackground = true }.Start(); // if leaving hangs too
