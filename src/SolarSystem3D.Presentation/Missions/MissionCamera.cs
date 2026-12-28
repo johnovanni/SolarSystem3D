@@ -602,10 +602,14 @@ internal sealed class MissionCamera : IMissionScene
         }
         var body = BodyToWatch() ?? _scene.System!.Sun;
         var (direction, distance) = Missions.Session.LeavingDirection(body.Id, _vm.Clock.Utc) is { } leaving
-            ? RideCamera.LaunchAim(craft - body.Position, _scene.System!.Sun.Position - body.Position, leaving, DrawnRadius(body))
+            ? RideCamera.LaunchAim(craft - body.Position, _scene.System!.Sun.Position - body.Position, leaving, DrawnRadius(body), Flattened(body))
             : (RideCamera.DirectionToward(craft, body.Position), RideCamera.Distance((body.Position - craft).Length, DrawnRadius(body), ClosestKm(body, craft)));
         return (direction, distance, null);
     }
+
+    /// <summary>The true form of a planet or moon as it is drawn, or null for one that is a ball.</summary>
+    private (double RadiusAu, Vector3d Pole, double PolarRatio)? Flattened(CelestialBody body) => GlobeCatalog.TryGet(body.Id, out var globe)
+        ? (globe.EquatorialKm / AuKm * GlobeLayers.DrawScale(body, _vm.Display.BodyScale), globe.Rotation.BodyFixedToEcliptic(_vm.Clock.Utc) * new Vector3d(0, 0, 1), globe.PolarRatio) : null;
 
     /// <summary>How near the camera may come to a craft in flight, by the world that it is at or passes.</summary>
     private static double ClosestKm(CelestialBody body, Vector3d craft) => ViewLimits.For(body.Id, (body.Position - craft).Length * AuKm).ClosestKm;

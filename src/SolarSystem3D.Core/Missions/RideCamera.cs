@@ -58,7 +58,9 @@ public static class RideCamera
     /// <param name="sun">From the center of the body.</param>
     /// <param name="leaving">The direction in which the craft leaves (unit vector).</param>
     /// <param name="bodyRadiusAu">The body's radius as it is drawn.</param>
-    public static (Vector3d Direction, double Distance) LaunchAim(Vector3d craft, Vector3d sun, Vector3d leaving, double bodyRadiusAu)
+    /// <param name="flattened">The radius of its equator as it is drawn, its axis, and the radius at its poles divided by that of its equator; null for a ball. Near its edge a craft that has just
+    /// lifted off can be hidden by this and not by the ball, as Chang'e 3 was.</param>
+    public static (Vector3d Direction, double Distance) LaunchAim(Vector3d craft, Vector3d sun, Vector3d leaving, double bodyRadiusAu, (double RadiusAu, Vector3d Pole, double PolarRatio)? flattened = null)
     {
         var toSun = sun.Normalized();
         var toward = Square(leaving, toSun);
@@ -68,7 +70,8 @@ public static class RideCamera
 
         (Vector3d Direction, double Distance) From(double asideDegrees) => LaunchView(craft, toward, side, asideDegrees, bodyRadiusAu);
         bool Hides((Vector3d Direction, double Distance) view, double radius) =>
-            Occlusion.IsOverTheHorizon(craft - view.Direction * view.Distance, craft, new Sphere(Vector3d.Zero, radius), North, 1);
+            Occlusion.IsOverTheHorizon(craft - view.Direction * view.Distance, craft, new Sphere(Vector3d.Zero, radius), North, 1)
+            || flattened is var (equator, pole, ratio) && Occlusion.IsOverTheHorizon(craft - view.Direction * view.Distance, craft, new Sphere(Vector3d.Zero, equator), pole, ratio);
         var usual = From(LaunchAsideDegrees);
         if (!Hides(usual, bodyRadiusAu)) return usual;
         double hidden = LaunchAsideDegrees, seen = LaunchMostAsideDegrees;
