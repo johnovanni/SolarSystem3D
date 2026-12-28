@@ -39,6 +39,8 @@ public sealed unsafe class GraphicsCard : IDisposable
     public string Name { get; private set; } = "";
     /// <summary>For a report: the name, the way it is used, and its driver.</summary>
     public string Description { get; private set; } = "";
+    /// <summary>There is no card: the processor does the work.</summary>
+    public bool IsSoftware { get; private set; }
     /// <summary>The most dots that a picture can have on a side.</summary>
     public int LargestPicture { get; private set; }
 
@@ -107,6 +109,7 @@ public sealed unsafe class GraphicsCard : IDisposable
         AdapterInfo info;
         if (wgpuAdapterGetInfo(_adapter, &info) != Status.Success) return;
         Name = info.Device.ToString();
+        IsSoftware = info.AdapterType == AdapterType.CPU;
         Description = $"{Name}, {info.BackendType}, {info.AdapterType}, {info.Description}";
         wgpuAdapterInfoFreeMembers(info);
     }
