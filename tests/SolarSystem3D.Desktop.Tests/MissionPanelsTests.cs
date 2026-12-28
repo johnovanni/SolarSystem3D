@@ -69,7 +69,7 @@ public class MissionPanelsTests
         Screen.Tick();
         string[] groups = ["The Moon", "Mars", "Outer planets", "Asteroids and comets", "Mercury and Venus"];
         Assert.Equal(["Find a mission", "Type a name or a place, such as Saturn.",
-            .. groups.SelectMany(g => MissionCatalog.All.Where(m => m.Group == g).SelectMany(m => new[] { m.Name, m.FlownBy, ReadyMissions.Comes(m) }).Where(t => t != "").Prepend(g)),
+            .. groups.SelectMany(g => MissionCatalog.All.Where(m => m.Group == g).SelectMany(m => new[] { m.Name, m.FlownBy }).Prepend(g)),
             "The spacecraft's path", "Tracked", "Not tracked"], Texts(panel));
 
         var find = panel.Find<TextBox>("FindBox");
@@ -100,25 +100,6 @@ public class MissionPanelsTests
         Assert.Contains("✓ Showing now", Texts(Button(window.Explore, "Voyager 1, NASA, launched 1977, showing now")));
         window.Close();
     });
-
-    /// <summary>The app moves here in three parts. What is not here yet is in the list, is gray, and says when it comes.</summary>
-    [Fact]
-    public void AMissionThatIsNotHereYetSaysWhenItComes() => Screen.Run(async () =>
-    {
-        Assert.Equal((36, 17), (ReadyMissions.All.Count(), MissionCatalog.All.Count(m => ReadyMissions.Comes(m) == "Comes in part 3")));
-        Assert.All(MissionCatalog.All, m => Assert.Equal(m.Group == "The Moon", ReadyMissions.Comes(m) == "Comes in part 3"));
-        var window = await Show(1500, 900);
-        window.Explore.ShowsMissions = true;
-        Screen.Tick();
-        var apollo = Button(window.Explore, $"{Named("apollo11").Name}, {Named("apollo11").FlownBy}, Comes in part 3");
-        Assert.False(apollo.IsEffectivelyEnabled);
-        Click(window, apollo);
-        Assert.False(window.Vm.Missions.IsOn);
-        Assert.True(Button(window.Explore, "Juno, NASA, launched 2011").IsEffectivelyEnabled);
-        Assert.True(Button(window.Explore, $"{Named("curiosity").Name}, {Named("curiosity").FlownBy}").IsEffectivelyEnabled);
-        window.Close();
-    });
-
 
     [Fact]
     public void InANarrowWindowTheListGivesWayToThePicture() => Screen.Run(async () =>
@@ -287,7 +268,7 @@ public class MissionPanelsTests
     public void AYearIsRightBelowItsName() => Screen.Run(async () =>
     {
         var window = await Show(1500, 900);
-        foreach (var m in ReadyMissions.All)
+        foreach (var m in MissionCatalog.All)
         {
             window.Vm.Missions.StartCommand.Execute(m);
             window.Vm.Clock.IsRunning = false;
@@ -316,7 +297,7 @@ public class MissionPanelsTests
         {
             (window.Width, window.Height) = (width, height);
             Screen.Tick();
-            foreach (var m in ReadyMissions.All)
+            foreach (var m in MissionCatalog.All)
             {
                 window.Vm.Missions.StartCommand.Execute(m);
                 window.Vm.Clock.IsRunning = false;
@@ -397,7 +378,7 @@ public class MissionPanelsTests
         {
             (window.Width, window.Height) = (width, height);
             Screen.Tick();
-            foreach (var m in ReadyMissions.All)
+            foreach (var m in MissionCatalog.All)
             {
                 if (width > 1000 && !window.Explore.IsVisible) throw new InvalidOperationException("the list is gone");
                 window.Vm.Missions.StartCommand.Execute(m);
@@ -460,7 +441,7 @@ public class MissionPanelsTests
         var wrong = new List<string>();
         int seen = 0;
         var others = new List<string>();
-        foreach (var m in ReadyMissions.All)
+        foreach (var m in MissionCatalog.All)
         {
             missions.StartCommand.Execute(m);
             window.Vm.Clock.IsRunning = false;
@@ -502,7 +483,7 @@ public class MissionPanelsTests
         var missions = window.Vm.Missions;
         var scroll = window.MissionMessage.Find<ScrollViewer>("Says")!;
         var cut = new List<string>();
-        foreach (var m in ReadyMissions.All)
+        foreach (var m in MissionCatalog.All)
         {
             missions.StartCommand.Execute(m);
             window.Vm.Clock.IsRunning = false;

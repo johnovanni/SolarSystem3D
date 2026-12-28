@@ -150,6 +150,7 @@ internal sealed class TestControls(SceneController app, SceneContent scene)
         return scene.Camera.DotsAcross(2 * globe.RadiusKm, globe.Km) >= SolarSystem3D.Core.Globes.GlobeThresholds.FullResPx ? GlobeMaps.FullWidth : SolarSystem3D.Core.Globes.GlobeThresholds.PreviewWidth;
     }
     public void Wheel(int delta) => app.Wheel(delta / 120.0);
+    public void CenterOn(CelestialBody body) => app.CenterOn(body);
     public void RefreshNow() => app.RefreshNow();
     public CelestialBody? BodyAt(Point at) => Picker.At(scene, new(at.X, at.Y));
     public int MoonsInView => NameLayer.MoonsInView(scene);

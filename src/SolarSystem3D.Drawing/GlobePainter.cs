@@ -106,7 +106,7 @@ public sealed class GlobePainter : IPainter
                 AxisY = ViewCamera.To4(g.Turn * new Vector3d(0, g.RadiusKm, 0), MapPicture.Decode(g.Night)), AxisZ = ViewCamera.To4(g.Turn * new Vector3d(0, 0, g.RadiusKm * g.PolarRatio), g.Glows ? g.MapPart : g.Air),
                 Eye = ViewCamera.To4(eye, round), Sun = ViewCamera.To4(sun, outward), Color = Value(g.Color, map == Maps.None ? 0 : g.MapPart), Line = Value(g.LineColor, g.Glows || _light is null ? 0 : g.LineWidth),
             };
-            bool inAir = g.Air > 0 && !g.Glows && !hasAir && eye.Length > airEdge;
+            bool inAir = g.Air > 0 && !g.Glows && !hasAir;
             if (inAir) Air.Begin(frame, k, eye, sun);
             hasAir |= inAir;
             seen.Add((k, map, round * outward * 6, inAir));

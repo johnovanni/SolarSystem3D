@@ -7,7 +7,7 @@ namespace SolarSystem3D.Drawing;
 
 /// <summary>
 /// The air of the Earth. For each picture the card first fills a table of what the air does to the light, seen from the eye. The ground takes its part from it (<see cref="GlobePainter"/>), and
-/// <see cref="Draw"/> paints the rim of air beside the ground: after everything that stands behind it.
+/// <see cref="Draw"/> paints the rim of air beside the ground, or for an eye inside the air the sky: after everything that stands behind it.
 /// </summary>
 public sealed class EarthAir : IPainter, IDisposable
 {
@@ -19,14 +19,15 @@ public sealed class EarthAir : IPainter, IDisposable
 
     private readonly GraphicsCard _card;
     private readonly Owned<ComputePipeline> _fill;
-    private readonly Owned<RenderPipeline> _beside;
+    private readonly Owned<RenderPipeline> _beside, _above;
     private readonly Owned<Dawn.Buffer> _sky;
     private readonly Owned<Texture> _toSun, _light, _through;
     private readonly Owned<TextureView> _toSunView, _lightView, _throughView;
     private readonly Owned<Sampler> _evenly;
     private readonly Owned<BindGroup> _table;
-    private Owned<BindGroup>? _group;
+    private Owned<BindGroup>? _group, _groupInside;
     private int? _number;
+    private bool _inside;
 
     /// <summary>With more than 0, each dot is reckoned by itself in so many steps, instead of from the table. For the tests.</summary>
     internal int ExactSteps { get; set; }
@@ -39,6 +40,7 @@ public sealed class EarthAir : IPainter, IDisposable
         _fill = card.MakeComputePipeline(shader, "fill");
         Ground = card.MakePipeline(shader, "vertex", "groundInAir", over: false, CompareFunction.Greater, writesDepth: true);
         _beside = card.MakePipeline(shader, "ring", "beside", over: true, CompareFunction.Greater, writesDepth: false);
+        _above = card.MakePipeline(shader, "whole", "above", over: true, CompareFunction.Greater, writesDepth: false);
         _sky = card.MakeBuffer((ulong)Marshal.SizeOf<SkyNumbers>(), BufferUsage.Uniform);
         _evenly = card.MakeSampler();
         _toSun = card.MakeTexture(SunWidth, SunHeight, TextureFormat.RGBA16Float, TextureUsage.TextureBinding | TextureUsage.CopyDst);
@@ -77,12 +79,12 @@ public sealed class EarthAir : IPainter, IDisposable
         return made;
     });
 
-    /// <summary>Fills the table for this picture. The eye has to be outside the air.</summary>
+    /// <summary>Fills the table for this picture. The eye may be inside the air, but not under the ground.</summary>
     /// <param name="number">Of the Earth among the globes.</param>
     /// <param name="eye">In the round axes of the Earth, in radii; <paramref name="sun"/> as a direction there.</param>
     internal void Begin(Frame frame, int number, Vector3d eye, Vector3d sun)
     {
-        _number = number;
+        (_number, _inside) = (number, (float)(eye.Length * RadiusKm) < (float)(RadiusKm + ThickKm)); // as the card has it
         var sky = new SkyNumbers { Eye = ViewCamera.To4(eye * RadiusKm, ExactSteps), Sun = ViewCamera.To4(sun.Length > 0 ? sun.Normalized() : sun, eye.Length * RadiusKm) };
         _card.Write(_sky, new ReadOnlySpan<SkyNumbers>(in sky));
         frame.Compute(_fill, _table, Across / 8, Down / 8);
@@ -92,14 +94,20 @@ public sealed class EarthAir : IPainter, IDisposable
     internal void None() => _number = null;
 
     /// <summary>The globes have a new place on the card.</summary>
-    internal void ForgetGlobes() { _group?.Dispose(); _group = null; }
+    internal void ForgetGlobes() { _group?.Dispose(); _groupInside?.Dispose(); (_group, _groupInside) = (null, null); }
     internal Bound[] ForGround => [(4, _sky), (5, _toSunView), (6, _evenly), (7, _lightView), (8, _throughView)];
     internal Owned<Dawn.Buffer>? Globes { get; set; }
 
-    /// <summary>The air beside the ground.</summary>
+    /// <summary>The air beside the ground, or all round an eye that is inside it.</summary>
     public void Draw(Frame frame)
     {
         if (_number is not { } number || Globes is null) return;
+        if (_inside)
+        {
+            _groupInside ??= _card.MakeGroup(_above, [(0, _card.Scene), (1, Globes), .. ForGround]);
+            frame.Paint(_above, _groupInside, 3, 1, number);
+            return;
+        }
         _group ??= _card.MakeGroup(_beside, [(0, _card.Scene), (1, Globes), .. ForGround]);
         frame.Paint(_beside, _group, 256 * 6, 1, number);
     }
@@ -107,6 +115,6 @@ public sealed class EarthAir : IPainter, IDisposable
     public void Dispose()
     {
         ForgetGlobes();
-        foreach (IDisposable d in (IDisposable[])[_table, _toSunView, _lightView, _throughView, _toSun, _light, _through, _evenly, _sky, _beside, Ground, _fill]) d.Dispose();
+        foreach (IDisposable d in (IDisposable[])[_table, _toSunView, _lightView, _throughView, _toSun, _light, _through, _evenly, _sky, _beside, _above, Ground, _fill]) d.Dispose();
     }
 }

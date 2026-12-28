@@ -19,7 +19,7 @@ public class PlayThroughTests(ITestOutputHelper output)
 {
     private static readonly string? Folder = Environment.GetEnvironmentVariable("SOLARSYSTEM3D_PLAY_OUT") is { Length: > 0 } folder ? folder : null;
 
-    public static TheoryData<string> Ids { get { var ids = new TheoryData<string>(); foreach (var m in ReadyMissions.All) ids.Add(m.Id); return ids; } }
+    public static TheoryData<string> Ids { get { var ids = new TheoryData<string>(); foreach (var m in MissionCatalog.All) ids.Add(m.Id); return ids; } }
 
     [Theory]
     [MemberData(nameof(Ids))]

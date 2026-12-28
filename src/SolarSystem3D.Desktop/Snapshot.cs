@@ -28,7 +28,6 @@ internal static class Snapshot
         try
         {
             var options = SnapshotOptions.Parse(args);
-            if (options.MissionId is not null && MissionOf(options) is var mission && ReadyMissions.Comes(mission) != "") throw new FormatException($"This version of the app cannot show {mission.Name} yet.");
             return options;
         }
         catch (FormatException x)

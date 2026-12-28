@@ -61,9 +61,21 @@ fn airBeside(near : vec3f, way : vec3f, steps : i32) -> Air {
     return air(near - way * half_, way, 2.0 * half_, steps);
 }
 
+// From inside the air, up to the sky: from the eye to where the way leaves the air. up: the sine of how high it goes. Going up, the steps are short near the eye, where the air is thickest.
+fn airAbove(way : vec3f, up : f32, steps : i32) -> Air {
+    let b = sky.sun.w * up;
+    let long = -b + sqrt(max(b * b + (earth + thick) * (earth + thick) - sky.sun.w * sky.sun.w, 0.0));
+    if (up <= 0.0) { return air(sky.eye.xyz, way, long, steps); }
+    let quarter = long / 4.0;
+    let near = air(sky.eye.xyz, way, quarter / 4.0, steps / 2);
+    let middle = air(sky.eye.xyz + way * (quarter / 4.0), way, quarter * 0.75, steps / 4);
+    let far = air(sky.eye.xyz + way * quarter, way, long - quarter, steps / 4);
+    return Air(near.light + near.through * (middle.light + middle.through * far.light), near.through * middle.through * far.through);
+}
+
 // ------------------------------------------------------------------ the table
 // Worked out once for each picture. Across: the way round from the Sun's side, 0 to 180 degrees (the other half is its mirror image).
-// Upper half: the air before the ground, from the point under the eye out to the horizon. Lower half: the air beside the ground, from the horizon up.
+// Upper half: the air before the ground, from the point under the eye out to the horizon. Lower half: the air beside the ground, from the horizon up; for an eye inside the air up to right overhead.
 const across = 256.0;
 const down = 192.0; // in each half
 fn farthest() -> f32 { return sqrt((1.0 - earth / sky.sun.w) / 2.0); } // the sine of half the angle from under the eye to the horizon
@@ -85,6 +97,18 @@ fn skyPlace(near : vec3f) -> vec2f {
     let part = clamp((length(near) - earth) / thick, 0.0, 1.0);
     return vec2f(place(normalize(sky.eye.xyz), near) / across, (sqrt(part) * (down - 1.0) + 0.5 + down) / (2.0 * down));
 }
+fn isInside() -> bool { return sky.sun.w < earth + thick; }
+fn horizon() -> f32 { return -angleOf(sqrt(max(sky.sun.w * sky.sun.w - earth * earth, 0.0)), earth); } // how high it is for the eye: below 0
+struct Up { sine : f32, part : f32 }; // of a way from an eye inside the air: how high it goes, and where that is from the horizon, 0, to overhead, 1
+fn upward(way : vec3f) -> Up {
+    let toEye = normalize(sky.eye.xyz);
+    let sine = dot(way, toEye);
+    let high = angleOf(sine, length(way - toEye * sine));
+    return Up(sine, clamp((high - horizon()) / (pi / 2.0 - horizon()), 0.0, 1.0));
+}
+fn abovePlace(way : vec3f, part : f32) -> vec2f {
+    return vec2f(place(normalize(sky.eye.xyz), way) / across, (sqrt(part) * (down - 1.0) + 0.5 + down) / (2.0 * down));
+}
 @group(0) @binding(9) var lightOut : texture_storage_2d<rgba16float, write>;
 @group(0) @binding(10) var throughOut : texture_storage_2d<rgba16float, write>;
 @compute @workgroup_size(8, 8) fn fill(@builtin(global_invocation_id) id : vec3u) {
@@ -101,10 +125,15 @@ fn skyPlace(near : vec3f) -> vec2f {
         a = airToGround((toEye * (1.0 - 2.0 * h * h) + side * (2.0 * h * sqrt(1.0 - h * h))) * earth, steps);
     } else {
         let y = (at.y - down) / (down - 1.0);
-        let off = earth + thick * y * y;
-        let sine = off / sky.sun.w;
-        let cosine = sqrt(max(1.0 - sine * sine, 0.0));
-        a = airBeside((toEye * sine + side * cosine) * off, side * sine - toEye * cosine, steps);
+        if (isInside()) {
+            let high = mix(horizon(), pi / 2.0, y * y);
+            a = airAbove(toEye * sin(high) + side * cos(high), sin(high), steps);
+        } else {
+            let off = earth + thick * y * y;
+            let sine = off / sky.sun.w;
+            let cosine = sqrt(max(1.0 - sine * sine, 0.0));
+            a = airBeside((toEye * sine + side * cosine) * off, side * sine - toEye * cosine, steps);
+        }
     }
     textureStore(lightOut, id.xy, vec4f(a.light, 1.0));
     textureStore(throughOut, id.xy, vec4f(a.through, 1.0));
@@ -137,9 +166,11 @@ fn skyPlace(near : vec3f) -> vec2f {
     let sine = min(off / sky.sun.w, 1.0);
     var p : Point;
     p.i = i;
-    p.place = (toEye * sine + normalize(s * cos(turn) + cross(toEye, s) * sin(turn)) * sqrt(1.0 - sine * sine)) * off / earth;
+    let eye = sky.eye.xyz / earth;
+    let way = (toEye * sine + normalize(s * cos(turn) + cross(toEye, s) * sin(turn)) * sqrt(1.0 - sine * sine)) * off / earth - eye;
+    p.place = eye + way * (sqrt(sky.sun.w * sky.sun.w - earth * earth) / earth / length(way)); // as far away as the horizon: near the air the ring would else lean over the ground
     p.at = scene.viewProjection * vec4f(g.center.xyz + g.axisX.xyz * p.place.x + g.axisY.xyz * p.place.y + g.axisZ.xyz * p.place.z, 1.0);
-    p.at.z *= 0.98; // a little farther away than the ground's edge, which is drawn already
+    p.at.z *= 0.999; // a little farther away than the ground's edge, which is drawn already
     return p;
 }
 @fragment fn beside(p : Point) -> @location(0) vec4f {
@@ -150,6 +181,29 @@ fn skyPlace(near : vec3f) -> vec2f {
     let at = skyPlace(near);
     var a = Air(textureSampleLevel(airLight, evenly, at, 0.0).rgb, textureSampleLevel(airThrough, evenly, at, 0.0).rgb);
     if (sky.eye.w > 0.0) { a = airBeside(near, way, i32(sky.eye.w)); }
-    let part = globes[p.i].axisZ.w;
-    return vec4f(max(toValue(a.light * bright) + grain(p.at), vec3f(0.0)), 1.0 - dot(a.through, vec3f(0.2126, 0.7152, 0.0722))) * part;
+    return seen(a, p);
+}
+fn seen(a : Air, p : Point) -> vec4f {
+    return vec4f(max(toValue(a.light * bright) + grain(p.at), vec3f(0.0)), 1.0 - dot(a.through, vec3f(0.2126, 0.7152, 0.0722))) * globes[p.i].axisZ.w;
+}
+
+// For an eye inside the air: a triangle over the whole picture, as far away as the horizon, so that all of the ground is before it and what is in space is behind it.
+@vertex fn whole(@builtin(vertex_index) corner : u32, @builtin(instance_index) i : u32) -> Point {
+    let g = globes[i];
+    let at = vec2f(select(-1.0, 3.0, corner == 1u), select(-1.0, 3.0, corner == 2u));
+    let way = scene.forward.xyz + scene.right.xyz * at.x + scene.up.xyz * at.y;
+    let far = length(g.eye.xyz);
+    var p : Point;
+    p.i = i;
+    p.place = vec3f(dot(way, g.axisX.xyz) / dot(g.axisX.xyz, g.axisX.xyz), dot(way, g.axisY.xyz) / dot(g.axisY.xyz, g.axisY.xyz), dot(way, g.axisZ.xyz) / dot(g.axisZ.xyz, g.axisZ.xyz)) * length(g.axisX.xyz);
+    p.at = vec4f(at, clamp(scene.view.z / (1.001 * sqrt(max(far * far - 1.0, 1e-12)) * length(g.axisX.xyz)), 0.0, 1.0), 1.0);
+    return p;
+}
+@fragment fn above(p : Point) -> @location(0) vec4f {
+    let way = normalize(p.place);
+    let up = upward(way);
+    let at = abovePlace(way, up.part);
+    var a = Air(textureSampleLevel(airLight, evenly, at, 0.0).rgb, textureSampleLevel(airThrough, evenly, at, 0.0).rgb);
+    if (sky.eye.w > 0.0) { a = airAbove(way, up.sine, i32(sky.eye.w)); }
+    return seen(a, p);
 }

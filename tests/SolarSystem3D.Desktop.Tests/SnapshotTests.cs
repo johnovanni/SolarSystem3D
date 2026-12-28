@@ -90,7 +90,7 @@ public class SnapshotTests : IDisposable
     });
 
     [Theory]
-    [InlineData("voyager-3", "No mission \"voyager-3\""), InlineData("apollo11", "cannot show Apollo 11 yet")]
+    [InlineData("voyager-3", "No mission \"voyager-3\"")]
     public void AMissionThatIsNotThereIsSaid(string id, string sentence)
     {
         Assert.Null(Snapshot.Read(Args("--mission", id)));

@@ -24,7 +24,6 @@
                         <TextBlock Text="{Binding Mission.Name}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding Mission.FlownBy}" TextWrapping="Wrap" />
                         <TextBlock Text="✓ Showing now" FontWeight="SemiBold" Foreground="{StaticResource MissionBrush}" IsVisible="{Binding IsOn}" />
-                        <TextBlock Text="{Binding Comes}" IsVisible="{Binding !IsReady}" />
                       </StackPanel>
                     </Button>
                   </DataTemplate>

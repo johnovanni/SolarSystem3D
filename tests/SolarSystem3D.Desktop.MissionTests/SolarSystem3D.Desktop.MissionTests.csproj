@@ -39,6 +39,11 @@
     <Compile Include="..\SolarSystem3D.App.Tests\SmallWorldSceneTests.cs" />
     <Compile Include="..\SolarSystem3D.App.Tests\VegaSceneTests.cs" />
     <Compile Include="..\SolarSystem3D.App.Tests\GalileoSceneTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\MoonSceneTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\MissionEndSceneTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\ApolloSceneTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\ChangeSceneTests.cs" />
+    <Compile Include="..\SolarSystem3D.App.Tests\WayToTheMoonSceneTests.cs" />
     <Compile Include="..\SolarSystem3D.App.Tests\BesideVoyager.cs" />
     <Compile Include="..\SolarSystem3D.Tests\NumberedMissions.cs" />
   </ItemGroup>

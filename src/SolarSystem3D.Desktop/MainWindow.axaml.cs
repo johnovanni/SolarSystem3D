@@ -40,7 +40,6 @@ public sealed partial class MainWindow : Window
         _names = new NameLayer(Content3D);
         Gestures = new Gestures(View, Controller);
         Middle.PointerWheelChanged += (_, e) => { Controller.Wheel(e.Delta.Y); e.Handled = true; }; // over the cube and the buttons too; the picture has seen to its own
-        Vm.Missions.Announce(ReadyMissions.Comes);
         Vm.Missions.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MissionsViewModel.Current)) OnMission(); };
         Vm.Missions.ClockStoppedForLanding += (_, _) => View.Focus(); // the space bar plays on
         Keys.Listen(this, Vm, Find, Controller.LookFrom);

@@ -1338,9 +1338,6 @@ public class MissionSceneTests(ITestOutputHelper output)
     {
         foreach (var m in MissionCatalog.All)
         {
-#if NEW_APP
-            if (SolarSystem3D.Desktop.Controllers.ReadyMissions.Comes(m) != "") continue; // launches of the Moon missions come with part 3
-#endif
             var s = new TestScene();
             s.Missions.StartCommand.Execute(m);
             s.Vm.Clock.IsRunning = false;
