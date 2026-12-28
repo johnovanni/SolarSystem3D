@@ -56,9 +56,6 @@ internal sealed class SceneController
     /// <summary>How much lower than usual the messages of a mission are, for the two buttons above them.</summary>
     internal double MessageTop { get; set; }
 
-    /// <summary>The user did something with the view: what, and whether it is of a kind that comes many times a second.</summary>
-    internal event Action<string, bool>? Did;
-
     /// <summary>The camera moves by itself: it flies, zooms or turns on.</summary>
     public bool IsMoving => IsOnItsWay || _turnX != 0 || _turnY != 0 || Missions.IsFlying;
 
@@ -280,9 +277,7 @@ internal sealed class SceneController
     /// <summary>Selects what is there. The wheel then goes toward it.</summary>
     public void Click(Point at)
     {
-        var there = Picker.At(_scene, at);
-        Did?.Invoke($"click at {at.X:0}, {at.Y:0}: {there?.Name ?? "nothing"}", false);
-        if (there is not { } body) return;
+        if (Picker.At(_scene, at) is not { } body) return;
         _vm.SelectedBody = body;
         _zoomToward = body; // also when it was already selected: clicking it again points the wheel back at it
     }
@@ -290,9 +285,7 @@ internal sealed class SceneController
     /// <summary>Selects what is there and flies to it.</summary>
     public void DoubleClick(Point at)
     {
-        var there = Picker.At(_scene, at);
-        Did?.Invoke($"double-click at {at.X:0}, {at.Y:0}: {there?.Name ?? "nothing"}", false);
-        if (there is not { } body) return;
+        if (Picker.At(_scene, at) is not { } body) return;
         _vm.SelectedBody = body;
         Focus(body);
     }
@@ -305,7 +298,6 @@ internal sealed class SceneController
     public void Wheel(double notches)
     {
         if (notches == 0 || _scene.System is null) return;
-        Did?.Invoke(notches > 0 ? "nearer" : "farther", true);
         var camera = _scene.Camera;
         if (_zoomToward is Spacecraft { HasPosition: false }) _zoomToward = null; // it is hidden, so there is nothing to go to
         if (_zoomToward is { } body && body != _scene.Origin)
@@ -330,7 +322,6 @@ internal sealed class SceneController
     public void Pinch(double factor)
     {
         if (!(factor > 0) || _scene.System is null) return;
-        Did?.Invoke("two fingers", true);
         Take();
         _scene.Camera.DistanceKm = Nearer(_scene.Camera.DistanceKm, Math.Log(factor) / Math.Log(WheelZoom.StepFactor));
     }
@@ -348,7 +339,6 @@ internal sealed class SceneController
     /// <summary>Goes round the body in the middle, as if turning it with the hand, by a way in the view. Slower near the ground.</summary>
     public void Turn(double dx, double dy)
     {
-        Did?.Invoke("turn", true);
         Take();
         TurnBy(dx, dy);
     }
@@ -364,7 +354,6 @@ internal sealed class SceneController
     /// <param name="x">In units of the window a second, added to what there is.</param>
     public void TurnOn(double x, double y)
     {
-        Did?.Invoke("turn on", true);
         Missions.HandOver();
         _flight = null;
         (_turnX, _turnY) = (_turnX + x, _turnY + y);
@@ -373,7 +362,6 @@ internal sealed class SceneController
     /// <summary>The picture goes along with the mouse; near the ground one looks around.</summary>
     public void Slide(double dx, double dy)
     {
-        Did?.Invoke("slide", true);
         Take();
         _scene.Camera.Slide(dx * _scene.DotsPerPixel, dy * _scene.DotsPerPixel);
     }
@@ -407,7 +395,6 @@ internal sealed class SceneController
             _vm.Missions.RideAlongCommand.Execute(null); // its own view, which also knows where to look while it is hidden
             return;
         }
-        Did?.Invoke($"fly to {body.Name}", false);
         MakeOrigin(body);
         FlyTo(StraightAt(ViewingDistanceKm(body)), FlySeconds);
     }
@@ -416,7 +403,6 @@ internal sealed class SceneController
     public void ResetView()
     {
         if (_scene.System is not { } system) return;
-        Did?.Invoke("overview", false);
         MakeOrigin(system.Sun);
         FlyTo(Overview, FlySeconds);
     }
@@ -426,7 +412,6 @@ internal sealed class SceneController
     public void LookFrom(Vector3d side)
     {
         if (_scene.System is null) return;
-        Did?.Invoke($"look from {side.X:0}, {side.Y:0}, {side.Z:0}", false);
         double distance = _zoom?.To ?? (_flight is null ? _scene.Camera.DistanceKm : _flightEnd.DistanceKm);
         var now = _flight is null ? _scene.Camera.Pose : _flightEnd;
         ViewPose From(Vector3d way) => ViewPose.At(Math.Abs(way.Z) > 0.5 ? now.Longitude : Math.Atan2(way.Y, way.X) * 180 / Math.PI, Math.Asin(way.Z) * 180 / Math.PI, distance);

@@ -35,9 +35,6 @@ public sealed class Stage : IDisposable
     /// <summary>The card is let go now: what else was made with it has to go first.</summary>
     public event Action? Closing;
 
-    /// <summary>The card was lost, and why, if that is known.</summary>
-    public event Action<string?>? WasLost;
-
     public Stage(Func<GraphicsCard> open, IScene scene, TimeProvider? clock = null) => (_open, _scene, _clock) = (open, scene, clock ?? TimeProvider.System);
 
     public bool IsOpen => _card is not null;
@@ -81,7 +78,6 @@ public sealed class Stage : IDisposable
     /// <exception cref="NoGraphicsException">It is lost again and again.</exception>
     public void Lost(string? why)
     {
-        WasLost?.Invoke(why);
         CloseCard();
         long now = _clock.GetTimestamp();
         _without ??= now;

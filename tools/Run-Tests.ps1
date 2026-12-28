@@ -113,7 +113,7 @@ for ($k = 0; $k -lt $Parts; $k++) {
 }
 # The last part of the window's tests has every class that the others do not name.
 $window = 'ControllerTests', 'MainWindowTests', 'SnapshotTests'
-$panels = 'MissionPanelsTests', 'StepTests'
+$panels = @('MissionPanelsTests')
 # The same tests of the missions as the app for Windows has, on the new app.
 $missions = 'FullyQualifiedName!~Stall&FullyQualifiedName!~AsQuickAsVoyagers'
 $missionParts = [ordered]@{ 1 = 'MissionSceneTests.A', 'MissionSceneTests.B', 'MissionSceneTests.C', 'MissionSceneTests.D', 'MissionSceneTests.E', 'MissionSceneTests.F', 'MissionSceneTests.G', 'MissionSceneTests.H'
