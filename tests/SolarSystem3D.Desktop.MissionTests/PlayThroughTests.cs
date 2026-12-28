@@ -79,10 +79,11 @@ public class PlayThroughTests(ITestOutputHelper output)
     });
 
     /// <summary>Riding along and with the whole path, a little after every event, with each craft of the mission: none of the pictures takes long. With the whole path as Philae was released the app stood still
-    /// for most of a minute (SS-064). A second is far more than any needs, so that a busy computer does not matter.</summary>
+    /// for most of a minute (SS-064). Alone the slowest takes 0.2 seconds: the first
+    /// of Chang'e 6's whole path, 53 days of it near the Moon. Beside ten other test processes that became 1.2, so this runs with the timed tests (tools/Run-Tests.ps1 knows them by the "Stall" in the name).</summary>
     [Theory]
     [MemberData(nameof(Ids))]
-    public void NoViewStopsThePicture(string id) => TestApp.OnUiThread(() =>
+    public void NoViewStalls(string id) => TestApp.OnUiThread(() =>
     {
         var m = MissionCatalog.All.Single(x => x.Id == id);
         var s = new TestScene();

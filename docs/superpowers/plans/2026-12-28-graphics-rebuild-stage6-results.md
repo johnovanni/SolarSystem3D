@@ -111,3 +111,22 @@ Plan: `2026-12-28-graphics-rebuild-stage6.md`.
 ## Task 11: the gate
 
 - **Every control of 1.8.1** is in the new app: the buttons, boxes, switches and sliders of both were listed from their source and compared (67 names then, 90 now). Only names for screen readers differ.
+
+### The review of the whole branch
+
+A fresh reviewer read it on 2026-12-28 (at 4ae0f46). Nothing critical. Mended:
+
+1. **The installer could wait forever** if a driver hung after the check had written its answer: the watch ended the program only without an answer. Now it ends it 10 seconds after the answer too, without asking the driver's libraries. The release program, made to hang on purpose, ended after its answer with the right code.
+2. One file of 1.8.1 was not in the list of old files; its name has .NET's version in it, so that line is a pattern now.
+3. Old files are deleted only if version 1 is in the folder.
+4. An error outside the check's own steps is told as the reason, and catalogs that cannot be read open no message there.
+5. `sign.sh`, `release.yml` and `Test-Installer.ps1`: what went wrong is printed; the test waits for the end of the uninstaller, and really tests the desktop icon without the box.
+
+Left as it is: whether the Mac's program needs more than `allow-jit`. The unsigned trial on GitHub runs with the same hardened runtime, so task 12 answers it.
+
+Seen by the reviewer in code older than this stage, not looked into: a picture of the Sun is checked only by its first bytes; after a failed reload of the catalogs the status still says "Loading"; an empty answer of JPL would be saved as an empty catalog.
+
+### The last test runs
+
+- **0244fcc**, on a quiet computer: 3,723 tests, 3,722 passed, in 22:07; all with a time limit passed. The one that failed was right: the new About button made the bar at the bottom 3 units higher, and in the smallest window the longest messages were not seen whole. Mended in 659d003.
+- **659d003**, the version of the copies in `artifacts/stage6a`: 3,723 tests, 3,722 passed, in 21:09. The one that failed was `NoViewStopsThePicture` for Chang'e 6: 1,224 ms for one picture, limit 1,000. It had failed in the first run of the day too (1,073 ms) and passed in the second. Alone that picture takes 200 ms, once, when Whole path is first pressed; the next slowest of the eight Moon missions measured is 76 ms. The test ran beside ten other test processes. It is now called `NoViewStalls` and runs alone with the other timed tests, with the same limit. The app was not changed.

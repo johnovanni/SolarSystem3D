@@ -22,7 +22,6 @@ SolarSystem3D.App.Tests.MissionSceneLandingTests,,271.9
 SolarSystem3D.App.Tests.MissionSceneTests,,334.3
 SolarSystem3D.App.Tests.MoonSceneTests,,8.6
 SolarSystem3D.App.Tests.PlanetLapseTests,,46.3
-SolarSystem3D.App.Tests.PlayThroughTests,NoViewStopsThePicture,162.3
 SolarSystem3D.App.Tests.PlayThroughTests,PlayedToItsEnd,799.0
 SolarSystem3D.App.Tests.SmallWorldSceneTests,,123.5
 SolarSystem3D.App.Tests.VegaSceneTests,,61.1

@@ -99,25 +99,25 @@ The numbers are test methods, counted 2026-12-28; many have a case for each miss
 
 ### Task 1: The table of tests
 
-- [ ] Write the table above out in full into `2026-12-28-graphics-rebuild-stage6-results.md`: every test method that is not linked, with the test of the new app that covers it, "port", or the reason why it goes. A method with no line fails this task.
-- [ ] Port those marked "port", into `Desktop.Tests` or `Desktop.MissionTests`. Each must fail once when the behavior it guards is broken on purpose.
-- [ ] Commit. Both apps' tests are green.
+- [x] Write the table above out in full into `2026-12-28-graphics-rebuild-stage6-results.md`: every test method that is not linked, with the test of the new app that covers it, "port", or the reason why it goes. A method with no line fails this task.
+- [x] Port those marked "port", into `Desktop.Tests` or `Desktop.MissionTests`. Each must fail once when the behavior it guards is broken on purpose.
+- [x] Commit. Both apps' tests are green.
 
 ### Task 2: The tests move, the old app goes
 
 **Files:** Create `tests/SolarSystem3D.Presentation.Tests`. Move the files as in the table, `tests/SolarSystem3D.App.Tests/Data`, and `src/SolarSystem3D.App/Assets` to `src/SolarSystem3D.Desktop/Assets`. Delete `src/SolarSystem3D.App`, `tests/SolarSystem3D.App.Tests`, and the submodule `external/GlobeCore` (only `GlobeCore.Wpf` was used, and only by the old app; GlobeCore itself is not touched). Modify the solution, `tools/Run-Tests.ps1`, `tools/test-times.csv`, `tools/README.md` and every path that names the old folders (`git grep "SolarSystem3D.App[/\\\\]"`).
 
-- [ ] Note the number of cases of each moved class before the move.
-- [ ] Move with `git mv`; take out the `NEW_APP` conditions and `WpfNames.cs` where a plain name does.
-- [ ] Run all tests. Expected: all green, and the same number of cases for each moved class. Write down the new time of the whole run; save the times with `-SaveTimes`.
-- [ ] `git grep -i -E "wpf|helix"` over `src`, `tests`, `tools`: every line left is a record or is mended. Commit.
+- [x] Note the number of cases of each moved class before the move.
+- [x] Move with `git mv`; take out the `NEW_APP` conditions and `WpfNames.cs` where a plain name does.
+- [x] Run all tests. Expected: all green, and the same number of cases for each moved class. Write down the new time of the whole run; save the times with `-SaveTimes`.
+- [x] `git grep -i -E "wpf|helix"` over `src`, `tests`, `tools`: every line left is a record or is mended. Commit.
 
 ### Task 2b: The code for the crash goes
 
 **Files:** Delete `src/SolarSystem3D.Desktop/Steps` and `tests/SolarSystem3D.Desktop.Tests/StepTests.cs`; take out every call. What else was changed because of SS-058 and is right by itself (a message for an unexpected error) stays.
 
-- [ ] `git grep -i -E "StepLog|StepFile|last steps"` over `src`, `tests`, `tools` and `README.md` finds nothing. The app writes no `Steps` folder any more. Files already on a computer are not deleted.
-- [ ] All tests of the new app. Commit.
+- [x] `git grep -i -E "StepLog|StepFile|last steps"` over `src`, `tests`, `tools` and `README.md` finds nothing. The app writes no `Steps` folder any more. Files already on a computer are not deleted.
+- [x] All tests of the new app. Commit.
 
 ### Task 3: One version, one name
 
@@ -125,9 +125,9 @@ The numbers are test methods, counted 2026-12-28; many have a case for each miss
 
 **Interfaces:** Produces `AppInfo.DisplayName`, `.Copyright`, `.BuiltWith`, `.ProjectPage`, `.Version` ("2.0.0"), `.Build` (the first 7 characters of the commit from `AssemblyInformationalVersion`, or "" when there is none).
 
-- [ ] Tests first: `Assert.Equal("Qapow Solar System 3D", AppInfo.DisplayName)`; `Version` equals `Directory.Build.props`; `Build` matches `^([0-9a-f]{7})?$`; the main window's title is `DisplayName`.
-- [ ] `git grep "Solar System 3D" -- src` afterward finds the name only in `AppInfo.cs` and in XAML that can't use it.
-- [ ] The file properties of the published `.exe` say 2.0.0 and the name. Commit.
+- [x] Tests first: `Assert.Equal("Qapow Solar System 3D", AppInfo.DisplayName)`; `Version` equals `Directory.Build.props`; `Build` matches `^([0-9a-f]{7})?$`; the main window's title is `DisplayName`.
+- [x] `git grep "Solar System 3D" -- src` afterward finds the name only in `AppInfo.cs` and in XAML that can't use it.
+- [x] The file properties of the published `.exe` say 2.0.0 and the name. Commit.
 
 ### Task 4: The About window
 
@@ -137,57 +137,57 @@ The numbers are test methods, counted 2026-12-28; many have a case for each miss
 
 The model is EarthWatch3D's `AboutWindow.xaml`; write it anew for Avalonia, in US spelling ("License"). The credits come from the sources that the app really uses: take them from `docs/research`, `tools/maps`, `tools/shapes`, `tools/rings` and the notes in the app, and give each the credit line that its maker asks for. `THIRD-PARTY-NOTICES.txt` has the full texts for Avalonia, SkiaSharp and Skia, HarfBuzzSharp and HarfBuzz, CommunityToolkit.Mvvm, MicroCom, Tmds.DBus, the .NET runtime, AstroCore, and Dawn with those parts in `native/dawn/licenses` that are in the libraries.
 
-- [ ] Tests first: every package in the published `.deps.json` and `webgpu_dawn` has a line in the notices, and so has every map, shape and ring source; Escape and Close close the window; every link is `https`; each control has a name for screen readers; the window fits a 1366 × 768 screen and scrolls; on opening, the keyboard is in the window.
-- [ ] A link that can't be opened puts a sentence into `Message`, never an exception.
-- [ ] Look at the picture from `--about` at 100% and 150%. Commit.
+- [x] Tests first: every package in the published `.deps.json` and `webgpu_dawn` has a line in the notices, and so has every map, shape and ring source; Escape and Close close the window; every link is `https`; each control has a name for screen readers; the window fits a 1366 × 768 screen and scrolls; on opening, the keyboard is in the window.
+- [x] A link that can't be opened puts a sentence into `Message`, never an exception.
+- [x] Look at the picture from `--about` at 100% and 150%. Commit.
 
 ### Task 5: The check that an installer can trust
 
 **Files:** Modify `SelfCheck.cs`, `Program.cs`. Test: `SelfCheckTests.cs`.
 
-- [ ] Exit codes: 0 can draw, 1 cannot draw (with the reason in the report), 2 no answer. A timer on a thread of its own ends the process with 2 after 60 seconds, also when the window's thread hangs.
-- [ ] Tests first: a view that fails gives 1 and a report that starts with `Cannot draw:`; a view that never draws and a blocked window thread both give 2 within the limit (use a short limit in the test).
-- [ ] Also: a software card counts as "can draw", and the report says `software` and the pictures per second. Commit.
+- [x] Exit codes: 0 can draw, 1 cannot draw (with the reason in the report), 2 no answer. A timer on a thread of its own ends the process with 2 after 60 seconds, also when the window's thread hangs.
+- [x] Tests first: a view that fails gives 1 and a report that starts with `Cannot draw:`; a view that never draws and a blocked window thread both give 2 within the limit (use a short limit in the test).
+- [x] Also: a software card counts as "can draw", and the report says `software` and the pictures per second. Commit.
 
 ### Task 6: The installer
 
 **Files:** Modify `packaging/installer/SolarSystem3D.iss`, `Test-Installer.ps1`. Create `packaging/installer/old-files.iss`: the names of the files of 1.8.1 that 2.0 does not have, as `[InstallDelete]` lines, each by its full name and never with a wildcard (made from the list of files of 1.8.1 as installed on the owner's computer, read only).
 
-- [ ] `AppName` becomes `Qapow Solar System 3D`; the old shortcuts named `Solar System 3D.lnk` are deleted as in EarthWatch3D's script. A desktop shortcut of 1.8.1 is replaced by the new one also if the box is not ticked (`FileExists` in a `Check`).
-- [ ] `PrepareToInstall` extracts the program to `{tmp}`, shows "Checking whether this computer can draw the new version. A window opens for a few seconds.", and runs `--check`. 0: go on. 1: return the report's reason, that nothing was changed, and that 1.8.1 goes on working or can be found on GitHub. 2 or no start: ask "The check gave no answer. Install anyway?" with No as the default, so that a silent installation stops too. `/NOCHECK` leaves the check out, for administrators.
-- [ ] `Test-Installer.ps1`: install 1.8.1, put a file of our own into the folder, update, and expect: exactly the published files, the uninstaller's and our own file; one Start menu entry with the new name; the two pictures of today; the About picture; uninstall leaves only our own file. A second round with a damaged `webgpu_dawn.dll` in a test build: the installer stops, and every file of 1.8.1 has the same SHA-256 as before.
-- [ ] The test runs only on GitHub, so here only the script's compiling is checked, if Inno Setup is on the computer; if not, say so in the results. Commit.
+- [x] `AppName` becomes `Qapow Solar System 3D`; the old shortcuts named `Solar System 3D.lnk` are deleted as in EarthWatch3D's script. A desktop shortcut of 1.8.1 is replaced by the new one also if the box is not ticked (`FileExists` in a `Check`).
+- [x] `PrepareToInstall` extracts the program to `{tmp}`, shows "Checking whether this computer can draw the new version. A window opens for a few seconds.", and runs `--check`. 0: go on. 1: return the report's reason, that nothing was changed, and that 1.8.1 goes on working or can be found on GitHub. 2 or no start: ask "The check gave no answer. Install anyway?" with No as the default, so that a silent installation stops too. `/NOCHECK` leaves the check out, for administrators.
+- [x] `Test-Installer.ps1`: install 1.8.1, put a file of our own into the folder, update, and expect: exactly the published files, the uninstaller's and our own file; one Start menu entry with the new name; the two pictures of today; the About picture; uninstall leaves only our own file. A second round with a damaged `webgpu_dawn.dll` in a test build: the installer stops, and every file of 1.8.1 has the same SHA-256 as before.
+- [x] The test runs only on GitHub, so here only the script's compiling is checked, if Inno Setup is on the computer; if not, say so in the results. Commit.
 
 ### Task 7: The Mac's application
 
 **Files:** Modify `tools/pack-mac.py`. Create `tools/make-icns.py`, `src/SolarSystem3D.Desktop/Assets/SolarSystem3D.icns`, `packaging/mac/entitlements.plist` (only `com.apple.security.cs.allow-jit`), `packaging/mac/sign.sh`. Test: `tools/test_pack_mac.py`.
 
-- [ ] `Info.plist` gets `CFBundleIconFile`, `NSHumanReadableCopyright` and the new name. Version and name are read from `Directory.Build.props`. The archive becomes a `.zip` made on the Mac with `ditto`; `pack-mac.py` still makes the `.tar.gz` for tries from Windows.
-- [ ] The icon: the largest picture that we have is 256 × 256, so it will look soft at the Dock's largest sizes. If the drawing it was made from can be found in the repo's history, make it from that. Otherwise tell the owner.
-- [ ] `sign.sh`: signs the files in `Contents/MacOS` first and the bundle last, with the hardened runtime and a timestamp, sends it to `notarytool`, waits, staples, and ends with `codesign --verify --strict` and `spctl --assess`. Without a certificate it signs for the computer only ("ad hoc") and says so.
-- [ ] Test: the archive has the icon, the notices, the right version, and `x` rights on the program and the libraries. Commit.
+- [x] `Info.plist` gets `CFBundleIconFile`, `NSHumanReadableCopyright` and the new name. Version and name are read from `Directory.Build.props`. The archive becomes a `.zip` made on the Mac with `ditto`; `pack-mac.py` still makes the `.tar.gz` for tries from Windows.
+- [x] The icon: the largest picture that we have is 256 × 256, so it will look soft at the Dock's largest sizes. If the drawing it was made from can be found in the repo's history, make it from that. Otherwise tell the owner.
+- [x] `sign.sh`: signs the files in `Contents/MacOS` first and the bundle last, with the hardened runtime and a timestamp, sends it to `notarytool`, waits, staples, and ends with `codesign --verify --strict` and `spctl --assess`. Without a certificate it signs for the computer only ("ad hoc") and says so.
+- [x] Test: the archive has the icon, the notices, the right version, and `x` rights on the program and the libraries. Commit.
 
 ### Task 8: `release.yml`
 
 **Files:** Modify `.github/workflows/release.yml`.
 
-- [ ] Windows job: publish `SolarSystem3D.Desktop`; sign `SolarSystem3D.App.exe`, `SolarSystem3D.App.dll`, `.Core`, `.Presentation`, `.Drawing`, `AstroCore`, `AstroCore.Ephemeris` and `webgpu_dawn.dll` (built by us; everything else keeps its publisher's signature); fail if the tag is not the version in `Directory.Build.props`.
-- [ ] Mac job on `macos-26`: publish for `osx-arm64`, pack, `sign.sh`, run `--check` and `--snapshot` and keep the pictures. If that computer has no graphics for Metal, the step reports it and does not fail; the results say so.
-- [ ] A last job publishes, and needs the others. Both systems' files are attached. Release notes come from `docs/releases/v2.0.0.md`, not from GitHub's list.
-- [ ] The two builds must not publish from a pull request, and a pull request must not see any secret. Commit.
+- [x] Windows job: publish `SolarSystem3D.Desktop`; sign `SolarSystem3D.App.exe`, `SolarSystem3D.App.dll`, `.Core`, `.Presentation`, `.Drawing`, `AstroCore`, `AstroCore.Ephemeris` and `webgpu_dawn.dll` (built by us; everything else keeps its publisher's signature); fail if the tag is not the version in `Directory.Build.props`.
+- [x] Mac job on `macos-26`: publish for `osx-arm64`, pack, `sign.sh`, run `--check` and `--snapshot` and keep the pictures. If that computer has no graphics for Metal, the step reports it and does not fail; the results say so.
+- [x] A last job publishes, and needs the others. Both systems' files are attached. Release notes come from `docs/releases/v2.0.0.md`, not from GitHub's list.
+- [x] The two builds must not publish from a pull request, and a pull request must not see any secret. Commit.
 
 ### Task 9: The words
 
 **Files:** Modify `README.md`, `docs/dawn.md`, `tools/README.md`. Create `docs/releases/v2.0.0.md`. No `LICENSE` file (the owner, 2026-12-28); the README says nothing about reuse.
 
-- [ ] README: Windows and Mac, what a computer needs, how to build on both, no WPF. Release notes in plain words: what is new, what was left out, what is known to be wrong (the open issues), what a computer needs, and where 1.8.1 is.
-- [ ] Every number in both is counted from the app, not copied. Commit.
+- [x] README: Windows and Mac, what a computer needs, how to build on both, no WPF. Release notes in plain words: what is new, what was left out, what is known to be wrong (the open issues), what a computer needs, and where 1.8.1 is.
+- [x] Every number in both is counted from the app, not copied. Commit.
 
 ### Task 10: Small issues of choice 3
 
-- [ ] SS-016: a test that the orbit lines of Hyperion and Titan have no step larger than their usual one at the two Saturn flybys; then draw each from one source only.
-- [ ] SS-062: a test that the Moon's line closes within 0.1% of its distance on 12 dates of one year; then mend it.
-- [ ] SS-015 and SS-048 are about WPF's drawing: check that neither is seen in the new app, then close them with that note. Commit.
+- [x] SS-016: a test that the orbit lines of Hyperion and Titan have no step larger than their usual one at the two Saturn flybys; then draw each from one source only.
+- [x] SS-062: a test that the Moon's line closes within 0.1% of its distance on 12 dates of one year; then mend it.
+- [x] SS-015 and SS-048 are about WPF's drawing: check that neither is seen in the new app, then close them with that note. Commit.
 
 ### Task 11: The gate of part A
 

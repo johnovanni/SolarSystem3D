@@ -107,7 +107,7 @@ pwsh tools/Run-Tests.ps1
 ```
 
 This builds once, runs the core tests, and then those of the missions, the window and the drawing side by side: one process uses one core for them, so they are shared out among several.
-Tests with a limit in milliseconds or in memory come last, one part after another. On a computer with 4 cores that does nothing else the whole run takes about half an hour. The script prints a line for each part and the total, and ends with
+Tests with a limit in milliseconds or in memory come last, one part after another. On a computer with 4 cores that does nothing else the whole run takes about 22 minutes. The script prints a line for each part and the total, and ends with
 exit code 1 if a test fails or a part runs no test. The results are in `artifacts/tests`. New tests are found by themselves; if the script says that some have no time yet, run it
 once with `-SaveTimes`, which measures the times, writes them to `tools/test-times.csv` and so shares the work out better the next time.
 
