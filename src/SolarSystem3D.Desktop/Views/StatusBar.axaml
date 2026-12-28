@@ -3,7 +3,8 @@
              x:Class="SolarSystem3D.Desktop.Views.StatusBar" x:DataType="vm:MainViewModel">
   <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="0,1,0,0" Padding="10,3">
     <DockPanel>
-      <Button x:Name="About" DockPanel.Dock="Right" Content="About" Margin="12,0,0,0" Padding="8,1" FontSize="12" ToolTip.Tip="The version of this app, whom it thanks, and the licenses" />
+      <!-- The bar is only as high as its text: in the smallest window the messages of the missions need the rest. -->
+      <Button x:Name="About" DockPanel.Dock="Right" Content="About" Margin="12,-2,0,-2" Padding="8,1" FontSize="12" ToolTip.Tip="The version of this app, whom it thanks, and the licenses" />
       <TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding FrameRateText}" VerticalAlignment="Center" />
       <TextBlock DockPanel.Dock="Right" Text="{Binding DateWarning}" Foreground="{StaticResource WarningBrush}" FontSize="12" Margin="16,0" TextWrapping="Wrap" VerticalAlignment="Center" />
       <TextBlock Classes="muted" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
