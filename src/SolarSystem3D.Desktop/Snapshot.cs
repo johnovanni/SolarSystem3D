@@ -117,7 +117,13 @@ internal static class Snapshot
                 await BenchAsync(o, window);
                 await AllThere(); // the Sun's picture of the date went while the clock ran
             }
-            await SaveAsync(window, o.OutputPath);
+            Window shown = window;
+            if (o.About)
+            {
+                shown = Views.AboutWindow.Open(window);
+                await Task.Delay(500);
+            }
+            await SaveAsync(shown, o.OutputPath);
             return 0;
         }
         catch (Exception x)

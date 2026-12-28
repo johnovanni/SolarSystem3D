@@ -14,9 +14,11 @@ public sealed class CatalogStore
 
     public CatalogStore(string? cacheDirectory = null)
     {
-        CacheDirectory = cacheDirectory ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SolarSystem3D");
+        CacheDirectory = cacheDirectory ?? DefaultFolder;
     }
+
+    /// <summary>Where the app keeps what it downloads, for this user of the computer.</summary>
+    public static string DefaultFolder { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SolarSystem3D");
 
     public string CacheDirectory { get; }
 

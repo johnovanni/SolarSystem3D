@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using SolarSystem3D.App;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Sun;
 using SolarSystem3D.Desktop.Views;
@@ -12,13 +13,21 @@ namespace SolarSystem3D.Desktop;
 
 public sealed class App : Application
 {
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        Name = AppInfo.DisplayName;
+        // On the Mac, the first line of the menu with the app's name.
+        var about = new NativeMenuItem($"About {AppInfo.DisplayName}");
+        about.Click += (_, _) => { if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { IsVisible: true } window }) AboutWindow.Open(window); };
+        NativeMenu.SetMenu(this, new NativeMenu { about });
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            if (SelfCheck.From(desktop.Args ?? []) is { } check)
+            if (Program.SelfCheck is { } check)
             {
                 desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
                 Dispatcher.UIThread.Post(async () => desktop.Shutdown(await check.RunAsync(new MainWindow(new CatalogStore()))));
@@ -35,7 +44,7 @@ public sealed class App : Application
             Dispatcher.UIThread.UnhandledException += (_, e) =>
             {
                 e.Handled = true;
-                MessageWindow.Tell(desktop.MainWindow, "Solar System 3D — unexpected error", e.Exception.Message);
+                MessageWindow.Tell(desktop.MainWindow, $"{AppInfo.DisplayName}: unexpected error", e.Exception.Message);
             };
             var window = new MainWindow(new CatalogStore(), sun: SunPictures());
             window.FillScreen();
@@ -52,7 +61,7 @@ public sealed class App : Application
     {
         HttpMessageHandler handler = new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(10) };
         if (Uri.TryCreate(Environment.GetEnvironmentVariable(OtherSunAddress), UriKind.Absolute, out var other)) handler = new Elsewhere(other, handler);
-        string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SolarSystem3D", "SunPictures");
+        string folder = Path.Combine(CatalogStore.DefaultFolder, "SunPictures");
         return new(new HttpClient(handler), folder, () => DateTime.UtcNow);
     }
 

@@ -18,7 +18,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="SolarSystem3D.Presentation.Tests" />
-    <InternalsVisibleTo Include="SolarSystem3D.Desktop" />
+    <InternalsVisibleTo Include="SolarSystem3D.App" />
     <InternalsVisibleTo Include="SolarSystem3D.Desktop.Tests" />
     <InternalsVisibleTo Include="SolarSystem3D.Desktop.MissionTests" />
   </ItemGroup>

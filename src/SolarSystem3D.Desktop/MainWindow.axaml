@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:SolarSystem3D.Desktop.Views"
         xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
-        x:Class="SolarSystem3D.Desktop.MainWindow" x:DataType="vm:MainViewModel" Title="Solar System 3D" Icon="/Assets/SolarSystem3D.ico"
+        x:Class="SolarSystem3D.Desktop.MainWindow" x:DataType="vm:MainViewModel" xmlns:app="clr-namespace:SolarSystem3D.App;assembly=SolarSystem3D.Presentation" Title="{x:Static app:AppInfo.DisplayName}" Icon="/Assets/SolarSystem3D.ico"
         Width="1500" Height="920" MinWidth="640" MinHeight="400" WindowStartupLocation="CenterScreen" Background="#04060E">
   <Window.Styles>
     <!-- The buttons in the picture's upper corners that show and hide the panels. -->
@@ -20,11 +20,10 @@
     <Style Selector="ToggleButton.side:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource ControlHoverBrush}" /><Setter Property="Foreground" Value="{StaticResource TextBrush}" /></Style>
     <Style Selector="ToggleButton.side Path"><Setter Property="Fill" Value="{StaticResource TextBrush}" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
   </Window.Styles>
-  <DockPanel>
-    <views:ClockBar x:Name="Clock" DockPanel.Dock="Top" />
-    <views:StatusBar x:Name="Status" DockPanel.Dock="Bottom" />
-    <!-- The Tab key goes from left to right. -->
-    <Grid ColumnDefinitions="Auto,*,Auto">
+  <!-- The Tab key goes from the top to the bottom, and from left to right. -->
+  <Grid RowDefinitions="Auto,*,Auto">
+    <views:ClockBar x:Name="Clock" />
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
       <views:ExplorePanel x:Name="ExploreSide" />
       <DockPanel Grid.Column="1">
         <views:MissionBar x:Name="Events" DockPanel.Dock="Bottom" DataContext="{Binding Missions}" IsVisible="{Binding IsOn, DataType={x:Type vm:MissionsViewModel}}" />
@@ -52,5 +51,6 @@
       </DockPanel>
       <views:FactsPanel x:Name="FactsSide" Grid.Column="2" />
     </Grid>
-  </DockPanel>
+    <views:StatusBar x:Name="Status" Grid.Row="2" />
+  </Grid>
 </Window>

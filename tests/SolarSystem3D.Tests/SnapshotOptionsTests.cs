@@ -43,6 +43,13 @@ public class SnapshotOptionsTests
     }
 
     [Fact]
+    public void AboutIsAskedForByName()
+    {
+        Assert.False(Parse("--snapshot", "Mars", "2026-12-08T00:00:00Z", "mars.png").About);
+        Assert.True(Parse("--snapshot", "Mars", "2026-12-08T00:00:00Z", "mars.png", "--about").About);
+    }
+
+    [Fact]
     public void DistanceFieldOfViewAndCatalogAreRead()
     {
         var plain = Parse("--snapshot", "Mars", "2026-12-08T00:00:00Z", "mars.png");

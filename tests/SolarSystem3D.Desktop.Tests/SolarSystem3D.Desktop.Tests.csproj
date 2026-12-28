@@ -26,6 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Data\moons-in-view.txt" Link="moons-in-view.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Data\MainWindow-1.8.1.xaml" Link="MainWindow-1.8.1.xaml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

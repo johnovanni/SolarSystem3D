@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using SolarSystem3D.App;
 using SolarSystem3D.Drawing;
 
 namespace SolarSystem3D.Desktop.Views;
@@ -18,16 +19,16 @@ public sealed partial class NoGraphicsView : UserControl
         Reason.Text = why.Message;
         Again.Click += (_, _) => TryAgain?.Invoke();
         OpenPage.Click += async (_, _) => { if (TopLevel.GetTopLevel(this) is { } top) await top.Launcher.LaunchUriAsync(new Uri(OlderVersion)); };
-        Heading.Text = "Solar System 3D cannot draw on this computer";
+        Heading.Text = $"{AppInfo.DisplayName} cannot draw on this computer";
         Address.IsVisible = OpenPage.IsVisible = false;
         if (why is NoGraphicsException { IsAboutAFile: true })
         {
-            Heading.Text = "A part of Solar System 3D is missing or damaged";
+            Heading.Text = $"A part of {AppInfo.DisplayName} is missing or damaged";
             Advice.IsVisible = false; // the reason says what to do
         }
         else if (why is not NoGraphicsException)
         {
-            Heading.Text = "An error keeps Solar System 3D from drawing";
+            Heading.Text = $"An error keeps {AppInfo.DisplayName} from drawing";
             Advice.Text = "It may help to choose another date above and then press “Try again”.";
         }
         else if (OperatingSystem.IsWindows())

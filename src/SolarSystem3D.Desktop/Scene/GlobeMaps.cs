@@ -140,7 +140,7 @@ internal sealed class GlobeMaps
     /// <summary>Reads one of the app's maps.</summary>
     public static MapPicture Read(string file, int width)
     {
-        using var stream = AssetLoader.Open(new Uri($"avares://SolarSystem3D.Desktop/Assets/Maps/{file}"));
+        using var stream = AssetLoader.Open(new Uri($"avares://SolarSystem3D.App/Assets/Maps/{file}"));
         using var read = width < FullWidth ? Bitmap.DecodeToWidth(stream, width) : new Bitmap(stream);
         // A file with shades of gray only, as those of Vesta and Ceres, stays in a form that cannot be copied. Another picture of the same size, made from it, has the usual one.
         using var usual = read.Format is null ? read.CreateScaledBitmap(read.PixelSize) : null;

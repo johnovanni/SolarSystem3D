@@ -52,6 +52,7 @@ public sealed partial class MainWindow : Window
         Clock.Done += () => View.Focus();
         ExploreSide.Done += () => View.Focus();
         FactsSide.Done += () => View.Focus();
+        Status.About.Click += (_, _) => AboutWindow.Open(this).Closed += (_, _) => View.Focus();
         ExploreButton.IsCheckedChanged += (_, _) => { if (ExploreButton.IsChecked != _open.Explore) Toggle(ExploreSide, FactsSide); };
         FactsButton.IsCheckedChanged += (_, _) => { if (FactsButton.IsChecked != _open.Facts) Toggle(FactsSide, ExploreSide); };
         foreach (var button in new[] { ExploreButton, FactsButton }) // after the mouse the picture has the keyboard again, and Space plays
@@ -176,6 +177,7 @@ public sealed partial class MainWindow : Window
     internal Gestures Gestures { get; }
     internal SceneView View { get; }
     internal ClockBar Bar => Clock;
+    internal StatusBar StatusBar => Status;
     internal ExplorePanel Explore => ExploreSide;
     internal FactsPanel Facts => FactsSide;
     internal ViewCube ViewCube => Cube;

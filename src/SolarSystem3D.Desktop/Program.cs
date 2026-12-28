@@ -9,9 +9,14 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        SelfCheck = SelfCheck.From(args);
+        SelfCheck?.Watch();
         if (SnapshotOptions.IsRequested(args) && (Snapshot = Desktop.Snapshot.Read(args)) is null) return 1; // no window for a mistake
         return Build().StartWithClassicDesktopLifetime(args);
     }
+
+    /// <summary>The check that was asked for on the command line, or null.</summary>
+    internal static SelfCheck? SelfCheck { get; private set; }
 
     /// <summary>The picture that was asked for on the command line, or null.</summary>
     internal static SnapshotOptions? Snapshot { get; private set; }

@@ -33,6 +33,7 @@ public enum SnapshotView
 /// <param name="DistanceKm">How far the eye is from the middle of the body, or null to have the body fill 70% of the height.</param>
 /// <param name="FieldOfView">How wide the view is, in degrees; null for 45 with a distance, and 5 without, which shows a world nearly as from far away.</param>
 /// <param name="CatalogFolder">Where asteroids.tsv and comets.tsv are, instead of the user's own; null for those.</param>
+/// <param name="About">The picture is of the About window, opened over the view.</param>
 public sealed record SnapshotOptions(
     string Body,
     DateTime Utc,
@@ -49,14 +50,15 @@ public sealed record SnapshotOptions(
     double? BodySize = null,
     double? DistanceKm = null,
     double? FieldOfView = null,
-    string? CatalogFolder = null)
+    string? CatalogFolder = null,
+    bool About = false)
 {
     public const string Switch = "--snapshot";
 
     public const string Usage =
         "Usage: SolarSystem3D.exe --snapshot <body> <utcIso> <out.png> [--from-earth | --from-sun] [--names] [--no-globes] [--bench] [--select] " +
         "[--mission <id> [--whole-path] [--craft <id>]] [--size <width>x<height>] [--body-size <1 to 1000>] " +
-        "[--distance <km>] [--field-of-view <1 to 120 degrees>] [--catalog <folder>]";
+        "[--distance <km>] [--field-of-view <1 to 120 degrees>] [--catalog <folder>] [--about]";
 
     /// <summary>The window does not get smaller than this.</summary>
     private const int MinWidth = 1000, MinHeight = 640;
@@ -95,7 +97,7 @@ public sealed record SnapshotOptions(
             throw new FormatException($"The output file must end in .png: \"{output}\". {Usage}");
 
         var view = SnapshotView.Default;
-        bool names = false, noGlobes = false, bench = false, select = false, wholePath = false;
+        bool names = false, about = false, noGlobes = false, bench = false, select = false, wholePath = false;
         string? mission = null, craft = null;
         (int, int)? size = null;
         double? bodySize = null, distance = null, wide = null;
@@ -116,6 +118,7 @@ public sealed record SnapshotOptions(
                     view = v;
                     break;
                 case "--names": names = true; break;
+                case "--about": about = true; break;
                 case "--no-globes": noGlobes = true; break;
                 case "--bench": bench = true; break;
                 case "--select": select = true; break;
@@ -136,7 +139,7 @@ public sealed record SnapshotOptions(
             throw new FormatException($"--mission has its own view: --from-earth and --from-sun don't go with it. {Usage}");
         if (mission is not null && (distance ?? wide) is not null)
             throw new FormatException($"--mission has its own view: --distance and --field-of-view don't go with it. {Usage}");
-        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select, mission, wholePath, size, craft, bodySize, distance, wide, catalog);
+        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select, mission, wholePath, size, craft, bodySize, distance, wide, catalog, about);
     }
 
     private static string ReadMission(string id) =>

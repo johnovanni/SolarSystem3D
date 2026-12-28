@@ -4,6 +4,10 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- The program's file has the name it had in version 1, so that an update replaces it. -->
+    <AssemblyName>SolarSystem3D.App</AssemblyName>
+    <RootNamespace>SolarSystem3D.Desktop</RootNamespace>
+    <AssemblyTitle>Qapow Solar System 3D</AssemblyTitle>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>Assets\SolarSystem3D.ico</ApplicationIcon>
@@ -26,6 +30,10 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\SolarSystem3D.ico" />
     <AvaloniaResource Include="Assets\Maps\*.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
