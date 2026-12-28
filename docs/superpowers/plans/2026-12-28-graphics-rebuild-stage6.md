@@ -39,21 +39,16 @@ Software libraries    Avalonia, SkiaSharp, HarfBuzz, Dawn, .NET, ...
 ## What I will check before you try it
 
 - Every button and switch of 1.8.1, once more, against a list.
-- The app running for hours on Windows. The one unexplained crash of December 26 (SS-058) has not come back, but its cause was never found. I can't promise that it is gone.
 - Install, update and uninstall, on GitHub's computers.
 
 What I can't check myself: how the Mac version looks and feels, other people's graphics cards, and how long a battery lasts.
 
-## Your choices
+## Your choices (decided 2026-12-28)
 
-1. **Should other people get the Mac version too?** Your own Mac needs nothing more. For everybody else, a Mac blocks an app that Apple hasn't checked, and they would have to go to System Settings and choose "Open Anyway". Apple itself advises people against doing that. Apple's check needs its developer membership, $99 a year when I looked this up for the rebuild plan; please look at the price on Apple's page before you pay.
-   - **My pick:** release 2.0 for Windows, keep the Mac version for yourself, and add it for everybody when and if you join. Nothing is lost by waiting: the Mac part will be built either way.
-   - Or join now, and both come out together. You would sign up and pay yourself.
-   - Or offer it unchecked, with a clear note.
-2. **A license for the project?** The code is public on GitHub, but it has no license file, so by the usual rules nobody else may reuse it. That is a fair choice, only it should be yours. **My pick:** the MIT License, which EarthWatch3D, AstroCore and GlobeCore already have. It lets anybody use, change and even sell the code, as long as they keep your copyright line.
-3. **Which small issues should go in?** **My pick:** only the two orbit lines that don't close properly (SS-016 Hyperion and Titan, SS-062 the Moon). The outer moons that drift (SS-009, SS-010) and Pluto's small moons (SS-061) are real science work, and I'd do them well after 2.0.
-
-If you just say "build it", I'll go with my three picks.
+1. **The Mac version for other people:** the owner joins Apple's developer membership, so Windows and the Mac come out together, and the Mac app is checked by Apple.
+2. **A license for the project:** none for now.
+3. **Small issues that go in:** the two orbit lines that don't close properly (SS-016 Hyperion and Titan, SS-062 the Moon). The outer moons (SS-009, SS-010) and Pluto's small moons (SS-061) come after 2.0.
+4. **The crash of December 26 (SS-058):** the code that was added to look for it is taken out, and there is no long run to look for it. It was seen once, and is too rare to be worth the time.
 
 ---
 
@@ -65,7 +60,7 @@ If you just say "build it", I'll go with my three picks.
 
 **Architecture:** The WPF app and its test project leave the repo after the shared tests have moved. One version number in `Directory.Build.props` feeds the app, the installer and the Mac bundle. The installer runs the app's own `--check` before it changes anything. `release.yml` gets a Mac job beside the Windows one, and publishes only when all wanted jobs are green.
 
-**Tech Stack:** .NET 10, Avalonia 12.2.2, Inno Setup 6, GitHub Actions (`windows-latest`, `macos-26`), Azure Artifact Signing, Apple `codesign` / `notarytool` (only with the membership).
+**Tech Stack:** .NET 10, Avalonia 12.2.2, Inno Setup 6, GitHub Actions (`windows-latest`, `macos-26`), Azure Artifact Signing, Apple `codesign` / `notarytool`.
 
 **Spec:** Part 1, and Part 1 and "Stage 6" of `2026-12-25-graphics-rebuild.md`.
 
@@ -117,13 +112,20 @@ The numbers are test methods, counted 2026-12-28; many have a case for each miss
 - [ ] Run all tests. Expected: all green, and the same number of cases for each moved class. Write down the new time of the whole run; save the times with `-SaveTimes`.
 - [ ] `git grep -i -E "wpf|helix"` over `src`, `tests`, `tools`: every line left is a record or is mended. Commit.
 
+### Task 2b: The code for the crash goes
+
+**Files:** Delete `src/SolarSystem3D.Desktop/Steps` and `tests/SolarSystem3D.Desktop.Tests/StepTests.cs`; take out every call. What else was changed because of SS-058 and is right by itself (a message for an unexpected error) stays.
+
+- [ ] `git grep -i -E "StepLog|StepFile|last steps"` over `src`, `tests`, `tools` and `README.md` finds nothing. The app writes no `Steps` folder any more. Files already on a computer are not deleted.
+- [ ] All tests of the new app. Commit.
+
 ### Task 3: One version, one name
 
-**Files:** Create `Directory.Build.props` (`<Version>2.0.0</Version>`, `Product`, `Company`, `Copyright`), `src/SolarSystem3D.Presentation/AppInfo.cs`; test `AppInfoTests.cs` in `Presentation.Tests`. Modify `SolarSystem3D.Desktop.csproj` (`<AssemblyName>SolarSystem3D.App</AssemblyName>`), `App.axaml`, `App.axaml.cs`, `MainWindow.axaml`, `NoGraphicsView.axaml.cs`, `Steps/StepLog.cs`, `tools/pack-mac.py`, and all `InternalsVisibleTo`, `avares://` and test paths that use the assembly's name.
+**Files:** Create `Directory.Build.props` (`<Version>2.0.0</Version>`, `Product`, `Company`, `Copyright`), `src/SolarSystem3D.Presentation/AppInfo.cs`; test `AppInfoTests.cs` in `Presentation.Tests`. Modify `SolarSystem3D.Desktop.csproj` (`<AssemblyName>SolarSystem3D.App</AssemblyName>`), `App.axaml`, `App.axaml.cs`, `MainWindow.axaml`, `NoGraphicsView.axaml.cs`, `tools/pack-mac.py`, and all `InternalsVisibleTo`, `avares://` and test paths that use the assembly's name.
 
 **Interfaces:** Produces `AppInfo.DisplayName`, `.Copyright`, `.BuiltWith`, `.ProjectPage`, `.Version` ("2.0.0"), `.Build` (the first 7 characters of the commit from `AssemblyInformationalVersion`, or "" when there is none).
 
-- [ ] Tests first: `Assert.Equal("Qapow Solar System 3D", AppInfo.DisplayName)`; `Version` equals `Directory.Build.props`; `Build` matches `^([0-9a-f]{7})?$`; the main window's title is `DisplayName`; the first line of the steps file has name, version and build.
+- [ ] Tests first: `Assert.Equal("Qapow Solar System 3D", AppInfo.DisplayName)`; `Version` equals `Directory.Build.props`; `Build` matches `^([0-9a-f]{7})?$`; the main window's title is `DisplayName`.
 - [ ] `git grep "Solar System 3D" -- src` afterward finds the name only in `AppInfo.cs` and in XAML that can't use it.
 - [ ] The file properties of the published `.exe` say 2.0.0 and the name. Commit.
 
@@ -171,12 +173,12 @@ The model is EarthWatch3D's `AboutWindow.xaml`; write it anew for Avalonia, in U
 
 - [ ] Windows job: publish `SolarSystem3D.Desktop`; sign `SolarSystem3D.App.exe`, `SolarSystem3D.App.dll`, `.Core`, `.Presentation`, `.Drawing`, `AstroCore`, `AstroCore.Ephemeris` and `webgpu_dawn.dll` (built by us; everything else keeps its publisher's signature); fail if the tag is not the version in `Directory.Build.props`.
 - [ ] Mac job on `macos-26`: publish for `osx-arm64`, pack, `sign.sh`, run `--check` and `--snapshot` and keep the pictures. If that computer has no graphics for Metal, the step reports it and does not fail; the results say so.
-- [ ] A last job publishes, and needs the others. A repository variable `RELEASE_MAC` (`true` or not set) says whether the Mac's file is attached. Release notes come from `docs/releases/v2.0.0.md`, not from GitHub's list.
+- [ ] A last job publishes, and needs the others. Both systems' files are attached. Release notes come from `docs/releases/v2.0.0.md`, not from GitHub's list.
 - [ ] The two builds must not publish from a pull request, and a pull request must not see any secret. Commit.
 
 ### Task 9: The words
 
-**Files:** Modify `README.md`, `docs/dawn.md`, `tools/README.md`. Create `docs/releases/v2.0.0.md`, `LICENSE` (the owner's choice 2).
+**Files:** Modify `README.md`, `docs/dawn.md`, `tools/README.md`. Create `docs/releases/v2.0.0.md`. No `LICENSE` file (the owner, 2026-12-28); the README says nothing about reuse.
 
 - [ ] README: Windows and Mac, what a computer needs, how to build on both, no WPF. Release notes in plain words: what is new, what was left out, what is known to be wrong (the open issues), what a computer needs, and where 1.8.1 is.
 - [ ] Every number in both is counted from the app, not copied. Commit.
@@ -190,7 +192,6 @@ The model is EarthWatch3D's `AboutWindow.xaml`; write it anew for Avalonia, in U
 ### Task 11: The gate of part A
 
 - [ ] The list of every control of 1.8.1 (stages 4 and 5) is ticked once more against the packed app.
-- [ ] Three hours in the real window, placed beyond the edge of the screen: random missions, comets with names, dates, screens, in three processes one after the other. No crash, and at most 200 MB more memory at the end than after the first ten minutes of each. SS-058 stays open with this result noted.
 - [ ] Speed, alone on a quiet computer: not below stage 5's numbers.
 - [ ] All tests green. A fresh reviewer reads the whole branch since `main`, with the Review Focus above. One round of fixes.
 - [ ] Copies for Windows and the Mac, the results written down. **The owner tries it on both.** While they do, only collect issues.
@@ -201,6 +202,7 @@ The model is EarthWatch3D's `AboutWindow.xaml`; write it anew for Avalonia, in U
 
 ### Task 12: The trial on GitHub
 
+- [ ] The owner has joined Apple's membership, made the "Developer ID Application" certificate and the key for `notarytool`, and put them into GitHub's `release` environment. Task 7 writes the steps for this down, one by one, in `docs/apple-signing.md`.
 - [ ] Push `graphics-rebuild` and open a pull request into `main`. It builds the unsigned installer and the Mac application and runs the installer's test. This is the first time that a computer without a graphics card runs the new app: if it can't, the installer's test uses `/NOCHECK` for one round and still tests the refusal, and the pictures are left out there. Write down which.
 - [ ] Mend, until green.
 
