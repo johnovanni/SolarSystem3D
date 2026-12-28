@@ -211,4 +211,20 @@ public class SunDownloadPolicyTests
         p2.NextRequest(100, T0, Later.AddSeconds(3));
         Assert.Equal(T0, p2.NextRequest(100, T0, Later.AddSeconds(5)));   // the stale result was not marked as shown
     }
+
+    /// <summary>While the archive is behind, its newest picture is looked for again each hour, also with a clock that stands still.</summary>
+    [Fact]
+    public void Policy_ALatePictureIsLookedForAgainAnHourLater()
+    {
+        foreach (bool isLate in new[] { true, false })
+        {
+            var p = new SunDownloadPolicy();
+            p.NextRequest(100, T0, Later);
+            var key = p.NextRequest(100, T0, Later.AddSeconds(2))!.Value;
+            p.Started(key);
+            p.Finished(key, SunPictureStatus.Picture, Later.AddSeconds(3), isLate);
+            Assert.Null(p.NextRequest(100, T0, Later.AddMinutes(59)));
+            Assert.Equal(isLate ? key : null, p.NextRequest(100, T0, Later.AddMinutes(61)));
+        }
+    }
 }

@@ -172,7 +172,7 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
                 before = now;
                 Assert.Same(s.Missions.Craft, s.Controller.Center);
                 Assert.True((s.Camera.Position + s.Camera.LookDirection - new Point3D()).Length < 1e-6 * s.Camera.LookDirection.Length);
-                Assert.Equal(m.Landing!.BodyId, s.Controller.PathSeenFrom);
+                if (s.Vm.Clock.Utc < Touchdown(m).AddMinutes(4.9)) Assert.Equal(m.Landing!.BodyId, s.Controller.PathSeenFrom); // then the path goes
                 Assert.True(seconds < 240);
             }
             output.WriteLine($"{m.Name}, {(back ? "backward" : "forward")}: {seconds:F0} s, at most {turn:F1} degrees turned and {roll:F1} rolled a second, {zoom:F3} zoomed a frame, {lowest:N0} km above the ground at the lowest");
@@ -805,9 +805,9 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ the path
 
-    /// <summary>During the last five days (two at Venus) the path is drawn around the planet, and it stays drawn after the landing. In the whole path it stays too.</summary>
+    /// <summary>During the last five days (two at Venus) the path is drawn around the planet, until the landing: then it goes, and the mark on the ground is left. In the whole path it stays.</summary>
     [Theory, MemberData(nameof(Ids))]
-    public void ThePathIsDrawnAroundMarsAndStays(string id) => TestApp.OnUiThread(() =>
+    public void ThePathIsDrawnAroundMarsUntilTheLanding(string id) => TestApp.OnUiThread(() =>
     {
         var m = Find(id);
         var s = Starting(m);
@@ -815,7 +815,7 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         foreach (var utc in new[] { Touchdown(m).AddDays(-days), Touchdown(m).AddMinutes(-30), Entry(m).Utc, Touchdown(m), Touchdown(m).AddHours(9), Touchdown(m).AddDays(3_000) })
         {
             GoTo(s, utc);
-            Assert.True(s.Controller.PathSeenFrom == m.Landing!.BodyId, $"Drawn around {s.Controller.PathSeenFrom} at {utc:u}");
+            Assert.True(s.Controller.PathSeenFrom == (utc > Touchdown(m) ? null : m.Landing!.BodyId), $"Drawn around {s.Controller.PathSeenFrom} at {utc:u}");
         }
         s.Missions.WholePathCommand.Execute(null);
         foreach (var utc in new[] { Touchdown(m).AddMinutes(-30), Touchdown(m), Touchdown(m).AddDays(3_000) })
@@ -834,7 +834,7 @@ public class MissionSceneLandingTests(ITestOutputHelper output)
         foreach (var m in new[] { Curiosity, Tianwen })
         {
             var s = Starting(m);
-            foreach (var (utc, note) in new[] { (Entry(m).Utc.AddMinutes(-25), seen), (Entry(m).Utc.AddMinutes(-9), over), (Touchdown(m), over), (Touchdown(m).AddDays(50), over) })
+            foreach (var (utc, note) in new[] { (Entry(m).Utc.AddMinutes(-25), seen), (Entry(m).Utc.AddMinutes(-9), over), (Touchdown(m), over), (Touchdown(m).AddDays(50), "") }) // the path is gone then
             {
                 GoTo(s, utc);
                 Assert.Equal(note, s.Missions.PathNote);

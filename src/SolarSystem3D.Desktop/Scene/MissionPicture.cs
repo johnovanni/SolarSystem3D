@@ -10,7 +10,7 @@ using SolarSystem3D.Core.Viewing;
 namespace SolarSystem3D.Desktop.Scene;
 
 /// <summary>Where the marks of a mission's craft are in the view, in units of the window: of the one that is followed, and of the others.</summary>
-/// <param name="IsLanded">The craft that is followed stands on the ground: its mark has a short upright line then, as a pin in a map.</param>
+/// <param name="IsLanded">The craft that is followed stands on the ground, or struck it here: its mark has a short upright line then, as a pin in a map.</param>
 /// <param name="LandingPlace">The place where it will land, while it comes down.</param>
 /// <param name="FromTheLeft">It comes down to there from the left, as seen in the picture.</param>
 internal readonly record struct MissionMarks(Point? Craft, IReadOnlyList<(Spacecraft Craft, Point At)> Others, bool IsLanded = false, Point? LandingPlace = null, bool FromTheLeft = true);
@@ -89,7 +89,7 @@ internal sealed class MissionPicture
         List<(Spacecraft, Point)> others = [];
         foreach (var other in system.OtherCraft) if (sight.Visible(other) is { } there && !CoversItsWorld(other, there)) others.Add((other, there));
         var (at, place) = (sight.Visible(craft), LandingPlace(sight, craft));
-        return new(at, others, craft.IsLanded, place, place is not { } pin || ComesFromTheLeft(craft, at, pin));
+        return new(at, others, craft.IsLanded || craft.IsWhereItStruck, place, place is not { } pin || ComesFromTheLeft(craft, at, pin));
     }
 
     /// <summary>Where to mark the place that the craft will land on, or null: only while it comes in, not where its world looks small or is switched off, and not on a planet with no ground.</summary>
@@ -115,7 +115,7 @@ internal sealed class MissionPicture
     private bool CoversItsWorld(Spacecraft craft, Point at)
     {
         double jd = _scene.JdTT;
-        string? id = craft.IsLanded ? craft.Landing!.BodyId : craft.Track.Covers(jd) ? craft.Track.CenterIdAt(jd) : null;
+        string? id = craft.IsLanded ? craft.Landing!.BodyId : craft.IsWhereItStruck ? craft.StruckAt!.BodyId : craft.Track.Covers(jd) ? craft.Track.CenterIdAt(jd) : null;
         if (_scene.WorldOf(id) is not { } world || world is Star) return false;
         var middle = _scene.At(world);
         if (_scene.PixelsAcross(2 * world.RadiusKm * GlobeLayers.DrawScale(world, _scene.Options.BodyScale), middle) >= LostWorld || _scene.Camera.Project(middle) is not { } p) return false;

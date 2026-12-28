@@ -39,10 +39,11 @@ internal sealed class Sight
         InView(km, margin) is { } at && !_balls.Exists(b => Occlusion.IsHidden(_scene.Camera.EyeKm, km, b.Ball, b.Pole, b.PolarRatio)) && !Shapes.Exists(s => s.Shape.Hides(km, s.Body == onTheGroundOf)) ? at : null;
 
     /// <summary>
-    /// Where a spacecraft is in the view, or null: it has no position on this date, or is out of view or behind a ball. One that has landed is on the ground of its world as that is drawn.
+    /// Where a spacecraft is in the view, or null: it has no position on this date, or is out of view or behind a ball. One that has landed, or struck the ground, is on the ground of its world as that is drawn.
     /// </summary>
     public Point? Visible(Spacecraft craft)
     {
+        if (craft.IsWhereItStruck) return Visible(craft.StruckAt!);
         if (!craft.HasPosition) return null;
         if (craft.IsLanded) return Visible(craft.Landing!);
         var km = _scene.At(craft);

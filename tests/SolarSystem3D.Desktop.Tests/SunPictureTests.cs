@@ -212,10 +212,50 @@ public class SunPictureTests
     public void APictureOfAnotherDayIsNotShown() => Screen.Run(async () =>
     {
         var t = new Test();
-        t.Archive.Taken = Date.AddDays(-2); // nothing was taken for two days
+        t.Archive.Taken = Date.AddDays(2); // nothing was taken for two days
         await t.Settle();
         Assert.Null(t.Sun.Picture);
         Assert.Equal(SunCaption.Status(SunPictureStatus.NoPictureForDate, SunSource.SdoHmi, Date, null), t.Sun.Status);
+    });
+
+    /// <summary>
+    /// The archive is two days behind: its newest picture is shown, says so with its date, and its spot has gone on with the Sun, as the Sun's own longitudes do (SS-077). It goes with a clock a week on,
+    /// or with one a day before it, and stays with a clock that goes on.
+    /// </summary>
+    [Fact]
+    public void WhileTheArchiveIsBehindItsNewestPictureIsShown() => Screen.Run(async () =>
+    {
+        var t = new Test { Clock = Date.AddDays(2) };
+        t.Now = Date.AddDays(2);
+        t.Archive.Taken = Date;
+        await t.Settle();
+        Assert.NotNull(t.Sun.Picture);
+        Assert.Contains("2026-03-05 12:10 UTC, the newest that Helioviewer.org has so far", t.Sun.Status);
+        Assert.Equal(SunCaption.Credit(SunSource.SdoHmi), t.Sun.Credit);
+        int asked = t.Archive.Asked.Count;
+        for (int k = 0; k < 10; k++) await t.Settle();
+        Assert.Equal(asked, t.Archive.Asked.Count);
+        var (_, l0) = SunDisk.EarthView(Date, EarthMoonSystem.Earth.PositionAt(AstroTime.ToJulianDayTT(Date)));
+        double lon = (l0 + SpotFromMiddle + 540) % 360 - 180;
+        var map = t.Sun.Picture!;
+        Assert.InRange(map.Levels[0][4 * ((int)((90 - SpotLatitude) / 180 * map.Height) * map.Width + (int)((lon + 180) / 360 * map.Width)) + 2], (byte)0, (byte)80);
+        t.Clock = Date.AddDays(2.5);
+        t.Picture();
+        Assert.Same(map, t.Sun.Picture);
+        t.Clock = Date.AddDays(-2);
+        t.Picture();
+        Assert.Null(t.Sun.Picture);
+    });
+
+    [Fact]
+    public void AnArchiveFarBehindIsSaid() => Screen.Run(async () =>
+    {
+        var t = new Test { Clock = Date.AddDays(20) };
+        t.Now = Date.AddDays(20);
+        t.Archive.Taken = Date;
+        await t.Settle();
+        Assert.Null(t.Sun.Picture);
+        Assert.Equal("None: the newest that Helioviewer.org has so far is of 2026-03-05", t.Sun.Status);
     });
 
     [Fact]

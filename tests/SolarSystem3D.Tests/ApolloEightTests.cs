@@ -108,7 +108,7 @@ public class ApolloEightTests(ITestOutputHelper output)
         Assert.Equal("399", track.WholeFrameId);
         Assert.True(M.StaysNearEarth);
         Assert.InRange((track.RelativeAt(track.StartJd).Length * AuKm) - 6_373, 0, 10);   // on the ground in Florida, about 6,373 km from the center
-        Assert.Equal(new DateTime(1968, 12, 27, 15, 51, 42, DateTimeKind.Utc), M.Main.EndUtc);
+        Assert.Equal(new DateTime(1968, 12, 27, 15, 51, 42, DateTimeKind.Utc), M.Main.Landing!.TouchdownUtc);
         Assert.All(track.Stretches, s => Assert.Equal(PathLabel.Calculated, s.Label));
     }
 
@@ -116,7 +116,7 @@ public class ApolloEightTests(ITestOutputHelper output)
     [Fact]
     public void ItsEventsAreAsTheReportGives()
     {
-        Assert.Equal(["Launch", "Toward the Moon", "Into orbit", "Earthrise", "Toward home", "Home"], M.Events.Select(e => e.Name));
+        Assert.Equal(["Launch", "Toward the Moon", "Into orbit", "Earthrise", "Toward home", "Into the air", "Home"], M.Events.Select(e => e.Name));
         var earthrise = M.Events.Single(e => e.Name == "Earthrise");
         Assert.Equal(new DateTime(1968, 12, 24, 16, 37, 19, DateTimeKind.Utc), earthrise.Utc);
         Assert.Contains("Earthrise", earthrise.Message);

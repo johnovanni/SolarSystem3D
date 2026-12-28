@@ -109,30 +109,30 @@ public static class MissionCatalog
     private const string GrailSource = "JPL's navigation (JPL Horizons)";
     private const string ApolloSource = "Worked out from NASA's mission report";
 
-    /// <summary>The ends of Apollo 11's paths: the splashdown, 195:18:35 after range zero, and the ascent stage cast off at 130:09:31.2 (the report's Table 3-I).</summary>
-    private static readonly DateTime ApolloElevenEnd = new(1969, 7, 24, 16, 50, 35, DateTimeKind.Utc), ApolloElevenAscentEnd = new(1969, 7, 21, 23, 41, 31, DateTimeKind.Utc);
+    /// <summary>The ends of Apollo 11's paths: a day after the splashdown, 195:18:35 after range zero, and the ascent stage cast off at 130:09:31.2 (the report's Table 3-I).</summary>
+    private static readonly DateTime ApolloElevenEnd = LandingSites.ApolloElevenHome.TouchdownUtc.AddDays(1), ApolloElevenAscentEnd = new(1969, 7, 21, 23, 41, 31, DateTimeKind.Utc);
 
-    /// <summary>The ends of Apollo 14's paths: the splashdown, 216:01:58 after range zero, and the ascent stage's impact, 147:42:23.4 (the report's Tables 6-I and 6-III).</summary>
-    private static readonly DateTime ApolloFourteenEnd = new(1971, 2, 9, 21, 5, 0, DateTimeKind.Utc), ApolloFourteenAscentEnd = new(1971, 2, 7, 0, 45, 25, 400, DateTimeKind.Utc);
-    private static readonly DateTime ApolloFifteenEnd = new(1971, 8, 7, 20, 45, 53, DateTimeKind.Utc), ApolloFifteenAscentEnd = new(1971, 8, 3, 3, 3, 37, DateTimeKind.Utc);
-    private static readonly DateTime ApolloSixteenEnd = new(1972, 4, 27, 19, 45, 5, DateTimeKind.Utc), ApolloSixteenAscentEnd = new(1972, 4, 24, 20, 54, 12, DateTimeKind.Utc);
-    private static readonly DateTime ApolloSeventeenEnd = new(1972, 12, 19, 19, 24, 59, DateTimeKind.Utc), ApolloSeventeenAscentEnd = new(1972, 12, 15, 6, 50, 21, DateTimeKind.Utc);
+    /// <summary>The ends of Apollo 14's paths: a day after the splashdown, 216:01:58 after range zero, and the ascent stage's impact, 147:42:23.4 (the report's Tables 6-I and 6-III).</summary>
+    private static readonly DateTime ApolloFourteenEnd = LandingSites.ApolloFourteenHome.TouchdownUtc.AddDays(1), ApolloFourteenAscentEnd = new(1971, 2, 7, 0, 45, 25, 400, DateTimeKind.Utc);
+    private static readonly DateTime ApolloFifteenEnd = LandingSites.ApolloFifteenHome.TouchdownUtc.AddDays(1), ApolloFifteenAscentEnd = new(1971, 8, 3, 3, 3, 37, DateTimeKind.Utc);
+    private static readonly DateTime ApolloSixteenEnd = LandingSites.ApolloSixteenHome.TouchdownUtc.AddDays(1), ApolloSixteenAscentEnd = new(1972, 4, 24, 20, 54, 12, DateTimeKind.Utc);
+    private static readonly DateTime ApolloSeventeenEnd = LandingSites.ApolloSeventeenHome.TouchdownUtc.AddDays(1), ApolloSeventeenAscentEnd = new(1972, 12, 15, 6, 50, 21, DateTimeKind.Utc);
 
-    /// <summary>The ends of Apollo 13's paths: the splashdown, 142:54:41 after range zero (the report's Table 3-I), and Aquarius meeting Earth's air, by its path.</summary>
-    private static readonly DateTime ApolloThirteenEnd = new(1970, 4, 17, 18, 7, 41, DateTimeKind.Utc), ApolloThirteenAquariusEnd = new(1970, 4, 17, 17, 53, 43, DateTimeKind.Utc);
+    /// <summary>The ends of Apollo 13's paths: a day after the splashdown, 142:54:41 after range zero (the report's Table 3-I), and Aquarius meeting Earth's air, by its path.</summary>
+    private static readonly DateTime ApolloThirteenEnd = LandingSites.ApolloThirteenHome.TouchdownUtc.AddDays(1), ApolloThirteenAquariusEnd = new(1970, 4, 17, 17, 53, 43, DateTimeKind.Utc);
 
-    /// <summary>The ends of Apollo 12's paths: the splashdown, 244:36:25 after range zero, and the ascent stage's impact, 149:55:16.4 (the report's Tables 5-I and 5-III).</summary>
-    private static readonly DateTime ApolloTwelveEnd = new(1969, 11, 24, 20, 58, 25, DateTimeKind.Utc), ApolloTwelveAscentEnd = new(1969, 11, 20, 22, 17, 16, 400, DateTimeKind.Utc);
+    /// <summary>The ends of Apollo 12's paths: a day after the splashdown, 244:36:25 after range zero, and the ascent stage's impact, 149:55:16.4 (the report's Tables 5-I and 5-III).</summary>
+    private static readonly DateTime ApolloTwelveEnd = LandingSites.ApolloTwelveHome.TouchdownUtc.AddDays(1), ApolloTwelveAscentEnd = new(1969, 11, 20, 22, 17, 16, 400, DateTimeKind.Utc);
 
     /// <summary>
-    /// The ends of Apollo 10's paths: the splashdown, 192:03:23 after range zero (the report's Table 3-I); Snoopy's staging, 102:45:16.9, where its descent stage was left in
+    /// The ends of Apollo 10's paths: a day after the splashdown, 192:03:23 after range zero (the report's Table 3-I); Snoopy's staging, 102:45:16.9, where its descent stage was left in
     /// orbit; and the end of Horizons' path of the ascent stage, 23:59 TDB on May 27, in orbit round the Sun.
     /// </summary>
-    private static readonly DateTime ApolloTenEnd = new(1969, 5, 26, 16, 52, 23, DateTimeKind.Utc), ApolloTenSnoopyEnd = new(1969, 5, 22, 23, 34, 16, 900, DateTimeKind.Utc),
+    private static readonly DateTime ApolloTenEnd = LandingSites.ApolloTenHome.TouchdownUtc.AddDays(1), ApolloTenSnoopyEnd = new(1969, 5, 22, 23, 34, 16, 900, DateTimeKind.Utc),
         ApolloTenAscentEnd = new(1969, 5, 27, 23, 58, 19, DateTimeKind.Utc);
 
-    /// <summary>The end of Apollo 8's path: the splashdown, 147:00:42 after range zero (the report's Table 3-I).</summary>
-    private static readonly DateTime ApolloEightEnd = new(1968, 12, 27, 15, 51, 42, DateTimeKind.Utc);
+    /// <summary>The end of Apollo 8's path: a day after the splashdown, 147:00:42 after range zero (the report's Table 3-I).</summary>
+    private static readonly DateTime ApolloEightEnd = LandingSites.ApolloEightHome.TouchdownUtc.AddDays(1);
 
     /// <summary>
     /// What the panel says of an Apollo path, in the words the owner approved on 2026-12-21 (docs/superpowers/plans/2026-12-21-moon-method-results.md), naming the mission's
@@ -1075,12 +1075,14 @@ public static class MissionCatalog
                 SeparationSlow, "Earthrise", "301"),
             Event("Toward home", "1968-12-25 06:10:17", "After ten orbits, behind the Moon again, the engine fires for three minutes, and Apollo 8 heads home.",
                 MoonSlow, "the Moon", "301"),
-            Event("Home", "1968-12-27 15:37:13", "Apollo 8 meets Earth's air at 11 km/s, and splashes down in the Pacific at 15:51:42 UTC, near the USS Yorktown.",
-                PlanetSlow, "the return", "399"),
+            Event("Into the air", "1968-12-27 15:37:13", "Apollo 8 meets Earth's air at 11 km/s, and the air slows it down.",
+                EntrySlow, "entry into the atmosphere", "399"),
+            Event("Home", "1968-12-27 15:51:42", "Apollo 8 splashes down by parachute in the Pacific, near the USS Yorktown.",
+                LandingSlow, "the splashdown", "399"),
         })) { SearchWords = "borman lovell anders earthrise christmas crew", Source = ApolloSource, EndUtc = ApolloEightEnd,
               Craft = [
-                  new MissionCraft("apollo8", "Apollo 8", -908) { Source = ApolloSource, EndUtc = ApolloEightEnd, AccuracyOf = ApolloAccuracy("Apollo 8"),
-                      EndNote = "Apollo 8 splashed down in the Pacific at 15:51:42 UTC on December 27, 1968, and the crew were picked up by the USS Yorktown." },
+                  new MissionCraft("apollo8", "Apollo 8", -908) { Landing = LandingSites.ApolloEightHome, Source = ApolloSource, EndUtc = ApolloEightEnd, AccuracyOf = ApolloAccuracy("Apollo 8"),
+                      EndNote = "The crew of Apollo 8 were picked up by the USS Yorktown. The clock stops here, a day after the splashdown." },
               ] },
 
         // Apollo 10. Every time is the report's (MSC-00126) from range zero, 16:49:00 UTC; every fact is listed in APOLLO10-CREDITS.md under "Event sources".
@@ -1103,12 +1105,14 @@ public static class MissionCatalog
                 SeparationSlow, "Snoopy leaving", "301")),
             Event("Toward home", "1969-05-24 10:25:28", "After 31 orbits, behind the Moon, the engine fires for nearly three minutes, and Apollo 10 heads home.",
                 MoonSlow, "the Moon", "301"),
-            Event("Home", "1969-05-26 16:37:54", "Charlie Brown meets Earth's air at 11 km/s, the fastest people have gone, and splashes down at 16:52:23 UTC, near the USS Princeton.",
-                PlanetSlow, "the return", "399"),
+            Event("Into the air", "1969-05-26 16:37:54", "Charlie Brown meets Earth's air at 11 km/s, the fastest people have gone, and the air slows it down.",
+                EntrySlow, "entry into the atmosphere", "399"),
+            Event("Home", "1969-05-26 16:52:23", "Charlie Brown splashes down by parachute in the Pacific, near the USS Princeton.",
+                LandingSlow, "the splashdown", "399"),
         })) { SearchWords = "stafford young cernan snoopy charlie brown rehearsal crew", Source = ApolloSource, EndUtc = ApolloTenEnd,
               Craft = [
-                  new MissionCraft("csm", "Charlie Brown", -910) { Source = ApolloSource, EndUtc = ApolloTenEnd, AccuracyOf = ApolloAccuracy("Apollo 10"),
-                      EndNote = "Charlie Brown splashed down in the Pacific at 16:52:23 UTC on May 26, 1969, and the crew were picked up by the USS Princeton." },
+                  new MissionCraft("csm", "Charlie Brown", -910) { Landing = LandingSites.ApolloTenHome, Source = ApolloSource, EndUtc = ApolloTenEnd, AccuracyOf = ApolloAccuracy("Apollo 10"),
+                      EndNote = "The crew of Charlie Brown were picked up by the USS Princeton. The clock stops here, a day after the splashdown." },
                   new MissionCraft("lm", "Snoopy", -910500) { CarriedById = "csm", Source = ApolloSource, EndUtc = ApolloTenSnoopyEnd, AccuracyOf = ApolloAccuracy("Apollo 10"),
                       EndNote = "Snoopy's descent stage was left in orbit round the Moon at 23:34 UTC on May 22, 1969, and is thought to have fallen to the Moon later." },
                   new MissionCraft("ascent", "Ascent stage", -910510) { InSentence = "Snoopy's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
@@ -1138,12 +1142,14 @@ public static class MissionCatalog
                 SeparationSlow, "the docking", "301"),
             Event("Toward home", "1969-07-22 04:55:42", "After 30 orbits, behind the Moon again, the engine fires for two and a half minutes, and Apollo 11 heads home.",
                 MoonSlow, "the Moon", "301"),
-            Event("Home", "1969-07-24 16:35:06", "Columbia meets Earth's air at 11 km/s, and splashes down in the Pacific at 16:50:35 UTC, near the USS Hornet.",
-                PlanetSlow, "the return", "399"),
+            Event("Into the air", "1969-07-24 16:35:06", "Columbia meets Earth's air at 11 km/s, and the air slows it down.",
+                EntrySlow, "entry into the atmosphere", "399"),
+            Event("Home", "1969-07-24 16:50:35", "Columbia splashes down by parachute in the Pacific, near the USS Hornet.",
+                LandingSlow, "the splashdown", "399"),
         })) { SearchWords = "armstrong aldrin collins tranquility first landing crew", Source = ApolloSource, EndUtc = ApolloElevenEnd,
               Craft = [
-                  new MissionCraft("csm", "Columbia", -911) { Source = ApolloSource, EndUtc = ApolloElevenEnd, AccuracyOf = ApolloAccuracy("Apollo 11"),
-                      EndNote = "Columbia splashed down in the Pacific at 16:50:35 UTC on July 24, 1969, and the crew were picked up by the USS Hornet." },
+                  new MissionCraft("csm", "Columbia", -911) { Landing = LandingSites.ApolloElevenHome, Source = ApolloSource, EndUtc = ApolloElevenEnd, AccuracyOf = ApolloAccuracy("Apollo 11"),
+                      EndNote = "The crew of Columbia were picked up by the USS Hornet. The clock stops here, a day after the splashdown." },
                   new MissionCraft("lm", "Eagle", -911500) { CarriedById = "csm", Landing = LandingSites.Tranquility, Source = ApolloSource, EndUtc = ApolloElevenEnd,
                       AccuracyOf = ApolloAccuracy("Apollo 11") },
                   new MissionCraft("ascent", "Ascent stage", -911510) { InSentence = "Eagle's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
@@ -1175,12 +1181,14 @@ public static class MissionCatalog
                 SeparationSlow, "the impact", "301")),
             Event("Toward home", "1969-11-21 20:49:17", "After 45 orbits, behind the Moon, the engine fires for two minutes, and Apollo 12 heads home.",
                 MoonSlow, "the Moon", "301"),
-            Event("Home", "1969-11-24 20:44:19", "Yankee Clipper meets Earth's air at 11 km/s, and splashes down in the Pacific at 20:58:25 UTC, near the USS Hornet.",
-                PlanetSlow, "the return", "399"),
+            Event("Into the air", "1969-11-24 20:44:19", "Yankee Clipper meets Earth's air at 11 km/s, and the air slows it down.",
+                EntrySlow, "entry into the atmosphere", "399"),
+            Event("Home", "1969-11-24 20:58:25", "Yankee Clipper splashes down by parachute in the Pacific, near the USS Hornet.",
+                LandingSlow, "the splashdown", "399"),
         })) { SearchWords = "conrad gordon bean surveyor lightning ocean of storms crew", Source = ApolloSource, EndUtc = ApolloTwelveEnd,
               Craft = [
-                  new MissionCraft("csm", "Yankee Clipper", -912) { Source = ApolloSource, EndUtc = ApolloTwelveEnd, AccuracyOf = ApolloAccuracy("Apollo 12"),
-                      EndNote = "Yankee Clipper splashed down in the Pacific at 20:58:25 UTC on November 24, 1969, and the crew were picked up by the USS Hornet." },
+                  new MissionCraft("csm", "Yankee Clipper", -912) { Landing = LandingSites.ApolloTwelveHome, Source = ApolloSource, EndUtc = ApolloTwelveEnd, AccuracyOf = ApolloAccuracy("Apollo 12"),
+                      EndNote = "The crew of Yankee Clipper were picked up by the USS Hornet. The clock stops here, a day after the splashdown." },
                   new MissionCraft("lm", "Intrepid", -912500) { CarriedById = "csm", Landing = LandingSites.Intrepid, Source = ApolloSource, EndUtc = ApolloTwelveEnd,
                       AccuracyOf = ApolloAccuracy("Apollo 12") },
                   new MissionCraft("ascent", "Ascent stage", -912510) { InSentence = "Intrepid's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
@@ -1206,12 +1214,14 @@ public static class MissionCatalog
                 SeparationSlow, "the separation", null),
             Aquarius(Event("Aquarius cast off", "1970-04-17 16:43:01", "An hour before the entry, the crew let Aquarius go. It burns up in Earth's air.",
                 SeparationSlow, "the release", null)),
-            Event("Home", "1970-04-17 17:53:46", "Odyssey meets Earth's air at 11 km/s, and splashes down in the Pacific at 18:07:41 UTC, near the USS Iwo Jima.",
-                PlanetSlow, "the return", "399"),
+            Event("Into the air", "1970-04-17 17:53:46", "Odyssey meets Earth's air at 11 km/s, and the air slows it down.",
+                EntrySlow, "entry into the atmosphere", "399"),
+            Event("Home", "1970-04-17 18:07:41", "Odyssey splashes down by parachute in the Pacific, near the USS Iwo Jima.",
+                LandingSlow, "the splashdown", "399"),
         })) { SearchWords = "lovell swigert haise oxygen lifeboat odyssey aquarius crew", Source = ApolloSource, EndUtc = ApolloThirteenEnd,
               Craft = [
-                  new MissionCraft("csm", "Odyssey", -913) { Source = ApolloSource, EndUtc = ApolloThirteenEnd, AccuracyOf = ApolloAccuracy("Apollo 13"),
-                      EndNote = "Odyssey splashed down in the Pacific at 18:07:41 UTC on April 17, 1970, and the crew were picked up by the USS Iwo Jima." },
+                  new MissionCraft("csm", "Odyssey", -913) { Landing = LandingSites.ApolloThirteenHome, Source = ApolloSource, EndUtc = ApolloThirteenEnd, AccuracyOf = ApolloAccuracy("Apollo 13"),
+                      EndNote = "The crew of Odyssey were picked up by the USS Iwo Jima. The clock stops here, a day after the splashdown." },
                   new MissionCraft("lm", "Aquarius", -913500) { CarriedById = "csm", Source = ApolloSource, EndUtc = ApolloThirteenAquariusEnd, AccuracyOf = ApolloAccuracy("Apollo 13"),
                       EndNote = "Aquarius met Earth's air at 17:53 UTC on April 17, 1970, and burned up. Some pieces fell into the sea between Samoa and New Zealand." },
               ] },
@@ -1240,12 +1250,14 @@ public static class MissionCatalog
                 SeparationSlow, "the impact", "301")),
             Event("Toward home", "1971-02-07 01:39:04", "After 34 orbits, the engine fires for two and a half minutes, and Apollo 14 heads home.",
                 MoonSlow, "the Moon", "301"),
-            Event("Home", "1971-02-09 20:50:47", "Kitty Hawk meets Earth's air at 11 km/s, and splashes down in the Pacific at 21:05 UTC, near the USS New Orleans.",
-                PlanetSlow, "the return", "399"),
+            Event("Into the air", "1971-02-09 20:50:47", "Kitty Hawk meets Earth's air at 11 km/s, and the air slows it down.",
+                EntrySlow, "entry into the atmosphere", "399"),
+            Event("Home", "1971-02-09 21:05:00", "Kitty Hawk splashes down by parachute in the Pacific, near the USS New Orleans.",
+                LandingSlow, "the splashdown", "399"),
         })) { SearchWords = "shepard roosa mitchell fra mauro kitty hawk antares crew", Source = ApolloSource, EndUtc = ApolloFourteenEnd,
               Craft = [
-                  new MissionCraft("csm", "Kitty Hawk", -914) { Source = ApolloSource, EndUtc = ApolloFourteenEnd, AccuracyOf = ApolloAccuracy("Apollo 14"),
-                      EndNote = "Kitty Hawk splashed down in the Pacific at 21:05 UTC on February 9, 1971, and the crew were picked up by the USS New Orleans." },
+                  new MissionCraft("csm", "Kitty Hawk", -914) { Landing = LandingSites.ApolloFourteenHome, Source = ApolloSource, EndUtc = ApolloFourteenEnd, AccuracyOf = ApolloAccuracy("Apollo 14"),
+                      EndNote = "The crew of Kitty Hawk were picked up by the USS New Orleans. The clock stops here, a day after the splashdown." },
                   new MissionCraft("lm", "Antares", -914500) { CarriedById = "csm", Landing = LandingSites.Antares, Source = ApolloSource, EndUtc = ApolloFourteenEnd,
                       AccuracyOf = ApolloAccuracy("Apollo 14") },
                   new MissionCraft("ascent", "Ascent stage", -914510) { InSentence = "Antares's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
@@ -1281,12 +1293,14 @@ public static class MissionCatalog
                 SeparationSlow, "the satellite", "301"),
             Event("Toward home", "1971-08-04 21:22:46", "After 74 orbits, the engine fires for over two minutes, and Apollo 15 heads home.",
                 MoonSlow, "the Moon", "301"),
-            Event("Home", "1971-08-07 20:32:55", "Endeavour meets Earth's air at 11 km/s, and splashes down north of Hawaii at 20:46 UTC, near the USS Okinawa.",
-                PlanetSlow, "the return", "399"),
+            Event("Into the air", "1971-08-07 20:32:55", "Endeavour meets Earth's air at 11 km/s, and the air slows it down.",
+                EntrySlow, "entry into the atmosphere", "399"),
+            Event("Home", "1971-08-07 20:45:53", "Endeavour splashes down by parachute north of Hawaii, near the USS Okinawa.",
+                LandingSlow, "the splashdown", "399"),
         })) { SearchWords = "scott worden irwin hadley rille apennine endeavour falcon rover crew", Source = ApolloSource, EndUtc = ApolloFifteenEnd,
               Craft = [
-                  new MissionCraft("csm", "Endeavour", -915) { Source = ApolloSource, EndUtc = ApolloFifteenEnd, AccuracyOf = ApolloFifteenAccuracy,
-                      EndNote = "Endeavour splashed down north of Hawaii at 20:46 UTC on August 7, 1971, and the crew were picked up by the USS Okinawa." },
+                  new MissionCraft("csm", "Endeavour", -915) { Landing = LandingSites.ApolloFifteenHome, Source = ApolloSource, EndUtc = ApolloFifteenEnd, AccuracyOf = ApolloFifteenAccuracy,
+                      EndNote = "The crew of Endeavour were picked up by the USS Okinawa. The clock stops here, a day after the splashdown." },
                   new MissionCraft("lm", "Falcon", -915500) { CarriedById = "csm", Landing = LandingSites.Falcon, Source = ApolloSource, EndUtc = ApolloFifteenEnd,
                       AccuracyOf = ApolloAccuracy("Apollo 15") },
                   new MissionCraft("ascent", "Ascent stage", -915510) { InSentence = "Falcon's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
@@ -1320,12 +1334,14 @@ public static class MissionCatalog
                 SeparationSlow, "the satellite", "301"),
             Event("Toward home", "1972-04-25 02:15:33", "After 64 orbits, the engine fires for nearly three minutes, and Apollo 16 heads home.",
                 MoonSlow, "the Moon", "301"),
-            Event("Home", "1972-04-27 19:31:31", "Casper meets Earth's air at 11 km/s, and splashes down in the Pacific at 19:45 UTC, near the USS Ticonderoga.",
-                PlanetSlow, "the return", "399"),
+            Event("Into the air", "1972-04-27 19:31:31", "Casper meets Earth's air at 11 km/s, and the air slows it down.",
+                EntrySlow, "entry into the atmosphere", "399"),
+            Event("Home", "1972-04-27 19:45:05", "Casper splashes down by parachute in the Pacific, near the USS Ticonderoga.",
+                LandingSlow, "the splashdown", "399"),
         })) { SearchWords = "young mattingly duke descartes casper orion rover crew", Source = ApolloSource, EndUtc = ApolloSixteenEnd,
               Craft = [
-                  new MissionCraft("csm", "Casper", -916) { Source = ApolloSource, EndUtc = ApolloSixteenEnd, AccuracyOf = ApolloAccuracy("Apollo 16"),
-                      EndNote = "Casper splashed down in the Pacific at 19:45 UTC on April 27, 1972, and the crew were picked up by the USS Ticonderoga." },
+                  new MissionCraft("csm", "Casper", -916) { Landing = LandingSites.ApolloSixteenHome, Source = ApolloSource, EndUtc = ApolloSixteenEnd, AccuracyOf = ApolloAccuracy("Apollo 16"),
+                      EndNote = "The crew of Casper were picked up by the USS Ticonderoga. The clock stops here, a day after the splashdown." },
                   new MissionCraft("lm", "Orion", -916500) { CarriedById = "csm", Landing = LandingSites.Orion, Source = ApolloSource, EndUtc = ApolloSixteenEnd,
                       AccuracyOf = ApolloAccuracy("Apollo 16") },
                   new MissionCraft("ascent", "Ascent stage", -916510) { InSentence = "Orion's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
@@ -1357,12 +1373,14 @@ public static class MissionCatalog
                 SeparationSlow, "the impact", "301")),
             Event("Toward home", "1972-12-16 23:35:09", "After 75 orbits, the engine fires for nearly two and a half minutes, and Apollo 17 heads home.",
                 MoonSlow, "the Moon", "301"),
-            Event("Home", "1972-12-19 19:11:38", "America meets Earth's air at 11 km/s, and splashes down in the Pacific at 19:25 UTC, near the USS Ticonderoga.",
-                PlanetSlow, "the return", "399"),
+            Event("Into the air", "1972-12-19 19:11:38", "America meets Earth's air at 11 km/s, and the air slows it down.",
+                EntrySlow, "entry into the atmosphere", "399"),
+            Event("Home", "1972-12-19 19:24:59", "America splashes down by parachute in the Pacific, near the USS Ticonderoga.",
+                LandingSlow, "the splashdown", "399"),
         })) { SearchWords = "cernan evans schmitt taurus littrow america challenger rover crew last", Source = ApolloSource, EndUtc = ApolloSeventeenEnd,
               Craft = [
-                  new MissionCraft("csm", "America", -917) { Source = ApolloSource, EndUtc = ApolloSeventeenEnd, AccuracyOf = ApolloAccuracy("Apollo 17"),
-                      EndNote = "America splashed down in the Pacific at 19:25 UTC on December 19, 1972, and the crew were picked up by the USS Ticonderoga." },
+                  new MissionCraft("csm", "America", -917) { Landing = LandingSites.ApolloSeventeenHome, Source = ApolloSource, EndUtc = ApolloSeventeenEnd, AccuracyOf = ApolloAccuracy("Apollo 17"),
+                      EndNote = "The crew of America were picked up by the USS Ticonderoga. The clock stops here, a day after the splashdown." },
                   new MissionCraft("lm", "Challenger", -917500) { CarriedById = "csm", Landing = LandingSites.Challenger, Source = ApolloSource, EndUtc = ApolloSeventeenEnd,
                       AccuracyOf = ApolloAccuracy("Apollo 17") },
                   new MissionCraft("ascent", "Ascent stage", -917510) { InSentence = "Challenger's ascent stage", InTimeline = "Ascent stage", CarriedById = "lm", DocksWithId = "csm",
@@ -1558,12 +1576,12 @@ public static class MissionCatalog
                 DaySlow, "the burn", "399"),
             Event("Around the far side", "2026-04-06 23:00:46", "Orion swings around the far side, 8,280 km from the Moon's center and about 413,000 km from Earth's, and heads home.",
                 MoonPassSlow, "the Moon", "301"),
-            Event("Home", "2026-04-10 23:48:50", "Orion meets the air at 23:53 UTC and splashes down off Baja California at 00:07 UTC. The path ends here.",
+            Event("Home", "2026-04-10 23:48:50", "Orion meets the air at 23:53 UTC and splashes down off San Diego at 00:07 UTC. The path ends here.",
                 PlanetSlow, "the return", "399"),
         })) { SearchWords = "orion integrity crew astronauts wiseman glover koch hansen canada sls moon", Source = ArtemisTwoSource, EndUtc = ArtemisTwoEnd,
               Craft = [
                   new MissionCraft("artemis2", "Artemis II", -1024) { Source = ArtemisTwoSource, EndUtc = ArtemisTwoEnd,
-                      EndNote = "Orion splashed down in the Pacific, off Baja California, at 00:07 UTC on April 11, 2026. The path ends minutes before it met the air.",
+                      EndNote = "Orion splashed down in the Pacific, off San Diego, at 00:07 UTC on April 11, 2026. The path ends minutes before it met the air.",
                       AccuracyOf = new Dictionary<PathLabel, string>
                       {
                           [PathLabel.Tracked] = "NASA's and JPL's navigation, fitted to the tracking. It is shown to within 1 km.",

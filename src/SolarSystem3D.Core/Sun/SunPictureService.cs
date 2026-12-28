@@ -4,7 +4,11 @@ using System.Net.Http.Headers;
 
 namespace SolarSystem3D.Core.Sun;
 
-public sealed record SunPictureResult(SunPictureStatus Status, SunPictureInfo? Info, byte[]? Png);
+/// <param name="IsLate">
+/// The archive is behind, and has none of the date asked for yet: <paramref name="Info"/> is of its newest picture, more than a day older. It comes with the picture if that is not too old
+/// (<see cref="SunPictureSources.OldestLate"/>), and otherwise with <see cref="SunPictureStatus.NoPictureForDate"/>.
+/// </param>
+public sealed record SunPictureResult(SunPictureStatus Status, SunPictureInfo? Info, byte[]? Png, bool IsLate = false);
 
 /// <summary>
 /// Gets a white-light Sun picture from Helioviewer (or the disk cache). Never throws, except
@@ -57,9 +61,12 @@ public sealed class SunPictureService(HttpClient http, string cacheDirectory, Fu
             byte[] png = pngTask.Result;
 
             var info = SunPictureInfo.Parse(json);
-            if (!SunPictureSources.IsUsable(requestUtc, info.TakenUtc)) return new(SunPictureStatus.NoPictureForDate, null, null);
+            bool isLate = !SunPictureSources.IsUsable(requestUtc, info.TakenUtc);
+            if (isLate && !await IsTheNewestAsync(info, requestUtc, sourceId, cts).ConfigureAwait(false)) return new(SunPictureStatus.NoPictureForDate, null, null);
+            if (isLate && !SunPictureSources.IsUsableLate(requestUtc, info.TakenUtc)) return new(SunPictureStatus.NoPictureForDate, info, null, true);
             if (!IsValidPng(png)) return new(SunPictureStatus.Failed, null, null);
 
+            if (isLate) return new(SunPictureStatus.Picture, info, png, true); // not kept: that hour's own picture can still come
             try
             {
                 Directory.CreateDirectory(cacheDirectory);
@@ -74,6 +81,16 @@ public sealed class SunPictureService(HttpClient http, string cacheDirectory, Fu
         catch (OperationCanceledException) { return new(SunPictureStatus.Failed, null, null); } // our own 20 s timeout
         catch (HttpRequestException e) when (e.StatusCode is null) { return new(SunPictureStatus.Offline, null, null); }
         catch (Exception) { return new(SunPictureStatus.Failed, null, null); }
+    }
+
+    /// <summary>Whether a picture older than the date asked for is the newest that the archive has, and not one before a hole in it. The series of SOHO is over, so nothing of it is late.</summary>
+    private async Task<bool> IsTheNewestAsync(SunPictureInfo info, DateTime requestUtc, int sourceId, CancellationTokenSource cts)
+    {
+        if (sourceId != SunPictureSources.HmiSourceId || info.TakenUtc > requestUtc) return false;
+        var now = utcNow();
+        var latest = SunPictureSources.RequestTime(now, now);
+        if (requestUtc >= latest) return true; // it was asked for just now
+        return SunPictureInfo.Parse(System.Text.Encoding.UTF8.GetString(await FetchAsync(InfoUrl(latest, sourceId), cts).ConfigureAwait(false))).TakenUtc <= info.TakenUtc;
     }
 
     private async Task<byte[]> FetchAsync(string url, CancellationTokenSource cts)

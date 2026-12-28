@@ -151,7 +151,7 @@ public class ApolloElevenTests(ITestOutputHelper output)
     [Fact]
     public void ItsEventsAreAsTheReportGives()
     {
-        Assert.Equal(["Launch", "Toward the Moon", "Into orbit", "Eagle undocks", "The way down", "Landing", "First step", "Lift-off", "Docking", "Toward home", "Home"],
+        Assert.Equal(["Launch", "Toward the Moon", "Into orbit", "Eagle undocks", "The way down", "Landing", "First step", "Lift-off", "Docking", "Toward home", "Into the air", "Home"],
             M.Events.Select(e => e.Name));
         Assert.Equal(Get("102:45:39.9"), M.Events.Single(e => e.Name == "Landing").Utc, TimeSpan.FromSeconds(1));
         Assert.Equal(new DateTime(1969, 7, 21, 2, 56, 15, DateTimeKind.Utc), M.Events.Single(e => e.Name == "First step").Utc);

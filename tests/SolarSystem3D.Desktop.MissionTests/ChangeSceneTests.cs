@@ -97,8 +97,8 @@ public class ChangeSceneTests(ITestOutputHelper output)
     });
 
     /// <summary>
-    /// Found by the owner on Chang'e 5: every line went at the impact. The orbiter goes on, so its orbit stays, thin, with its marker on it; and the stage's last path stays, to the place that
-    /// it struck, which turns with the Moon. A day later the stage's path goes (the owner on MESSENGER, 2026-12-28), and the orbiter's stays.
+    /// Found by the owner on Chang'e 5: every line went at the impact. The orbiter goes on, so its orbit stays, thin, with its marker on it; and the stage's last path stays until the clock
+    /// goes on. Then only its mark is left, on the place that it struck, which turns with the Moon (the owner on MESSENGER and Apollo 8, 2026-12-28), and the orbiter's orbit.
     /// </summary>
     [Theory]
     [InlineData("change5", 0.1)]
@@ -130,10 +130,12 @@ public class ChangeSceneTests(ITestOutputHelper output)
         s.Seconds(2);
         Assert.Equal((MissionState.AfterEnd, "301"), (s.Missions.State, s.Controller.PathSeenFrom));
         var past = FromMoon(s.Controller.MissionLines.PastPoints);
-        bool isADayAgo = minutes > 1_440;
-        Assert.InRange(past.Count, isADayAgo ? 0 : 100, isADayAgo ? 0 : 2_000);
+        bool isGone = minutes > 5;
+        Assert.InRange(past.Count, isGone ? 0 : 100, isGone ? 0 : 2_000);
         Assert.Empty(s.Controller.MissionLines.FuturePoints);
-        double off = isADayAgo ? 0 : (ground.ToBodyFixedKm(past[^1], s.Vm.Clock.JulianDateTT) - struck).Length;
+        double off = isGone ? 0 : (ground.ToBodyFixedKm(past[^1], s.Vm.Clock.JulianDateTT) - struck).Length;
+        var mark = s.Missions.Craft!.StruckAt!.FromCenterAt(s.Vm.Clock.JulianDateTT);
+        Assert.InRange((ground.ToBodyFixedKm(mark, s.Vm.Clock.JulianDateTT) - struck).Length, 0, 13); // the real ground is not the app's smooth ball
         var others = FromMoon(s.Controller.MissionLines.OtherPoints);
         Assert.InRange(others.Count, 100, 2_000);
         var orbiter = s.System.OtherCraft.Single(c => c.Id == m.Main.NaifId.ToString(System.Globalization.CultureInfo.InvariantCulture)).Position - Moon();
@@ -152,14 +154,14 @@ public class ChangeSceneTests(ITestOutputHelper output)
         Assert.True(beside < 10 || inGap < 30, "the orbiter is not on its line");
     });
 
-    /// <summary>The other views after the end of the craft followed: the whole path, the Moon in the middle, and Galileo's probe after its loss in Jupiter, while Galileo flies on for years.</summary>
+    /// <summary>The views after the end of the craft followed: the whole path, the Moon in the middle, and Galileo's probe after its loss in Jupiter, while Galileo flies on for years.</summary>
     [Theory]
     [InlineData("change5", "Impact on the Moon", "ride")]
     [InlineData("change5", "Impact on the Moon", "whole path")]
     [InlineData("change5", "Impact on the Moon", "Moon")]
     [InlineData("apollo17", "Impact on the Moon", "whole path")]
     [InlineData("galileo", "Last data", "ride")]
-    public void AfterTheEndEveryViewHasThePaths(string id, string name, string view) => TestApp.OnUiThread(() =>
+    public void AfterTheEndEveryViewHasItsPaths(string id, string name, string view) => TestApp.OnUiThread(() =>
     {
         var m = MissionCatalog.All.Single(x => x.Id == id);
         var s = new TestScene();
@@ -177,7 +179,7 @@ public class ChangeSceneTests(ITestOutputHelper output)
         var lines = s.Controller.MissionLines;
         output.WriteLine($"{id}, {view}: from {s.Controller.PathSeenFrom}, center {s.Controller.Center!.Name}, {s.Camera.LookDirection.Length * 149_597_870.7:N0} km, {lines.PastPoints.Count} + {lines.FuturePoints.Count} points, {lines.OtherPoints.Count} of the others, \"{s.Missions.PathNote}\"");
         Assert.Equal(MissionState.AfterEnd, s.Missions.State);
-        Assert.NotEmpty(lines.PastPoints);
+        Assert.Equal(view == "whole path", lines.PastPoints.Count > 0); // riding along, its own path is gone, and those that fly on have theirs
         Assert.InRange(lines.OtherPoints.Count, 100, 12_000); // not every orbit that the ended craft ever made
         Assert.Equal(id == "galileo" ? "599" : "301", s.Controller.PathSeenFrom); // at the Moon the whole path is the orbits there, as before the impact
     });

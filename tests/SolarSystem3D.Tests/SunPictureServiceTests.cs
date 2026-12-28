@@ -75,10 +75,34 @@ public sealed class SunPictureServiceTests : IDisposable
     [Fact]
     public async Task Service_PictureThirtyHoursAway_NoPictureForDate()
     {
-        var h = new Fake((r, _) => Ok(r, json: Json("2024-05-09 06:00:00")));
+        var h = new Fake((r, _) => Ok(r, json: Json("2024-05-11 18:00:00")));
         var res = await Make(h).GetAsync(Req, default);
         Assert.Equal(SunPictureStatus.NoPictureForDate, res.Status);
         Assert.Empty(Directory.Exists(_dir) ? Directory.GetFiles(_dir) : []);
+    }
+
+    /// <summary>
+    /// Helioviewer can be days behind (SS-077: on 2026-12-28 its newest picture was two days old). Its newest is then the picture, up to a week old, and is not kept as that of the later hour.
+    /// Whether it is the newest is asked for: a hole in the archive with newer pictures after it is not that.
+    /// </summary>
+    [Theory]
+    [InlineData("2024-05-14 11:58:30", "2024-05-14 11:58:30", 0, SunPictureStatus.Picture, true)] // two days old, asked for at the last whole hour
+    [InlineData("2024-05-09 20:00:00", "2024-05-09 20:00:00", 0, SunPictureStatus.Picture, true)] // almost a week
+    [InlineData("2024-05-09 10:00:00", "2024-05-09 10:00:00", 0, SunPictureStatus.NoPictureForDate, true)] // more
+    [InlineData("2024-05-13 11:58:30", "2024-05-13 11:58:30", 24, SunPictureStatus.Picture, true)] // the clock is a day back
+    [InlineData("2024-05-13 11:58:30", "2024-05-16 09:00:00", 24, SunPictureStatus.NoPictureForDate, false)] // there are newer ones
+    [InlineData("2024-05-16 11:58:30", "2024-05-16 11:58:30", 0, SunPictureStatus.Picture, false)]
+    public async Task Service_TheNewestIsShownWhileTheArchiveIsBehind(string closest, string newest, int hoursBack, SunPictureStatus status, bool isLate)
+    {
+        var now = new DateTime(2024, 5, 16, 12, 20, 0, DateTimeKind.Utc);
+        var request = SunPictureSources.RequestTime(now, now).AddHours(-hoursBack);
+        var h = new Fake((r, _) => Ok(r, json: Json(r.RequestUri!.Query.Contains("date=2024-05-16T12:00:00Z") ? newest : closest)));
+        var res = await new SunPictureService(new HttpClient(h), _dir, () => now).GetAsync(request, default);
+        Assert.Equal((status, isLate), (res.Status, res.IsLate));
+        Assert.Equal(status == SunPictureStatus.Picture, res.Png is not null);
+        if (isLate) Assert.Equal(closest, res.Info!.TakenUtc.ToString("yyyy-MM-dd HH:mm:ss"));
+        Assert.Equal(status == SunPictureStatus.Picture && !isLate, Directory.Exists(_dir) && Directory.GetFiles(_dir).Length > 0);
+        Assert.Equal(hoursBack > 0 ? 3 : 2, h.Requests.Count);
     }
 
     [Fact]

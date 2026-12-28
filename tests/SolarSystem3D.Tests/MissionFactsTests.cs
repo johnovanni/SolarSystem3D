@@ -47,7 +47,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
                 bool hasMoons = facts.Nearest.Body.Id != "499" && System.MajorBodies.Any(b => b.Parent == facts.Nearest.Body); // the app has no tracked places of the two of Mars
                 bool inOrbit = MissionPace.LongStays(PathData.Default.Track(m.NaifId)).Any(stay => AstroTime.ToJulianDayTT(e.Utc) >= stay.Start);
                 if (!hasMoons) Assert.Null(facts.Moon);
-                else if (facts.Nearest.HeightKm < 5e6 && !inOrbit) Assert.Same(facts.Nearest.Body, facts.Moon!.Body.Parent);
+                else if (facts.Nearest.HeightKm < 5e6 && !inOrbit && facts.Kind is not (MissionFactsKind.OnTheGround or MissionFactsKind.Descending)) Assert.Same(facts.Nearest.Body, facts.Moon!.Body.Parent);
                 else if (facts.Moon is { } moon) Assert.Same(facts.Nearest.Body, moon.Body.Parent);
             }
         Assert.Equal(("Jupiter", "Io"), Near(Voyager1, Event(Voyager1, "Jupiter")));

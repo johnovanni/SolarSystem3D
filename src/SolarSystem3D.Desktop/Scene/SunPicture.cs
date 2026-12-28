@@ -12,7 +12,8 @@ namespace SolarSystem3D.Desktop.Scene;
 /// <summary>
 /// The Sun's picture for the date on the clock. <see cref="SunDownloadPolicy"/> says when to ask, <see cref="SunPictureService"/> gets it, and it is made into a map on another thread. The rules are
 /// those of the app for Windows. A picture stays while it was taken within a day of the clock, also while that of the next hour comes. One that comes too late is not shown, but what became of it
-/// counts, so that nothing is asked for again and again without a network. Only the thread of the pictures calls it.
+/// counts, so that nothing is asked for again and again without a network. While the archive is behind, its newest picture is shown, some days old: it lies on the Sun's own longitudes, so its spots
+/// have gone on with the Sun. Only the thread of the pictures calls it.
 /// </summary>
 internal sealed class SunPicture
 {
@@ -23,7 +24,8 @@ internal sealed class SunPicture
     private readonly Dictionary<DateTime, SunPictureStatus> _outcomes = [];
     private readonly ConcurrentQueue<Action> _done = new();
     private DateTime? _coming;
-    private (SunPictureInfo Info, DateTime Key)? _shown;
+    private (SunPictureInfo Info, DateTime Key, bool IsLate)? _shown;
+    private SunPictureInfo? _newest; // of an archive so far behind that its newest picture is not shown
     private bool _offline;
     private DateTime _clock;
     private double _pixels;
@@ -48,7 +50,7 @@ internal sealed class SunPicture
     {
         (_pixels, _clock) = (pixels, clockUtc);
         while (_done.TryDequeue(out var next)) next();
-        if (_shown is { } shown && !SunPictureSources.IsUsable(clockUtc, shown.Info.TakenUtc))
+        if (_shown is { } shown && !IsUsable(shown.Info, shown.IsLate))
         {
             _policy.Hidden(shown.Key); // so that it is asked for again when the clock comes back
             (_shown, Picture) = (null, null);
@@ -56,6 +58,8 @@ internal sealed class SunPicture
         if (_service is not null && _policy.NextRequest(pixels, clockUtc, _now()) is { } key) Ask(key);
         Tell();
     }
+
+    private bool IsUsable(SunPictureInfo info, bool isLate) => SunPictureSources.IsUsable(_clock, info.TakenUtc) || isLate && SunPictureSources.IsUsableLate(_clock, info.TakenUtc);
 
     /// <summary>A picture is wanted for the date of the clock, and has not been tried or may be tried again.</summary>
     private bool Due(DateTime now)
@@ -87,9 +91,11 @@ internal sealed class SunPicture
 
     private void Came(DateTime key, SunPictureResult result)
     {
+        bool isLate = result.IsLate;
+        _newest = isLate && result.Status == SunPictureStatus.NoPictureForDate ? result.Info : null;
         if (result is not { Status: SunPictureStatus.Picture, Info: { } info, Png: { } png }) { Finish(key, result.Status == SunPictureStatus.Picture ? SunPictureStatus.Failed : result.Status); return; }
         if (!_policy.IsCurrent(key)) { Finish(key, SunPictureStatus.Picture); return; } // the clock has gone on: it is on the disk for another time
-        if (!SunPictureSources.IsUsable(_clock, info.TakenUtc)) { Finish(key, SunPictureStatus.NoPictureForDate); return; }
+        if (!IsUsable(info, isLate)) { Finish(key, SunPictureStatus.NoPictureForDate); return; }
         Task.Run(() =>
         {
             MapPicture? map = null;
@@ -97,18 +103,18 @@ internal sealed class SunPicture
             catch (Exception x) { Debug.WriteLine($"The Sun's picture for {key:u} could not be used: {x}"); }
             _done.Enqueue(() =>
             {
-                Finish(key, map is null ? SunPictureStatus.Failed : SunPictureStatus.Picture);
+                Finish(key, map is null ? SunPictureStatus.Failed : SunPictureStatus.Picture, isLate);
                 if (map is null) return;
-                if (_policy.IsCurrent(key) && SunPictureSources.IsUsable(_clock, info.TakenUtc)) (_shown, Picture) = ((info, key), map);
+                if (_policy.IsCurrent(key) && IsUsable(info, isLate)) (_shown, Picture) = ((info, key, isLate), map);
                 else _policy.Hidden(key);
             });
         });
     }
 
-    private void Finish(DateTime key, SunPictureStatus status)
+    private void Finish(DateTime key, SunPictureStatus status, bool isLate = false)
     {
         _coming = null;
-        _policy.Finished(key, status, _now());
+        _policy.Finished(key, status, _now(), isLate);
         _outcomes[key] = status;
         _offline = status == SunPictureStatus.Offline;
     }
@@ -125,7 +131,7 @@ internal sealed class SunPicture
             _coming is not null ? null :
             _outcomes.TryGetValue(SunPictureSources.RequestTime(_clock, now), out var o) && o != SunPictureStatus.Picture ? o :
             _offline ? SunPictureStatus.Offline : null;
-        Status = status is { } s ? SunCaption.Status(s, source, _clock, _shown?.Info) : null;
+        Status = status is { } s ? SunCaption.Status(s, source, _clock, _shown?.Info ?? _newest, _shown?.IsLate ?? _newest is not null) : null;
     }
 
     // ------------------------------------------------------------------ the map

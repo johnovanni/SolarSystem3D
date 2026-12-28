@@ -11,11 +11,14 @@ public sealed class SunDownloadPolicy
     public static readonly TimeSpan Retry = TimeSpan.FromSeconds(60);
     /// <summary>A "no picture" answer for a key this recent may be only a lag in the archive, so it is retried like a failure.</summary>
     public static readonly TimeSpan RecentNoPicture = TimeSpan.FromDays(2);
+    /// <summary>While the archive is behind, a newer picture is looked for after this time.</summary>
+    public static readonly TimeSpan RetryLate = TimeSpan.FromHours(1);
 
     private DateTime? _lastKey;
     private DateTime _keyChangedAt;
     private bool _inFlight;
     private DateTime? _shown;
+    private DateTime? _lateAt; // the picture shown is the newest of an archive that is behind, looked for then
     private DateTime? _offlineAt;
     private readonly HashSet<DateTime> _noPicture = new();
     private readonly Dictionary<DateTime, DateTime> _failed = new();
@@ -30,7 +33,7 @@ public sealed class SunDownloadPolicy
         if (_inFlight) return null;
         if (nowUtc - _keyChangedAt < Settle) return null;
         if (_offlineAt is { } off && nowUtc - off < Retry) return null;
-        if (_shown == key || _noPicture.Contains(key)) return null;
+        if (_shown == key && !(_lateAt is { } late && nowUtc - late >= RetryLate) || _noPicture.Contains(key)) return null;
         if (_failed.TryGetValue(key, out var when) && nowUtc - when < Retry) return null;
         return key;
     }
@@ -49,14 +52,15 @@ public sealed class SunDownloadPolicy
         if (_shown == key) _shown = null;
     }
 
-    public void Finished(DateTime key, SunPictureStatus status, DateTime nowUtc)
+    /// <param name="isLate">The archive is behind, and its newest picture is shown (<see cref="SunPictureResult.IsLate"/>).</param>
+    public void Finished(DateTime key, SunPictureStatus status, DateTime nowUtc, bool isLate = false)
     {
         _inFlight = false;
         switch (status)
         {
             case SunPictureStatus.Picture:
                 _failed.Remove(key);
-                if (key == _lastKey) _shown = key;
+                if (key == _lastKey) (_shown, _lateAt) = (key, isLate ? nowUtc : null);
                 break;
             case SunPictureStatus.NoPictureForDate:
                 if (nowUtc - key <= RecentNoPicture) _failed[key] = nowUtc; else _noPicture.Add(key);

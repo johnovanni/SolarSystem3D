@@ -554,7 +554,7 @@ public class GalileoTests(ITestOutputHelper output)
 
     /// <summary>
     /// Seen from Jupiter, the probe's fall is drawn over the turning planet, so it ends at its last place over the clouds. Among the stars it would be some 45,000 km long,
-    /// as Jupiter turns by 37 degrees in that hour. Once the path has ended it stays as it was then: there is no ground for it to turn with.
+    /// as Jupiter turns by 37 degrees in that hour. Once the path has ended it stays as it was then for some minutes, and goes.
     /// </summary>
     [Fact]
     public void TheProbesPathTurnsWithJupiter()
@@ -574,7 +574,7 @@ public class GalileoTests(ITestOutputHelper output)
             // From the parachute on, all of what is left is within the wind's 575 km and the depth.
             if (utc >= E("Parachute").Utc) Assert.All(line.InScene(line.Future), p => Assert.True(p.Length * AuKm < 700, $"{utc:u}: {p.Length * AuKm:N0} km"));
         }
-        foreach (var utc in new[] { Probe.EndUtc.AddSeconds(1), Probe.EndUtc.AddHours(3), Probe.EndUtc.AddDays(1) })
+        foreach (var utc in new[] { Probe.EndUtc.AddSeconds(1), Probe.EndUtc.AddMinutes(4) })
         {
             double jd = Tt(utc);
             line.Update(jd, PathFrame.Flyby, Vector3d.Zero, new PathView(new Vector3d(1, 1, 1), 1_400));

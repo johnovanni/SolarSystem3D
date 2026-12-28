@@ -5,11 +5,11 @@ using static SolarSystem3D.Tests.SmallWorldReference;
 
 namespace SolarSystem3D.Tests;
 
-/// <summary>The line of the whole path of Chang'e 5 and 6, which go to the Moon for weeks and then land on Earth: the only craft whose line is drawn over the ground of the body that it is all seen from.</summary>
+/// <summary>The line of the whole path of Chang'e 5 and 6, which go to the Moon for weeks and then land on Earth, the body that it is all seen from.</summary>
 public class ChangeLineTests(ITestOutputHelper output)
 {
     /// <summary>
-    /// Until the way down begins, the line over Earth's ground is the same as one that knows of no landing. Its orbits at the Moon are the kept ones: worked out again for every picture,
+    /// The line is the same as one that knows of no landing: as it was flown, not over Earth's turning ground. Its orbits at the Moon are the kept ones: worked out again for every picture,
     /// Chang'e 6's 400 took a tenth of a second each time, with ten times the pieces.
     /// </summary>
     [Theory]
@@ -33,13 +33,11 @@ public class ChangeLineTests(ITestOutputHelper output)
         foreach (var line in (MissionLine[])[over, plain]) line.Update(jd, PathFrame.Sun, earth, new PathView(eye - earth, 1000));
 
         output.WriteLine($"{over.Past.Count} + {over.Future.Count} points, {plain.Past.Count} + {plain.Future.Count} without the landing");
-        Assert.NotNull(over.Ground);
+        Assert.Null(over.Ground);
         Assert.InRange(over.Past.Count + over.Future.Count, 100, 20_000);
         foreach (var (a, b) in ((IReadOnlyList<Vector3d>, IReadOnlyList<Vector3d>)[])[(over.Past, plain.Past), (over.Future, plain.Future)])
         {
-            // In the line's own axes, which stand still until ten minutes before the view of the landing. Beyond 100,000 km from Earth: nearer, the way down is drawn over the turning ground.
-            var still = landing.StillGroundUntil(landing.FromJd - 1)!.Value;
-            var (own, other) = (Far(a), Far(b.Select(p => still.Transpose() * p)));
+            var (own, other) = (Far(a), Far(b)); // beyond 100,000 km from Earth: where the way down ends is known by the landing alone
             Assert.Equal(other.Count, own.Count);
             double off = own.Zip(other, (x, y) => (x - y).Length * 149_597_870.7).DefaultIfEmpty(0).Max();
             output.WriteLine($"{own.Count} of them far from Earth, at most {off:F3} km off");

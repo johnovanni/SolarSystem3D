@@ -89,6 +89,29 @@ public class MissionPictureTests
         Assert.DoesNotContain(NameLayer.Place(scene, Measure), n => n.Text == "Voyager 2");
     }
 
+    /// <summary>Where a craft struck the ground its mark stays, with its name and a pin, and turns with the ground: its path is gone by then (the owner, 2026-12-28).</summary>
+    [Fact]
+    public void ACraftThatStruckTheGroundLeavesItsMarkThere()
+    {
+        var (scene, craft, _) = Show("messenger", "2015-04-30T18:00:00Z", 5000);
+        var mercury = scene.System!.Body("199");
+        foreach (double days in new[] { 0.01, 5, 40 })
+        {
+            scene.Update(craft.Track.EndJd + days);
+            scene.SetOrigin(mercury);
+            scene.Update(scene.JdTT);
+            LookAlong(scene, craft.StruckAt!.FromCenterAt(scene.JdTT).Normalized() * -1, 20_000);
+            var marks = scene.Mission.Marks();
+            Assert.NotNull(marks.Craft);
+            Assert.True(marks.IsLanded);
+            Assert.Equal(600, marks.Craft!.Value.X, 1.0);
+            Assert.Equal(400, marks.Craft.Value.Y, 1.0);
+            Assert.Contains(NameLayer.Place(scene, Measure), n => n.Text == "MESSENGER");
+            LookAlong(scene, craft.StruckAt!.FromCenterAt(scene.JdTT).Normalized(), 20_000);
+            Assert.Null(scene.Mission.Marks().Craft); // round the edge
+        }
+    }
+
     /// <summary>With the planet between: hidden as soon as it is round the edge, and in view again on this side.</summary>
     [Theory]
     [InlineData("voyager-2", "1989-08-25T04:30:00Z", "899"), InlineData("juno", "2026-05-01T00:00:00Z", "599"), InlineData("dawn", "2016-01-01T00:00:00Z", "ceres"), InlineData("magellan", "1991-01-15T00:00:00Z", "299")]

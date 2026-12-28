@@ -575,7 +575,9 @@ public class AsIn181Tests(ITestOutputHelper output)
             return GC.GetTotalMemory(true) / 1048576.0;
         }
         var held = new List<double>();
-        for (int round = 0; round < 3; round++)
+        // One count is up to 15 MB off another with the same code (measured 2026-12-28), as what is kept for the next time differs. What leaks grows in every round, so if three rounds seem to grow, three
+        // more are made, and the middle values of the two halves compared.
+        for (int round = 0; round < 3 || round < 6 && (held[2] - held[0]) / 2 >= 2; round++)
         {
             foreach (var m in MissionCatalog.All)
             {
@@ -598,7 +600,7 @@ public class AsIn181Tests(ITestOutputHelper output)
             output.WriteLine($"after round {round + 1}: {held[^1]:F1} MB");
         }
         window.Close();
-        double each = (held[2] - held[0]) / 2;
+        double each = held.Count == 3 ? (held[2] - held[0]) / 2 : (held.Skip(3).Order().ElementAt(1) - held.Take(3).Order().ElementAt(1)) / 3;
         Assert.True(each < 2, $"each round through the missions keeps {each:F1} MB more");
     });
 }

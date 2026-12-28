@@ -2139,7 +2139,7 @@ public class MissionSceneTests(ITestOutputHelper output)
     [Fact]
     public void TheOtherCraftsPathTurnsWithTheGroundToo() => TestApp.OnUiThread(() =>
     {
-        var s = Following("Landing", Touchdown.AddHours(5));
+        var s = Following("Landing", Touchdown.AddHours(-2)); // on its parachute; some minutes after the landing the lines go
         var titan = s.System.Find("Titan")!;
         // The other craft's line in Titan's own axes, in km from its center.
         List<Vector3d> OverTheGround()
@@ -2166,12 +2166,12 @@ public class MissionSceneTests(ITestOutputHelper output)
         var first = OverTheGround();
         Assert.NotEmpty(first);
         double offFirst = SeparationOffTheOtherLine();
-        s.Vm.Clock.Utc = Touchdown.AddDays(6);
+        s.Vm.Clock.Utc = Touchdown.AddMinutes(1);
         s.Seconds(2);
         var later = OverTheGround();
         double offLater = SeparationOffTheOtherLine();
         double moved = Math.Max((later[0] - first[0]).Length, (later[^1] - first[^1]).Length);
-        output.WriteLine($"{first.Count} and {later.Count} points; the ends moved {moved:N0} km over the ground in 6 days; " +
+        output.WriteLine($"{first.Count} and {later.Count} points; the ends moved {moved:N0} km over the ground in 2 hours; " +
                          $"the separation is {offFirst:P3} and {offLater:P3} of its distance off the other line");
         Assert.True(moved < 1, $"Cassini's line moved {moved:N0} km over Titan's ground");
         Assert.True(Math.Max(offFirst, offLater) < 1e-3, $"{offFirst:P3}, {offLater:P3}");

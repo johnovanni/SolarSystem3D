@@ -118,11 +118,13 @@ internal sealed class MissionPaths(Action<PathPart, Vector3d[]> draw)
         bool changed = _line.Update(jdTT, Frame, origin, view, Frame == PathFrame.Flyby ? _followed!.Lapse.CraftJd(jdTT) : null, Frame == PathFrame.Flyby ? _followed!.Lapse.BesideThePath : null) || left;
         // During a flyby the path can go behind the planet and its moons.
         ClearFrom = _line.FrameBodyId is null or PathLines.SunId ? double.PositiveInfinity : 2 * (_line.CenterInScene - view.Eye).Length;
-        // After the end of the craft followed the others go on: each is drawn on the orbit that it is on now. After a way home, not from before it set off.
+        // After the end or the landing of the craft followed the others go on: each is drawn on the orbit that it is on now. After a way home, not from before it set off.
         UpdateOthers(jdTT, _line.FrameBodyId, c =>
         {
             var span = _line.Span;
-            if (_line.EndedAt is { } body && body == _line.FrameBodyId && c.Track.Covers(jdTT))
+            // Of one that has ended too, nothing is left when the path of the craft followed is gone.
+            if (_line.IsOver && !c.Track.Covers(jdTT)) return (jdTT, jdTT);
+            if ((_line.IsOver ? _line.FrameBodyId : _line.EndedAt) is { } body && body == _line.FrameBodyId && c.Track.Covers(jdTT))
             {
                 var its = PathLines.Span(c.Track, body, jdTT);
                 span = _line.IsFromTheMoon ? (Math.Max(its.From, span.From), its.To) : its;

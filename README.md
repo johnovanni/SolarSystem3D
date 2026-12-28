@@ -350,7 +350,7 @@ The same credit shows in the info panel when one of these bodies is selected.
 
 When you zoom in on the Sun, the app downloads the real white-light picture of the Sun for the date on the clock (one
 picture per hour, cached in `%LOCALAPPDATA%\SolarSystem3D\SunPictures`) from [Helioviewer](https://api.helioviewer.org/docs/v2/),
-and shows the side that faced Earth with that day's sunspots. Before May 19, 1996, more than a day ahead of now, offline, or until a picture has
+and shows the side that faced Earth with that day's sunspots. While Helioviewer is behind, it shows the newest picture there is, up to a week old, and says so. Before May 19, 1996, more than a day ahead of now, offline, or until a picture has
 downloaded, it shows a plain Sun with its edge darkening. The info panel says which. Credits, shown in the info panel with the picture:
 
 - SDO/HMI (2010 on): "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams."

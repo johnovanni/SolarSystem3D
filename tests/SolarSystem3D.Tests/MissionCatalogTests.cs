@@ -175,6 +175,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Past Eros" => TimeSpan.FromHours(2), // slowly, and at thousands of km
                 "Into orbit" or "At the comet" or "Philae falls silent" or "At Ryugu" or "Leaving Ryugu" or "At Bennu" or "Leaving Bennu" or "Apophis passes Earth" or "At Apophis" or "At Vesta" or "Low over Vesta" or "Leaving Vesta" or "At Ceres" or "Low over Ceres" or "The last orbits" or "Dawn falls silent" => TimeSpan.FromHours(12), // at a walking pace
                 "Steins" or "Lutetia" or "Torifune" => TimeSpan.FromMinutes(30), // Rosetta and Hayabusa2
+                "Home" when m.Main.Landing is { IsAtSea: true } => TimeSpan.FromMinutes(10), // Apollo: the splashdown
                 "Home" => TimeSpan.FromDays(1.5), // Earth
                 "Philae is released" or "A new crater" or "The capsule is released" => TimeSpan.FromMinutes(20),
                 "First touch" or "Against a cliff" or "Philae comes to rest" or "MASCOT is released" or "MASCOT comes to rest" or "Second touch" or "The touch" => TimeSpan.FromMinutes(5),
