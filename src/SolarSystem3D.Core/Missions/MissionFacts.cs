@@ -307,13 +307,13 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// <summary>
     /// The body landed on, and for a moon its planet. Height above the landing place, which is on the body's smooth shape (the app's Mars), so it is
     /// the height above that shape; and the speed over the ground, the body's turning taken off. Not the speed relative to the body, of which most is
-    /// its turning near the end.
+    /// its turning near the end. On the Moon the row says what it counts from: the landing places there are up to 6 km below that ball, and published heights count from the ground.
     /// </summary>
     private List<(string, string)> DescentRows() => Site is { HasGround: false } ? FallRows() : WithoutEarth(
     [
         Nearest.Body is NaturalSatellite { Parent: { } planet } ? ("Nearest moon", $"{Called(Nearest.Body)}, a moon of {planet.Name}")
             : Nearest.Body is Bodies.Asteroid or Comet ? ("Coming down on", Called(Nearest.Body, true)) : ("Nearest planet", Nearest.Body.Name),
-        (Nearest.Body is Bodies.Asteroid or Comet ? "Height above the ground" : "Height above the landing place", Low(Nearest.HeightKm)),
+        (Nearest.Body is Bodies.Asteroid or Comet ? "Height above the ground" : Nearest.Body.Id == MoonId ? "Height above the Moon's average surface" : "Height above the landing place", Low(Nearest.HeightKm)),
         ("Distance to the landing place", Low(SiteKm)),
         ("Speed over the ground", GroundSpeedText(GroundSpeed)),
         ("Distance from Earth", Distance(EarthKm)),

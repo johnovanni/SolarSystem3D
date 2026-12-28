@@ -897,6 +897,26 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     /// <summary>
+    /// The app's Moon is a smooth ball of the average radius, and the real landing places are up to 6 km below that. So the row says what its height counts from: Chang'e 3's descent began 14.8 km
+    /// above the ground of its landing place, as its message says, and that is 12.2 km above the average surface (SS-024).
+    /// </summary>
+    [Fact]
+    public void OnTheMoonTheHeightSaysWhatItCountsFrom()
+    {
+        int landers = 0;
+        foreach (var m in MissionCatalog.All)
+            foreach (var craft in m.Craft.Where(c => c.Landing?.BodyId == "301"))
+            {
+                landers++;
+                var down = MissionFacts.At(Spacecraft.For(craft, System), System, craft.Landing!.TouchdownUtc.AddMinutes(-3))!.Rows;
+                Assert.Equal(["Nearest moon", "Height above the Moon's average surface", "Distance to the landing place"], down.Take(3).Select(r => r.Label));
+            }
+        Assert.Equal(11, landers);
+        var change3 = MissionCatalog.All.Single(m => m.Id == "change3");
+        Assert.Matches("^(About )?12(\\.\\d)? km$", Value(At(change3, change3.Events.Single(e => e.Name == "The way down").Utc).Rows, "Height above the Moon's average surface"));
+    }
+
+    /// <summary>
     /// Passing an asteroid that the missions go to, the facts name it and it is the nearest body: from a million km in, and only where JPL has it. The planets'
     /// rows stay. With a moon beside it too, the nearest of them all counts. Made up: a craft that passes Gaspra's track at 1,600 km from its center.
     /// </summary>
