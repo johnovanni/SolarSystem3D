@@ -141,3 +141,12 @@ Reported on `artifacts/stage6a` on 2026-12-28, and mended together.
 - **Found on the way:** `.gitignore` kept `docs/releases` out of git, and `release.yml` stops without the notes there. The first full run found that the new view of a return had changed the flybys of Earth too (Juno, Galileo and others); those are as in 1.8.1 again. The test that going through the missions keeps no memory failed by scatter: in three pairs of runs, the code of 66df9b7 and this one kept the same. It makes three more rounds now before it says so.
 
 - **e4b6437**, the version of the copies in `artifacts/stage6b`: 3,848 tests, all passed, in 22:26.
+
+## The first builds on GitHub
+
+Both from 3963fbb.
+
+- **2026-12-28, pull request 4, unsigned** (run 52433801471): passed. Windows: 1.8.1 installed; an installer whose program cannot draw stopped and left all 422 files as they were; updated to 2.0.0 with all 234 files in place and the old ones gone; three pictures drawn by the installed app; uninstalled. The Mac: started, drew with Metal. Its picture of Huygens came out 640 x 400, not 1000 x 640; the window of `--snapshot` probably shrinks on that computer's small screen (not proven).
+- **2026-12-29, by hand, signed** (run 52616122048): passed. Windows: eight files of the app and the installer signed through Azure, both signatures valid, and the same tests of the installer passed again. The Mac: signed with the owner's Developer ID certificate; Apple's check took 21 minutes and said Accepted; the ticket is in the app, and Gatekeeper's own test says "accepted, Notarized Developer ID". The signed app started, drew with Metal at 59 pictures a second, and made its pictures. So `allow-jit` is the only right that the Mac's program needs.
+
+Not tried in either: opening the downloaded app on a Mac of a user's, and updating 1.8.1 on a user's computer.
