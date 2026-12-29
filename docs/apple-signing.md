@@ -20,6 +20,8 @@ On the Mac:
    and give it the file from step 1. If the page asks for the intermediary, choose **G2 Sub-CA**: certificates from the previous one end on February 1, 2027.
 3. Download the certificate and double-click it. In Keychain Access it is now under **My Certificates**, with a small arrow that shows its private key. If it is called "not trusted", download
    "Developer ID - G2" from [Apple's list](https://www.apple.com/certificateauthority/) and double-click that too.
+   If it is under **System** and not under **My Certificates**, it is in a different keychain from its private key. In the Terminal,
+   `security import ~/Downloads/developerID_application.cer -k ~/Library/Keychains/login.keychain-db` puts a copy beside the key; then look under **login**, **My Certificates**.
 4. Click it with the right button and choose **Export**. Save it as `certificate.p12`, with a new, long password that you use for nothing else. That file is the certificate together with its private key.
 
 ## 3. The key for Apple's check
