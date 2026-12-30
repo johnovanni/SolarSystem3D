@@ -1,4 +1,5 @@
 using AstroCore.Astronomy;
+using SolarSystem3D.Core;
 using SolarSystem3D.Core.Missions;
 using Xunit.Abstractions;
 
@@ -48,7 +49,7 @@ public class SteadyPathTests(ITestOutputHelper output)
     {
         var track = PathData.Default.Track(MissionCatalog.All.Single(m => m.Id == id).Main.NaifId);
         var (swing, at) = MostSwing(track, track.StartJd, track.EndJd);
-        output.WriteLine($"{1000 * swing:F1} m/s at {LandingSite.UtcOf(at):yyyy-MM-dd HH:mm:ss} UTC");
+        output.WriteLine($"{1000 * swing:F1} m/s at {TerrestrialTime.ToUtc(at):yyyy-MM-dd HH:mm:ss} UTC");
         Assert.InRange(swing, 0, 0.05);
     }
 
@@ -70,7 +71,7 @@ public class SteadyPathTests(ITestOutputHelper output)
     {
         var track = PathData.Default.Track(MissionCatalog.All.Single(m => m.Id == id).Main.NaifId);
         var (swing, at) = MostSwing(track, track.StartJd, track.EndJd);
-        output.WriteLine($"{1000 * swing:F1} m/s at {LandingSite.UtcOf(at):yyyy-MM-dd HH:mm:ss} UTC");
+        output.WriteLine($"{1000 * swing:F1} m/s at {TerrestrialTime.ToUtc(at):yyyy-MM-dd HH:mm:ss} UTC");
         Assert.InRange(swing, 0, 0.05);
     }
 
@@ -107,7 +108,7 @@ public class SteadyPathTests(ITestOutputHelper output)
                 double swing = Swing(true);
                 if (swing == 0) continue;
                 last = jd;
-                found.Add($"{mission} {name}: {1000 * swing:F0} m/s at {LandingSite.UtcOf(jd):yyyy-MM-dd HH:mm:ss} UTC");
+                found.Add($"{mission} {name}: {1000 * swing:F0} m/s at {TerrestrialTime.ToUtc(jd):yyyy-MM-dd HH:mm:ss} UTC");
             }
         });
         Assert.True(found.IsEmpty, string.Join("\n", found.Order()));
@@ -139,8 +140,8 @@ public class SteadyPathTests(ITestOutputHelper output)
                     var ((p, v), (q, w)) = (Side(-1), Side(1));
                     if (w.Length < 0.01) continue; // hovering by an asteroid
                     if ((q - p).Length < 1 && (w - v).Length < 2 * HalfADegree * w.Length) continue;
-                    string where = $"{mission} {name} {LandingSite.UtcOf(join):yyyy-MM-dd}";
-                    if (!real.Contains(where)) found.Add($"{where} {LandingSite.UtcOf(join):HH:mm:ss} UTC: {(q - p).Length:F1} km, {1000 * (w - v).Length:F0} m/s of {w.Length:F2} km/s");
+                    string where = $"{mission} {name} {TerrestrialTime.ToUtc(join):yyyy-MM-dd}";
+                    if (!real.Contains(where)) found.Add($"{where} {TerrestrialTime.ToUtc(join):HH:mm:ss} UTC: {(q - p).Length:F1} km, {1000 * (w - v).Length:F0} m/s of {w.Length:F2} km/s");
                 }
         Assert.True(found.Count == 0, string.Join("\n", found));
     }

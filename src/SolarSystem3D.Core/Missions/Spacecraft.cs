@@ -144,7 +144,7 @@ public sealed class Spacecraft : CelestialBody
         if (body is PathLines.SunId or "599" or "699" or "799" or "899" || !GlobeCatalog.TryGet(body, out var globe)) return null;
         var km = track.RelativeAt(end) * GlobeGeometry.AuKm;
         if (km.Length > globe.EquatorialKm * (1 + StruckWithin)) return null;
-        var utc = LandingSite.UtcOf(end);
+        var utc = TerrestrialTime.ToUtc(end);
         var place = (globe.Rotation.BodyFixedToEcliptic(utc).Transpose() * km).Normalized();
         return new(body, Math.Asin(place.Z) / Frames.Deg, Math.Atan2(place.Y, place.X) / Frames.Deg, utc, "");
     }

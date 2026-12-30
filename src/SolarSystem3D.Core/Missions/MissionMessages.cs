@@ -104,9 +104,7 @@ public static class MissionMessages
                 string until = "";
                 if (!double.IsNaN(next))
                 {
-                    var on = AstroTime.FromJulianDayUtc(next);
-                    on = on.AddSeconds(-AstroTime.TtMinusUtcSeconds(on));
-                    until = Until(on, when);
+                    until = Until(TerrestrialTime.ToUtc(next), when);
                 }
                 else if (craft.EndUtc < MissionPace.PathEnd) until = Until(craft.EndUtc, when);
                 return new MissionMessage($"Docked with {docked.Name}", "", $"{craft.InSentence} is docked with {docked.Name}{until}.");
@@ -114,8 +112,7 @@ public static class MissionMessages
             case MissionState.Carried:
                 // Where it is: aboard the other craft, until its own path starts.
                 var carrier = m.CraftFor(craft.CarriedById ?? craft.DocksWithId);
-                var own = AstroTime.FromJulianDayUtc(PathData.Default.Track(craft.NaifId).StartJd); // TT, a minute ahead of UTC
-                own = own.AddSeconds(-AstroTime.TtMinusUtcSeconds(own));
+                var own = TerrestrialTime.ToUtc(PathData.Default.Track(craft.NaifId).StartJd);
                 return new MissionMessage($"Carried by {carrier.Name}", "", string.Create(Inv, $"{craft.InSentence} rides on {(carrier.InSentence.StartsWith("The ", StringComparison.Ordinal) ? "the" + carrier.InSentence[3..] : carrier.InSentence)} until {own:MMMM d, yyyy}."));
             case MissionState.AfterEnd:
                 // A craft that stands on the ground has no "predicted path": the app only shows it until its mission's end. A craft whose path ends

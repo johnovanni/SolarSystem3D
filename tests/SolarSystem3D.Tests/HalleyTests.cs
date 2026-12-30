@@ -27,8 +27,44 @@ public class HalleyTests(ITestOutputHelper output)
     private static void Fly(SolarSystem system, string mission) =>
         system.Craft = mission == "" ? null : Spacecraft.For(MissionCatalog.All.Single(m => m.Id == mission).Main, system);
 
-    /// <summary>The app's own orbit, from the row of its comet catalog.</summary>
-    private static KeplerOrbit Own() => KeplerOrbit.FromPerihelion(0.575, 0.9679, 162.19, 59.10, 112.24, 2446469.97);
+    /// <summary>The app's own orbit, as it is when no mission has been on.</summary>
+    private static IOrbitModel Own() => ((FlybyMoonOrbit)System().Body(Halley).Orbit!).Outside;
+
+    /// <summary>
+    /// JPL Horizons (1P, the solution of 1986), from the Sun, J2000 ecliptic, AU, TDB. JPL's catalog has the elements of 1968 for Halley's Comet: with them alone it came round 23.7 hours early in 1986, and
+    /// 2.7 AU from its place at its return of 2061 (SS-079).
+    /// </summary>
+    [Theory]
+    [InlineData(2418795.956818940, -0.05298, -0.65579, 0.09520, 0.1)] // May 1910
+    [InlineData(2432996.546015338, -19.67056, 27.48955, -9.95471, 0.04)] // 1949
+    [InlineData(2445004.934478160, -3.20931, 11.71564, -2.81868, 0.04)] // 1982, between the two sets of elements
+    [InlineData(2446466.401633879, 0.43796, -0.36141, 0.17990, 0.013)] // February 1986
+    [InlineData(2453992.957485829, -19.53572, 21.50178, -8.91455, 0.05)] // 2006
+    [InlineData(2461397.724408137, -19.30976, 27.47767, -9.84280, 0.05)] // December 2026
+    [InlineData(2467511.528676226, -13.28836, 24.17274, -7.64636, 0.05)] // 2043
+    [InlineData(2474039.415305102, 0.20391, -0.54851, 0.14807, 0.05)] // August 2061
+    public void ItIsNearHorizonsAlsoWithoutAMission(double jd, double x, double y, double z, double limitAu) =>
+        Assert.InRange((System().Body(Halley).PositionAt(jd) - new Vector3d(x, y, z)).Length, 0, limitAu);
+
+    /// <summary>It passes from one set of elements to the other without a jump, and is on its line all the time.</summary>
+    [Fact]
+    public void ItGlidesFromOneSetOfElementsToTheOther()
+    {
+        var orbit = System().Body(Halley).Orbit!;
+        for (double jd = Jd("1979-06-01"); jd < Jd("1985-09-01"); jd += 20)
+        {
+            double step = (orbit.PositionAt(jd + 1) - orbit.PositionAt(jd)).Length, before = (orbit.PositionAt(jd) - orbit.PositionAt(jd - 1)).Length;
+            Assert.InRange(step / before, 0.99, 1.01);
+            var line = OrbitLine.Around(orbit, jd, 720);
+            Assert.InRange(line.Min(p => (p - orbit.PositionAt(jd)).Length), 0, 1e-9);
+            Assert.InRange((line[0] - line[^1]).Length, 0, 1e-3); // closed
+        }
+    }
+
+    /// <summary>NASA's archive has 1986-02-09.459 (International Halley Watch, orbit no. 61). The catalog's times are good to 0.01 day, so the panel names the day only.</summary>
+    [Fact]
+    public void ThePanelGivesTheRightDay() =>
+        Assert.Contains(("Perihelion date", "1986-02-09"), System().Body(Halley).GetDetails());
 
     private static readonly string[] Dates = ["1910-04-20", "1984-06-01", "1985-06-11", "1986-03-06 07:20", "1986-03-09 07:20", "1987-12-01", "2026-12-24", "2061-07-28"];
 

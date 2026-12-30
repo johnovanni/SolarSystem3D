@@ -26,8 +26,10 @@ public static class OrbitLine
     public static IReadOnlyList<Vector3d> Around(IOrbitModel orbit, double jdTT, int samples)
     {
         ArgumentNullException.ThrowIfNull(orbit);
+        // Halley's Comet on its own orbit: the ellipse of the date, which closes. Half a turn before and after, its figures are others.
+        if ((orbit is FlybyMoonOrbit { IsUsed: false } unused ? unused.Outside : orbit) is ChangingOrbit changing) orbit = changing.At(jdTT);
         double period = orbit.PeriodDays ?? throw new ArgumentException("The orbit has no period.", nameof(orbit));
-        var kepler = orbit as KeplerOrbit ?? (orbit as FlybyMoonOrbit)?.Outside as KeplerOrbit;
+        var kepler = orbit as KeplerOrbit ?? (orbit as FlybyMoonOrbit)?.EllipseAt(jdTT);
         // Plain loops: the lines of a hundred moons are made anew while the clock runs fast.
         int half = Math.Max(1, samples / 2);
         // A moon's line is its orbit as it lies on the date; any other body's goes through the places where it is within half a period.

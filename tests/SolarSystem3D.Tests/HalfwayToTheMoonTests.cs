@@ -1,5 +1,6 @@
 using System.Globalization;
 using AstroCore.Astronomy;
+using SolarSystem3D.Core;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Missions;
 using Xunit.Abstractions;
@@ -66,7 +67,7 @@ public class HalfwayToTheMoonTests(ITestOutputHelper output)
                     bool nearer = toMoon < toEarth;
                     if (!nearer) change ??= jd;
                     // Before the last time that Earth was nearer it stays Earth: GRAIL, far beyond both, was nearer to the one and the other in turn.
-                    Assert.True(session.BodyToWatch(LandingSite.UtcOf(jd)) == (change is null ? Moon : Earth), $"{m.Id}, {LandingSite.UtcOf(jd):u}: {toEarth * AuKm:N0} km from Earth, {toMoon * AuKm:N0} km from the Moon");
+                    Assert.True(session.BodyToWatch(TerrestrialTime.ToUtc(jd)) == (change is null ? Moon : Earth), $"{m.Id}, {TerrestrialTime.ToUtc(jd):u}: {toEarth * AuKm:N0} km from Earth, {toMoon * AuKm:N0} km from the Moon");
                 }
                 output.WriteLine($"{m.Id}, {craft.Name}: the Moon from {there - change:F2} days before");
                 ways++;

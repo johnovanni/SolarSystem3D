@@ -64,7 +64,7 @@ internal sealed class SceneLapse
         _lapse.Advance(jd, rate, seconds, null, middle);
         var held = new List<(string, DateTime, Matrix3d?)>();
         foreach (var lapse in new[] { craft?.Lapse, _lapse })
-            if (lapse?.WorldId is { } shownId && (lapse.WorldJd(jd), lapse.WorldAxes(jd)) is var (shown, axes) && (shown != jd || axes is not null)) held.Add((shownId, LandingSite.UtcOf(shown), axes));
+            if (lapse?.WorldId is { } shownId && (lapse.WorldJd(jd), lapse.WorldAxes(jd)) is var (shown, axes) && (shown != jd || axes is not null)) held.Add((shownId, TerrestrialTime.ToUtc(shown), axes));
         Held = held;
         // What a time lapse says, if that can be seen: not about the turns of a world that is only a dot.
         string NoteOf(TimeLapse lapse) =>

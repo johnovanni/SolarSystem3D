@@ -176,7 +176,7 @@ internal sealed class SceneContent : IScene
     {
         if (_system is null) return;
         JdTT = jdTT;
-        Utc = UtcOf(jdTT);
+        Utc = TerrestrialTime.ToUtc(jdTT);
         _system.UpdateMajorBodies(jdTT);
         foreach (var body in new[] { Origin, Selected }) if (body is Asteroid or Comet) body.UpdatePosition(jdTT);
     }
@@ -385,14 +385,6 @@ internal sealed class SceneContent : IScene
         int number = GlobeMaps.NumberOf(GlobeCatalog.All.First(g => g.Emissive));
         if (Sun.Picture is { } picture) Layers.SetMap(number, picture);
         else Layers.RemoveMap(number);
-    }
-
-    /// <summary>The date on the clock for one in Terrestrial Time.</summary>
-    private static DateTime UtcOf(double jdTT)
-    {
-        var utc = AstroTime.FromJulianDayUtc(jdTT);
-        for (int k = 0; k < 3; k++) utc = AstroTime.FromJulianDayUtc(jdTT - AstroTime.TtMinusUtcSeconds(utc) / 86400);
-        return utc;
     }
 
     private static Rgb Between(Rgb a, Rgb b, double part)

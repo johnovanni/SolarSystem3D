@@ -1,4 +1,5 @@
 using AstroCore.Astronomy;
+using SolarSystem3D.Core;
 using SolarSystem3D.Core.Missions;
 using Xunit.Abstractions;
 
@@ -38,7 +39,7 @@ public class WayToTheMoonSceneTests(ITestOutputHelper output)
         if (follow is not null) s.Missions.FollowCraftCommand.Execute(m.Craft.Single(c => c.Name == follow));
         var track = s.Missions.Craft!.Track;
         // Just before the craft is nearer to the Moon than to Earth, where the view of the Moon has not begun.
-        s.Vm.Clock.Utc = LandingSite.UtcOf(Halfway(s, track) - 0.05);
+        s.Vm.Clock.Utc = TerrestrialTime.ToUtc(Halfway(s, track) - 0.05);
         s.Seconds(4);
         Assert.Equal("399", s.Controller.PathSeenFrom);
         int ahead = Turns(s.Controller.MissionLines.FuturePoints), others = Turns(s.Controller.MissionLines.OtherPoints);
@@ -107,7 +108,7 @@ public class WayToTheMoonSceneTests(ITestOutputHelper output)
         double near = track.Stretches.First(x => x.CenterId == "301").Start, half = Halfway(s, track);
         foreach (double part in new[] { 0.01, 0.3, 0.6, 0.95, 1.01 })
         {
-            s.Vm.Clock.Utc = LandingSite.UtcOf(half + part * (near - half));
+            s.Vm.Clock.Utc = TerrestrialTime.ToUtc(half + part * (near - half));
             s.Seconds(4);
             var moon = s.ScenePoint(s.System.Body("301"));
             double off = System.Windows.Media.Media3D.Vector3D.AngleBetween(moon - s.Camera.Position, s.Camera.LookDirection), away = ((System.Windows.Media.Media3D.Vector3D)moon).Length * AuKm;

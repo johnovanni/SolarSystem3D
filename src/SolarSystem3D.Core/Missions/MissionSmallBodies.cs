@@ -13,6 +13,8 @@ public static class MissionSmallBodies
     /// <summary>A year, as 1949 and 2050 are, over which the planets glide too. So a track of an asteroid must run from 1949-01-01 to 2051-01-01.</summary>
     private const double EaseDays = 365;
 
+    internal const string HalleyId = "1000036";
+
     public static readonly IReadOnlyList<SmallWorld> All = SmallWorldCatalog.All.Where(w => w.TrackId is not null).ToList();
 
     /// <summary>The comets among them, by the form of their ids in JPL's catalogs: comets have seven figures, asteroids eight.</summary>

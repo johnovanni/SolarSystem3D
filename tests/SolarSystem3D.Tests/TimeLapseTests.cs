@@ -1,4 +1,5 @@
 using AstroCore.Astronomy;
+using SolarSystem3D.Core;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.SmallWorlds;
 using Xunit.Abstractions;
@@ -68,7 +69,7 @@ public class TimeLapseTests(ITestOutputHelper output)
 
     private static double Angle(Vector3d a, Vector3d b) => Math.Atan2(Vector3d.Cross(a, b).Length, Vector3d.Dot(a, b)) * 180 / Math.PI;
 
-    private static Vector3d Face(double jd) => World.Spin!.BodyFixedToEcliptic(LandingSite.UtcOf(jd)) * new Vector3d(1, 0, 0);
+    private static Vector3d Face(double jd) => World.Spin!.BodyFixedToEcliptic(TerrestrialTime.ToUtc(jd)) * new Vector3d(1, 0, 0);
 
     /// <summary>
     /// Every speed of the speed box, one after another and back, and a speed that changes all the time as the automatic one does, forward and backward: neither the marker nor the comet is ever

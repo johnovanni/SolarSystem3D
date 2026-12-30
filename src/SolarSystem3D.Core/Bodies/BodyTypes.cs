@@ -140,9 +140,10 @@ public sealed class Comet : CelestialBody
 
     public override string TypeDescription => $"Comet — {OrbitClasses.Describe(OrbitClass)}";
 
+    /// <summary>The day only: JPL gives the time to 0.01 day, and for its own year.</summary>
     public override IEnumerable<(string Label, string Value)> GetDetails()
     {
-        yield return ("Perihelion date", AstroTime.FromJulianDayUtc(PerihelionJd).ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture));
+        yield return ("Perihelion date", TerrestrialTime.ToUtc(PerihelionJd).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
     }
 }
 

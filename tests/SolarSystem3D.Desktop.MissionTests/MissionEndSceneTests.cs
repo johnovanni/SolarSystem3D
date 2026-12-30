@@ -1,3 +1,4 @@
+using SolarSystem3D.Core;
 using SolarSystem3D.Core.Missions;
 using Xunit.Abstractions;
 
@@ -65,7 +66,7 @@ public class MissionEndSceneTests(ITestOutputHelper output)
         s.Missions.GoToEventCommand.Execute(m.Events.Last(e => e.CraftId is null || e.CraftId == m.Main.Id));
         s.Seconds(3);
         var craft = s.Missions.Craft!;
-        var down = craft.Landing?.TouchdownUtc ?? LandingSite.UtcOf(craft.Track.EndJd);
+        var down = craft.Landing?.TouchdownUtc ?? TerrestrialTime.ToUtc(craft.Track.EndJd);
         foreach (double hours in new[] { 0.01, 0.5, 3, 8, 16, 23 })
         {
             s.Vm.Clock.Utc = down.AddHours(hours);
@@ -166,7 +167,7 @@ public class MissionEndSceneTests(ITestOutputHelper output)
         }
         foreach (var (name, utc) in new[] { ("before the end", s.Missions.Craft!.Track.EndJd - 5.0 / 1440), ("at the end", s.Missions.Craft.Track.EndJd + 1.0 / 86_400) })
         {
-            s.Vm.Clock.Utc = LandingSite.UtcOf(utc);
+            s.Vm.Clock.Utc = TerrestrialTime.ToUtc(utc);
             s.Seconds(2);
             output.WriteLine($"{id} {name}: ways in and out {Ways()}, {s.Controller.MissionLines.PastPoints.Count} points, {s.Controller.MissionLines.OtherPoints.Count} of others, from {s.Controller.PathSeenFrom}");
             Assert.Equal((1, 0), Ways());
@@ -179,7 +180,7 @@ public class MissionEndSceneTests(ITestOutputHelper output)
             else if (id == "apollo10") Assert.All(others, away => Assert.InRange(away, 500_000, 1_110_000));
             else Assert.Empty(others);
         }
-        s.Vm.Clock.Utc = LandingSite.UtcOf(s.Missions.Craft.Track.EndJd - 5.0 / 1440);
+        s.Vm.Clock.Utc = TerrestrialTime.ToUtc(s.Missions.Craft.Track.EndJd - 5.0 / 1440);
         s.Missions.WholePathCommand.Execute(null);
         s.Seconds(4);
         output.WriteLine($"{id} whole path: {Ways()}");

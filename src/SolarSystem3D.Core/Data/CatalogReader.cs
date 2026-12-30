@@ -220,7 +220,13 @@ public static class CatalogReader
             double d = Num(row, "diameter");
             double radius = double.IsNaN(d) ? 2.0 : d / 2;
             IOrbitModel place = orbit;
-            if (MissionSmallBodies.Find(id) is { } visited) (radius, place) = (visited.MeanRadiusKm, MissionSmallBodies.Orbit(visited, orbit, paths));
+            // JPL's catalog has Halley's Comet as it was in 1968. Should it bring newer figures one day, they count.
+            if (id == MissionSmallBodies.HalleyId && Math.Abs(tp - 2446470) < 30)
+            {
+                var halley = ChangingOrbit.OfHalley(orbit);
+                (place, orbit) = (halley, halley.Latest);
+            }
+            if (MissionSmallBodies.Find(id) is { } visited) (radius, place) = (visited.MeanRadiusKm, MissionSmallBodies.Orbit(visited, place, paths));
             list.Add(new Comet(id, row["name"].Trim(), radius, place, row.GetValueOrDefault("class", "COM"), orbit) { ColorArgb = 0xFF7FE8FF });
         }
         return list;

@@ -1,4 +1,5 @@
 using AstroCore.Astronomy;
+using SolarSystem3D.Core;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.SmallWorlds;
 using Xunit.Abstractions;
@@ -50,7 +51,7 @@ public class LeavingOrbitTests(ITestOutputHelper output)
                 double held = 0, jd = beside, most = 0, seconds = 0;
                 for (; backward ? jd > edge : jd < edge; seconds += Frame)
                 {
-                    double rate = MissionPace.At(m, c, LandingSite.UtcOf(jd)).Rate * (backward ? -1 : 1);
+                    double rate = MissionPace.At(m, c, TerrestrialTime.ToUtc(jd)).Rate * (backward ? -1 : 1);
                     lapse.Advance(jd, rate, Frame, ship, small ? world : null, small ? null : (stay.CenterId, Sky.Body(stay.CenterId).Name));
                     if (track.RelativeAt(jd).Length > 2 * reach && lapse.HoldsCraft)
                     {

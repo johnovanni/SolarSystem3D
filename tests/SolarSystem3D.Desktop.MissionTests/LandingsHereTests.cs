@@ -1,5 +1,6 @@
 using System.Windows.Media.Media3D;
 using AstroCore.Astronomy;
+using SolarSystem3D.Core;
 using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.SmallWorlds;
@@ -342,7 +343,7 @@ public class LandingsHereTests(ITestOutputHelper output)
         foreach (var parting in m.Craft.Skip(1).Select(c => Spacecraft.For(c, s.System).Track.StartJd).Distinct())
             foreach (double days in new[] { 0.001, 0.02, 0.5, 2 })
             {
-                s.Vm.Clock.Utc = LandingSite.UtcOf(parting + days);
+                s.Vm.Clock.Utc = TerrestrialTime.ToUtc(parting + days);
                 s.Seconds(3);
                 s.Settle();
                 s.Frames(2);

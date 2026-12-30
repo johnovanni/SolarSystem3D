@@ -40,6 +40,9 @@ public sealed class FlybyMoonOrbit : IOrbitModel
     /// <summary>The own model, which counts outside the track.</summary>
     internal IOrbitModel Outside => _outside;
 
+    /// <summary>The ellipse that the own model is on a date, if it is one.</summary>
+    internal KeplerOrbit? EllipseAt(double jdTT) => _outside as KeplerOrbit ?? (_outside as ChangingOrbit)?.At(jdTT);
+
     /// <summary>Whether the position on a date is JPL's alone, with nothing of the own model in it.</summary>
     public bool IsPreciseAt(double jdTT) => Weight(jdTT) >= 1;
 
@@ -55,11 +58,11 @@ public sealed class FlybyMoonOrbit : IOrbitModel
     internal Func<double, Vector3d>? LineAt(double jdTT)
     {
         double weight = Weight(jdTT);
-        if (!(weight > 0)) return (_outside as KeplerOrbit)?.LineAt(jdTT);
+        if (!(weight > 0)) return EllipseAt(jdTT)?.LineAt(jdTT);
         if (_pull is null || PeriodDays is not double period) return null;
         var here = PositionAt(jdTT, weight);
         var precise = _pull.OrbitAt(_track, jdTT);
-        var own = (_outside as KeplerOrbit)?.LineAt(jdTT) ?? (part => _outside.PositionAt(jdTT + period * part));
+        var own = EllipseAt(jdTT)?.LineAt(jdTT) ?? (part => _outside.PositionAt(jdTT + period * part));
         return part =>
         {
             if (part == 0) return here;
@@ -73,12 +76,14 @@ public sealed class FlybyMoonOrbit : IOrbitModel
     /// <summary>The position with the track, whether it is used now or not: the path of a craft that flies past is always counted from there.</summary>
     internal Vector3d InPlaceAt(double jdTT) => PositionAt(jdTT, WeightOfTheTrack(jdTT));
 
-    private Vector3d PositionAt(double jdTT, double weight)
+    private Vector3d PositionAt(double jdTT, double weight) => Place(jdTT, weight, _outside);
+
+    private Vector3d Place(double jdTT, double weight, IOrbitModel own)
     {
-        if (!(weight > 0)) return _outside.PositionAt(jdTT);
+        if (!(weight > 0)) return own.PositionAt(jdTT);
         var precise = _track.RelativeAt(jdTT);
         if (weight >= 1) return precise;
-        var outside = _outside.PositionAt(jdTT);
+        var outside = own.PositionAt(jdTT);
         return outside + (precise - outside) * weight;
     }
 
@@ -106,13 +111,14 @@ public sealed class FlybyMoonOrbit : IOrbitModel
         if (!(Weight(jdTT) > 0) || PeriodDays is not double period) return _outside.SamplePath(jdTT, segments, maxRadiusAu);
         var points = new Vector3d[segments + 1];
         // Halley's Comet hurries round the Sun in months of its 76 years: points evenly in time would cut straight across there. So evenly around the ellipse, from one farthest point to the next.
-        if (_outside is KeplerOrbit { IsClosed: true, Eccentricity: > 0.9 } own)
+        if (EllipseAt(jdTT) is { IsClosed: true, Eccentricity: > 0.9 } own)
         {
             double perihelion = jdTT - Math.IEEERemainder(own.MeanAnomalyAtEpoch + own.MeanMotion * (jdTT - own.Epoch), Math.Tau) / own.MeanMotion;
             for (int k = 0; k <= segments; k++)
             {
                 double around = Math.Tau * ((double)k / segments - 0.5);
-                points[k] = PositionAt(perihelion + (around - own.Eccentricity * Math.Sin(around)) / own.MeanMotion);
+                double when = perihelion + (around - own.Eccentricity * Math.Sin(around)) / own.MeanMotion;
+                points[k] = Place(when, Weight(when), own); // the ellipse of the date all round, so that the line closes
             }
             return points;
         }

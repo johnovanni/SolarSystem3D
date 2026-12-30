@@ -77,7 +77,7 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     }
 
     /// <summary>The axes that turn with the body, as a matrix from them to the J2000 ecliptic, at a TT Julian date. Their third axis is the body's north pole.</summary>
-    public Matrix3d AxesAt(double jdTT) => (World?.Spin ?? Shape.Rotation).BodyFixedToEcliptic(UtcOf(jdTT));
+    public Matrix3d AxesAt(double jdTT) => (World?.Spin ?? Shape.Rotation).BodyFixedToEcliptic(TerrestrialTime.ToUtc(jdTT));
 
     /// <summary>The body's radius at its equator, where its ground is highest, in km.</summary>
     public double GreatestRadiusKm => World is { } world ? ViewLimits.GreatestKm(world) : Shape.EquatorialKm;
@@ -99,16 +99,6 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// This is the one rule for <see cref="Spacecraft.IsLanded"/>, <see cref="MissionState.Landed"/> and the position on the ground.
     /// </summary>
     public double LandedFromJd(PathTrack track) => Math.Min(track.EndJd, AstroTime.ToJulianDayTT(TouchdownUtc));
-
-    /// <summary>
-    /// The UTC of a TT Julian date. TT is ahead of UTC by the leap seconds and 32.184 s, and which leap seconds count depends on the date, so
-    /// the answer is found by trying again. Two rounds are exact, as a leap second can only change the guess once.
-    /// </summary>
-    public static DateTime UtcOf(double jdTT)
-    {
-        var utc = AstroTime.FromJulianDayUtc(jdTT - AstroTime.TtMinusUtcSeconds(AstroTime.FromJulianDayUtc(jdTT)) / 86400.0);
-        return AstroTime.FromJulianDayUtc(jdTT - AstroTime.TtMinusUtcSeconds(utc) / 86400.0);
-    }
 }
 
 /// <summary>
