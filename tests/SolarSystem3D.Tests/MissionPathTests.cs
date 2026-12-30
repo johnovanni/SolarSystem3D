@@ -617,10 +617,8 @@ public class MissionPathTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ moons
 
-    /// <summary>Positions (AU, from the planet) the app gave before it had this data, on 1990-01-01 and 2026-11-10. Titan is not among them: it has been where JPL has it since 2026-12-30 (EphemerisAccuracyTests).</summary>
+    /// <summary>Positions (AU, from the planet) the app gave before it had this data, on 1990-01-01 and 2026-11-10. Titan and Io are not among them: they have been where JPL has them since 2026-12-30 (EphemerisAccuracyTests).</summary>
     [Theory]
-    [InlineData(501, 2447892.5, -0.002797435449538873, 0.0002909843282993376, -2.9551428131473025E-05)]
-    [InlineData(501, 2461354.5, 0.001564475270031796, -0.002357351249370939, -6.196977125985778E-05)]
     [InlineData(608, 2447892.5, -0.02208429596639703, -0.008084200170381984, 0.0065511242856000265)]
     [InlineData(608, 2461354.5, -0.002988030215131076, 0.023046146642456723, -0.0053566513299494155)]
     [InlineData(705, 2447892.5, -0.0005006990557046747, 1.8906110017933184E-05, -0.000709024183684352)]

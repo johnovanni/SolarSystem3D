@@ -46,7 +46,7 @@ internal static class Shadows
             double full = axis.FullKm(globe.Shading.Shades.First(s => s.Rest is not null).RadiusKm);
             var toSun = body.Position * -1;
             // Half of it is in the full shadow, and it is seen from the side that had the sunlight.
-            if (axis.OffKm < full && Vector3d.Dot((scene.Camera.EyeKm - globe.Km).Normalized(), toSun.Normalized()) > 0) return "The Moon is in the Earth's shadow. Only light bent through the Earth's air reaches it. It is drawn brighter than it is";
+            if (axis.OffKm < full && Vector3d.Dot((scene.Camera.EyeKm - globe.Km).Normalized(), toSun.Normalized()) > 0) return "The Moon is in the Earth's shadow. Only light bent through the Earth's air reaches it. It is drawn brighter than it is.";
         }
         return "";
     }

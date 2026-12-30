@@ -206,4 +206,25 @@ public class EclipseTests(ITestOutputHelper output)
         Assert.Empty(ShadowCasters.On(Body("Sun"), Utc("2026-01-01")));
         Assert.Empty(ShadowCasters.On(Body("Ceres"), Utc("2026-01-01")));
     }
+
+    /// <summary>
+    /// Where the line from the middle of the Sun just touches Mars, half of the Sun is covered. Phobos is so near that Mars looks 21 degrees in radius: there the angle of the edge (its sine is radius by distance) must be
+    /// told from the plain quotient, or the shadow comes over half a minute too late.
+    /// </summary>
+    [Fact]
+    public void PhobosIsInHalfTheLightAtTheEdgeOfMars()
+    {
+        CelestialBody mars = Body("Mars"), phobos = Body("Phobos");
+        double jd = Utc("2026-01-01");
+        double Off(double t) => ShadowCasters.AxisOf(mars, phobos, t).OffKm;
+        double Radius(double t) => ShadowCasters.On(phobos, t).Single(c => c.Body == mars).RadiusKm;
+        while (!(ShadowCasters.On(phobos, jd) is { Count: > 0 } casters && ShadowCasters.OpenAt(phobos, casters, jd) == 0)) jd += 0.002;
+        double dark = jd, light = jd - 0.04, radius = Radius(dark);
+        for (int k = 0; k < 40; k++)
+        {
+            double middle = (dark + light) / 2;
+            if (Off(middle) < radius) dark = middle; else light = middle;
+        }
+        Assert.InRange(ShadowCasters.OpenAt(phobos, ShadowCasters.On(phobos, dark), dark), 0.4, 0.6);
+    }
 }

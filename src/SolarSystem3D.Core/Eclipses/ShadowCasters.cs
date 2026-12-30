@@ -101,7 +101,7 @@ public static class ShadowCasters
         foreach (var c in casters)
         {
             var toBody = c.Km;
-            open *= SunCover.Open(SunKm / toSun.Length, c.RadiusKm / toBody.Length, Math.Atan2(Vector3d.Cross(toBody, toSun).Length, Vector3d.Dot(toBody, toSun)));
+            open *= SunCover.Open(Math.Asin(SunKm / toSun.Length), Math.Asin(Math.Min(1, c.RadiusKm / toBody.Length)), Math.Atan2(Vector3d.Cross(toBody, toSun).Length, Vector3d.Dot(toBody, toSun)));
         }
         return open;
     }

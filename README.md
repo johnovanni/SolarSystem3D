@@ -42,6 +42,7 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
 - **Names for planets, dwarf planets, moons, asteroids and comets**, each switchable, with overlap avoidance.
 - **True-scale bodies.** Spheres are drawn at real size and get bigger as you zoom in.
   A slider can exaggerate their size.
+- **Eclipses.** Moons and planets throw their shadows on each other, with the soft edge that the size of the Sun gives them, and rings on their planet. In the Earth's shadow the Moon turns red; it is drawn brighter there than it is, and a note on the screen says so.
 - **The rings of all four outer planets.** Saturn's come from Cassini's measurements, look different from their lit and unlit sides, and lie in the planet's shadow behind it. Uranus's, Jupiter's and Neptune's are drawn easier to see than they are, and a note on the screen says so.
 - **Information panel** for the selected object: distances from the Sun and Earth, light time,
   heliocentric coordinates, radius, orbital elements, period and data source.

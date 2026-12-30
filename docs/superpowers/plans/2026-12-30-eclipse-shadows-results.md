@@ -1,0 +1,36 @@
+# Eclipse shadows, first part: results
+
+December 30, 2026. Branch `eclipse-shadows`. Built from the [design](../specs/2026-12-30-eclipse-shadows-design.html); the owner said yes to all six picks. This is the first part. The buttons for eclipses and crossings and the telescope come after the owner has tried it.
+
+## What the app now draws
+- **On every globe:** the shadows of its moons, or of its planet and the other moons, dark in the middle and soft at the edge as far as the size of the Sun makes them so. Balls too small for a map have them as well.
+- **The Moon in the Earth's shadow:** red, and brighter than it is. A note on the screen says so while its middle is in the full shadow.
+- **The Earth's air** is dark in the Moon's shadow too.
+- **Rings on their planet:** Saturn's and Uranus's, each part letting through as much light as was measured.
+- **Phobos and Deimos** (and other small worlds with a shape) turn dark as a whole.
+- **A body near the eye** is no longer cut away when another is in the middle (SS-087).
+- **Io and Europa** are where JPL has them (SS-085), as their shadows would come many minutes off otherwise.
+
+## Checked against
+| What | Result |
+|---|---|
+| NASA's eclipses of the Sun: time and place of the greatest | within 0.4 s and 0.1 degrees |
+| NASA's eclipses of the Moon: time; how long | within 2.1 s; 0.1 minute |
+| Hubble's pictures of January 24, 2015: three shadows on Jupiter at 6:28, two at 7:10 | the same |
+| Io and Europa, JPL Horizons 1950 to 2050 | 0.03 and 0.12 degrees at worst |
+| Each dot on the card against the same sum in double precision | worst 0.8 to 3.5 of 255 |
+| Pictures without a shadow | as before, dot for dot |
+
+## Choices made while building
+1. The Sun counts as evenly bright. In truth its edge is darker, which changes the soft part a little and not its size.
+2. The Earth counts as 1% larger for its shadow on the Moon, for its air.
+3. The night side keeps the faint light that the app always gives it, also in a full shadow.
+4. At most eight bodies shade a globe at once; the most ever found was seven, on Saturn.
+5. A body that never covers a hundredth of the Sun throws no shadow.
+6. Shadows have their true size whatever Body size is set to.
+7. Moons that are switched off throw no shadows.
+8. The dust rings of Jupiter and Neptune throw none, and neither do planets on other planets.
+9. Phobos and Deimos have one light for the whole body; the soft edge does not pass over them.
+
+## Left out, as agreed
+Shadows of Saturn's moons on its rings.
