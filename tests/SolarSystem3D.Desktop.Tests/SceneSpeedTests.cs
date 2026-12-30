@@ -9,7 +9,7 @@ namespace SolarSystem3D.Desktop.Tests;
 public class SceneSpeedTests(ITestOutputHelper output)
 {
     [Theory]
-    [InlineData("Sun", 13), InlineData("Saturn", 0.02), InlineData("Earth", 0.02)]
+    [InlineData("Sun", 13), InlineData("Saturn", 0.02), InlineData("Earth", 0.02), InlineData("Jupiter", 0.02)]
     public void APictureIsPreparedInAFewMilliseconds(string name, double au)
     {
         var (system, scene, _) = SceneContentTests.Load(1920, 1009);

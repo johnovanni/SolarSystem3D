@@ -37,6 +37,22 @@ public class CardSpeedTests(Drawn drawn, ITestOutputHelper output) : IClassFixtu
         }, camera, dust ? DustMs : RingsMs, $"{id} from {radii} radii");
     }
 
+    /// <summary>A globe that fills the picture, with eight bodies before the Sun, more than there ever are at once, and with the rings of Saturn.</summary>
+    [Theory, InlineData(2.2, 0, false), InlineData(2.2, 8, false), InlineData(2.2, 8, true), InlineData(1.05, 8, true)]
+    public void ShadowsOnAGlobeTakeAFewMilliseconds(double radii, int bodies, bool rings)
+    {
+        const double km = 60268;
+        var sun = new Vector3d(1, 0.3, 0.4).Normalized() * 1.4e9;
+        var camera = Drawn.Toward(-sun, km * radii, km);
+        Time(k =>
+        {
+            var shades = Enumerable.Range(0, bodies).Select(b => new Shade(sun.Normalized() * (km * (3 + b)) + new Vector3d(0, 0, km * 0.2 * (b - 4) + k * 10), 2000, new(0, 0, 1), 1));
+            var globe = new Globe(Vector3d.Zero, km, 0.902, Matrix3d.Identity, new(255, 255, 255));
+            drawn.Globes.Set([globe with { Shading = new(km, sun, 695_700, [.. shades]) { Rings = rings ? new(RingCatalog.For("699")!, Vector3d.Zero, 1, Matrix3d.Identity, km, 0.902, 2461390) : null } }], sun);
+            return drawn.Globes;
+        }, camera, RingsMs, $"a globe from {radii} radii, {bodies} bodies before the Sun{(rings ? ", rings" : "")}");
+    }
+
     private void Time(Func<int, IPainter> painter, ViewCamera camera, double most, string what)
     {
         double Run(int count, bool empty)
