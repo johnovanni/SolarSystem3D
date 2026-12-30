@@ -37,3 +37,8 @@ A strict test failed only now and then. The cause was older than the shadows and
 
 ## Left out, as agreed
 Shadows of Saturn's moons on its rings.
+
+## Tests
+The full run on the final code: 3,984 of 3,985 passed. The one that failed is a speed limit: preparing a picture at Saturn took 10.9 ms, over its limit of 8, right after 27 minutes of heavy work. Alone afterwards, by turns with the code from before the shadows, it took 5.2 to 7.0 ms and the old code 5.3 to 5.5. So the shadows cost Saturn a little, and it is within the limit.
+
+A globe that fills the picture, with eight shadows and rings, takes the card at most 6.6 ms, against a limit of 12.
