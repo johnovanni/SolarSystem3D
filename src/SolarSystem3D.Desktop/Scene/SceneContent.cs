@@ -12,8 +12,8 @@ using SolarSystem3D.Drawing;
 
 namespace SolarSystem3D.Desktop.Scene;
 
-/// <summary>What a line or a layer of dots belongs to. They are painted in this order.</summary>
-internal enum Part { Grid, Asteroids, Comets, Dwarfs, Moons, Planets, Selected, Mission, Middle, Worlds }
+/// <summary>What a line or a layer of dots belongs to. They are painted in this order: the craft's path over the orbits.</summary>
+internal enum Part { Grid, Asteroids, Comets, Dwarfs, Moons, Planets, Worlds, Selected, Mission, Middle }
 
 /// <summary>
 /// Decides what is in the picture: which moons, orbits and dots show, where, and in which color, by the display options and by where the camera is. All places are km from the body in the middle, so that
@@ -483,7 +483,7 @@ internal sealed class SceneContent : IScene
         {
             if (WorldOf(MissionWorlds[k]) is not (Asteroid or Comet or DwarfPlanet) || WorldOf(MissionWorlds[k]) is not { } world || (IsSelectedOrbitShown && world.Id == Selected!.Id)) continue;
             if (world is DwarfPlanet && _options.ShowDwarfPlanets && _options.ShowDwarfPlanetOrbits) continue; // it has its line
-            KeepAround(Id(Part.Worlds, k), world, 720, sun, world is DwarfPlanet ? Palette.DwarfOrbit : Palette.SmallBodyLabel.Dim(0.85), 1.2, exactly: true); // in the color of its name, to be seen among thousands of dots
+            KeepAround(Id(Part.Worlds, k), world, 720, sun, world is DwarfPlanet ? Palette.DwarfOrbit : Palette.SmallBodyLabel.Dim(0.85), 1.2, exactly: (At(world) - Camera.EyeKm).Length < 0.1 * AuKm); // in the color of its name, to be seen among thousands of dots
         }
         if (IsSelectedOrbitShown) KeepAround(Id(Part.Selected, 0), Selected!, 720, Selected!.Parent is null ? sun : At(Selected.Parent), Palette.Selection, 1.6, exactly: true);
 

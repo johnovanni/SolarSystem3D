@@ -78,6 +78,28 @@ public class ControllerTests
 
     // ------------------------------------------------------------------ during a mission
 
+    /// <summary>A mission switches on the orbits of the small worlds that it goes to, under its own path, and takes them away again (SS-078).</summary>
+    [Fact]
+    public void AMissionShowsTheOrbitsOfItsWorlds()
+    {
+        var (vm, scene, to) = Load();
+        int[] Orbits() { to.Frame(TimeSpan.FromSeconds(0.05)); return [.. scene.Layers.Lines.Keys.Where(k => SceneContent.PartOf(k) == Part.Worlds)]; }
+        Assert.Empty(Orbits());
+        vm.Missions.StartCommand.Execute(MissionCatalog.All.Single(m => m.Id == "near"));
+        vm.Clock.IsRunning = false;
+        foreach (var view in new[] { vm.Missions.RideAlongCommand, vm.Missions.WholePathCommand })
+        {
+            view.Execute(null);
+            Wait(to, 3);
+            Assert.Equal(["20000253", "20000433"], scene.MissionWorlds.Where(id => id.Length == 8).Order()); // Mathilde and Eros
+            Assert.Equal(2, Orbits().Length);
+            Assert.True(Orbits().Max() < scene.Layers.Lines.Keys.Where(k => SceneContent.PartOf(k) == Part.Mission).Min()); // drawn in this order
+        }
+        vm.Missions.LeaveCommand.Execute(null);
+        Wait(to, 1);
+        Assert.Empty(Orbits());
+    }
+
     private static readonly Mission Voyager1 = MissionCatalog.All.Single(m => m.Id == "voyager-1");
 
     /// <summary>"Download latest" and "Use built-in snapshot" put other asteroids and comets in place of those there are. The craft stays in the middle, and the ride goes on past the next event.</summary>

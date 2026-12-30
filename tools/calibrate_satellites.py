@@ -45,6 +45,7 @@ log = open('calibrate.log','w',encoding='utf8')
 samples_log = open('samples.log','w',encoding='utf8')
 for idx, c in enumerate(rows):
     outer = calibrated and 'fit_outer_moons' in comment and c[0] != '301' and (c[3] == 'ecliptic' or float(c[9]) > 90 or c[0] in ('902', '903', '904', '905'))
+    if outer and c[0] in only: print(c[2], 'is left as it is: fit_outer_moons.py fits it.')
     if (only and c[0] not in only) or outer:
         out.append(lines[idx + 2])
         continue

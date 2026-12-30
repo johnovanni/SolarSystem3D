@@ -74,9 +74,10 @@ public sealed class KeplerOrbit : IOrbitModel
     /// <param name="apsisPeriodYears">The time in which the long axis goes round once in the plane of the orbit (0 or NaN = never). Negative: it turns against the moon's motion, as that of Hyperion.</param>
     /// <param name="nodePeriodYears">The time in which the node goes round once, against the moon's motion (0 or NaN = never). Negative: with it.</param>
     /// <param name="meanAnomalyRateDegPerDay">Mean-anomaly rate calibrated against JPL Horizons, if available.</param>
+    /// <param name="source">Where the figures come from, for the user, if not from JPL's table.</param>
     public static KeplerOrbit ForSatellite(double aKm, double e, double argPeriDeg, double meanAnomalyDeg, double iDeg,
                                            double nodeDeg, double periodDays, double apsisPeriodYears, double nodePeriodYears,
-                                           double epochJd, Matrix3d frame, string planeName, double? meanAnomalyRateDegPerDay = null)
+                                           double epochJd, Matrix3d frame, string planeName, double? meanAnomalyRateDegPerDay = null, string? source = null)
     {
         const double d = Frames.Deg;
         double aAu = aKm / AuKm;
@@ -89,8 +90,8 @@ public sealed class KeplerOrbit : IOrbitModel
         double sqrtGm = n * Math.Pow(aAu, 1.5);
         return new KeplerOrbit(aAu * (1 - e), e, iDeg * d, nodeDeg * d, argPeriDeg * d, epochJd, meanAnomalyDeg * d, n,
                                nodeRate, apsisRate, sqrtGm, frame, planeName,
-                               meanAnomalyRateDegPerDay.HasValue ? "JPL mean satellite elements, phase calibrated to JPL Horizons"
-                                                                  : "JPL mean satellite elements");
+                               source ?? (meanAnomalyRateDegPerDay.HasValue ? "JPL mean satellite elements, phase calibrated to JPL Horizons"
+                                                                  : "JPL mean satellite elements"));
     }
 
     /// <summary>The time for one turn as seen against the stars. On an orbit that goes round backward, a node that moves forward comes to meet the body.</summary>

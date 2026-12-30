@@ -164,6 +164,10 @@ public class HalleyTests(ITestOutputHelper output)
             double worst = own.Max(p => line.Zip(line.Skip(1)).Min(s => FromSegment(p, s.First, s.Second)));
             output.WriteLine($"{worst:F3} AU from the line in Explore, nearest to the Sun {line.Min(p => p.Length):F3} AU, longest piece {line.Zip(line.Skip(1)).Max(s => (s.First - s.Second).Length):F1} AU");
             Assert.InRange(worst, 0, 0.06);
+            // The line that is drawn is the ellipse of the date: it closes at the far end, and the comet is on it.
+            var drawn = OrbitLine.Around(system.Body(Halley).Orbit!, when, 720);
+            Assert.InRange((drawn[0] - drawn[^1]).Length, 0, 1e-3);
+            Assert.InRange(drawn.Min(p => (p - system.Body(Halley).Orbit!.PositionAt(when)).Length), 0, 1e-9);
         }
         static double FromSegment(Vector3d p, Vector3d a, Vector3d b)
         {

@@ -132,6 +132,7 @@ public class SceneContentTests
 
     // ------------------------------------------------------------------ the same as in the app for Windows
 
+    /// <summary>The lists are those of version 1.8.1, except for the outer moons: since SS-010 those are where JPL has them, and others of them are in view.</summary>
     [Fact]
     public void TheMoonsInViewAreThoseOfTheOldApp()
     {

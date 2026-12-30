@@ -75,11 +75,15 @@ public static class CatalogReader
             // Prefer the phase and rate calibrated against JPL Horizons (see tools/calibrate_satellites.py).
             double mFit = Num(row, "M_fit_deg"), nFit = Num(row, "n_fit_deg_d");
             bool calibrated = !double.IsNaN(mFit) && !double.IsNaN(nFit);
+            // The figures of the outer moons and of Pluto's small ones are those of tools/fit_outer_moons.py.
+            bool isSmallPlutos = parent.Id == "999" && id != "901";
+            string? source = !calibrated || !(isSmallPlutos || Num(row, "i_deg", 0) > 90 || frameName.Equals("ecliptic", StringComparison.OrdinalIgnoreCase)) ? null
+                : "Fitted to JPL Horizons, 1950 to 2050" + (isSmallPlutos ? ", about the common center of Pluto and Charon" : "");
             var own = KeplerOrbit.ForSatellite(a, Num(row, "e", 0), Num(row, "w_deg", 0), calibrated ? mFit : Num(row, "M_deg", 0),
                 Num(row, "i_deg", 0), Num(row, "node_deg", 0), period, Num(row, "Papsis_yr", 0), Num(row, "Pnode_yr", 0),
-                Num(row, "epoch_jd", AstroTime.J2000), frame, planeName, calibrated ? nFit : null);
+                Num(row, "epoch_jd", AstroTime.J2000), frame, planeName, calibrated ? nFit : null, source);
             // Pluto's small moons go round Pluto and Charon together (SS-061). Charon comes before them in the table.
-            IOrbitModel orbit = parent.Id == "999" && id != "901" ? new PairMoonOrbit(own, list.First(m => m.Id == "901").Orbit!) : own;
+            IOrbitModel orbit = isSmallPlutos ? new PairMoonOrbit(own, list.First(m => m.Id == "901").Orbit!) : own;
             // The moons the Voyagers passed are where JPL has them during the flybys.
             if (int.TryParse(id, NumberStyles.None, Inv, out int naifId) && PathData.Default.Contains(naifId))
                 orbit = new FlybyMoonOrbit(PathData.Default.Track(naifId), orbit, MoonPull.On(parent.Name, naifId));

@@ -347,11 +347,9 @@ public class AsIn181Tests(ITestOutputHelper output)
         for (int k = 0; k < 80; k++) { Pictures(window, 1, 0.1); Screen.Tick(); }
         Assert.Equal("", missions.NamesNote); // not asked for
         window.Vm.Display.LabelFeatures = true;
-        for (int k = 0; k < 40; k++) { Pictures(window, 1); Screen.Tick(); }
         var known = FeatureNames.Load(file).Select(f => f.Name).ToHashSet();
-        string first = missions.NamesNote;
-        Assert.StartsWith($"None of the names on {world} is in view. The nearest is ", first);
-        Assert.Contains(first[(first.LastIndexOf(" is ", StringComparison.Ordinal) + 4)..^1], known);
+        // The clock also goes on by the time that a picture really takes, so how far down the craft is after so many of them depends on the computer. Therefore no single moment is looked at, but the whole way.
+        var notes = new HashSet<string>();
         int changes = 0, neither = 0, longest = 0;
         for (int k = 0; k < 600; k++)
         {
@@ -359,6 +357,7 @@ public class AsIn181Tests(ITestOutputHelper output)
             Pictures(window, 1, 0.1);
             Screen.Tick();
             if (missions.NamesNote != before) changes++;
+            if (missions.NamesNote != "") notes.Add(missions.NamesNote);
             bool named = Visible<NameLayer>(window).Single().Names.Any(n => known.Contains(n.Text));
             Assert.False(named && missions.NamesNote != "", $"a name and \"{missions.NamesNote}\"");
             neither = named || missions.NamesNote != "" ? 0 : neither + 1;
@@ -367,6 +366,12 @@ public class AsIn181Tests(ITestOutputHelper output)
         output.WriteLine($"{changes} changes in a minute, neither for at most {longest / 10.0} s");
         Assert.True(longest <= 14, $"for {longest / 10.0} s neither a name nor a word");
         Assert.InRange(changes, 0, 12);
+        Assert.NotEmpty(notes);
+        Assert.All(notes, note =>
+        {
+            Assert.StartsWith($"None of the names on {world} is in view. The nearest is ", note);
+            Assert.Contains(note[(note.LastIndexOf(" is ", StringComparison.Ordinal) + 4)..^1], known);
+        });
         window.Close();
     });
 

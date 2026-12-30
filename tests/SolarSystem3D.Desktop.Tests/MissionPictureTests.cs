@@ -209,11 +209,40 @@ public class MissionPictureTests
         Assert.Empty(scene.MissionWorlds);
 
         List<LineLayer> Orbits() => [.. scene.Layers.Lines.Where(l => SceneContent.PartOf(l.Key) == Part.Worlds).Select(l => l.Value)];
-        static double Off(Vector3d p, Vector3d a, Vector3d b)
+    }
+
+    /// <summary>
+    /// The orbit of a world that is far away is not worked out for every picture: in Galileo's cruise that took more time than all the rest. Meanwhile the world stays on its line, and near the craft it is made for each date.
+    /// </summary>
+    [Fact]
+    public void TheOrbitOfAWorldFarAwayIsKeptForAWhile()
+    {
+        var (scene, _, _) = Show("galileo", "1990-06-01T00:00:00Z", 5000);
+        scene.MissionWorlds = ["20000951"]; // Gaspra
+        var gaspra = scene.WorldOf("20000951")!;
+        IReadOnlyList<Vector3d> At(double jd) { scene.Update(jd); return scene.Layers.Lines.Single(l => SceneContent.PartOf(l.Key) == Part.Worlds).Value.Km; }
+        double start = scene.JdTT;
+        var line = At(start);
+        Assert.Same(line, At(start + 1.0 / 24));
+        for (double days = 0; days < 30; days += 0.7)
         {
-            var way = b - a;
-            return (p - (a + way * Math.Clamp(Vector3d.Dot(p - a, way) / Vector3d.Dot(way, way), 0, 1))).Length;
+            line = At(start + days);
+            gaspra.UpdatePosition(scene.JdTT);
+            var at = gaspra.Position * 149_597_870.7;
+            double off = Enumerable.Range(0, line.Count - 1).Min(k => Off(at, line[k], line[k + 1])), far = (scene.At(gaspra) - scene.Camera.EyeKm).Length;
+            Assert.True(off < 1e-5 * far, $"after {days:F1} days {off:#,0} km from its line, seen from {far:#,0} km");
         }
+        var (near, _, _) = Show("galileo", "1991-10-29T20:00:00Z", 5000);
+        (scene, start) = (near, near.JdTT);
+        scene.MissionWorlds = ["20000951"];
+        line = At(start);
+        Assert.NotSame(line, At(start + 1.0 / 1440));
+    }
+
+    private static double Off(Vector3d p, Vector3d a, Vector3d b)
+    {
+        var way = b - a;
+        return (p - (a + way * Math.Clamp(Vector3d.Dot(p - a, way) / Vector3d.Dot(way, way), 0, 1))).Length;
     }
 
     /// <summary>As the graphics card gets it, 30 AU from the Sun: the path does not tremble about the craft while time goes by.</summary>

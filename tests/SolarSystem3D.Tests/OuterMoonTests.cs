@@ -55,6 +55,12 @@ public class OuterMoonTests(ITestOutputHelper output)
         Assert.All(off, o => Assert.True(o.Value.Max() < 1.5, $"{o.Key}: {o.Value.Max():0.00} degrees"));
     }
 
+    /// <summary>The panel says where a moon's figures come from: JPL's table, or our own fit to JPL's places.</summary>
+    [Theory]
+    [InlineData("813", "Fitted to JPL Horizons, 1950 to 2050"), InlineData("609", "Fitted to JPL Horizons, 1950 to 2050"), InlineData("606", "JPL mean satellite elements, phase calibrated to JPL Horizons")]
+    [InlineData("902", "Fitted to JPL Horizons, 1950 to 2050, about the common center of Pluto and Charon")]
+    public void TheSourceOfTheFiguresIsNamed(string id, string source) => Assert.EndsWith(source, System.Value.Moons.Single(m => m.Id == id).Orbit!.Describe(J).Source);
+
     /// <summary>
     /// The Sun turns the long axis of an outer moon's orbit onward, whichever way the moon goes round, and its node against the moon's motion. Checked with an orbit made up for it.
     /// </summary>

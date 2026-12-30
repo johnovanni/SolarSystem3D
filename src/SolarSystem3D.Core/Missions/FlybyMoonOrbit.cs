@@ -55,10 +55,17 @@ public sealed class FlybyMoonOrbit : IOrbitModel
 
     /// <summary>
     /// The orbit that a moon is on at a date, while the track counts: the place after a part of a turn from where it is then. Between JPL's orbit and the own model's it glides as the moon does, so the moon is always on it.
-    /// While the own model holds, it is that one's; null for an asteroid.
+    /// While the own model holds, it is that one's; null for an asteroid. For Halley's Comet it is JPL's path, closed by the ellipse of the date.
     /// </summary>
     internal Func<double, Vector3d>? LineAt(double jdTT)
     {
+        // Halley's Comet on its mission: beyond the track the ellipse of the date all round, so that the line closes.
+        if (_outside is ChangingOrbit changing)
+        {
+            var ellipse = changing.At(jdTT);
+            double turn = ellipse.PeriodDays!.Value;
+            return part => Place(jdTT + turn * part, Weight(jdTT + turn * part), ellipse);
+        }
         double weight = Weight(jdTT);
         if (!(weight > 0)) return OwnLineAt(jdTT);
         if (_pull is null || PeriodDays is not double period) return null;
