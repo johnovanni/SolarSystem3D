@@ -1,10 +1,10 @@
-"""Fits the orbits of Mimas, Tethys and Titan to JPL Horizons, 1950 to 2050, and writes them into satellites.tsv.
+"""Fits the orbits of Io, Europa, Mimas, Tethys and Titan to JPL Horizons, 1950 to 2050, and writes them into satellites.tsv.
 
-  python tools/fit_swinging_moons.py src/SolarSystem3D.Core/Data/Embedded/satellites.tsv
+  python tools/fit_swinging_moons.py src/SolarSystem3D.Core/Data/Embedded/satellites.tsv [Horizons ids, or all]
 
 Mimas and Tethys pull at each other (two turns of Tethys take as long as four of Mimas), and each swings slowly ahead of its even motion and behind it: Mimas by some 44 degrees in about 70 years. So these two
 get three more figures: swing_deg, swing_yr and swing_phase_deg, for a mean anomaly of M + n t + swing sin(phase + 360 t / swing_yr). For Titan JPL's table has the long axis of the orbit in another direction
-than Horizons has it, and it is only fitted anew. The model is that of KeplerOrbit.ForSatellite; the plane that JPL's table gives stays. Needs numpy and the internet.
+than Horizons has it, and it is only fitted anew. Io and Europa pull at each other and at Ganymede in step, which turns the long axes of their orbits backward; JPL's table gives only how long a turn takes. The model is that of KeplerOrbit.ForSatellite; the plane that JPL's table gives stays. Needs numpy and the internet.
 """
 import json, sys, urllib.parse, urllib.request
 import numpy as np
@@ -12,12 +12,12 @@ from fit_outer_moons import D, TAU, at, frame
 
 AU = 149597870.7
 YEAR = 365.25
-SWINGS = {'601': (-43.6, 70.6), '603': (2.1, 70.6), '606': None}
+SWINGS = {'501': None, '502': None, '601': (-43.6, 70.6), '603': (2.1, 70.6), '606': None}
 NEW = ['swing_deg', 'swing_yr', 'swing_phase_deg']
 
 
 def places(moon):
-    q = {'format': 'json', 'COMMAND': f"'{moon}'", 'OBJ_DATA': 'NO', 'EPHEM_TYPE': 'VECTORS', 'CENTER': "'500@699'", 'REF_PLANE': 'ECLIPTIC', 'START_TIME': '1950-01-01', 'STOP_TIME': '2050-01-01',
+    q = {'format': 'json', 'COMMAND': f"'{moon}'", 'OBJ_DATA': 'NO', 'EPHEM_TYPE': 'VECTORS', 'CENTER': f"'500@{moon[0]}99'", 'REF_PLANE': 'ECLIPTIC', 'START_TIME': '1950-01-01', 'STOP_TIME': '2050-01-01',
          'STEP_SIZE': '1201', 'VEC_TABLE': '1', 'OUT_UNITS': 'AU-D', 'CSV_FORMAT': 'YES'}
     request = urllib.request.Request('https://ssd.jpl.nasa.gov/api/horizons.api?' + urllib.parse.urlencode(q), headers={'User-Agent': 'SolarSystem3D-tools'})
     text = json.load(urllib.request.urlopen(request, timeout=60))['result']
@@ -40,7 +40,7 @@ def fit(p, dt, x):
         A, b = J.T @ J, J.T @ miss
         step = -np.linalg.solve(A + damping * np.diag(np.diag(A)), b) * size
         new = (model(p + step, dt) - x).ravel()
-        if new @ new < miss @ miss:
+        if new @ new < miss @ miss and abs((p + step)[0] / size[0] - 1) < 0.1 and abs((p + step)[1]) < 0.2:  # not off to an orbit that is none of this moon's
             done = miss @ miss - new @ new < 1e-12 * (miss @ miss)
             p, miss, damping = p + step, new, max(damping / 5, 1e-12)
             if done: break
@@ -50,27 +50,30 @@ def fit(p, dt, x):
     return p
 
 
-def main(path):
+def main(path, only):
     text = open(path, encoding='utf8', newline='').read()
     end = '\r\n' if '\r\n' in text else '\n'
     lines = text.rstrip('\r\n').split(end)
     header = lines[1].split('\t')
     if 'swing_deg' not in header: header += NEW
     lines[1] = '\t'.join(header)
-    if 'fit_swinging_moons' not in lines[0]: lines[0] += '; Mimas, Tethys and Titan fitted by tools/fit_swinging_moons.py'
+    said = '; Io, Europa, Mimas, Tethys and Titan fitted by tools/fit_swinging_moons.py'
+    if said not in lines[0]: lines[0] = lines[0].split('; Mimas, Tethys and Titan fitted')[0] + said
     for k, line in enumerate(lines[2:], 2):
         moon = line.split('\t')[0]
-        if moon not in SWINGS: continue
+        if moon not in (only or SWINGS): continue
         r = dict(zip(header, line.split('\t')))
         jd, x = places(moon)
         dt = jd - float(r['epoch_jd'])
         x = x @ frame(float(r['pole_ra']), float(r['pole_dec']))
         g = lambda name: float(r[name])
-        start = [g('a_km') / AU, max(g('e'), 1e-3), max(g('i_deg'), 0.05) * D, g('node_deg') * D, g('w_deg') * D, g('M_fit_deg') * D, g('n_fit_deg_d') * D, -TAU / (g('Pnode_yr') * YEAR), TAU / (g('Papsis_yr') * YEAR) if g('Papsis_yr') else 0]
+        start = [g('a_km') / AU, max(g('e'), 1e-3), max(g('i_deg'), 0.05) * D, g('node_deg') * D, g('w_deg') * D, g('M_fit_deg') * D, g('n_fit_deg_d') * D, -TAU / ((g('Pnode_yr') or 7.4) * YEAR), TAU / (g('Papsis_yr') * YEAR) if g('Papsis_yr') else 0]
         best = None
-        for direction in np.arange(0, 360, 90) * D:  # the long axis from four directions, and the swing from four phases
-            for phase in np.arange(0, 360, 90) * D if SWINGS[moon] else [0]:
+        for direction in np.arange(0, 360, 90) * D:  # the long axis from four directions, the swing from four phases, and the axis turning either way
+            for phase, turns in [(ph, 1) for ph in np.arange(0, 360, 90) * D] if SWINGS[moon] else [(0, 1), (0, -1)]:
                 p = list(start)
+                p[8], p[6] = p[8] * turns, p[6] + p[8] * (1 - turns)
+                if not g('Pnode_yr'): p[8] -= p[7]  # the axis is counted from the node, which stood still in the table
                 p[4], p[5] = p[4] + direction, p[5] - direction
                 if SWINGS[moon]:
                     amount, years = SWINGS[moon]
@@ -101,4 +104,4 @@ def main(path):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2:])

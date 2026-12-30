@@ -71,6 +71,22 @@ public class EphemerisAccuracyTests
         Check(name, System.Value.Find(name)!.RelativePositionAt(jd), new Vector3d(x, y, z), maxAngle, maxRelDistance: 0.006);
 
     /// <summary>
+    /// Io, Europa and Ganymede pull at one another in step, which turns the long axes of the orbits of Io and Europa backward. The app turned them forward, and Europa was up to 4 degrees off (SS-085).
+    /// JPL Horizons, from Jupiter, J2000 ecliptic, AU, 1951, 1984, 2016 and 2049 (fetched 2026-12-30).
+    /// </summary>
+    [Theory]
+    [InlineData("Io", 2433829.91882, -1.607138057982E-03, -2.304391918343E-03, -1.050205584571E-04)]
+    [InlineData("Io", 2445994.78143, 9.857663608576E-04, -2.642032338080E-03, -8.030629120152E-05)]
+    [InlineData("Io", 2457520.98876, 2.728635909536E-03, -6.712247187608E-04, 1.633302433237E-05)]
+    [InlineData("Io", 2469472.96628, 5.615787483071E-04, -2.773044668359E-03, -9.291456149304E-05)]
+    [InlineData("Europa", 2433829.91882, 3.785393205269E-03, 2.331541026950E-03, 1.313635705040E-04)]
+    [InlineData("Europa", 2445994.78143, -2.248953201882E-03, -3.906949031172E-03, -2.012027717326E-04)]
+    [InlineData("Europa", 2457520.98876, -3.743648705736E-03, 2.401330496755E-03, 4.532836125488E-05)]
+    [InlineData("Europa", 2469472.96628, 4.299497853881E-03, 1.256636794607E-03, 1.402997305294E-04)]
+    public void IoAndEuropaMatchHorizonsForACentury(string name, double jd, double x, double y, double z) =>
+        Check(name, System.Value.Find(name)!.RelativePositionAt(jd), new Vector3d(x, y, z), maxAngleDeg: 0.15, maxRelDistance: 0.003);
+
+    /// <summary>
     /// The large moons keep one side toward their planet: longitude 0 of the map. Its place comes from the IAU's model of the spin and the planet's from our orbit, two sources that know nothing of each other,
     /// so a map that is turned, or an orbit that has drifted off, shows here. A moon on an orbit that is not round
     /// swings to and fro, by up to twice the eccentricity (3.3 degrees for Titan and Iapetus), and longitude 0 is set by a crater, which may lie some degrees from the middle of the side that faces the planet (Enceladus).

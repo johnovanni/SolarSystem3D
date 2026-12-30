@@ -1,10 +1,10 @@
-# JPL mean satellite elements (ssd.jpl.nasa.gov/sats/elem) calibrated to JPL Horizons + mean radii (sats/phys_par); irregular moons phased to 2026-11-10; mended by tools/mend_satellites.py; outer moons fitted by tools/fit_outer_moons.py; Mimas, Tethys and Titan fitted by tools/fit_swinging_moons.py
+# JPL mean satellite elements (ssd.jpl.nasa.gov/sats/elem) calibrated to JPL Horizons + mean radii (sats/phys_par); irregular moons phased to 2026-11-10; mended by tools/mend_satellites.py; outer moons fitted by tools/fit_outer_moons.py; Io, Europa, Mimas, Tethys and Titan fitted by tools/fit_swinging_moons.py
 id	planet	name	frame	epoch_jd	a_km	e	w_deg	M_deg	i_deg	node_deg	P_days	Papsis_yr	Pnode_yr	pole_ra	pole_dec	radius_km	M_fit_deg	n_fit_deg_d	swing_deg	swing_yr	swing_phase_deg
 301	Earth	Moon	ecliptic	2451545.00000	384400.	0.0554	318.15	135.27	5.16	125.08	27.322	5.997	18.600			1737.4		
 401	Mars	Phobos	Laplace	2451545.00000	9375.	0.015	216.3	189.7	1.1	169.2	0.3187	1.1	2.3	317.7	52.9	11.08	189.81842	1128.377366720
 402	Mars	Deimos	Laplace	2451545.00000	23457.	0.000	0.0	205.0	1.8	54.3	1.2625	0.0	56.2	316.6	53.5	6.2	205.11878	285.179442324
-501	Jupiter	Io	Laplace	2451545.00000	421800.	0.004	49.1	330.9	0.0	0.0	1.762732	1.333	0.000	268.1	64.5	1821.49	330.74043	202.749623363
-502	Jupiter	Europa	Laplace	2451545.00000	671100.	0.009	45.0	345.4	0.5	184.0	3.525463	1.394	30.202	268.1	64.5	1560.8	345.59991	100.700189913
+501	Jupiter	Io	Laplace	2451545.00000	421766.	0.00413	148.90	330.9	0.035	260.13	1.762732	-1.6245899	7.4209320	268.1	64.5	1821.49	330.88235	204.228467757
+502	Jupiter	Europa	Laplace	2451545.00000	671061.	0.00930	45.33	345.4	0.463	183.69	3.525463	-1.3943665	30.1900712	268.1	64.5	1560.8	345.44384	102.114234823
 503	Jupiter	Ganymede	Laplace	2451545.00000	1070400.	0.001	198.3	324.8	0.2	58.5	7.155588	68.301	137.812	268.2	64.6	2631.2	324.80941	50.310317818
 504	Jupiter	Callisto	Laplace	2451545.00000	1882700.	0.007	43.8	87.4	0.3	309.1	16.690440	277.921	577.264	268.7	64.8	2410.3	87.49910	21.569229874
 505	Jupiter	Amalthea	Laplace	2451545.00000	181400.	0.003	180.1	310.6	0.4	282.9	0.499918	0.196	0.393	268.1	64.5	83.5	310.50671	720.111014881
