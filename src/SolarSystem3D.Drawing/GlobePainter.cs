@@ -27,12 +27,14 @@ public sealed record Globe(Vector3d Km, double RadiusKm, double PolarRatio, Matr
     public double LineWidth { get; init; }
     /// <summary>How much of the air of the Earth it has, from 0 to 1. One globe at most.</summary>
     public double Air { get; init; }
+    /// <summary>What takes the sunlight from places on it, or null.</summary>
+    public Shading? Shading { get; init; }
 }
 
 /// <summary>Globes with their maps. They hide what is behind them: paint them before lines and dots.</summary>
 public sealed class GlobePainter : IPainter
 {
-    [StructLayout(LayoutKind.Sequential)] private struct GlobeNumbers { public Vector4 Center, AxisX, AxisY, AxisZ, Eye, Sun, Color, Line; }
+    [StructLayout(LayoutKind.Sequential)] private struct GlobeNumbers { public Vector4 Center, AxisX, AxisY, AxisZ, Eye, Sun, Color, Line, SunAt, Shades; }
 
     /// <summary>The maps, which other painters can use too.</summary>
     internal CardMaps Maps { get; }
@@ -47,11 +49,16 @@ public sealed class GlobePainter : IPainter
     private int _room;
     private Globe[] _globes = [];
     private Vector3d? _light;
+    private readonly ShadesOnCard _shades;
+    private readonly RingShadeOnCard _ringed;
+
+    /// <summary>How often a measured profile of rings was summed up, for the tests.</summary>
+    internal int RingSumsMade => _ringed.SumsMade;
 
     public GlobePainter(GraphicsCard card)
     {
-        _card = card;
-        using var shader = card.MakeShader("common", "globe");
+        (_card, _shades, _ringed) = (card, new(card), new(card));
+        using var shader = card.MakeShader("common", "shade", "globe");
         _pipeline = card.MakePipeline(shader, "vertex", "fragment", over: false, CompareFunction.Greater, writesDepth: true);
         _smoothly = card.MakeSampler(goesRound: true, sharpness: 16);
         Maps = new(card);
@@ -92,6 +99,8 @@ public sealed class GlobePainter : IPainter
         var seen = new List<(int Number, CardMap Map, int Corners, bool InAir)>();
         const double airEdge = 1 + EarthAir.ThickKm / EarthAir.RadiusKm;
         bool hasAir = false;
+        _shades.Begin();
+        _ringed.Begin();
         for (int k = 0; k < _globes.Length; k++)
         {
             var g = _globes[k];
@@ -100,11 +109,15 @@ public sealed class GlobePainter : IPainter
             if (!(eye.Length > 1.000001) || !frame.Camera.Sees(g.Km, g.RadiusKm * (g.Air > 0 ? airEdge : 1))) continue;
             var (round, outward) = Pieces(eye.Length, frame.Camera);
             var sun = _light is { } light ? Round(g, (light - g.Km).Normalized()) : Vector3d.Zero;
+            Vector3d Own(Vector3d v) => g.Turn.Transpose() * v;
+            var shading = g.Glows || _light is null ? null : g.Shading;
+            var (first, count, sunAt) = _shades.Add(shading, Own);
             numbers[k] = new()
             {
                 Center = ViewCamera.To4(g.Km - frame.Camera.EyeKm, g.Glows ? 1 : 0), AxisX = ViewCamera.To4(g.Turn * new Vector3d(g.RadiusKm, 0, 0), g.PolarRatio),
                 AxisY = ViewCamera.To4(g.Turn * new Vector3d(0, g.RadiusKm, 0), MapPicture.Decode(g.Night)), AxisZ = ViewCamera.To4(g.Turn * new Vector3d(0, 0, g.RadiusKm * g.PolarRatio), g.Glows ? g.MapPart : g.Air),
                 Eye = ViewCamera.To4(eye, round), Sun = ViewCamera.To4(sun, outward), Color = Value(g.Color, map == Maps.None ? 0 : g.MapPart), Line = Value(g.LineColor, g.Glows || _light is null ? 0 : g.LineWidth),
+                SunAt = sunAt, Shades = new(first, count, _ringed.Add(shading, Own), 0),
             };
             bool inAir = g.Air > 0 && !g.Glows && !hasAir;
             if (inAir) Air.Begin(frame, k, eye, sun);
@@ -113,15 +126,21 @@ public sealed class GlobePainter : IPainter
         }
         if (seen.Count == 0) return;
         _card.Write<GlobeNumbers>(_data!, numbers);
+        if (_shades.Send() | _ringed.Send())
+        {
+            Maps.ForgetGroups();
+            Air.ForgetGlobes();
+            Air.Shades = _shades.Data;
+        }
         foreach (var (number, map, corners, inAir) in seen)
         {
             if (inAir)
             {
-                map.GroupInAir ??= _card.MakeGroup(Air.Ground, [(0, _card.Scene), (1, _data!), (2, map.View), (3, _smoothly), .. Air.ForGround]);
+                map.GroupInAir ??= _card.MakeGroup(Air.Ground, [(0, _card.Scene), (1, _data!), (2, map.View), (3, _smoothly), (11, _shades.Data), .. Air.ForGround]);
                 frame.Paint(Air.Ground, map.GroupInAir, corners, 1, number);
                 continue;
             }
-            map.Group ??= _card.MakeGroup(_pipeline, (0, _card.Scene), (1, _data!), (2, map.View), (3, _smoothly));
+            map.Group ??= _card.MakeGroup(_pipeline, (0, _card.Scene), (1, _data!), (2, map.View), (3, _smoothly), (11, _shades.Data), (12, _ringed.Data));
             frame.Paint(_pipeline, map.Group, corners, 1, number);
         }
     }
@@ -150,6 +169,8 @@ public sealed class GlobePainter : IPainter
         Maps.Dispose();
         Air.Dispose();
         _data?.Dispose();
+        _shades.Dispose();
+        _ringed.Dispose();
         _smoothly.Dispose();
         _pipeline.Dispose();
     }

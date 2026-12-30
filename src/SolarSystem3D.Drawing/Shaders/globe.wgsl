@@ -9,10 +9,15 @@ struct Globe {
     sun : vec4f,    // the way to the Sun: as a unit vector in its own axes, z divided by the polar ratio; w: the pieces from the middle of the mesh to its edge
     color : vec4f,  // where there is no map; w: how much of the map is seen, 0 to 1
     line : vec4f,   // the color of the day/night line; w: its width in dots, or 0
+    sunAt : vec4f,  // where the Sun is, in its own axes and true radii; w: how large it is
+    shades : vec4f, // the first of its shades (shade.wgsl), how many, and where the numbers of the rings that shade it begin, or -1
 };
 @group(0) @binding(1) var<storage, read> globes : array<Globe>;
 @group(0) @binding(2) var map : texture_2d<f32>;
 @group(0) @binding(3) var smoothly : sampler;
+// For each planet with rings: how far in the measured ones begin, how many km a step, how many steps; how many narrow rings; the planet's radius; how much of the rings is there. Then for each narrow
+// ring eight numbers: its middle distance, eccentricity, least and greatest width, the way to where it is nearest, how much of the light it keeps. Then for each step how much is kept from there inward.
+@group(0) @binding(12) var<storage, read> ringed : array<f32>;
 
 struct Point {
     @builtin(position) at : vec4f,
@@ -41,6 +46,53 @@ fn square(n : vec3f) -> vec3f { return normalize(cross(select(vec3f(0.0, 0.0, 1.
     return p;
 }
 
+// How much of the Sun is seen from a place: past other bodies, and through the rings.
+fn openOver(g : Globe, n : vec3f, dot_ : f32) -> Open { return sunFrom(vec3f(n.xy, n.z * g.axisX.w), g.sunAt, u32(g.shades.x), u32(g.shades.y), dot_); }
+
+fn keptUpTo(at : u32, step : f32, last : f32) -> f32 {
+    let s = clamp(step, 0.0, last);
+    let k = min(floor(s), last - 1.0);
+    return mix(ringed[at + u32(k)], ringed[at + u32(k) + 1u], s - k);
+}
+fn throughRings(g : Globe, n : vec3f, dx : vec3f, dy : vec3f) -> f32 { // dx, dy: how n moves from dot to dot
+    if (g.shades.z < 0.0) { return 1.0; }
+    let o = u32(g.shades.z);
+    let polar = g.axisX.w;
+    let sun = normalize(g.sunAt.xyz);
+    let long = -n.z * polar / sun.z; // to the plane of the rings
+    if (long <= 0.0) { return 1.0; }
+    let radius = ringed[o + 4u];
+    let place = (n.xy + sun.xy * long) * radius;
+    let km = max(length(place), 1.0);
+    let outward = place / km;
+    // Outward, the mean is taken over what the dot covers there and over what the width of the Sun does.
+    let x = dot(dx.xy - sun.xy * (dx.z * polar / sun.z), outward) * radius;
+    let y = dot(dy.xy - sun.xy * (dy.z * polar / sun.z), outward) * radius;
+    let level = max(length(sun.xy), 1e-9);
+    let toward = dot(sun.xy, outward) / level;
+    let soft = 2.0 * g.sunAt.w / length(g.sunAt.xyz) * long * radius * length(vec2f(toward / sun.z, sqrt(max(1.0 - toward * toward, 0.0))));
+    let covers = max(length(vec3f(x, y, soft)), 1e-3);
+    var kept = 0.0;
+    let narrow = u32(ringed[o + 3u]);
+    for (var k = 0u; k < narrow; k++) {
+        let r = o + 6u + 8u * k;
+        let e = ringed[r + 1u];
+        let middle = ringed[r] * (1.0 - e * e) / (1.0 + e * dot(outward, vec2f(ringed[r + 4u], ringed[r + 5u])));
+        let width = mix(ringed[r + 2u], ringed[r + 3u], select(0.5, clamp((middle / ringed[r] - 1.0 + e) / (2.0 * e), 0.0, 1.0), e > 0.0));
+        let part = max(min(km + covers * 0.5, middle + width * 0.5) - max(km - covers * 0.5, middle - width * 0.5), 0.0) / covers;
+        kept = 1.0 - (1.0 - kept) * (1.0 - part * ringed[r + 6u]);
+    }
+    let last = ringed[o + 2u] - 1.0;
+    if (last > 0.0) {
+        let at = o + 6u + 8u * narrow;
+        let step = ringed[o + 1u];
+        let wide = max(covers / step, 0.05); // the sums are exact to a few ten thousandths of a step
+        let middle = (km - ringed[o]) / step;
+        kept = 1.0 - (1.0 - kept) * (1.0 - clamp((keptUpTo(at, middle + wide * 0.5, last) - keptUpTo(at, middle - wide * 0.5, last)) / wide, 0.0, 1.0));
+    }
+    return 1.0 - kept * ringed[o + 5u];
+}
+
 struct Ground { light : vec3f, high : f32, line : f32 }; // the color of the ground, the sine of the Sun's height, and how much of the dot the day/night line covers
 
 fn ground(g : Globe, place : vec3f) -> Ground {
@@ -64,7 +116,11 @@ fn ground(g : Globe, place : vec3f) -> Ground {
     let g = globes[p.i];
     let on = ground(g, p.place);
     let n = normalize(p.place);
+    let dx = dpdx(p.place);
+    let dy = dpdy(p.place);
+    var open = openOver(g, n, 0.5 * (length(dx) + length(dy)));
+    open.sun *= throughRings(g, n, dx, dy);
     let mu = clamp(dot(n, normalize(g.eye.xyz - n)), 0.0, 1.0);
-    let lit = select(g.axisY.w + (1.0 - g.axisY.w) * max(on.high, 0.0), mix(1.0, 0.3 + 0.93 * mu - 0.23 * mu * mu, g.axisZ.w), g.center.w > 0.5); // the Sun: LimbDarkening.Relative
+    let lit = select(lightWith(open, max(on.high, 0.0), on.high, g.axisY.w), vec3f(mix(1.0, 0.3 + 0.93 * mu - 0.23 * mu * mu, g.axisZ.w)), g.center.w > 0.5); // the Sun: LimbDarkening.Relative
     return vec4f(mix(toValue(on.light * lit), g.line.rgb, on.line), 1.0);
 }

@@ -2,6 +2,8 @@ struct Ball {
     center : vec4f, // from the eye, km; w: the radius
     toSun : vec4f,  // of length 1; w: 1 for a ball that glows by itself
     color : vec4f,  // w: the least size in dots
+    sunAt : vec4f,  // where the Sun is, in true radii; w: how large it is
+    shades : vec4f, // the first of its shades (shade.wgsl), and how many
 };
 @group(0) @binding(1) var<storage, read> balls : array<Ball>;
 const night = 0.0331048; // 0.2 on the screen
@@ -51,7 +53,8 @@ struct Painted { @location(0) color : vec4f, @builtin(frag_depth) depth : f32 };
     if (clip.w < scene.view.z) { discard; }
     out.depth = clamp(clip.z / clip.w, 0.0, 1.0);
     // The same light as on a globe (globe.wgsl), with the same night.
-    let light = mix(1.0, night + (1.0 - night) * max(dot(normal, b.toSun.xyz), 0.0), p.lit * (1.0 - b.toSun.w));
-    out.color = vec4f(select(toValue(toLight(b.color.rgb) * light), b.color.rgb, light >= 1.0), 1.0);
+    let high = dot(normal, b.toSun.xyz);
+    let light = mix(vec3f(1.0), lightWith(sunFrom(normal, b.sunAt, u32(b.shades.x), u32(b.shades.y), far / (scene.view.w * p.radius)), max(high, 0.0), high, night), p.lit * (1.0 - b.toSun.w));
+    out.color = vec4f(select(toValue(toLight(b.color.rgb) * light), b.color.rgb, light.g >= 1.0), 1.0);
     return out;
 }

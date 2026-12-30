@@ -36,7 +36,7 @@ public sealed class EarthAir : IPainter, IDisposable
     internal EarthAir(GraphicsCard card)
     {
         _card = card;
-        using var shader = card.MakeShader("common", "globe", "air");
+        using var shader = card.MakeShader("common", "shade", "globe", "air");
         _fill = card.MakeComputePipeline(shader, "fill");
         Ground = card.MakePipeline(shader, "vertex", "groundInAir", over: false, CompareFunction.Greater, writesDepth: true);
         _beside = card.MakePipeline(shader, "ring", "beside", over: true, CompareFunction.Greater, writesDepth: false);
@@ -97,18 +97,19 @@ public sealed class EarthAir : IPainter, IDisposable
     internal void ForgetGlobes() { _group?.Dispose(); _groupInside?.Dispose(); (_group, _groupInside) = (null, null); }
     internal Bound[] ForGround => [(4, _sky), (5, _toSunView), (6, _evenly), (7, _lightView), (8, _throughView)];
     internal Owned<Dawn.Buffer>? Globes { get; set; }
+    internal Owned<Dawn.Buffer>? Shades { get; set; }
 
     /// <summary>The air beside the ground, or all round an eye that is inside it.</summary>
     public void Draw(Frame frame)
     {
-        if (_number is not { } number || Globes is null) return;
+        if (_number is not { } number || Globes is null || Shades is null) return;
         if (_inside)
         {
-            _groupInside ??= _card.MakeGroup(_above, [(0, _card.Scene), (1, Globes), .. ForGround]);
+            _groupInside ??= _card.MakeGroup(_above, [(0, _card.Scene), (1, Globes), (11, Shades), .. ForGround]);
             frame.Paint(_above, _groupInside, 3, 1, number);
             return;
         }
-        _group ??= _card.MakeGroup(_beside, [(0, _card.Scene), (1, Globes), .. ForGround]);
+        _group ??= _card.MakeGroup(_beside, [(0, _card.Scene), (1, Globes), (11, Shades), .. ForGround]);
         frame.Paint(_beside, _group, 256 * 6, 1, number);
     }
 

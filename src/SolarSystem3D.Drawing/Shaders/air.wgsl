@@ -147,9 +147,10 @@ fn abovePlace(way : vec3f, part : f32) -> vec2f {
     let at = groundPlace(n);
     var a = Air(textureSampleLevel(airLight, evenly, at, 0.0).rgb, textureSampleLevel(airThrough, evenly, at, 0.0).rgb);
     if (sky.eye.w > 0.0) { a = airToGround(n * earth, i32(sky.eye.w)); }
-    let day = max(on.high, 0.0);
+    let open = openOver(g, n, 0.5 * (length(dpdx(p.place)) + length(dpdy(p.place)))).sun;
+    let day = max(on.high, 0.0) * open;
     let bare = on.light * (g.axisY.w + (1.0 - g.axisY.w) * day);
-    let inAir = (on.light * day * sunlight(0.0, on.high) * a.through + a.light) * bright + on.light * g.axisY.w;
+    let inAir = (on.light * day * sunlight(0.0, on.high) * a.through + a.light * open) * bright + on.light * g.axisY.w;
     return vec4f(mix(toValue(mix(bare, inAir, g.axisZ.w)) + grain(p.at), g.line.rgb, on.line), 1.0);
 }
 
@@ -181,6 +182,7 @@ fn abovePlace(way : vec3f, part : f32) -> vec2f {
     let at = skyPlace(near);
     var a = Air(textureSampleLevel(airLight, evenly, at, 0.0).rgb, textureSampleLevel(airThrough, evenly, at, 0.0).rgb);
     if (sky.eye.w > 0.0) { a = airBeside(near, way, i32(sky.eye.w)); }
+    a.light *= openOver(globes[p.i], normalize(near), 0.0).sun;
     return seen(a, p);
 }
 fn seen(a : Air, p : Point) -> vec4f {
@@ -205,5 +207,6 @@ fn seen(a : Air, p : Point) -> vec4f {
     let at = abovePlace(way, up.part);
     var a = Air(textureSampleLevel(airLight, evenly, at, 0.0).rgb, textureSampleLevel(airThrough, evenly, at, 0.0).rgb);
     if (sky.eye.w > 0.0) { a = airAbove(way, up.sine, i32(sky.eye.w)); }
+    a.light *= openOver(globes[p.i], normalize(sky.eye.xyz), 0.0).sun; // the air about the eye has the light of the ground under it
     return seen(a, p);
 }
