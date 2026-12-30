@@ -12,6 +12,11 @@
 
   Ends with exit code 1 if a test fails, if a part does not finish, or if a part runs no test at all.
 
+.PARAMETER Set
+  Full: every test. This is what counts before a merge and a release.
+  Quick: for daily work. Without the tests that go through all missions (each would take minutes), and without those with a limit in milliseconds or in memory.
+  Core: only the tests of the calculations and of the panels' texts, without limits in milliseconds. They need no window and no graphics card: GitHub runs them on Windows and on a Mac (.github/workflows/tests.yml).
+
 .PARAMETER MissionParts
   How many processes share the tests of the missions.
 
@@ -26,9 +31,13 @@
 
 .EXAMPLE
   pwsh tools/Run-Tests.ps1
+
+.EXAMPLE
+  pwsh tools/Run-Tests.ps1 -Set Quick
 #>
 [CmdletBinding()]
 param(
+    [ValidateSet('Full', 'Quick', 'Core')][string]$Set = 'Full',
     [ValidateRange(1, 16)][int]$MissionParts = 5,
     [ValidateRange(1, 16)][int]$WindowParts = 3,
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug',
@@ -38,13 +47,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$coreProject = Join-Path $root 'tests\SolarSystem3D.Tests\SolarSystem3D.Tests.csproj'
-$presentationProject = Join-Path $root 'tests\SolarSystem3D.Presentation.Tests\SolarSystem3D.Presentation.Tests.csproj'
-$drawingProject = Join-Path $root 'tests\SolarSystem3D.Drawing.Tests\SolarSystem3D.Drawing.Tests.csproj'
-$desktopProject = Join-Path $root 'tests\SolarSystem3D.Desktop.Tests\SolarSystem3D.Desktop.Tests.csproj'
-$missionProject = Join-Path $root 'tests\SolarSystem3D.Desktop.MissionTests\SolarSystem3D.Desktop.MissionTests.csproj'
+$coreProject = Join-Path $root 'tests/SolarSystem3D.Tests/SolarSystem3D.Tests.csproj'
+$presentationProject = Join-Path $root 'tests/SolarSystem3D.Presentation.Tests/SolarSystem3D.Presentation.Tests.csproj'
+$drawingProject = Join-Path $root 'tests/SolarSystem3D.Drawing.Tests/SolarSystem3D.Drawing.Tests.csproj'
+$desktopProject = Join-Path $root 'tests/SolarSystem3D.Desktop.Tests/SolarSystem3D.Desktop.Tests.csproj'
+$missionProject = Join-Path $root 'tests/SolarSystem3D.Desktop.MissionTests/SolarSystem3D.Desktop.MissionTests.csproj'
 $timesFile = Join-Path $PSScriptRoot 'test-times.csv'
-$results = Join-Path $root 'artifacts\tests' # not in git
+$results = Join-Path $root 'artifacts/tests' # not in git
 
 # Tests that run only when asked for.
 $coreFilter = 'Category!=Network'
@@ -68,7 +77,7 @@ $clock = [Diagnostics.Stopwatch]::StartNew()
 function Format-Time([double]$Seconds) { '{0}:{1:00}' -f [int][Math]::Floor($Seconds / 60), [int][Math]::Floor($Seconds % 60) }
 
 if (-not $NoBuild) {
-    foreach ($project in $coreProject, $presentationProject, $drawingProject, $desktopProject, $missionProject) {
+    foreach ($project in @($coreProject, $presentationProject) + $(if ($Set -ne 'Core') { $drawingProject, $desktopProject, $missionProject })) {
         dotnet build $project -c $Configuration --nologo -v quiet "-clp:ErrorsOnly;NoSummary"
         if ($LASTEXITCODE -ne 0) { Write-Host 'The build failed.' -ForegroundColor Red; exit 1 }
     }
@@ -108,6 +117,12 @@ function New-Parts($Name, $Project, [int]$Parts, $Turn, $Always) {
     }
 }
 
+# Go through all missions, for minutes: not in a quick run. Add new ones here.
+$long = if ($Set -ne 'Quick') { '' } else {
+    -join ('PlayedToItsEnd', 'NoDragTakesTheCameraUnderAnyGround', 'TheSameView', 'NearTheGroundThereIsANameOrASentence', 'AllMissionTextCanBeReadAndNothingCoversTheCraft', 'TheBarKeepsItsHeight',
+        'InTheWholePathNothingCoversTheCraft', 'CraftBehindTests.', 'GalileoSceneTests.', 'MissionSceneLandingTests.' | ForEach-Object { "&FullyQualifiedName!~$_" })
+}
+
 # With a limit in milliseconds or in memory: alone.
 $speed = 'FullyQualifiedName~SceneSpeedTests.'
 $memory = 'FullyQualifiedName~CardMemoryTests.'
@@ -115,8 +130,8 @@ $cardSpeed = 'FullyQualifiedName~CardSpeedTests.'
 $runs = @(
     New-Run 'core' $coreProject 1 ($coreFilter + -join ($timed | ForEach-Object { "&FullyQualifiedName!=$_" })) ''
     New-Run 'presentation' $presentationProject 1 $coreFilter ''
-    New-Parts 'missions' $missionProject $MissionParts 2 'FullyQualifiedName!~Stall&FullyQualifiedName!~AsQuickAsVoyagers'
-    New-Parts 'window' $desktopProject $WindowParts 2 ($speed -replace '~', '!~')
+    New-Parts 'missions' $missionProject $MissionParts 2 ('FullyQualifiedName!~Stall&FullyQualifiedName!~AsQuickAsVoyagers' + $long)
+    New-Parts 'window' $desktopProject $WindowParts 2 (($speed -replace '~', '!~') + $long)
     New-Run 'drawing' $drawingProject 2 (($memory, $cardSpeed -replace '~', '!~') -join '&')
     New-Run 'core, timed' $coreProject 3 (($timed | ForEach-Object { "FullyQualifiedName=$_" }) -join '|')
     New-Run 'scene, timed' $desktopProject 4 $speed
@@ -125,6 +140,10 @@ $runs = @(
     New-Run 'card, timed' $drawingProject 7 $cardSpeed
 )
 
+if ($Set -ne 'Full') {
+    if ($SaveTimes) { throw 'Only a full run can save the times.' }
+    $runs = @($runs | Where-Object { $_.Turn -le $(if ($Set -eq 'Core') { 1 } else { 2 }) })
+}
 if (Test-Path $results) { Remove-Item $results -Recurse -Force }
 $null = New-Item -ItemType Directory $results
 
@@ -173,7 +192,7 @@ function Start-Run($Run) {
 }
 
 try {
-    Write-Host 'Running the core tests, then those of the missions, the window and the drawing ...'
+    Write-Host $(if ($Set -eq 'Core') { 'Running the core tests ...' } else { 'Running the core tests, then those of the missions, the window and the drawing ...' })
     foreach ($turn in $runs.Turn | Sort-Object -Unique) {
         $waiting = @($runs | Where-Object Turn -eq $turn)
         foreach ($run in $waiting) { Start-Run $run }
@@ -188,7 +207,7 @@ try {
 finally {
     # After Ctrl+C: ends what this script started, with the processes that those started.
     foreach ($run in $runs) {
-        if ($run.PSObject.Properties['Process'] -and -not $run.Process.HasExited) { $null = taskkill /T /F /PID $run.Process.Id 2>&1 }
+        if ($run.PSObject.Properties['Process'] -and -not $run.Process.HasExited) { $run.Process.Kill($true) }
     }
 }
 

@@ -89,8 +89,10 @@ public class LandingsHereTests(ITestOutputHelper output)
     /// At every event of a mission, as near as the wheel goes: however the view is dragged, the camera stays above the ground of the world that the craft is at. At its launch Chang'e 3 was followed
     /// 1,700 km below the ground of Earth, as only the world of a landing was looked at.
     /// </summary>
-    [Theory, MemberData(nameof(Ids))]
-    public void NoDragTakesTheCameraUnderAnyGround(string id) => DragAtEveryEvent(id, 1);
+    [Theory, MemberData(nameof(MissionQuarters.Of), 0, MemberType = typeof(MissionQuarters))] public void NoDragTakesTheCameraUnderAnyGround1(string id) => DragAtEveryEvent(id, 1);
+    [Theory, MemberData(nameof(MissionQuarters.Of), 1, MemberType = typeof(MissionQuarters))] public void NoDragTakesTheCameraUnderAnyGround2(string id) => DragAtEveryEvent(id, 1);
+    [Theory, MemberData(nameof(MissionQuarters.Of), 2, MemberType = typeof(MissionQuarters))] public void NoDragTakesTheCameraUnderAnyGround3(string id) => DragAtEveryEvent(id, 1);
+    [Theory, MemberData(nameof(MissionQuarters.Of), 3, MemberType = typeof(MissionQuarters))] public void NoDragTakesTheCameraUnderAnyGround4(string id) => DragAtEveryEvent(id, 1);
 
     /// <summary>The same with planets drawn too large, where the craft itself is inside them. The view then rests, without trembling.</summary>
     [Theory]

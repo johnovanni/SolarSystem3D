@@ -13,9 +13,12 @@ public class ViewsOf181Tests
 {
     public static TheoryData<string> Missions { get { var ids = new TheoryData<string>(); foreach (var m in MissionCatalog.All) ids.Add(m.Id); return ids; } }
 
-    [Theory]
-    [MemberData(nameof(Missions))]
-    public void TheSameView(string id) => TestApp.OnUiThread(() =>
+    [Theory, MemberData(nameof(MissionQuarters.Of), 0, MemberType = typeof(MissionQuarters))] public void TheSameView1(string id) => Compare(id);
+    [Theory, MemberData(nameof(MissionQuarters.Of), 1, MemberType = typeof(MissionQuarters))] public void TheSameView2(string id) => Compare(id);
+    [Theory, MemberData(nameof(MissionQuarters.Of), 2, MemberType = typeof(MissionQuarters))] public void TheSameView3(string id) => Compare(id);
+    [Theory, MemberData(nameof(MissionQuarters.Of), 3, MemberType = typeof(MissionQuarters))] public void TheSameView4(string id) => Compare(id);
+
+    private static void Compare(string id) => TestApp.OnUiThread(() =>
     {
         var m = MissionCatalog.All.Single(x => x.Id == id);
         var s = new TestScene();

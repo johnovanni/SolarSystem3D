@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Tests SolarSystem3D-Setup.exe on a build computer: installs the latest released version, sees that an installer whose program cannot draw changes
+  Tests SolarSystem3D-Setup.exe on a build computer: installs a released version, sees that an installer whose program cannot draw changes
   nothing, upgrades with the new installer, checks every installed file, has the installed app draw three pictures, and uninstalls it.
 .NOTES
   It really installs and uninstalls the program, so it only runs on GitHub's build computers (release.yml), never on somebody's own.
@@ -10,7 +10,7 @@ param(
     [Parameter(Mandatory)] [string] $PublishDir,
     [Parameter(Mandatory)] [string] $Version,
     [Parameter(Mandatory)] [string] $PictureDir,
-    # The latest released version.
+    # The installer of a released version, to upgrade from.
     [string] $OldSetup,
     # An installer of the same program with a damaged webgpu_dawn.dll.
     [string] $DamagedSetup

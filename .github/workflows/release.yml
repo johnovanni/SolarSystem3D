@@ -48,11 +48,11 @@ jobs:
       id-token: write # OIDC sign-in to Azure for code signing
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -103,11 +103,7 @@ jobs:
         if: env.SIGN == 'true'
         shell: pwsh
         run: |
-          $bad = 'SolarSystem3D.App.exe', 'SolarSystem3D.App.dll', 'SolarSystem3D.Core.dll', 'SolarSystem3D.Presentation.dll', 'SolarSystem3D.Drawing.dll', 'AstroCore.dll', 'AstroCore.Ephemeris.dll', 'webgpu_dawn.dll' |
-            ForEach-Object { Get-AuthenticodeSignature "publish\$_" } |
-            Where-Object Status -ne 'Valid'
-          if ($bad) { $bad | Format-Table Path, Status, StatusMessage; throw 'Signature check failed.' }
-          (Get-AuthenticodeSignature publish\SolarSystem3D.App.exe).SignerCertificate.Subject
+          ./packaging/Test-Signatures.ps1 -PublishDir publish
 
       - name: Build installer
         shell: pwsh
@@ -149,20 +145,26 @@ jobs:
           if ($sig.Status -ne 'Valid') { $sig | Format-Table Path, Status, StatusMessage; throw 'Installer signature check failed.' }
           $sig.SignerCertificate.Subject
 
-      # Installs the latest release, upgrades it, runs the installed app and uninstalls it. Nothing is published if this fails.
+      # Installs a released version, upgrades it, runs the installed app and uninstalls it. Nothing is published if this fails.
+      # Twice: from 1.8.1, the last of the old app, whose files must go (old-files.iss), and from the latest release.
       - name: Test installer
         shell: pwsh
         timeout-minutes: 20
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --repo $env:GITHUB_REPOSITORY --pattern $env:SETUP --dir old
-          if ($LASTEXITCODE -ne 0) { throw 'Could not download the latest release.' }
-          ./packaging/installer/Test-Installer.ps1 -Setup "out\$env:SETUP" -OldSetup "old\$env:SETUP" -DamagedSetup test-setup\Damaged.exe -PublishDir publish -Version $env:VERSION -PictureDir test-pictures
+          $latest = gh release view --repo $env:GITHUB_REPOSITORY --json tagName --jq .tagName
+          if ($LASTEXITCODE -ne 0) { throw 'Could not find the latest release.' }
+          foreach ($old in 'v1.8.1', $latest | Select-Object -Unique) {
+            "--- From $old ---"
+            gh release download $old --repo $env:GITHUB_REPOSITORY --pattern $env:SETUP --dir "old-$old"
+            if ($LASTEXITCODE -ne 0) { throw "Could not download $old." }
+            ./packaging/installer/Test-Installer.ps1 -Setup "out\$env:SETUP" -OldSetup "old-$old\$env:SETUP" -DamagedSetup test-setup\Damaged.exe -PublishDir publish -Version $env:VERSION -PictureDir "test-pictures\from-$old"
+          }
 
       - name: Upload test pictures
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: installer-test-pictures
           path: test-pictures
@@ -180,7 +182,7 @@ jobs:
           Get-Item $env:ZIP, $env:SETUP | Select-Object Name, Length
 
       - name: Upload build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: SolarSystem3D-win-x64
           if-no-files-found: error
@@ -196,11 +198,11 @@ jobs:
     environment: ${{ github.event_name != 'pull_request' && 'release' || '' }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -274,7 +276,7 @@ jobs:
 
       - name: Upload test pictures
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mac-test-pictures
           path: test-pictures
@@ -284,7 +286,7 @@ jobs:
         run: printf %s "$(shasum -a 256 "$MAC")" > "$MAC.sha256"
 
       - name: Upload build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: SolarSystem3D-mac
           if-no-files-found: error
@@ -301,9 +303,9 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: SolarSystem3D-*
           path: files

@@ -21,9 +21,12 @@ public class PlayThroughTests(ITestOutputHelper output)
 
     public static TheoryData<string> Ids { get { var ids = new TheoryData<string>(); foreach (var m in MissionCatalog.All) ids.Add(m.Id); return ids; } }
 
-    [Theory]
-    [MemberData(nameof(Ids))]
-    public void PlayedToItsEnd(string id) => TestApp.OnUiThread(() =>
+    [Theory, MemberData(nameof(MissionQuarters.Of), 0, MemberType = typeof(MissionQuarters))] public void PlayedToItsEnd1(string id) => Play(id);
+    [Theory, MemberData(nameof(MissionQuarters.Of), 1, MemberType = typeof(MissionQuarters))] public void PlayedToItsEnd2(string id) => Play(id);
+    [Theory, MemberData(nameof(MissionQuarters.Of), 2, MemberType = typeof(MissionQuarters))] public void PlayedToItsEnd3(string id) => Play(id);
+    [Theory, MemberData(nameof(MissionQuarters.Of), 3, MemberType = typeof(MissionQuarters))] public void PlayedToItsEnd4(string id) => Play(id);
+
+    private void Play(string id) => TestApp.OnUiThread(() =>
     {
         var m = MissionCatalog.All.Single(x => x.Id == id);
         var s = new TestScene();

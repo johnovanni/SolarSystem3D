@@ -1,0 +1,48 @@
+name: Tests
+
+# The tests of the calculations and of the panels' texts, on Windows and on a Mac, for each pull request and each change to main: about two thirds of all tests.
+# They need no window and no graphics card. The others (tools/Run-Tests.ps1, a full run) are run by hand before each merge and release.
+# No secrets, and nothing is published.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    strategy:
+      fail-fast: false # a fault on one system must not hide one on the other
+      matrix:
+        os: [windows-latest, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        shell: pwsh
+        run: ./tools/Run-Tests.ps1 -Set Core
+
+      - name: Upload the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.os }}
+          path: artifacts/tests
+          if-no-files-found: ignore
