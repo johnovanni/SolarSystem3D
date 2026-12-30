@@ -181,6 +181,7 @@ internal sealed class SceneController
         Missions.NotePath();
         _vm.Missions.RingNote = _ringNote.At(_scene.RingNote, _pictureTime, NotesAtOnce);
         _vm.Missions.ShapeNote = _shapeNote.At(_scene.ShapeNote, _pictureTime, NotesAtOnce);
+        _vm.Missions.ShadowNote = _shadowNote.At(_scene.ShadowNote, _pictureTime, NotesAtOnce);
         _vm.Missions.LapseNote = _lapse.Note;
         _vm.SetSunPicture(_scene.Sun.Status, _scene.Sun.Credit);
         UpdateStatus();
@@ -242,7 +243,7 @@ internal sealed class SceneController
             return _shown = atOnce || now - _since >= 1 ? wanted : _shown;
         }
     }
-    private readonly LateNote _ringNote = new(), _shapeNote = new();
+    private readonly LateNote _ringNote = new(), _shapeNote = new(), _shadowNote = new();
 
     /// <summary>For a picture that is saved: what has to be said is there from the first moment.</summary>
     internal bool NotesAtOnce { get; set; }
@@ -271,7 +272,7 @@ internal sealed class SceneController
         UpdateBodies();
         _scene.Update();
         Missions.NotePath();
-        (_vm.Missions.RingNote, _vm.Missions.ShapeNote) = (_scene.RingNote, _scene.ShapeNote);
+        (_vm.Missions.RingNote, _vm.Missions.ShapeNote, _vm.Missions.ShadowNote) = (_scene.RingNote, _scene.ShapeNote, _scene.ShadowNote);
     }
 
     private void UpdateStatus()

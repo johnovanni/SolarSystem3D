@@ -90,6 +90,8 @@ internal sealed class SceneContent : IScene
     /// <summary>The rings in the picture and whose they are, and what has to be said of how they are drawn.</summary>
     public IReadOnlyList<(Planet Planet, Rings Rings)> Rings { get; private set; } = [];
     public string RingNote { get; private set; } = "";
+    /// <summary>What has to be said while the Moon is in the shadow of the Earth, or nothing.</summary>
+    public string ShadowNote { get; private set; } = "";
     public GlobeMaps Maps { get; }
     /// <summary>The Sun's picture for the date.</summary>
     public SunPicture Sun { get; }
@@ -192,9 +194,10 @@ internal sealed class SceneContent : IScene
         if (IsShownAsWorld(Origin!) && !_apart.Contains(Origin!)) _apart.Add(Origin!);
         FindMoons();
         UpdateBalls();
-        UpdateGlobes();
-        ShapeNote = SmallWorlds.NoteOf(this);
         UpdateRings();
+        UpdateGlobes(); // the rings throw shadows on them
+        ShapeNote = SmallWorlds.NoteOf(this);
+        ShadowNote = Shadows.NoteOf(this);
         UpdateSmallDots();
         UpdateLines();
         Mission.Update();
@@ -240,6 +243,10 @@ internal sealed class SceneContent : IScene
         }
         foreach (var moon in _visibleMoons) Add(moon, MoonDot, Palette.MoonMarker);
         foreach (var body in _apart) Add(body, PassedDot, Palette.SmallBodyLabel);
+        // Nothing that is drawn may be nearer than the nearest distance of the picture. With the Sun in the middle that was a hundredth of the way to it, and the Earth vanished 1.5 million km from the eye (SS-087).
+        double nearest = double.PositiveInfinity;
+        foreach (var (body, ball) in _balls) if (body != Origin) nearest = Math.Min(nearest, (ball.Km - Camera.EyeKm).Length - Math.Max(ball.RadiusKm, DrawnRadius(body)));
+        Camera.ClearKm = nearest;
     }
 
     /// <summary>A small world that the app knows the shape of. In the middle it is a ball, whatever the switch for asteroids says.</summary>
@@ -274,18 +281,20 @@ internal sealed class SceneContent : IScene
         foreach (var (body, ball) in _balls)
         {
             double from = Math.Max(GlobeFrom * ball.LeastDots, GlobeFromDots);
+            var dark = ball;
             if (SmallWorlds.Has(body, out var world))
             {
                 if (!DrawsGlobes || !AddShape(body, world, ball, from)) balls.Add(ball);
                 continue;
             }
+            if (body is not Star && DrawsGlobes && Shadows.Of(this, body, ball.Km, ball.RadiusKm, body.RadiusKm) is { } shading) dark = ball with { Shading = shading };
             if (!DrawsGlobes || !(Camera.DotsAcross(2.2 * ball.RadiusKm, ball.Km) >= from) || body is not (Star or Planet or DwarfPlanet or NaturalSatellite) || !GlobeCatalog.TryGet(body.Id, out var spec))
             {
-                balls.Add(ball);
+                balls.Add(dark);
                 continue;
             }
             double radius = spec.EquatorialKm * GlobeLayers.DrawScale(body, _options.BodyScale), dots = Camera.DotsAcross(2 * radius, ball.Km), part = Math.Clamp(dots / from - 1, 0, 1);
-            if (dots < from) { balls.Add(ball); continue; }
+            if (dots < from) { balls.Add(dark); continue; }
             bool withMap = GlobeLayers.ShowSurfaceMap(spec, _options.LabelFeatures), large = dots >= GlobeThresholds.TerminatorPx * DotsPerPixel;
             int number = GlobeMaps.NumberOf(spec);
             var turn = spec.Rotation.BodyFixedToEcliptic(Utc);
@@ -293,6 +302,7 @@ internal sealed class SceneContent : IScene
             {
                 Map = withMap ? number : null, MapPart = part, Glows = spec.Emissive, LineColor = Palette.Terminator, LineWidth = large && !spec.Emissive ? TerminatorWidth * DotsPerPixel : 0,
                 Night = withMap && spec.OwnLight > 0 ? NightSide + (1 - NightSide) * spec.OwnLight : NightSide, Air = _options.ShowEarthAir && body.Id == EarthId ? part : 0,
+                Shading = spec.Emissive ? null : Shadows.Of(this, body, ball.Km, radius, spec.EquatorialKm),
             };
             _globes.Add((body, spec, globe));
             if (!Camera.Sees(ball.Km, radius)) continue;
@@ -315,7 +325,7 @@ internal sealed class SceneContent : IScene
             var map = SmallWorlds.MapOf(world);
             _shapes.Add((body, world, new Shape(SmallWorlds.MeshOf(world), ball.Km, radius / world.Shape!.GreatestRadiusKm, turn, Palette.RockBall)
             {
-                Map = map is null ? null : GlobeMaps.NumberOf(map), MapPart = part, Night = NightSide, ShadesItself = !world.IsSmooth, Dust = SmallWorlds.DustOf(body, world, part),
+                Map = map is null ? null : GlobeMaps.NumberOf(map), MapPart = part, Night = NightSide, ShadesItself = !world.IsSmooth, Dust = SmallWorlds.DustOf(body, world, part), Sunlight = Shadows.SunFor(this, body),
             }));
             if (map is null || !Camera.Sees(ball.Km, radius)) return true;
             Maps.Want(map, dots);

@@ -44,6 +44,8 @@ public sealed record Shape(ShapeMesh Mesh, Vector3d Km, double Scale, Matrix3d T
     public bool ShadesItself { get; init; } = true;
     /// <summary>Dust that streams out from it evenly and shines in the Sun, or null.</summary>
     public Dust? Dust { get; init; }
+    /// <summary>How much of the sunlight reaches it, from 0 in the full shadow of another body to 1.</summary>
+    public double Sunlight { get; init; } = 1;
 
     public double RadiusKm => Mesh.GreatestRadiusKm * Scale;
 }
@@ -130,7 +132,7 @@ public sealed class ShapePainter : IPainter
                 Center = ViewCamera.To4(s.Km - camera.EyeKm, radius), AxisX = ViewCamera.To4(s.Turn * new Vector3d(1, 0, 0), MapPicture.Decode(s.Night)),
                 AxisY = ViewCamera.To4(s.Turn * new Vector3d(0, 1, 0), _maps.Get(s.Map) == _maps.None ? 0 : s.MapPart), AxisZ = ViewCamera.To4(s.Turn * new Vector3d(0, 0, 1), shades ? 1 : 0),
                 Sun = ViewCamera.To4(sun, hasDust ? s.Dust!.Brightness / Math.PI : 0), SideA = ViewCamera.To4(a, 0), SideB = ViewCamera.To4(Vector3d.Cross(sun, a), 0),
-                Color = Value(s.Color), Dust = hasDust ? InLight(s.Dust!.Color) : default,
+                Color = Value(s.Color), Dust = (hasDust ? InLight(s.Dust!.Color) : default) with { W = (float)s.Sunlight },
             };
             if (_seen.Count == _fromSun.Count) _fromSun.Add(new(_card.MakeTexture(SunPicture, SunPicture, Canvas.DepthFormat, TextureUsage.RenderAttachment | TextureUsage.TextureBinding)));
             var there = _fromSun.Find(f => f.Of is { } of && of.Mesh == s.Mesh && of.Sun == sun && !_seen.Exists(x => x.Sun == f)) ?? _fromSun.First(f => !_seen.Exists(x => x.Sun == f));

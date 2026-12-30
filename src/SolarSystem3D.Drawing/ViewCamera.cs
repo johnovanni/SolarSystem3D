@@ -179,8 +179,11 @@ public sealed class ViewCamera
         };
     }
 
-    /// <summary>What is nearer to the eye than this is not drawn.</summary>
-    public double NearestKm => Math.Max((_distance - _radius) * 0.01, 1e-4);
+    /// <summary>How far it is from the eye to the ground of the nearest body beside the one in the middle, so that nothing of it is cut away. Infinity: there is none.</summary>
+    public double ClearKm { get; set; } = double.PositiveInfinity;
+
+    /// <summary>What is nearer to the eye than this is not drawn. The picture knows as well for any such distance what is before what: see <see cref="ForTheCard"/>.</summary>
+    public double NearestKm => Math.Max(Math.Min((_distance - _radius) * 0.01, ClearKm * 0.5), 1e-4);
 
     // ------------------------------------------------------------------ looking round
 

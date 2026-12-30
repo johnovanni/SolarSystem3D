@@ -86,7 +86,7 @@ fn inOwn(s : Shape, v : vec3f) -> vec3f { return vec3f(dot(v, s.axisX.xyz), dot(
     let ground = mix(toLight(s.color.rgb), textureSampleGrad(map, smoothly, vec2f(u, v), dx, dy).rgb, s.axisY.w);
     let n = normalize(p.normal);
     let high = dot(n, s.sun.xyz);
-    var day = max(high, 0.0);
+    var day = max(high, 0.0) * s.dust.w;
     if (high > 0.0 && s.axisZ.w > 0.0) {
         var sum = 0.0;
         for (var x = -1; x <= 1; x++) {

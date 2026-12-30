@@ -34,6 +34,21 @@ public class BallTests(Drawn drawn) : IClassFixture<Drawn>
         Assert.InRange(Math.Abs(right - left - (bottom - top)), 0, 1);
     }
 
+    /// <summary>With the Sun in the middle and the Earth 1.4 million km before the eye, the Earth covers the Sun, as large as it is, and is not cut away (SS-087).</summary>
+    [Fact]
+    public void ABallNearTheEyeHidesTheOneInTheMiddle()
+    {
+        var camera = new ViewCamera { RadiusKm = 695_700, DistanceKm = Au + 1.4e6 };
+        camera.Resize(Drawn.Width, Drawn.Height);
+        var earth = camera.EyeKm.Normalized() * Au;
+        camera.ClearKm = 1.4e6 - 6378;
+        var picture = Draw(camera, new Ball(Vector3d.Zero, 695_700, White, true, 0), new Ball(earth, 6378, Blue, false, 0));
+        double sun = camera.DotsAcross(695_700, Vector3d.Zero), size = camera.DotsAcross(6378, earth);
+        Assert.InRange(size / sun, 0.95, 1.05); // so far behind the Earth its shadow ends
+        Assert.Equal((0, 0), (picture.Color(960, 504, 0), picture.Color(960, 504, 1)));
+        Assert.InRange(picture.Color(960, 504, 2), 40, 60); // the night
+    }
+
     [Fact]
     public void TheSideTowardTheSunIsLit()
     {
