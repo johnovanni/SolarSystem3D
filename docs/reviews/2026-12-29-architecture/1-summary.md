@@ -41,9 +41,12 @@ The full table is at the end of [the options](3-options.md).
 | **E** | The drawing engine as a library for your other apps? | **When the second app starts** | That app will show what is needed; today we would be guessing |
 | **F** | Which large project comes first, later on: missions that users make, the headset, a game, or EarthWatch3D for the Mac? | **Missions that users make** | It builds on what is there, and we have most of the calculations already. The headset needs a trial first, and a headset |
 
+**Answers so far** (December 30, 2026): A: yes. It is built on the branch `repairs-after-2.0`, with a first version of B, the tests on GitHub, which run only after a push. D: the owner agrees that the space flight code belongs in AstroCore; nothing has been moved yet.
+
 A, B and C matter now. D and E are a "not yet" that needs no work. F can wait until the smaller things are done.
 
-## The other two documents
+## The other documents
 
 - [2-findings.md](2-findings.md): everything found, with the place in the program, what it costs to leave it, what is good and should stay, and **what I did not check** (section 9).
+- [4-class-diagrams.html](4-class-diagrams.html): the class diagrams, and what it would take to replace Dawn or the window library.
 - [3-options.md](3-options.md): each of your plans, what is ready and what is missing, and the options with their pros and cons.
