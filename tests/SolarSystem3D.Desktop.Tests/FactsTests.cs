@@ -14,7 +14,7 @@ public class FactsTests
 {
     private static MainViewModel Load(DateTime utc)
     {
-        var vm = new MainViewModel(SceneContentTests.BuiltIn) { DrawsShadowsAndHaze = true };
+        var vm = new MainViewModel(SceneContentTests.BuiltIn);
         vm.Clock.Utc = utc;
         vm.AttachSystem(new SolarSystemFactory(SceneContentTests.BuiltIn).Create(out var report), report);
         return vm;

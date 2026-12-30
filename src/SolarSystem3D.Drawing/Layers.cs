@@ -137,9 +137,21 @@ public sealed class Layers
     public void Open(GraphicsCard card)
     {
         Cards++;
-        var globes = new GlobePainter(card);
-        var p = (Globes: globes, Balls: new BallPainter(card), Shapes: new ShapePainter(card, globes), Rings: new RingPainter(card), Lines: new LinePainter(card), Dots: new DotPainter(card));
-        _painters = p;
+        List<IDisposable> made = [];
+        try
+        {
+            var globes = Made(new GlobePainter(card));
+            _painters = (globes, Made(new BallPainter(card)), Made(new ShapePainter(card, globes)), Made(new RingPainter(card)), Made(new LinePainter(card)), Made(new DotPainter(card)));
+        }
+        catch
+        {
+            foreach (var painter in made) painter.Dispose(); // Close knows only of all six
+            throw;
+        }
+        var p = _painters.Value;
+
+        T Made<T>(T painter) where T : IDisposable { made.Add(painter); return painter; }
+
         p.Globes.Set(_globes, _light);
         p.Balls.Set(_balls, _light);
         p.Shapes.Set(_shapes, _light);

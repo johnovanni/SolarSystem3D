@@ -180,6 +180,42 @@ public class MissionPictureTests
         Assert.DoesNotContain(scene.Balls, b => b.Body == asteroid);
     }
 
+    /// <summary>During a mission every asteroid, comet and dwarf planet that it goes to has its orbit in the picture, whatever the switches say, and the line goes through it (SS-078).</summary>
+    [Theory]
+    [InlineData("near", "1997-06-27T12:00:00Z", "20000253", "20000433"), InlineData("dawn", "2009-01-01T00:00:00Z", "20000004", "2000001"), InlineData("rosetta", "2014-08-06T09:00:00Z", "20002867", "20000021", "1000012")]
+    public void TheWorldsOfAMissionHaveTheirOrbits(string mission, string utc, params string[] ids)
+    {
+        var (scene, _, _) = Show(mission, utc, 5000);
+        scene.Options.ShowAsteroids = scene.Options.ShowComets = scene.Options.ShowDwarfPlanets = false;
+        ids = [.. ids.Select(id => scene.System!.DwarfPlanets.FirstOrDefault(d => d.Name == "Ceres") is { } ceres && id == "2000001" ? ceres.Id : id)];
+        Assert.Empty(Orbits());
+        scene.MissionWorlds = ids;
+        scene.Update(scene.JdTT);
+        Assert.Equal(ids.Length, Orbits().Count);
+        foreach (string id in ids)
+        {
+            var world = scene.WorldOf(id)!;
+            world.UpdatePosition(scene.JdTT);
+            var at = world.Position * 149_597_870.7;
+            double off = Orbits().Min(l => Enumerable.Range(0, l.Km.Count - 1).Min(k => Off(at, l.Km[k], l.Km[k + 1])));
+            Assert.True(off < 1000, $"{world.Name} is {off:#,0} km from its line");
+        }
+        // The one that is picked has the bright line of any body that is picked, and not this one too.
+        scene.Selected = scene.WorldOf(ids[0]);
+        scene.Options.ShowSelectedOrbit = true;
+        scene.Update(scene.JdTT);
+        Assert.Equal(ids.Length - 1, Orbits().Count);
+        scene.Mission.Hide();
+        Assert.Empty(scene.MissionWorlds);
+
+        List<LineLayer> Orbits() => [.. scene.Layers.Lines.Where(l => SceneContent.PartOf(l.Key) == Part.Worlds).Select(l => l.Value)];
+        static double Off(Vector3d p, Vector3d a, Vector3d b)
+        {
+            var way = b - a;
+            return (p - (a + way * Math.Clamp(Vector3d.Dot(p - a, way) / Vector3d.Dot(way, way), 0, 1))).Length;
+        }
+    }
+
     /// <summary>As the graphics card gets it, 30 AU from the Sun: the path does not tremble about the craft while time goes by.</summary>
     [Fact]
     public void ThePathStaysAtTheCraft()

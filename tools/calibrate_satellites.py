@@ -3,6 +3,7 @@
 For every moon, fetch planet-centric J2000-ecliptic vectors at a geometric ladder of epochs, convert each
 to a mean anomaly using the SAME orbit model as the C# KeplerOrbit.ForSatellite (frame, i, precessing node and
 periapsis), unwrap whole revolutions step by step, and least-squares fit M(t) = M0 + n (t - epoch).
+The outer moons and Pluto's four small ones need more than that: run fetch_moon_places.py and fit_outer_moons.py afterwards. In a file that they have been in, this leaves those moons as they are.
 Writes satellites.tsv with two extra columns: M_fit_deg (at the row's epoch) and n_fit_deg_d.
 
   calibrate_satellites.py <satellites.tsv> <out.tsv>             fits every moon
@@ -43,7 +44,8 @@ else: out = [comment.replace(')', ') calibrated to JPL Horizons', 1), '\t'.join(
 log = open('calibrate.log','w',encoding='utf8')
 samples_log = open('samples.log','w',encoding='utf8')
 for idx, c in enumerate(rows):
-    if only and c[0] not in only:
+    outer = calibrated and 'fit_outer_moons' in comment and c[0] != '301' and (c[3] == 'ecliptic' or float(c[9]) > 90 or c[0] in ('902', '903', '904', '905'))
+    if (only and c[0] not in only) or outer:
         out.append(lines[idx + 2])
         continue
     if calibrated: c = c[:len(header)]
@@ -62,7 +64,7 @@ for idx, c in enumerate(rows):
             else: F = [[1,0,0],[0,1,0],[0,0,1]]
             apsis = 360/(pa*365.25) if pa > 0 else 0.0
             nrate = -360/(pn*365.25) if pn > 0 else 0.0
-            if i > 90: apsis, nrate = -apsis, -nrate
+            if i > 90: nrate = -nrate # the axis turns onward whichever way the moon goes round (SS-009)
             jds = [2451545.0 + k for k in LADDER]
             q = {'format':'json','COMMAND':f"'{r['id']}'",'EPHEM_TYPE':'VECTORS','CENTER':f"'500@{CENTER[r['planet']]}'",
                  'REF_PLANE':'ECLIPTIC','REF_SYSTEM':'J2000','TLIST_TYPE':'JD','VEC_TABLE':'1','OUT_UNITS':'AU-D','CSV_FORMAT':'YES','TIME_TYPE':'TDB'}

@@ -75,9 +75,11 @@ public static class CatalogReader
             // Prefer the phase and rate calibrated against JPL Horizons (see tools/calibrate_satellites.py).
             double mFit = Num(row, "M_fit_deg"), nFit = Num(row, "n_fit_deg_d");
             bool calibrated = !double.IsNaN(mFit) && !double.IsNaN(nFit);
-            IOrbitModel orbit = KeplerOrbit.ForSatellite(a, Num(row, "e", 0), Num(row, "w_deg", 0), calibrated ? mFit : Num(row, "M_deg", 0),
+            var own = KeplerOrbit.ForSatellite(a, Num(row, "e", 0), Num(row, "w_deg", 0), calibrated ? mFit : Num(row, "M_deg", 0),
                 Num(row, "i_deg", 0), Num(row, "node_deg", 0), period, Num(row, "Papsis_yr", 0), Num(row, "Pnode_yr", 0),
                 Num(row, "epoch_jd", AstroTime.J2000), frame, planeName, calibrated ? nFit : null);
+            // Pluto's small moons go round Pluto and Charon together (SS-061). Charon comes before them in the table.
+            IOrbitModel orbit = parent.Id == "999" && id != "901" ? new PairMoonOrbit(own, list.First(m => m.Id == "901").Orbit!) : own;
             // The moons the Voyagers passed are where JPL has them during the flybys.
             if (int.TryParse(id, NumberStyles.None, Inv, out int naifId) && PathData.Default.Contains(naifId))
                 orbit = new FlybyMoonOrbit(PathData.Default.Track(naifId), orbit, MoonPull.On(parent.Name, naifId));
@@ -137,6 +139,15 @@ public static class CatalogReader
             asteroids.AddRange(ReadAsteroidRows(new StringReader(builtIn ?? BuiltInPassedRows.Value), paths).Asteroids.Where(a => missing.Contains(a.Id)));
         return (asteroids, dwarfs);
     }
+
+    /// <summary>How many bodies the app can read in a catalog, with nothing added from the built-in one.</summary>
+    internal static int CountAsteroids(TextReader reader)
+    {
+        var (asteroids, dwarfs) = ReadAsteroidRows(reader, PathData.Default);
+        return asteroids.Count + dwarfs.Count;
+    }
+
+    internal static int CountComets(TextReader reader) => ReadCometRows(reader, PathData.Default).Count;
 
     /// <summary>The rows of one catalog, and nothing else.</summary>
     private static (List<Asteroid> Asteroids, List<DwarfPlanet> DwarfPlanets) ReadAsteroidRows(TextReader reader, PathData paths)

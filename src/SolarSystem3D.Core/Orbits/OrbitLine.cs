@@ -33,7 +33,7 @@ public static class OrbitLine
         // Plain loops: the lines of a hundred moons are made anew while the clock runs fast.
         int half = Math.Max(1, samples / 2);
         // A moon's line is its orbit as it lies on the date; any other body's goes through the places where it is within half a period.
-        var at = kepler is null ? null : orbit is FlybyMoonOrbit moon ? moon.LineAt(jdTT) : kepler.LineAt(jdTT);
+        var at = orbit switch { FlybyMoonOrbit moon => moon.LineAt(jdTT), PairMoonOrbit pair => pair.LineAt(jdTT), _ => kepler?.LineAt(jdTT) };
         at ??= kepler is null && period < Month ? Closed(part => orbit.PositionAt(jdTT + period * part)) : part => orbit.PositionAt(jdTT + period * part);
         if (kepler is not { IsClosed: true, Eccentricity: > Long })
         {

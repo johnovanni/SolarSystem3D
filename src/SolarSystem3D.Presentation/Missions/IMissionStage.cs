@@ -37,7 +37,6 @@ internal interface IMissionStage
     void PutInTheMiddle(CelestialBody body, CameraPose view);
     /// <summary>Moves the bodies to the clock's date.</summary>
     void UpdateBodies();
-    void Redraw();
     void ResetLapse();
     /// <summary>Back to the overview.</summary>
     void ResetView();
@@ -54,5 +53,7 @@ internal interface IMissionStage
     string? PathFrameBodyId { get; }
     bool PathTurnsWithTheGround { get; }
     IReadOnlyList<string> PassedAsteroids { get; set; }
+    /// <summary>The ids of all worlds of the mission. The orbits of the small ones among them are drawn.</summary>
+    IReadOnlyList<string> MissionWorlds { get; set; }
     (Spacecraft Craft, OrbitFrame Frame, PathExtent Extent)? WholeOrbits { get; set; }
 }

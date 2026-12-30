@@ -23,9 +23,9 @@ public class ControllerTests
     private const double AuKm = 149_597_870.7;
     private static readonly DateTime Utc = new(2026, 12, 15, 18, 30, 0, DateTimeKind.Utc);
 
-    private static (MainViewModel Vm, SceneContent Scene, SceneController To) Load()
+    private static (MainViewModel Vm, SceneContent Scene, SceneController To) Load(CatalogStore? store = null)
     {
-        var vm = new MainViewModel(SceneContentTests.BuiltIn);
+        var vm = new MainViewModel(store ?? SceneContentTests.BuiltIn);
         vm.Clock.Utc = Utc;
         var scene = new SceneContent(vm.Display);
         scene.Camera.Resize(1200, 800);
@@ -314,6 +314,24 @@ public class ControllerTests
         Assert.NotSame(pallas, scene.Origin);
         Assert.Equal(distance, scene.Camera.DistanceKm, distance * 1e-9);
         Assert.Contains("(built-in snapshot)", vm.CatalogStatus);
+    }
+
+    /// <summary>A file that cannot be read leaves everything as it was, and the panel says so instead of "Loading…" for ever (SS-080).</summary>
+    [Fact]
+    public async Task CatalogsThatCannotBeReadLeaveTheOldOnes()
+    {
+        string folder = Directory.CreateTempSubdirectory("SolarSystem3D-unreadable-").FullName;
+        try
+        {
+            var (vm, scene, to) = Load(new CatalogStore(folder));
+            var before = scene.System!.Asteroids.ToList();
+            vm.CatalogStatus = "Loading…";
+            File.WriteAllText(vm.Store.CachePath(CatalogStore.AsteroidsFile), "nothing\nof use");
+            await to.ReloadSmallBodiesAsync();
+            Assert.StartsWith("The new catalogs could not be read", vm.CatalogStatus);
+            Assert.Equal(before, scene.System.Asteroids);
+        }
+        finally { Directory.Delete(folder, true); }
     }
 
     [Theory]

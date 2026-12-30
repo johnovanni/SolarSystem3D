@@ -15,8 +15,7 @@ public class DownloadTests
             var store = new CatalogStore(dir);
             using (var downloader = new CatalogDownloader(store))
             {
-                int asteroids = await downloader.DownloadAsteroidsAsync(1000, 100);
-                int comets = await downloader.DownloadCometsAsync();
+                var (asteroids, comets) = await downloader.DownloadAsync(1000, 100);
                 Assert.True(asteroids >= 1000);
                 Assert.True(comets > 3000);
             }

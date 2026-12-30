@@ -20,12 +20,15 @@ The app doesn't need them at run time.
    To fit only some moons and leave every other line as it is, add their numbers: `<satellites.tsv> <out.tsv> 603 613`.
 
 3. **`mend_satellites.py <satellites.tsv>`** puts right what JPL's tables or step 2 have wrong or lack: two names, the sizes of 24 small moons
-   (each with its source) and the motion of Helene, Polydeuces and Hyperion. Run it last; running it again changes nothing.
+   (each with its source) and the motion of Helene, Polydeuces and Hyperion. Running it again changes nothing.
 
-Two adjustments were made by hand after calibration:
+4. **`fetch_moon_places.py <satellites.tsv> <folder>`** and **`fit_outer_moons.py <satellites.tsv> <folder>`** (the second needs numpy; `--try` only writes a report). The Sun pulls so hard at the
+   outer moons that JPL's mean figures miss half of them by more than 57°. The first reads 1,500 places of each from Horizons, 1950 to 2100. The second fits the whole orbit to those until 2050: its size, shape
+   and plane, how fast its axis and its node turn, and the motion. It does the same for Pluto's four small moons, about the common center of Pluto and Charon. Run them last. About 9 minutes on six threads.
+   Afterwards half of the outer moons are within 4.4° of their places on the average over the years, and the worst, Neso, within 17°. Step 2 leaves the moons of this step as they are.
 
-- **Irregular moons** have their phase anchored to the 2026‑11‑10 Horizons sample, so they are most accurate
-  near the present date.
+One adjustment was made by hand after calibration:
+
 - **Triton's orbit** precesses about the Neptune system's Laplace pole, not Neptune's equator.
   Its row was refitted from Horizons orbit normals: pole RA 119.410°, Dec −43.264°, i = 22.978°,
   node 182.269° at J2000, nodal period 681.6 years. It was then recalibrated with step 2.

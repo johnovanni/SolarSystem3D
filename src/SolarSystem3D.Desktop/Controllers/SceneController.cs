@@ -108,13 +108,23 @@ internal sealed class SceneController
     {
         if (_scene.System is not { } system) return;
         var store = _vm.Store;
-        var (asteroids, comets) = await Task.Run(() =>
+        List<Asteroid> asteroids;
+        List<Comet> comets;
+        try
         {
-            using var ra = store.Open(CatalogStore.AsteroidsFile, out _);
-            var (read, _) = CatalogReader.ReadAsteroids(ra);
-            using var rc = store.Open(CatalogStore.CometsFile, out _);
-            return (read, CatalogReader.ReadComets(rc));
-        });
+            (asteroids, comets) = await Task.Run(() =>
+            {
+                using var ra = store.Open(CatalogStore.AsteroidsFile, out _);
+                var (read, _) = CatalogReader.ReadAsteroids(ra);
+                using var rc = store.Open(CatalogStore.CometsFile, out _);
+                return (read, CatalogReader.ReadComets(rc));
+            });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or KeyNotFoundException or FormatException)
+        {
+            _vm.CatalogStatus = $"The new catalogs could not be read, so the ones from before are still shown: {e.Message}";
+            return;
+        }
         if (_vm.SelectedBody is Asteroid or Comet) _vm.SelectedBody = null;
         ReplaceSmallBodies(asteroids.Cast<CelestialBody>().Concat(comets));
         _vm.CatalogStatus = $"{system.Moons.Count():N0} moons, {system.DwarfPlanets.Count()} dwarf planets, {asteroids.Count:N0} asteroids, {comets.Count:N0} comets" +

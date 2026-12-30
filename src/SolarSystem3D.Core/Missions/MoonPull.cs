@@ -1,4 +1,5 @@
 using AstroCore.Astronomy;
+using SolarSystem3D.Core.Orbits;
 
 namespace SolarSystem3D.Core.Missions;
 
@@ -11,7 +12,7 @@ namespace SolarSystem3D.Core.Missions;
 /// </remarks>
 internal sealed class MoonPull
 {
-    private const double AuKm = 149_597_870.7, DaySeconds = 86_400, PlutoGm = 869.3, CharonGm = 106.1;
+    private const double AuKm = 149_597_870.7, DaySeconds = 86_400, PlutoGm = PairMoonOrbit.PlutoGm, CharonGm = PairMoonOrbit.CharonGm;
 
     /// <summary>How far to each side of the date the speed is taken, in days.</summary>
     private const double SpeedDays = 0.002;
@@ -38,7 +39,7 @@ internal sealed class MoonPull
         "Uranus" => new(5_793_951.3, 3_510.7e-6, 25_559),
         "Neptune" => new(6_835_100.0, 3_536.3e-6, 24_764),
         // Charon goes round Pluto. The four small moons go round the common center of mass of the two, which is outside Pluto, and Pluto swings about it by 2,100 km.
-        "Pluto" => moonId == CharonId ? new(PlutoGm + CharonGm) : new(PlutoGm + CharonGm, partner: PathData.Default.Track(CharonId), partnersShare: CharonGm / (PlutoGm + CharonGm)),
+        "Pluto" => moonId == CharonId ? new(PlutoGm + CharonGm) : new(PlutoGm + CharonGm, partner: PathData.Default.Track(CharonId), partnersShare: PairMoonOrbit.Share),
         _ => null,
     };
     private const int CharonId = 901;

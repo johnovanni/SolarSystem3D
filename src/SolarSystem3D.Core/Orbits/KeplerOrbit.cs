@@ -71,8 +71,8 @@ public sealed class KeplerOrbit : IOrbitModel
     /// Planet-centric satellite orbit from JPL mean elements.
     /// </summary>
     /// <param name="periodDays">Orbital period; sets the mean-anomaly rate unless <paramref name="meanAnomalyRateDegPerDay"/> is given.</param>
-    /// <param name="apsisPeriodYears">Apsidal precession period (0 or NaN = none). Negative: the axis turns against the moon's motion, as that of Hyperion.</param>
-    /// <param name="nodePeriodYears">Nodal regression period (0 or NaN = none).</param>
+    /// <param name="apsisPeriodYears">The time in which the long axis goes round once in the plane of the orbit (0 or NaN = never). Negative: it turns against the moon's motion, as that of Hyperion.</param>
+    /// <param name="nodePeriodYears">The time in which the node goes round once, against the moon's motion (0 or NaN = never). Negative: with it.</param>
     /// <param name="meanAnomalyRateDegPerDay">Mean-anomaly rate calibrated against JPL Horizons, if available.</param>
     public static KeplerOrbit ForSatellite(double aKm, double e, double argPeriDeg, double meanAnomalyDeg, double iDeg,
                                            double nodeDeg, double periodDays, double apsisPeriodYears, double nodePeriodYears,
@@ -82,8 +82,9 @@ public sealed class KeplerOrbit : IOrbitModel
         double aAu = aKm / AuKm;
         double n = meanAnomalyRateDegPerDay is double rate ? rate * d : 2 * Math.PI / periodDays;
         double apsisRate = apsisPeriodYears is > 0 or < 0 ? 2 * Math.PI / (apsisPeriodYears * AstroTime.DaysPerJulianYear) : 0;
-        double nodeRate = nodePeriodYears > 0 ? -2 * Math.PI / (nodePeriodYears * AstroTime.DaysPerJulianYear) : 0;
-        if (iDeg > 90) { nodeRate = -nodeRate; apsisRate = -apsisRate; } // retrograde orbits precess the other way
+        double nodeRate = nodePeriodYears is > 0 or < 0 ? -2 * Math.PI / (nodePeriodYears * AstroTime.DaysPerJulianYear) : 0;
+        // For a moon that goes round backward, "against its motion" is forward. The axis is counted along the orbit, so it needs no change (SS-009).
+        if (iDeg > 90) nodeRate = -nodeRate;
         // sqrt(GM_planet) implied by Kepler's third law, used only for parabolic fallbacks.
         double sqrtGm = n * Math.Pow(aAu, 1.5);
         return new KeplerOrbit(aAu * (1 - e), e, iDeg * d, nodeDeg * d, argPeriDeg * d, epochJd, meanAnomalyDeg * d, n,
@@ -92,7 +93,8 @@ public sealed class KeplerOrbit : IOrbitModel
                                                                   : "JPL mean satellite elements");
     }
 
-    public double? PeriodDays => IsClosed ? 2 * Math.PI / (MeanMotion + ApsisRate + NodeRate) : null;
+    /// <summary>The time for one turn as seen against the stars. On an orbit that goes round backward, a node that moves forward comes to meet the body.</summary>
+    public double? PeriodDays => IsClosed ? 2 * Math.PI / (MeanMotion + ApsisRate + (Inclination > Math.PI / 2 ? -NodeRate : NodeRate)) : null;
 
     private (double node, double argPeri) AnglesAt(double jd)
     {

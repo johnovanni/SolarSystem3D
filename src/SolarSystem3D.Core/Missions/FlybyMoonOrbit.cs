@@ -43,6 +43,8 @@ public sealed class FlybyMoonOrbit : IOrbitModel
     /// <summary>The ellipse that the own model is on a date, if it is one.</summary>
     internal KeplerOrbit? EllipseAt(double jdTT) => _outside as KeplerOrbit ?? (_outside as ChangingOrbit)?.At(jdTT);
 
+    private Func<double, Vector3d>? OwnLineAt(double jdTT) => _outside is PairMoonOrbit pair ? pair.LineAt(jdTT) : EllipseAt(jdTT)?.LineAt(jdTT);
+
     /// <summary>Whether the position on a date is JPL's alone, with nothing of the own model in it.</summary>
     public bool IsPreciseAt(double jdTT) => Weight(jdTT) >= 1;
 
@@ -58,11 +60,11 @@ public sealed class FlybyMoonOrbit : IOrbitModel
     internal Func<double, Vector3d>? LineAt(double jdTT)
     {
         double weight = Weight(jdTT);
-        if (!(weight > 0)) return EllipseAt(jdTT)?.LineAt(jdTT);
+        if (!(weight > 0)) return OwnLineAt(jdTT);
         if (_pull is null || PeriodDays is not double period) return null;
         var here = PositionAt(jdTT, weight);
         var precise = _pull.OrbitAt(_track, jdTT);
-        var own = EllipseAt(jdTT)?.LineAt(jdTT) ?? (part => _outside.PositionAt(jdTT + period * part));
+        var own = OwnLineAt(jdTT) ?? (part => _outside.PositionAt(jdTT + period * part));
         return part =>
         {
             if (part == 0) return here;

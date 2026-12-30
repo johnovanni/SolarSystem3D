@@ -22,18 +22,10 @@ public class MoonPeriodTests
     private const double RegularTolerance = 0.01;
 
     /// <summary>
-    /// Irregular moons. The Sun disturbs these orbits strongly: in a sample of 47, JPL's mean period was mostly within 2.2% of the one in
-    /// Horizons, once 10% from it, and for S/2023 S 38 far out. The model also turns the apsides of retrograde orbits the wrong way, which makes some of those moons
-    /// up to 7.3% slow. That is a separate fault from SS-008; this limit allows for it, and should come down when it is mended.
+    /// Irregular moons. The Sun disturbs these orbits strongly. Their periods are those of the ellipses fitted to JPL Horizons from 1950 to 2050 (SS-009), and JPL's mean ones are up to 4% from them. For seven
+    /// moons of Saturn, all of them with a name of 2023, JPL's table contradicted Horizons by 5 to 122%; for these the table in the app has the fitted period (SS-010).
     /// </summary>
-    private const double IrregularTolerance = 0.10;
-
-    /// <summary>Moons whose JPL mean elements contradict JPL Horizons, so there is no sound period, or drift, to hold them to.</summary>
-    private static readonly Dictionary<string, string> Excused = new()
-    {
-        ["65273"] = "S/2023 S 38: the elements give 546 days and an eccentricity of 0.909; Horizons has it going round in 1,212 days at 0.36",
-        ["719"] = "Setebos: the period agrees, but the elements turn the node and apsis once in 48 years; in Horizons that takes 1,000 or more",
-    };
+    private const double IrregularTolerance = 0.05;
 
     private static readonly Lazy<SolarSystem> System = new(() =>
         new SolarSystemFactory(new CatalogStore(Path.Combine(Path.GetTempPath(), "SolarSystem3D-tests-empty-cache"))).Create(out _));
@@ -83,8 +75,7 @@ public class MoonPeriodTests
             double tolerance = moon.IsIrregular ? IrregularTolerance : RegularTolerance;
             bool right = Math.Abs(measured / jpl - 1) <= tolerance && Math.Abs(shown / jpl - 1) <= tolerance;
             if (!right) _out.WriteLine($"{moon.Id} {moon.Name}: goes round in {measured:F4} days, shown as {shown:F4}, JPL {jpl:F4}");
-            // An excused moon that comes right must leave the list.
-            if (right == Excused.ContainsKey(moon.Id)) wrong.Add(moon.Name);
+            if (!right) wrong.Add(moon.Name);
         }
         Assert.True(wrong.Count == 0, $"Wrong period: {string.Join(", ", wrong)}");
     }

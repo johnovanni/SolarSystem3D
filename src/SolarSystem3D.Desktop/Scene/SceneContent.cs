@@ -13,7 +13,7 @@ using SolarSystem3D.Drawing;
 namespace SolarSystem3D.Desktop.Scene;
 
 /// <summary>What a line or a layer of dots belongs to. They are painted in this order.</summary>
-internal enum Part { Grid, Asteroids, Comets, Dwarfs, Moons, Planets, Selected, Mission, Middle }
+internal enum Part { Grid, Asteroids, Comets, Dwarfs, Moons, Planets, Selected, Mission, Middle, Worlds }
 
 /// <summary>
 /// Decides what is in the picture: which moons, orbits and dots show, where, and in which color, by the display options and by where the camera is. All places are km from the body in the middle, so that
@@ -68,6 +68,8 @@ internal sealed class SceneContent : IScene
     public MissionPicture Mission { get; }
     /// <summary>The ids of the asteroids that the mission passes about now. Each shows with its name, whatever the switches for asteroids say. One that has no measured shape is a plain ball.</summary>
     public IReadOnlyList<string> PassedAsteroids { get; set; } = [];
+    /// <summary>The ids of all worlds of the mission that is on. Those that are no planets or moons have their orbits drawn, whatever the switches say (SS-078).</summary>
+    public IReadOnlyList<string> MissionWorlds { get; set; } = [];
     /// <summary>The small bodies that are shown apart from the layers of all of them, from their exact places: those passed, and a world with a measured shape in the middle.</summary>
     public IReadOnlyList<CelestialBody> ShownApart => _apart;
     private List<CelestialBody> _apart = [];
@@ -476,6 +478,12 @@ internal sealed class SceneContent : IScene
             if (body is Planet && _options.ShowPlanetOrbits && !(body == Selected && _options.ShowSelectedOrbit)) KeepAround(Id(Part.Planets, number), body, 360, sun, Rgb.FromArgb(body.ColorArgb).Dim(0.55), 1.1);
             else if (body is DwarfPlanet && _options.ShowDwarfPlanets && _options.ShowDwarfPlanetOrbits) KeepAround(Id(Part.Dwarfs, number), body, 256, sun, Palette.DwarfOrbit, 1);
             else if (body is NaturalSatellite moon && _moonsWithOrbit.Contains(moon)) KeepAround(Id(Part.Moons, number), moon, moon.IsIrregular ? 96 : 192, At(moon.Parent!), Palette.MoonOrbit, 1);
+        }
+        for (int k = 0; k < MissionWorlds.Count; k++)
+        {
+            if (WorldOf(MissionWorlds[k]) is not (Asteroid or Comet or DwarfPlanet) || WorldOf(MissionWorlds[k]) is not { } world || (IsSelectedOrbitShown && world.Id == Selected!.Id)) continue;
+            if (world is DwarfPlanet && _options.ShowDwarfPlanets && _options.ShowDwarfPlanetOrbits) continue; // it has its line
+            KeepAround(Id(Part.Worlds, k), world, 720, sun, world is DwarfPlanet ? Palette.DwarfOrbit : Palette.SmallBodyLabel.Dim(0.85), 1.2, exactly: true); // in the color of its name, to be seen among thousands of dots
         }
         if (IsSelectedOrbitShown) KeepAround(Id(Part.Selected, 0), Selected!, 720, Selected!.Parent is null ? sun : At(Selected.Parent), Palette.Selection, 1.6, exactly: true);
 

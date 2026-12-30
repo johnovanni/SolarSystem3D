@@ -55,7 +55,6 @@ public sealed class SceneView : Control
     public double PicturesASecond { get; private set; }
     /// <summary>How the pictures reach the window.</summary>
     public bool CopiesPictures => _window is null;
-    public string CardName => _stage.IsOpen ? _stage.Card.Name : "";
     internal Stage Stage => _stage;
     /// <summary>For tests: the way to the window's pictures, and the time between two tries.</summary>
     internal Func<Visual, Task<WindowPictures?>> OpenWindow { get; init; } = WindowPictures.OpenAsync;

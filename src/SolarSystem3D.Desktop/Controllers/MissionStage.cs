@@ -69,7 +69,6 @@ internal sealed class MissionStage(SceneController control, SceneContent scene) 
     }
 
     public void UpdateBodies() => control.UpdateBodies();
-    public void Redraw() { } // every picture is drawn anew
     public void ResetLapse() => control.ResetLapse();
     public void ResetView() => control.ResetView();
     public double GreatestKm(CelestialBody body) => SmallWorlds.GreatestKm(body);
@@ -83,6 +82,7 @@ internal sealed class MissionStage(SceneController control, SceneContent scene) 
     public PathFrame PathFrame { get => scene.Mission.Paths.Frame; set => scene.Mission.Paths.Frame = value; }
     public string? PathFrameBodyId => scene.Mission.Paths.FrameBodyId;
     public bool PathTurnsWithTheGround => scene.Mission.Paths.TurnsWithTheGround;
+    public IReadOnlyList<string> MissionWorlds { get => scene.MissionWorlds; set => scene.MissionWorlds = value; }
     public IReadOnlyList<string> PassedAsteroids { get => scene.PassedAsteroids; set => scene.PassedAsteroids = value; }
     public (Spacecraft Craft, OrbitFrame Frame, PathExtent Extent)? WholeOrbits { get => scene.Mission.Paths.Orbits; set => scene.Mission.Paths.Orbits = value; }
 }

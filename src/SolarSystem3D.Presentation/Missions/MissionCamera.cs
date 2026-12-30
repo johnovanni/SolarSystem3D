@@ -44,7 +44,6 @@ internal sealed class MissionCamera : IMissionScene
     private Flight? _flight;
     private bool _guided; // the camera is ours, not the user's
     private CameraPose _left; // how we last left the camera
-    private Vector3d _lookedAt; // where we last pointed it, from the scene's center
     private bool _pressed, _clicked;
     private double _saved; // real time that the camera has yet to move for
     private bool _zooming; // the whole path is being framed again
@@ -174,7 +173,6 @@ internal sealed class MissionCamera : IMissionScene
         double distance = aim.Look.Length;
         var end = new CameraPose(-direction * distance, direction * distance, RideCamera.Carry(from.Up, look, direction));
         _flight = new Flight(new CameraFlight(from, end, FlightSeconds), FlightSeconds, clockWaits, null, Now, ShownWorldJd);
-        _scene.Redraw();
     }
 
     /// <summary>
@@ -319,17 +317,6 @@ internal sealed class MissionCamera : IMissionScene
         return true;
     }
 
-    /// <summary>
-    /// Where a turn of the wheel takes the camera in the view of the whole path, which looks over the Sun and not at it: the Sun stays where it is
-    /// on the screen. Null if this is another view, or the user has moved it to look at something else. Turning it does not count.
-    /// </summary>
-    public Vector3d? ZoomWholePath(Vector3d position, Vector3d look, double factor)
-    {
-        if (!Missions.IsWholePath || (position + look - _lookedAt).Length > 1e-6 * look.Length) return null;
-        _lookedAt *= factor;
-        return position * factor;
-    }
-
     /// <summary>The user has centered the view on a body by another way than the two mission views.</summary>
     public void CenteredByUser(CelestialBody body)
     {
@@ -368,6 +355,7 @@ internal sealed class MissionCamera : IMissionScene
         // The whole path of a mission to the Moon is seen from Earth, as the ride is near Earth; but there it is all of it, not the way home alone.
         _scene.PathFrame = Missions is { IsWholePath: true, Craft: { } whole } && center.Id == PathLines.EarthId && whole.Track.WholeFrameId == PathLines.EarthId
             ? PathFrame.Sun : Missions.Session.FrameFor(center, _vm.Clock.Utc);
+        _scene.MissionWorlds = Missions.Session.Worlds;
         _scene.PassedAsteroids = Missions.Session.AsteroidsToShow(_vm.Clock.Utc);
         _scene.WholeOrbits = Missions.IsWholePath && Missions.MainCraft is { } main && WholeOrbits is { } orbits && orbits.BodyId == center.Id
             ? (main, orbits, Extent()) : null;
@@ -773,7 +761,6 @@ internal sealed class MissionCamera : IMissionScene
         var from = _scene.Pose;
         double seconds = gently ? CameraFlight.GentleSeconds(from, end, FlightSeconds) : FlightSeconds;
         _flight = new Flight(new CameraFlight(from, end, seconds), seconds, clockWaits, finish, Now, ShownWorldJd);
-        _scene.Redraw();
     }
 
     /// <summary>
@@ -785,7 +772,6 @@ internal sealed class MissionCamera : IMissionScene
         Take();
         _flight = null;
         Write(view);
-        _scene.Redraw();
     }
 
     /// <summary>
@@ -819,7 +805,6 @@ internal sealed class MissionCamera : IMissionScene
     {
         _scene.Pose = view;
         _left = _scene.Pose;
-        _lookedAt = view.Position + view.Look;
     }
 
     private static CameraPose Shifted(CameraPose view, Vector3d by) => view with { Position = view.Position + by };

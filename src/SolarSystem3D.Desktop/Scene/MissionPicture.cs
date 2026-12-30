@@ -57,7 +57,7 @@ internal sealed class MissionPicture
     {
         if (_scene.System is { } system) (system.Craft, system.OtherCraft) = (null, []);
         _landing = null;
-        _scene.PassedAsteroids = [];
+        _scene.PassedAsteroids = _scene.MissionWorlds = [];
         Paths.Hide();
     }
 

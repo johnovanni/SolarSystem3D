@@ -111,7 +111,10 @@ Tests with a limit in milliseconds or in memory come last, one part after anothe
 exit code 1 if a test fails or a part runs no test. The results are in `artifacts/tests`. New tests are found by themselves; if the script says that some have no time yet, run it
 once with `-SaveTimes`, which measures the times, writes them to `tools/test-times.csv` and so shares the work out better the next time.
 
-`PlayThroughTests.PlayedToItsEnd` plays every mission from launch to end. With the environment variable `SOLARSYSTEM3D_PLAY_OUT`, which names a folder for its tables, it also times every picture; run it alone then, on a quiet computer.
+`PlayThroughTests.PlayedToItsEnd1` to `4` play every mission from launch to end. With the environment variable `SOLARSYSTEM3D_PLAY_OUT`, which names a folder for its tables, it also times every picture; run it alone then, on a quiet computer.
+
+While working, `-Set Quick` leaves out the tests that go through all missions and those with limits in milliseconds. A full run is still needed before each merge and release.
+`-Set Core` runs only the core tests and those of the panels' texts, which need no window and no graphics card. GitHub does that on Windows and on a Mac for each pull request and each change to `main` (`.github/workflows/tests.yml`).
 
 A few core tests also have a limit in milliseconds. The script runs those last, by themselves; a new one belongs in the list `$timed` in the script.
 `DownloadTests` needs an internet connection and is left out too: `dotnet test tests/SolarSystem3D.Tests --filter Category=Network`.
@@ -126,6 +129,8 @@ A few core tests also have a limit in milliseconds. The script runs those last, 
 | Planets, Pluto and the Moon, 1950–2050 | JPL Horizons positions, stored as short polynomial pieces (AstroCore.Ephemeris) | within 10 km, checked on 33 dates per body |
 | The same, other years | Approximate formulas: JPL "Keplerian elements for approximate positions" (Standish), and ELP‑2000/82 principal terms (Meeus, ch. 47) for the Moon | see below |
 | Planetary moons | JPL mean elements in Laplace or equatorial frames with node and apsis precession; phase and rate **calibrated against JPL Horizons** (2000–2026) | Galileans 0.06°–0.8°, Titan 0.5°, Titania 0.04°, Triton 0.007° |
+| The 393 outer moons, which the Sun pulls hard | An ellipse whose axis and node turn evenly, all of it **fitted to JPL Horizons**, 1950–2050 | over those years half of them are within 4.4° on the average, all within 17°; at single moments a few on long orbits are off by up to 98° |
+| Styx, Nix, Kerberos and Hydra | The same, about the common center of Pluto and Charon | within 1° |
 | 19 moons of Jupiter, Saturn, Uranus and Neptune, during the Voyager flybys | JPL Horizons positions, stored as short polynomial pieces; eased into the row above over a day on either side | within 1 km on the dates checked |
 | Voyager 1 and 2, 1977–2050 | NASA/JPL path files, stored as short polynomial pieces | the copy is within 1 km near planets and 10 km in cruise on the dates checked, except in October 1989: two of the files disagree by 280 km where they meet, and the correction for that fades out over 30 days. How good the path itself is depends on the part: see below |
 | Cassini, 1997–2017, and Huygens, 2004–2005, with its landing place on Titan | NASA's Navigation and Ancillary Information Facility, JPL Horizons, and the Huygens team's reconstruction of the descent in NASA's Planetary Data System | the copy is within 1 km near planets and moons, 10 km in cruise and 0.1 km within 1,500 km of Titan's ground; where two files meet, the join moves the path by at most 32 km, faded out over minutes to days. The marker is within 1 km of the published landing place. How good the path itself is: see below |

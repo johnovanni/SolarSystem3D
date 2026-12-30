@@ -182,6 +182,10 @@ public sealed class MissionSession
     /// <summary>An asteroid that the mission passes is shown from this long before its event until this long after it.</summary>
     private static readonly TimeSpan AsteroidShown = TimeSpan.FromDays(1);
 
+    /// <summary>The Horizons ids of all worlds that the mission passes or stays at, from its first day to its last: planets and moons too. None with no mission.</summary>
+    public IReadOnlyList<string> Worlds => Current is null ? []
+        : [.. Current.Events.Select(e => e.LookAtBodyId).Concat(Current.Craft.Select(c => c.Landing?.BodyId)).OfType<string>().Distinct()];
+
     /// <summary>
     /// The ids of the asteroids (<see cref="MissionSmallBodies"/>) to show with their names now, also with all asteroids switched off: those that an event of the
     /// mission passes, around that event, and the one that the followed craft's path is seen from. None with no mission.

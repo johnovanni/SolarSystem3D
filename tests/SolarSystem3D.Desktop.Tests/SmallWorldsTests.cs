@@ -288,19 +288,17 @@ public class SmallWorldsTests
     public void TheShapeRowSaysWhatThisAppDoesNotDraw()
     {
         var system = new SolarSystemFactory(SceneContentTests.BuiltIn).Create(out var report);
-        string Row(string id, bool shadows)
+        string Row(string id)
         {
-            var vm = new MainViewModel(SceneContentTests.BuiltIn) { DrawsShadowsAndHaze = shadows };
+            var vm = new MainViewModel(SceneContentTests.BuiltIn);
             vm.AttachSystem(system, report);
             vm.SelectedBody = Of(system, id);
             return vm.InfoRows.Single(r => r.Label == "Shape").Value;
         }
-        Assert.EndsWith(" There are no shadows of one part on another.", Row(Eros, false));
-        Assert.EndsWith(" There are no shadows of one part on another, and no haze or tail.", Row(Halley, false));
-        Assert.DoesNotContain("shadows", Row(Eros, true));
-        Assert.EndsWith(" Near the Sun its dust is drawn as a haze, whose brightness was chosen. There is no tail.", Row(Halley, true));
-        Assert.EndsWith(" There is no haze and no tail.", Row("1000012", true));
-        foreach (bool shadows in new[] { false, true }) Assert.Equal("A smooth ball, flattened by its turning, with the measured radii.", Row("20000001", shadows));
+        Assert.DoesNotContain("shadows", Row(Eros));
+        Assert.EndsWith(" Near the Sun its dust is drawn as a haze, whose brightness was chosen. There is no tail.", Row(Halley));
+        Assert.EndsWith(" There is no haze and no tail.", Row("1000012"));
+        Assert.Equal("A smooth ball, flattened by its turning, with the measured radii.", Row("20000001"));
     }
 
     // ------------------------------------------------------------------ the time lapse

@@ -77,9 +77,6 @@ public sealed partial class MainViewModel : ObservableObject
             .Append(new LegendItem("Dwarf planet", Palette.DwarfMarker))
             .ToList();
 
-    /// <summary>The app draws the shadows of one part of a small world on another, and the dust of an active comet. The one for Windows alone (WPF) does not.</summary>
-    public bool DrawsShadowsAndHaze { get; init; }
-
     // ------------------------------------------------------------------ events for the scene controller
 
     /// <summary>Raised when the user asks to centre the view on a body.</summary>
@@ -376,7 +373,7 @@ public sealed partial class MainViewModel : ObservableObject
                 rows.Add(("Surface map", map.Caption));
                 rows.Add(("Map credit", map.Credit));
             }
-            rows.Add(("Shape", ShapeWords.Of(world, b, jd, DrawsShadowsAndHaze)));
+            rows.Add(("Shape", ShapeWords.Of(world, b, jd)));
             rows.Add(("Shape credit", world.Source));
         }
         else if (world is not null && b.Orbit is not Core.Missions.FlybyMoonOrbit { IsUsed: false }) rows.Add(("Shape", "A plain ball of about the right size: the app has no measured shape of it."));
@@ -442,8 +439,7 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             using var downloader = new CatalogDownloader(_store);
-            int a = await downloader.DownloadAsteroidsAsync(option.Count, 2000, progress);
-            int c = await downloader.DownloadCometsAsync(progress);
+            var (a, c) = await downloader.DownloadAsync(option.Count, 2000, progress);
             CatalogStatus = $"Downloaded {a:N0} asteroids and {c:N0} comets from JPL. Loading…";
             CatalogsReloadRequested?.Invoke(this, EventArgs.Empty);
         }

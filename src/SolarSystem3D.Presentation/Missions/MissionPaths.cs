@@ -38,9 +38,6 @@ internal sealed class MissionPaths(Action<PathPart, Vector3d[]> draw)
         draw(part, _drawn[(int)part] = drawn);
     }
 
-    /// <summary>From the eye, in AU, how far off the lines of the craft need not be hidden by what is before them: twice as far as the planet that is passed there is nothing more that would show.</summary>
-    public double ClearFrom { get; private set; } = double.PositiveInfinity;
-
     private MissionLine? _line;
     private Spacecraft? _followed;
     private List<(Spacecraft Craft, PlainLine Line)> _plain = []; // every craft of the mission, the followed one too
@@ -116,8 +113,6 @@ internal sealed class MissionPaths(Action<PathPart, Vector3d[]> draw)
         }
         // At a small world the marker can rest on the line, while the clock runs too fast to show its trips.
         bool changed = _line.Update(jdTT, Frame, origin, view, Frame == PathFrame.Flyby ? _followed!.Lapse.CraftJd(jdTT) : null, Frame == PathFrame.Flyby ? _followed!.Lapse.BesideThePath : null) || left;
-        // During a flyby the path can go behind the planet and its moons.
-        ClearFrom = _line.FrameBodyId is null or PathLines.SunId ? double.PositiveInfinity : 2 * (_line.CenterInScene - view.Eye).Length;
         // After the end or the landing of the craft followed the others go on: each is drawn on the orbit that it is on now. After a way home, not from before it set off.
         UpdateOthers(jdTT, _line.FrameBodyId, c =>
         {
@@ -173,7 +168,6 @@ internal sealed class MissionPaths(Action<PathPart, Vector3d[]> draw)
             Draw(PathPart.Future, []);
         }
         if (next || dashes.Bright) Draw(PathPart.Past, _brightPoints.Concat(_dashes.Bright).Select(p => center + p));
-        ClearFrom = double.PositiveInfinity;
         // Another craft that stays at the same body is drawn on its own orbit there, as this one: all of Flow's 4,400 at the Moon would take seconds, and hide it.
         // So too after its end there: its last orbit.
         UpdateOthers(jdTT, frame.BodyId, c => Math.Min(jdTT, c.Track.EndJd) is var at && c.LongStayAt(at) == frame.BodyId && PathLines.OrbitAt(c.Track, frame.BodyId, at) is { } its
