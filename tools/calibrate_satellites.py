@@ -3,6 +3,7 @@
 For every moon, fetch planet-centric J2000-ecliptic vectors at a geometric ladder of epochs, convert each
 to a mean anomaly using the SAME orbit model as the C# KeplerOrbit.ForSatellite (frame, i, precessing node and
 periapsis), unwrap whole revolutions step by step, and least-squares fit M(t) = M0 + n (t - epoch).
+Mimas, Tethys and Titan have more figures than that, from fit_swinging_moons.py, and stay as they are.
 The outer moons and Pluto's four small ones need more than that: run fetch_moon_places.py and fit_outer_moons.py afterwards. In a file that they have been in, this leaves those moons as they are.
 Writes satellites.tsv with two extra columns: M_fit_deg (at the row's epoch) and n_fit_deg_d.
 
@@ -39,14 +40,16 @@ if only - {c[0] for c in rows}: sys.exit(f'Not in the file: {only - {c[0] for c 
 LADDER = [0,1.3,3.6,10.9,30.2,100.7,300.4,1000.8,3000.1,9810.55]
 if calibrated:
     out = lines[:2]
-    header = header[:-2]
+    header = header[:header.index('M_fit_deg')]
 else: out = [comment.replace(')', ') calibrated to JPL Horizons', 1), '\t'.join(header + ['M_fit_deg','n_fit_deg_d'])]
 log = open('calibrate.log','w',encoding='utf8')
 samples_log = open('samples.log','w',encoding='utf8')
 for idx, c in enumerate(rows):
     outer = calibrated and 'fit_outer_moons' in comment and c[0] != '301' and (c[3] == 'ecliptic' or float(c[9]) > 90 or c[0] in ('902', '903', '904', '905'))
+    swinging = 'fit_swinging_moons' in comment and c[0] in ('601', '603', '606')
+    if swinging and c[0] in only: print(c[2], 'is left as it is: fit_swinging_moons.py fits it.')
     if outer and c[0] in only: print(c[2], 'is left as it is: fit_outer_moons.py fits it.')
-    if (only and c[0] not in only) or outer:
+    if (only and c[0] not in only) or outer or swinging:
         out.append(lines[idx + 2])
         continue
     if calibrated: c = c[:len(header)]

@@ -27,7 +27,7 @@ there is no global composite, and the cloud-top rotation period is "roughly 4 to
 
 ## Scripts
 
-1. **`prepare_maps.py [stage1|stage2|moons|worlds|opal|all]`** writes `earth.jpg`, `moon.jpg` and `mars.jpg` (Stage 1), and `mercury.jpg`,
+1. **`prepare_maps.py [stage1|stage2|moons|small|worlds|opal|all]`** writes `earth.jpg`, `moon.jpg` and `mars.jpg` (Stage 1), and `mercury.jpg`,
    `venus-radar.jpg` and `pluto.jpg` (Stage 2: USGS GeoTIFFs with no overviews, downloaded whole, 0.2 to 0.8 GB, plus the
    product pages' small JPEGs; each result is compared with that JPEG, best shift must be 0, 0; Pluto's columns are rolled
    because its GeoTIFF is centered on 180°). `jupiter.jpg`, `saturn.jpg`, `uranus.jpg` and `neptune.jpg` come from Hubble OPAL (Jupiter: its color preview, 19 MB; Saturn, Uranus, Neptune: a composite of the three FITS mosaics
@@ -40,6 +40,7 @@ there is no global composite, and the cloud-top rotation period is "roughly 4 to
    Mars 37 MB) and reads about 30 MB more remotely for its checks: it compares the Earth source with NASA's
    GeoTIFF of the same image, and the Mars result with rows of USGS's full 232 m GeoTIFF. Each comparison must be
    best aligned at a shift of (0, 0) or the script stops. `--no-verify` skips both.
+   `small` makes the maps of Mimas, Enceladus, Tethys, Dione, Rhea, Iapetus and Charon; with names after it, only those. How the six of Saturn were placed is in CREDITS.md.
 2. **`check_maps.py`** is the acceptance gate. It checks that each map is 4096×2048, that bright and dark regions
    are where they should be (mean luminance in ±2° boxes), that a mirrored, 180°-shifted or north-south flipped copy
    of each map would be rejected, and that the three Stage 1 files total at most 8 MB and all Stage 2 files at most 15 MB. Saturn, Uranus and Neptune have no
@@ -52,7 +53,7 @@ there is no global composite, and the cloud-top rotation period is "roughly 4 to
 4. **`prepare_features.py`** writes `earth.tsv`, `moon.tsv`, `mars.tsv`, `mercury.tsv`, `venus.tsv` and `pluto.tsv` (header
    `name	lat	lon_east	diameter_km	type	key`; planetocentric latitude, east longitude in (−180, 180]).
    Moon, Mars, Mercury, Venus and Pluto come from the USGS Gazetteer of Planetary Nomenclature (IAU-adopted names: the 30 largest plus the
-   key features); Earth's continents and oceans are computed from Natural Earth 1:110m polygons.
+   key features; names of moons or small worlds after the command make only those); Earth's continents and oceans are computed from Natural Earth 1:110m polygons.
 
 5. **`voyager_uranus.py`** measures Uranus's brightness at each latitude in 57 of Voyager 2's photos (downloads 115 MB) and writes `voyager_uranus.csv`, which
    `prepare_maps.py` uses for the far south. It needs the kernels that `tools/missions/build_paths.py` downloads. Only run it to change that table.

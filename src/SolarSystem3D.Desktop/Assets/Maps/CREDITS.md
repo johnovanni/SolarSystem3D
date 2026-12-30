@@ -1,9 +1,9 @@
 # Globe maps and feature names: sources and credits
 
-All the maps share one format: JPEG (quality 85), 4096×2048, equirectangular, east-positive longitude, left edge
+All the maps share one format: JPEG (quality 85, the smaller moons and Ceres and Vesta lower), 4096×2048, equirectangular, east-positive longitude, left edge
 −180°, top edge +90°, planetocentric latitude. They are made by `tools/maps/prepare_maps.py` and checked by
 `tools/maps/check_maps.py` (see `tools/maps/README.md`). Stage 1 maps: earth, moon, mars. Stage 2 maps: mercury, venus-radar, pluto, jupiter, saturn, uranus, neptune (Venus has no cloud map: see
-the section "Venus clouds"). Sources were read on 2026-12-08.
+the section "Venus clouds"). Sources were read on 2026-12-08, and those of maps added later on the day given in their sections.
 
 ## earth.jpg
 
@@ -333,6 +333,108 @@ is mended. The moons turn by the IAU 2015 models (AstroCore `BodyRotations`), ch
 | Changed colors | Outside the sharp side the colors of the 2014 map are noisy (green and purple patches). Only its light and dark are kept, in the average color of the sharp side |
 | Output | 652,356 bytes, SHA-256 `69b6e60bbc25e4dab672cd0989807de2278194472f779c996ce31b37b63cd0c0` |
 
+## Saturn's middle-sized moons: mimas.jpg, enceladus.jpg, tethys.jpg, dione.jpg, rhea.jpg, iapetus.jpg
+
+Added 2026-12-30 (`prepare_maps.py small`). The maps are JPEG pictures from NASA's Photojournal (November 4, 2014), made by Paul Schenk (Lunar and Planetary Institute) from
+Cassini's pictures of its first ten years at Saturn. The pages say that the colors are "enhanced, or broader, relative to human vision", from ultraviolet to infrared. They do not name the filters,
+the projection, the zero of longitude or the kind of latitude. Those were measured on 2026-12-30 with the craters of the USGS Gazetteer (34 to 77 for each moon; east longitude, planetocentric
+latitude), by looking for the shift at which the craters' rims in the map lie on the circles of the Gazetteer:
+
+- **Longitude:** the left edge is 0, and east is to the right. Tethys, Dione, Rhea, Enceladus and Iapetus fit within half a degree and are left as they are.
+- **Mimas is 5.0 degrees off** (±0.3): its craters lie too far west, the large crater Herschel at 243° instead of 248.2° east. The map here is turned by 5 degrees. Four of them
+  are explained: between its reports of 2006 and 2009 the IAU moved Mimas's zero of longitude by 4 degrees (W from 337.46 to 333.46, both in NAIF's pck00010.tpc). The fifth is not.
+- **Latitude is planetographic.** The tangents of the latitudes in the map are larger than the Gazetteer's by a factor of 1.19 for Mimas, 1.09 for Enceladus, 1.10 for Tethys, 1.02 for Dione and Rhea and 1.12
+  for Iapetus. Planetographic latitude with the longest and the polar radius (IAU 2015) gives 1.189, 1.068, 1.047, 1.014, 1.007 and 1.097. The rows are converted with these. That moves places by up to 4.9 degrees on Mimas and 0.2
+  on Rhea. What is left over is less than about a degree and a half; some of the Gazetteer's own places are no better (Seveki on Rhea is 3 degrees from its crater in the map).
+
+A few dark or empty rows and columns at the edges of the files get a copy of the nearest good one. The maps are averaged down to 4096x2048 (JPEG quality 70). The moons turn by the IAU 2015 models
+(AstroCore `BodyRotations`), which agree with JPL Horizons within 0.001 degrees. The app draws them as spheroids: the two radii along the equator, which differ by 0.2% (Rhea) to 5.6% (Mimas), are averaged.
+
+## mimas.jpg
+
+| | |
+|---|---|
+| Product | PIA18437, "Color Maps of Mimas - 2014": `PIA18437.jpg`, 200 m per pixel (SHA-256 `303d5653875d507e8859a26d0afdedd0173c7d4e691f27c3266ca63d1aa4f97f`), https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia18/pia18437/PIA18437.jpg |
+| Product page | https://www.jpl.nasa.gov/images/pia18437-color-maps-of-mimas-2014 |
+| Terms | The page names only the credit. JPL's image use policy (https://www.jpl.nasa.gov/jpl-image-use-policy/, read 2026-12-30): any use without asking, with the credit; pictures owned by others, as noted in their captions, only for journalism, education and personal use unless the owner agrees. The credit names two institutes beside NASA and JPL-Caltech; no caption says that they own the picture |
+| Credit in the app | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute (Cassini; Paul Schenk) |
+| Pictures and colors | Cassini, 2004 to 2014. A band along the equator is brighter in ultraviolet light and looks bluish. It lies where electrons caught in Saturn's magnetic field should strike the ice |
+| Gaps | None. Rows mended at the top and bottom, and columns at the left and right: 1, 3, 2 and 0 |
+| Output | 914,722 bytes, SHA-256 `51eb637548ccc9113eddaf3ae5aa3c36dfd348d35e0fe6627fc82b0066416ca4` |
+
+## enceladus.jpg
+
+| | |
+|---|---|
+| Product | PIA18435, "Color Maps of Enceladus - 2014": `PIA18435.jpg`, 100 m per pixel (SHA-256 `5b60d0161efd659f6d95281559ad4b30826fd02ee72944dbb3f8b7679f65ed4d`), https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia18/pia18435/PIA18435.jpg |
+| Product page | https://www.jpl.nasa.gov/images/pia18435-color-maps-of-enceladus-2014 |
+| Terms | The page names only the credit. JPL's image use policy (https://www.jpl.nasa.gov/jpl-image-use-policy/, read 2026-12-30): any use without asking, with the credit; pictures owned by others, as noted in their captions, only for journalism, education and personal use unless the owner agrees. The credit names two institutes beside NASA and JPL-Caltech; no caption says that they own the picture |
+| Credit in the app | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute (Cassini; Paul Schenk) |
+| Pictures and colors | Cassini, 2004 to 2014. Young cracks are brighter in ultraviolet light and look blue-green. The other differences are thought to come from how thick the fallen ice dust lies |
+| Gaps | None. Rows mended at the top and bottom, and columns at the left and right: 7, 12, 1 and 0 |
+| Output | 1,861,327 bytes, SHA-256 `efc68288d94d90c035eaa259cfe733c24bec8285649efcdaf75099eed8e7c2dc` |
+
+## tethys.jpg
+
+| | |
+|---|---|
+| Product | PIA18439, "Color Maps of Tethys - 2014": `PIA18439.jpg`, 250 m per pixel (SHA-256 `aa3c249de2432699157638dae11c6f5c5e22c3dda94dd803af8666269f1a3da4`), https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia18/pia18439/PIA18439.jpg |
+| Product page | https://www.jpl.nasa.gov/images/pia18439-color-maps-of-tethys-2014 |
+| Terms | The page names only the credit. JPL's image use policy (https://www.jpl.nasa.gov/jpl-image-use-policy/, read 2026-12-30): any use without asking, with the credit; pictures owned by others, as noted in their captions, only for journalism, education and personal use unless the owner agrees. The credit names two institutes beside NASA and JPL-Caltech; no caption says that they own the picture |
+| Credit in the app | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute (Cassini; Paul Schenk) |
+| Pictures and colors | Cassini, 2004 to 2014. The trailing side is darker, which is thought to come from particles and radiation in Saturn's magnetic field; the leading side is coated with ice dust from the E ring. The bluish band is like that of Mimas |
+| Gaps | None. Rows mended at the top and bottom, and columns at the left and right: 11, 4, 0 and 0 |
+| Output | 1,543,167 bytes, SHA-256 `d328650109c8603bd47f0eb67ae1422477c8297c2368b0bfef024991cea797d8` |
+
+## dione.jpg
+
+| | |
+|---|---|
+| Product | PIA18434, "Color Maps of Dione - 2014": `PIA18434.jpg`, 250 m per pixel (SHA-256 `5e885d0e3bac1e1ee36934063d5c9cdf609dc10ad44677cba31bc9e703b674ff`), https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia18/pia18434/PIA18434.jpg |
+| Product page | https://www.jpl.nasa.gov/images/pia18434-color-maps-of-dione-2014 |
+| Terms | The page names only the credit. JPL's image use policy (https://www.jpl.nasa.gov/jpl-image-use-policy/, read 2026-12-30): any use without asking, with the credit; pictures owned by others, as noted in their captions, only for journalism, education and personal use unless the owner agrees. The credit names two institutes beside NASA and JPL-Caltech; no caption says that they own the picture |
+| Credit in the app | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute (Cassini; Paul Schenk) |
+| Pictures and colors | Cassini, 2004 to 2014. The trailing side is darker, as that of Tethys |
+| Gaps | None. Rows mended at the top and bottom, and columns at the left and right: 1, 1, 0 and 0 |
+| Output | 1,309,682 bytes, SHA-256 `a051b18a080198f06d0b7d47d05dff1b9abcb4dea34af051318cc3e6b5229fa6` |
+
+## rhea.jpg
+
+| | |
+|---|---|
+| Product | PIA18438, "Color Maps of Rhea - 2014": `PIA18438.jpg`, 400 m per pixel (SHA-256 `4a3f4c5cca6ec558a6dcd664ee818dd700df527fc07fe623d1c56d4e2ae81bc4`), https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia18/pia18438/PIA18438.jpg |
+| Product page | https://www.jpl.nasa.gov/images/pia18438-color-maps-of-rhea-2014 |
+| Terms | The page names only the credit. JPL's image use policy (https://www.jpl.nasa.gov/jpl-image-use-policy/, read 2026-12-30): any use without asking, with the credit; pictures owned by others, as noted in their captions, only for journalism, education and personal use unless the owner agrees. The credit names two institutes beside NASA and JPL-Caltech; no caption says that they own the picture |
+| Credit in the app | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute (Cassini; Paul Schenk) |
+| Pictures and colors | Cassini, 2004 to 2014. The trailing side is darker, as that of Tethys |
+| Gaps | None. Rows mended at the top and bottom, and columns at the left and right: 2, 9, 4 and 0 |
+| Output | 1,685,486 bytes, SHA-256 `7f5dc7201522321c717b6fe90caeda8e95ea6c52c99889e3934b96bf35c310c9` |
+
+## iapetus.jpg
+
+| | |
+|---|---|
+| Product | PIA18436, "Color Maps of Iapetus - 2014": `PIA18436.jpg`, 400 m per pixel (SHA-256 `6e0e1d17a50343d9176912d047392c4f7cd67c48bdb30789918a4ff24d9f683b`), https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia18/pia18436/PIA18436.jpg |
+| Product page | https://www.jpl.nasa.gov/images/pia18436-color-maps-of-iapetus-2014 |
+| Terms | The page names only the credit. JPL's image use policy (https://www.jpl.nasa.gov/jpl-image-use-policy/, read 2026-12-30): any use without asking, with the credit; pictures owned by others, as noted in their captions, only for journalism, education and personal use unless the owner agrees. The credit names two institutes beside NASA and JPL-Caltech; no caption says that they own the picture |
+| Credit in the app | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute (Cassini; Paul Schenk) |
+| Pictures and colors | Cassini, 2004 to 2014. The page says nothing about the dark side. It is real, not a gap |
+| Gaps | None. Rows mended at the top and bottom, and columns at the left and right: 1, 7, 0 and 0 |
+| Output | 863,082 bytes, SHA-256 `f0f4087168d35233463bd3fa1ab35efe09d195f998d8223f4b69b86c76c78f34` |
+
+## charon.jpg
+
+| | |
+|---|---|
+| Product | Charon New Horizons Global Mosaic 300m: `Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif` (12693 x 6347, SHA-256 `4a874809e0a33a851cd026b8e4647f5875ed15807e677d413812367509564b00`), https://planetarymaps.usgs.gov/mosaic/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif |
+| Product page | https://www.usgs.gov/media/images/charon-new-horizons-global-mosaic-300m |
+| Terms | "Public Domain." |
+| Credit in the app | New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology |
+| Conventions | Simple cylindrical on a sphere of 606 km, center 0, east to the right (from the file). The craters of the Gazetteer lie where they should. Longitude 0 faces Pluto |
+| Pictures and colors | Black and white, from the flyby of July 14, 2015. Sharp from about 75° west to 75° east (measured in the map), and more and more blurred toward 180°, the side that was only seen from far away |
+| Gaps | The south, from about 30° to 37°S on, was dark and is black: 27% of the globe |
+| Output | JPEG quality 75, shades of gray. 636,883 bytes, SHA-256 `8bd09e08779ec0c812a12f0fd1c61e3bc99f825af693925b7ff6a168e97f6b2b` |
+
 ## vesta.jpg and ceres.jpg
 
 The two large worlds that Dawn went to. They are not globes of the app's catalog: Vesta's map lies on its measured shape, and that of Ceres on a smooth one (`ShapeRenderer`, `SmallWorldCatalog`).
@@ -395,6 +497,7 @@ east longitude in (−180, 180].
 | License | The metadata in each zip (`metadata_nomenclature_points_<BODY>.xml`): use constraints "Public domain."; data credit "International Astronomical Union (IAU) and United States Geologic Survey (USGS)" |
 | Conventions | GIS Downloads page: KML files "are in east longitude, planetocentric latitude"; all bodies are treated as spheres except Mars. Target Coordinate Systems page: Moon "Planetographic, +East, -180 - 180" (a sphere, so the same as planetocentric); Mars "Planetocentric, +East, 0 - 360" (MDIM 2.1). The shapefiles hold `center_lon` 0..360 east for both bodies (e.g. Copernicus 339.92, Olympus Mons 226.20; the Mars KML, stated planetocentric east, gives Olympus Mons −133.8025, 18.6528, the same point). Longitudes are wrapped to (−180, 180] |
 | Moons of other planets | io.tsv, europa.tsv, ganymede.tsv, callisto.tsv, titan.tsv and triton.tsv: same source, license and selection (`IO_`, `EUROPA_`, `GANYMEDE_`, `CALLISTO_`, `TITAN_` and `TRITON_nomenclature_center_pts.zip`, downloaded 2026-12-16), with a few key features each (`MOON_OF_PLANET_KEYS` in `prepare_features.py`). `center_lon` is east, 0..360 (Pele 104.7, where the map has its red ring) |
+| Smaller moons | mimas.tsv, enceladus.tsv, tethys.tsv, dione.tsv, rhea.tsv, iapetus.tsv and charon.tsv: same source, license and selection (`MIMAS_` to `CHARON_nomenclature_center_pts.zip`, downloaded 2026-12-30). A name that is in the list in two pieces (Eurotas Chasmata and Arpi Fossae on Dione) has the place of the larger one |
 | Vesta and Ceres | vesta.tsv and ceres.tsv: same source, license and selection (`VESTA_` and `CERES_nomenclature_center_pts.zip`, downloaded 2026-12-20). Vesta's longitudes are those of the IAU (Claudia at 146° east), as in the map |
 | Stage 2 bodies | Same source (`MERCURY_`, `VENUS_` and `PLUTO_nomenclature_center_pts.zip`, downloaded 2026-12-08; every feature in each is "Adopted by IAU") and the same metadata license ("Public domain."). The GIS Downloads page: "The images and KML files are in east longitude, planetocentric latitude. All bodies are cartographically treated as spheres, except Mars, which means there is no difference between a planetocentric and planetographic latitude system." The Target Coordinate Systems page lists Venus and Pluto as "Planetocentric, +East, 0 - 360" and Mercury as "Planetographic, +West, 0 - 360" for the database itself; the shapefiles' `center_lon` is east, 0..360, for all three (Mercury: Caloris Planitia 161.98, Rachmaninoff 57.37; Venus: Maxwell Montes 3.3; Pluto: Sputnik Planitia 178.69; the maps' bright features agree, see `check_maps.py`), so no flip is applied |
 | Selection | Features with approval "Adopted by IAU" (every feature in both files). The 30 largest by `diameter`, plus key features (key = 1). Moon: Mare Tranquillitatis, Mare Imbrium, Tycho, Copernicus, Mare Crisium, Oceanus Procellarum, and the Apollo landing sites. Mars: Olympus Mons, Valles Marineris, Hellas Planitia, Tharsis Montes, Syrtis Major Planum, Utopia Planitia, Gale, Jezero. Names keep the Gazetteer's diacritics; types are the Gazetteer's descriptor text. Mercury: Caloris Planitia, Rachmaninoff, Rembrandt, Beethoven. Venus: Maxwell Montes, Ishtar Terra, Aphrodite Terra, Beta Regio, Lakshmi Planum. Pluto: Sputnik Planitia, Tombaugh Regio, Wright Mons and Belton Regio. **Cthulhu Macula is not in the Gazetteer** (an informal New Horizons name, not adopted), so it is dropped; Belton Regio (9.21°S, 91.42°E), the adopted name for that dark region, is a key feature instead |

@@ -3,10 +3,10 @@ using SolarSystem3D.Core.Sun;
 
 namespace SolarSystem3D.Core.Globes;
 
-/// <summary>The bodies that get a textured globe (real global map, mean diameter at least <see cref="MinDiameterKm"/>).</summary>
+/// <summary>The bodies that get a textured globe: those with a real global map that are round, of a mean diameter of at least <see cref="MinDiameterKm"/>.</summary>
 public static class GlobeCatalog
 {
-    public const double MinDiameterKm = 2000;
+    public const double MinDiameterKm = 390; // Mimas, the smallest moon that is round
 
     public static IReadOnlyList<GlobeSpec> All { get; } = new[]
     {
@@ -64,8 +64,26 @@ public static class GlobeCatalog
             "Voyager 2 pictures from August 1989, the only ones from close by. Color made from orange, violet and ultraviolet light: stronger than the eye would see. " +
             "Only the side that Voyager 2 passed is sharp and in color. Much of the north was in darkness or out of good view, so a plain color is shown there.",
             "NASA/JPL (Voyager 2); Paul Schenk (Lunar and Planetary Institute); " + Usgs, hasBlackAreas: true, plainColor: 0x73706B),
+        Make("601", "Mimas", "mimas", BodyRotations.Mimas,
+            SaturnMoon + "A bluish band along the equator is ice that was probably changed by electrons from Saturn's magnetic field. The poles are blurred.", SchenkCredit),
+        Make("602", "Enceladus", "enceladus", BodyRotations.Enceladus,
+            SaturnMoon + "Blue-green lines are young cracks in the ice. From those at the south pole, the \"tiger stripes\", ice and vapor shoot into space.", SchenkCredit),
+        Make("603", "Tethys", "tethys", BodyRotations.Tethys, SaturnMoon + BrownSide, SchenkCredit),
+        Make("604", "Dione", "dione", BodyRotations.Dione, SaturnMoon + BrownSide + " The bright lines there are cliffs of ice.", SchenkCredit),
+        Make("605", "Rhea", "rhea", BodyRotations.Rhea, SaturnMoon + BrownSide, SchenkCredit),
+        Make("608", "Iapetus", "iapetus", BodyRotations.Iapetus,
+            SaturnMoon + "One side really is as dark as coal and the other bright: that is no gap in the map. The far north and south are blurred.", SchenkCredit),
+        Make("901", "Charon", "charon", BodyRotations.Charon,
+            "Black-and-white New Horizons pictures from July 2015. The side toward Pluto is sharp, and the other one was only seen from far away. " +
+            "South of about 30°S was in darkness during the flyby and is unmapped (black).",
+            "New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology", hasBlackAreas: true),
         MakeSun(),
     };
+
+    // Saturn's middle-sized moons.
+    private const string SaturnMoon = "Cassini pictures, 2004 to 2014. The colors reach into infrared and ultraviolet light: stronger than the eye would see. ";
+    private const string BrownSide = "The side at the back, as it moves along its orbit, is darker and brown, probably from particles caught in Saturn's magnetic field.";
+    private const string SchenkCredit = "NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute (Cassini; Paul Schenk)";
 
     private const string Usgs = "USGS Astrogeology Science Center";
 

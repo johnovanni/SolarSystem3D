@@ -331,7 +331,7 @@ Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
 
 ## Map credits
 
-The globe maps (the planets, the Moon, Pluto, Ceres, Vesta, and the moons Io, Europa, Ganymede, Callisto, Titan and Triton) and the feature names are credited in full
+The globe maps (the planets, the Moon, Pluto, Ceres, Vesta, and the moons Io, Europa, Ganymede, Callisto, Titan, Triton, Mimas, Enceladus, Tethys, Dione, Rhea, Iapetus and Charon) and the feature names are credited in full
 (sources, licenses and conversions) in [`src/SolarSystem3D.Desktop/Assets/Maps/CREDITS.md`](src/SolarSystem3D.Desktop/Assets/Maps/CREDITS.md).
 
 - Earth: NASA Earth Observatory (Blue Marble Next Generation)
@@ -348,6 +348,8 @@ The globe maps (the planets, the Moon, Pluto, Ceres, Vesta, and the moons Io, Eu
 - Io, Europa, Ganymede and Callisto: USGS Astrogeology Science Center; NASA/JPL (Voyager, Galileo)
 - Titan (infrared, shown with Feature names on): NASA/JPL-Caltech/SSI (Cassini ISS); USGS Astrogeology Science Center
 - Triton: NASA/JPL (Voyager 2); Paul Schenk (Lunar and Planetary Institute); USGS Astrogeology Science Center. Much of its north is a plain color, not a picture
+- Mimas, Enceladus, Tethys, Dione, Rhea and Iapetus: NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute (Cassini; Paul Schenk). The colors are stronger than the eye would see
+- Charon: New Horizons Team: NASA/JHU APL/SwRI/LPI; USGS Astrogeology
 
 The same credit shows in the info panel when one of these bodies is selected.
 

@@ -1,0 +1,16 @@
+name	lat	lon_east	diameter_km	type	key
+Neverland Regio	85.0000	60.0000	465.00	Regio, regiones	1
+Caleuche Chasma	72.5000	-118.2000	400.00	Chasma, chasmata	1
+Argo Chasma	27.8000	80.4000	355.00	Chasma, chasmata	1
+Dorothy	58.5300	40.5800	261.00	Crater, craters	1
+Kubrick Mons	3.6000	30.8000	40.00	Mons, montes	1
+McCaffrey Dorsum	74.2800	-65.1100	420.00	Dorsum, dorsa	0
+Mandjet Chasma	4.8000	-65.6000	385.00	Chasma, chasmata	0
+Butler Mons	-9.4800	38.7400	90.60	Mons, montes	0
+Pirx	55.2000	-103.7000	90.00	Crater, craters	0
+Clarke Montes	-5.1200	7.0500	74.60	Mons, montes	0
+Nemo	-15.7000	-45.9000	44.00	Crater, craters	0
+Revati	20.7000	35.4000	40.00	Crater, craters	0
+Nasreddin	25.5000	-51.4000	29.70	Crater, craters	0
+Sadko	-16.1000	-28.8000	28.00	Crater, craters	0
+Cora	17.0900	-8.2800	9.00	Crater, craters	0

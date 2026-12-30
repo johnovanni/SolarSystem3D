@@ -1,4 +1,4 @@
-"""Prepare the feature-name tables for the Earth, Moon, Mars, Mercury, Venus, Pluto, Io, Europa, Ganymede, Callisto, Titan and Triton globes, and for Vesta and Ceres.
+"""Prepare the feature-name tables for the Earth, Moon, Mars, Mercury, Venus, Pluto, Io, Europa, Ganymede, Callisto, Titan, Triton, Mimas, Enceladus, Tethys, Dione, Rhea, Iapetus and Charon globes, and for Vesta and Ceres.
 
 Output: src/SolarSystem3D.Core/Data/Embedded/Features/<body>.tsv, UTF-8, tab-separated, header
     name  lat  lon_east  diameter_km  type  key
@@ -25,7 +25,7 @@ larger diameter first.
   latitude is converted to geocentric. diameter_km = diameter of a circle of the polygons' area (sphere R 6371 km);
   it is an approximate extent, used only for ordering.
 
-Run with the venv in tools/maps/.cache/venv:  python -I tools/maps/prepare_features.py
+Run with the venv in tools/maps/.cache/venv:  python -I tools/maps/prepare_features.py [names of moons or small worlds, for only those]
 """
 import math
 import sys
@@ -57,6 +57,13 @@ MOON_OF_PLANET_KEYS = {
     "callisto": ["Valhalla", "Asgard", "Adlinda", "Burr"],
     "titan": ["Xanadu", "Shangri-La", "Kraken Mare", "Ligeia Mare", "Adiri"],
     "triton": ["Bubembe Regio", "Cipango Planum", "Slidr Sulci", "Leviathan Patera", "Mazomba"],
+    "mimas": ["Herschel", "Arthur", "Ossa Chasma", "Pangea Chasma"],
+    "enceladus": ["Samarkand Sulci", "Baghdad Sulcus", "Cairo Sulcus", "Damascus Sulcus", "Alexandria Sulcus", "Ali Baba", "Sarandib Planitia"],
+    "tethys": ["Odysseus", "Ithaca Chasma", "Penelope", "Melanthius"],
+    "dione": ["Evander", "Aeneas", "Padua Chasmata", "Palatine Chasmata", "Janiculum Dorsa"],
+    "rhea": ["Tirawa", "Mamaldi", "Inktomi", "Avaiki Chasmata", "Yamsi Chasmata"],
+    "iapetus": ["Cassini Regio", "Roncevaux Terra", "Saragossa Terra", "Turgis", "Engelier", "Toledo Montes"],
+    "charon": ["Neverland Regio", "Argo Chasma", "Caleuche Chasma", "Dorothy", "Kubrick Mons"],
 }
 # Vesta has had two zeros of longitude. The Gazetteer has the IAU's ("Claudia Double Prime", east longitude), as the app's map and shape have.
 WORLD_KEYS = {
@@ -148,8 +155,8 @@ def gazetteer_rows(adopted, keys):
         chosen.setdefault(r["name"], 0)
     rows = []
     for name, key in chosen.items():
-        g = by_name[name][0]
-        rows.append(row(name, g["center_lat"], g["center_lon"], g["diameter"], g["type"], key))
+        g = max(by_name[name], key=lambda r: r["diameter"])  # Dione's Eurotas Chasmata and Arpi Fossae are in the list in two pieces each
+        rows.append(row(" ".join(name.split()), g["center_lat"], g["center_lon"], g["diameter"], g["type"], key))
     return rows
 
 
@@ -189,8 +196,10 @@ def prepare_pluto():
     write_tsv("pluto", gazetteer_rows(adopted, PLUTO_KEYS), PLUTO_KEYS)
 
 
-def prepare_moons_of_planets():
+def prepare_moons_of_planets(only=()):
     for body, keys in (MOON_OF_PLANET_KEYS | WORLD_KEYS).items():
+        if only and body not in only:
+            continue
         print(f"== {body.capitalize()}")
         write_tsv(body, gazetteer_rows(gazetteer(body.upper()), keys), keys)
 
@@ -262,6 +271,9 @@ def prepare_earth():
 
 
 def main():
+    if sys.argv[1:]:  # only these moons and small worlds
+        prepare_moons_of_planets(sys.argv[1:])
+        return 0
     prepare_earth()
     prepare_moon()
     prepare_mars()

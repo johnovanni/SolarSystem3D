@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using AstroCore.Astronomy;
 using AstroCore.Bodies;
 using AstroCore.Earth;
@@ -650,7 +651,9 @@ public class LandingTests(ITestOutputHelper output)
         Assert.Equal((400, 80), (ten.Count, two.Count));
         var groups = ten.Concat(two).GroupBy(r => (Mission: r.GetProperty("mission").GetString()!, Craft: CraftOf(r))).ToList();
         Assert.Equal(12, groups.Count);
-        var moved = new List<string>();
+        var (moved, ground, titan) = (new List<string>(), new List<string>(), new List<string>());
+        static double? KmAboveNewGlobe(string fact) => Regex.Match(fact, @"^Distance to (Mimas|Enceladus)\t([\d,]+) km above the surface$") is { Success: true } m
+            ? double.Parse(m.Groups[2].Value, NumberStyles.Number, CultureInfo.InvariantCulture) : null;
         foreach (var group in groups)
         {
             Assert.Equal(40, group.Count());
@@ -675,7 +678,18 @@ public class LandingTests(ITestOutputHelper output)
                     expected += System.PositionAt(last, jd) - System.PositionAt(last, end);
                     moved.Add(where);
                 }
-                Assert.True((craft.Position - expected).Length < 1e-12, $"{where}: {(craft.Position - expected).Length * AuKm:N6} km off");
+                double off = (craft.Position - expected).Length;
+                // Since 2026-12-30 Titan is where JPL has it (SaturnsMoonsMatchHorizonsForACentury), and Huygens, which stands there, with it: it must be as far from Titan's center as at its landing.
+                if (followed.Id == "huygens" && craft.IsLanded && off >= 1e-12)
+                {
+                    double FromTitan(double at) => (craft.Position - System.PositionAt("606", at)).Length * AuKm;
+                    double now = FromTitan(jd);
+                    craft.UpdatePosition(end);
+                    Assert.Equal(FromTitan(end), now, 1.0);
+                    craft.UpdatePosition(jd);
+                    titan.Add($"{where}: {off * AuKm:N0} km, {now:N1} km from its center");
+                }
+                else if (followed.Id != "huygens" || craft.HasPosition) Assert.True(off < 1e-12, $"{where}: {off * AuKm:N6} km off"); // after 2050 it is not shown, and keeps its last place
                 Assert.Equal(r.GetProperty("hasPosition").GetBoolean(), craft.HasPosition);
                 Assert.Equal(r.GetProperty("isLanded").GetBoolean(), craft.IsLanded);
                 Assert.Equal(r.GetProperty("label").GetString(), craft.Track.Covers(jd) ? craft.Track.LabelAt(jd).Text() : "");
@@ -693,9 +707,25 @@ public class LandingTests(ITestOutputHelper output)
                 var facts = MissionFacts.At(craft, System, utc)?.Rows.Select(f => $"{f.Label}\t{f.Value}").ToArray();
                 var stored = r.GetProperty("facts");
                 if (stored.ValueKind == JsonValueKind.Null) Assert.True(facts is null, where);
-                else Assert.Equal(stored.EnumerateArray().Select(f => f.GetString()!).ToArray(), facts);
+                else
+                {
+                    var kept = stored.EnumerateArray().Select(f => f.GetString()!).ToArray();
+                    Assert.Equal(kept.Length, facts!.Length);
+                    foreach (var (was, now) in kept.Zip(facts))
+                    {
+                        // Since 2026-12-30 Mimas and Enceladus have globes, and the height is that above their flattened ground. It was that above a ball, up to 8 km away from it.
+                        if (was != now && KmAboveNewGlobe(was) is { } before && KmAboveNewGlobe(now) is { } after)
+                        {
+                            Assert.InRange(after, before - 8, before + 8);
+                            ground.Add($"{where}: {before} km was, {after} km is");
+                        }
+                        else Assert.Equal(was, now);
+                    }
+                }
             }
         }
+        output.WriteLine($"Moved with Titan: {string.Join("; ", titan)}");
+        output.WriteLine($"Above the ground of a new globe: {string.Join("; ", ground)}");
         output.WriteLine($"Moved with their planet after the end: {string.Join("; ", moved)}");
         Assert.All(moved, w => Assert.StartsWith("Cassini at ", w));
     }

@@ -50,6 +50,50 @@ public class EphemerisAccuracyTests
         Check(name, body.Position, new Vector3d(x, y, z), maxAngleDeg: 0.001, maxRelDistance: 0.00001);
     }
 
+    /// <summary>
+    /// Mimas and Tethys pull at each other, and each swings ahead of its even motion and behind it in 70 years, Mimas by 43 degrees. Titan's long axis lay in the wrong direction.
+    /// JPL Horizons, from Saturn, J2000 ecliptic, AU, July 1950, 1983, 2016 and 2049 (fetched 2026-12-30).
+    /// </summary>
+    [Theory]
+    [InlineData("Mimas", 2433476.5, -2.391240256966E-04, 1.101456808423E-03, -5.158605507303E-04, 1.2)]
+    [InlineData("Mimas", 2445530.166666667, -1.044118259927E-03, -5.769613150514E-04, 4.159808678900E-04, 1.2)]
+    [InlineData("Mimas", 2457583.833333333, -1.211737323492E-03, 5.062123854070E-05, 1.084556774354E-04, 1.2)]
+    [InlineData("Mimas", 2469637.5, -1.827246817413E-05, -1.094386809818E-03, 6.046984227625E-04, 1.2)]
+    [InlineData("Tethys", 2433476.5, -4.816767473525E-04, -1.689327748603E-03, 8.917125326186E-04, 0.1)]
+    [InlineData("Tethys", 2445530.166666667, -2.959912866065E-04, -1.697171421290E-03, 9.544776416848E-04, 0.1)]
+    [InlineData("Tethys", 2457583.833333333, 1.225502619016E-04, -1.746818714176E-03, 9.016935007748E-04, 0.1)]
+    [InlineData("Tethys", 2469637.5, 3.355308358108E-04, -1.745392398933E-03, 8.499091977227E-04, 0.1)]
+    [InlineData("Titan", 2433476.5, 2.306528452104E-04, 7.398141994621E-03, -3.848360720203E-03, 0.1)]
+    [InlineData("Titan", 2445530.166666667, 3.476835853428E-03, 6.449723587266E-03, -3.671060944389E-03, 0.1)]
+    [InlineData("Titan", 2457583.833333333, 6.167300371213E-03, 4.301107734429E-03, -2.828514441938E-03, 0.1)]
+    [InlineData("Titan", 2469637.5, 7.706198377420E-03, 1.267260566248E-03, -1.427779222811E-03, 0.1)]
+    public void SaturnsMoonsMatchHorizonsForACentury(string name, double jd, double x, double y, double z, double maxAngle) =>
+        Check(name, System.Value.Find(name)!.RelativePositionAt(jd), new Vector3d(x, y, z), maxAngle, maxRelDistance: 0.006);
+
+    /// <summary>
+    /// The large moons keep one side toward their planet: longitude 0 of the map. Its place comes from the IAU's model of the spin and the planet's from our orbit, two sources that know nothing of each other,
+    /// so a map that is turned, or an orbit that has drifted off, shows here. A moon on an orbit that is not round
+    /// swings to and fro, by up to twice the eccentricity (3.3 degrees for Titan and Iapetus), and longitude 0 is set by a crater, which may lie some degrees from the middle of the side that faces the planet (Enceladus).
+    /// Mimas: the IAU's turning and JPL's own places leave up to 12.6 degrees between them (docs/research/scientific-inconsistencies.md, 178).
+    /// </summary>
+    [Theory]
+    [InlineData("Io"), InlineData("Europa"), InlineData("Ganymede"), InlineData("Callisto"), InlineData("Titan"), InlineData("Triton")]
+    [InlineData("Mimas"), InlineData("Enceladus"), InlineData("Tethys"), InlineData("Dione"), InlineData("Rhea"), InlineData("Iapetus"), InlineData("Charon")]
+    public void MoonsKeepTheirFaceToThePlanet(string name)
+    {
+        var moon = System.Value.Find(name)!;
+        Assert.True(SolarSystem3D.Core.Globes.GlobeCatalog.TryGet(moon.Id, out var globe), $"{name} has no globe");
+        double worst = 0;
+        foreach (int year in new[] { 1980, 1995, 2004, 2015, 2026, 2040 })
+        {
+            var utc = new DateTime(year, 7, 14, 0, 0, 0, DateTimeKind.Utc);
+            var toPlanet = moon.RelativePositionAt(AstroTime.ToJulianDayTT(utc)) * -1.0;
+            worst = Math.Max(worst, AngleDeg(toPlanet, globe.Rotation.BodyFixedToEcliptic(utc) * new Vector3d(1, 0, 0)));
+        }
+        _out.WriteLine($"{name}: the planet is at most {worst:F2} degrees from longitude 0");
+        Assert.True(worst <= (name == "Mimas" ? 10 : 7), $"{name}: {worst:F2} degrees");
+    }
+
     [Theory]
     [InlineData("Ceres", -1.408803634573469E-01, 2.637482787039205E+00, 1.094469646723462E-01, 0.02)]
     [InlineData("Eris", 8.506314031511567E+01, 3.973078573508303E+01, -1.720599730248860E+01, 0.02)]

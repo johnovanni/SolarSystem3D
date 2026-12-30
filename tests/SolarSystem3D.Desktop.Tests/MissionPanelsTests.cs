@@ -130,7 +130,7 @@ public class MissionPanelsTests
         Assert.Equal(660, window.MissionMessage.Bounds.Width); // as wide for each message: made to fit its text, that would sometimes need one more line
         Assert.Equal([.. Voyager1.Events.SelectMany(e => new[] { e.Name, $"{e.Utc.Year}" }), "Previous event", "Next event", "Speed: auto, slowed for Saturn"], Texts(window.MissionBar));
         var panel = Texts(Visible<CraftPanel>(window).Single());
-        Assert.Equal(["NASA, launched 1977", "✓ Ride along", "Whole path", "Leave mission", "Nearest planet", "Saturn"], panel.Take(6));
+        Assert.Equal(["NASA, launched 1977", "✓ Ride along", "Whole path", "Leave mission", "Close-up of Mimas", "Nearest planet", "Saturn"], panel.Take(7));
         Assert.Contains("Tracked", panel);
         Assert.Equal("Keys during a mission", panel[^2]);
         Assert.Contains("Path shown as seen from Saturn", Texts(window));

@@ -50,7 +50,7 @@ tools/maps/verify_opal_longitude.py and CREDITS.md). The output's -180 edge is a
 bilinearly (the sources are coarser than the output except Jupiter's, which is 1.14 times coarser).
 
 Downloads go to tools/maps/.cache/downloads/ (git-ignored). Run with the venv in tools/maps/.cache/venv:
-    python -I tools/maps/prepare_maps.py [stage1|stage2|moons|worlds|opal|all] [--no-verify]
+    python -I tools/maps/prepare_maps.py [stage1|stage2|moons|small|worlds|opal|all] [--no-verify]
 """
 import hashlib
 import math
@@ -112,6 +112,27 @@ MOONS = {
     "Triton": dict(tif=USGS_MOSAIC + "Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif", size=(14138, 7069, 3), radius=1350000.0, lon0=0.0, out="triton.jpg",
                    sharp=USGS_MOSAIC + "Triton_Voyager2_Orthographic_RGB_Mosaic_600m.tif"),
 }
+
+# Charon, like the moons above. South of about 30 S it was dark during the flyby and is black in the source.
+CHARON = {
+    "Charon": dict(tif=USGS_MOSAIC + "Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif", size=(12693, 6347, 1), radius=606000.0, lon0=0.0, out="charon.jpg", quality=75, gray=True),
+}
+
+# Saturn's six middle-sized moons: Cassini's pictures in infrared, green and ultraviolet light, joined by Paul Schenk (Lunar and Planetary Institute), 2014.
+# The pages name no projection. Measured against the named craters of the USGS Gazetteer (planetocentric latitude, east longitude): the left edge is at 0,
+# east is to the right, and latitude is planetographic with the longest equatorial radius (radii: IAU 2015, the longest and the polar one).
+# Mimas alone is turned as well: its craters lie 5 degrees (+-0.3) too far west, 4 of which are the change of its zero of longitude between the
+# IAU's 2006 and 2009 reports (W from 337.46 to 333.46). The others fit within half a degree. See CREDITS.md.
+PHOTOJOURNAL = "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia18/pia{0}/PIA{0}.jpg"
+SATURN_MOONS = {
+    "Mimas": dict(pia=18437, size=(6356, 3178), radii=(207.8, 190.6), turn=5.0, out="mimas.jpg"),
+    "Enceladus": dict(pia=18435, size=(15960, 7980), radii=(256.6, 248.3), turn=0.0, out="enceladus.jpg"),
+    "Tethys": dict(pia=18439, size=(13467, 6734), radii=(538.4, 526.3), turn=0.0, out="tethys.jpg"),
+    "Dione": dict(pia=18434, size=(14134, 7067), radii=(563.4, 559.6), turn=0.0, out="dione.jpg"),
+    "Rhea": dict(pia=18438, size=(12015, 6008), radii=(765.0, 762.4), turn=0.0, out="rhea.jpg"),
+    "Iapetus": dict(pia=18436, size=(11741, 5871), radii=(745.7, 712.1), turn=0.0, out="iapetus.jpg"),
+}
+SATURN_MOONS_QUALITY = 70  # keeps the six within about 9 MB
 
 # The two large worlds that Dawn went to. USGS copies of DLR's mosaics from the camera's pictures, black and white, simple cylindrical, planetocentric latitude on a sphere, east-positive, center 0.
 # Vesta has had two zeros of longitude: USGS has turned this mosaic by 150 degrees to the one that the IAU approved (the crater Claudia at 146 degrees east), which the app's spin of Vesta has too.
@@ -445,8 +466,8 @@ def prepare_stage2(verify):
         save_jpeg(rgb, spec["out"])
 
 
-def prepare_moons():
-    for name, spec in MOONS.items():
+def prepare_moons(moons):
+    for name, spec in moons.items():
         print(f"== {name}")
         path = download(spec["tif"], CACHE / "moons" / spec["tif"].rsplit("/", 1)[1])
         print(f"  source sha256 {sha256(path)}")
@@ -458,7 +479,52 @@ def prepare_moons():
         area = np.cos(np.radians(90 - (np.arange(HEIGHT) + 0.5) * 180 / HEIGHT))
         black = (rgb.max(axis=2) <= 8).mean(axis=1)
         print(f"  black: {100 * (black * area).sum() / area.sum():.2f}% of the globe")
-        save_jpeg(rgb, spec["out"])
+        save_jpeg(rgb, spec["out"], spec.get("quality", JPEG_QUALITY), spec.get("gray", False))
+
+
+def mend_edges(source):
+    """Some of the pictures of Saturn's moons have a few dark or empty rows and columns at their edges. A row or column there (of the outer 12) that is
+    clearly darker than the 13th gets a copy of the nearest good one. Changes the array, and returns how many it mended: top, bottom, left, right."""
+    mended = []
+    for lines in (source, source[::-1], source.swapaxes(0, 1), source.swapaxes(0, 1)[::-1]):
+        level = luminance(lines[12]).mean()
+        bad = [k for k in range(12) if luminance(lines[k]).mean() < 0.93 * level]
+        if bad:
+            lines[:bad[-1] + 1] = lines[bad[-1] + 1]
+        mended.append(bad[-1] + 1 if bad else 0)
+    return mended
+
+
+def prepare_saturn_moons(names=None):
+    for name, spec in SATURN_MOONS.items():
+        if names and name.lower() not in names:
+            continue
+        print(f"== {name}")
+        url = PHOTOJOURNAL.format(spec["pia"])
+        path = download(url, CACHE / "moons" / url.rsplit("/", 1)[1])
+        print(f"  source sha256 {sha256(path)}")
+        w, h = spec["size"]
+        Image.MAX_IMAGE_PIXELS = w * h + 1  # the known size of this file only
+        with Image.open(path) as im:
+            assert im.size == (w, h), im.size
+            source = np.array(im.convert("RGB"))
+        print("  rows and columns mended at the edges (top, bottom, left, right):", mend_edges(source))
+        a, b = spec["radii"]
+        # The planetographic latitude of each output row's edge: tan(phi_g) = (a/b)^2 tan(phi_c).
+        phi_c = np.radians(np.linspace(90, -90, HEIGHT + 1))
+        phi_g = np.degrees(np.arctan2(a ** 2 * np.sin(phi_c), b ** 2 * np.cos(phi_c)))
+        print(f"  planetographic minus planetocentric latitude: largest {np.max(np.abs(phi_g - np.degrees(phi_c))):.2f} deg")
+        rows = (90 - phi_g) / 180 * h
+        rows[0], rows[-1] = 0, h
+        wide = np.empty((h, WIDTH, 3), dtype=np.float32)
+        for r in range(0, h, 512):
+            wide[r:r + 512] = box_resample_axis(source[r:r + 512], np.linspace(0, w, WIDTH + 1), axis=1)
+        out = np.empty((HEIGHT, WIDTH, 3), dtype=np.float32)
+        for c in range(0, WIDTH, 512):
+            out[:, c:c + 512] = box_resample_axis(wide[:, c:c + 512], rows, axis=0)
+        # The columns run from 0 to 360 degrees east, plus the turn. Move -180 to the left.
+        out = np.roll(out, WIDTH // 2 + round(spec["turn"] / 360 * WIDTH), axis=1)
+        save_jpeg(out, spec["out"], SATURN_MOONS_QUALITY)
 
 
 def prepare_worlds():
@@ -855,7 +921,7 @@ def prepare_opal(verify):
 def main():
     args = sys.argv[1:]
     verify = "--no-verify" not in args
-    which = next((a for a in args if a in ("stage1", "stage2", "moons", "worlds", "opal", "all")), "all")
+    which = next((a for a in args if a in ("stage1", "stage2", "moons", "small", "worlds", "opal", "all")), "all")
     if which in ("stage1", "all"):
         prepare_earth(verify)
         prepare_moon()
@@ -863,7 +929,12 @@ def main():
     if which in ("stage2", "all"):
         prepare_stage2(verify)
     if which in ("moons", "all"):
-        prepare_moons()
+        prepare_moons(MOONS)
+    if which in ("small", "all"):  # one or more names after it make only those
+        names = {a.lower() for a in args if a.lower() in {n.lower() for n in SATURN_MOONS | CHARON}}
+        prepare_saturn_moons(names)
+        if not names or "charon" in names:
+            prepare_moons(CHARON)
     if which in ("worlds", "all"):
         prepare_worlds()
     if which in ("stage2", "opal", "all"):

@@ -143,6 +143,45 @@ STAGE2_PAIRS.update({
     ],
 })
 
+# Saturn's middle-sized moons (Cassini) and Charon (New Horizons). The trailing sides of Tethys, Dione and Rhea, around 90 E, are brown, and so is that of Mimas a little;
+# Iapetus is dark around 90 W. That their craters lie where the Gazetteer has them was measured when the maps were made (CREDITS.md).
+SMALL_MOON_PAIRS = {
+    "mimas.jpg": [
+        ("Brown trailing side (20S 92E, redness) redder than 20S 92W", (-20.0, 92.0), (-20.0, -92.0), 1.5, "redness"),
+        ("Brown trailing side redder than 20N 92E", (-20.0, 92.0), (20.0, 92.0), 1.5, "redness"),
+        ("Ground at 36S 116E brighter than 36S 116W", (-36.0, 116.0), (-36.0, -116.0), 1.25),
+    ],
+    "enceladus.jpg": [
+        ("Craters near Shahryar (60N 134E) brighter than 60N 134W", (59.8, 134.3), (59.8, -134.3), 1.1),
+        ("Craters near Shahryar brighter than 60S 134E", (59.8, 134.3), (-59.8, 134.3), 1.1),
+        ("Craters near Shahryar brighter than 60N 46W", (59.8, 134.3), (59.8, -45.7), 1.1),
+    ],
+    "tethys.jpg": [
+        ("Brown trailing side (15S 117E, redness) redder than 15S 117W", (-14.8, 117.4), (-14.8, -117.4), 2.0, "redness"),
+        ("Brown trailing side redder than 15N 117E", (-14.8, 117.4), (14.8, 117.4), 2.0, "redness"),
+        ("Near Odysseus (32N 102W) brighter than 32N 102E", (31.6, -102.0), (31.6, 102.0), 1.25),
+    ],
+    "dione.jpg": [
+        ("Brown trailing side (13S 77E, redness) redder than 13S 77W", (-13.4, 76.6), (-13.4, -76.6), 3.0, "redness"),
+        ("Brown trailing side redder than 13N 77E", (-13.4, 76.6), (13.4, 76.6), 3.0, "redness"),
+        ("Bright ground near the crater Creusa (43N 89W) brighter than 43N 89E", (42.9, -89.3), (42.9, 89.3), 1.25),
+    ],
+    "rhea.jpg": [
+        ("Brown trailing side (13S 140E, redness) redder than 13S 140W", (-13.4, 139.9), (-13.4, -139.9), 2.0, "redness"),
+        ("Brown trailing side redder than 13N 140E", (-13.4, 139.9), (13.4, 139.9), 1.5, "redness"),
+    ],
+    "iapetus.jpg": [
+        ("Bright trailing side (6S 130E) brighter than Cassini Regio (6S 130W)", (-6.3, 130.1), (-6.3, -130.1), 2.0),
+        ("Bright ground at 6S 130E brighter than 6N 130E", (-6.3, 130.1), (6.3, 130.1), 1.5),
+    ],
+    "charon.jpg": [
+        ("33N 87W brighter than 33N 87E", (33.0, -86.5), (33.0, 86.5), 1.25),
+        ("Argo Chasma (26N 80E) brighter than the unmapped south", (26.0, 79.5), (-50.0, 79.5), 1.25),
+        ("33N 87W brighter than 33S 87W", (33.0, -86.5), (-33.0, -86.5), 1.25),
+    ],
+}
+SMALL_MOONS_BUDGET_BYTES = 9 * 1024 * 1024
+
 # Vesta and Ceres (Dawn). Named features of the Gazetteer, far from 0 and 180 degrees, against their mirror images: a map in Vesta's other system of longitudes, 150 degrees off, fails too.
 WORLD_PAIRS = {
     "vesta.jpg": [
@@ -249,7 +288,7 @@ def main():
     maps_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else (
         Path(__file__).resolve().parents[2] / "src" / "SolarSystem3D.Desktop" / "Assets" / "Maps")
     ok = True
-    for stage, table, budget in (("Stage 1", PAIRS, BUDGET_BYTES), ("Stage 2", STAGE2_PAIRS, STAGE2_BUDGET_BYTES), ("Vesta and Ceres", WORLD_PAIRS, WORLDS_BUDGET_BYTES)):
+    for stage, table, budget in (("Stage 1", PAIRS, BUDGET_BYTES), ("Stage 2", STAGE2_PAIRS, STAGE2_BUDGET_BYTES), ("Smaller moons", SMALL_MOON_PAIRS, SMALL_MOONS_BUDGET_BYTES), ("Vesta and Ceres", WORLD_PAIRS, WORLDS_BUDGET_BYTES)):
         total = 0
         for name, pairs in table.items():
             map_ok, nbytes = check_map(maps_dir, name, pairs)

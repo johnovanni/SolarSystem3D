@@ -26,6 +26,8 @@ public sealed class KeplerOrbit : IOrbitModel
     public double MeanMotion { get; }          // rad/day (rate of mean anomaly)
     public double NodeRate { get; }            // rad/day
     public double ApsisRate { get; }           // rad/day (argument of periapsis)
+    /// <summary>A slow swing ahead of the even motion and behind it: how far (rad), how fast (rad/day) and where in it the epoch is (rad). Mimas and Tethys have one.</summary>
+    public (double Size, double Rate, double Phase) Swing { get; private init; }
     public double SqrtGm { get; }              // AU^1.5/day
     public Matrix3d Frame { get; }
     public string ReferencePlaneName { get; }
@@ -75,9 +77,11 @@ public sealed class KeplerOrbit : IOrbitModel
     /// <param name="nodePeriodYears">The time in which the node goes round once, against the moon's motion (0 or NaN = never). Negative: with it.</param>
     /// <param name="meanAnomalyRateDegPerDay">Mean-anomaly rate calibrated against JPL Horizons, if available.</param>
     /// <param name="source">Where the figures come from, for the user, if not from JPL's table.</param>
+    /// <param name="swing">The slow swing of a moon that another one pulls ahead and back: how far, in how many years, and where in the swing the epoch is.</param>
     public static KeplerOrbit ForSatellite(double aKm, double e, double argPeriDeg, double meanAnomalyDeg, double iDeg,
                                            double nodeDeg, double periodDays, double apsisPeriodYears, double nodePeriodYears,
-                                           double epochJd, Matrix3d frame, string planeName, double? meanAnomalyRateDegPerDay = null, string? source = null)
+                                           double epochJd, Matrix3d frame, string planeName, double? meanAnomalyRateDegPerDay = null, string? source = null,
+                                           (double Deg, double Years, double PhaseDeg)? swing = null)
     {
         const double d = Frames.Deg;
         double aAu = aKm / AuKm;
@@ -91,7 +95,10 @@ public sealed class KeplerOrbit : IOrbitModel
         return new KeplerOrbit(aAu * (1 - e), e, iDeg * d, nodeDeg * d, argPeriDeg * d, epochJd, meanAnomalyDeg * d, n,
                                nodeRate, apsisRate, sqrtGm, frame, planeName,
                                source ?? (meanAnomalyRateDegPerDay.HasValue ? "JPL mean satellite elements, phase calibrated to JPL Horizons"
-                                                                  : "JPL mean satellite elements"));
+                                                                  : "JPL mean satellite elements"))
+        {
+            Swing = swing is var (deg, years, phase) ? (deg * d, 2 * Math.PI / (years * AstroTime.DaysPerJulianYear), phase * d) : default,
+        };
     }
 
     /// <summary>The time for one turn as seen against the stars. On an orbit that goes round backward, a node that moves forward comes to meet the body.</summary>
@@ -102,6 +109,8 @@ public sealed class KeplerOrbit : IOrbitModel
         double dt = jd - Epoch;
         return (AscendingNode + NodeRate * dt, ArgPeriapsis + ApsisRate * dt);
     }
+
+    private double MeanAnomalyAt(double jd) => MeanAnomalyAtEpoch + MeanMotion * (jd - Epoch) + Swing.Size * Math.Sin(Swing.Phase + Swing.Rate * (jd - Epoch));
 
     private Matrix3d RotationAt(double jd)
     {
@@ -119,8 +128,7 @@ public sealed class KeplerOrbit : IOrbitModel
         }
         else
         {
-            double m = MeanAnomalyAtEpoch + MeanMotion * (jdTT - Epoch);
-            (x, y) = Conic.PlanePositionFromMeanAnomaly(SemiMajorAxis, Eccentricity, m);
+            (x, y) = Conic.PlanePositionFromMeanAnomaly(SemiMajorAxis, Eccentricity, MeanAnomalyAt(jdTT));
         }
         return RotationAt(jdTT) * new Vector3d(x, y, 0);
     }
@@ -133,7 +141,7 @@ public sealed class KeplerOrbit : IOrbitModel
     {
         if (_cachedRotation.HasValue || !IsClosed) return null;
         var rot = RotationAt(jdTT);
-        double now = MeanAnomalyAtEpoch + MeanMotion * (jdTT - Epoch);
+        double now = MeanAnomalyAt(jdTT);
         return part =>
         {
             var (x, y) = Conic.PlanePositionFromMeanAnomaly(SemiMajorAxis, Eccentricity, now + Math.Tau * part);

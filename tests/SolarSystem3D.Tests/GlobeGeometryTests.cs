@@ -32,7 +32,7 @@ public class GlobeGeometryTests
     [Fact]
     public void Catalog_Stage2Bodies()
     {
-        var ids = new[] { "199", "299", "599", "699", "799", "899", "999", "10", "501", "502", "503", "504", "606", "801" };
+        var ids = new[] { "199", "299", "599", "699", "799", "899", "999", "10", "501", "502", "503", "504", "606", "801", "601", "602", "603", "604", "605", "608", "901" };
         foreach (var id in ids) Assert.Contains(GlobeCatalog.All, g => g.BodyId == id);
         foreach (var g in GlobeCatalog.All.Where(g => ids.Contains(g.BodyId)))
         {
@@ -88,6 +88,8 @@ public class GlobeGeometryTests
             ["899"] = BodyRotations.Neptune,
             ["501"] = BodyRotations.Io, ["502"] = BodyRotations.Europa, ["503"] = BodyRotations.Ganymede, ["504"] = BodyRotations.Callisto,
             ["606"] = BodyRotations.Titan, ["801"] = BodyRotations.Triton,
+            ["601"] = BodyRotations.Mimas, ["602"] = BodyRotations.Enceladus, ["603"] = BodyRotations.Tethys, ["604"] = BodyRotations.Dione,
+            ["605"] = BodyRotations.Rhea, ["608"] = BodyRotations.Iapetus, ["901"] = BodyRotations.Charon,
         };
         foreach (var g in GlobeCatalog.All)
         {
@@ -124,6 +126,18 @@ public class GlobeGeometryTests
         // The owner saw gray and black shapes with straight edges on Ganymede, and blurred ones on Io (2026-12-26). They are in the maps themselves, and the notes say so.
         Assert.Contains("gray", GlobeCatalog.All.Single(g => g.Name == "Ganymede").Caption);
         foreach (string moon in new[] { "Ganymede", "Io" }) Assert.Contains("straight edges", GlobeCatalog.All.Single(g => g.Name == moon).Caption);
+
+        // The colors of Saturn's middle-sized moons are stronger than the eye would see, and the notes say so. Half of Iapetus is dark, and that is no gap in the map.
+        foreach (string moon in new[] { "Mimas", "Enceladus", "Tethys", "Dione", "Rhea", "Iapetus" })
+        {
+            var spec = GlobeCatalog.All.Single(g => g.Name == moon);
+            Assert.Contains("stronger than the eye would see", spec.Caption);
+            Assert.False(spec.HasBlackAreas);
+        }
+        Assert.Contains("dark as coal", GlobeCatalog.All.Single(g => g.Name == "Iapetus").Caption);
+        var charon = GlobeCatalog.All.Single(g => g.Name == "Charon");
+        Assert.True(charon.HasBlackAreas);
+        Assert.Contains("black", charon.Caption);
 
         // Venus: plain ball with names off (own note), radar map with names on.
         Assert.True(GlobeCatalog.TryGet("299", out var venus));

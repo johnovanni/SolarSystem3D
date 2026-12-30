@@ -27,6 +27,9 @@ The app doesn't need them at run time.
    and plane, how fast its axis and its node turn, and the motion. It does the same for Pluto's four small moons, about the common center of Pluto and Charon. Run them last. About 9 minutes on six threads.
    Afterwards half of the outer moons are within 4.4° of their places on the average over the years, and the worst, Neso, within 17°. Step 2 leaves the moons of this step as they are.
 
+5. **`fit_swinging_moons.py <satellites.tsv>`** (needs numpy) fits Mimas, Tethys and Titan to Horizons, 1950 to 2050. Mimas and Tethys pull at each other and swing ahead and back in 70 years,
+   which takes three more columns (`swing_deg`, `swing_yr`, `swing_phase_deg`). Within 1°, 0.08° and 0.04°. Step 2 leaves these three as they are.
+
 One adjustment was made by hand after calibration:
 
 - **Triton's orbit** precesses about the Neptune system's Laplace pole, not Neptune's equator.
