@@ -121,7 +121,19 @@ public sealed class Comet : CelestialBody
 
     /// <summary>Whether the comet is still worth plotting at <paramref name="jdTT"/>: sungrazers and defunct comets
     /// are only shown within 60 days of their perihelion.</summary>
-    public bool IsPlausiblyPresent(double jdTT) => !(IsSungrazer || IsDefunct) || Math.Abs(jdTT - PerihelionJd) < 60;
+    public bool IsPlausiblyPresent(double jdTT) => !(IsSungrazer || IsDefunct) || Math.Abs(jdTT - PerihelionJd) < DaysAroundPerihelion;
+
+    /// <summary>The same as two dates, before and after which it is not plotted.</summary>
+    public (double FromJd, double UntilJd) PlausiblyPresent =>
+        IsSungrazer || IsDefunct ? (PerihelionJd - DaysAroundPerihelion, PerihelionJd + DaysAroundPerihelion) : (double.NegativeInfinity, double.PositiveInfinity);
+
+    private const double DaysAroundPerihelion = 60;
+
+    /// <summary>Farther from the Sun than this, no comet has a dot.</summary>
+    public const double FarthestDotAu = 100;
+
+    /// <summary>Whether the comet, where it was last put, has a dot in the picture.</summary>
+    public bool HasDot(double jdTT) => Position.LengthSquared < FarthestDotAu * FarthestDotAu && IsPlausiblyPresent(jdTT);
 
     /// <summary>True for numbered periodic comets such as 1P/Halley.</summary>
     public bool IsNumberedPeriodic => Name.Length > 1 && char.IsDigit(Name[0]) && Name.Contains("P/", StringComparison.Ordinal);

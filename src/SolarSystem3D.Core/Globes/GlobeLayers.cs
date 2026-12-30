@@ -12,6 +12,12 @@ public static class GlobeLayers
     /// </summary>
     public static bool ShowSurfaceMap(GlobeSpec s, bool labelFeatures) => !s.SurfaceMapOnlyWithNames || labelFeatures;
 
+    /// <summary>The Sun is drawn at most 10 times its true size, whatever the body-scale slider says; every other body at the slider's scale.</summary>
+    public const double StarScaleCap = 10;
+
+    /// <summary>The scale <paramref name="body"/> is drawn at for the slider value <paramref name="bodyScale"/>.</summary>
+    public static double DrawScale(CelestialBody body, double bodyScale) => body is Star ? Math.Min(bodyScale, StarScaleCap) : bodyScale;
+
     public static bool IsShown(CelestialBody body, bool showMoons, bool showDwarfPlanets) =>
         body switch
         {

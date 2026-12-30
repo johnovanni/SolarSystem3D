@@ -47,7 +47,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
                 bool hasMoons = facts.Nearest.Body.Id != "499" && System.MajorBodies.Any(b => b.Parent == facts.Nearest.Body); // the app has no tracked places of the two of Mars
                 bool inOrbit = MissionPace.LongStays(PathData.Default.Track(m.NaifId)).Any(stay => AstroTime.ToJulianDayTT(e.Utc) >= stay.Start);
                 if (!hasMoons) Assert.Null(facts.Moon);
-                else if (facts.Nearest.HeightKm < 5e6 && !inOrbit) Assert.Same(facts.Nearest.Body, facts.Moon!.Body.Parent);
+                else if (facts.Nearest.HeightKm < 5e6 && !inOrbit && facts.Kind is not (MissionFactsKind.OnTheGround or MissionFactsKind.Descending)) Assert.Same(facts.Nearest.Body, facts.Moon!.Body.Parent);
                 else if (facts.Moon is { } moon) Assert.Same(facts.Nearest.Body, moon.Body.Parent);
             }
         Assert.Equal(("Jupiter", "Io"), Near(Voyager1, Event(Voyager1, "Jupiter")));
@@ -894,6 +894,26 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         var start = new DateTime(2005, 1, 20, 0, 0, 0, DateTimeKind.Utc);
         double later = MissionFacts.At(craft, System, start.AddSeconds(GroundFacts.For("606").SolarDaySeconds / 4))!.LocalHours;
         Assert.Equal(6, ((later - MissionFacts.At(craft, System, start)!.LocalHours) % 24 + 24) % 24, 0.05);
+    }
+
+    /// <summary>
+    /// The app's Moon is a smooth ball of the average radius, and the real landing places are up to 6 km below that. So the row says what its height counts from: Chang'e 3's descent began 14.8 km
+    /// above the ground of its landing place, as its message says, and that is 12.2 km above the average surface (SS-024).
+    /// </summary>
+    [Fact]
+    public void OnTheMoonTheHeightSaysWhatItCountsFrom()
+    {
+        int landers = 0;
+        foreach (var m in MissionCatalog.All)
+            foreach (var craft in m.Craft.Where(c => c.Landing?.BodyId == "301"))
+            {
+                landers++;
+                var down = MissionFacts.At(Spacecraft.For(craft, System), System, craft.Landing!.TouchdownUtc.AddMinutes(-3))!.Rows;
+                Assert.Equal(["Nearest moon", "Height above the Moon's average surface", "Distance to the landing place"], down.Take(3).Select(r => r.Label));
+            }
+        Assert.Equal(11, landers);
+        var change3 = MissionCatalog.All.Single(m => m.Id == "change3");
+        Assert.Matches("^(About )?12(\\.\\d)? km$", Value(At(change3, change3.Events.Single(e => e.Name == "The way down").Utc).Rows, "Height above the Moon's average surface"));
     }
 
     /// <summary>

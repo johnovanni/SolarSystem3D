@@ -1,4 +1,4 @@
-"""Check the globe maps in src/SolarSystem3D.App/Assets/Maps/.
+"""Check the globe maps in src/SolarSystem3D.Desktop/Assets/Maps/.
 
 Each map must be a 4096x2048 equirectangular JPEG: east-positive longitude, left edge -180, top edge +90,
 planetocentric latitude. Orientation is checked by mean luminance in a box of +/-2 degrees around known
@@ -247,7 +247,7 @@ def check_map(maps_dir, name, pairs):
 
 def main():
     maps_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else (
-        Path(__file__).resolve().parents[2] / "src" / "SolarSystem3D.App" / "Assets" / "Maps")
+        Path(__file__).resolve().parents[2] / "src" / "SolarSystem3D.Desktop" / "Assets" / "Maps")
     ok = True
     for stage, table, budget in (("Stage 1", PAIRS, BUDGET_BYTES), ("Stage 2", STAGE2_PAIRS, STAGE2_BUDGET_BYTES), ("Vesta and Ceres", WORLD_PAIRS, WORLDS_BUDGET_BYTES)):
         total = 0

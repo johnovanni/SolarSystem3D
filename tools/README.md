@@ -19,6 +19,9 @@ The app doesn't need them at run time.
    The epochs are at different hours on purpose: whole days apart, a rate that is wrong by a whole turn a day fits just as well.
    To fit only some moons and leave every other line as it is, add their numbers: `<satellites.tsv> <out.tsv> 603 613`.
 
+3. **`mend_satellites.py <satellites.tsv>`** puts right what JPL's tables or step 2 have wrong or lack: two names, the sizes of 24 small moons
+   (each with its source) and the motion of Helene, Polydeuces and Hyperion. Run it last; running it again changes nothing.
+
 Two adjustments were made by hand after calibration:
 
 - **Irregular moons** have their phase anchored to the 2026‑11‑10 Horizons sample, so they are most accurate
@@ -32,6 +35,12 @@ That is the opposite of the IAU "north" pole, and it matches JPL's Uranian satel
 
 # Globe map tools
 
-The globe maps (`src/SolarSystem3D.App/Assets/Maps/`) and the globes' feature names
+The globe maps (`src/SolarSystem3D.Desktop/Assets/Maps/`) and the globes' feature names
 (`src/SolarSystem3D.Core/Data/Embedded/Features/`) are made by the scripts in `tools/maps/`; see
 [`tools/maps/README.md`](maps/README.md).
+
+# Tools for a release
+
+- **`make_notices.py`** writes `THIRD-PARTY-NOTICES.txt` from the packages that the app uses and the texts in `tools/notices/`. `--check` says whether it is up to date. Run it after a package gets a new version.
+- **`make_icon.py`** draws the app's icon at every size that the Mac wants and writes `SolarSystem3D.icns`.
+- **`pack-mac.py`** makes the Mac's application out of the published files; `test_pack_mac.py` tests it (`python -m unittest tools/test_pack_mac.py`). Signing: [`docs/apple-signing.md`](../docs/apple-signing.md).

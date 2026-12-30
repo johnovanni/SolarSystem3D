@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The app for Windows and the Mac. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- The program's file has the name it had in version 1, so that an update replaces it. -->
+    <AssemblyName>SolarSystem3D.App</AssemblyName>
+    <RootNamespace>SolarSystem3D.Desktop</RootNamespace>
+    <AssemblyTitle>Qapow Solar System 3D</AssemblyTitle>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>Assets\SolarSystem3D.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!-- On the Mac everything beside the program has to be a program or a library that Apple's signature can cover, so .NET's own libraries go inside it (tools/pack-mac.py). -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('osx'))">
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SolarSystem3D.Core\SolarSystem3D.Core.csproj" />
+    <ProjectReference Include="..\SolarSystem3D.Presentation\SolarSystem3D.Presentation.csproj" />
+    <ProjectReference Include="..\SolarSystem3D.Drawing\SolarSystem3D.Drawing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\SolarSystem3D.ico" />
+    <AvaloniaResource Include="Assets\Maps\*.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SolarSystem3D.Desktop.Tests" />
+    <InternalsVisibleTo Include="SolarSystem3D.Desktop.MissionTests" />
+  </ItemGroup>
+
+  <Import Project="..\..\native\dawn\Dawn.targets" />
+
+  <!-- Skia and HarfBuzz bring 105 MB of files for debugging them. -->
+  <Target Name="LeaveOutOthersDebugFiles" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb' and $([System.String]::Copy('%(Filename)').StartsWith('lib'))" />
+    </ItemGroup>
+  </Target>
+</Project>

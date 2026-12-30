@@ -29,6 +29,99 @@ public class PathEndTests
         foreach (double days in (double[])[1 / 1440.0, 1, 30]) Assert.InRange((From(end + days) - From(end)).Length, 0, 1);
     }
 
+    /// <summary>
+    /// The last path is there at the end of the craft, where the clock stops, and goes once the clock moves on: MESSENGER's orbits were still drawn years after it fell onto Mercury, and Apollo 8's way
+    /// home turned with Earth for a day (the owner, 2026-12-28). The view of the whole path keeps it, and it stands still as it was flown.
+    /// </summary>
+    [Theory, MemberData(nameof(Names))]
+    public void ItsLineGoesWhenTheClockMovesOn(string name)
+    {
+        var craft = Spacecraft.For(Ending[name].Craft, Sky);
+        double end = craft.Track.EndJd;
+        string body = craft.Track.CenterIdAt(end);
+        craft.Track.FindOrbits();
+        foreach (var from in new[] { PathFrame.Flyby, PathFrame.Sun })
+        {
+            var line = new MissionLine(craft, null);
+            int Points(double days)
+            {
+                var origin = Sky.PositionAt(body, end + days);
+                line.Update(end + days, from, origin, new PathView(new Vector3d(0.001, 0.001, 0.001), 1100));
+                Assert.Empty(line.Future);
+                Assert.Null(line.Ground);
+                return line.Past.Count;
+            }
+            Assert.True(Points(0.001) > 0, "at the end");
+            foreach (double days in new[] { 0.01, 1, 30, 1_700 }) Assert.True(Points(days) > 0 == (from == PathFrame.Sun), $"{days} days later, {from}: {line.Past.Count}");
+            Assert.True(Points(0.002) > 0, "back at three minutes later");
+        }
+    }
+
+    /// <summary>
+    /// Where a craft struck the ground its mark stays, and turns with it. Eight did: five ascent stages, both of GRAIL's craft and MESSENGER. Not one that ended above it, or in a planet without ground.
+    /// </summary>
+    [Theory, MemberData(nameof(Names))]
+    public void TheMarkStaysWhereItStruck(string name)
+    {
+        string[] struck = ["apollo12/ascent", "apollo14/ascent", "apollo15/ascent", "apollo17/ascent", "change5/ascent", "grail/ebb", "grail/flow", "messenger/messenger"];
+        var craft = Spacecraft.For(Ending[name].Craft, Sky);
+        double end = craft.Track.EndJd;
+        string body = craft.Track.CenterIdAt(end);
+        craft.UpdatePosition(end - 1 / 1440.0);
+        Assert.False(craft.IsWhereItStruck);
+        craft.UpdatePosition(end + 1);
+        Assert.Equal(struck.Contains(name), craft.IsWhereItStruck);
+        Assert.False(craft.HasPosition);
+        if (!craft.IsWhereItStruck) return;
+        var site = craft.StruckAt!;
+        Assert.Equal(body, site.BodyId);
+        Assert.InRange((craft.Track.RelativeAt(end) - site.FromCenterAt(end)).Length * 149_597_870.7, 0, 13); // the real ground is not the app's smooth ball
+    }
+
+    public static IEnumerable<object[]> Landers => from m in MissionCatalog.All from c in m.Craft where c.Lands select new object[] { m.Id, c.Id };
+
+    /// <summary>
+    /// So for a craft that lands: "NEAR Shoemaker also does a landing and spins with a leftover orbit spiral" (the owner, 2026-12-28). Riding along the way down is drawn over the turning ground until the
+    /// craft stands there, and goes some minutes later. The whole path stays, still, as it was flown.
+    /// </summary>
+    [Theory, MemberData(nameof(Landers))]
+    public void ItsLineGoesAfterALandingToo(string mission, string id)
+    {
+        var m = MissionCatalog.All.Single(x => x.Id == mission);
+        var craft = Spacecraft.For(m.CraftFor(id), Sky);
+        var site = craft.Landing!;
+        double landed = site.LandedFromJd(craft.Track), end = AstroTime.ToJulianDayTT(m.CraftFor(id).EndUtc);
+        craft.Track.FindOrbits();
+        craft.FindStays().Wait();
+        var ride = new MissionLine(craft, new LandingView(m, craft));
+        bool Update(MissionLine line, double jd, PathFrame from) => line.Update(jd, from, Vector3d.Zero, new PathView(Sky.PositionAt(site.BodyId, jd) + new Vector3d(1e-4, 0, 0), 1100));
+
+        Update(ride, landed + 1 / 1440.0, PathFrame.Flyby);
+        Assert.NotEmpty(ride.Past);
+        Assert.True(ride.TurnsWithTheGround);
+        foreach (double days in new[] { 0.01, 0.5, 0.95 })
+        {
+            Assert.True(Update(ride, landed + days, PathFrame.Flyby));
+            Assert.Empty(ride.Past);
+            Assert.Empty(ride.Future);
+            Assert.False(ride.TurnsWithTheGround);
+            Assert.True(ride.Placed is null && ride.Ground is null);
+            Assert.Equal(site.BodyId, ride.FrameBodyId);
+        }
+        Update(ride, landed + 1 / 1440.0, PathFrame.Flyby);
+        Assert.NotEmpty(ride.Past);
+        Update(ride, landed - 1 / 1440.0, PathFrame.Flyby);
+        Assert.NotEmpty(ride.Future);
+
+        var whole = new MissionLine(craft, new LandingView(m, craft));
+        foreach (double jd in new[] { landed - 2 / 1440.0, landed, landed + 0.3, landed + 0.9, end + 5 })
+        {
+            Update(whole, jd, PathFrame.Sun);
+            Assert.NotEmpty(whole.Past);
+            Assert.True(whole.Placed is null && whole.Ground is null, "the whole path turns with the ground");
+        }
+    }
+
     public static IEnumerable<object[]> Missions => MissionCatalog.All.Select(m => new object[] { m.Id });
 
     /// <summary>

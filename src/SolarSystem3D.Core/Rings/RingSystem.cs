@@ -73,11 +73,17 @@ public sealed record RingSystem(string PlanetId, RingLook Look, IReadOnlyList<Ri
     /// <summary>What to say about the rings among the facts of the planet.</summary>
     public string Facts => LeftOut == "" ? About : $"{About} Not drawn: {LeftOut}.";
 
+    /// <summary>Of rings that are drawn far brighter than they are: the brightest of them, of white, and how much of the difference in thickness is seen (1: all of it; 0: all are alike). Chosen.</summary>
+    public (double Brightest, double Evened) Shine { get; init; } = (RingTone.Brightened, RingTone.Evened);
+
     /// <summary>The greatest optical depth in the table.</summary>
     public double GreatestTau { get; } = Bands.Select(b => b.Tau).Concat(Narrow.Select(r => r.Tau)).Max();
 
+    /// <summary>How opaque the wide rings were measured to be, every few km; null where only the figures of the <see cref="Bands"/> are known.</summary>
+    public SaturnProfile? Profile => PlanetId == "699" ? SaturnProfile.Default : null;
+
     /// <summary>The optical depth of the wide rings, seen straight down, at a distance from the planet's center.</summary>
-    public double TauAt(double radiusKm) => PlanetId == "699" ? SaturnProfile.Default.TauAt(radiusKm) : BandAt(radiusKm)?.Tau ?? 0;
+    public double TauAt(double radiusKm) => Profile is { } measured ? measured.TauAt(radiusKm) : BandAt(radiusKm)?.Tau ?? 0;
 
     public double ReflectivityAt(double radiusKm) => BandAt(radiusKm)?.Reflectivity ?? 0;
 

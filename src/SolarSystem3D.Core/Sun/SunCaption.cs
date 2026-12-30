@@ -9,7 +9,8 @@ public static class SunCaption
     public const string Note = "Shows only the side of the Sun that faced Earth; the far side is plain.";
 
     /// <summary>The status line, or null while a download runs (no loading message).</summary>
-    public static string? Status(SunPictureStatus status, SunSource source, DateTime clockUtc, SunPictureInfo? info)
+    /// <param name="isLate">The archive is behind: <paramref name="info"/> is of its newest picture (<see cref="SunPictureResult.IsLate"/>).</param>
+    public static string? Status(SunPictureStatus status, SunSource source, DateTime clockUtc, SunPictureInfo? info, bool isLate = false)
     {
         switch (status)
         {
@@ -18,10 +19,11 @@ public static class SunCaption
                 if (info == null) throw new ArgumentException("A picture status needs the picture info.", nameof(info));
                 var which = info.Source != SunSource.None ? info.Source : source;
                 string who = which == SunSource.SdoHmi ? "SDO/HMI" : "SOHO/MDI";
-                return $"{who} white-light picture, {info.TakenUtc:yyyy-MM-dd HH:mm} UTC. Color is for display.";
+                return $"{who} white-light picture, {info.TakenUtc:yyyy-MM-dd HH:mm} UTC{(isLate ? ", the newest that Helioviewer.org has so far" : "")}. Color is for display.";
             case SunPictureStatus.Offline: return "None: offline";
             case SunPictureStatus.Failed: return "None: the download failed";
             default:
+                if (isLate && info is not null) return $"None: the newest that Helioviewer.org has so far is of {info.TakenUtc:yyyy-MM-dd}";
                 return clockUtc < SunPictureSources.MdiFirst
                     ? "None: no spacecraft pictures before May 19, 1996"
                     : "None for this date";

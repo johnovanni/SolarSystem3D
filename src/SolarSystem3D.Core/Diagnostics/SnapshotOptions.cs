@@ -30,6 +30,10 @@ public enum SnapshotView
 /// <param name="Size">The size of the window with its frame, or null for that of a maximized window.</param>
 /// <param name="CraftId">The craft of the mission to follow, or null for its main one (the one followed when the mission starts).</param>
 /// <param name="BodySize">"Body size" on the Explore tab, from 1 to 1000, or null to leave it at 1.</param>
+/// <param name="DistanceKm">How far the eye is from the middle of the body, or null to have the body fill 70% of the height.</param>
+/// <param name="FieldOfView">How wide the view is, in degrees; null for 45 with a distance, and 5 without, which shows a world nearly as from far away.</param>
+/// <param name="CatalogFolder">Where asteroids.tsv and comets.tsv are, instead of the user's own; null for those.</param>
+/// <param name="About">The picture is of the About window, opened over the view.</param>
 public sealed record SnapshotOptions(
     string Body,
     DateTime Utc,
@@ -43,13 +47,18 @@ public sealed record SnapshotOptions(
     bool WholePath = false,
     (int Width, int Height)? Size = null,
     string? CraftId = null,
-    double? BodySize = null)
+    double? BodySize = null,
+    double? DistanceKm = null,
+    double? FieldOfView = null,
+    string? CatalogFolder = null,
+    bool About = false)
 {
     public const string Switch = "--snapshot";
 
     public const string Usage =
         "Usage: SolarSystem3D.exe --snapshot <body> <utcIso> <out.png> [--from-earth | --from-sun] [--names] [--no-globes] [--bench] [--select] " +
-        "[--mission <id> [--whole-path] [--craft <id>]] [--size <width>x<height>] [--body-size <1 to 1000>]";
+        "[--mission <id> [--whole-path] [--craft <id>]] [--size <width>x<height>] [--body-size <1 to 1000>] " +
+        "[--distance <km>] [--field-of-view <1 to 120 degrees>] [--catalog <folder>] [--about]";
 
     /// <summary>The window does not get smaller than this.</summary>
     private const int MinWidth = 1000, MinHeight = 640;
@@ -88,10 +97,11 @@ public sealed record SnapshotOptions(
             throw new FormatException($"The output file must end in .png: \"{output}\". {Usage}");
 
         var view = SnapshotView.Default;
-        bool names = false, noGlobes = false, bench = false, select = false, wholePath = false;
+        bool names = false, about = false, noGlobes = false, bench = false, select = false, wholePath = false;
         string? mission = null, craft = null;
         (int, int)? size = null;
-        double? bodySize = null;
+        double? bodySize = null, distance = null, wide = null;
+        string? catalog = null;
         for (int k = 4; k < args.Count; k++)
         {
             string flag = args[k];
@@ -108,6 +118,7 @@ public sealed record SnapshotOptions(
                     view = v;
                     break;
                 case "--names": names = true; break;
+                case "--about": about = true; break;
                 case "--no-globes": noGlobes = true; break;
                 case "--bench": bench = true; break;
                 case "--select": select = true; break;
@@ -116,6 +127,9 @@ public sealed record SnapshotOptions(
                 case "--size": size = ReadSize(Value()); break;
                 case "--craft": craft = Value(); break;
                 case "--body-size": bodySize = ReadBodySize(Value()); break;
+                case "--distance": distance = ReadNumber(flag, Value(), double.Epsilon, 1e12, "a number of km"); break;
+                case "--field-of-view": wide = ReadNumber(flag, Value(), 1, 120, "a number of degrees from 1 to 120"); break;
+                case "--catalog": catalog = ReadCatalog(Value()); break;
                 default: throw new FormatException($"Unknown option \"{flag}\". {Usage}");
             }
         }
@@ -123,7 +137,9 @@ public sealed record SnapshotOptions(
         if (craft is not null) craft = ReadCraft(mission, craft);
         if (mission is not null && view != SnapshotView.Default)
             throw new FormatException($"--mission has its own view: --from-earth and --from-sun don't go with it. {Usage}");
-        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select, mission, wholePath, size, craft, bodySize);
+        if (mission is not null && (distance ?? wide) is not null)
+            throw new FormatException($"--mission has its own view: --distance and --field-of-view don't go with it. {Usage}");
+        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select, mission, wholePath, size, craft, bodySize, distance, wide, catalog, about);
     }
 
     private static string ReadMission(string id) =>
@@ -141,6 +157,14 @@ public sealed record SnapshotOptions(
         double.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double size) && size is >= 1 and <= 1000
             ? size
             : throw new FormatException($"Could not use the body size \"{text}\"; give a number from 1 to 1000, as on the slider. {Usage}");
+
+    private static double ReadNumber(string flag, string text, double from, double to, string what) =>
+        double.TryParse(text, NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent, CultureInfo.InvariantCulture, out double number) && number >= from && number <= to
+            ? number
+            : throw new FormatException($"Could not use \"{text}\" for {flag}; give {what}. {Usage}");
+
+    private static string ReadCatalog(string folder) =>
+        File.Exists(Path.Combine(folder, Data.CatalogStore.AsteroidsFile)) ? folder : throw new FormatException($"There is no {Data.CatalogStore.AsteroidsFile} in the folder \"{folder}\". {Usage}");
 
     private static (int, int) ReadSize(string text)
     {

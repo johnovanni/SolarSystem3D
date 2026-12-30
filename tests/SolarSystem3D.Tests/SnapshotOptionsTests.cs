@@ -42,6 +42,46 @@ public class SnapshotOptionsTests
         Assert.True(o.Select);
     }
 
+    [Fact]
+    public void AboutIsAskedForByName()
+    {
+        Assert.False(Parse("--snapshot", "Mars", "2026-12-08T00:00:00Z", "mars.png").About);
+        Assert.True(Parse("--snapshot", "Mars", "2026-12-08T00:00:00Z", "mars.png", "--about").About);
+    }
+
+    [Fact]
+    public void DistanceFieldOfViewAndCatalogAreRead()
+    {
+        var plain = Parse("--snapshot", "Mars", "2026-12-08T00:00:00Z", "mars.png");
+        Assert.Equal((null, null, null), (plain.DistanceKm, plain.FieldOfView, plain.CatalogFolder));
+        string folder = Path.Combine(Path.GetTempPath(), "SolarSystem3D-tests-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            string[] args = ["--snapshot", "Mars", "2026-12-08T00:00:00Z", "mars.png", "--distance", "1.5e6", "--field-of-view", "45", "--catalog", folder];
+            Assert.Contains("asteroids.tsv", Assert.Throws<FormatException>(() => Parse(args)).Message); // an empty folder would quietly give the built-in catalog
+            File.WriteAllText(Path.Combine(folder, "asteroids.tsv"), "");
+            var o = Parse(args);
+            Assert.Equal((1.5e6, 45.0, folder), (o.DistanceKm, o.FieldOfView, o.CatalogFolder));
+        }
+        finally { Directory.Delete(folder, recursive: true); }
+    }
+
+    [Theory]
+    [InlineData("--distance", "0"), InlineData("--distance", "-5"), InlineData("--distance", "far"), InlineData("--distance", "NaN"), InlineData("--distance", "1e13"), InlineData("--distance")]
+    [InlineData("--field-of-view", "0"), InlineData("--field-of-view", "121"), InlineData("--field-of-view", "wide"), InlineData("--field-of-view", "NaN")]
+    [InlineData("--catalog", "Z:/no such folder")]
+    public void WhatCannotBeUsedIsSaidWithItsName(params string[] wrong)
+    {
+        var x = Assert.Throws<FormatException>(() => Parse(["--snapshot", "Mars", "2026-12-08T00:00:00Z", "mars.png", .. wrong]));
+        Assert.Contains(wrong[^1], x.Message);
+    }
+
+    [Theory]
+    [InlineData("--distance", "1000"), InlineData("--field-of-view", "20")]
+    public void AMissionHasItsOwnView(params string[] own) =>
+        Assert.Contains(own[0], Assert.Throws<FormatException>(() => Parse(["--snapshot", "Jupiter", "1979-03-05T12:00:00Z", "v1.png", "--mission", "voyager-1", .. own])).Message);
+
     [Theory]
     [InlineData("2026-06-21T12:00Z")]
     [InlineData("2026-06-21T12:00:00")]      // no zone: taken as UTC

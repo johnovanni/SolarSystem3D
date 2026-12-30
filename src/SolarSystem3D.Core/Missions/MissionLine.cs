@@ -16,12 +16,13 @@ public enum PathFrame
 /// The line of one spacecraft, kept up to date as the clock and the camera move. It always ends exactly at the craft. The rest of it is built
 /// again only when the craft has moved enough to show, or when the camera has moved enough to change how long the dashes look.
 /// <para>
-/// When the craft has landed, or is in an orbit that is not drawn, the path flown so far stays.
+/// While the craft is in an orbit that is not drawn, the path flown so far stays. When it has landed, or ended at a planet or moon, its path goes some minutes later (<see cref="IsOver"/>). Only the whole
+/// path, which looks back, keeps it.
 /// </para>
 /// <para>
 /// Seen from the planet that it lands on, the way down is drawn over the turning ground, from where the <see cref="LandingView"/> begins: each place of
-/// the path is above the ground that it was above at its time. So the line ends at the landing place at any date, while the craft comes down and while
-/// the planet turns afterwards. Drawn as it was among the stars, it would run some 100 km past the landing place, as that is still on its way.
+/// the path is above the ground that it was above at its time. So the line ends at the landing place at any date while the craft comes down. Drawn as it was
+/// among the stars, it would run some 100 km past the landing place, as that is still on its way. The whole path is never drawn so, but as it was flown.
 /// </para>
 /// <para>
 /// The years of a long stay in orbit, seen from the Sun, take long to work out, so the app does that on another thread (<see cref="Spacecraft.FindStays"/>).
@@ -67,6 +68,7 @@ public sealed class MissionLine
     private (double From, double To)? _orbit; // in a long stay, the orbit the craft was on at the last build: the line is only split again while it is on it
     private readonly LongStays _stays; // seen from the Sun, the solid and the dashed parts of each long stay in orbit, worked out once
     private bool _waits; // the line was built without them, as they were not ready
+    private bool _isGone; // its points were taken away (IsOver)
     private (double From, double To) _leg = WholeLeg; // the line was built for the dates between these
 
     private static readonly (double From, double To) WholeLeg = (double.NegativeInfinity, double.PositiveInfinity);
@@ -105,26 +107,24 @@ public sealed class MissionLine
     public IReadOnlyList<Vector3d> Future => _future;
 
     /// <summary>Whether the line is drawn over the turning ground of the planet that the craft lands on: from where the <see cref="LandingView"/> begins.</summary>
-    public bool TurnsWithTheGround => EndedAt is null && _ground is not null && _groundJd >= _landing!.FromJd;
+    public bool TurnsWithTheGround => _ground is not null && _groundJd >= _landing!.FromJd;
 
     /// <summary>
-    /// The body that the craft ended at, while its last path is drawn after its end; null otherwise. The last path of a craft that ended at a planet or moon stays as it was at the end (an ascent
-    /// stage that struck the Moon, a splashdown), and if the craft came down to the ground it turns with that, so that it goes on ending at the place struck.
+    /// The body that the craft ended at without a landing, after its end; null otherwise. Its last path is as it was at the end (an ascent stage that struck the Moon, Cassini in Saturn).
     /// </summary>
     public string? EndedAt { get; private set; }
 
-    /// <summary>How much higher than the body's greatest radius, as a part of it, a path may end and still have struck the ground: the real ground is not the app's smooth ball.</summary>
-    private const double StruckWithin = 0.005;
+    /// <summary>
+    /// Whether the craft has landed, or has ended at a planet or moon, and the clock has moved on. Riding along, its path is then no longer drawn, as nothing flies on it any more: only the mark on the
+    /// place where it came down is left, and that turns with the ground. The view of the whole path looks back, and keeps it.
+    /// </summary>
+    public bool IsOver { get; private set; }
 
-    /// <summary>How far the ground of the body that the craft struck has turned since, as a matrix in the ecliptic, or null if it ended above the ground or at a planet without one.</summary>
-    private Matrix3d? TurnSinceTheEnd(string bodyId, double jdNow)
-    {
-        if (_landing is not null || bodyId is "599" or "699" or "799" or "899" || !GlobeCatalog.TryGet(bodyId, out var globe)) return null;
-        double end = _track.EndJd, km = _track.RelativeAt(end).Length * GlobeGeometry.AuKm;
-        if (km > globe.EquatorialKm * (1 + StruckWithin)) return null;
-        Matrix3d Axes(double jd) => globe.Rotation.BodyFixedToEcliptic(LandingSite.UtcOf(jd));
-        return Axes(jdNow) * Axes(end).Transpose();
-    }
+    /// <summary>
+    /// How long the path stays after that, in days: five minutes. The clock stops at the end of a mission, at a whole minute, and the path must be there then. After a landing the camera rises
+    /// in the first four.
+    /// </summary>
+    private const double StaysDays = 5 / 1440.0;
 
     /// <summary>How many times the line was built.</summary>
     internal int Builds { get; private set; }
@@ -168,7 +168,7 @@ public sealed class MissionLine
     /// the camera has moved too, so that the line is made once for a picture and not twice.
     /// </summary>
     public bool CanWait(double jdNow, PathFrame seenFrom) =>
-        FrameBodyId is { } body && PartAt(jdNow) is var part && part == _part && (part != Part.Flying || _track.Covers(jdNow)) && body != _landing?.BodyId &&
+        !IsOver && FrameBodyId is { } body && PartAt(jdNow, seenFrom) is var part && part == _part && (part != Part.Flying || _track.Covers(jdNow)) && body != _landing?.BodyId &&
         body == (seenFrom == PathFrame.Flyby ? NearAt(part, jdNow) : _track.WholeFrameId) && _leg == Leg(seenFrom, body, jdNow);
 
     /// <summary>
@@ -191,7 +191,8 @@ public sealed class MissionLine
         return (from, to);
     }
 
-    private Part PartAt(double jdNow) => _landing is not null && jdNow >= _landing.LandedJd && jdNow <= _endJd ? Part.Landed : _track.IsInGap(jdNow) ? Part.InOrbit : Part.Flying;
+    /// <summary>A craft that has landed stands there until its mission ends. The whole path, which looks back, is drawn after that too.</summary>
+    private Part PartAt(double jdNow, PathFrame seenFrom) => _landing is not null && jdNow >= _landing.LandedJd && (jdNow <= _endJd || (seenFrom == PathFrame.Sun && _landing.HasGround)) ? Part.Landed : _track.IsInGap(jdNow) ? Part.InOrbit : Part.Flying;
 
     private string NearAt(Part part, double jdNow) => part switch { Part.Landed => _landing!.BodyId, Part.InOrbit => _track.GapCenterIdAt(jdNow), _ => _track.SeenFromIdAt(jdNow) };
 
@@ -202,11 +203,18 @@ public sealed class MissionLine
     /// <param name="besideAt">Where the marker is shown while a time lapse has it on its way to the path, from the center of the body the path is centered on; the line ends there.</param>
     public bool Update(double jdNow, PathFrame seenFrom, Vector3d origin, PathView view, double? onPathJd = null, Vector3d? besideAt = null)
     {
+        bool wasOver = IsOver;
+        IsOver = seenFrom == PathFrame.Flyby && jdNow > (_landing is { HasGround: true } ? _landing.LandedJd : _track.EndJd) + StaysDays;
+        return UpdateLine(jdNow, seenFrom, origin, view, onPathJd, besideAt) | IsOver != wasOver;
+    }
+
+    private bool UpdateLine(double jdNow, PathFrame seenFrom, Vector3d origin, PathView view, double? onPathJd, Vector3d? besideAt)
+    {
         double jdClock = jdNow;
         jdNow = onPathJd ?? jdNow;
         EndedAt = jdNow > _track.EndJd && _landing is not { HasGround: true } && _track.CenterIdAt(_track.EndJd) is var last && last != PathLines.SunId ? last : null;
         if (EndedAt is not null) jdNow = _track.EndJd;
-        var part = PartAt(jdNow);
+        var part = PartAt(jdNow, seenFrom);
         if (part == Part.Flying && !_track.Covers(jdNow))
         {
             if (FrameBodyId is null) return false;
@@ -223,6 +231,15 @@ public sealed class MissionLine
         bool changed = center != CenterInScene;
         CenterInScene = center;
 
+        if (IsOver) // nothing of it is drawn, and nothing is worked out for it
+        {
+            _leg = Leg(seenFrom, frame, end);
+            var (earliest, latest) = PathLines.Span(_track, frame, end);
+            (FrameBodyId, _part, Span) = (frame, part, (Math.Max(earliest, _leg.From), Math.Min(latest, _leg.To)));
+            (_past, _future, _ground, Placed, _orbit, _dated, _waits, _isGone) = ([], [], null, null, null, [], false, true);
+            return changed;
+        }
+
         bool isBeside = part == Part.Flying && besideAt is not null && frame == _track.CenterIdAt(end);
         var craft = isBeside ? besideAt!.Value : PathLines.PositionIn(_track, frame, end, _bodyPositionAt);
         // On the Moon, seen from Earth (the whole path), the craft goes round Earth with the Moon: its line goes on from the touchdown along its landing place.
@@ -230,7 +247,7 @@ public sealed class MissionLine
         if (riding) craft = OnTheGround(frame, Math.Min(jdNow, _endJd));
         view = view with { Eye = view.Eye - center };
         Func<double, Vector3d, Vector3d>? placed = null;
-        if (_landing is not null && frame == _landing.BodyId)
+        if (_landing is not null && frame == _landing.BodyId && seenFrom == PathFrame.Flyby)
         {
             placed = (jd, p) => _landing.GroundAt(jd).Transpose() * p;
             craft = placed(end, craft);
@@ -238,31 +255,26 @@ public sealed class MissionLine
             (_ground, _groundJd) = (_landing.ShownGroundAt(jdNow), jdNow);
             view = view with { Eye = _ground.Value.Transpose() * view.Eye };
         }
-        else if (EndedAt == frame && TurnSinceTheEnd(frame, jdClock) is { } turned)
-        {
-            changed |= _ground is null || jdClock != _groundJd;
-            (_ground, _groundJd) = (turned, jdClock);
-            view = view with { Eye = turned.Transpose() * view.Eye };
-        }
         else
         {
             changed |= _ground is not null;
             _ground = null;
         }
-        Placed = EndedAt is null ? placed : null;
+        bool replaced = (Placed is null) != (placed is null); // in other axes: every place is another one
+        Placed = placed;
         double moved = (craft - _builtAt).Length, away = (craft - view.Eye).Length;
         bool craftShows = moved > 0 && !(moved <= Shows * away);
         bool viewChanged = (view.Eye - _builtFor.Eye).Length > ViewChange * _clearance ||
                            Math.Abs(view.PixelsPerRadian - _builtFor.PixelsPerRadian) > ViewChange * _builtFor.PixelsPerRadian;
         // In a long stay in orbit the two orbits drawn stay the same until the craft passes the next apoapsis (or goes back past the last one): there
         // the line is split again at the craft, and built again only when the pieces near it would show their corners.
-        bool split = _orbit is { } orbit && orbit.From <= jdNow && jdNow < orbit.To && frame == FrameBodyId && part == _part && !viewChanged &&
+        bool split = _orbit is { } orbit && orbit.From <= jdNow && jdNow < orbit.To && frame == FrameBodyId && part == _part && !viewChanged && !_isGone &&
                      moved <= SplitFor * away;
         var leg = Leg(seenFrom, frame, end);
-        if (!split && (frame != FrameBodyId || leg != _leg || part != _part || craftShows || viewChanged || HasMoreToDraw))
+        if (!split && (frame != FrameBodyId || leg != _leg || part != _part || craftShows || viewChanged || replaced || _isGone || HasMoreToDraw))
         {
-            _waits = false;
-            if (frame != FrameBodyId || _known.Count > MostKnown) _known.Clear();
+            (_waits, _isGone) = (false, false);
+            if (frame != FrameBodyId || replaced || _known.Count > MostKnown) _known.Clear();
             var (from, to) = PathLines.Span(_track, frame, part == Part.InOrbit ? jdNow : end);
             if (part == Part.Landed) to = end; // the file can end a millisecond later
             (from, to) = (Math.Max(from, leg.From), Math.Min(to, leg.To));

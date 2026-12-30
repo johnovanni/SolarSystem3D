@@ -1,0 +1,74 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:SolarSystem3D.App;assembly=SolarSystem3D.Presentation"
+        xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
+        x:Class="SolarSystem3D.Desktop.Views.AboutWindow" x:DataType="vm:AboutViewModel" Title="About Qapow Solar System 3D" Icon="/Assets/SolarSystem3D.ico"
+        Width="600" Height="660" MinWidth="420" MinHeight="320" CanMinimize="False" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}" FontSize="14">
+  <Window.Styles>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Margin" Value="0,18,0,6" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#8FC0FF" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="White" /></Style>
+    <Style Selector="Button.link:pressed /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+  </Window.Styles>
+  <Window.DataTemplates>
+    <DataTemplate x:DataType="vm:AboutLine">
+      <StackPanel Margin="0,0,0,8">
+        <Button Classes="link" Command="{Binding $parent[Window].((vm:AboutViewModel)DataContext).OpenLinkCommand}" CommandParameter="{Binding Url}"
+                ToolTip.Tip="{Binding Url}" AutomationProperties.Name="{Binding Name}">
+          <TextBlock Text="{Binding Name}" TextDecorations="Underline" TextWrapping="Wrap" />
+        </Button>
+        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" />
+      </StackPanel>
+    </DataTemplate>
+  </Window.DataTemplates>
+  <DockPanel>
+    <!-- Always in view. -->
+    <StackPanel DockPanel.Dock="Bottom" Margin="20,8,20,16" Spacing="10">
+      <SelectableTextBlock x:Name="Says" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{StaticResource WarningBrush}"
+                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <DockPanel>
+        <Button x:Name="OpenFolder" DockPanel.Dock="Right" Content="Open folder" Command="{Binding OpenDataFolderCommand}" Margin="12,0,0,0" />
+        <SelectableTextBlock x:Name="Folder" Text="{Binding DataFolder, StringFormat='Saved data: {0}'}" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" />
+      </DockPanel>
+      <DockPanel LastChildFill="False">
+        <Button x:Name="Notices" Content="License texts" Command="{Binding OpenNoticesCommand}" />
+        <Button x:Name="Shut" DockPanel.Dock="Right" Content="Close" MinWidth="90" HorizontalContentAlignment="Center" IsDefault="True" IsCancel="True" />
+      </DockPanel>
+    </StackPanel>
+    <ScrollViewer x:Name="Scroll" Focusable="True" AutomationProperties.Name="About this app">
+      <StackPanel Margin="20,16,24,8">
+        <TextBlock x:Name="AppName" Text="{x:Static app:AppInfo.DisplayName}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <SelectableTextBlock x:Name="Version" Text="{Binding VersionText}" Margin="0,4,0,0" />
+        <TextBlock Text="{x:Static app:AppInfo.Copyright}" Margin="0,8,0,0" />
+        <TextBlock Text="{x:Static app:AppInfo.BuiltWith}" Margin="0,2,0,0" />
+        <Button x:Name="Page" Classes="link" Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static app:AppInfo.ProjectPage}" Margin="0,10,0,0" AutomationProperties.Name="Page of this app on GitHub">
+          <TextBlock Text="{x:Static app:AppInfo.ProjectPage}" TextDecorations="Underline" />
+        </Button>
+        <TextBlock Classes="heading" Text="Thanks to" FontSize="18" />
+        <TextBlock Text="What the app shows was measured, pictured and published by the people and organizations below. They have no part in this app and do not endorse it." TextWrapping="Wrap" FontSize="13" />
+        <ItemsControl x:Name="Groups" ItemsSource="{x:Static vm:AboutViewModel.CreditGroups}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AboutGroup">
+              <StackPanel>
+                <TextBlock Classes="heading" Text="{Binding Heading}" />
+                <ItemsControl ItemsSource="{Binding Lines}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="heading" Text="Software in this app" />
+        <ItemsControl x:Name="Software" ItemsSource="{x:Static vm:AboutViewModel.Licenses}" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

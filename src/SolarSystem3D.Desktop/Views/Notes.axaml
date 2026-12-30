@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
+             x:Class="SolarSystem3D.Desktop.Views.Notes" x:DataType="vm:MainViewModel" MaxWidth="560">
+  <UserControl.Styles>
+    <Style Selector="Border"><Setter Property="Background" Value="#CC111827" /><Setter Property="CornerRadius" Value="3" /><Setter Property="Padding" Value="8,4" /><Setter Property="HorizontalAlignment" Value="Left" /></Style>
+    <Style Selector="TextBlock"><Setter Property="FontSize" Value="13" /><Setter Property="Foreground" Value="{StaticResource TextBrush}" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="4">
+    <Border IsVisible="{Binding Missions.PathNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.PathNote}" /></Border>
+    <Border IsVisible="{Binding Missions.LapseNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.LapseNote}" /></Border>
+    <Border IsVisible="{Binding Missions.OrbitsNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.OrbitsNote}" /></Border>
+    <Border IsVisible="{Binding Missions.DepthNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.DepthNote}" /></Border>
+    <Border IsVisible="{Binding Missions.MapNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.MapNote}" /></Border>
+    <Border IsVisible="{Binding Missions.NamesNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.NamesNote}" /></Border>
+    <Border IsVisible="{Binding Missions.RingNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.RingNote}" /></Border>
+    <Border IsVisible="{Binding Missions.ShapeNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.ShapeNote}" /></Border>
+    <Border IsVisible="{Binding Missions.SizeNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.SizeNote}" /></Border>
+    <Border IsVisible="{Binding Missions.CloseUpNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.CloseUpNote}" /></Border>
+  </StackPanel>
+</UserControl>

@@ -1,7 +1,10 @@
 <Project>
-  <!-- One AstroCore copy per build: GlobeCore (external\GlobeCore) is built against this one, not its own nested copy. -->
+  <!-- What the app is called and its version. The About window, the installer, the Mac's application and the release recipe all read it here. A release's tag has to be v and this version. -->
   <PropertyGroup>
-    <AstroCoreRoot>$(MSBuildThisFileDirectory)external\AstroCore\</AstroCoreRoot>
+    <Version>2.0.0</Version>
+    <Product>Qapow Solar System 3D</Product>
+    <Company>John M. Apolloni</Company>
+    <Copyright>© 2026 John M. Apolloni</Copyright>
   </PropertyGroup>
 
   <!--

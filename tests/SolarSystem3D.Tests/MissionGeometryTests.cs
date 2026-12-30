@@ -433,7 +433,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>After the touchdown the path stays, seen from the planet as from the Sun. Around the planet it turns with the ground, and so ends at the landing place, until the mission's end.</summary>
+    /// <summary>Seen from the planet the path ends at the landing place until the craft stands there, and then goes (PathEndTests). Seen from the Sun it stays, as it was flown.</summary>
     [Fact]
     public void TheFlownPathStaysAfterTheLanding()
     {
@@ -454,19 +454,12 @@ public class MissionGeometryTests(ITestOutputHelper output)
                 var ahead = line.InScene(line.Future).Last() - Planets.PositionAt(m.Landing.BodyId, now) - m.Landing.FromCenterAt(now);
                 Assert.True(ahead.Length * AuKm < (m.Id is "pathfinder" or "tianwen-1" ? 600 : craft.Track.LabelAt(now) == PathLabel.Calculated ? 10 : 0.1), $"{m.Name}: {ahead.Length * AuKm:F1} km"); // a dashed line ends with half a gap, 40 pixels here
             }
-            double longest = line.Past.Max(p => p.Length);
-            foreach (double days in new[] { 0, 0.25, 0.7, 400 })
-            {
-                Assert.True(Update(landed + days, PathFrame.Flyby));
-                Assert.Equal(m.Landing.BodyId, line.FrameBodyId);
-                Assert.Empty(line.Future);
-                var end = line.InScene(line.Past).Last();
-                var site = Planets.PositionAt(m.Landing.BodyId, landed + days) + m.Landing.FromCenterAt(landed + days);
-                Assert.True((end - site).Length * AuKm < 0.1, $"{m.Name}: {(end - site).Length * AuKm:F2} km from the landing place after {days} days");
-                // None of it is gone. A Venera's line is dashed to its far end, a million km off and seen nearly end-on, where it stops in a dash or in the gap beside it: 40 pixels are half its length there.
-                double part = line.Past.Max(p => p.Length) / longest;
-                Assert.True(m.Landing.BodyId == "299" ? part is > 0.45 and < 2.2 : Math.Abs(part - 1) < 0.05, $"{m.Name}: {part:F2} of its length after {days} days");
-            }
+            Assert.True(Update(landed, PathFrame.Flyby));
+            Assert.Equal(m.Landing.BodyId, line.FrameBodyId);
+            Assert.Empty(line.Future);
+            var end = line.InScene(line.Past).Last();
+            var site = Planets.PositionAt(m.Landing.BodyId, landed) + m.Landing.FromCenterAt(landed);
+            Assert.True((end - site).Length * AuKm < 0.1, $"{m.Name}: {(end - site).Length * AuKm:F2} km from the landing place");
             Assert.True(Update(landed + 400, PathFrame.Sun));
             Assert.Equal("10", line.FrameBodyId);
             Assert.Empty(line.Future);
@@ -474,7 +467,9 @@ public class MissionGeometryTests(ITestOutputHelper output)
             int builds = line.Builds;
             Update(landed + 401, PathFrame.Sun);
             Assert.Equal(builds, line.Builds);
-            Assert.True(Update(Tt(m.EndUtc) + 1, PathFrame.Sun)); // nothing is shown any more
+            Assert.False(Update(Tt(m.EndUtc) + 1, PathFrame.Sun)); // it looks back
+            Assert.NotEmpty(line.Past);
+            Assert.True(Update(Tt(m.EndUtc) + 1, PathFrame.Flyby)); // nothing is shown any more
             Assert.Null(line.FrameBodyId);
         }
     }

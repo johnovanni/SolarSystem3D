@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Missions;
@@ -8,7 +9,7 @@ namespace SolarSystem3D.Core;
 /// The collection of all simulated bodies. <see cref="Update"/> recomputes every position for a given
 /// instant, updating parents before their satellites.
 /// </summary>
-public sealed class SolarSystem
+public sealed partial class SolarSystem
 {
     private readonly List<CelestialBody> _majorBodies = new();   // Sun, planets, dwarf planets, moons (ordered by depth)
     private readonly List<CelestialBody> _smallBodies = new();   // asteroids and comets (all heliocentric)
@@ -30,8 +31,12 @@ public sealed class SolarSystem
     public IEnumerable<Planet> Planets => _majorBodies.OfType<Planet>();
     public IEnumerable<DwarfPlanet> DwarfPlanets => _majorBodies.OfType<DwarfPlanet>();
     public IEnumerable<NaturalSatellite> Moons => _majorBodies.OfType<NaturalSatellite>();
-    public IEnumerable<Asteroid> Asteroids => _smallBodies.OfType<Asteroid>();
-    public IEnumerable<Comet> Comets => _smallBodies.OfType<Comet>();
+    public IEnumerable<Asteroid> Asteroids => _asteroids ??= [.. _smallBodies.OfType<Asteroid>()];
+    public IEnumerable<Comet> Comets => _comets ??= [.. _smallBodies.OfType<Comet>()];
+    /// <summary>Kept until the small bodies change: every picture goes through the comets, and there can be 200,000 asteroids among which to find them.</summary>
+    private Asteroid[]? _asteroids;
+    private Comet[]? _comets;
+    private void SmallBodiesChange() => (_asteroids, _comets) = (null, null);
 
     /// <summary>The asteroids and the comet that a spacecraft passes (<see cref="MissionSmallBodies"/>). Kept apart, as there can be 200,000 others to look through.</summary>
     public IReadOnlyList<CelestialBody> PassedSmallBodies => _passedSmallBodies;
@@ -75,6 +80,7 @@ public sealed class SolarSystem
 
     public void Add(CelestialBody body)
     {
+        SmallBodiesChange();
         if (body is Asteroid or Comet) _smallBodies.Add(body);
         else
         {
@@ -93,6 +99,7 @@ public sealed class SolarSystem
             else _majorBodies.Add(b);
             Register(b);
         }
+        SmallBodiesChange();
         // Stable sort by depth so planets stay in their natural order.
         var ordered = _majorBodies.OrderBy(b => b.Depth).ToList();
         _majorBodies.Clear();
@@ -110,6 +117,7 @@ public sealed class SolarSystem
             _smallBodies.Add(b);
             _byName.TryAdd(b.Name, b);
         }
+        SmallBodiesChange();
         _passedSmallBodies = _smallBodies.Where(IsPassed).ToArray();
         PlaceComets();
         if (!double.IsNaN(JulianDateTT)) Update(JulianDateTT);
@@ -180,22 +188,63 @@ public sealed class SolarSystem
         text = text.Trim();
         return AllBodies
             .Where(b => b.Name.Contains(text, StringComparison.OrdinalIgnoreCase) || b.Id == text)
-            .OrderBy(b => b.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+            .OrderBy(b => Rank(b.Kind, b.Id, b.Name, text))
             .ThenBy(b => b.Kind)
             .Take(max);
     }
+
+    /// <summary>How well a body that has the text fits it; the lowest is the best. An asteroid's own number comes first, then a whole name, a beginning, and any other part.</summary>
+    internal static int Rank(BodyKind kind, string id, string name, string text)
+    {
+        const StringComparison any = StringComparison.OrdinalIgnoreCase;
+        int at = name.IndexOf(text, any);
+        if (kind == BodyKind.Asteroid && at == 0 && name.Length > text.Length && name[text.Length] == ' ' && char.IsAsciiDigit(text[^1])) return 0;
+        int whole = kind == BodyKind.Asteroid ? 2 : 1; // of an asteroid and a comet of the same name the comet is better known: Halley, Encke
+        if (id == text) return whole;
+        if (at == 0) return name.Length == text.Length ? whole : 3;
+        if (at < 0 || name[at - 1] is not (' ' or '/' or '(')) return 4; // most of them; to take the name apart is slow
+        string bare = NameAlone(name);
+        return bare.Equals(text, any) ? whole : bare.StartsWith(text, any) ? 3 : 4;
+    }
+
+    /// <summary>A name without its numbers: Halley for 1P/Halley and for 2688 Halley (1982 HG1), Hale-Bopp for C/1995 O1 (Hale-Bopp).</summary>
+    internal static string NameAlone(string name)
+    {
+        var match = BareName().Match(name);
+        return match.Success ? match.Groups.Values.Skip(1).First(g => g.Success).Value : name;
+    }
+
+    [GeneratedRegex(@"^\d+[PDI](?:-\w+)?/(.+)$|^\d+ (.+?)(?: \(.+\))?$|^[A-Z]/.+ \((.+)\)$|^\((.+)\)$")]
+    private static partial Regex BareName();
 
     /// <summary>Recomputes all positions for the given TT Julian date.</summary>
     public void Update(double jdTT)
     {
         JulianDateTT = jdTT;
         foreach (var b in _majorBodies) b.UpdatePosition(jdTT);
+        UpdateSmallBodies(jdTT);
+        foreach (var c in Crafts) c.UpdatePosition(jdTT);
+    }
+
+    /// <summary>
+    /// The same without the asteroids and comets, except those that a spacecraft passes: for a picture in which the graphics card moves their dots. The others stay where they were last.
+    /// </summary>
+    public void UpdateMajorBodies(double jdTT)
+    {
+        JulianDateTT = jdTT;
+        foreach (var b in _majorBodies) b.UpdatePosition(jdTT);
+        foreach (var b in _passedSmallBodies) b.UpdatePosition(jdTT);
+        foreach (var c in Crafts) c.UpdatePosition(jdTT);
+    }
+
+    private IEnumerable<Spacecraft> Crafts => _craft is null ? _otherCraft : _otherCraft.Prepend(_craft);
+
+    private void UpdateSmallBodies(double jdTT)
+    {
         // Small bodies are independent and all orbit the Sun, so compute them in parallel.
         if (_smallBodies.Count > 2000)
             Parallel.For(0, _smallBodies.Count, i => _smallBodies[i].UpdatePosition(jdTT));
         else
             foreach (var b in _smallBodies) b.UpdatePosition(jdTT);
-        _craft?.UpdatePosition(jdTT);
-        foreach (var c in _otherCraft) c.UpdatePosition(jdTT);
     }
 }

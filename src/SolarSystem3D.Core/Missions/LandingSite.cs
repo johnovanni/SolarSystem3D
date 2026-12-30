@@ -36,6 +36,9 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// <summary>What to add after the latitude and longitude where the published place is itself not good to a kilometer: "approximate", "uncertain". Null where it is.</summary>
     public string? PlaceWord { get; init; }
 
+    /// <summary>Whether it came down in the sea, as the Apollo capsules did: the panel then speaks of a splashdown, and not of a landing on the ground.</summary>
+    public bool IsAtSea { get; init; }
+
     /// <summary>With <see cref="PlaceWord"/>: how well the place is known, for the panel, such as "It is known to about 150 km." Null where <see cref="PlaceWord"/> is.</summary>
     public string? PlaceNote { get; init; }
 
@@ -333,6 +336,20 @@ public static class LandingSites
     {
         IsPublished = false, IsPlaceKnown = false,
     };
+
+    // Where the Apollo capsules splashed down, by the mission reports (Apollo 14: NASA SP-4029), and when: APOLLO8-CREDITS.md to APOLLO17-CREDITS.md. The paths end within 1 km of them.
+    public static LandingSite ApolloEightHome { get; } = Splashdown(8.125, -165.02, Utc(1968, 12, 27, 15, 51, 42), "southwest of Hawaii");
+    public static LandingSite ApolloTenHome { get; } = Splashdown(-15.03, -164.65, Utc(1969, 5, 26, 16, 52, 23), "east of American Samoa");
+    public static LandingSite ApolloElevenHome { get; } = Splashdown(13.3, -169.15, Utc(1969, 7, 24, 16, 50, 35), "southwest of Hawaii");
+    public static LandingSite ApolloTwelveHome { get; } = Splashdown(-15.86667, -165.16667, Utc(1969, 11, 24, 20, 58, 25), "east of American Samoa");
+    public static LandingSite ApolloThirteenHome { get; } = Splashdown(-21.64, -165.36167, Utc(1970, 4, 17, 18, 7, 41), "southeast of American Samoa");
+    public static LandingSite ApolloFourteenHome { get; } = Splashdown(-27.02, -172.67, Utc(1971, 2, 9, 21, 5, 0), "south of American Samoa");
+    public static LandingSite ApolloFifteenHome { get; } = Splashdown(26.13, -158.14, Utc(1971, 8, 7, 20, 45, 53), "north of Hawaii");
+    public static LandingSite ApolloSixteenHome { get; } = Splashdown(-0.7, -156.2167, Utc(1972, 4, 27, 19, 45, 5), "just south of the equator");
+    public static LandingSite ApolloSeventeenHome { get; } = Splashdown(-17.88, -166.11, Utc(1972, 12, 19, 19, 24, 59), "southeast of American Samoa");
+
+    private static LandingSite Splashdown(double latitudeDeg, double eastLongitudeDeg, DateTime utc, string where) =>
+        new(GroundFacts.EarthId, latitudeDeg, eastLongitudeDeg, utc, "the Pacific, " + where) { IsAtSea = true };
 
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);

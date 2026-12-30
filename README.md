@@ -1,6 +1,6 @@
-# Solar System 3D
+# Qapow Solar System 3D
 
-An interactive 3D map of the solar system for Windows, written in C# with WPF.
+An interactive 3D map of the solar system for Windows and the Mac, written in C# with [Avalonia](https://avaloniaui.net) and drawn by the graphics card through [Dawn](docs/dawn.md).
 You can set the calendar and clock to any moment from 1000 AD to 3000 AD and see where everything is:
 the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, thousands of asteroids
 (up to 200,000 if you download them), and every comet in JPL's Small-Body Database.
@@ -49,9 +49,18 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
 - **Live catalog updates.** One click downloads current asteroid and comet orbits from NASA/JPL
   (20,000 to 200,000 asteroids). The program also works offline with the built-in snapshot.
 
+## Get it
+
+[The latest release](https://github.com/johnovanni/SolarSystem3D/releases/latest) has an installer and a zip for Windows, and a zip for the Mac.
+
+- **Windows** 10 (version 1809) or 11, 64-bit, with a graphics card for Direct3D 11.1 or newer. The installer tries whether the computer can draw the app before it changes anything.
+- **A Mac** with an Apple chip (M1 or newer) and macOS 26 or newer.
+
+Version 1, for Windows only, ended with [1.8.1](https://github.com/johnovanni/SolarSystem3D/releases/tag/v1.8.1).
+
 ## Build and run
 
-You need the .NET 10 SDK or later on Windows.
+You need the .NET 10 SDK or later, on Windows or on a Mac with an Apple chip.
 
 The shared astronomy code comes from [AstroCore](https://github.com/johnovanni/AstroCore), a git submodule
 in `external/AstroCore`, so clone with `--recursive`:
@@ -69,33 +78,40 @@ git submodule update --init
 Then build and run:
 
 ```bash
-dotnet run --project src/SolarSystem3D.App -c Release
+dotnet run --project src/SolarSystem3D.Desktop -c Release
 ```
 
-Or open `SolarSystem3D.sln` in Visual Studio 2026 and run `SolarSystem3D.App`.
+Or open `SolarSystem3D.sln` in Visual Studio 2026 and run `SolarSystem3D.Desktop`. The program it makes is called `SolarSystem3D.App`.
+
+`--check report.txt picture.png` says whether a computer can draw the app, and how fast. The exit code is 0 if it can, 1 if it cannot, and 2 if there was no answer.
+
+How the Mac's application is packed is said in [`tools/pack-mac.py`](tools/pack-mac.py), and how it is signed in [`docs/apple-signing.md`](docs/apple-signing.md).
+
+### Pictures from the command line
+
+The app can draw one view into a file and quit:
+
+```bash
+SolarSystem3D.App.exe --snapshot Saturn 2026-12-15T18:30:00Z saturn.png --distance 3.5e6 --size 1700x900
+```
+
+`--distance` is in km, `--field-of-view` in degrees, and `--catalog` names a folder with other catalogs (`asteroids.tsv`, `comets.tsv`). A mistake is written beside the picture, and the exit code is then 1.
+`--mission`, `--craft` and `--whole-path` show a mission, `--names` the names, and `--about` the About window.
 
 ### Running the tests
 
-The core tests compare positions with JPL Horizons; the app tests check its views without showing a window. Run both with PowerShell 7:
+The core tests compare positions with JPL Horizons. The others play the missions, use the window without showing it, and draw pictures with the graphics card and measure them. Run all with PowerShell 7:
 
 ```bash
 pwsh tools/Run-Tests.ps1
 ```
 
-This builds once and runs the two suites at the same time. All tests that use WPF run on one thread of their process, so the app tests are shared out among four processes.
-On a computer with 4 cores the whole run takes about 15 minutes, against 31 for one suite after the other. The script prints a line for each part and the total, and ends with
+This builds once, runs the core tests, and then those of the missions, the window and the drawing side by side: one process uses one core for them, so they are shared out among several.
+Tests with a limit in milliseconds or in memory come last, one part after another. On a computer with 4 cores that does nothing else the whole run takes about 22 minutes. The script prints a line for each part and the total, and ends with
 exit code 1 if a test fails or a part runs no test. The results are in `artifacts/tests`. New tests are found by themselves; if the script says that some have no time yet, run it
 once with `-SaveTimes`, which measures the times, writes them to `tools/test-times.csv` and so shares the work out better the next time.
 
-Some tests time the app and must run **alone, on a quiet computer**, so the script leaves them out:
-
-- `DoesNotStall`, `AsQuickAsVoyagers` and `ADateIn2012`, which time single frames:
-
-  ```bash
-  dotnet test tests/SolarSystem3D.App.Tests -c Release --filter "FullyQualifiedName~DoesNotStall|FullyQualifiedName~AsQuickAsVoyagers|FullyQualifiedName~ADateIn2012"
-  ```
-
-- `PlayThroughTests`, which plays every mission from launch to end and times it, in about 30 minutes. It is skipped unless the environment variable `SOLARSYSTEM3D_PLAY_OUT` names a folder for its tables.
+`PlayThroughTests.PlayedToItsEnd` plays every mission from launch to end. With the environment variable `SOLARSYSTEM3D_PLAY_OUT`, which names a folder for its tables, it also times every picture; run it alone then, on a quiet computer.
 
 A few core tests also have a limit in milliseconds. The script runs those last, by themselves; a new one belongs in the list `$timed` in the script.
 `DownloadTests` needs an internet connection and is left out too: `dotnet test tests/SolarSystem3D.Tests --filter Category=Network`.
@@ -125,6 +141,7 @@ A few core tests also have a limit in milliseconds. The script runs those last, 
 | Venera 7, 9, 10, 13 and 14, 1970–1982: the landers, and the orbiters of Venera 9 and 10 | Worked out for this app from published times, places and orbits (NASA's history of 2018; NASA TM-75120) | the way to Venus may be off by up to 300,000 km: on three craft with known paths the same method was off by 22,000 to 283,000 km, and that is no proven limit. The speed and angle at the top of the air agree with the published ones within 0.2 km/s and 1 degree, but for Venera 7's angle (50 degrees against 60 to 70). The landing places are known to about 150 km |
 | Vega 1 and 2, 1984–1987: the craft, a lander and a balloon each | Past Venus JPL's orbits (TDA Progress Report 42-93); the balloons as radio telescopes tracked them (NASA Planetary Data System); at Halley's Comet JPL's file of 1994 (NAIF); the rest worked out for this app | past Venus about 4 and 6 km. On the way there up to 300,000 km off, as the Veneras. From Venus on, the distance from the Sun was compared with two Russian files that were not used: Vega 2 is within 19,000 km, Vega 1 within 215,000 km before the comet and 4,000 after it. The comet is passed at 8,886 and 8,065 km (NASA: 8,889 and 8,030) |
 | Rings of Jupiter, Saturn, Uranus and Neptune | Tables of NASA's Ring-Moon Systems Node, two star measurements by Cassini, and later papers | places as in the sources; what is chosen for the eye is listed in [`RINGS-CREDITS.md`](src/SolarSystem3D.Core/Data/Embedded/Rings/RINGS-CREDITS.md) |
+| Helene, Polydeuces and Hyperion, moons of Saturn | JPL mean elements, fitted to Horizons over 60 to 70 years. Their slow swings about the mean place are left out | at most 17°, 32° and 15° off between 1990 and 2050 (Polydeuces) or 2060 |
 | Irregular (outer) moons | JPL mean elements, phase anchored to Horizons at 2026‑11‑10 | a few degrees near now; drifts years away |
 | Dwarf planets, asteroids | JPL SBDB osculating elements, two-body propagation | Ceres 0.014°, Eris 0.01° |
 | Comets | JPL SBDB elements (elliptic, parabolic and hyperbolic) | Encke 0.6° (planetary perturbations) |
@@ -239,15 +256,20 @@ src/SolarSystem3D.Core     Solar-system model (no UI), built on AstroCore
   Data/Embedded/           Offline catalog snapshot (moons, 5,500 asteroids, 4,088 comets), feature names, and the missions' paths
   Missions/                The missions and their events, the paths and their labels, the automatic speed, facts, messages, and camera rules
   SolarSystem.cs           The body collection and per-instant update
-src/SolarSystem3D.App      WPF application (MVVM)
-  Views/                   The Missions tab, the bar with its events, the message over the view, and the spacecraft's panel
-  ViewModels/              MainViewModel (clock, selection, search, catalogs), MissionsViewModel (spacecraft missions), converters
-  Simulation/              SimulationClock, TimeRate
-  Rendering/               SceneRenderer (HelixToolkit), MissionRenderer, LabelOverlay, Projector, OrbitCache, Palette
-  Controllers/             SceneController (frame loop, picking, camera focus), MissionController (camera during a mission),
-                           KeyboardShortcuts
+src/SolarSystem3D.Presentation  What the app does that needs no window: the clock, selection, search and catalogs, the missions, the camera's rules, orbit paths, colors
+src/SolarSystem3D.Drawing  Drawing with the graphics card, for any app: the camera, balls, dots, lines, and pictures shared with a window
+  Dawn/                    Our bridge to Dawn (docs/dawn.md)
+  Shaders/                 What the card runs, in WGSL
+src/SolarSystem3D.Desktop  The app for Windows and the Mac (Avalonia, MVVM)
+  Views/                   The panels, the bars, the message over the view, and the About window
+  Scene/                   What is in the picture, the names over it, and what a click means
+  Controllers/             The clock and the camera, the mouse, the touch pad and the keys
+native/dawn                Dawn's library for both systems, its description, licenses and source
+packaging                  The installer for Windows, and the signing of the Mac's application
 tests/SolarSystem3D.Tests  Accuracy tests against JPL Horizons, maths and live-download tests
-tests/SolarSystem3D.App.Tests  The app's clock, view models, camera and window, tested without showing anything
+tests/SolarSystem3D.Presentation.Tests  The clock, the view models and the words
+tests/SolarSystem3D.Drawing.Tests  The drawing, measured in pictures
+tests/SolarSystem3D.Desktop.Tests, tests/SolarSystem3D.Desktop.MissionTests  The window without a screen, and all missions
 tools/                     Python scripts that build and calibrate the embedded catalogs, the globe maps (maps/), the small worlds' shapes (shapes/) and the missions' paths (missions/); Run-Tests.ps1 runs the tests
 ```
 
@@ -276,7 +298,7 @@ under the pull of Earth, the Moon (GRAIL's field) and the Sun, for the missions 
 Data comes from the NASA/JPL Solar System Dynamics group:
 [Small-Body Database](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html),
 [planetary satellite mean elements](https://ssd.jpl.nasa.gov/sats/elem/) and
-[physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/),
+[physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) (the sizes of 24 small moons that are missing there come from the papers named in [`mend_satellites.py`](tools/mend_satellites.py)),
 [approximate planetary positions](https://ssd.jpl.nasa.gov/planets/approx_pos.html) and
 [Horizons](https://ssd.jpl.nasa.gov/horizons/), which gives the planet, Pluto and Moon positions for 1950–2050 and was used for
 calibration and testing.
@@ -305,7 +327,7 @@ Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
 ## Map credits
 
 The globe maps (the planets, the Moon, Pluto, Ceres, Vesta, and the moons Io, Europa, Ganymede, Callisto, Titan and Triton) and the feature names are credited in full
-(sources, licenses and conversions) in [`src/SolarSystem3D.App/Assets/Maps/CREDITS.md`](src/SolarSystem3D.App/Assets/Maps/CREDITS.md).
+(sources, licenses and conversions) in [`src/SolarSystem3D.Desktop/Assets/Maps/CREDITS.md`](src/SolarSystem3D.Desktop/Assets/Maps/CREDITS.md).
 
 - Earth: NASA Earth Observatory (Blue Marble Next Generation)
 - Moon: NASA's Scientific Visualization Studio (CGI Moon Kit, LROC WAC)
@@ -328,7 +350,7 @@ The same credit shows in the info panel when one of these bodies is selected.
 
 When you zoom in on the Sun, the app downloads the real white-light picture of the Sun for the date on the clock (one
 picture per hour, cached in `%LOCALAPPDATA%\SolarSystem3D\SunPictures`) from [Helioviewer](https://api.helioviewer.org/docs/v2/),
-and shows the side that faced Earth with that day's sunspots. Before May 19, 1996, more than a day ahead of now, offline, or until a picture has
+and shows the side that faced Earth with that day's sunspots. While Helioviewer is behind, it shows the newest picture there is, up to a week old, and says so. Before May 19, 1996, more than a day ahead of now, offline, or until a picture has
 downloaded, it shows a plain Sun with its edge darkening. The info panel says which. Credits, shown in the info panel with the picture:
 
 - SDO/HMI (2010 on): "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams."
@@ -353,6 +375,7 @@ Details, terms and how each picture is processed are in the same `CREDITS.md`.
     by `--select`.
   - `--craft huygens` (with `--mission cassini-huygens`) `--craft galileo-probe` (with `--mission galileo`), `--craft philae` (with `--mission rosetta`), `--craft mascot` (with `--mission hayabusa2`) `--craft capsule` (with `--mission osiris-rex`), `--craft mio` (with `--mission bepicolombo`), `--craft module` (with `--mission chandrayaan3`), `--craft lander` or `--craft ascent` (with `--mission change5` or `change6`; `lander` with `viking-1`, `viking-2`, `venera-9`, `venera-10`, `vega-1` or `vega-2` too), `--craft balloon` (with `vega-1` or `vega-2`) or `--craft flow` (with `--mission grail`): follow that craft of the mission, as its button does, instead of the main one. It must be one that
     can be followed on the date.
+  - `--about`: the picture is of the About window.
   - `--body-size 50`: "Body size" on the Explore tab, from 1 to 1000.
   - `--size 1536x816`: the size of the window with its frame, at least 1000x640. Without it, the window is as large as a maximized one.
   - `--bench`: write the time of 200 steps of the clock to `<out.png>.txt`. Error messages go there too.

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Globes;
 
 namespace SolarSystem3D.Core.Missions;
 
@@ -35,6 +36,7 @@ public sealed class Spacecraft : CelestialBody
         BodyPositionAt = bodyPositionAt;
         Landing = landing;
         LongStays = new LongStays(track, bodyPositionAt, landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu);
+        StruckAt = landing is null ? PlaceStruck(track) : null;
         _endJd = endUtc is { } end ? AstroTime.ToJulianDayTT(end) : double.PositiveInfinity;
     }
 
@@ -123,9 +125,34 @@ public sealed class Spacecraft : CelestialBody
     /// <summary>Whether the date last updated to is after the touchdown, and the craft is still shown at its landing place.</summary>
     public bool IsLanded { get; private set; }
 
+    /// <summary>
+    /// Where the craft struck the ground at the end of its path, or null: for one that lands or flies on, and for one that ended above the ground or in a planet without any (Cassini in Saturn).
+    /// Its mark stays there, and turns with the ground. The place is by the path.
+    /// </summary>
+    public LandingSite? StruckAt { get; }
+
+    /// <summary>Whether the date last updated to is after the craft struck the ground (<see cref="StruckAt"/>).</summary>
+    public bool IsWhereItStruck { get; private set; }
+
+    /// <summary>How much higher than the body's greatest radius, as a part of it, a path may end and still have struck the ground: the real ground is not the app's smooth ball.</summary>
+    private const double StruckWithin = 0.005;
+
+    private static LandingSite? PlaceStruck(PathTrack track)
+    {
+        double end = track.EndJd;
+        string body = track.CenterIdAt(end);
+        if (body is PathLines.SunId or "599" or "699" or "799" or "899" || !GlobeCatalog.TryGet(body, out var globe)) return null;
+        var km = track.RelativeAt(end) * GlobeGeometry.AuKm;
+        if (km.Length > globe.EquatorialKm * (1 + StruckWithin)) return null;
+        var utc = LandingSite.UtcOf(end);
+        var place = (globe.Rotation.BodyFixedToEcliptic(utc).Transpose() * km).Normalized();
+        return new(body, Math.Asin(place.Z) / Frames.Deg, Math.Atan2(place.Y, place.X) / Frames.Deg, utc, "");
+    }
+
     public override void UpdatePosition(double jdTT)
     {
         IsLanded = IsLandedAt(jdTT);
+        IsWhereItStruck = StruckAt is not null && jdTT > Track.EndJd;
         // A craft that ends without a landing, as Cassini did in Saturn, is gone from its end on, though its path reaches it.
         HasPosition = IsLanded || (Track.Covers(jdTT) && (Lands || jdTT < _endJd));
         base.UpdatePosition(jdTT);

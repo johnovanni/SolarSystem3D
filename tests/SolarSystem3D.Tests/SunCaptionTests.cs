@@ -20,6 +20,10 @@ public class SunCaptionTests
         Assert.Equal("None: no spacecraft pictures before May 19, 1996",
             SunCaption.Status(SunPictureStatus.NoPictureForDate, SunSource.None, U(1990, 1, 1), null));
         Assert.Equal("None for this date", SunCaption.Status(SunPictureStatus.NoPictureForDate, SunSource.None, U(2030, 1, 1), null));
+        Assert.Equal("SDO/HMI white-light picture, 2003-10-28 11:12 UTC, the newest that Helioviewer.org has so far. Color is for display.",
+            SunCaption.Status(SunPictureStatus.Picture, SunSource.SdoHmi, clock.AddDays(2), hmi, isLate: true));
+        Assert.Equal("None: the newest that Helioviewer.org has so far is of 2003-10-28",
+            SunCaption.Status(SunPictureStatus.NoPictureForDate, SunSource.SdoHmi, clock.AddDays(9), hmi, isLate: true));
         Assert.Equal("None: offline", SunCaption.Status(SunPictureStatus.Offline, SunSource.SdoHmi, clock, null));
         Assert.Equal("None: the download failed", SunCaption.Status(SunPictureStatus.Failed, SunSource.SdoHmi, clock, null));
         Assert.Throws<ArgumentException>(() => SunCaption.Status(SunPictureStatus.Picture, SunSource.SdoHmi, clock, null));

@@ -163,7 +163,8 @@ public sealed class MissionSession
 
     /// <summary>
     /// The direction in which the craft leaves the body it was launched from, from that body, or null if the body in view is another one. It is
-    /// where the craft is at the end of the launch's slow window.
+    /// where the craft is at the end of the launch's slow window. Also when the craft passes that body again on its way, as Juno does, but not when it comes home to it: that
+    /// is seen as any other arrival.
     /// </summary>
     public Vector3d? LeavingDirection(string bodyId, DateTime utc)
     {
@@ -172,7 +173,9 @@ public sealed class MissionSession
         var track = PathData.Default.Track(Following!.NaifId);
         double jdTT = AstroTime.ToJulianDayTT(launch.Utc + launch.SlowHalfWidth);
         // A craft that was carried, and is let go near Earth years later, has not left it.
-        return launch.LookAtBodyId == bodyId && track.Covers(jdTT) && track.CenterIdAt(AstroTime.ToJulianDayTT(utc)) == bodyId && track.CenterIdAt(jdTT) == bodyId
+        double now = AstroTime.ToJulianDayTT(utc);
+        return launch.LookAtBodyId == bodyId && track.Covers(jdTT) && track.CenterIdAt(now) == bodyId && track.CenterIdAt(jdTT) == bodyId
+            && !(track.CenterIdAt(track.EndJd) == bodyId && track.Stretches.Any(s => s.CenterId != bodyId && s.Start < now))
             ? track.RelativeAt(jdTT).Normalized() : null;
     }
 

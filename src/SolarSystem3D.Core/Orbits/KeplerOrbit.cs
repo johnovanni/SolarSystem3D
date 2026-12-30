@@ -71,7 +71,7 @@ public sealed class KeplerOrbit : IOrbitModel
     /// Planet-centric satellite orbit from JPL mean elements.
     /// </summary>
     /// <param name="periodDays">Orbital period; sets the mean-anomaly rate unless <paramref name="meanAnomalyRateDegPerDay"/> is given.</param>
-    /// <param name="apsisPeriodYears">Apsidal precession period (0 or NaN = none).</param>
+    /// <param name="apsisPeriodYears">Apsidal precession period (0 or NaN = none). Negative: the axis turns against the moon's motion, as that of Hyperion.</param>
     /// <param name="nodePeriodYears">Nodal regression period (0 or NaN = none).</param>
     /// <param name="meanAnomalyRateDegPerDay">Mean-anomaly rate calibrated against JPL Horizons, if available.</param>
     public static KeplerOrbit ForSatellite(double aKm, double e, double argPeriDeg, double meanAnomalyDeg, double iDeg,
@@ -81,7 +81,7 @@ public sealed class KeplerOrbit : IOrbitModel
         const double d = Frames.Deg;
         double aAu = aKm / AuKm;
         double n = meanAnomalyRateDegPerDay is double rate ? rate * d : 2 * Math.PI / periodDays;
-        double apsisRate = apsisPeriodYears > 0 ? 2 * Math.PI / (apsisPeriodYears * AstroTime.DaysPerJulianYear) : 0;
+        double apsisRate = apsisPeriodYears is > 0 or < 0 ? 2 * Math.PI / (apsisPeriodYears * AstroTime.DaysPerJulianYear) : 0;
         double nodeRate = nodePeriodYears > 0 ? -2 * Math.PI / (nodePeriodYears * AstroTime.DaysPerJulianYear) : 0;
         if (iDeg > 90) { nodeRate = -nodeRate; apsisRate = -apsisRate; } // retrograde orbits precess the other way
         // sqrt(GM_planet) implied by Kepler's third law, used only for parabolic fallbacks.
@@ -122,17 +122,34 @@ public sealed class KeplerOrbit : IOrbitModel
         return RotationAt(jdTT) * new Vector3d(x, y, 0);
     }
 
+    /// <summary>
+    /// The orbit as it lies on a date: the place after a part of a turn from where the body is then. Null for an orbit that does not turn, whose places are the same on every date. One that turns does not come back to where it
+    /// began, and the line of its places would have a gap.
+    /// </summary>
+    internal Func<double, Vector3d>? LineAt(double jdTT)
+    {
+        if (_cachedRotation.HasValue || !IsClosed) return null;
+        var rot = RotationAt(jdTT);
+        double now = MeanAnomalyAtEpoch + MeanMotion * (jdTT - Epoch);
+        return part =>
+        {
+            var (x, y) = Conic.PlanePositionFromMeanAnomaly(SemiMajorAxis, Eccentricity, now + Math.Tau * part);
+            return rot * new Vector3d(x, y, 0);
+        };
+    }
+
     public IReadOnlyList<Vector3d> SamplePath(double jdTT, int segments, double maxRadiusAu)
     {
         var rot = RotationAt(jdTT);
         // All of an ellipse, after even turns: its far end is as round as the end at the Sun.
         if (IsClosed && SemiMajorAxis * (1 + Eccentricity) <= maxRadiusAu)
-            return [.. OrbitLine.EvenTurns(Eccentricity, segments).Select(around => rot * new Vector3d(SemiMajorAxis * (Math.Cos(around) - Eccentricity), SemiMajorAxis * Math.Sqrt((1 - Eccentricity) * (1 + Eccentricity)) * Math.Sin(around), 0))];
-        var curve = Conic.SamplePlaneCurve(PeriapsisDistance, Eccentricity, segments, maxRadiusAu, out _);
-        var list = new Vector3d[curve.Count];
-        for (int k = 0; k < curve.Count; k++)
-            list[k] = rot * new Vector3d(curve[k].x, curve[k].y, 0);
-        return list;
+        {
+            double a = SemiMajorAxis, narrow = Math.Sqrt((1 - Eccentricity) * (1 + Eccentricity));
+            return OrbitLine.Rounded([.. OrbitLine.EvenTurns(Eccentricity, segments)], around => rot * new Vector3d(a * (Math.Cos(around) - Eccentricity), a * narrow * Math.Sin(around), 0), segments);
+        }
+        double p = PeriapsisDistance * (1 + Eccentricity);
+        return OrbitLine.Rounded([.. Conic.SamplePlaneCurve(PeriapsisDistance, Eccentricity, segments, maxRadiusAu, out _).Select(place => Math.Atan2(place.y, place.x))],
+            from => rot * (new Vector3d(Math.Cos(from), Math.Sin(from), 0) * (p / (1 + Eccentricity * Math.Cos(from)))), segments);
     }
 
     public OrbitSummary Describe(double jdTT) => new(

@@ -23,7 +23,10 @@ public static class RingCatalog
             ],
             [], [], 0, (1, 0.8, 0.62),
             "Jupiter's rings are drawn far brighter than they are. The real ones are hardly to be seen, except when you look back toward the Sun.",
-            "A thin main ring, a halo inside it and two still fainter rings outside: all fine dust.", "", $"{Node}/jupiter/jupiter_rings_table.html; Throop et al. (2004)"),
+            "A thin main ring, a halo inside it and two still fainter rings outside: all fine dust.", "", $"{Node}/jupiter/jupiter_rings_table.html; Throop et al. (2004)")
+        {
+            Shine = (0.25, 0.45), // as wide as they are, they would lie over the sky like a gray sheet
+        },
         new("699", RingLook.AsTheyAre,
             [
                 new("C ring", 74_491, 91_975, 0.1, 0.2),

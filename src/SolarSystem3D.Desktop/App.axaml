@@ -1,0 +1,28 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SolarSystem3D.Desktop.App" RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <!-- The colors of the app for Windows. -->
+    <SolidColorBrush x:Key="WindowBrush" Color="#0B0F1A" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#111827" />
+    <SolidColorBrush x:Key="PanelBorderBrush" Color="#243049" />
+    <SolidColorBrush x:Key="TextBrush" Color="#D8DEE9" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#8792A8" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFD84D" />
+    <SolidColorBrush x:Key="MissionBrush" Color="#1EF0C3" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFB060" />
+    <SolidColorBrush x:Key="ControlBrush" Color="#1B2436" />
+    <SolidColorBrush x:Key="ControlHoverBrush" Color="#26324A" />
+    <!-- Drawn, not written: as letters, a Mac shows some of them as colored pictures. -->
+    <StreamGeometry x:Key="PlayShape">M0,0 L10,6 L0,12 Z</StreamGeometry>
+    <StreamGeometry x:Key="PauseShape">M0,0 H3.5 V12 H0 Z M6.5,0 H10 V12 H6.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="ForwardShape">M0,0 L9,6 L0,12 Z M9,0 L18,6 L9,12 Z</StreamGeometry>
+    <StreamGeometry x:Key="BackShape">M18,0 L9,6 L18,12 Z M9,0 L0,6 L9,12 Z</StreamGeometry>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </Application.Styles>
+</Application>

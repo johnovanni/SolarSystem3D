@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Draws on the graphics card. It knows no window and no view model, so that other apps can use it too. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SolarSystem3D.Core\SolarSystem3D.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Shaders\*.wgsl" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SolarSystem3D.Drawing.Tests" />
+    <InternalsVisibleTo Include="SolarSystem3D.Desktop.Tests" />
+    <InternalsVisibleTo Include="SolarSystem3D.Desktop.MissionTests" />
+  </ItemGroup>
+
+</Project>

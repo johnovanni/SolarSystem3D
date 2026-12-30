@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
+             xmlns:views="clr-namespace:SolarSystem3D.Desktop.Views"
+             x:Class="SolarSystem3D.Desktop.Views.FactsPanel" x:DataType="vm:MainViewModel" Width="320" FontSize="13" Foreground="{StaticResource TextBrush}" AutomationProperties.Name="Facts">
+  <UserControl.Styles><StyleInclude Source="/Views/Panels.axaml" /><StyleInclude Source="/Views/MissionStyles.axaml" /></UserControl.Styles>
+  <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1,0,0,0">
+    <ScrollViewer x:Name="Scroll">
+      <StackPanel Margin="12,8,16,12">
+        <Button x:Name="BackButton" Classes="mission" Content="{Binding Missions.BackText}" Command="{Binding Missions.BackToCraftCommand}" IsVisible="{Binding Missions.CanGoBack}" Margin="0,2,0,8" />
+        <TextBlock x:Name="Subject" Text="{Binding SelectedTitle}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" />
+        <views:CraftPanel x:Name="Craft" IsVisible="{Binding IsCraftSelected}" />
+        <StackPanel x:Name="Plain" IsVisible="{Binding !IsCraftSelected}">
+          <TextBlock x:Name="Sort" Classes="muted" Text="{Binding SelectedType}" TextWrapping="Wrap" Margin="0,2,0,8" />
+          <WrapPanel>
+            <Button x:Name="CenterOnIt" Content="Center on it" Command="{Binding CenterOnSelectedCommand}" IsEnabled="{Binding SelectedBody, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Button Content="Center on Sun" Command="{Binding CenterOnSunCommand}" />
+          </WrapPanel>
+          <ItemsControl x:Name="Rows" ItemsSource="{Binding InfoRows}" Margin="0,8,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InfoRow">
+                <Grid ColumnDefinitions="118,*" Margin="0,3">
+                  <TextBlock Classes="muted" Text="{Binding Label}" TextWrapping="Wrap" Margin="0,1,8,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <TextBlock Classes="title" Text="Controls" Margin="0,18,0,4" />
+        <TextBlock x:Name="Help" Classes="muted" TextWrapping="Wrap" LineHeight="18" />
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>

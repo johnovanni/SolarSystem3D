@@ -16,6 +16,9 @@ public static class OrbitLine
     /// <summary>Two places nearer to each other than this, in radians round the orbit, are one. Close to the Sun a date, which is good to 40 microseconds, could not tell them apart, and the line between would point anywhere.</summary>
     private const double Same = 1e-7;
 
+    /// <summary>Only the Moon's path is computed and shorter than this, in days.</summary>
+    private const double Month = 60;
+
     /// <summary>The line over one period with the body in the middle of it, from its far side round to its far side.</summary>
     /// <param name="orbit">An orbit with a period.</param>
     /// <param name="jdTT">The date.</param>
@@ -27,10 +30,13 @@ public static class OrbitLine
         var kepler = orbit as KeplerOrbit ?? (orbit as FlybyMoonOrbit)?.Outside as KeplerOrbit;
         // Plain loops: the lines of a hundred moons are made anew while the clock runs fast.
         int half = Math.Max(1, samples / 2);
+        // A moon's line is its orbit as it lies on the date; any other body's goes through the places where it is within half a period.
+        var at = kepler is null ? null : orbit is FlybyMoonOrbit moon ? moon.LineAt(jdTT) : kepler.LineAt(jdTT);
+        at ??= kepler is null && period < Month ? Closed(part => orbit.PositionAt(jdTT + period * part)) : part => orbit.PositionAt(jdTT + period * part);
         if (kepler is not { IsClosed: true, Eccentricity: > Long })
         {
             var even = new Vector3d[2 * half + 1];
-            for (int k = -half; k <= half; k++) even[k + half] = orbit.PositionAt(jdTT + period / 2 * Cube(k, half));
+            for (int k = -half; k <= half; k++) even[k + half] = at(Cube(k, half) / 2);
             return even;
         }
 
@@ -54,9 +60,19 @@ public static class OrbitLine
             if (ahead - last < Same) continue;
             last = ahead;
             // From the eccentric anomaly to the date, by Kepler's equation; counted from the body's own place, so that it is exactly there.
-            places.Add(orbit.PositionAt(jdTT + (ahead - e * (Math.Sin(now + ahead) - sinNow)) / Math.Tau * period));
+            places.Add(at((ahead - e * (Math.Sin(now + ahead) - sinNow)) / Math.Tau));
         }
         return places;
+    }
+
+    /// <summary>
+    /// A path over one turn, with its ends brought together. The Sun changes the Moon's orbit from month to month, so on the far side they are up to 12,000 km apart (SS-062). Each place gives way by a share of that gap
+    /// that grows with the third power of its distance from the body: nothing near it, and half of the gap at each end.
+    /// </summary>
+    private static Func<double, Vector3d> Closed(Func<double, Vector3d> path)
+    {
+        var gap = path(0.5) - path(-0.5);
+        return part => path(part) - gap * (4 * part * part * part);
     }
 
     /// <summary>A line that was made without the body, with places added on both sides of it, so that it goes through it.</summary>
@@ -81,6 +97,36 @@ public static class OrbitLine
         var added = Enumerable.Range(-16, 33).Select(k => orbit.PositionAt(jdTT + days * Cube(k, 16))).Where(p => Part(from, to, p) is > 0 and < 1).ToList();
         if (Part(from, to, added[^1]) < Part(from, to, added[0])) added.Reverse();
         return [.. line.Take(piece + 1), .. added, .. line.Skip(piece + 1)];
+    }
+
+    /// <summary>
+    /// A line through places of an orbit, with more between two of them wherever the piece would leave the orbit by too much for a camera near the Sun. A comet's line needs that: places after even angles lie at
+    /// 1 AU and then at 60, and from beside the Sun the last piece makes a sharp corner.
+    /// </summary>
+    /// <param name="angles">The first places, in order.</param>
+    /// <param name="at">The place at an angle, from the Sun or the planet.</param>
+    /// <param name="pieces">Seen from the Sun, no piece is farther off than those of a circle of so many.</param>
+    internal static IReadOnlyList<Vector3d> Rounded(IReadOnlyList<double> angles, Func<double, Vector3d> at, int pieces)
+    {
+        var line = new List<Vector3d>(2 * angles.Count);
+        if (angles.Count == 0) return line;
+        double off = Math.Tau / pieces * (Math.Tau / pieces) / 8;
+        line.Add(at(angles[0]));
+        for (int k = 1; k < angles.Count; k++) Go(angles[k - 1], line[^1], angles[k], at(angles[k]), 12);
+        return line;
+
+        void Go(double fromAngle, Vector3d from, double toAngle, Vector3d to, int halvings)
+        {
+            double angle = (fromAngle + toAngle) / 2;
+            var middle = at(angle);
+            var piece = to - from;
+            if (halvings > 0 && Vector3d.Cross(middle - from, piece).Length > off * middle.Length * piece.Length)
+            {
+                Go(fromAngle, from, angle, middle, halvings - 1);
+                Go(angle, middle, toAngle, to, halvings - 1);
+            }
+            else line.Add(to);
+        }
     }
 
     /// <summary>

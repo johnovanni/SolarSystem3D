@@ -14,6 +14,7 @@ public sealed class FlybyMoonOrbit : IOrbitModel
     private readonly PathTrack _track;
     private readonly IOrbitModel _outside;
     private readonly double _easeDays;
+    private readonly MoonPull? _pull;
 
     /// <param name="track">JPL's positions, from the same planet as <paramref name="outside"/>.</param>
     /// <param name="outside">The moon's own model. It also gives the period and the orbit figures for every date.</param>
@@ -26,6 +27,9 @@ public sealed class FlybyMoonOrbit : IOrbitModel
         _outside = outside;
         _easeDays = easeDays;
     }
+
+    /// <summary>A moon whose line is its orbit of the date (<see cref="LineAt"/>).</summary>
+    internal FlybyMoonOrbit(PathTrack track, IOrbitModel outside, MoonPull? pull) : this(track, outside) => _pull = pull;
 
     /// <summary>
     /// Whether the track counts at all. If not, this is the own model on every date. Only Halley's Comet has it off, while no craft that flies to it is shown
@@ -40,6 +44,31 @@ public sealed class FlybyMoonOrbit : IOrbitModel
     public bool IsPreciseAt(double jdTT) => Weight(jdTT) >= 1;
 
     public Vector3d PositionAt(double jdTT) => PositionAt(jdTT, Weight(jdTT));
+
+    /// <summary>Whether it glides on a date, from JPL's place to that of the own model or back. A moon can go far then in a short time: those two are up to 45 degrees apart.</summary>
+    public bool IsGlidingAt(double jdTT) => Weight(jdTT) is > 0 and < 1;
+
+    /// <summary>
+    /// The orbit that a moon is on at a date, while the track counts: the place after a part of a turn from where it is then. Between JPL's orbit and the own model's it glides as the moon does, so the moon is always on it.
+    /// While the own model holds, it is that one's; null for an asteroid.
+    /// </summary>
+    internal Func<double, Vector3d>? LineAt(double jdTT)
+    {
+        double weight = Weight(jdTT);
+        if (!(weight > 0)) return (_outside as KeplerOrbit)?.LineAt(jdTT);
+        if (_pull is null || PeriodDays is not double period) return null;
+        var here = PositionAt(jdTT, weight);
+        var precise = _pull.OrbitAt(_track, jdTT);
+        var own = (_outside as KeplerOrbit)?.LineAt(jdTT) ?? (part => _outside.PositionAt(jdTT + period * part));
+        return part =>
+        {
+            if (part == 0) return here;
+            var place = precise(part);
+            if (weight >= 1) return place;
+            var outside = own(part);
+            return outside + (place - outside) * weight;
+        };
+    }
 
     /// <summary>The position with the track, whether it is used now or not: the path of a craft that flies past is always counted from there.</summary>
     internal Vector3d InPlaceAt(double jdTT) => PositionAt(jdTT, WeightOfTheTrack(jdTT));
@@ -70,7 +99,7 @@ public sealed class FlybyMoonOrbit : IOrbitModel
     public double? PeriodDays => _outside.PeriodDays;
 
     /// <summary>
-    /// During a flyby, the path over one period centered on the date, so that the moon lies on its line. Otherwise the own model's path.
+    /// During a flyby, a moon's orbit of the date, or an asteroid's path over one period centered on the date, so that the body lies on its line. Otherwise the own model's path.
     /// </summary>
     public IReadOnlyList<Vector3d> SamplePath(double jdTT, int segments, double maxRadiusAu)
     {
@@ -87,7 +116,8 @@ public sealed class FlybyMoonOrbit : IOrbitModel
             }
             return points;
         }
-        for (int k = 0; k <= segments; k++) points[k] = PositionAt(jdTT + period * ((double)k / segments - 0.5));
+        var line = LineAt(jdTT) ?? (part => PositionAt(jdTT + period * part));
+        for (int k = 0; k <= segments; k++) points[k] = line((double)k / segments - 0.5);
         return points;
     }
 

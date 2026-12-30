@@ -91,7 +91,7 @@ public class ApolloFifteenTests(ITestOutputHelper output)
     public void ItsEventsAreAsTheReportGives()
     {
         Assert.Equal(["Launch", "Toward the Moon", "Into orbit", "A lower orbit", "Tracked", "Falcon separates", "The way down", "Landing", "Lift-off", "Docking", "Impact on the Moon",
-                      "A small satellite", "Toward home", "Home"], M.Events.Select(e => e.Name));
+                      "A small satellite", "Toward home", "Into the air", "Home"], M.Events.Select(e => e.Name));
         Assert.Equal(LandingSites.Falcon.TouchdownUtc, M.Events.Single(e => e.Name == "Landing").Utc);
         foreach (string text in new[] { "apollo 15", "scott", "worden", "irwin", "hadley", "falcon", "endeavour" })
             Assert.Contains(M, MissionCatalog.Search(text));

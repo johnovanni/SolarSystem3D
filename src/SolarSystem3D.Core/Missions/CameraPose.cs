@@ -20,7 +20,8 @@ public readonly record struct CameraPose(Vector3d Position, Vector3d Look, Vecto
 /// factors in equal times, so that flying from the whole solar system to a spacecraft does not end in a jump.
 /// </summary>
 /// <param name="turnPart">The turn is over after this part of the time.</param>
-public sealed class CameraFlight(CameraPose from, CameraPose to, double seconds, double turnPart = CameraFlight.TurnPart)
+/// <param name="atFullSpeed">Starts at full speed and slows to a stop, so that one flight after another, as the wheel turns, goes on smoothly.</param>
+public sealed class CameraFlight(CameraPose from, CameraPose to, double seconds, double turnPart = CameraFlight.TurnPart, bool atFullSpeed = false)
 {
     private const double TurnPart = 0.65;
 
@@ -66,5 +67,5 @@ public sealed class CameraFlight(CameraPose from, CameraPose to, double seconds,
         return RideCamera.Turn(a, b, RideCamera.AngleDegrees(a, b) * turned) * (start * Math.Pow(end / start, zoomed));
     }
 
-    private static double Ease(double t) => t * t * (3 - 2 * t);
+    private double Ease(double t) => atFullSpeed ? t * (2 - t) : t * t * (3 - 2 * t);
 }

@@ -18,6 +18,16 @@ public sealed record SmallWorld(string Id, string Name, IBodyRotation? Spin, Bod
     /// <summary>The shape is a smooth ball, flattened or not, with the measured radii, and not measured hill by hill: Ceres.</summary>
     public bool IsSmooth { get; init; }
 
+    /// <summary>
+    /// How bright the dust is that streams out of it, for apps that draw such a haze. The dust thins out evenly, so its light is half as bright where one looks past the middle at twice the distance.
+    /// This is the distance in km where it would be as bright as white ground under a high Sun, with the comet at 1 AU. 0 for a world without a haze. It was chosen so that the picture resembles
+    /// those that Giotto took, and is no measured number.
+    /// </summary>
+    public double HazeKm { get; init; }
+
+    /// <summary>What part of its dust a comet has at a distance from the Sun: all of it within 1 AU, less and less outside, and none from 3 AU on, where water ice hardly turns into gas.</summary>
+    public static double HazeAt(double sunAu) => Math.Clamp((1 / (sunAu * sunAu) - 1 / 9.0) / (1 - 1 / 9.0), 0, 1);
+
     /// <summary>What has to be said where its shape is shown, because so little is known of it: Halley's Comet. Null for the others.</summary>
     public ShapeDoubt? Doubt { get; init; }
 

@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
+             x:Class="SolarSystem3D.Desktop.Views.ClockBar" x:DataType="vm:MainViewModel" Foreground="{StaticResource TextBrush}" FontSize="13">
+  <UserControl.Styles>
+    <Style Selector="Button">
+      <Setter Property="Background" Value="{StaticResource ControlBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="7,4" />
+      <Setter Property="Margin" Value="2" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource ControlHoverBrush}" /></Style>
+    <Style Selector="Button.step"><Setter Property="MinWidth" Value="40" /></Style>
+    <Style Selector="Path"><Setter Property="Fill" Value="{StaticResource TextBrush}" /></Style>
+    <Style Selector="TextBlock.name"><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Margin" Value="10,0,6,0" /></Style>
+  </UserControl.Styles>
+
+  <!-- The Tab key goes through the bar in this order. In a narrow window the groups go below each other. -->
+  <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="0,0,0,1" Padding="10,6">
+    <WrapPanel>
+      <StackPanel Margin="0,2,18,2" VerticalAlignment="Center">
+        <TextBlock Text="{Binding ClockText}" FontSize="20" FontFamily="Consolas, Menlo, monospace" Foreground="{StaticResource AccentBrush}" />
+        <TextBlock Classes="muted" Text="{Binding JulianDateText}" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,18,2">
+        <TextBlock Text="Date" Classes="name" Margin="0,0,6,0" />
+        <CalendarDatePicker x:Name="DateBox" SelectedDate="{Binding SelectedDate, Mode=TwoWay}" Width="125" FontSize="13" VerticalAlignment="Center" AutomationProperties.Name="Date" GotFocus="OnEditTime" />
+        <TextBlock Text="Time" Classes="name" />
+        <TextBox x:Name="TimeBox" Text="{Binding TimeText, UpdateSourceTrigger=LostFocus}" Width="84" FontSize="13" FontFamily="Consolas, Menlo, monospace" VerticalAlignment="Center"
+                 AutomationProperties.Name="Time" ToolTip.Tip="hh:mm or hh:mm:ss, press Enter to apply" GotFocus="OnEditTime" KeyDown="OnTimeKey" />
+        <CheckBox Content="Local time" IsChecked="{Binding UseLocalTime}" VerticalAlignment="Center" Margin="10,0" />
+        <Button x:Name="NowButton" Content="Now" Command="{Binding NowCommand}" FontWeight="SemiBold" />
+      </StackPanel>
+
+      <WrapPanel VerticalAlignment="Center" Margin="0,2">
+        <Button Classes="step" Content="−1y" Command="{Binding StepCommand}" CommandParameter="-1y" ToolTip.Tip="Back one year" />
+        <Button Classes="step" Content="−1mo" Command="{Binding StepCommand}" CommandParameter="-1mo" ToolTip.Tip="Back one month" />
+        <Button Classes="step" Content="−1d" Command="{Binding StepCommand}" CommandParameter="-1d" ToolTip.Tip="Back one day" />
+        <Button Classes="step" Content="−1h" Command="{Binding StepCommand}" CommandParameter="-1h" ToolTip.Tip="Back one hour" />
+        <Button Command="{Binding PlayBackwardCommand}" ToolTip.Tip="Run backwards" AutomationProperties.Name="Run backwards" Margin="8,2,2,2"><Path Data="{StaticResource BackShape}" /></Button>
+        <Button Command="{Binding TogglePlayCommand}" MinWidth="44" ToolTip.Tip="Play / pause (Space)" AutomationProperties.Name="{Binding PlayName}">
+          <Panel>
+            <Path Data="{StaticResource PlayShape}" IsVisible="{Binding !Clock.IsRunning}" />
+            <Path Data="{StaticResource PauseShape}" IsVisible="{Binding Clock.IsRunning}" />
+          </Panel>
+        </Button>
+        <Button Command="{Binding PlayForwardCommand}" ToolTip.Tip="Run forwards" AutomationProperties.Name="Run forwards" Margin="2,2,8,2"><Path Data="{StaticResource ForwardShape}" /></Button>
+        <Button Classes="step" Content="+1h" Command="{Binding StepCommand}" CommandParameter="+1h" ToolTip.Tip="Forward one hour" />
+        <Button Classes="step" Content="+1d" Command="{Binding StepCommand}" CommandParameter="+1d" ToolTip.Tip="Forward one day" />
+        <Button Classes="step" Content="+1mo" Command="{Binding StepCommand}" CommandParameter="+1mo" ToolTip.Tip="Forward one month" />
+        <Button Classes="step" Content="+1y" Command="{Binding StepCommand}" CommandParameter="+1y" ToolTip.Tip="Forward one year" />
+        <TextBlock Text="Speed" Classes="name" />
+        <ComboBox x:Name="SpeedBox" ItemsSource="{Binding Missions.SpeedChoices}" SelectedItem="{Binding Missions.SpeedChoice}" Width="140" FontSize="13" VerticalAlignment="Center" AutomationProperties.Name="Speed" />
+      </WrapPanel>
+    </WrapPanel>
+  </Border>
+</UserControl>

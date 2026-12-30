@@ -55,7 +55,7 @@ public class ApolloTwelveTests(ITestOutputHelper output)
     [Fact]
     public void ItsEventsAreAsTheReportGives()
     {
-        Assert.Equal(["Launch", "Toward the Moon", "Into orbit", "Intrepid undocks", "The way down", "Landing", "First step", "Lift-off", "Docking", "Impact on the Moon", "Toward home", "Home"],
+        Assert.Equal(["Launch", "Toward the Moon", "Into orbit", "Intrepid undocks", "The way down", "Landing", "First step", "Lift-off", "Docking", "Impact on the Moon", "Toward home", "Into the air", "Home"],
             M.Events.Select(e => e.Name));
         Assert.Equal(LandingSites.Intrepid.TouchdownUtc, M.Events.Single(e => e.Name == "Landing").Utc);
         Assert.Contains("lightning", M.Events[0].Message);

@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
+             xmlns:views="clr-namespace:SolarSystem3D.Desktop.Views"
+             x:Class="SolarSystem3D.Desktop.Views.MissionBar" x:DataType="vm:MissionsViewModel" x:Name="Bar" AutomationProperties.Name="Events of the mission">
+  <UserControl.Styles>
+    <StyleInclude Source="/Views/MissionStyles.axaml" />
+    <!-- An event: its mark, and below that its name and year if there is room. A click anywhere on it goes there. -->
+    <Style Selector="Button.event">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Button.event:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="{StaticResource MutedBrush}" /></Style>
+    <Style Selector="Ellipse"><Setter Property="Width" Value="14" /><Setter Property="Height" Value="14" /></Style>
+    <Style Selector="Ellipse.mark"><Setter Property="Stroke" Value="{StaticResource MissionBrush}" /><Setter Property="StrokeThickness" Value="2" /><Setter Property="Fill" Value="{StaticResource PanelBrush}" /></Style>
+    <Style Selector="Ellipse.center"><Setter Property="Fill" Value="{StaticResource MissionBrush}" /></Style>
+    <Style Selector="Ellipse.mark.now"><Setter Property="Width" Value="26" /><Setter Property="Height" Value="26" /></Style>
+    <Style Selector="Ellipse.center.now"><Setter Property="Width" Value="16" /><Setter Property="Height" Value="16" /></Style>
+    <Style Selector="TextBlock.name"><Setter Property="FontSize" Value="14" /><Setter Property="TextAlignment" Value="Center" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+    <Style Selector="TextBlock.name.now"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  </UserControl.Styles>
+  <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="0,1,0,0" Padding="6,4,6,5">
+    <StackPanel>
+      <!-- Not rounded to whole dots: an event would be measured a little narrower than it then gets, and a name that takes one line fewer there leaves a gap above its year. -->
+      <ItemsControl x:Name="Events" ItemsSource="{Binding Timeline}" UseLayoutRounding="False">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:MissionEventItem">
+            <Panel>
+              <!-- The line through the marks, in halves, so that it starts and ends at a mark. -->
+              <Grid ColumnDefinitions="*,*" Height="2" VerticalAlignment="Top" Margin="0,15,0,0">
+                <Rectangle Fill="{StaticResource MutedBrush}" IsVisible="{Binding !IsFirst}" />
+                <Rectangle Grid.Column="1" Fill="{StaticResource MutedBrush}" IsVisible="{Binding !IsLast}" />
+              </Grid>
+              <Button Classes="event" AutomationProperties.Name="{Binding SpokenName}" ToolTip.Tip="{Binding SpokenName}" CommandParameter="{Binding Event}"
+                      Command="{Binding $parent[views:MissionBar].((vm:MissionsViewModel)DataContext).GoToEventCommand}">
+                <StackPanel>
+                  <Panel Height="28">
+                    <Ellipse Classes="mark" Classes.now="{Binding IsCurrent}" />
+                    <Ellipse Classes="center" Classes.now="{Binding IsCurrent}" IsVisible="{Binding IsReached}" />
+                  </Panel>
+                  <Panel IsVisible="{Binding !$parent[views:MissionBar].IsNarrow}">
+                    <!-- Keeps room for the bold name, so that the bar does not change its height when it is this event's turn. -->
+                    <StackPanel Opacity="0" AutomationProperties.AccessibilityView="Raw">
+                      <TextBlock Classes="name" Text="{Binding Name}" FontWeight="SemiBold" AutomationProperties.AccessibilityView="Raw" />
+                      <TextBlock Classes="name" Text="{Binding Year}" AutomationProperties.AccessibilityView="Raw" />
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Classes="name" Classes.now="{Binding IsCurrent}" Text="{Binding Name}" />
+                      <TextBlock Classes="name" Text="{Binding Year}" />
+                    </StackPanel>
+                  </Panel>
+                </StackPanel>
+              </Button>
+            </Panel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Where the names don't fit, the two that matter. -->
+      <StackPanel Margin="6,0" IsVisible="{Binding #Bar.NamesTwo}">
+        <TextBlock x:Name="Last" Classes="mission" Text="{Binding LastEventText}" FontWeight="SemiBold" />
+        <TextBlock x:Name="Next" Classes="mission" Text="{Binding NextEventText}" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="0,3,0,0">
+        <Button x:Name="PreviousButton" Classes="mission" Command="{Binding PreviousEventCommand}" AutomationProperties.Name="Previous event">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Path Data="M8,0 L0,5 L8,10 Z" Fill="{Binding $self.(TextElement.Foreground)}" VerticalAlignment="Center" />
+            <TextBlock Text="Previous event" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="NextButton" Grid.Column="2" Classes="mission" Command="{Binding NextEventCommand}" AutomationProperties.Name="Next event">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <TextBlock Text="Next event" />
+            <Path Data="M0,0 L8,5 L0,10 Z" Fill="{Binding $self.(TextElement.Foreground)}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <TextBlock x:Name="Speed" Grid.Column="1" Classes="mission" Text="{Binding SpeedText}" VerticalAlignment="Center" TextAlignment="Center" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

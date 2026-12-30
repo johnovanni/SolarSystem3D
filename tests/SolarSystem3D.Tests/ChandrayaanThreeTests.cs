@@ -52,7 +52,7 @@ public class ChandrayaanThreeTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Seen from the Moon, the line ends at Vikram on its site from the touchdown on, as the Moon turns; none of it is lost. Seen from Earth (the whole path), it goes on
+    /// Seen from the Moon, the line ends at Vikram on its site at the touchdown, and then goes (PathEndTests). Seen from Earth (the whole path), it goes on
     /// from the touchdown along the site, carried round Earth by the Moon, to Vikram (final review, I2: it ended where the site was, 90,000 km away a day later).
     /// </summary>
     [Fact]
@@ -68,17 +68,12 @@ public class ChandrayaanThreeTests(ITestOutputHelper output)
             new PathView(frame == PathFrame.Sun ? earth.PositionAt(jd) + new Vector3d(0.003, 0.003, 0.003) : moon.PositionAt(jd) + new Vector3d(1e-4, 0, 0), 1400));
         Assert.True(Update(landed - 1 / 1440.0, PathFrame.Flyby));
         Assert.True((line.InScene(line.Past).Last() - craft.RelativePositionAt(landed - 1 / 1440.0)).Length * AuKm < 0.1);
-        double longest = line.Past.Max(p => p.Length);
-        foreach (double days in new[] { 0, 0.25, 0.7, 10 })
-        {
-            Assert.True(Update(landed + days, PathFrame.Flyby));
-            Assert.Equal("301", line.FrameBodyId);
-            Assert.Empty(line.Future);
-            var end = line.InScene(line.Past).Last();
-            var there = moon.PositionAt(landed + days) + site.FromCenterAt(landed + days);
-            Assert.True((end - there).Length * AuKm < 0.1, $"{(end - there).Length * AuKm:F2} km from the landing place after {days} days");
-            Assert.Equal(1, line.Past.Max(p => p.Length) / longest, 0.05);
-        }
+        Assert.True(Update(landed, PathFrame.Flyby));
+        Assert.Equal("301", line.FrameBodyId);
+        Assert.Empty(line.Future);
+        var end = line.InScene(line.Past).Last();
+        var there = moon.PositionAt(landed) + site.FromCenterAt(landed);
+        Assert.True((end - there).Length * AuKm < 0.1, $"{(end - there).Length * AuKm:F2} km from the landing place");
         Assert.True(Update(landed + 10, PathFrame.Sun));
         Assert.Equal("399", line.FrameBodyId);
         Assert.Empty(line.Future);

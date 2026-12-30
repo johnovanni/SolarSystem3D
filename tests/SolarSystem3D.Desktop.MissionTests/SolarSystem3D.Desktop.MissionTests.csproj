@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The missions in the new app's scene, without a window: what each view shows, on which date. They were written for version 1 and use a few of its names, which are in WpfNames.cs. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);xUnit1031</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="SolarSystem3D.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SolarSystem3D.Tests\NumberedMissions.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SolarSystem3D.Desktop\SolarSystem3D.Desktop.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Data\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Import Project="..\..\native\dawn\Dawn.targets" />
+
+</Project>

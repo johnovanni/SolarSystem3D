@@ -2,3 +2,8 @@
 src/SolarSystem3D.Core/Data/Embedded/Features/*.tsv text eol=lf
 # Spacecraft paths (tools/missions).
 *.paths binary
+# Dawn as GitHub built it (native/dawn/SOURCE.md): SHA-256 is checked, so no line ending may change.
+native/dawn/** -text
+# Scripts and settings that a Mac reads.
+*.sh text eol=lf
+packaging/mac/** text eol=lf

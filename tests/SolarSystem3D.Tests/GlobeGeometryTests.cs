@@ -121,6 +121,10 @@ public class GlobeGeometryTests
             Assert.Contains("CC BY 4.0", credits[start..(next < 0 ? credits.Length : next)]);
         }
 
+        // The owner saw gray and black shapes with straight edges on Ganymede, and blurred ones on Io (2026-12-26). They are in the maps themselves, and the notes say so.
+        Assert.Contains("gray", GlobeCatalog.All.Single(g => g.Name == "Ganymede").Caption);
+        foreach (string moon in new[] { "Ganymede", "Io" }) Assert.Contains("straight edges", GlobeCatalog.All.Single(g => g.Name == moon).Caption);
+
         // Venus: plain ball with names off (own note), radar map with names on.
         Assert.True(GlobeCatalog.TryGet("299", out var venus));
         Assert.False(string.IsNullOrWhiteSpace(venus.CaptionWithoutNames));

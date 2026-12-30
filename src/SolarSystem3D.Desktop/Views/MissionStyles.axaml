@@ -1,0 +1,28 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- What the views of the missions have in common: their letters are 14, as in the app for Windows. -->
+  <Style Selector="TextBlock.mission"><Setter Property="FontSize" Value="14" /><Setter Property="Foreground" Value="{StaticResource TextBrush}" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+  <Style Selector="TextBlock.heading"><Setter Property="FontSize" Value="14" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{StaticResource AccentBrush}" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+  <!-- The space bar presses these: see Keys. -->
+  <Style Selector="Button.mission">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Background" Value="{StaticResource ControlBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource MutedBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="9,5" />
+    <Setter Property="Margin" Value="3" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.mission:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource ControlHoverBrush}" /></Style>
+  <!-- Still easy to read: only the box goes, and the text is gray. -->
+  <Style Selector="Button.mission:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+  </Style>
+  <!-- A view or a craft that is on: a check mark in its text, and a bright border. -->
+  <Style Selector="Button.mission.on"><Setter Property="BorderBrush" Value="{StaticResource MissionBrush}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+</Styles>

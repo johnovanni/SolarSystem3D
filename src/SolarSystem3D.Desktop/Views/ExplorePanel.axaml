@@ -1,0 +1,140 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
+             xmlns:bodies="clr-namespace:SolarSystem3D.Core.Bodies;assembly=SolarSystem3D.Core"
+             xmlns:views="clr-namespace:SolarSystem3D.Desktop.Views"
+             x:Class="SolarSystem3D.Desktop.Views.ExplorePanel" x:DataType="vm:MainViewModel" Width="290" FontSize="13" Foreground="{StaticResource TextBrush}" AutomationProperties.Name="Explore and missions">
+  <UserControl.Styles>
+    <StyleInclude Source="/Views/Panels.axaml" />
+    <!-- The tab that is open is bright, with a yellow line under it. -->
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+    <Style Selector="TabItem:selected"><Setter Property="Foreground" Value="{StaticResource TextBrush}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="TabItem:selected /template/ Border#PART_SelectedPipe"><Setter Property="Background" Value="{StaticResource AccentBrush}" /></Style>
+  </UserControl.Styles>
+  <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="0,0,1,0">
+    <TabControl x:Name="Tabs" Padding="0">
+      <TabItem Header="Explore" AutomationProperties.Name="Explore">
+        <ScrollViewer x:Name="Scroll">
+          <StackPanel Margin="10,4,14,12">
+            <TextBlock Classes="title" Text="Find an object" />
+            <TextBox x:Name="SearchBox" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Titan, Vesta, Halley …" AutomationProperties.Name="Find an object"
+                     ToolTip.Tip="Type part of a name: planet, moon, asteroid, comet (e.g. Titan, Vesta, Halley). Enter goes to the first one, the arrow down into the list." />
+            <TextBlock x:Name="SearchNote" Classes="muted" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding SearchNote}" IsVisible="{Binding SearchNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Polite" />
+            <ListBox x:Name="Results" ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedSearchResult, Mode=TwoWay}" MaxHeight="190" Margin="0,4,0,0" AutomationProperties.Name="Found"
+                     IsVisible="{Binding SearchResults.Count}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="bodies:CelestialBody">
+                  <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text="{Binding Kind, Mode=OneWay, Converter={x:Static views:KindInWords.Instance}}" Foreground="{StaticResource MutedBrush}" FontSize="12" /></TextBlock>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock Classes="title" Text="Go to" />
+            <WrapPanel>
+                <Button Content="Sun" Command="{Binding GoToCommand}" CommandParameter="Sun" />
+                <Button Content="Mercury" Command="{Binding GoToCommand}" CommandParameter="Mercury" />
+                <Button Content="Venus" Command="{Binding GoToCommand}" CommandParameter="Venus" />
+                <Button Content="Earth" Command="{Binding GoToCommand}" CommandParameter="Earth" />
+                <Button Content="Mars" Command="{Binding GoToCommand}" CommandParameter="Mars" />
+                <Button Content="Jupiter" Command="{Binding GoToCommand}" CommandParameter="Jupiter" />
+                <Button Content="Saturn" Command="{Binding GoToCommand}" CommandParameter="Saturn" />
+                <Button Content="Uranus" Command="{Binding GoToCommand}" CommandParameter="Uranus" />
+                <Button Content="Neptune" Command="{Binding GoToCommand}" CommandParameter="Neptune" />
+                <Button Content="Pluto" Command="{Binding GoToCommand}" CommandParameter="Pluto" />
+                <Button Content="Ceres" Command="{Binding GoToCommand}" CommandParameter="Ceres" />
+                <Button Content="Eris" Command="{Binding GoToCommand}" CommandParameter="Eris" />
+            </WrapPanel>
+            <WrapPanel Margin="0,4,0,0">
+                <Button Content="Overview" Command="{Binding ResetViewCommand}" ToolTip.Tip="{x:Static views:KeysInWords.OverviewTip}" />
+                <Button Content="Center on selected" Command="{Binding CenterOnSelectedCommand}" IsEnabled="{Binding SelectedBody, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="F" />
+            </WrapPanel>
+
+            <Expander Header="Objects" IsExpanded="True">
+              <StackPanel>
+                <CheckBox x:Name="Dwarfs" Content="Dwarf planets" IsChecked="{Binding Display.ShowDwarfPlanets}" />
+                <CheckBox x:Name="Moons" Content="Moons" IsChecked="{Binding Display.ShowMoons}" />
+                <CheckBox x:Name="Asteroids" Content="Asteroids" IsChecked="{Binding Display.ShowAsteroids}" />
+                <CheckBox x:Name="Comets" Content="Comets" IsChecked="{Binding Display.ShowComets}" />
+              </StackPanel>
+            </Expander>
+
+            <Expander Header="Orbits" IsExpanded="True">
+              <StackPanel>
+                <CheckBox x:Name="PlanetOrbits" Content="Planets" IsChecked="{Binding Display.ShowPlanetOrbits}" AutomationProperties.Name="Orbits of the planets" />
+                <CheckBox x:Name="DwarfOrbits" Content="Dwarf planets" IsChecked="{Binding Display.ShowDwarfPlanetOrbits}" AutomationProperties.Name="Orbits of the dwarf planets" />
+                <CheckBox x:Name="MoonOrbits" Content="Moons (when zoomed in)" IsChecked="{Binding Display.ShowMoonOrbits}" AutomationProperties.Name="Orbits of the moons, when zoomed in" />
+                <CheckBox x:Name="IrregularOrbits" Content="Irregular (outer) moons" IsChecked="{Binding Display.ShowIrregularMoonOrbits}" Margin="22,0,0,0" IsEnabled="{Binding Display.ShowMoonOrbits}" AutomationProperties.Name="Orbits of irregular, outer moons"
+                          ToolTip.Tip="Distant captured moons — Jupiter, Saturn, Uranus and Neptune have hundreds" />
+                <CheckBox x:Name="CometOrbits" Content="Comets within a year of perihelion" IsChecked="{Binding Display.ShowCometOrbits}" AutomationProperties.Name="Orbits of comets within a year of perihelion" />
+                <CheckBox x:Name="PeriodicOrbits" Content="All numbered periodic comets" IsChecked="{Binding Display.ShowPeriodicCometOrbits}" AutomationProperties.Name="Orbits of all numbered periodic comets" />
+                <CheckBox x:Name="AsteroidOrbits" Content="Asteroids (brightest)" IsChecked="{Binding Display.ShowAsteroidOrbits}" AutomationProperties.Name="Orbits of the brightest asteroids" />
+                <DockPanel Margin="22,0,0,0" IsEnabled="{Binding Display.ShowAsteroidOrbits}">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Display.AsteroidOrbitCount}" Width="36" TextAlignment="Right" VerticalAlignment="Center" />
+                  <Slider x:Name="OrbitCount" Minimum="10" Maximum="1000" SmallChange="10" LargeChange="100" IsSnapToTickEnabled="True" TickFrequency="10" Value="{Binding Display.AsteroidOrbitCount, Delay=250}"
+                          AutomationProperties.Name="How many asteroids have orbits" />
+                </DockPanel>
+                <CheckBox x:Name="SelectedOrbit" Content="Selected object" IsChecked="{Binding Display.ShowSelectedOrbit}" AutomationProperties.Name="Orbit of the selected object" />
+              </StackPanel>
+            </Expander>
+
+            <Expander Header="Names" IsExpanded="True">
+              <StackPanel>
+                <CheckBox x:Name="PlanetNames" Content="Sun and planets" IsChecked="{Binding Display.LabelPlanets}" AutomationProperties.Name="Names of the Sun and planets" />
+                <CheckBox x:Name="DwarfNames" Content="Dwarf planets" IsChecked="{Binding Display.LabelDwarfPlanets}" AutomationProperties.Name="Names of the dwarf planets" />
+                <CheckBox x:Name="MoonNames" Content="Moons (when zoomed in)" IsChecked="{Binding Display.LabelMoons}" AutomationProperties.Name="Names of the moons, when zoomed in" />
+                <CheckBox x:Name="IrregularNames" Content="Irregular (outer) moons" IsChecked="{Binding Display.LabelIrregularMoons}" Margin="22,0,0,0" IsEnabled="{Binding Display.LabelMoons}" AutomationProperties.Name="Names of irregular, outer moons" />
+                <CheckBox x:Name="AsteroidNames" Content="Asteroids (brightest in view)" IsChecked="{Binding Display.LabelAsteroids}" AutomationProperties.Name="Names of the brightest asteroids in view" />
+                <CheckBox x:Name="CometNames" Content="Comets (closest to the Sun)" IsChecked="{Binding Display.LabelComets}" AutomationProperties.Name="Names of the comets closest to the Sun" />
+                <CheckBox x:Name="Names" Content="Feature names (large or key features)" IsChecked="{Binding Display.LabelFeatures}" />
+              </StackPanel>
+            </Expander>
+
+            <Expander Header="Scene" IsExpanded="True">
+              <StackPanel>
+                <CheckBox x:Name="Grid" Content="Ecliptic grid (AU rings)" IsChecked="{Binding Display.ShowEclipticGrid}" />
+                <CheckBox x:Name="Air" Content="Earth's air" IsChecked="{Binding Display.ShowEarthAir}" />
+                <TextBlock Text="{Binding BodyScaleText, StringFormat='Body size ×{0}'}" Margin="0,6,0,0" />
+                <Slider x:Name="BodySize" Minimum="0" Maximum="3" SmallChange="0.05" LargeChange="0.5" Value="{Binding Display.BodyScale, Converter={x:Static views:PowerOfTen.Instance}}"
+                        AutomationProperties.Name="Body size" ToolTip.Tip="Exaggerate planet and moon sizes (1 = true scale). The Sun stops at ×10." />
+                <TextBlock x:Name="SunLimit" Classes="muted" TextWrapping="Wrap" Margin="0,0,0,4" IsVisible="{Binding Display.BodyScale, Converter={x:Static views:PastTheSunsLimit.Instance}}" />
+                <TextBlock Text="{Binding Display.MarkerSize, StringFormat='Marker size ×{0:0.0}'}" Margin="0,6,0,0" />
+                <Slider x:Name="MarkerSize" Minimum="0.5" Maximum="3" SmallChange="0.1" LargeChange="0.5" Value="{Binding Display.MarkerSize}" AutomationProperties.Name="Marker size" />
+              </StackPanel>
+            </Expander>
+
+            <Expander Header="Asteroid colors">
+              <ItemsControl x:Name="Colors" ItemsSource="{Binding Legend}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LegendItem">
+                    <StackPanel Orientation="Horizontal" Margin="0,2" Spacing="8">
+                      <Ellipse Width="10" Height="10" Fill="{Binding Color, Converter={x:Static views:RgbBrush.Instance}}" />
+                      <TextBlock Text="{Binding Name}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Expander>
+
+            <Expander Header="Catalogs">
+              <StackPanel>
+                <TextBlock x:Name="CatalogStatus" Classes="muted" Text="{Binding CatalogStatus}" TextWrapping="Wrap" Margin="0,0,0,6" AutomationProperties.LiveSetting="Polite" />
+                <ComboBox x:Name="CatalogSize" ItemsSource="{Binding AsteroidCatalogOptions}" SelectedItem="{Binding SelectedCatalogOption, Mode=TwoWay}" HorizontalAlignment="Stretch" FontSize="13" AutomationProperties.Name="How many asteroids to download" />
+                <Button x:Name="Download" Content="Download latest from NASA/JPL" Command="{Binding DownloadCatalogsCommand}" HorizontalAlignment="Stretch" Margin="0,6,0,2"
+                        ToolTip.Tip="Fetches current asteroid and comet orbital elements from the JPL Small-Body Database" />
+                <Button x:Name="BuiltIn" Content="Use built-in snapshot" Command="{Binding UseBuiltInCatalogsCommand}" HorizontalAlignment="Stretch" Margin="0,2" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,6,0,0" Text="Planets, Pluto and the Moon: JPL Horizons positions for 1950–2050, approximate formulas outside that. Moons: JPL mean elements calibrated to JPL Horizons. Asteroids, dwarf planets and comets: JPL Small-Body Database." />
+              </StackPanel>
+            </Expander>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Missions" AutomationProperties.Name="Missions">
+        <views:MissionsPanel x:Name="Missions" DataContext="{Binding Missions}" />
+      </TabItem>
+    </TabControl>
+  </Border>
+</UserControl>

@@ -1,0 +1,10 @@
+<Project>
+  <!-- Puts the Dawn file of the system that a program is built for beside the program. Imported by every project that is started. -->
+  <PropertyGroup>
+    <DawnFile Condition="$(RuntimeIdentifier.StartsWith('osx')) Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('OSX')))">$(MSBuildThisFileDirectory)osx-arm64\webgpu_dawn.dylib</DawnFile>
+    <DawnFile Condition="'$(DawnFile)' == ''">$(MSBuildThisFileDirectory)win-x64\webgpu_dawn.dll</DawnFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(DawnFile)" Link="$([System.IO.Path]::GetFileName('$(DawnFile)'))" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

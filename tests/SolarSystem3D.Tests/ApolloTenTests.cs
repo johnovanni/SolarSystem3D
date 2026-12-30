@@ -111,12 +111,12 @@ public class ApolloTenTests(ITestOutputHelper output)
     [Fact]
     public void ItsEventsAreAsTheReportGives()
     {
-        Assert.Equal(["Launch", "Toward the Moon", "Into orbit", "Snoopy undocks", "Lowest pass", "Staging", "Docking", "Snoopy leaves", "Toward home", "Home"],
+        Assert.Equal(["Launch", "Toward the Moon", "Into orbit", "Snoopy undocks", "Lowest pass", "Staging", "Docking", "Snoopy leaves", "Toward home", "Into the air", "Home"],
             M.Events.Select(e => e.Name));
         foreach (var (name, get) in new[] { ("Toward the Moon", "2:33:27.6"), ("Into orbit", "75:55:54.0"), ("Snoopy undocks", "98:11:57"), ("Staging", "102:45:16.9"),
-                                             ("Docking", "106:22:02"), ("Snoopy leaves", "108:52:05.5"), ("Toward home", "137:36:28.9"), ("Home", "191:48:54.5") })
+                                             ("Docking", "106:22:02"), ("Snoopy leaves", "108:52:05.5"), ("Toward home", "137:36:28.9"), ("Into the air", "191:48:54.5"), ("Home", "192:03:23") })
             Assert.Equal(Get(RangeZero, get), M.Events.Single(e => e.Name == name).Utc, TimeSpan.FromSeconds(1));
-        Assert.Equal(Get(RangeZero, "192:03:23"), M.EndUtc, TimeSpan.FromSeconds(1));
+        Assert.Equal(M.Events[^1].Utc.AddDays(1), M.EndUtc);
         foreach (string text in new[] { "apollo 10", "stafford", "young", "cernan", "snoopy", "charlie brown" })
             Assert.Contains(M, MissionCatalog.Search(text));
     }

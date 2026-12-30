@@ -39,6 +39,12 @@ public static class SunPictureSources
         return rounded < nowFloor ? rounded : nowFloor;
     }
 
+    /// <summary>How old the newest picture may be and still be shown while the archive is behind: a week. The Sun turns a quarter in that time, and spots come and go.</summary>
+    public static readonly TimeSpan OldestLate = TimeSpan.FromDays(7);
+
+    /// <summary>Whether the archive's newest picture may stand in for one of the clock's date, which the archive does not have yet.</summary>
+    public static bool IsUsableLate(DateTime clockUtc, DateTime newestUtc) => newestUtc <= clockUtc.AddDays(1) && clockUtc - newestUtc <= OldestLate;
+
     /// <summary>True when the picture was taken within one day of the clock.</summary>
     public static bool IsUsable(DateTime clockUtc, DateTime takenUtc) => (clockUtc - takenUtc).Duration() <= TimeSpan.FromDays(1);
 }

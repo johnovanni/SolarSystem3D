@@ -28,6 +28,9 @@ public sealed class SaturnProfile
     public double StepKm { get; }
     public double OuterKm => InnerKm + StepKm * (_tau.Length - 1);
 
+    /// <summary>The optical depths, from <see cref="InnerKm"/> on, every <see cref="StepKm"/>.</summary>
+    public ReadOnlySpan<float> Taus => _tau;
+
     /// <summary>The optical depth, seen straight down, at a distance from Saturn's center; 0 where there is no ring.</summary>
     public double TauAt(double radiusKm)
     {

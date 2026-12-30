@@ -1,0 +1,50 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- What the panels on both sides have in common. -->
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Margin" Value="0,10,0,4" />
+  </Style>
+  <Style Selector="Button">
+    <Setter Property="Background" Value="{StaticResource ControlBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="Margin" Value="2" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource ControlHoverBrush}" /></Style>
+  <Style Selector="CheckBox">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="8,3,0,0" />
+  </Style>
+  <Style Selector="ListBox">
+    <Setter Property="Background" Value="{StaticResource ControlBrush}" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+  <Style Selector="Expander">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Margin" Value="0,8,0,0" />
+    <Setter Property="Padding" Value="8,4,2,6" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Styles.Resources>
+    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#1B2436" />
+    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#26324A" />
+    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#26324A" />
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#243049" />
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#243049" />
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#243049" />
+    <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="#D8DEE9" />
+    <SolidColorBrush x:Key="ExpanderContentBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="Transparent" />
+    <x:Double x:Key="ExpanderMinHeight">30</x:Double>
+  </Styles.Resources>
+</Styles>

@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
+             x:Class="SolarSystem3D.Desktop.Views.MissionMessage" x:DataType="vm:MissionsViewModel" MaxWidth="660" AutomationProperties.LiveSetting="Polite">
+  <UserControl.Styles><StyleInclude Source="/Views/MissionStyles.axaml" /></UserControl.Styles>
+  <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource MissionBrush}" BorderThickness="2" CornerRadius="6" Padding="12,4,6,8">
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,*">
+      <WrapPanel x:Name="Head" VerticalAlignment="Center" Margin="0,2,8,2">
+        <TextBlock Text="{Binding Message.Title}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="0,0,14,0" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Message.DateText}" FontSize="18" Foreground="{StaticResource TextBrush}" />
+      </WrapPanel>
+      <!-- It scrolls only where the picture is too low for it. -->
+      <ScrollViewer x:Name="Says"><TextBlock Text="{Binding Message.Text}" FontSize="18" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" /></ScrollViewer>
+      <Button x:Name="CloseButton" Grid.Column="1" Classes="mission" Content="Close" Command="{Binding CloseMessageCommand}" VerticalAlignment="Top" AutomationProperties.Name="Close the message" />
+    </Grid>
+  </Border>
+</UserControl>
