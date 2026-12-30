@@ -83,10 +83,14 @@ fn sunSide(n : vec3f) -> vec3f { // square to n, on the side of the Sun
     let s = sky.sun.xyz - n * dot(n, sky.sun.xyz);
     return select(square(n), normalize(s), dot(s, s) > 1e-10);
 }
+// The way to the side is made 1 long before its angle is reckoned. The angle does not need that, but without it about one picture in thirty had some dots at the rim with the light of others on an Intel Iris Xe under
+// Direct3D 11 (measured 2026-12-30, also in 2.0.0). Every number on the way was right when it was looked at, so the fault seems to lie in how the shader is translated there. SteadyTests watches over it.
 fn place(n : vec3f, v : vec3f) -> f32 {
-    let side = v - n * dot(n, v);
+    let aside = v - n * dot(n, v);
+    let far = length(aside);
+    let side = aside / max(far, 1e-20);
     let s = sunSide(n);
-    return select(0.0, angleOf(length(cross(side, s)), dot(side, s)) / pi, dot(side, side) > 1e-14 * dot(v, v)) * (across - 1.0) + 0.5;
+    return select(0.0, angleOf(length(cross(side, s)), dot(side, s)) / pi, far > 1e-7 * length(v)) * (across - 1.0) + 0.5;
 }
 fn groundPlace(n : vec3f) -> vec2f { // n: from the middle of the Earth to the place on the ground, length 1
     let toEye = normalize(sky.eye.xyz);

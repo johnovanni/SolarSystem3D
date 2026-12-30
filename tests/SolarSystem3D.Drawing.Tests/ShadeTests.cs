@@ -146,29 +146,20 @@ public class ShadeTests(Drawn drawn, ITestOutputHelper output) : IClassFixture<D
         throw new InvalidOperationException($"{body} has no such shadow on it.");
     }
 
-    /// <summary>
-    /// What stands before the Sun for nobody, or is not there, changes no dot. With the air, the same picture drawn again now and then has a few values at its rim one step of 255 off, with or without shadows (measured
-    /// 2026-12-30: 1 to 5 values in one picture of a hundred, also before there were shadows): so much is let through there, and without the air nothing.
-    /// </summary>
+    /// <summary>What stands before the Sun for nobody, or is not there, changes no dot.</summary>
     [Fact]
     public void WithoutAShadowThePictureIsTheSameDotForDot()
     {
-        static void Same(byte[] a, byte[] b, bool air)
-        {
-            if (a.AsSpan().SequenceEqual(b)) return;
-            int off = 0, most = 0;
-            for (int k = 0; k < a.Length; k++) if (a[k] != b[k]) (off, most) = (off + 1, Math.Max(most, Math.Abs(a[k] - b[k])));
-            Assert.True(air && most == 1 && off <= 20, $"{off} values differ, by up to {most}");
-        }
+        static void Same(byte[] a, byte[] b) => Assert.True(a.AsSpan().SequenceEqual(b));
         foreach (var (body, air) in new[] { ("Earth", 0.0), ("Earth", 1.0), ("Mars", 0) })
         {
             var s = At(body, "2025-06-10 03:00");
             Assert.Empty(s.Casters);
             var camera = Camera(s, 3.2, 70);
             var plain = Draw(camera, s.SunKm, s.Globe() with { Shading = null, Air = air }, drawn.Globes.Air).Dots;
-            Same(plain, Draw(camera, s.SunKm, s.Globe() with { Air = air }, drawn.Globes.Air).Dots, air > 0);
+            Same(plain, Draw(camera, s.SunKm, s.Globe() with { Air = air }, drawn.Globes.Air).Dots);
             var aside = s.Shading with { Shades = [new(s.SunKm.Normalized() * -400_000, 1737, new(0, 0, 1), 1), new(new(0, 0, 400_000), 1737, new(0, 0, 1), 1)] }; // behind it, and far aside
-            Same(plain, Draw(camera, s.SunKm, s.Globe() with { Air = air, Shading = aside }, drawn.Globes.Air).Dots, air > 0);
+            Same(plain, Draw(camera, s.SunKm, s.Globe() with { Air = air, Shading = aside }, drawn.Globes.Air).Dots);
         }
     }
 

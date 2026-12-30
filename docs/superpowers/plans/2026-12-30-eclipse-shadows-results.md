@@ -11,6 +11,9 @@ December 30, 2026. Branch `eclipse-shadows`. Built from the [design](../specs/20
 - **A body near the eye** is no longer cut away when another is in the middle (SS-087).
 - **Io and Europa** are where JPL has them (SS-085), as their shadows would come many minutes off otherwise.
 
+## Found on the way: flashing dots at the rim of the Earth's air (SS-088)
+A strict test failed only now and then. The cause was older than the shadows and is in 2.0.0 as well: on this laptop (Intel Iris Xe, Direct3D 11) up to one picture in fifteen had a small patch of dots, 32 at most in one place, with the wrong brightness at the rim of the Earth's air. The sums were right when they were looked at one by one, so the fault seems to lie in how the graphics driver translates that shader; this is not proven. Written a little differently, the shader gave 6,600 pictures without one wrong dot, alone and with the computer busy. `SteadyTests` now draws the same picture again and again and looks for it. Not known: whether other graphics cards or the Mac ever had it.
+
 ## Checked against
 | What | Result |
 |---|---|
