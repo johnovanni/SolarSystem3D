@@ -149,4 +149,6 @@ Both from 3963fbb.
 - **2026-12-28, pull request 4, unsigned** (run 52433801471): passed. Windows: 1.8.1 installed; an installer whose program cannot draw stopped and left all 422 files as they were; updated to 2.0.0 with all 234 files in place and the old ones gone; three pictures drawn by the installed app; uninstalled. The Mac: started, drew with Metal. Its picture of Huygens came out 640 x 400, not 1000 x 640; the window of `--snapshot` probably shrinks on that computer's small screen (not proven).
 - **2026-12-29, by hand, signed** (run 52616122048): passed. Windows: eight files of the app and the installer signed through Azure, both signatures valid, and the same tests of the installer passed again. The Mac: signed with the owner's Developer ID certificate; Apple's check took 21 minutes and said Accepted; the ticket is in the app, and Gatekeeper's own test says "accepted, Notarized Developer ID". The signed app started, drew with Metal at 59 pictures a second, and made its pictures. So `allow-jit` is the only right that the Mac's program needs.
 
-Not tried in either: opening the downloaded app on a Mac of a user's, and updating 1.8.1 on a user's computer.
+The owner then tried the files of the signed run on their own Mac and PC (2026-12-29): both work.
+
+GitHub packs every download of a run into a zip of its own, so on the run's page `SolarSystem3D-win-x64.zip` and `SolarSystem3D-mac.zip` are zips inside a zip. A release has the files themselves, without that wrapping. The app's folder holds no archive.
