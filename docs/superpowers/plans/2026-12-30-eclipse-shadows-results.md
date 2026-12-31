@@ -78,4 +78,7 @@ A globe that fills the picture, with eight shadows and rings, takes the card at 
 ## Tests
 The full run: 4,050 of 4,050 passed, with the limits of speed and memory. Three tests more, against JPL's crossings, were added afterwards and passed by themselves.
 
+## After the owner's try
+SS-089, a black bite out of the Sun on May 17, 2008 (Mars seen from Saturn): SOHO's photograph of 06:43 UTC that day has nothing in the top fifth of the Sun's face. Such a part is now plain Sun, the photograph fades into it, and the Sun's information says that a part is missing. Only dark areas larger than 1% of the face count, so that no sunspot is taken away. The full run after it: 4,061 of 4,061 passed.
+
 Not checked: the new parts on a Mac.
