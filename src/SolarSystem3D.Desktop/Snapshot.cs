@@ -79,6 +79,7 @@ internal static class Snapshot
             vm.Clock.Utc = o.Utc;
             if (o.BodySize is { } larger) vm.Display.BodyScale = larger;
             vm.Display.LabelFeatures = o.Names;
+            (vm.Display.ShowStars, vm.Display.ShowConstellations, vm.Display.LabelStars) = (o.Stars, o.Constellations, o.Constellations);
             var scene = window.Content3D;
             scene.DrawsGlobes = !o.NoGlobes;
             var system = scene.System!;
@@ -127,7 +128,7 @@ internal static class Snapshot
             async Task AllThere()
             {
                 pictures = 0;
-                await Until(() => pictures > 2 && SmallWorldCatalog.PrepareShapes().IsCompleted && scene.Maps.IsIdle && scene.Sun.IsIdle, "the maps");
+                await Until(() => pictures > 2 && SmallWorldCatalog.PrepareShapes().IsCompleted && scene.Maps.IsIdle && scene.Sun.IsIdle && scene.Stars.IsIdle, "the maps");
                 pictures = 0;
                 await Until(() => pictures > 2, "a picture");
             }

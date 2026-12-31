@@ -15,6 +15,7 @@
     <Border IsVisible="{Binding Missions.RingNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.RingNote}" /></Border>
     <Border IsVisible="{Binding Missions.ShapeNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.ShapeNote}" /></Border>
     <Border IsVisible="{Binding Missions.ShadowNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.ShadowNote}" /></Border>
+    <Border IsVisible="{Binding Missions.StarNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.StarNote}" /></Border>
     <Border IsVisible="{Binding Missions.SizeNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.SizeNote}" /></Border>
     <Border IsVisible="{Binding Missions.CloseUpNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Text="{Binding Missions.CloseUpNote}" /></Border>
   </StackPanel>

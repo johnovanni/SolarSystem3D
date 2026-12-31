@@ -10,6 +10,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SolarSystem3D.Core\SolarSystem3D.Core.csproj" />
+    <!-- The stars behind the bodies. They are files beside the program (Stars/real-sky). -->
+    <ProjectReference Include="..\..\external\AstroCore\src\AstroCore.Stars\AstroCore.Stars.csproj" />
   </ItemGroup>
 
   <ItemGroup>

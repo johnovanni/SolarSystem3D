@@ -49,6 +49,11 @@ public class SceneContentTests
         foreach (var (body, _, globe) in scene.Globes) Add($"{body.Kind} globes", $"{body.Id} {globe.RadiusKm:G6} {globe.Map} {globe.Air} {globe.Color}");
         foreach (var (id, line) in scene.Layers.Lines) Add($"{SceneContent.PartOf(id)} lines", $"{id} {line.Km.Count} {line.Width} {line.Color}");
         foreach (var (id, dots) in scene.Layers.Dots) Add($"{SceneContent.PartOf(id)} dots", $"{id} {dots.Count} {dots.Size} {dots.Color}");
+        if (scene.Layers.Sky is { } sky)
+        {
+            Add("Sky stars", $"{sky.Stars.Count} {sky.StarSize} {sky.StarStrength} {sky.Strength}");
+            Add("Sky lines", $"{string.Join(" ", sky.Lines.Select(l => $"{l.Pairs.Count} {l.Color}"))}");
+        }
         return parts;
     }
 
@@ -68,6 +73,9 @@ public class SceneContentTests
         { nameof(DisplayOptions.ShowSelectedOrbit), false, "Selected lines, Planets lines" }, // then the selected planet has its usual line again
         { nameof(DisplayOptions.ShowEclipticGrid), false, "Grid lines" },
         { nameof(DisplayOptions.ShowEarthAir), false, "Planet globes" }, // seen from near the Earth
+        { nameof(DisplayOptions.ShowStars), true, "Sky stars, Sky lines" },
+        { nameof(DisplayOptions.ShowConstellations), true, "Sky lines" }, // with stars, in this test
+        { nameof(DisplayOptions.LabelStars), true, "" },
         { nameof(DisplayOptions.LabelPlanets), false, "" }, { nameof(DisplayOptions.LabelDwarfPlanets), false, "" }, { nameof(DisplayOptions.LabelMoons), false, "" },
         { nameof(DisplayOptions.LabelIrregularMoons), true, "" }, { nameof(DisplayOptions.LabelAsteroids), true, "" }, { nameof(DisplayOptions.LabelComets), true, "" }, { nameof(DisplayOptions.LabelFeatures), true, "" },
     };
@@ -77,6 +85,7 @@ public class SceneContentTests
     {
         var (system, scene, options) = Load();
         options.ShowAsteroidOrbits = true;
+        options.ShowStars = name != nameof(DisplayOptions.ShowStars);
         bool earth = name == nameof(DisplayOptions.ShowEarthAir);
         scene.Selected = system.Find("Jupiter");
         LookAt(scene, system.Find(earth ? "Earth" : "Jupiter")!, earth ? 0.001 : 0.2);

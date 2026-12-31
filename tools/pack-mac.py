@@ -5,7 +5,7 @@
     python tools/pack-mac.py out/mac "out/Qapow Solar System 3D.app"                   on a Mac, for packaging/mac/sign.sh
 
 Name and version are those in Directory.Build.props. The program is one file, because everything in Contents/MacOS has to be a program or a library that can be signed:
-the libraries of .NET are inside it, and the texts go to Contents/Resources.
+the libraries of .NET are inside it, and the texts and the star sets go to Contents/Resources.
 
 An archive to try is signed "ad hoc" by the programs that built its parts and has no certificate from Apple, so the first time macOS asks:
 System Settings, Privacy & Security, Open Anyway.
@@ -25,6 +25,8 @@ IDENTIFIER = "com.qapow.solarsystem3d"
 OLDEST_MACOS = "26.0"
 ICON = "SolarSystem3D.icns"
 TEXTS = ("THIRD-PARTY-NOTICES.txt",)
+STARS = "Stars/"  # the star sets, which AstroCore.Stars also looks for in Contents/Resources
+NEEDED_STARS = "Stars/real-sky/set.json"
 MACH_O = b"\xcf\xfa\xed\xfe"  # how a program or library for a 64-bit Mac begins
 BOTH_KINDS = b"\xca\xfe\xba\xbe"  # one for Apple's and Intel's chips together
 
@@ -45,14 +47,14 @@ def plist(app: dict[str, str]) -> bytes:
 
 def contents(published: Path) -> dict[str, tuple[bytes, int]]:
     """Every file of the application by its place in it, with what it holds and who may start it."""
-    for needed in (PROGRAM, "webgpu_dawn.dylib", *TEXTS):
+    for needed in (PROGRAM, "webgpu_dawn.dylib", NEEDED_STARS, *TEXTS):
         if not (published / needed).is_file():
             sys.exit(f"{published} has no {needed}: publish for osx-arm64 first.")
     files = {"Contents/Info.plist": (plist(about_the_app()), 0o644),
              f"Contents/Resources/{ICON}": ((ROOT / "src/SolarSystem3D.Desktop/Assets" / ICON).read_bytes(), 0o644)}
     for file in sorted(p for p in published.rglob("*") if p.is_file() and p.suffix not in (".pdb", ".dSYM")):
         name, data = file.relative_to(published).as_posix(), file.read_bytes()
-        if name in TEXTS:
+        if name in TEXTS or name.startswith(STARS):
             files[f"Contents/Resources/{name}"] = (data, 0o644)
         elif data[:4] in (MACH_O, BOTH_KINDS):
             files[f"Contents/MacOS/{name}"] = (data, 0o755)

@@ -82,6 +82,13 @@ public sealed partial class AboutViewModel(Func<Uri, Task<bool>> openLink, Func<
             new("Gazetteer of Planetary Nomenclature", "https://planetarynames.wr.usgs.gov/", "International Astronomical Union (IAU) and United States Geological Survey (USGS)"),
             new("Natural Earth", "https://www.naturalearthdata.com/", "Names of the Earth's continents and oceans. Made with Natural Earth"),
         ]),
+        new("Stars",
+        [
+            new("SKY2000 Master Catalog", "https://ui.adsabs.harvard.edu/abs/2015yCat.5145....0M", "Places, brightness, colors and distances of the stars: Version 5 (J. R. Myers and others, NASA's Goddard Space Flight Center), with values from ESA's Hipparcos and Tycho catalogs among others"),
+            new("Deep Star Maps 2020", "https://svs.gsfc.nasa.gov/4851", "The Milky Way, changed to fit this app: NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC"),
+            new("d3-celestial", "https://github.com/ofrohn/d3-celestial", "Lines and borders of the constellations, by Olaf Frohn. BSD License"),
+            new("Names of the stars", "https://exopla.net/star-names/modern-iau-star-names/", "Adopted by the International Astronomical Union (IAU)"),
+        ]),
         new("Shapes of small worlds",
         [
             new("Comet 67P", SmallBodies, "R. Gaskell, L. Jorda, C. Capanna, S. Hviid and P. Gutierrez, NASA PDS and ESA PSA, 2017"),

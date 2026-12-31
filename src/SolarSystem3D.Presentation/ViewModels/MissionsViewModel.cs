@@ -374,6 +374,11 @@ public sealed partial class MissionsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasNotes))]
     private string _shadowNote = "";
 
+    /// <summary>Why there are no stars though they are asked for. Set by the scene, also without a mission.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNotes))]
+    private string _starNote = "";
+
     /// <summary>
     /// Says that the picture is a time lapse, as a small world turns, or the craft goes round it, too quickly to show (<see cref="TimeLapse.Note"/>). Also without a mission, with such a world in
     /// the middle of the view. Set by the scene.
@@ -445,7 +450,7 @@ public sealed partial class MissionsViewModel : ObservableObject
         OnPropertyChanged(nameof(HasNotes));
     }
 
-    public bool HasNotes => PathNote != "" || LapseNote != "" || OrbitsNote != "" || DepthNote != "" || MapNote != "" || NamesNote != "" || RingNote != "" || ShapeNote != "" || ShadowNote != "" || SizeNote != "" || CloseUpNote != "";
+    public bool HasNotes => PathNote != "" || LapseNote != "" || OrbitsNote != "" || DepthNote != "" || MapNote != "" || NamesNote != "" || RingNote != "" || ShapeNote != "" || ShadowNote != "" || StarNote != "" || SizeNote != "" || CloseUpNote != "";
 
     public string PathNote => PathSeenFrom is null ? ""
         : PathTurnsWithTheGround && Session.Following?.Landing is { HasGround: false } ? $"Path shown turning with {PathSeenFrom}"

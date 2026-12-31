@@ -102,6 +102,14 @@ public class ExploreTests
         count.Value = 250;
         await Screen.Until(() => display.AsteroidOrbitCount == 250, "the number of orbits");
 
+        var (figures, starNames, bright) = (window.Explore.Find<CheckBox>("Constellations"), window.Explore.Find<CheckBox>("StarNames"), window.Explore.Find<Slider>("StarBrightness"));
+        Assert.Equal((false, false, false), (figures.IsEffectivelyEnabled, starNames.IsEffectivelyEnabled, bright.IsEffectivelyEnabled));
+        display.ShowStars = true;
+        Assert.Equal((true, true, true), (figures.IsEffectivelyEnabled, starNames.IsEffectivelyEnabled, bright.IsEffectivelyEnabled));
+        bright.Value = 1.5;
+        Assert.Equal(1.5, display.StarBrightness);
+        Assert.Contains("Star brightness ×1.5", window.Explore.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
+
         var size = window.Explore.Find<Slider>("BodySize");
         size.Value = 2;
         Assert.Equal(100, display.BodyScale, 6);

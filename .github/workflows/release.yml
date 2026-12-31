@@ -94,6 +94,7 @@ jobs:
             ${{ github.workspace }}\publish\SolarSystem3D.Drawing.dll
             ${{ github.workspace }}\publish\AstroCore.dll
             ${{ github.workspace }}\publish\AstroCore.Ephemeris.dll
+            ${{ github.workspace }}\publish\AstroCore.Stars.dll
             ${{ github.workspace }}\publish\webgpu_dawn.dll
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com

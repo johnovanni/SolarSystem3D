@@ -83,6 +83,7 @@ internal sealed class SceneController
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(MainViewModel.SelectedStar)) _scene.Stars.Selected = _vm.SelectedStar;
         if (e.PropertyName != nameof(MainViewModel.SelectedBody)) return;
         _scene.Selected = _vm.SelectedBody;
         _zoomToward = _vm.SelectedBody;
@@ -188,6 +189,7 @@ internal sealed class SceneController
         _vm.Missions.RingNote = _ringNote.At(_scene.RingNote, _pictureTime, NotesAtOnce);
         _vm.Missions.ShapeNote = _shapeNote.At(_scene.ShapeNote, _pictureTime, NotesAtOnce);
         _vm.Missions.ShadowNote = _shadowNote.At(_scene.ShadowNote, _pictureTime, NotesAtOnce);
+        _vm.Missions.StarNote = _scene.Stars.Note;
         _vm.Missions.LapseNote = _lapse.Note;
         _vm.SetSunPicture(_scene.Sun.Status, _scene.Sun.Credit);
         UpdateStatus();
@@ -293,10 +295,14 @@ internal sealed class SceneController
 
     // ------------------------------------------------------------------ clicks and the wheel
 
-    /// <summary>Selects what is there. The wheel then goes toward it.</summary>
+    /// <summary>Selects what is there. The wheel then goes toward it. A star is meant only where no body is, and says what it is.</summary>
     public void Click(Point at)
     {
-        if (Picker.At(_scene, at) is not { } body) return;
+        if (Picker.At(_scene, at) is not { } body)
+        {
+            if (_scene.Stars.At(at) is { } star) _vm.SelectedStar = star;
+            return;
+        }
         _vm.SelectedBody = body;
         _zoomToward = body; // also when it was already selected: clicking it again points the wheel back at it
     }

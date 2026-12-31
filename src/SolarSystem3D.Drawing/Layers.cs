@@ -14,7 +14,7 @@ public sealed record DotLayer(IReadOnlyList<Vector3d>? Places, IReadOnlyList<Orb
 }
 
 /// <summary>
-/// Globes, balls, shapes, rings, lines and dots. It keeps what was given, so that things can be set before there is a card, and a new card gets them all again after the old one was lost. Only the maps of the globes
+/// The sky, globes, balls, shapes, rings, lines and dots. It keeps what was given, so that things can be set before there is a card, and a new card gets them all again after the old one was lost. Only the maps of the globes
 /// are too large for that: they have to be set again after <see cref="Open"/>.
 /// </summary>
 public sealed class Layers
@@ -22,11 +22,15 @@ public sealed class Layers
     private readonly SortedDictionary<int, LineLayer> _lines = [];
     private readonly SortedDictionary<int, DotLayer> _dots = [];
     private IReadOnlyList<Ball> _balls = [];
-    private (GlobePainter Globes, BallPainter Balls, ShapePainter Shapes, RingPainter Rings, LinePainter Lines, DotPainter Dots)? _painters;
+    private (GlobePainter Globes, BallPainter Balls, ShapePainter Shapes, RingPainter Rings, LinePainter Lines, DotPainter Dots, SkyPainter Sky)? _painters;
     private IReadOnlyList<Globe> _globes = [];
     private IReadOnlyList<Shape> _shapes = [];
     private IReadOnlyList<Rings> _rings = [];
     private Vector3d? _light;
+
+    /// <summary>What is behind all the rest. Null: black.</summary>
+    public Sky? Sky { get; private set; }
+    public void SetSky(Sky? sky) { Sky = sky; _painters?.Sky.Set(sky); }
 
     public IReadOnlyList<Ball> Balls => _balls;
     public IReadOnlyDictionary<int, LineLayer> Lines => _lines;
@@ -141,17 +145,18 @@ public sealed class Layers
         try
         {
             var globes = Made(new GlobePainter(card));
-            _painters = (globes, Made(new BallPainter(card)), Made(new ShapePainter(card, globes)), Made(new RingPainter(card)), Made(new LinePainter(card)), Made(new DotPainter(card)));
+            _painters = (globes, Made(new BallPainter(card)), Made(new ShapePainter(card, globes)), Made(new RingPainter(card)), Made(new LinePainter(card)), Made(new DotPainter(card)), Made(new SkyPainter(card)));
         }
         catch
         {
-            foreach (var painter in made) painter.Dispose(); // Close knows only of all six
+            foreach (var painter in made) painter.Dispose(); // Close knows only of all seven
             throw;
         }
         var p = _painters.Value;
 
         T Made<T>(T painter) where T : IDisposable { made.Add(painter); return painter; }
 
+        p.Sky.Set(Sky);
         p.Globes.Set(_globes, _light);
         p.Balls.Set(_balls, _light);
         p.Shapes.Set(_shapes, _light);
@@ -180,6 +185,7 @@ public sealed class Layers
         p.Rings.Dispose();
         p.Lines.Dispose();
         p.Dots.Dispose();
+        p.Sky.Dispose();
     }
 
     public void Draw(Frame frame)
@@ -188,6 +194,7 @@ public sealed class Layers
         p.Globes.Prepare(frame); // first: the shapes use its maps
         p.Shapes.Prepare(frame);
         p.Rings.Prepare(frame);
+        p.Sky.Draw(frame); // behind everything
         p.Globes.Draw(frame); // they hide what is behind them
         p.Balls.Draw(frame);
         p.Shapes.Draw(frame); // with their dust, which veils only what is empty

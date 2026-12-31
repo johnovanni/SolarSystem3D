@@ -86,6 +86,13 @@ public class SnapshotOptionsTests
         Assert.Contains("--show", Assert.Throws<FormatException>(() => Parse("--snapshot", "Mars", "2030-08-19T23:52:00Z", "mars.png", "--show", "Venus", "--from-sun")).Message);
     }
 
+    [Fact]
+    public void TheStarsCanBeAskedFor()
+    {
+        (bool, bool) Of(params string[] asked) => Parse(["--snapshot", "Mars", "2026-12-08T00:00:00Z", "mars.png", .. asked]) is var o ? (o.Stars, o.Constellations) : default;
+        Assert.Equal(((false, false), (true, false), (true, true)), (Of(), Of("--stars"), Of("--constellations")));
+    }
+
     [Theory]
     [InlineData("--distance", "1000"), InlineData("--field-of-view", "20")]
     public void AMissionHasItsOwnView(params string[] own) =>

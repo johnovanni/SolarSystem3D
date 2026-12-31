@@ -33,6 +33,12 @@ public static class Palette
     public static readonly Rgb FeatureLabel = new(184, 196, 214);
     /// <summary>Names over the bright Sun, when a planet before it is watched.</summary>
     public static readonly Rgb OnTheSun = new(24, 20, 8);
+    /// <summary>What is behind the bodies is darker than they are. The ecliptic goes on with the grid round the Sun, in a color that is not one of the orbits.</summary>
+    public static readonly Rgb Ecliptic = new(138, 122, 69);
+    public static readonly Rgb EclipticLabel = new(150, 136, 88);
+    public static readonly Rgb Constellation = new(43, 63, 99);
+    public static readonly Rgb ConstellationLabel = new(95, 114, 153);
+    public static readonly Rgb StarLabel = new(140, 150, 172);
     public static readonly Rgb Terminator = new(230, 195, 106);
     /// <summary>An asteroid that a mission passes, as a plain ball.</summary>
     public static readonly Rgb RockBall = new(176, 168, 158);

@@ -10,6 +10,7 @@ using AstroCore.Astronomy;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Globes;
+using SolarSystem3D.Core.Sky;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Sun;
 using SolarSystem3D.Core.Viewing;
@@ -234,12 +235,14 @@ public sealed partial class MainViewModel : ObservableObject
     // ------------------------------------------------------------------ selection & search
 
     [ObservableProperty] private CelestialBody? _selectedBody;
+    /// <summary>A star that was clicked on. There is never a body selected too.</summary>
+    [ObservableProperty] private AstroCore.Stars.Star? _selectedStar;
     [ObservableProperty] private string _searchText = "";
     [ObservableProperty] private CelestialBody? _selectedSearchResult;
     public ObservableCollection<CelestialBody> SearchResults { get; } = new();
     public ObservableCollection<InfoRow> InfoRows { get; } = new();
-    public string SelectedTitle => SelectedBody?.Name ?? "Nothing selected";
-    public string SelectedType => (IsCraftSelected ? Missions.Current?.FlownBy : SelectedBody?.TypeDescription) ?? "Click an object in the view, or search for one.";
+    public string SelectedTitle => SelectedBody?.Name ?? SelectedStar?.Label ?? "Nothing selected";
+    public string SelectedType => SelectedStar is not null ? "Star, not in the Solar System" : (IsCraftSelected ? Missions.Current?.FlownBy : SelectedBody?.TypeDescription) ?? "Click an object in the view, or search for one.";
 
     /// <summary>Whether the panel is about the spacecraft of the mission that is on.</summary>
     public bool IsCraftSelected => SelectedBody is Spacecraft;
@@ -267,7 +270,19 @@ public sealed partial class MainViewModel : ObservableObject
         SelectedBody = value;
     }
 
+    partial void OnSelectedStarChanged(AstroCore.Stars.Star? value)
+    {
+        if (value is not null) SelectedBody = null;
+        TellSelection();
+    }
+
     partial void OnSelectedBodyChanged(CelestialBody? value)
+    {
+        if (value is not null) SelectedStar = null;
+        TellSelection();
+    }
+
+    private void TellSelection()
     {
         OnPropertyChanged(nameof(SelectedTitle));
         OnPropertyChanged(nameof(SelectedType));
@@ -321,6 +336,7 @@ public sealed partial class MainViewModel : ObservableObject
     private List<(string Label, string Value)> Facts()
     {
         var rows = new List<(string Label, string Value)>();
+        if (SelectedStar is { } star) return StarFacts.Of(star);
         var b = SelectedBody;
         if (b is null || _system is null) return rows;
         double jd = Clock.JulianDateTT;
@@ -349,6 +365,7 @@ public sealed partial class MainViewModel : ObservableObject
             double lightMin = d * AuKm / 299_792.458 / 60;
             if (b.Parent != earth) rows.Add(("Distance from Earth", Au(d))); // for the Moon it is there already
             rows.Add(("Light time from Earth", lightMin < 1 ? $"{lightMin * 60:F1} s" : lightMin < 120 ? $"{lightMin:F1} min" : $"{lightMin / 60:F2} h"));
+            if (SeenFromEarth.Of(b, _system, jd) is { } seen) rows.Add(("Seen from Earth", seen.InWords));
         }
         if (b is not Star)
         {

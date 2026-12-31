@@ -35,6 +35,8 @@ public enum SnapshotView
 /// <param name="CatalogFolder">Where asteroids.tsv and comets.tsv are, instead of the user's own; null for those.</param>
 /// <param name="Show">The view that "Show it" opens, of the first eclipse or crossing that ends after the date: "sun-eclipse", "moon-eclipse", or the planet that passes before the Sun as seen from the body. The clock is at the date.</param>
 /// <param name="Telescope">"Telescope" on the Explore tab, or null for what the view has.</param>
+/// <param name="Stars">Turn on the stars, the Milky Way and the ecliptic.</param>
+/// <param name="Constellations">The stars with the constellations and the names of the stars.</param>
 /// <param name="About">The picture is of the About window, opened over the view.</param>
 public sealed record SnapshotOptions(
     string Body,
@@ -55,14 +57,16 @@ public sealed record SnapshotOptions(
     string? CatalogFolder = null,
     bool About = false,
     string? Show = null,
-    double? Telescope = null)
+    double? Telescope = null,
+    bool Stars = false,
+    bool Constellations = false)
 {
     public const string Switch = "--snapshot";
 
     public const string Usage =
         "Usage: SolarSystem3D.exe --snapshot <body> <utcIso> <out.png> [--from-earth | --from-sun] [--names] [--no-globes] [--bench] [--select] " +
         "[--mission <id> [--whole-path] [--craft <id>]] [--size <width>x<height>] [--body-size <1 to 1000>] " +
-        "[--distance <km>] [--field-of-view <1 to 120 degrees>] [--catalog <folder>] [--about] [--show <sun-eclipse | moon-eclipse | planet>] [--telescope <1 to 2500>]";
+        "[--distance <km>] [--field-of-view <1 to 120 degrees>] [--catalog <folder>] [--about] [--show <sun-eclipse | moon-eclipse | planet>] [--telescope <1 to 2500>] [--stars | --constellations]";
 
     /// <summary>The window does not get smaller than this.</summary>
     private const int MinWidth = 1000, MinHeight = 640;
@@ -101,7 +105,7 @@ public sealed record SnapshotOptions(
             throw new FormatException($"The output file must end in .png: \"{output}\". {Usage}");
 
         var view = SnapshotView.Default;
-        bool names = false, about = false, noGlobes = false, bench = false, select = false, wholePath = false;
+        bool names = false, about = false, noGlobes = false, bench = false, select = false, wholePath = false, stars = false, constellations = false;
         string? mission = null, craft = null;
         (int, int)? size = null;
         double? bodySize = null, distance = null, wide = null;
@@ -124,6 +128,8 @@ public sealed record SnapshotOptions(
                     break;
                 case "--names": names = true; break;
                 case "--about": about = true; break;
+                case "--stars": stars = true; break;
+                case "--constellations": stars = constellations = true; break;
                 case "--no-globes": noGlobes = true; break;
                 case "--bench": bench = true; break;
                 case "--select": select = true; break;
@@ -148,7 +154,7 @@ public sealed record SnapshotOptions(
             throw new FormatException($"--mission has its own view: --distance and --field-of-view don't go with it. {Usage}");
         if (show is not null && (mission is not null || view != SnapshotView.Default || (distance ?? wide) is not null))
             throw new FormatException($"--show has its own view: --mission, --from-earth, --from-sun, --distance and --field-of-view don't go with it. {Usage}");
-        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select, mission, wholePath, size, craft, bodySize, distance, wide, catalog, about, show, telescope);
+        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select, mission, wholePath, size, craft, bodySize, distance, wide, catalog, about, show, telescope, stars, constellations);
     }
 
     private static string ReadMission(string id) =>

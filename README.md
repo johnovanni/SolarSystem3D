@@ -45,6 +45,7 @@ the Sun, all eight planets, the dwarf planets, all 461 known planetary moons, th
 - **Eclipses.** Moons and planets throw their shadows on each other, with the soft edge that the size of the Sun gives them, and rings on their planet. In the Earth's shadow the Moon turns red; it is drawn brighter there than it is, and a note on the screen says so.
 - **When the next one is.** The panels of the Earth and the Moon name the next and the previous eclipse, checked against NASA's lists for 1950 to 2050. The panel of each planet names when the planets nearer to the Sun pass in front of it, seen from there. "Show it" sets the clock and the view.
 - **A telescope.** A slider enlarges the view up to 2,500 times while you stay where you are.
+- **The stars behind it all.** Switched on, 2,849 stars down to magnitude 5.5, the Milky Way and the line of the ecliptic show where in the sky a planet stands; the figures and names of the constellations and the names of bright stars have switches of their own. A click on a star says what it is, and the panel of each body says in which constellation it stands as seen from Earth. The stars are drawn brighter beside the planets than an eye would see them.
 - **The rings of all four outer planets.** Saturn's come from Cassini's measurements, look different from their lit and unlit sides, and lie in the planet's shadow behind it. Uranus's, Jupiter's and Neptune's are drawn easier to see than they are, and a note on the screen says so.
 - **Information panel** for the selected object: distances from the Sun and Earth, light time,
   heliocentric coordinates, radius, orbital elements, period and data source.
@@ -257,12 +258,14 @@ from 1950 to 1971. Future leap seconds can't be known, so dates up to 2049 assum
 external/AstroCore         Shared astronomy core (git submodule): Vector3d, Matrix3d, AstroTime (Julian dates, ΔT),
                            Frames, Conic (Kepler solvers), IOrbitModel → PlanetOrbit, LunarOrbit, EarthOrbit
                            AstroCore.Ephemeris: JPL positions of the planets, Pluto and the Moon, 1950–2050
+                           AstroCore.Stars: the stars, as a folder of files that can be replaced
 src/SolarSystem3D.Core     Solar-system model (no UI), built on AstroCore
   Orbits/                  KeplerOrbit (two-body orbits for moons, asteroids and comets)
   Bodies/                  CelestialBody → Star, Planet, DwarfPlanet, NaturalSatellite, Asteroid, Comet
   Data/                    Catalog store/reader/downloader, built-in planet data, SolarSystemFactory
   Data/Embedded/           Offline catalog snapshot (moons, 5,500 asteroids, 4,088 comets), feature names, and the missions' paths
   Missions/                The missions and their events, the paths and their labels, the automatic speed, facts, messages, and camera rules
+  Sky/                     The constellations' borders, where a body is seen from Earth, and how bright a star is drawn
   SolarSystem.cs           The body collection and per-instant update
 src/SolarSystem3D.Presentation  What the app does that needs no window: the clock, selection, search and catalogs, the missions, the camera's rules, orbit paths, colors
 src/SolarSystem3D.Drawing  Drawing with the graphics card, for any app: the camera, balls, dots, lines, and pictures shared with a window
@@ -331,6 +334,9 @@ NASA's Apollo by the Numbers (SP-4029), NAIF for Apollo 15's tracked days, and t
 The missions to asteroids and the comet have the five pages named above: NASA/JPL-Caltech, NAIF and JPL Horizons; for NEAR also the Johns Hopkins University Applied Physics Laboratory; for Rosetta and Philae ESA
 and its Planetary Science Archive; for Hayabusa2 and MASCOT JAXA, DLR and CNES; for OSIRIS-REx the University of Arizona and KinetX. The makers of each shape are in `SHAPES-CREDITS.md`.
 Downloaded catalogs are cached in `%LOCALAPPDATA%\SolarSystem3D`.
+
+The stars are from NASA's SKY2000 Master Catalog, the Milky Way from NASA's Deep Star Maps 2020 (Gaia DR2: ESA/Gaia/DPAC), the lines and borders of the constellations from Olaf Frohn's d3-celestial, and the names of the stars
+from the International Astronomical Union. Terms and changes are in [`CREDITS.md`](https://github.com/johnovanni/AstroCore/blob/main/src/AstroCore.Stars/Stars/real-sky/CREDITS.md) of the star set in AstroCore. `tools/sky/build_borders.py` makes the file of the borders.
 
 ## Map credits
 

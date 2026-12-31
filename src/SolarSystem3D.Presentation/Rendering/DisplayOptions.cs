@@ -36,6 +36,15 @@ public sealed partial class DisplayOptions : ObservableObject
     [ObservableProperty] private bool _showEarthAir = true;
     [ObservableProperty] private bool _showEclipticGrid = true;
 
+    // The sky behind the bodies
+    /// <summary>The stars, the Milky Way and the ecliptic as a line round the sky.</summary>
+    [ObservableProperty] private bool _showStars;
+    /// <summary>The lines and names of the constellations. Only together with the stars, as the next one.</summary>
+    [ObservableProperty] private bool _showConstellations;
+    [ObservableProperty] private bool _labelStars;
+    /// <summary>Multiplies the strength of the stars and of the Milky Way.</summary>
+    [ObservableProperty] private double _starBrightness = 1;
+
     /// <summary>Exaggeration of planet and moon radii (1 = true scale).</summary>
     [ObservableProperty] private double _bodyScale = 1;
 

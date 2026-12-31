@@ -108,7 +108,8 @@ internal sealed class NameLayer : Control
     /// <summary>Where the ring round the selected body is, or null: nothing is selected, or it is out of view or behind a ball.</summary>
     public static Point? SelectionPlace(SceneContent scene) => scene switch
     {
-        { System: null } or { Selected: null } => null,
+        { System: null } => null,
+        { Selected: null } => scene.Stars.SelectedNow is { } star ? new Sight(scene).Visible(scene.Stars.Far(star.Way)) : null,
         { Selected: Spacecraft craft } => craft == scene.System.Craft ? scene.Mission.Marks().Craft : null,
         _ => new Sight(scene).Visible(scene.At(scene.Selected), 20),
     };
@@ -193,6 +194,14 @@ internal sealed class NameLayer : Control
                 if (view.Visible(sun + new Vector3d(Math.Cos(degrees * Math.PI / 180), Math.Sin(degrees * Math.PI / 180), 0) * (au * AuKm)) is { } at) Add(text, at, Palette.GridLabel, 10);
             }
         }
+        if (scene.Stars.SelectedNow is { } known && view.Visible(scene.Stars.Far(known.Way)) is { } there) Add(known.Text, there, Palette.Selection, 13, always: true);
+        foreach (var (text, way, color, size, where) in scene.Stars.Names())
+            if (view.Visible(scene.Stars.Far(way)) is { } at) Add(text, where switch
+            {
+                SkyName.InTheMiddle => new(at.X - Gap - measure(text, size).Width / 2, at.Y),
+                SkyName.UnderTheLine => new(at.X, at.Y + size),
+                _ => at,
+            }, color, size);
         DarkenOnTheSun();
         return names;
 

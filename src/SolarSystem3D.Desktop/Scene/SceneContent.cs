@@ -49,8 +49,9 @@ internal sealed class SceneContent : IScene
 
     /// <param name="readMap">Reads a map in another way, for tests.</param>
     /// <param name="sun">Gets the Sun's picture. Without it the Sun is plain.</param>
-    public SceneContent(DisplayOptions options, Func<string, int, MapPicture>? readMap = null, SunPicture? sun = null) =>
-        (_options, Maps, Sun, Mission) = (options, new(Layers, readMap ?? GlobeMaps.Read), sun ?? new(null, () => DateTime.UtcNow), new(this));
+    /// <param name="starFolder">Where the star set is, for tests. Null: beside the program.</param>
+    public SceneContent(DisplayOptions options, Func<string, int, MapPicture>? readMap = null, SunPicture? sun = null, string? starFolder = null) =>
+        (_options, Maps, Sun, Mission, Stars) = (options, new(Layers, readMap ?? GlobeMaps.Read), sun ?? new(null, () => DateTime.UtcNow), new(this), new(this, starFolder));
 
     public DisplayOptions Options => _options;
     public ViewCamera Camera { get; } = new() { DistanceKm = 13 * AuKm };
@@ -93,6 +94,8 @@ internal sealed class SceneContent : IScene
     public string RingNote { get; private set; } = "";
     /// <summary>What has to be said while the Moon is in the shadow of the Earth, or nothing.</summary>
     public string ShadowNote { get; private set; } = "";
+    /// <summary>What is behind all bodies: the stars, the ecliptic and the constellations.</summary>
+    public StarSky Stars { get; }
     public GlobeMaps Maps { get; }
     /// <summary>The Sun's picture for the date.</summary>
     public SunPicture Sun { get; }
@@ -216,6 +219,7 @@ internal sealed class SceneContent : IScene
         UpdateSmallDots();
         UpdateLines();
         Mission.Update();
+        Stars.Update();
     }
 
     private bool IsSelectedOrbitShown => _options.ShowSelectedOrbit && Selected?.Orbit is not null;

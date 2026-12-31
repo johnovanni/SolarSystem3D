@@ -62,8 +62,8 @@ table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid #
 <tr><td>Planet</td><td>6</td><td>Its own, strong, with a name</td></tr>
 <tr><td>Moon</td><td>3.5</td><td>Light gray, with a name</td></tr>
 <tr><td>Asteroid</td><td>2</td><td>By group: brown, red, orange, green or blue</td></tr>
-<tr><td>Star, brightest</td><td>2.4, at 90% strength</td><td>Nearly white, never as strong as the colors above</td></tr>
-<tr><td>Star, faintest</td><td>1, at 35% strength</td><td>The same, dim</td></tr></table>
+<tr><td>Star, brightest</td><td>3.4, at 95% strength (changed while building; first 2.4 and 90%)</td><td>Nearly white, never as strong as the colors above</td></tr>
+<tr><td>Star, faintest</td><td>1.6, at 50% strength (first 1 and 35%: they were lost among the asteroids)</td><td>The same, dim</td></tr></table>
 <p>The other differences help too: asteroids move when the clock runs and when you move the view, and stars do neither. In a crowded view, the switch for asteroids is still there. A slider <b>Star brightness</b> lets each user suit it to their screen and eyes.</p>
 
 <h2>3. How faint?</h2>
@@ -150,7 +150,7 @@ table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid #
 <li><b>Presentation</b>: <code>ShowStars</code>, <code>ShowConstellations</code>, <code>LabelStars</code>, <code>StarBrightness</code>; from magnitude to size and strength.</li>
 <li><b>Desktop</b>: switches under Scene in the Explore panel, names of stars and constellations in the name layer behind all other names, a click on a star when no body is hit, and the snapshot options <code>--stars</code> and <code>--constellations</code>.</li></ul>
 <h3>Rules</h3>
-<ul><li>With t = (5.5 − V) / 7, kept between 0 and 1: width 1 + 1.4 t, strength 0.35 + 0.55 t, both times the user's settings.</li>
+<ul><li>With t = (5.5 − V) / 7, kept between 0 and 1: width 1.6 + 1.8 t, strength 0.5 + 0.45 t (changed while building), both times the user's settings.</li>
 <li>Directions are turned from equator to ecliptic with <code>Frames.EclipticFromEquatorial</code>, the matrix the app already uses.</li>
 <li>The painter's list may be replaced in every picture. This app does it only when the year changes.</li>
 <li>With the backdrop off, every picture is the same as today, dot for dot.</li></ul>

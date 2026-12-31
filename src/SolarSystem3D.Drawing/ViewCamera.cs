@@ -165,11 +165,21 @@ public sealed class ViewCamera
     /// <summary>How many dots a length has at a place, seen from the side.</summary>
     public double DotsAcross(double km, Vector3d at) => km / Math.Max((at - EyeKm).Length, 1e-9) / Dot;
 
-    public ViewNumbers ForTheCard()
+    /// <summary>From a way, seen from the eye, to where it is in the picture: x and y go from −1 to 1 after they are divided by the third.</summary>
+    internal (Vector3d X, Vector3d Y, Vector3d W) Rows()
     {
         Know();
-        double fx = 1 / Across, fy = fx * _width / _height, near = NearestKm;
-        Vector3d r = (_right - _forward * _slideX) * fx, u = (_up - _forward * _slideY) * fy, w = _forward;
+        double fx = 1 / Across, fy = fx * _width / _height;
+        return ((_right - _forward * _slideX) * fx, (_up - _forward * _slideY) * fy, _forward);
+    }
+
+    /// <summary>In the middle of the picture.</summary>
+    internal double DotsInARadian => 1 / Dot;
+
+    public ViewNumbers ForTheCard()
+    {
+        var (r, u, w) = Rows();
+        double near = NearestKm;
         return new()
         {
             // Depth goes from 1 at the nearest distance to 0 at infinity.

@@ -97,6 +97,13 @@
               <StackPanel>
                 <CheckBox x:Name="Grid" Content="Ecliptic grid (AU rings)" IsChecked="{Binding Display.ShowEclipticGrid}" />
                 <CheckBox x:Name="Air" Content="Earth's air" IsChecked="{Binding Display.ShowEarthAir}" />
+                <CheckBox x:Name="Stars" Content="Stars, Milky Way and ecliptic" IsChecked="{Binding Display.ShowStars}" ToolTip.Tip="What is behind the bodies, as far as magnitude 5.5" />
+                <CheckBox x:Name="Constellations" Content="Constellations" IsChecked="{Binding Display.ShowConstellations}" Margin="22,0,0,0" IsEnabled="{Binding Display.ShowStars}" />
+                <CheckBox x:Name="StarNames" Content="Star names" IsChecked="{Binding Display.LabelStars}" Margin="22,0,0,0" IsEnabled="{Binding Display.ShowStars}" />
+                <StackPanel Margin="22,0,0,0" IsEnabled="{Binding Display.ShowStars}">
+                  <TextBlock Text="{Binding Display.StarBrightness, StringFormat='Star brightness ×{0:0.0}'}" />
+                  <Slider x:Name="StarBrightness" Minimum="0.3" Maximum="2" SmallChange="0.1" LargeChange="0.3" Value="{Binding Display.StarBrightness}" AutomationProperties.Name="Star brightness" />
+                </StackPanel>
                 <TextBlock Text="{Binding TelescopeText, StringFormat='Telescope ×{0}'}" Margin="0,6,0,0" />
                 <Slider x:Name="Telescope" Minimum="0" Maximum="3.39794" SmallChange="0.05" LargeChange="0.5" Value="{Binding Display.Telescope, Converter={x:Static views:PowerOfTen.Instance}}"
                         AutomationProperties.Name="Telescope" ToolTip.Tip="Enlarges the view while you stay where you are" />

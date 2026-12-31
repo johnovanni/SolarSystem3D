@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SolarSystem3D.Core\SolarSystem3D.Core.csproj" />
+    <ProjectReference Include="..\..\external\AstroCore\src\AstroCore.Stars\AstroCore.Stars.csproj" />
   </ItemGroup>
 
 </Project>
