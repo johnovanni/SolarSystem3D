@@ -74,3 +74,8 @@ A globe that fills the picture, with eight shadows and rings, takes the card at 
 8. A crossing that only touches the Sun's edge counts too.
 9. The telescope goes back to 1 when another body is centered.
 10. The Moon's eclipses in the faint outer shadow alone are left out, as agreed.
+
+## Tests
+The full run: 4,050 of 4,050 passed, with the limits of speed and memory. Three tests more, against JPL's crossings, were added afterwards and passed by themselves.
+
+Not checked: the new parts on a Mac.
