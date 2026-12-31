@@ -589,16 +589,16 @@ public class MissionPanelsTests
         var window = await Started(Voyager1);
         var missions = window.Vm.Missions;
         var notes = typeof(MissionsViewModel).GetProperties().Where(p => p.Name.EndsWith("Note") && p.Name != "CraftNote" && p.PropertyType == typeof(string)).Select(p => p.Name).Order().ToList();
-        Assert.Equal(["CloseUpNote", "DepthNote", "LapseNote", "MapNote", "NamesNote", "OrbitsNote", "PathNote", "RingNote", "ShadowNote", "ShapeNote", "SizeNote"], notes);
-        (missions.CloseUpNote, missions.DepthNote, missions.LapseNote, missions.MapNote, missions.NamesNote, missions.OrbitsNote, missions.RingNote, missions.ShapeNote, missions.ShadowNote) = ("a", "b", "c", "d", "e", "f", "g", "h", "i");
+        Assert.Equal(["CloseUpNote", "DepthNote", "LapseNote", "MapNote", "NamesNote", "OrbitsNote", "PathNote", "RingNote", "ShadowNote", "ShapeNote", "SizeNote", "StarNote"], notes);
+        (missions.CloseUpNote, missions.DepthNote, missions.LapseNote, missions.MapNote, missions.NamesNote, missions.OrbitsNote, missions.RingNote, missions.ShapeNote, missions.ShadowNote, missions.StarNote) = ("a", "b", "c", "d", "e", "f", "g", "h", "i", "j");
         GoTo(window, Voyager1.Events.First(e => e.Name == "Saturn"));
         window.Vm.Display.BodyScale = 100;
-        (missions.CloseUpNote, missions.DepthNote, missions.LapseNote, missions.MapNote, missions.NamesNote, missions.OrbitsNote, missions.RingNote, missions.ShapeNote, missions.ShadowNote) = ("a", "b", "c", "d", "e", "f", "g", "h", "i");
+        (missions.CloseUpNote, missions.DepthNote, missions.LapseNote, missions.MapNote, missions.NamesNote, missions.OrbitsNote, missions.RingNote, missions.ShapeNote, missions.ShadowNote, missions.StarNote) = ("a", "b", "c", "d", "e", "f", "g", "h", "i", "j");
         Assert.NotEqual("", missions.PathNote);
         Assert.NotEqual("", missions.SizeNote);
         var shown = window.GetVisualDescendants().OfType<Notes>().Single();
         window.UpdateLayout();
-        Assert.Equal([missions.PathNote, "c", "f", "b", "d", "e", "g", "h", "i", missions.SizeNote, "a"], Texts(shown));
+        Assert.Equal([missions.PathNote, "c", "f", "b", "d", "e", "g", "h", "i", "j", missions.SizeNote, "a"], Texts(shown));
         window.Close();
     });
 }
