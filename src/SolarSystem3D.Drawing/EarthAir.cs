@@ -79,7 +79,7 @@ public sealed class EarthAir : IPainter, IDisposable
         return made;
     });
 
-    /// <summary>Fills the table for this picture. The eye may be inside the air, but not under the ground.</summary>
+    /// <summary>Fills the table for this picture, before anything is painted. The eye may be inside the air, but not under the ground.</summary>
     /// <param name="number">Of the Earth among the globes.</param>
     /// <param name="eye">In the round axes of the Earth, in radii; <paramref name="sun"/> as a direction there.</param>
     internal void Begin(Frame frame, int number, Vector3d eye, Vector3d sun)

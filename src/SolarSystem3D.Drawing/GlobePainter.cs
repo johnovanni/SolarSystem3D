@@ -80,10 +80,13 @@ public sealed class GlobePainter : IPainter
 
     // ------------------------------------------------------------------ a picture
 
-    public void Prepare(Frame frame) => Maps.Send();
+    /// <summary>What <see cref="Draw"/> paints: found by <see cref="Prepare"/>, since the card has to work out the air before anything is painted, also the sky behind.</summary>
+    private readonly List<(int Number, CardMap Map, int Corners, bool InAir)> _seen = [];
 
-    public void Draw(Frame frame)
+    public void Prepare(Frame frame)
     {
+        Maps.Send();
+        _seen.Clear();
         Air.None();
         if (_globes.Length == 0) return;
         if (_globes.Length > _room)
@@ -96,7 +99,6 @@ public sealed class GlobePainter : IPainter
             Air.Globes = _data;
         }
         var numbers = new GlobeNumbers[_globes.Length];
-        var seen = new List<(int Number, CardMap Map, int Corners, bool InAir)>();
         const double airEdge = 1 + EarthAir.ThickKm / EarthAir.RadiusKm;
         bool hasAir = false;
         _shades.Begin();
@@ -122,9 +124,9 @@ public sealed class GlobePainter : IPainter
             bool inAir = g.Air > 0 && !g.Glows && !hasAir;
             if (inAir) Air.Begin(frame, k, eye, sun);
             hasAir |= inAir;
-            seen.Add((k, map, round * outward * 6, inAir));
+            _seen.Add((k, map, round * outward * 6, inAir));
         }
-        if (seen.Count == 0) return;
+        if (_seen.Count == 0) return;
         _card.Write<GlobeNumbers>(_data!, numbers);
         if (_shades.Send() | _ringed.Send())
         {
@@ -132,7 +134,11 @@ public sealed class GlobePainter : IPainter
             Air.ForgetGlobes();
             Air.Shades = _shades.Data;
         }
-        foreach (var (number, map, corners, inAir) in seen)
+    }
+
+    public void Draw(Frame frame)
+    {
+        foreach (var (number, map, corners, inAir) in _seen)
         {
             if (inAir)
             {

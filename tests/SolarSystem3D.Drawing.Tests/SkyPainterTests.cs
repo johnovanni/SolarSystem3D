@@ -204,4 +204,35 @@ public class SkyPainterTests(Drawn drawn) : IClassFixture<Drawn>, IDisposable
         layers.SetSky(null);
         Assert.All(Draw().Dots.Where((_, k) => k % 4 != 3), d => Assert.Equal(0, d));
     }
+
+    /// <summary>The card works out the Earth's air before anything is painted, also the stars, which come first (SS-090). From outside, and from inside the air.</summary>
+    [Theory, InlineData(4.0), InlineData(1.002)]
+    public void TheEarthWithItsAirIsTheSameBeforeStars(double radii)
+    {
+        const double r = 6378.1366;
+        var layers = new Layers();
+        var camera = new ViewCamera { DistanceKm = radii * r, Longitude = 40, Latitude = 20 };
+        camera.Resize(800, 600);
+        if (radii < 1.1) camera.Place(camera.EyeKm, Vector3d.Cross(camera.EyeKm, new(0, 0, 1)).Normalized(), camera.EyeKm.Normalized()); // to the horizon
+        layers.SetGlobes([new Globe(Vector3d.Zero, r, 0.99664719, Matrix3d.Identity, new(60, 90, 120)) { Air = 1 }]);
+        layers.SetLight(new Vector3d(1, 0.2, 0.1) * AuKm);
+        Picture Draw()
+        {
+            using var target = new PictureTarget(drawn.Card, 800, 600);
+            using (var frame = new Frame(drawn.Card, target, camera, 0)) layers.Draw(frame);
+            return new(target.Read(), 800, 600);
+        }
+        layers.Open(drawn.Card);
+        try
+        {
+            var without = Draw();
+            Assert.True(without.Color(400, 500, 2) > 40);
+            layers.SetSky(new Sky { Stars = [new(camera.WayTo(400, 500), 6, 1, White), new(camera.WayTo(40, 40), 6, 1, White)] });
+            var with = Draw();
+            Assert.Equal(without.Color(400, 500, 2), with.Color(400, 500, 2)); // the ground hides its star
+            Assert.True(with.Color(40, 40, 0) > without.Color(40, 40, 0));
+            Assert.Equal(without.Color(400, 40, 2), with.Color(400, 40, 2));
+        }
+        finally { layers.Close(); }
+    }
 }
