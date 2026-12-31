@@ -9,8 +9,8 @@ table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid #
 <li>About 2,900 stars, down to magnitude 5.5, with the constellations, the ecliptic and a soft Milky Way. One switch turns it all off.</li>
 <li>Stars are drawn quieter than the bodies, so that they are not taken for asteroids.</li>
 <li>A new button shows a planet as it stands in Earth's sky. That is where the backdrop is most useful.</li>
-<li>It is built so that a later game can use other stars, or move them.</li></ul>
-<p>There are <b>five choices for you</b> in part 6, each with my pick.</p></div>
+<li>The stars are <b>data files</b> that live with AstroCore. A game can select another set, replace it, or generate its own.</li></ul>
+<p>There are <b>four choices left for you</b> in part 6, each with my pick.</p></div>
 
 <h2>1. What you would see</h2>
 <figure><svg viewBox="0 0 1060 520" width="100%" role="img" aria-label="Mars makes a loop among the stars of Taurus, just north of the ecliptic"><rect width="1060" height="520" fill="#04060e"/>
@@ -74,13 +74,34 @@ table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid #
 <p>These are counts from the Yale Bright Star Catalogue, which I asked NASA's archive for today. The cutoff is a single number, so none of them is more work. I pick 5.5 because some constellation figures have stars fainter than 5.0, and would lose a corner.</p>
 
 <h2>4. Ready for games, without building them now</h2>
+<h3>The stars are data files <i>(your decision, December 31)</i></h3>
+<p>No star is written into a program. A <b>star set</b> is a folder with a few files, and AstroCore can read any such folder:</p>
+<pre>Stars/
+  real-sky/              the set that this app uses
+    set.json             name, source, license, date of the places, faintest magnitude
+    stars.tsv            one line for each star
+    figures.tsv          constellation lines, from star to star
+    milky-way.jpg        a picture of the whole sky behind the stars
+  another-sky/           a game's own set, with the same files</pre>
+<table><tr><th>To</th><th>You do this</th></tr>
+<tr><td><b>Select</b></td><td>Name the folder. A game may change it while it runs, for example after a jump to another system.</td></tr>
+<tr><td><b>Replace</b></td><td>Put another folder in its place. Nothing has to be built again.</td></tr>
+<tr><td><b>Generate</b></td><td>A program fills a list of stars and either uses it at once or lets AstroCore write it as a new set.</td></tr></table>
+<ul><li><code>stars.tsv</code> is plain text that opens in Excel or Notepad. For each star: number, name, direction, distance, own motion, brightness and color.</li>
+<li>Only the stars are required. Figures and the sky picture may be missing, as most made-up skies will have neither.</li>
+<li>The figures go from star to star by number. If a game moves the stars, the figures bend with them, as they really would.</li>
+<li>Each set names its own source and license, so lists with different terms never mix with AstroCore's own code.</li>
+<li>A set with a mistake is refused with a clear message, such as "stars.tsv, line 214: the distance is not a number". This app then runs on without stars, and says so on screen.</li></ul>
+<p><b>On a Mac</b>, files inside a finished app may not be changed, because Apple's signature would no longer hold. A game there keeps sets that a player can replace in a folder outside the app. AstroCore reads a set from any folder, so that works the same way.</p>
+<p>Not built now: a program that invents skies. What a good made-up sky is depends on the game.</p>
+<h3>How a game uses them</h3>
 <p>The backdrop is made of two parts that know nothing of each other:</p>
-<ul><li><b>The star list</b> keeps for each star its direction, distance, own motion, brightness and color: a real place in space, not a dot on a ceiling.</li>
+<ul><li><b>The star set</b> keeps for each star its direction, distance, own motion, brightness and color: a real place in space, not a dot on a ceiling.</li>
 <li><b>The painter</b> draws whatever list of directions, brightnesses and colors it is handed. It does not ask where they came from, and the list may change in every picture.</li></ul>
 <p>What a game wants goes between the two:</p>
 <table><tr><th>Later wish</th><th>What it takes</th></tr>
 <tr><td>Another star system</td><td>Look at the same list from another place. From 10 light-years away, our Sun is an ordinary star of magnitude 2.3.</td></tr>
-<tr><td>Made-up stars</td><td>Hand the painter another list.</td></tr>
+<tr><td>Made-up stars</td><td>Generate a set, or write one by hand.</td></tr>
 <tr><td>A ship near the speed of light</td><td>Known physics: the stars crowd toward the front and change color. A star straight to the side moves forward by 6° at a tenth of the speed of light, by 30° at half, and by 64° at nine tenths.</td></tr>
 <tr><td>Faster than light</td><td>There is no physics to go by. The game sets its own rule.</td></tr></table>
 <p><b>A limit to remember:</b> our list holds the stars that are bright <i>from here</i>. From another system, many small stars near it would be bright and are not in it. A game that travels needs a longer list. The Milky Way picture, too, is only right from about here.</p>
@@ -92,13 +113,13 @@ table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid #
 <tr><td><b>B. Real stars from a list, and a picture for the Milky Way only (my pick)</b></td><td>Sharp at any zoom, each star known, and ready for games</td><td>A new painter and a star list</td></tr>
 <tr><td>C. A full planetarium</td><td>Everything in the sky</td><td>Much more work, and not your purpose</td></tr></table>
 
-<h2>6. Five choices for you</h2>
+<h2>6. Choices for you</h2>
 <table><tr><th>#</th><th>Question</th><th>My pick</th></tr>
 <tr><td>1</td><td>Down to magnitude 5.5 or 5.0?</td><td><b>5.5</b></td></tr>
 <tr><td>2</td><td>Is the backdrop on when the app starts?</td><td><b>Off</b> in the copy you try. You decide after seeing it.</td></tr>
 <tr><td>3</td><td>What comes with the switch "Stars"?</td><td>Stars, Milky Way and the ecliptic line. <b>Constellations</b> and <b>Star names</b> are two more switches under it.</td></tr>
 <tr><td>4</td><td>The button "In Earth's sky" and the line in Facts: build them too?</td><td><b>Yes, as a second part</b>, after you have tried the first</td></tr>
-<tr><td>5</td><td>May the star list go into AstroCore?</td><td><b>Yes.</b> It only adds to AstroCore and changes nothing that is there, so your other apps are not touched.</td></tr></table>
+<tr><td>5</td><td>May the star list go into AstroCore?</td><td><b>Decided by you:</b> yes, as data files that can be selected, replaced or generated (part 4). They go into a part of their own, <code>AstroCore.Stars</code>, as the exact planet positions already do. It changes nothing that is there, and your other apps do not carry the files unless they ask for them.</td></tr></table>
 
 <h2>7. Where the data comes from</h2>
 <p>The best-known star lists have terms that do not suit a shared library:</p>
@@ -124,9 +145,10 @@ table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid #
 
 <h2>9. For the builder</h2>
 <h3>Parts</h3>
-<ul><li><b>AstroCore</b> (additions only): <code>Stars/Star</code> (name, direction at J2000, distance or none, own motion, V magnitude, B-V), <code>Stars/StarCatalog</code> (embedded table, own credits file), direction for a date, and color from B-V.</li>
-<li><b>SolarSystem3D.Drawing</b>: <code>SkyPainter</code>, which takes a list of (direction, size, strength, color), lines on the sky, and one picture of the whole sky with its axes. It knows no star names and no catalog. It draws first, before all bodies, at no distance, so everything covers it.</li>
-<li><b>Core</b>: constellation figures (pairs of directions), later the borders and "which constellation is this direction in".</li>
+<ul><li><b>AstroCore.Stars</b> (a new project; AstroCore itself is not changed): <code>Star</code> (number, name, direction at the set's date, distance or none, own motion, V magnitude, B-V), <code>StarSet</code> (stars, figures by star number, path of the sky picture or none, name, source, license) with <code>Load(folder)</code>, <code>Save(folder)</code> and a constructor from a list, direction for a date, and color from B-V. The files are copied as they are (<code>Content</code>, not <code>EmbeddedResource</code>): beside the program on Windows, in <code>Contents/Resources</code> on the Mac, for which <code>tools/pack-mac.py</code> has to be changed, as only programs and libraries may be in <code>Contents/MacOS</code>. A star without a distance stays where it is.</li>
+<li><b>A tool in AstroCore</b> (<code>tools/stars</code>) makes <code>real-sky</code> from the downloaded files, so that it can be made again.</li>
+<li><b>SolarSystem3D.Drawing</b>: <code>SkyPainter</code>, which takes a list of (direction, size, strength, color), lines on the sky, and one picture of the whole sky with its axes. It knows no star names and no files. It draws first, before all bodies, at no distance, so everything covers it.</li>
+<li><b>Core</b>: in the second part, the borders and "which constellation is this direction in".</li>
 <li><b>Presentation</b>: <code>ShowStars</code>, <code>ShowConstellations</code>, <code>LabelStars</code>, <code>StarBrightness</code>; from magnitude to size and strength.</li>
 <li><b>Desktop</b>: switches under Scene in the Explore panel, names of stars and constellations in the name layer behind all other names, a click on a star when no body is hit, and the snapshot options <code>--stars</code> and <code>--constellations</code>.</li></ul>
 <h3>Rules</h3>
@@ -139,10 +161,12 @@ table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid #
 <li>Venus covered Regulus on July 7, 1959. In the app the two must stand together within 0.02°. That tests stars and planets against each other.</li>
 <li>Mars turns back in Taurus on the right days of 2022 and 2023, within two days (second part).</li>
 <li>A planet covers the star behind it, and no star is ever larger or stronger than the smallest dot of a moon.</li>
-<li>The painter with a list of its own, moved between two pictures: the promise to the games.</li>
+<li>The promises to the games: a small generated set is written, read again and is the same; the app's scene draws it in place of the real sky; the set is changed between two pictures; a set without figures and picture works.</li>
+<li>Each kind of mistake in a set gives a message with the file and the line, and the app goes on without stars.</li>
+<li>The Mac package holds the star files, and the finished copies find them.</li>
 <li>Speed: no measurable loss with the backdrop on.</li></ul>
 <h3>Order</h3>
-<ol><li><b>First part:</b> star list, painter, Milky Way, ecliptic line, constellations, switches, click. You try it.</li>
+<ol><li><b>First part:</b> star sets, painter, Milky Way, ecliptic line, constellations, switches, click. You try it.</li>
 <li><b>Second part:</b> "In Earth's sky" and the line in Facts. You try it.</li></ol>
 
 <h2>10. What I did not check</h2>
