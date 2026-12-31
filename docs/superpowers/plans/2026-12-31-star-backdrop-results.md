@@ -36,11 +36,16 @@ December 31, 2026. Branch `star-backdrop`. Built from the [design](../specs/2026
 ## Terms of the data
 The catalog SKY2000 claims no copyright in its description, but many of its values come from other catalogs with terms of their own, ESA's Hipparcos among them. For this free app the credit is given. **Before a game with these stars is sold, this should be looked into again.** The licenses and credits are in AstroCore (`CREDITS.md` of the star set), in THIRD-PARTY-NOTICES.txt and under About.
 
+## The owner's try
+The first copy stopped drawing with the message "The picture has been begun." when the stars were on and the Earth was in view (SS-090). The card has to work out the Earth's air before anything is painted; the globes did that while painting, and the stars are now painted before them. All pictures and tests with stars had been at other worlds. The globes and the air are now worked out first, and a test draws the Earth before stars, from space and from inside its air.
+
+With the second copy: "It works on both", Windows and Mac. Wanted later: stars and constellations in the search (SS-091), and marks for the solar apex and antapex (SS-092).
+
 ## Not checked
-- The Mac copy was not started; only that the star files are in the right place in it.
-- Clicks, switches and the panel were tested by program, not with a mouse on a real screen.
 - The speed was measured in one view on this laptop only.
 - The new note on the screen for a star set with a mistake was tested, but not looked at.
 
 ## Tests
 The full run on 426aa5a took 26 minutes: 4,163 of 4,164 passed. The one that failed, `MissionPanelsTests.EveryNoteIsShown`, keeps a list of all notes on the screen, and the new note about the stars was not in it. The list was completed, and the test now also sees that this note is shown; the whole class passed afterwards (22 of 22). Nothing of the app changed after the full run. AstroCore's own 192 tests passed.
+
+The full run on af02008, with the Earth fixed: 4,165 of 4,166 passed in 30 minutes, while the owner was using the app. The one that failed is a speed limit: a picture of Galileo's cruise may take 1.5 times as long as one of Voyager 2's. It failed alone as well, three times out of three. It is not from this work: measured by turns, three times each, the code from before the stars took 1.64 times as long (the middle of 15 measurements) and the code now 1.65. That is about 1.1 ms against 0.7 (SS-093, open).
