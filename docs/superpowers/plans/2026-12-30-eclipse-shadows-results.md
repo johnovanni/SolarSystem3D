@@ -20,6 +20,9 @@ A strict test failed only now and then. The cause was older than the shadows and
 | NASA's eclipses of the Sun: time and place of the greatest | within 0.4 s and 0.1 degrees |
 | NASA's eclipses of the Moon: time; how long | within 2.1 s; 0.1 minute |
 | Hubble's pictures of January 24, 2015: three shadows on Jupiter at 6:28, two at 7:10 | the same |
+| Io's shadow on Jupiter, May 31 to June 1, 2016: an amateur's picture of 01:07:48 UT on ALPO-Japan's page for June 1 (Kevin Quin, https://alpo-j.sakura.ne.jp/kk16/j160601z.htm) | in both the shadow is 14% of Jupiter's width from the edge |
+| The same crossing, reckoned from JPL Horizons' places alone | the middle of the shadow is on Jupiter from 22:37 to 00:51 there; the app: 22:36 to 00:49 |
+| Io's shadow on April 7, 2016, seen from the Earth: a published table, 02:32 to 04:47 UT (http://bobmoler.blog/2016/04/06/, from Project Pluto) | 02:32 to 04:46 |
 | Io and Europa, JPL Horizons 1950 to 2050 | 0.03 and 0.12 degrees at worst |
 | Each dot on the card against the same sum in double precision | worst 0.8 to 3.5 of 255 |
 | Pictures without a shadow | as before, dot for dot |
