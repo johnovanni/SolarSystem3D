@@ -71,10 +71,19 @@ public class SnapshotOptionsTests
     [InlineData("--distance", "0"), InlineData("--distance", "-5"), InlineData("--distance", "far"), InlineData("--distance", "NaN"), InlineData("--distance", "1e13"), InlineData("--distance")]
     [InlineData("--field-of-view", "0"), InlineData("--field-of-view", "121"), InlineData("--field-of-view", "wide"), InlineData("--field-of-view", "NaN")]
     [InlineData("--catalog", "Z:/no such folder")]
+    [InlineData("--telescope", "0.5"), InlineData("--telescope", "2501"), InlineData("--show")]
     public void WhatCannotBeUsedIsSaidWithItsName(params string[] wrong)
     {
         var x = Assert.Throws<FormatException>(() => Parse(["--snapshot", "Mars", "2026-12-08T00:00:00Z", "mars.png", .. wrong]));
         Assert.Contains(wrong[^1], x.Message);
+    }
+
+    [Fact]
+    public void TheViewsOfEclipsesAndTheTelescopeCanBeDrawn()
+    {
+        var o = Parse("--snapshot", "Mars", "2030-08-19T23:52:00Z", "mars.png", "--show", "Venus", "--telescope", "40");
+        Assert.Equal(("Venus", 40.0), (o.Show, o.Telescope));
+        Assert.Contains("--show", Assert.Throws<FormatException>(() => Parse("--snapshot", "Mars", "2030-08-19T23:52:00Z", "mars.png", "--show", "Venus", "--from-sun")).Message);
     }
 
     [Theory]

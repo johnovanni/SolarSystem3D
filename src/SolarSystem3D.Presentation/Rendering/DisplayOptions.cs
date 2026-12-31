@@ -39,6 +39,10 @@ public sealed partial class DisplayOptions : ObservableObject
     /// <summary>Exaggeration of planet and moon radii (1 = true scale).</summary>
     [ObservableProperty] private double _bodyScale = 1;
 
+    /// <summary>How many times the view is enlarged while one stays where one is, as through a telescope: from 1 to <see cref="StrongestTelescope"/>, which shows the Sun large from Neptune.</summary>
+    [ObservableProperty] private double _telescope = 1;
+    public const double StrongestTelescope = 2500;
+
     /// <summary>Screen size of the position markers in pixels.</summary>
     [ObservableProperty] private double _markerSize = 1;
 

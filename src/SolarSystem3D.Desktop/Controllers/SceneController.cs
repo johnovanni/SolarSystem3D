@@ -24,7 +24,8 @@ internal sealed class SceneController
     public const double ClosestInRadii = 1.05;
     /// <summary>After a pause in the pictures, as when the window was dragged, the clock does not jump.</summary>
     private const double LongestStep = 0.25;
-    private const double FlySeconds = 0.7, RecenterSeconds = 0.6, ZoomSeconds = 0.2;
+    internal const double FlySeconds = 0.7;
+    private const double RecenterSeconds = 0.6, ZoomSeconds = 0.2;
     /// <summary>How many greatest radii away a world with a measured shape is looked at from.</summary>
     private const double ShapeDistance = 6;
     private static readonly ViewPose Overview = ViewPose.At(-90, Math.Atan2(7.5, 11) * 180 / Math.PI, Math.Sqrt(11 * 11 + 7.5 * 7.5) * AuKm);
@@ -43,6 +44,7 @@ internal sealed class SceneController
     {
         (_vm, _scene) = (vm, scene);
         Missions = new(new MissionStage(this, scene), vm);
+        Sky = new(vm, scene, this);
         vm.FocusRequested += (_, body) => Focus(body);
         vm.ResetViewRequested += (_, _) => ResetView();
         vm.CatalogsReloadRequested += async (_, _) => await ReloadSmallBodiesAsync();
@@ -52,6 +54,9 @@ internal sealed class SceneController
 
     /// <summary>The camera while a mission is on.</summary>
     internal MissionCamera Missions { get; }
+
+    /// <summary>The telescope, eclipses and planets before the Sun.</summary>
+    internal SkyStage Sky { get; }
 
     /// <summary>How much lower than usual the messages of a mission are, for the two buttons above them.</summary>
     internal double MessageTop { get; set; }
@@ -168,6 +173,7 @@ internal sealed class SceneController
         Missions.FollowClock();
         Missions.Move(seconds, bodiesMoved: true);
         Missions.KeepAboveGround();
+        Sky.Aim();
         _scene.Update();
         var drawn = (_scene.Origin, _scene.Camera.RadiusKm);
         // A body that is made larger pushes the camera before it: as far as the wheel lets it come, which is outside its equator and outside Earth's air. Beside a craft the mission's own camera sees to that.
@@ -270,6 +276,7 @@ internal sealed class SceneController
     internal void RefreshNow()
     {
         UpdateBodies();
+        Sky.Aim();
         _scene.Update();
         Missions.NotePath();
         (_vm.Missions.RingNote, _vm.Missions.ShapeNote, _vm.Missions.ShadowNote) = (_scene.RingNote, _scene.ShapeNote, _scene.ShadowNote);
@@ -280,7 +287,8 @@ internal sealed class SceneController
         double km = _scene.Camera.DistanceKm, au = km / AuKm;
         string d = km < 1 ? $"{1000 * km:N0} m" : km < 10 ? $"{km:F1} km" : au < 0.01 ? $"{km:N0} km" : $"{au:F3} AU";
         int moons = NameLayer.MoonsInView(_scene);
-        _vm.StatusText = $"Centered on {_scene.Origin!.Name}   ·   camera distance {d}   ·   {moons} {(moons == 1 ? "moon" : "moons")} in view";
+        string telescope = _vm.Display.Telescope > 1 ? $"   ·   telescope ×{_vm.TelescopeText}" : "";
+        _vm.StatusText = $"Centered on {_scene.Origin!.Name}   ·   camera distance {d}{telescope}   ·   {moons} {(moons == 1 ? "moon" : "moons")} in view";
     }
 
     // ------------------------------------------------------------------ clicks and the wheel
@@ -309,6 +317,7 @@ internal sealed class SceneController
     public void Wheel(double notches)
     {
         if (notches == 0 || _scene.System is null) return;
+        if (Sky.IsWatching) { Sky.Enlarge(notches); return; }
         var camera = _scene.Camera;
         if (_zoomToward is Spacecraft { HasPosition: false }) _zoomToward = null; // it is hidden, so there is nothing to go to
         if (_zoomToward is { } body && body != _scene.Origin)
@@ -333,6 +342,7 @@ internal sealed class SceneController
     public void Pinch(double factor)
     {
         if (!(factor > 0) || _scene.System is null) return;
+        if (Sky.IsWatching) { Sky.Enlarge(-Math.Log(factor) / Math.Log(1 / WheelZoom.StepFactor)); return; }
         Take();
         _scene.Camera.DistanceKm = Nearer(_scene.Camera.DistanceKm, Math.Log(factor) / Math.Log(WheelZoom.StepFactor));
     }
@@ -357,7 +367,7 @@ internal sealed class SceneController
     private void TurnBy(double dx, double dy)
     {
         var camera = _scene.Camera;
-        double height = camera.RadiusKm > 0 ? camera.DistanceKm / camera.RadiusKm - 1 : double.PositiveInfinity, degrees = Math.Min(0.35, 0.12 * height);
+        double height = camera.RadiusKm > 0 ? camera.DistanceKm / camera.RadiusKm - 1 : double.PositiveInfinity, degrees = Math.Min(0.35, 0.12 * height) / Sky.Slower;
         camera.Turn(dx * degrees, dy * degrees);
     }
 
@@ -366,6 +376,7 @@ internal sealed class SceneController
     public void TurnOn(double x, double y)
     {
         Missions.HandOver();
+        Sky.LetGo();
         _flight = null;
         (_turnX, _turnY) = (_turnX + x, _turnY + y);
     }
@@ -385,6 +396,7 @@ internal sealed class SceneController
     private void Take()
     {
         Freeze();
+        Sky.LetGo();
         Missions.HandOver();
     }
 
@@ -423,6 +435,7 @@ internal sealed class SceneController
     public void LookFrom(Vector3d side)
     {
         if (_scene.System is null) return;
+        if (Sky.IsWatching) Sky.Leave(goBack: true); // the sides are those of the body in the middle, and there one looks away from it
         double distance = _zoom?.To ?? (_flight is null ? _scene.Camera.DistanceKm : _flightEnd.DistanceKm);
         var now = _flight is null ? _scene.Camera.Pose : _flightEnd;
         ViewPose From(Vector3d way) => ViewPose.At(Math.Abs(way.Z) > 0.5 ? now.Longitude : Math.Atan2(way.Y, way.X) * 180 / Math.PI, Math.Asin(way.Z) * 180 / Math.PI, distance);
@@ -462,7 +475,7 @@ internal sealed class SceneController
         camera.Pose = ViewPose.At(Math.Atan2(-way.Y, -way.X) * 180 / Math.PI, Math.Asin(-way.Z) * 180 / Math.PI, distanceKm ?? 2 * _scene.DrawnRadius(body) * dots / (heightFraction * camera.Height));
     }
 
-    private void MakeOrigin(CelestialBody body)
+    internal void MakeOrigin(CelestialBody body)
     {
         _zoomToward = null;
         Missions.CenteredByUser(body);
@@ -474,6 +487,7 @@ internal sealed class SceneController
     internal void CenterOn(CelestialBody body, bool update = true)
     {
         Freeze();
+        Sky.Centering(body);
         _scene.SetOrigin(body);
         _vm.FocusName = body.Name;
         Missions.ChooseFrame();
@@ -500,7 +514,7 @@ internal sealed class SceneController
         FlyTo(there, seconds);
     }
 
-    private void FlyTo(ViewPose end, double seconds, bool atFullSpeed = false)
+    internal void FlyTo(ViewPose end, double seconds, bool atFullSpeed = false)
     {
         var camera = _scene.Camera;
         CameraPose Now() => new(camera.EyeKm / AuKm, camera.LookKm * (camera.DistanceKm / AuKm), camera.UpKm);

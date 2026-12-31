@@ -59,7 +59,10 @@ internal sealed class SunPicture
         Tell();
     }
 
-    private bool IsUsable(SunPictureInfo info, bool isLate) => SunPictureSources.IsUsable(_clock, info.TakenUtc) || isLate && SunPictureSources.IsUsableLate(_clock, info.TakenUtc);
+    /// <summary>Whether Mercury or Venus is in a picture from that time (<see cref="SunTransits"/>). The app draws the planet itself.</summary>
+    public Func<DateTime, bool> ShowsPlanet { get; set; } = _ => false;
+
+    private bool IsUsable(SunPictureInfo info, bool isLate) => !ShowsPlanet(info.TakenUtc) && (SunPictureSources.IsUsable(_clock, info.TakenUtc) || isLate && SunPictureSources.IsUsableLate(_clock, info.TakenUtc));
 
     /// <summary>A picture is wanted for the date of the clock, and has not been tried or may be tried again.</summary>
     private bool Due(DateTime now)

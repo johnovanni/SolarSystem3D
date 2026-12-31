@@ -2,6 +2,7 @@ using AstroCore.Astronomy;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Eclipses;
 using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Orbits;
@@ -103,6 +104,11 @@ internal sealed class SceneContent : IScene
     public DateTime Utc { get; private set; }
     public IReadOnlyList<Asteroid> AsteroidsByBrightness => _asteroidsByBrightness;
     public Layers Layers { get; } = new();
+    /// <summary>
+    /// The planet that is watched before the Sun from the body in the middle, if any. It and its moons are then where they were when the light left them that arrives now: from Neptune that is a third of the Sun's width from
+    /// where they are. No dot is larger than the body itself, and what is only a sign, lines and dots, is not drawn: on the bright Sun it would look like something that is there.
+    /// </summary>
+    public Crossing? Watched { get; set; }
 
     public static Part PartOf(int id) => (Part)(id >> 20);
     internal static int Id(Part part, int number) => ((int)part << 20) + number;
@@ -121,6 +127,11 @@ internal sealed class SceneContent : IScene
         bool same = system == _system;
         _system = system;
         _asteroidsByBrightness = [.. system.Asteroids.OrderBy(a => a.AbsoluteMagnitude)];
+        if (!same)
+        {
+            _transits = new(system);
+            Sun.ShowsPlanet = _transits.ShowsPlanet;
+        }
         _orbits.Clear();
         foreach (int id in Layers.Lines.Keys.Where(id => PartOf(id) != Part.Mission).ToList()) Layers.RemoveLine(id);
         _lines.Clear();
@@ -183,6 +194,10 @@ internal sealed class SceneContent : IScene
         Utc = TerrestrialTime.ToUtc(jdTT);
         _system.UpdateMajorBodies(jdTT);
         foreach (var body in new[] { Origin, Selected }) if (body is Asteroid or Comet) body.UpdatePosition(jdTT);
+        if (Watched is not { } watched) return;
+        double seen = EclipseFinder.SeenJd(watched.From, watched.Body, jdTT);
+        watched.Body.UpdatePosition(seen);
+        foreach (var moon in watched.Body.Satellites) moon.UpdatePosition(seen);
     }
 
     /// <summary>Puts everything where it is as the camera sees it now, on the date that the bodies were moved to.</summary>
@@ -256,9 +271,9 @@ internal sealed class SceneContent : IScene
     private void Add(CelestialBody body, double dot, Rgb marker)
     {
         var at = At(body);
-        double radius = body.RadiusKm * GlobeLayers.DrawScale(body, _options.BodyScale), least = dot * _options.MarkerSize * DotsPerPixel;
+        double radius = body.RadiusKm * GlobeLayers.DrawScale(body, _options.BodyScale), least = Watched is not null ? Math.Min(dot, 1) : dot * _options.MarkerSize * DotsPerPixel;
         var color = SmallWorlds.Has(body, out _) ? Palette.RockBall : Rgb.FromArgb(body.ColorArgb);
-        if (least > 0) color = Between(marker, color, Math.Clamp(Camera.DotsAcross(2 * radius, at) / least - 1, 0, 1));
+        if (least > 0 && Watched is null) color = Between(marker, color, Math.Clamp(Camera.DotsAcross(2 * radius, at) / least - 1, 0, 1));
         _balls.Add((body, new Ball(at, radius, color, body is Star, least)));
     }
 
@@ -387,11 +402,12 @@ internal sealed class SceneContent : IScene
     public List<(CelestialBody Body, SmallWorld World, ShapeInView Shape)> ShapesInView() => [.. _shapes.Select(s => (s.Body, s.World, new ShapeInView(s.World, s.Shape, Camera.EyeKm)))];
 
     private (MapPicture? Picture, int Card) _onTheSun;
+    private SunTransits? _transits;
 
     private void UpdateSunPicture()
     {
         var sun = _globes.Find(g => g.Spec.Emissive);
-        Sun.Update(sun.Globe is { } globe && Camera.Sees(globe.Km, globe.RadiusKm) ? PixelsAcross(2 * globe.RadiusKm, globe.Km) : 0, Utc);
+        Sun.Update(sun.Globe is { } globe && Camera.Sees(globe.Km, globe.RadiusKm) ? PixelsAcross(2 * globe.RadiusKm, globe.Km) : 0, _transits!.PictureDate(Utc));
         if (_onTheSun == (Sun.Picture, Layers.Cards) || !Layers.IsOpen) return;
         _onTheSun = (Sun.Picture, Layers.Cards);
         int number = GlobeMaps.NumberOf(GlobeCatalog.All.First(g => g.Emissive));
@@ -412,15 +428,16 @@ internal sealed class SceneContent : IScene
         double marker = _options.MarkerSize * DotsPerPixel;
         var middle = Origin is Asteroid or Comet ? Origin : null;
         IReadOnlyList<CelestialBody> apart = middle is null || _apart.Contains(middle) ? _apart : [.. _apart, middle];
-        if (_smallBodiesFor is not { } made || (made.Asteroids, made.Comets) != (_options.ShowAsteroids, _options.ShowComets) || !made.Apart.SequenceEqual(apart))
+        var show = (Asteroids: _options.ShowAsteroids && Watched is null, Comets: _options.ShowComets && Watched is null);
+        if (_smallBodiesFor is not { } made || (made.Asteroids, made.Comets) != show || !made.Apart.SequenceEqual(apart))
         {
-            _smallBodiesFor = (_options.ShowAsteroids, _options.ShowComets, apart);
+            _smallBodiesFor = (show.Asteroids, show.Comets, apart);
             foreach (int id in Layers.Dots.Keys.ToList()) Layers.RemoveDots(id);
             _placed.Clear();
-            if (_options.ShowAsteroids)
+            if (show.Asteroids)
                 foreach (var group in _system!.Asteroids.Where(a => !apart.Contains(a)).GroupBy(Palette.GroupOf))
                     Share(Part.Asteroids, 2 * (int)group.Key, group, Palette.ColorOf(group.Key), AsteroidDot);
-            if (_options.ShowComets)
+            if (show.Comets)
                 Share(Part.Comets, 0, _system!.Comets.Where(c => !apart.Contains(c)), Palette.CometMarker, CometDot);
         }
         var sun = At(_system!.Sun);
@@ -463,6 +480,17 @@ internal sealed class SceneContent : IScene
         _wanted.Clear();
         double jd = JdTT;
         var sun = At(_system!.Sun);
+        if (Watched is null) KeepLines(jd, sun);
+        foreach (int id in _lines.Keys.Where(id => !_wanted.Contains(id)).ToList())
+        {
+            _lines.Remove(id);
+            Layers.RemoveLine(id);
+        }
+    }
+    private IReadOnlyList<IReadOnlyList<Vector3d>>? _grid;
+
+    private void KeepLines(double jd, Vector3d sun)
+    {
         if (_options.ShowEclipticGrid)
         {
             _grid ??= [.. OrbitLines.Grid()];
@@ -474,7 +502,7 @@ internal sealed class SceneContent : IScene
         if (_options.ShowComets && (_options.ShowCometOrbits || _options.ShowPeriodicCometOrbits))
         {
             int k = 0;
-            foreach (var comet in _system.Comets)
+            foreach (var comet in _system!.Comets)
             {
                 if ((_options.ShowCometOrbits && Math.Abs(jd - comet.PerihelionJd) < 365) || (_options.ShowPeriodicCometOrbits && comet.IsNumberedPeriodic))
                     Keep(Id(Part.Comets, k), comet, _orbits.Kept(comet, jd, 96, 60), sun, Palette.CometOrbit, 0.8);
@@ -482,7 +510,7 @@ internal sealed class SceneContent : IScene
             }
         }
         int number = 0;
-        foreach (var body in _system.MajorBodies)
+        foreach (var body in _system!.MajorBodies)
         {
             number++;
             if (body is Planet && _options.ShowPlanetOrbits && !(body == Selected && _options.ShowSelectedOrbit)) KeepAround(Id(Part.Planets, number), body, 360, sun, Rgb.FromArgb(body.ColorArgb).Dim(0.55), 1.1);
@@ -496,14 +524,7 @@ internal sealed class SceneContent : IScene
             KeepAround(Id(Part.Worlds, k), world, 720, sun, world is DwarfPlanet ? Palette.DwarfOrbit : Palette.SmallBodyLabel.Dim(0.85), 1.2, exactly: (At(world) - Camera.EyeKm).Length < 0.1 * AuKm); // in the color of its name, to be seen among thousands of dots
         }
         if (IsSelectedOrbitShown) KeepAround(Id(Part.Selected, 0), Selected!, 720, Selected!.Parent is null ? sun : At(Selected.Parent), Palette.Selection, 1.6, exactly: true);
-
-        foreach (int id in _lines.Keys.Where(id => !_wanted.Contains(id)).ToList())
-        {
-            _lines.Remove(id);
-            Layers.RemoveLine(id);
-        }
     }
-    private IReadOnlyList<IReadOnlyList<Vector3d>>? _grid;
 
     /// <summary>A line through points that stay as they are until there is another list of them.</summary>
     private void Keep(int id, CelestialBody? of, IReadOnlyList<Vector3d> path, Vector3d zero, Rgb color, double width)

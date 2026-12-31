@@ -208,6 +208,19 @@ public class SunPictureTests
         Assert.Null(none.Picture);
     });
 
+    /// <summary>SS-086. A picture from while Venus crosses has Venus in it, and the app draws it too.</summary>
+    [Fact]
+    public void APictureWithAPlanetInItIsNotShown() => Screen.Run(async () =>
+    {
+        foreach (bool shows in new[] { true, false })
+        {
+            var t = new Test();
+            t.Sun.ShowsPlanet = _ => shows;
+            await t.Settle();
+            Assert.Equal(shows, t.Sun.Picture is null);
+        }
+    });
+
     [Fact]
     public void APictureOfAnotherDayIsNotShown() => Screen.Run(async () =>
     {

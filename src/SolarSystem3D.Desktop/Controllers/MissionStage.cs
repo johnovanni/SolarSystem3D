@@ -6,6 +6,7 @@ using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Viewing;
 using SolarSystem3D.Desktop.Scene;
+using SolarSystem3D.Drawing;
 
 namespace SolarSystem3D.Desktop.Controllers;
 
@@ -49,7 +50,8 @@ internal sealed class MissionStage(SceneController control, SceneContent scene) 
     public void Freeze() => control.Freeze();
     public double Width => scene.Camera.Width / scene.DotsPerPixel;
     public double Height => scene.Camera.Height / scene.DotsPerPixel;
-    public double TanHalfWidth => Math.Tan(scene.Camera.FieldOfView * Math.PI / 360);
+    /// <summary>Without the telescope: if the camera went farther away with it to have all in view, it would enlarge nothing.</summary>
+    public double TanHalfWidth => Math.Tan(ViewCamera.DefaultFieldOfView * Math.PI / 360);
 
     public double MessageHeight => HeightOfMessages(Width) + control.MessageTop;
 

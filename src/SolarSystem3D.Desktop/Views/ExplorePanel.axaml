@@ -97,6 +97,9 @@
               <StackPanel>
                 <CheckBox x:Name="Grid" Content="Ecliptic grid (AU rings)" IsChecked="{Binding Display.ShowEclipticGrid}" />
                 <CheckBox x:Name="Air" Content="Earth's air" IsChecked="{Binding Display.ShowEarthAir}" />
+                <TextBlock Text="{Binding TelescopeText, StringFormat='Telescope ×{0}'}" Margin="0,6,0,0" />
+                <Slider x:Name="Telescope" Minimum="0" Maximum="3.39794" SmallChange="0.05" LargeChange="0.5" Value="{Binding Display.Telescope, Converter={x:Static views:PowerOfTen.Instance}}"
+                        AutomationProperties.Name="Telescope" ToolTip.Tip="Enlarges the view while you stay where you are" />
                 <TextBlock Text="{Binding BodyScaleText, StringFormat='Body size ×{0}'}" Margin="0,6,0,0" />
                 <Slider x:Name="BodySize" Minimum="0" Maximum="3" SmallChange="0.05" LargeChange="0.5" Value="{Binding Display.BodyScale, Converter={x:Static views:PowerOfTen.Instance}}"
                         AutomationProperties.Name="Body size" ToolTip.Tip="Exaggerate planet and moon sizes (1 = true scale). The Sun stops at ×10." />

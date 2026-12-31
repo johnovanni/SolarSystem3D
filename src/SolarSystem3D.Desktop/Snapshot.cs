@@ -4,11 +4,13 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Rendering.Composition;
+using AstroCore.Astronomy;
 using SolarSystem3D.App.Simulation;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core.SmallWorlds;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Diagnostics;
+using SolarSystem3D.Core.Eclipses;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Sun;
 using SolarSystem3D.Desktop.Controllers;
@@ -86,7 +88,8 @@ internal static class Snapshot
             int pictures = 0;
             window.View.AfterPicture += () => pictures++;
             await Until(() => pictures > 0, "a picture"); // the view has its size now
-            if (o.MissionId is null) controller.PlaceCamera(body, o.View, HeightFraction, o.FieldOfView ?? (o.DistanceKm is null ? NarrowDeg : WideDeg), o.DistanceKm);
+            if (o.Show is { } what) await ShowSky(what);
+            else if (o.MissionId is null) controller.PlaceCamera(body, o.View, HeightFraction, o.FieldOfView ?? (o.DistanceKm is null ? NarrowDeg : WideDeg), o.DistanceKm);
             else
             {
                 Show(o, vm);
@@ -102,6 +105,24 @@ internal static class Snapshot
                     (eye, look, up, still) = (camera.EyeKm, camera.LookKm, camera.UpKm, moved ? 0 : still + 1);
                     return still >= 10;
                 }, "the camera to stand still");
+            }
+            if (o.Telescope is { } stronger) vm.Display.Telescope = stronger;
+            async Task ShowSky(string name)
+            {
+                double jd = AstroTime.ToJulianDayTT(o.Utc);
+                object? Find(double after) => name.ToLowerInvariant() switch
+                {
+                    "sun-eclipse" => EclipseFinder.OfTheSun(system, after, true),
+                    "moon-eclipse" => EclipseFinder.OfTheMoon(system, after, true),
+                    _ => EclipseFinder.Crossing(body, system.Find(name) ?? throw new ArgumentException($"No body named \"{name}\"."), after, true),
+                };
+                double Until(object e) => e is Eclipse x ? x.UntilJd : ((Crossing)e).UntilJd;
+                double Middle(object e) => e is Eclipse x ? x.Jd : ((Crossing)e).Jd;
+                var found = Find(jd - 3);
+                while (found is not null && Until(found) < jd) found = Find(Middle(found));
+                vm.Sky.Show(found ?? throw new ArgumentException($"Nothing to show of \"{name}\" from {body.Name} after {o.Utc:yyyy-MM-dd}."));
+                (vm.Clock.IsRunning, vm.Clock.Utc) = (false, o.Utc);
+                await Task.Delay(1200); // the camera flies there
             }
             async Task AllThere()
             {

@@ -5,6 +5,7 @@ using Avalonia.Media.Immutable;
 using AstroCore.Astronomy;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.Core.Bodies;
+using SolarSystem3D.Core.Eclipses;
 using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.SmallWorlds;
@@ -160,7 +161,7 @@ internal sealed class NameLayer : Control
         if (scene.Origin is Asteroid or Comet && !scene.ShownApart.Contains(scene.Origin)) Label(scene.Origin, Palette.SmallBodyLabel, 14, always: true);
         if (options.LabelPlanets)
         {
-            Label(system.Sun, Palette.PlanetLabel, 13, always: true);
+            if (scene.Watched is null) Label(system.Sun, Palette.PlanetLabel, 13, always: true); // one looks at the Sun then, and its name would be in the way
             foreach (var p in system.Planets.Reverse()) Label(p, Palette.PlanetLabel, 13); // the crowded inner planets give way
         }
         if (options.LabelDwarfPlanets && options.ShowDwarfPlanets) foreach (var d in system.DwarfPlanets) Label(d, Palette.DwarfLabel, 12);
@@ -169,20 +170,20 @@ internal sealed class NameLayer : Control
                          scene.PixelsAcross((m.Position - m.Parent!.Position).Length * AuKm, scene.At(m.Parent!)) > (m.IsIrregular ? 60 : 30)).OrderBy(m => m.IsIrregular).ThenByDescending(m => m.RadiusKm))
                 Label(m, Palette.MoonLabel, 11, always: LooksLarge(m));
         if (options.LabelFeatures) without = LabelPlaces();
-        if (options.LabelAsteroids && options.ShowAsteroids)
+        if (options.LabelAsteroids && options.ShowAsteroids && scene.Watched is null)
         {
             var bright = scene.AsteroidsByBrightness;
             Parallel.For(0, Math.Min(AsteroidsToTry, bright.Count), k => bright[k].UpdatePosition(scene.JdTT));
             LabelMost(bright.Take(AsteroidsToTry), MostAsteroids, Palette.SmallBodyLabel);
         }
-        if (options.LabelComets && options.ShowComets)
+        if (options.LabelComets && options.ShowComets && scene.Watched is null)
         {
             var comets = system.Comets.ToArray();
             Parallel.ForEach(comets, c => c.UpdatePosition(scene.JdTT));
             LabelMost(comets.Where(c => c.Position.Length < 6 && c.IsPlausiblyPresent(scene.JdTT)).OrderBy(c => c.Position.Length).Concat(comets.Where(c => c.IsNumberedPeriodic && c.Position.Length >= 6)),
                 MostComets, Palette.CometMarker);
         }
-        if (options.ShowEclipticGrid)
+        if (options.ShowEclipticGrid && scene.Watched is null)
         {
             var sun = scene.At(system.Sun);
             foreach (double r in OrbitLines.GridRadii) OnGrid($"{r:0} AU", r, -60);
@@ -192,6 +193,7 @@ internal sealed class NameLayer : Control
                 if (view.Visible(sun + new Vector3d(Math.Cos(degrees * Math.PI / 180), Math.Sin(degrees * Math.PI / 180), 0) * (au * AuKm)) is { } at) Add(text, at, Palette.GridLabel, 10);
             }
         }
+        DarkenOnTheSun();
         return names;
 
         static Rect Around(Point at, double wide) => new(at.X - wide / 2, at.Y - wide / 2, wide, wide);
@@ -258,10 +260,14 @@ internal sealed class NameLayer : Control
             foreach (var body in bodies) if (body != scene.Origin && !scene.ShownApart.Contains(body) && Label(body, color, 11) && --most == 0) return;
         }
 
-        bool Label(CelestialBody body, CoreRgb color, double size, bool always = false) => body != scene.Selected && view.Visible(scene.At(body)) is { } at && Add(body.Name, at, color, size, always);
+        bool Label(CelestialBody body, CoreRgb color, double size, bool always = false) => body != scene.Selected && view.Visible(scene.At(body)) is { } at && Add(body.Name, at, color, size, always, beside: Beside(body));
 
-        bool Add(string text, Point at, CoreRgb color, double size, bool always = false, bool isPlace = false)
+        // A planet before the Sun is a black disk, and its name is not to lie on that.
+        double Beside(CelestialBody body) => scene.Watched is null ? 0 : scene.PixelsAcross(2 * body.RadiusKm, scene.At(body)) / 2;
+
+        bool Add(string text, Point at, CoreRgb color, double size, bool always = false, bool isPlace = false, double beside = 0)
         {
+            double Gap = NameLayer.Gap + beside;
             var (w, h) = measure(text, size);
             if (isPlace) (w, h) = (w + 2 * PadX, h + 2 * PadY);
             // The last places are just below the names of craft that are in the way. Of others, such as one far down the picture, they would be nowhere near the body.
@@ -273,6 +279,15 @@ internal sealed class NameLayer : Control
                 }
             return false;
             IEnumerable<Rect> Places() => [new(at.X + Gap, at.Y - h / 2, w, h), new(at.X - Gap - w, at.Y - h / 2, w, h), new(at.X + Gap, at.Y + h / 2 + 1, w, h), new(at.X + Gap, at.Y - 1.5 * h - 1, w, h)];
+        }
+
+        // Light letters cannot be read on the Sun.
+        void DarkenOnTheSun()
+        {
+            if (scene.Watched is null || view.Visible(scene.At(system.Sun)) is not { } sun) return;
+            double radius = scene.PixelsAcross(2 * ShadowCasters.SunKm, scene.At(system.Sun)) / 2;
+            for (int k = 0; k < names.Count; k++)
+                if (names[k] is { IsBacked: false } name && Point.Distance(name.Place.Center, sun) < radius) names[k] = name with { Color = Palette.OnTheSun };
         }
     }
 

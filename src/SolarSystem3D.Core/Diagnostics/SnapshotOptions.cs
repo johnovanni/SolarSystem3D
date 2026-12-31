@@ -33,6 +33,8 @@ public enum SnapshotView
 /// <param name="DistanceKm">How far the eye is from the middle of the body, or null to have the body fill 70% of the height.</param>
 /// <param name="FieldOfView">How wide the view is, in degrees; null for 45 with a distance, and 5 without, which shows a world nearly as from far away.</param>
 /// <param name="CatalogFolder">Where asteroids.tsv and comets.tsv are, instead of the user's own; null for those.</param>
+/// <param name="Show">The view that "Show it" opens, of the first eclipse or crossing that ends after the date: "sun-eclipse", "moon-eclipse", or the planet that passes before the Sun as seen from the body. The clock is at the date.</param>
+/// <param name="Telescope">"Telescope" on the Explore tab, or null for what the view has.</param>
 /// <param name="About">The picture is of the About window, opened over the view.</param>
 public sealed record SnapshotOptions(
     string Body,
@@ -51,14 +53,16 @@ public sealed record SnapshotOptions(
     double? DistanceKm = null,
     double? FieldOfView = null,
     string? CatalogFolder = null,
-    bool About = false)
+    bool About = false,
+    string? Show = null,
+    double? Telescope = null)
 {
     public const string Switch = "--snapshot";
 
     public const string Usage =
         "Usage: SolarSystem3D.exe --snapshot <body> <utcIso> <out.png> [--from-earth | --from-sun] [--names] [--no-globes] [--bench] [--select] " +
         "[--mission <id> [--whole-path] [--craft <id>]] [--size <width>x<height>] [--body-size <1 to 1000>] " +
-        "[--distance <km>] [--field-of-view <1 to 120 degrees>] [--catalog <folder>] [--about]";
+        "[--distance <km>] [--field-of-view <1 to 120 degrees>] [--catalog <folder>] [--about] [--show <sun-eclipse | moon-eclipse | planet>] [--telescope <1 to 2500>]";
 
     /// <summary>The window does not get smaller than this.</summary>
     private const int MinWidth = 1000, MinHeight = 640;
@@ -101,7 +105,8 @@ public sealed record SnapshotOptions(
         string? mission = null, craft = null;
         (int, int)? size = null;
         double? bodySize = null, distance = null, wide = null;
-        string? catalog = null;
+        string? catalog = null, show = null;
+        double? telescope = null;
         for (int k = 4; k < args.Count; k++)
         {
             string flag = args[k];
@@ -129,6 +134,8 @@ public sealed record SnapshotOptions(
                 case "--body-size": bodySize = ReadBodySize(Value()); break;
                 case "--distance": distance = ReadNumber(flag, Value(), double.Epsilon, 1e12, "a number of km"); break;
                 case "--field-of-view": wide = ReadNumber(flag, Value(), 1, 120, "a number of degrees from 1 to 120"); break;
+                case "--show": show = Value(); break;
+                case "--telescope": telescope = ReadNumber(flag, Value(), 1, 2500, "a number from 1 to 2500"); break;
                 case "--catalog": catalog = ReadCatalog(Value()); break;
                 default: throw new FormatException($"Unknown option \"{flag}\". {Usage}");
             }
@@ -139,7 +146,9 @@ public sealed record SnapshotOptions(
             throw new FormatException($"--mission has its own view: --from-earth and --from-sun don't go with it. {Usage}");
         if (mission is not null && (distance ?? wide) is not null)
             throw new FormatException($"--mission has its own view: --distance and --field-of-view don't go with it. {Usage}");
-        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select, mission, wholePath, size, craft, bodySize, distance, wide, catalog, about);
+        if (show is not null && (mission is not null || view != SnapshotView.Default || (distance ?? wide) is not null))
+            throw new FormatException($"--show has its own view: --mission, --from-earth, --from-sun, --distance and --field-of-view don't go with it. {Usage}");
+        return new SnapshotOptions(body, utc, output, view, names, noGlobes, bench, select, mission, wholePath, size, craft, bodySize, distance, wide, catalog, about, show, telescope);
     }
 
     private static string ReadMission(string id) =>

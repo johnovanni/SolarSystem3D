@@ -45,11 +45,13 @@ public sealed partial class MainViewModel : ObservableObject
         _store = store;
         Clock.PropertyChanged += OnClockChanged;
         Missions = new MissionsViewModel(this);
+        Sky = new SkyEventsViewModel(this);
         // Venus's map note depends on "Feature names" (GlobeSpec.CaptionFor).
         Display.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(DisplayOptions.LabelFeatures)) RefreshInfo();
             if (e.PropertyName == nameof(DisplayOptions.BodyScale)) OnPropertyChanged(nameof(BodyScaleText));
+            if (e.PropertyName == nameof(DisplayOptions.Telescope)) OnPropertyChanged(nameof(TelescopeText));
         };
     }
 
@@ -58,6 +60,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>The mission that is on, if any: its timeline, messages, automatic speed and view.</summary>
     public MissionsViewModel Missions { get; }
+
+    /// <summary>The next eclipses and planets before the Sun, for the body selected.</summary>
+    public SkyEventsViewModel Sky { get; }
+
+    /// <summary>How many times the telescope enlarges the view, as the panel says it.</summary>
+    public string TelescopeText => Times(Display.Telescope);
 
     /// <summary>How many times larger than it is a body is drawn, as the panel says it.</summary>
     public string BodyScaleText => Times(Display.BodyScale);
@@ -152,7 +160,11 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    partial void OnUseLocalTimeChanged(bool value) => RaiseTimeProperties();
+    partial void OnUseLocalTimeChanged(bool value)
+    {
+        RaiseTimeProperties();
+        Sky.Refresh();
+    }
 
     private DateTime _lastInfoRefresh;
 
@@ -294,6 +306,7 @@ public sealed partial class MainViewModel : ObservableObject
     public void RefreshInfo()
     {
         _lastInfoRefresh = DateTime.UtcNow;
+        Sky.Refresh();
         var rows = Facts();
         // The same facts about another date change in place, so that a screen reader keeps its place.
         if (rows.Select(r => r.Label).SequenceEqual(InfoRows.Select(r => r.Label)))

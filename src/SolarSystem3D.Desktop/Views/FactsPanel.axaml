@@ -2,8 +2,29 @@
              xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
              xmlns:views="clr-namespace:SolarSystem3D.Desktop.Views"
              x:Class="SolarSystem3D.Desktop.Views.FactsPanel" x:DataType="vm:MainViewModel" Width="320" FontSize="13" Foreground="{StaticResource TextBrush}" AutomationProperties.Name="Facts">
+  <UserControl.Resources>
+    <DataTemplate x:Key="SkyGroup" x:DataType="vm:SkyEventGroup">
+      <StackPanel Margin="0,4,0,6">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SkyEventRow">
+              <Grid ColumnDefinitions="62,*,Auto" Margin="0,1" IsVisible="{Binding IsVisible}">
+                <TextBlock Classes="muted" Text="{Binding When}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <Button Grid.Column="2" Content="Show it" Command="{Binding ShowCommand}" IsVisible="{Binding CanShow}" AutomationProperties.Name="{Binding ButtonName}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
   <UserControl.Styles><StyleInclude Source="/Views/Panels.axaml" /><StyleInclude Source="/Views/MissionStyles.axaml" /></UserControl.Styles>
   <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource PanelBorderBrush}" BorderThickness="1,0,0,0">
+    <DockPanel>
+    <!-- Below the rest and always in sight: the button that opened the view can be far down in the facts. -->
+    <Button x:Name="LeaveSky" DockPanel.Dock="Bottom" Classes="mission" Content="Back to the view before" Command="{Binding Sky.LeaveCommand}" IsVisible="{Binding Sky.IsShowing}" Margin="12,8" />
     <ScrollViewer x:Name="Scroll">
       <StackPanel Margin="12,8,16,12">
         <Button x:Name="BackButton" Classes="mission" Content="{Binding Missions.BackText}" Command="{Binding Missions.BackToCraftCommand}" IsVisible="{Binding Missions.CanGoBack}" Margin="0,2,0,8" />
@@ -25,10 +46,16 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          <ItemsControl x:Name="Eclipses" ItemsSource="{Binding Sky.Eclipses}" IsVisible="{Binding Sky.HasEclipses}" ItemTemplate="{StaticResource SkyGroup}" Margin="0,8,0,0" />
+          <StackPanel IsVisible="{Binding Sky.HasCrossings}">
+            <TextBlock x:Name="CrossingsTitle" Classes="title" Text="{Binding Sky.CrossingsTitle}" TextWrapping="Wrap" />
+            <ItemsControl x:Name="Crossings" ItemsSource="{Binding Sky.Crossings}" ItemTemplate="{StaticResource SkyGroup}" />
+          </StackPanel>
         </StackPanel>
         <TextBlock Classes="title" Text="Controls" Margin="0,18,0,4" />
         <TextBlock x:Name="Help" Classes="muted" TextWrapping="Wrap" LineHeight="18" />
       </StackPanel>
     </ScrollViewer>
+    </DockPanel>
   </Border>
 </UserControl>

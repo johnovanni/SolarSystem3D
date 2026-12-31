@@ -31,6 +31,8 @@ public static class Palette
     public static readonly Rgb DwarfLabel = new(205, 175, 235);
     public static readonly Rgb MoonLabel = new(175, 180, 190);
     public static readonly Rgb FeatureLabel = new(184, 196, 214);
+    /// <summary>Names over the bright Sun, when a planet before it is watched.</summary>
+    public static readonly Rgb OnTheSun = new(24, 20, 8);
     public static readonly Rgb Terminator = new(230, 195, 106);
     /// <summary>An asteroid that a mission passes, as a plain ball.</summary>
     public static readonly Rgb RockBall = new(176, 168, 158);
