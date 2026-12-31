@@ -106,6 +106,22 @@ public class SunNorthUpTests
         Assert.InRange(radius, expected - 1, expected + 1);
     }
 
+    /// <summary>The great spots of 2003 and 2024 are no missing parts, and a real picture that is cut off is found out (SS-089).</summary>
+    [Theory]
+    [MemberData(nameof(Pictures))]
+    public void GreatSpotsAreNoGaps_ACutIs(string file)
+    {
+        var (info, gray) = Load(file);
+        double radius = info.RadiusPx(ImageScale);
+        Assert.Null(SunGaps.Find(gray, Size, Size, Center, Center, radius));
+        int cut = 156;
+        Array.Clear(gray, 0, cut * Size);
+        var gaps = SunGaps.Find(gray, Size, Size, Center, Center, radius)!;
+        int middle = (int)Center;
+        Assert.True(gaps[(cut - 1) * Size + middle]);
+        Assert.False(gaps[(cut + 4) * Size + middle]);
+    }
+
     [Theory]
     [MemberData(nameof(Pictures))]
     public void LargestGroup_IsWhereNoaaPutsIt(string file)

@@ -24,6 +24,8 @@ public class SunCaptionTests
             SunCaption.Status(SunPictureStatus.Picture, SunSource.SdoHmi, clock.AddDays(2), hmi, isLate: true));
         Assert.Equal("None: the newest that Helioviewer.org has so far is of 2003-10-28",
             SunCaption.Status(SunPictureStatus.NoPictureForDate, SunSource.SdoHmi, clock.AddDays(9), hmi, isLate: true));
+        Assert.Equal("SOHO/MDI white-light picture, 2003-10-28 11:12 UTC. A part of it is missing and drawn plain. Color is for display.",
+            SunCaption.Status(SunPictureStatus.Picture, SunSource.SohoMdi, clock, mdi, isCut: true));
         Assert.Equal("None: offline", SunCaption.Status(SunPictureStatus.Offline, SunSource.SdoHmi, clock, null));
         Assert.Equal("None: the download failed", SunCaption.Status(SunPictureStatus.Failed, SunSource.SdoHmi, clock, null));
         Assert.Throws<ArgumentException>(() => SunCaption.Status(SunPictureStatus.Picture, SunSource.SdoHmi, clock, null));

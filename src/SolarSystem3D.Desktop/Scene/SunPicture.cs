@@ -24,7 +24,7 @@ internal sealed class SunPicture
     private readonly Dictionary<DateTime, SunPictureStatus> _outcomes = [];
     private readonly ConcurrentQueue<Action> _done = new();
     private DateTime? _coming;
-    private (SunPictureInfo Info, DateTime Key, bool IsLate)? _shown;
+    private (SunPictureInfo Info, DateTime Key, bool IsLate, bool IsCut)? _shown;
     private SunPictureInfo? _newest; // of an archive so far behind that its newest picture is not shown
     private bool _offline;
     private DateTime _clock;
@@ -102,13 +102,14 @@ internal sealed class SunPicture
         Task.Run(() =>
         {
             MapPicture? map = null;
-            try { map = Build(png, info, _color); }
+            bool isCut = false;
+            try { (map, isCut) = Build(png, info, _color); }
             catch (Exception x) { Debug.WriteLine($"The Sun's picture for {key:u} could not be used: {x}"); }
             _done.Enqueue(() =>
             {
                 Finish(key, map is null ? SunPictureStatus.Failed : SunPictureStatus.Picture, isLate);
                 if (map is null) return;
-                if (_policy.IsCurrent(key) && IsUsable(info, isLate)) (_shown, Picture) = ((info, key, isLate), map);
+                if (_policy.IsCurrent(key) && IsUsable(info, isLate)) (_shown, Picture) = ((info, key, isLate, isCut), map);
                 else _policy.Hidden(key);
             });
         });
@@ -134,13 +135,13 @@ internal sealed class SunPicture
             _coming is not null ? null :
             _outcomes.TryGetValue(SunPictureSources.RequestTime(_clock, now), out var o) && o != SunPictureStatus.Picture ? o :
             _offline ? SunPictureStatus.Offline : null;
-        Status = status is { } s ? SunCaption.Status(s, source, _clock, _shown?.Info ?? _newest, _shown?.IsLate ?? _newest is not null) : null;
+        Status = status is { } s ? SunCaption.Status(s, source, _clock, _shown?.Info ?? _newest, _shown?.IsLate ?? _newest is not null, _shown?.IsCut ?? false) : null;
     }
 
     // ------------------------------------------------------------------ the map
 
-    /// <summary>Takes the darker edge out of a picture, lays it on the Sun's own longitudes and latitudes as Earth saw it then, and gives it the Sun's color.</summary>
-    private static MapPicture Build(byte[] png, SunPictureInfo info, Rgb color)
+    /// <summary>Takes the darker edge out of a picture, lays it on the Sun's own longitudes and latitudes as Earth saw it then, and gives it the Sun's color. A part that never came is plain Sun.</summary>
+    private static (MapPicture Map, bool IsCut) Build(byte[] png, SunPictureInfo info, Rgb color)
     {
         using var bitmap = new Bitmap(new MemoryStream(png, writable: false));
         var (w, h) = (bitmap.PixelSize.Width, bitmap.PixelSize.Height);
@@ -148,7 +149,9 @@ internal sealed class SunPicture
         var gray = new byte[w * h];
         for (int k = 0; k < gray.Length; k++) gray[k] = pixels[4 * k + 2];
         double x = (w - 1) / 2.0, y = (h - 1) / 2.0, radius = info.RadiusPx(SunPictureService.ImageScale); // the picture was asked for with the Sun in its middle
-        var flat = SunFlattening.Flatten(gray, w, h, x, y, radius);
+        var gaps = SunGaps.Find(gray, w, h, x, y, radius);
+        var flat = SunFlattening.Flatten(gray, w, h, x, y, radius, gaps);
+        if (gaps is not null) SunGaps.Fade(flat, gaps, w, h, radius * Math.Sin(SunMapBuilder.BlendDeg * Math.PI / 180));
         var (b0, l0) = SunDisk.EarthView(info.TakenUtc, EarthMoonSystem.Earth.PositionAt(AstroTime.ToJulianDayTT(info.TakenUtc)));
         var map = SunMapBuilder.Build(flat, w, h, x, y, radius, b0, l0);
         var made = new byte[4 * map.Length];
@@ -158,6 +161,6 @@ internal sealed class SunPicture
             byte Tint(byte channel) => (byte)Math.Round(Math.Clamp(v * channel, 0, 255));
             (made[4 * k], made[4 * k + 1], made[4 * k + 2], made[4 * k + 3]) = (Tint(color.B), Tint(color.G), Tint(color.R), 255);
         }
-        return MapPicture.FromBgra(made, SunMapBuilder.MapWidth, SunMapBuilder.MapWidth / 2);
+        return (MapPicture.FromBgra(made, SunMapBuilder.MapWidth, SunMapBuilder.MapWidth / 2), gaps is not null);
     }
 }

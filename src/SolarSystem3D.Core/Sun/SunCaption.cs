@@ -10,7 +10,8 @@ public static class SunCaption
 
     /// <summary>The status line, or null while a download runs (no loading message).</summary>
     /// <param name="isLate">The archive is behind: <paramref name="info"/> is of its newest picture (<see cref="SunPictureResult.IsLate"/>).</param>
-    public static string? Status(SunPictureStatus status, SunSource source, DateTime clockUtc, SunPictureInfo? info, bool isLate = false)
+    /// <param name="isCut">A part of the picture never came (<see cref="SunGaps"/>).</param>
+    public static string? Status(SunPictureStatus status, SunSource source, DateTime clockUtc, SunPictureInfo? info, bool isLate = false, bool isCut = false)
     {
         switch (status)
         {
@@ -19,7 +20,7 @@ public static class SunCaption
                 if (info == null) throw new ArgumentException("A picture status needs the picture info.", nameof(info));
                 var which = info.Source != SunSource.None ? info.Source : source;
                 string who = which == SunSource.SdoHmi ? "SDO/HMI" : "SOHO/MDI";
-                return $"{who} white-light picture, {info.TakenUtc:yyyy-MM-dd HH:mm} UTC{(isLate ? ", the newest that Helioviewer.org has so far" : "")}. Color is for display.";
+                return $"{who} white-light picture, {info.TakenUtc:yyyy-MM-dd HH:mm} UTC{(isLate ? ", the newest that Helioviewer.org has so far" : "")}.{(isCut ? " A part of it is missing and drawn plain." : "")} Color is for display.";
             case SunPictureStatus.Offline: return "None: offline";
             case SunPictureStatus.Failed: return "None: the download failed";
             default:

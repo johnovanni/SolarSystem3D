@@ -12,7 +12,8 @@ public static class SunMapBuilder
     /// <summary>
     /// <see cref="MapWidth"/> x <see cref="MapWidth"/>/2 values, left edge -180, top +90, longitude increasing to the right
     /// (Carrington longitude wrapped to -180..180). Up to <see cref="CapDeg"/> - <see cref="BlendDeg"/> degrees from the Earth-facing
-    /// point the flattened value (bilinear); then a linear blend to 1.0 at <see cref="CapDeg"/>; 1.0 beyond.
+    /// point the flattened value (bilinear); then a linear blend to 1.0 at <see cref="CapDeg"/>; 1.0 beyond,
+    /// and where the picture has nothing (NaN).
     /// </summary>
     public static float[] Build(float[] flat, int width, int height, double cx, double cy, double radiusPx, double b0Deg, double l0Deg)
     {
@@ -43,7 +44,7 @@ public static class SunMapBuilder
     }
 
     /// <summary>Bilinear sample; pixel (x, y) has its center at integer coordinates. NaN if any of the four neighbors is NaN or outside.</summary>
-    // Samples within 75 degrees lie within about 0.966 R, so NaN neighbors should not occur when the radius is right.
+    // Samples within 75 degrees lie within about 0.966 R, so NaN neighbors should not occur when the radius is right, except in a part that never came (SunGaps).
     private static double Sample(float[] a, int w, int h, double x, double y)
     {
         int x0 = (int)Math.Floor(x), y0 = (int)Math.Floor(y);

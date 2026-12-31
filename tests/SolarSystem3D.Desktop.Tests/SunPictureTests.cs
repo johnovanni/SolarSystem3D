@@ -24,9 +24,11 @@ public class SunPictureTests
         public Func<string, HttpResponseMessage>? Instead;
         public TaskCompletionSource? Wait;
         public DateTime? Taken;
+        /// <summary>The top of the Sun never came.</summary>
+        public bool IsCut;
         /// <summary>One that keeps its pictures in a new folder.</summary>
         public SunPictureService Service(Func<DateTime> now) => new(new HttpClient(this), Path.Combine(Path.GetTempPath(), "SolarSystem3D-sun-" + Guid.NewGuid().ToString("N")), now);
-        private readonly byte[] _png = Png();
+        private readonly byte[] _png = Png(false);
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
@@ -36,10 +38,10 @@ public class SunPictureTests
             if (Wait is { } wait) await wait.Task;
             if (Instead is { } instead) return instead(url);
             var taken = Taken ?? DateTime.Parse(url[(url.IndexOf("date=") + 5)..url.IndexOf('&')], null, System.Globalization.DateTimeStyles.AdjustToUniversal);
-            return new(HttpStatusCode.OK) { Content = url.Contains("getClosestImage") ? new StringContent($$"""{"id":"1","date":"{{taken:yyyy-MM-dd HH:mm:ss}}","name":"HMI Int","scale":0.5,"rsun":1935}""") : new ByteArrayContent(_png) };
+            return new(HttpStatusCode.OK) { Content = url.Contains("getClosestImage") ? new StringContent($$"""{"id":"1","date":"{{taken:yyyy-MM-dd HH:mm:ss}}","name":"HMI Int","scale":0.5,"rsun":1935}""") : new ByteArrayContent(IsCut ? Png(true) : _png) };
         }
 
-        private static byte[] Png()
+        private static byte[] Png(bool isCut)
         {
             const int size = 1024;
             double radius = 1935 * 0.5 / SunPictureService.ImageScale, middle = (size - 1) / 2.0;
@@ -52,6 +54,7 @@ public class SunPictureTests
                     double r = Math.Sqrt((x - middle) * (x - middle) + (y - middle) * (y - middle)) / radius;
                     byte v = r >= 1 ? (byte)0 : (byte)(200 * Srgb.Encode(LimbDarkening.Relative(Math.Sqrt(1 - r * r))));
                     if (Math.Pow(x - spot.X, 2) + Math.Pow(y - spot.Y, 2) < 100) v = 20;
+                    if (isCut && y < middle - 0.75 * radius) v = 0; // well away from the spot
                     int at = 4 * (y * size + x);
                     (dots[at], dots[at + 1], dots[at + 2], dots[at + 3]) = (v, v, v, 255);
                 }
@@ -122,6 +125,19 @@ public class SunPictureTests
         Assert.InRange(quiet.B, 70, 80);
         Assert.InRange(At(SpotLatitude, l0 + SpotFromMiddle).R, 0, 80);
         Assert.InRange(At(0, l0 + 180).R, 250, 255); // the far side is plain
+    });
+
+    /// <summary>SS-089: SOHO's picture of 2008-05-17 06:43 has nothing in its top part, which was a black bite out of the Sun.</summary>
+    [Fact]
+    public void APartThatNeverCameIsPlainSun() => Screen.Run(async () =>
+    {
+        var t = new Test { Archive = { IsCut = true } };
+        await t.Settle();
+        var map = t.Sun.Picture!.Levels[0];
+        int black = 0;
+        for (int k = 0; k < map.Length; k += 4) if (map[k + 2] < 60) black++;
+        Assert.InRange(black, 100, 5000); // the spot, and no more
+        Assert.Contains("A part of it is missing", t.Sun.Status);
     });
 
     [Fact]
