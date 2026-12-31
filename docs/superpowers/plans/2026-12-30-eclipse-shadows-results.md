@@ -45,3 +45,32 @@ Shadows of Saturn's moons on its rings.
 The full run on the final code: 3,984 of 3,985 passed. The one that failed is a speed limit: preparing a picture at Saturn took 10.9 ms, over its limit of 8, right after 27 minutes of heavy work. Alone afterwards, by turns with the code from before the shadows, it took 5.2 to 7.0 ms and the old code 5.3 to 5.5. So the shadows cost Saturn a little, and it is within the limit.
 
 A globe that fills the picture, with eight shadows and rings, takes the card at most 6.6 ms, against a limit of 12.
+
+# The second part: buttons, planets before the Sun, a telescope
+
+## What is new
+- **The panels of the Earth and the Moon** name the next and the previous eclipse of the Sun and of the Moon, with "Show it". While one goes on there is a third row, "Now", and "Next" is the one after.
+- **The panel of each planet** names when each planet nearer to the Sun passes in front of it, seen from there.
+- **"Show it"** for an eclipse: an hour before its middle, 10 minutes a second, before the side where the shadow falls. For a planet before the Sun: from just above the sunny side of the planet, through the telescope, from just before the planet touches the Sun, and so fast that it takes about 40 seconds. "Back to the view before" ends it.
+- **Telescope,** a slider under Scene: up to 2,500 times. The line at the bottom says how strong it is.
+- **The Sun's photograph** has no planet in it any more while Mercury or Venus crosses (SS-086).
+
+## Checked against
+| What | Result |
+|---|---|
+| NASA's lists of eclipses, 1950 to 2050: 223 of the Sun, 145 of the Moon | all found, none too many, all of the right kind |
+| Their times | up to the end of 2049: the Sun's within 3 seconds, the Moon's within 7. In 2050: within 30 seconds |
+| JPL Horizons: the Earth from Jupiter on January 10, 2026, and from Mars on May 11, 1984 | within 2 minutes |
+| JPL Horizons, minute by minute: Venus from the Earth (June 6, 2012) and from Mars (August 19, 2030), Mars from Neptune (March 29, 2028): when and how near to the Sun's middle | within a minute for Venus, 2 minutes for Mars; how near: the same |
+
+## Choices made while building
+1. The panels of the Earth and the Moon both name the eclipses of both.
+2. Before 1950 and after 2049 the panel says "about" and gives only the date, as the places of the planets are not exact then. For Jupiter and the planets beyond it, only the month.
+3. The app looks from 1800 to 2150. If there is none it says "none until 2150".
+4. "Show it" sets Body size to 1 and switches the moons on. Both come back when you leave the view, unless you changed Body size meanwhile.
+5. While a planet is watched before the Sun, no lines, asteroids and comets are drawn: they would look like something on the Sun.
+6. The wheel then makes the telescope stronger instead of going nearer, and the view goes from the Sun to the planet.
+7. The planet is drawn where it was when its light left it, as one would really see it. Elsewhere the app shows everything at one moment.
+8. A crossing that only touches the Sun's edge counts too.
+9. The telescope goes back to 1 when another body is centered.
+10. The Moon's eclipses in the faint outer shadow alone are left out, as agreed.

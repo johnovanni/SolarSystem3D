@@ -155,6 +155,24 @@ public class EclipseFinderTests(ITestOutputHelper output)
         Assert.Equal(day, Say(c.Jd)[..10]);
     }
 
+    /// <summary>From JPL Horizons, asked on December 30, 2026 for each minute (Neptune: each 5 minutes): when the middles are nearest, how near in radii of the Sun, and when the planet touches the Sun first and last.</summary>
+    [Theory]
+    [InlineData("Earth", "Venus", "2012-06-01", "2012-06-06 01:30", 0.586, null, null)]
+    [InlineData("Mars", "Venus", "2030-08-01", "2030-08-19 23:53", 0.792, "2030-08-19 21:11", "2030-08-20 02:35")]
+    [InlineData("Neptune", "Mars", "2028-03-01", "2028-03-29 19:40", 0.896, "2028-03-29 16:30", "2028-03-29 22:55")]
+    public void TheTimesAreThoseOfJpl(string from, string body, string after, string middle, double part, string? first, string? last)
+    {
+        var c = EclipseFinder.Crossing(Body(from), Body(body), Utc(after), forward: true)!;
+        output.WriteLine($"{Say(c.FromJd)}, {Say(c.Jd)}, {Say(c.UntilJd)}");
+        double within = from == "Neptune" ? 6 : 2;
+        Assert.InRange((c.Jd - Utc(middle)) / Minute, -within, within);
+        if (first is not null) Assert.InRange((c.FromJd - Utc(first)) / Minute, -within, within);
+        if (last is not null) Assert.InRange((c.UntilJd - Utc(last)) / Minute, -within, within);
+        double seen = EclipseFinder.SeenJd(Body(from), Body(body), c.Jd);
+        Vector3d eye = Body(from).PositionAt(c.Jd), way = (Body(body).PositionAt(seen) - eye).Normalized(), sun = -1 * eye.Normalized();
+        Assert.Equal(part, (way - sun).Length / (ShadowCasters.SunKm / 149_597_870.7 / eye.Length), 0.003);
+    }
+
     /// <summary>At every fourth hour for eighty years: whenever a planet is before the Sun, the finder has a crossing then.</summary>
     [Theory]
     [InlineData("Mars", "Mercury")]
