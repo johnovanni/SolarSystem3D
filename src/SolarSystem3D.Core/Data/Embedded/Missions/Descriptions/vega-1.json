@@ -1,0 +1,148 @@
+{
+  "id": "vega-1",
+  "name": "Vega 1",
+  "group": "Mercury and Venus",
+  "operator": "USSR",
+  "launch": "1984-12-15 09:16:24",
+  "searchWords": "halley comet flyby lander balloon soviet union russia venera 1985 1986 giotto pathfinder",
+  "note": "Vega 1 and 2. Every time and figure is listed with its page in VEGA1-CREDITS.md and VEGA2-CREDITS.md, \"Event sources\". The times at Venus are those there, not of the signal on Earth.",
+  "craft": [
+    {
+      "id": "vega-1",
+      "name": "Vega 1",
+      "path": -66,
+      "source": "Past Venus JPL's orbit (TDA Progress Report 42-93), at the comet JPL's file of 1994 (NAIF archive); the rest worked out for this app",
+      "accuracy": {
+        "tracked": "Fitted by JPL to the tracking by Soviet stations and NASA's radio telescopes: good to about 4 km near Venus.",
+        "calculated": "Worked out for Vega 1 under gravity between the published dates, not tracked. On the way to Venus it may be off by up to 300,000 km. From there to the comet, a Russian file has it up to 212,000 km nearer to or farther from the Sun. At the comet it is JPL's."
+      },
+      "end": "1987-01-30 12:00:30",
+      "endNote": "The last contact with Vega 1 was on January 30, 1987. It still goes around the Sun, but where it is now is not known.",
+      "note": "The day of the last contact is published, not its hour."
+    },
+    {
+      "id": "lander",
+      "name": "Lander",
+      "inSentence": "The lander",
+      "path": -6601,
+      "source": "Worked out for this app from the published times and place, and the heights that Vega 2's lander measured (NASA PDS)",
+      "accuracy": {
+        "calculated": "Worked out from the published times and place, with the winds of Venus. The heights are those that Vega 2's lander measured, fitted to the times of this one."
+      },
+      "carriedBy": "vega-1",
+      "landing": {
+        "body": "299",
+        "latitude": 8.1,
+        "eastLongitude": 175.85,
+        "touchdown": "1985-06-11 03:02:59",
+        "place": "Rusalka Planitia",
+        "placeWord": "approximate",
+        "placeNote": "The sources differ by up to 110 km.",
+        "note": "Vega 1's lander on Venus: the place of NASA's archive of its data (PDS, vega_5001), which fits where its balloon was first tracked; NASA's history has 176.7 E. The time is the Soviet report's (NASA TM-88516), 06:08:42 Moscow time, less the 343 seconds that the signal took to Earth (VEGA1-CREDITS.md)."
+      }
+    },
+    {
+      "id": "balloon",
+      "name": "Balloon",
+      "inSentence": "The balloon",
+      "path": -6602,
+      "source": "The places found by radio telescopes on Earth (NASA PDS, archive of Lorenz, Crisp and Huber)",
+      "accuracy": {
+        "tracked": "A smooth curve through the places found by radio telescopes, one or two an hour at best. How good each is was not said.",
+        "calculated": "The last hours of balloon 1, after its last tracked place: on to the west at its mean speed until then."
+      },
+      "end": "1985-06-13 00:32:47",
+      "endNote": "The balloon's battery lasted 46 hours. What became of it after that is not known.",
+      "carriedBy": "lander",
+      "note": "Its end is half a minute after its last signal left (VEGA1-CREDITS.md)."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1984-12-15 10:46:25",
+      "message": "Vega 1, named for Venus and Halley (in Russian Venera and Gallei), lifted off at 09:16 UTC from Baikonur. The path starts 90 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "The lander separates",
+      "utc": "1985-06-09 02:00:05",
+      "message": "Two days before Venus, Vega 1 lets its lander go, with a balloon packed inside. Then it turns aside, to pass Venus and fly on to Halley's Comet.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "craft": "lander"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "1985-06-11 02:00:04",
+      "message": "The lander meets the air of Venus, 125 km up. Turn on \"Feature names\" to see the ground, as Magellan's radar mapped it.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "craft": "lander"
+    },
+    {
+      "name": "The balloon drifts",
+      "utc": "1985-06-11 02:12:45",
+      "message": "Let go 61 km up, the first balloon on another planet drifts west with the wind, some 54 km up. Twenty radio telescopes on Earth track it.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the balloon",
+      "craft": "balloon"
+    },
+    {
+      "name": "Venus",
+      "utc": "1985-06-11 02:27:42",
+      "message": "Vega 1 passes Venus about 39,100 km up. The pull of the planet bends its path toward Halley's Comet.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "Venus",
+      "body": "299"
+    },
+    {
+      "name": "Landing",
+      "utc": "1985-06-11 03:02:59",
+      "message": "The lander comes down at night. Its drill had gone off by mistake 15 minutes before, still in the air, so it brings up no soil.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "craft": "lander"
+    },
+    {
+      "name": "Last signal",
+      "utc": "1985-06-11 03:58:59",
+      "message": "After 56 minutes on the ground of Venus, at about 467 °C and 94 times the air pressure of Earth, the signal of the lander ends.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the last signal",
+      "craft": "lander"
+    },
+    {
+      "name": "The balloon's last signal",
+      "utc": "1985-06-13 00:32:17",
+      "message": "The balloon's battery is empty after 46 hours. It has drifted some 11,600 km, almost a third of the way around Venus, from night into day.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the last signal",
+      "craft": "balloon"
+    },
+    {
+      "name": "Toward the comet",
+      "utc": "1985-06-25 12:00",
+      "message": "Vega 1 fires its engine to meet Halley's Comet in March. The day is published, but not the hour or the size: about 190 m/s by its path.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the burn"
+    },
+    {
+      "name": "Halley's Comet",
+      "utc": "1986-03-06 07:20:06",
+      "message": "Vega 1 passes about 8,890 km from Halley's Comet, at 79 km/s, and takes over 500 pictures. The comet's tail is not shown.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "Halley's Comet",
+      "body": "1000036"
+    },
+    {
+      "name": "Last contact",
+      "utc": "1987-01-30 12:00",
+      "message": "Vega 1 is heard for the last time, 11 months after the comet. It goes on around the Sun.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last contact"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "magellan",
+  "name": "Magellan",
+  "group": "Mercury and Venus",
+  "operator": "NASA",
+  "launch": "1989-05-04 18:46:59",
+  "searchWords": "venus radar map aerobraking",
+  "note": "Magellan. Every date and fact is from a page that was read, listed in MAGELLAN-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "magellan",
+      "name": "Magellan",
+      "path": -18,
+      "source": "The navigation team's orbits (NASA's NAIF archive), with JPL's of 2006 for the first cycle of mapping",
+      "accuracy": {
+        "tracked": "The navigation team's orbits, and JPL's of 2006 for the first cycle of mapping. Where a forecast in the files had drifted, the orbit is left out.",
+        "predicted": "The team's last forecast, to the loss of contact. A later one differs by thousands of km, so where Magellan was in its orbit is uncertain.",
+        "calculated": "Worked out: an ellipse round the Sun from Earth to Venus, going round 1.5 times, as NASA published. No tracked path of the cruise was found."
+      },
+      "end": "1994-10-13 10:05:01",
+      "endNote": "Magellan was sent down into the air of Venus in October 1994, after four years of mapping it by radar. Most of it burned up.",
+      "note": "Its end is a second after the loss of contact at 10:05:00 UTC, so that the moment of \"The end\" is on the path, as the path ends there (MAGELLAN-CREDITS.md)."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1989-05-05 01:06:30",
+      "message": "Space Shuttle Atlantis lifted off with Magellan at 18:46 UTC on May 4. Six hours later it set Magellan free, and its booster sent it on to Venus.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "1990-08-10 17:00",
+      "message": "Magellan goes into orbit around Venus. Its first days of orbits are not drawn. Turn on \"Feature names\" to see Venus as its radar mapped it.",
+      "slowedFor": "orbit",
+      "note": "The cruise is worked out and stops 75 minutes before; the first tracked orbit is six days later. So, as for Tianwen-1, the clock does not slow: the craft is hidden, and the message says why."
+    },
+    {
+      "name": "The radar map begins",
+      "utc": "1990-09-15 12:00",
+      "message": "Magellan begins to map Venus by radar through its clouds, a strip of ground each time it passes close.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "the radar map",
+      "body": "299"
+    },
+    {
+      "name": "Aerobraking",
+      "utc": "1993-05-26 12:00",
+      "message": "Magellan dips into the air of Venus on each pass, to shrink its orbit: the first craft to round off its orbit by braking in a planet's air.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "the aerobraking",
+      "body": "299"
+    },
+    {
+      "name": "The end",
+      "utc": "1994-10-13 10:05",
+      "message": "Magellan's orbit has been lowered into the air of Venus. Contact is lost at 10:05 UTC as it passes behind Venus, and most of it burns up.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the end",
+      "body": "299"
+    }
+  ]
+}

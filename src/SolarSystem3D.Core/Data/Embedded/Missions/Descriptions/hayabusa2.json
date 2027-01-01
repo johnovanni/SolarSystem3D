@@ -1,0 +1,143 @@
+{
+  "id": "hayabusa2",
+  "name": "Hayabusa2",
+  "group": "Asteroids and comets",
+  "operator": "Japan (JAXA)",
+  "launch": "2014-12-03 04:22:04",
+  "searchWords": "asteroid ryugu sample return japan jaxa lander orbiter",
+  "note": "Hayabusa2 and MASCOT. Every date and fact is from a page that was read, listed in HAYABUSA2-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "hayabusa2",
+      "name": "Hayabusa2",
+      "path": -37,
+      "source": "JAXA, Hayabusa2 path files (NAIF archive); from September 2023 JPL Horizons",
+      "accuracy": {
+        "tracked": "Fitted by JAXA to radio tracking, and at Ryugu to the craft's laser and pictures: good to a few meters near the ground, and to 1 or 2 km at 20 km.",
+        "predicted": "JAXA's forecast of December 2026, by way of JPL.",
+        "calculated": "Nothing was published for these hours or days, so the path is worked out between the known places before and after."
+      },
+      "end": "2027-03-02 23:58",
+      "endNote": "The forecast of Hayabusa2's path ends here, in March 2027. It flies on."
+    },
+    {
+      "id": "mascot",
+      "name": "MASCOT",
+      "path": -37700,
+      "source": "DLR, MASCOT's descent and bouncing path (Scholten et al., 2019)",
+      "accuracyNote": "Its later hops, about a meter in all, are not drawn.",
+      "accuracy": {
+        "tracked": "Measured by DLR in Hayabusa2's pictures of MASCOT and its shadow. Good to about 10 cm."
+      },
+      "carriedBy": "hayabusa2",
+      "landing": {
+        "body": "20162173",
+        "latitude": -22.22,
+        "eastLongitude": 317.3,
+        "touchdown": "2018-10-03 02:14:17.1",
+        "place": "Ryugu",
+        "bodyFixedKm": [0.304035, -0.280559, -0.169007],
+        "note": "MASCOT on Ryugu: the point on the app's shape nearest to the end of DLR's measured path, 0.65 m below the shape. Its own hops later that day moved it by about a meter. tools/missions/build_hayabusa2_paths.py ends the path there (hayabusa2-reference.json, \"mascot\")."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2014-12-03 06:59",
+      "message": "Hayabusa2 lifted off from Tanegashima, Japan, at 04:22 UTC. The path shown here starts two and a half hours later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Earth",
+      "utc": "2015-12-03 10:08:07",
+      "message": "Hayabusa2 swings past Earth, about 3,090 km up, west of Hawaii. Earth's pull sends it toward the asteroid Ryugu.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth",
+      "body": "399"
+    },
+    {
+      "name": "At Ryugu",
+      "utc": "2018-06-27 00:35",
+      "message": "Hayabusa2 reaches the asteroid Ryugu, a pile of dark rocks only 900 m wide, and waits about 20 km away.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the arrival at Ryugu",
+      "body": "20162173"
+    },
+    {
+      "name": "MASCOT is released",
+      "utc": "2018-10-03 01:57:24",
+      "message": "About 40 m up, Hayabusa2 lets go of MASCOT, a German and French lander. Its little hopping robots, dropped before, are not shown.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the release",
+      "body": "20162173",
+      "craft": "mascot"
+    },
+    {
+      "name": "MASCOT comes to rest",
+      "utc": "2018-10-03 02:14:17.1",
+      "message": "After a few small bounces MASCOT lies still among the rocks. It works for 17 hours, and moves itself by three short hops.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the landing",
+      "body": "20162173",
+      "craft": "mascot"
+    },
+    {
+      "name": "First touch",
+      "utc": "2019-02-21 22:29:10",
+      "message": "Hayabusa2 touches Ryugu for a moment, shoots a bullet into the ground, catches what flies up, and climbs away.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the first touch",
+      "body": "20162173"
+    },
+    {
+      "name": "A new crater",
+      "utc": "2019-04-05 02:36",
+      "message": "Hayabusa2 has dropped a charge that shoots a lump of copper into Ryugu, and is getting out of the way. The shot digs a crater 10 m wide.",
+      "slowEitherSide": "20 minutes",
+      "slowedFor": "the crater",
+      "body": "20162173"
+    },
+    {
+      "name": "Second touch",
+      "utc": "2019-07-11 01:06:20",
+      "message": "Hayabusa2 touches Ryugu again, near the new crater, to catch some of what was dug up from below the ground.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the second touch",
+      "body": "20162173"
+    },
+    {
+      "name": "Leaving Ryugu",
+      "utc": "2019-11-13 01:05",
+      "message": "Hayabusa2 leaves Ryugu after almost a year and a half, and sets out for Earth.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the departure",
+      "body": "20162173"
+    },
+    {
+      "name": "Home",
+      "utc": "2020-12-05 17:32",
+      "message": "Hayabusa2's capsule lands in Australia with about 5 grams of Ryugu. The craft itself flies on past Earth, to more asteroids.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Home",
+      "body": "399"
+    },
+    {
+      "name": "Torifune",
+      "utc": "2026-07-05 09:30:00.31",
+      "message": "Hayabusa2 races past the asteroid Torifune at 5 km a second, only 744 m from its center. It measured the distance itself.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "Torifune",
+      "body": "20098943"
+    },
+    {
+      "name": "Last tracking",
+      "utc": "2026-12-01 00:00",
+      "message": "The last tracking in this path. Hayabusa2 flies on: the dashed path is a forecast, to March 2027.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last tracking"
+    }
+  ]
+}

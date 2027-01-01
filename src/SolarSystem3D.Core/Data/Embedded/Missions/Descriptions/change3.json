@@ -1,0 +1,82 @@
+{
+  "id": "change3",
+  "name": "Chang'e 3",
+  "group": "The Moon",
+  "operator": "China (CNSA)",
+  "launch": "2013-12-01 17:30",
+  "searchWords": "change 3 china cnsa lander rover yutu jade rabbit mare imbrium",
+  "note": "Chang'e 3. Every time and figure is listed with its page in CHANGE3-CREDITS.md; Beijing time is eight hours ahead of UTC.",
+  "craft": [
+    {
+      "id": "change3",
+      "name": "Chang'e 3",
+      "path": -33000,
+      "source": "Worked out from China's published figures",
+      "accuracy": {
+        "calculated": "Worked out from published times and orbit sizes, not tracked. Near the Moon it may be off by tens of km, on the way by hundreds. Where along its orbit Chang'e 3 was between the published moments is not known."
+      },
+      "end": "2013-12-15 13:11:17",
+      "endNote": "Chang'e 3 stays in the Sea of Rains. The clock stops here, a day after the landing.",
+      "note": "It ends here a day after the landing, when its rover had driven off: the drives are not drawn.",
+      "landing": {
+        "body": "301",
+        "latitude": 44.1214,
+        "eastLongitude": -19.5117,
+        "touchdown": "2013-12-14 13:11:17",
+        "place": "the Sea of Rains",
+        "decimals": 3,
+        "note": "Chang'e 3, in the north of the Sea of Rains: LRO's place, 44.12140 N, 19.51170 W, within 9.1 m (LROC's ANTHROPOGENIC_OBJECTS, ChangE3). Landing at 21:11:17 Beijing time, 13:11:17 UTC on December 14, 2013 (Zhang and others, 2014, p. 382)."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2013-12-01 17:30:01",
+      "message": "A Long March 3B lifted off from Xichang, China, at 17:30 UTC with Chang'e 3, named after the goddess of the Moon.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "2013-12-06 09:47",
+      "message": "Chang'e 3 fires its engine for six minutes and is caught by the Moon, into a nearly round orbit about 100 km up.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "A lower orbit",
+      "utc": "2013-12-10 13:20",
+      "message": "Over the far side, a small burn brings the lowest point of the orbit down to about 15 km.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the burn",
+      "body": "301"
+    },
+    {
+      "name": "The way down",
+      "utc": "2013-12-14 12:59:52",
+      "message": "About 15 km up, Chang'e 3 fires its engine to brake, and comes down over 11 minutes, choosing a clear spot by itself.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the way down",
+      "body": "301"
+    },
+    {
+      "name": "Landing",
+      "utc": "2013-12-14 13:11:17",
+      "message": "Chang'e 3 lands in the Sea of Rains. It is China's first landing on the Moon, and the first soft landing there since 1976.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "body": "301"
+    },
+    {
+      "name": "Yutu drives off",
+      "utc": "2013-12-14 20:35",
+      "message": "The rover Yutu, the Jade Rabbit, rolls down onto the Moon. Its drive is not drawn.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the rover",
+      "body": "301"
+    }
+  ]
+}

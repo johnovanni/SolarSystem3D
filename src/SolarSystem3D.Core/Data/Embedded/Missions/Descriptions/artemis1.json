@@ -1,0 +1,65 @@
+{
+  "id": "artemis1",
+  "name": "Artemis I",
+  "group": "The Moon",
+  "operator": "NASA",
+  "launch": "2022-11-16 06:47:44",
+  "searchWords": "orion sls moon",
+  "note": "Artemis I. Every date and fact is from a page that was read, listed in ARTEMIS1-CREDITS.md under \"Event sources\". A pass of the Moon is at the second of the path's least distance from it, and its height is the path's (tests work them out again).",
+  "craft": [
+    {
+      "id": "artemis1",
+      "name": "Artemis I",
+      "path": -1023,
+      "source": "NASA/JSC navigation, as flown (JPL Horizons)",
+      "accuracy": {
+        "tracked": "NASA's navigation team's path, as flown, fitted to the tracking. It is shown to within 1 km.",
+        "calculated": "Two of the navigation team's solutions meet here, 5 to 230 km apart. The path is worked out by gravity from the good places before and after."
+      },
+      "end": "2022-12-11 17:17:51",
+      "endNote": "Orion splashed down in the Pacific, off Baja California, at 17:40 UTC on December 11, 2022. The path ends 23 minutes before, 360 km up.",
+      "note": "Its end is the last second of its path, 360 km up, 23 minutes before the splashdown."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2022-11-16 08:46",
+      "message": "NASA's SLS rocket lifted off at 06:47 UTC with Orion, and no crew. The path starts two hours later, after the burn toward the Moon.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Past the Moon",
+      "utc": "2022-11-21 12:57:37",
+      "message": "Orion fires its engine and swings past the Moon about 130 km up, on its way into a wide orbit around it.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Farthest from Earth",
+      "utc": "2022-11-28 21:06:21",
+      "message": "In its wide orbit around the Moon, Orion is about 432,000 km from Earth's surface: farther than any craft built for people had gone.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the farthest point"
+    },
+    {
+      "name": "Past the Moon again",
+      "utc": "2022-12-05 16:43:57",
+      "message": "Orion swings past the Moon again, about 130 km up, and fires its engine for home.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Home",
+      "utc": "2022-12-11 17:17:50",
+      "message": "Orion meets Earth's air and splashes down at 17:40 UTC in the Pacific, off Baja California. The path ends here, 360 km up.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "the return",
+      "body": "399"
+    }
+  ]
+}

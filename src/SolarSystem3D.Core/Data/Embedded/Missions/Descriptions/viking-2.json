@@ -1,0 +1,110 @@
+{
+  "id": "viking-2",
+  "name": "Viking 2",
+  "group": "Mars",
+  "operator": "NASA",
+  "launch": "1975-09-09 18:39",
+  "end": "1980-04-11 12:00:30",
+  "searchWords": "orbiter lander life 1975 1976 utopia planitia",
+  "note": "Viking 1 and Viking 2: each an orbiter with a lander aboard. Every time and figure is listed with its page in VIKING1-CREDITS.md and VIKING2-CREDITS.md, \"Event sources\". A lander stands on after its last signal, but nothing flies any more after the last event: there the clock stops, as at Cassini's end.",
+  "craft": [
+    {
+      "id": "viking-2",
+      "name": "Viking 2",
+      "path": -30,
+      "source": "NASA/JPL: the tracked orbits (NAIF archive); the way there and the way down worked out from JPL's report of 1979",
+      "accuracy": {
+        "tracked": "The orbit that JPL fitted to the tracking again in 1995. Where its pieces meet, they are up to 148 km apart, and are eased together.",
+        "calculated": "Worked out from Viking 2's orbits as printed in JPL's report, or followed over some hours to the next tracked orbit, by the pull of the Sun and planets. On the way to Mars it may be off by some ten thousand km."
+      },
+      "end": "1978-07-25 10:28",
+      "endNote": "Viking 2's orbiter lost its steadying gas and was turned off on July 25, 1978. The lander worked on until April 11, 1980.",
+      "note": "Its end is that of its path."
+    },
+    {
+      "id": "lander",
+      "name": "Lander",
+      "inSentence": "The lander",
+      "path": -330,
+      "source": "NASA/JPL: the tracked orbits (NAIF archive); the way there and the way down worked out from JPL's report of 1979",
+      "accuracy": {
+        "calculated": "Worked out from JPL's reconstruction, made from the measurements of Viking 2's lander: a smooth curve through five points, from 78 km up to the ground."
+      },
+      "carriedBy": "viking-2",
+      "landing": {
+        "body": "499",
+        "latitude": 47.668,
+        "eastLongitude": 134.28,
+        "touchdown": "1976-09-03 22:37:49.87",
+        "place": "Utopia Planitia",
+        "note": "Viking 2's lander, from the same sources (Table 17; VIKING2-CREDITS.md)."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1975-09-09 19:13",
+      "message": "Viking 2, an orbiter with a lander aboard, lifted off from Cape Canaveral at 18:39 UTC. The path starts half an hour later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "1976-08-07 12:09:27",
+      "message": "After a burn of 40 minutes Mars holds Viking 2. Its first landing place looks too rough as well, and another is chosen.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "the arrival",
+      "body": "499"
+    },
+    {
+      "name": "The lander separates",
+      "utc": "1976-09-03 19:19:29",
+      "message": "The lander lets go of the orbiter. Small rockets slow it by about 156 m/s, and it falls toward Mars for three hours.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "body": "499",
+      "craft": "lander"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "1976-09-03 22:30:18.9",
+      "message": "The lander reaches the top of Mars's atmosphere, 125 km up. A heat shield, a parachute and three rocket engines slow it down.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "craft": "lander"
+    },
+    {
+      "name": "Landing",
+      "utc": "1976-09-03 22:37:49.87",
+      "message": "Viking 2 lands in Utopia Planitia, about 6,500 km from Viking 1, among more rocks. It stands tilted by 8.5 degrees.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "craft": "lander"
+    },
+    {
+      "name": "First soil",
+      "utc": "1976-09-12 12:00",
+      "message": "The arm scoops up soil to test it for life. As at Viking 1, the results do not settle whether anything lives there.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the first soil",
+      "craft": "lander"
+    },
+    {
+      "name": "The orbiter is shut down",
+      "utc": "1978-07-25 10:00",
+      "message": "The gas that steadies the orbiter has leaked away, and it is turned off after 706 orbits and almost 16,000 pictures.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the end"
+    },
+    {
+      "name": "Last contact",
+      "utc": "1980-04-11 12:00",
+      "message": "The lander's batteries fail, and the contact ends, after more than three and a half years on Mars.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last contact",
+      "craft": "lander"
+    }
+  ]
+}

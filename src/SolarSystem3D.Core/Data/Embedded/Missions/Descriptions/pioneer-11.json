@@ -1,0 +1,54 @@
+{
+  "id": "pioneer-11",
+  "name": "Pioneer 11",
+  "group": "Outer planets",
+  "operator": "NASA",
+  "launch": "1973-04-06 02:11",
+  "searchWords": "first",
+  "note": "The Pioneers. Every date and fact is from a page that was read, listed in PIONEER-CREDITS.md under \"Event sources\". A closest approach is at the minute nearest the least distance of the path from the planet's center, and the height in its message is the path's least above the flattened planet, to three figures (tests work them out again). Where NASA gives only the day, the clock goes to the middle of it.",
+  "craft": [
+    {
+      "id": "pioneer-11",
+      "name": "Pioneer 11",
+      "path": -24,
+      "source": "NASA/JPL, old Pioneer files (JPL Horizons); at Saturn, a JPL path fitted in 2010 (NAIF archive)",
+      "accuracy": {
+        "predicted": "Carried on from 1990 by calculation. The craft was heard until 1995.",
+        "oldArchive": "NASA rebuilt this path from old files for its archive, and says how they were made is not well known. Where its pieces met, they were up to 459,000 km apart."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1973-04-06 02:26",
+      "message": "Pioneer 11 lifted off from Cape Canaveral, Florida, at 02:11 UTC. The path shown here starts 14 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Jupiter",
+      "utc": "1974-12-03 05:21",
+      "message": "Pioneer 11 passes Jupiter, about 42,300 km above the cloud tops. Jupiter's gravity swings it back across the solar system, toward Saturn.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Jupiter",
+      "body": "599"
+    },
+    {
+      "name": "Saturn",
+      "utc": "1979-09-01 16:31",
+      "message": "Pioneer 11 is the first spacecraft to visit Saturn. It passes about 20,700 km above the cloud tops, and discovers a narrow ring, the F ring.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Saturn",
+      "body": "699"
+    },
+    {
+      "name": "Last contact",
+      "utc": "1995-09-30 12:00",
+      "message": "NASA has its last regular contact with Pioneer 11, from 6.6 billion km away. A few more minutes of data come in November, and then no more.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last contact"
+    }
+  ]
+}

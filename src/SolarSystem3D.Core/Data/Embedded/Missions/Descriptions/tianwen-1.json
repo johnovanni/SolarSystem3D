@@ -1,0 +1,71 @@
+{
+  "id": "tianwen-1",
+  "name": "Tianwen-1",
+  "group": "Mars",
+  "operator": "China (CNSA)",
+  "launch": "2020-07-23 04:41",
+  "searchWords": "rover lander orbiter",
+  "note": "The Mars missions that landed. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second; the landing is the published touchdown. Every date and time is from a page that was read, listed in MARS-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "tianwen-1",
+      "name": "Tianwen-1",
+      "path": -9901491,
+      "source": "Volunteers' path in JPL Horizons; later parts calculated here; descent from China's published flight data",
+      "accuracyNote": "The shape of its descent comes from China's published flight data, but it is not a measured path. The rover's drives are not drawn.",
+      "accuracy": {
+        "predicted": "Predicted from the last positions that the probe radioed. No official path from China was found.",
+        "calculated": "Worked out from one position and gravity, not tracked."
+      },
+      "accuracyWhere": {
+        "calculatedDescent": "Height and speed are read from China's published flight data; the positions are worked out from them, not tracked."
+      },
+      "landing": {
+        "body": "499",
+        "latitude": 25.066,
+        "eastLongitude": 109.925,
+        "touchdown": "2021-05-14 23:17:51",
+        "place": "Utopia Planitia",
+        "note": "The time is the published entry into the atmosphere, 23:08:54 UTC, and the published 537 seconds after it."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2020-07-23 05:59",
+      "message": "Tianwen-1 lifted off from Wenchang, China, at 04:41 UTC. The path shown here starts about 78 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Orbit around Mars",
+      "utc": "2021-02-10 11:52",
+      "message": "Tianwen-1 fires its main engine for about 15 minutes and goes into orbit around Mars. Its orbit is not drawn, so the marker disappears.",
+      "slowedFor": "orbit",
+      "note": "The burn that put it into orbit began at 11:52 UTC. The path is not drawn from 12:00 UTC, so this moment is still Flying, eight minutes before the gap, and the marker is shown on the calculated path. The message says that the orbit is not drawn. The clock does not slow for it: the craft is hidden for three months after it, so there is nothing to watch, and a slow window would take half a minute of real time and put the whole run from launch to landing over two minutes."
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "2021-05-14 23:08:54.9",
+      "message": "The Zhurong lander reaches 125 km above the ground. The shape of its descent is from China's flight data, but the path is calculated.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere"
+    },
+    {
+      "name": "Landing",
+      "utc": "2021-05-14 23:17:51",
+      "message": "The lander carrying the Zhurong rover touches down in Utopia Planitia. The marker stays there; the rover's drives are not drawn.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing"
+    },
+    {
+      "name": "Zhurong rover's last activity",
+      "utc": "2022-05-18 12:00",
+      "message": "Zhurong goes into hibernation for the Martian winter. China has not heard from the rover since, and dust may be covering its solar panels.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the rover's last activity"
+    }
+  ]
+}

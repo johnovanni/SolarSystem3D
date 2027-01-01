@@ -831,7 +831,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
         Assert.Same(cassini, m.Main);
         Assert.Equal(("Cassini", -82, null as LandingSite, null as string), (cassini.Name, cassini.NaifId, cassini.Landing, cassini.CarriedById));
         Assert.Equal(("Huygens", -150, "cassini"), (huygens.Name, huygens.NaifId, huygens.CarriedById));
-        Assert.Same(LandingSites.Huygens, huygens.Landing);
+        Assert.Equal(LandingSites.Huygens, huygens.Landing);
         Assert.Null(m.Landing); // the main craft's: Cassini does not land
         Assert.Equal("Between Adiri and Shangri-La, Titan", LandingSites.Huygens.Place); // NASA's words (CASSINI-CREDITS.md, Event sources)
 

@@ -1,0 +1,62 @@
+{
+  "id": "venera-7",
+  "name": "Venera 7",
+  "group": "Mercury and Venus",
+  "operator": "USSR",
+  "launch": "1970-08-17 05:38:22",
+  "searchWords": "lander soviet union russia 1970 first landing planet",
+  "note": "Venera 7, 9, 10, 13 and 14. Every time and figure is listed with its page in VENERA7-CREDITS.md and the others, \"Event sources\". A path starts as the craft leaves its orbit around Earth.",
+  "craft": [
+    {
+      "id": "venera-7",
+      "name": "Venera 7",
+      "path": -1907,
+      "source": "Worked out for this app from the published times and landing place: no path of it was ever published",
+      "accuracy": {
+        "calculated": "Worked out, not tracked: one fall from Earth to Venera 7's landing place, then the drag and the winds of Venus. The tear in its parachute is left out: here it lands at 12 m/s, not 17. On the way to Venus it may be off by up to 300,000 km."
+      },
+      "landing": {
+        "body": "299",
+        "latitude": -5,
+        "eastLongitude": 351,
+        "touchdown": "1970-12-15 05:34:10",
+        "place": "Near the equator",
+        "decimals": 0,
+        "placeWord": "uncertain",
+        "placeNote": "It was found from the lander's radio signal alone. The published angle of its entry would fit a place at least 1,500 km away.",
+        "note": "Venera 7 on Venus: 5 S, 351 E, and 05:34:10 (NASA, \"Beyond Earth\", 2018, p. 93). The place was found from its radio signal alone; the published angle of its entry does not lead there (VENERA7-CREDITS.md)."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1970-08-17 07:03:01",
+      "message": "Venera 7, built for the heat of Venus, lifted off at 05:38 UTC from Baikonur. The path starts as it leaves its orbit around Earth.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "1970-12-15 04:58:38",
+      "message": "Venera 7 meets the air of Venus 135 km up, on the night side. Turn on \"Feature names\" to see the ground, as Magellan's radar mapped it.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere"
+    },
+    {
+      "name": "Landing",
+      "utc": "1970-12-15 05:34:10",
+      "message": "Its parachute perhaps torn, Venera 7 hits the ground at 60 km/h. It is the first craft to send data from the ground of another planet.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing"
+    },
+    {
+      "name": "Last signal",
+      "utc": "1970-12-15 05:57:08",
+      "message": "After 23 minutes on the ground the signal ends. It was so weak that it was found only later, on the tapes: it is about 475 °C there.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the last signal"
+    }
+  ]
+}

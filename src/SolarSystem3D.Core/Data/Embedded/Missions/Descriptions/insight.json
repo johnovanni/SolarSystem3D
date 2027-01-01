@@ -1,0 +1,56 @@
+{
+  "id": "insight",
+  "name": "InSight",
+  "group": "Mars",
+  "operator": "NASA",
+  "launch": "2018-05-05 11:05",
+  "searchWords": "lander",
+  "note": "The Mars missions that landed. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second; the landing is the published touchdown. Every date and time is from a page that was read, listed in MARS-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "insight",
+      "name": "InSight",
+      "path": -189,
+      "source": "NASA/JPL, InSight path files (NAIF archive)",
+      "landing": {
+        "body": "499",
+        "latitude": 4.5024,
+        "eastLongitude": 135.6234,
+        "touchdown": "2018-11-26 19:44:52",
+        "place": "Elysium Planitia",
+        "note": "Sources: MARS-CREDITS.md."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2018-05-05 12:39",
+      "message": "InSight lifted off from Vandenberg, California, at 11:05 UTC. The path shown here starts about 94 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "2018-11-26 19:39:04.4",
+      "message": "InSight reaches the top of Mars's atmosphere, 125 km above the ground. A heat shield, parachute and rockets slow it for the landing.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere"
+    },
+    {
+      "name": "Landing",
+      "utc": "2018-11-26 19:44:52",
+      "message": "InSight lands in Elysium Planitia, a flat plain, using rockets. The marker stays at the landing place as Mars turns.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing"
+    },
+    {
+      "name": "End of mission",
+      "utc": "2022-12-21 12:00",
+      "message": "NASA ends the InSight mission. The lander had not answered two calls since its last message on December 15, so its batteries had run out.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the end of the mission"
+    }
+  ]
+}

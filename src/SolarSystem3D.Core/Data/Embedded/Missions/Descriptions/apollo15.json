@@ -1,0 +1,194 @@
+{
+  "id": "apollo15",
+  "name": "Apollo 15",
+  "group": "The Moon",
+  "operator": "NASA",
+  "launch": "1971-07-26 13:34",
+  "searchWords": "scott worden irwin hadley rille apennine endeavour falcon rover crew",
+  "note": "Apollo 15. Every time is the report's from range zero, 13:34:00 UTC; every fact is listed in APOLLO15-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "csm",
+      "name": "Endeavour",
+      "path": -915,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "tracked": "Endeavour as tracked from Earth: A. Konopliv's fit of its orbit to the tracking, kept by NAIF. The report's own places are within about 5 km of it.",
+        "calculated": "Worked out from the table of places and speeds in Apollo 15's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1971-08-08 20:45:53",
+      "endNote": "The crew of Endeavour were picked up by the USS Okinawa. The clock stops here, a day after the splashdown.",
+      "note": "Its end is a day after the splashdown.",
+      "landing": {
+        "body": "399",
+        "latitude": 26.13,
+        "eastLongitude": -158.14,
+        "touchdown": "1971-08-07 20:45:53",
+        "place": "the Pacific, north of Hawaii",
+        "isAtSea": true,
+        "note": "Where the capsule splashed down, by the mission report (Apollo 14: NASA SP-4029), and when: see the mission's CREDITS file. The path ends within 1 km of it."
+      }
+    },
+    {
+      "id": "lm",
+      "name": "Falcon",
+      "path": -915500,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 15's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1971-08-08 20:45:53",
+      "carriedBy": "csm",
+      "landing": {
+        "body": "301",
+        "latitude": 26.13239,
+        "eastLongitude": 3.6333,
+        "touchdown": "1971-07-30 22:16:29",
+        "place": "Hadley Rille",
+        "decimals": 3,
+        "note": "Apollo 15's Falcon, at Hadley Rille: LRO's place, 26.13239 N, 3.63330 E, within 1.0 m (Wagner et al. 2017; LROC's ANTHROPOGENIC_OBJECTS, A15_LM). Landing at 104:42:29 from range zero, 22:16:29 UTC on July 30, 1971 (the mission report, Table 3-I)."
+      }
+    },
+    {
+      "id": "ascent",
+      "name": "Ascent stage",
+      "inSentence": "Falcon's ascent stage",
+      "path": -915510,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 15's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1971-08-03 03:03:37",
+      "endNote": "Falcon's ascent stage struck the Moon at 03:03 UTC on August 3, 1971, 91 km west of Hadley.",
+      "carriedBy": "lm",
+      "docksWith": "csm"
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1971-07-26 13:34:01",
+      "message": "A Saturn V lifted off from Florida at 13:34 UTC with David Scott, Alfred Worden and James Irwin, and the first car for the Moon.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Toward the Moon",
+      "utc": "1971-07-26 16:24:03",
+      "message": "Over the Pacific, the third stage fires again for six minutes, and Apollo 15 leaves Earth's orbit for the Moon.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the burn",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "1971-07-29 20:05:47",
+      "message": "Behind the Moon, the engine fires for six and a half minutes, and Endeavour and Falcon are caught by the Moon.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "A lower orbit",
+      "utc": "1971-07-30 00:13:49",
+      "message": "With Falcon still docked, Endeavour lowers both craft's orbit to 18 km at its lowest, to save the lander's fuel.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the burn",
+      "body": "301"
+    },
+    {
+      "name": "Tracked",
+      "utc": "1971-07-30 01:00",
+      "message": "For most of the next two days the path is Endeavour as tracked from Earth, drawn solid, not worked out from the report's table.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the tracked days",
+      "body": "301"
+    },
+    {
+      "name": "Falcon separates",
+      "utc": "1971-07-30 18:13:16.5",
+      "message": "Falcon, with David Scott and James Irwin, separates from Endeavour, where Alfred Worden stays in orbit.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "The way down",
+      "utc": "1971-07-30 22:04:09",
+      "message": "Falcon fires its engine to brake, and comes down over 12 minutes, more steeply than the landings before it.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the way down",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "Landing",
+      "utc": "1971-07-30 22:16:29",
+      "message": "Falcon lands at Hadley Rille, below the Apennine mountains. Scott and Irwin will drive the first car on the Moon.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "Lift-off",
+      "utc": "1971-08-02 17:11:23.3",
+      "message": "After 67 hours on the Moon, Falcon's ascent stage lifts off. Its descent stage and the car stay at Hadley.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the lift-off",
+      "body": "301",
+      "craft": "ascent"
+    },
+    {
+      "name": "Docking",
+      "utc": "1971-08-02 19:10:26",
+      "message": "Falcon's ascent stage docks with Endeavour, two hours after the lift-off.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the docking",
+      "body": "301"
+    },
+    {
+      "name": "Impact on the Moon",
+      "utc": "1971-08-03 03:03:36",
+      "message": "Sent down on purpose, the empty ascent stage strikes the Moon 91 km from Hadley, for the seismometers left there.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the impact",
+      "body": "301",
+      "craft": "ascent"
+    },
+    {
+      "name": "A small satellite",
+      "utc": "1971-08-04 20:13:29",
+      "message": "Endeavour sets free a small satellite, which stays in orbit to measure the Moon's gravity and the particles around it.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the satellite",
+      "body": "301"
+    },
+    {
+      "name": "Toward home",
+      "utc": "1971-08-04 21:22:46",
+      "message": "After 74 orbits, the engine fires for over two minutes, and Apollo 15 heads home.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Into the air",
+      "utc": "1971-08-07 20:32:55",
+      "message": "Endeavour meets Earth's air at 11 km/s, and the air slows it down.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "body": "399"
+    },
+    {
+      "name": "Home",
+      "utc": "1971-08-07 20:45:53",
+      "message": "Endeavour splashes down by parachute north of Hawaii, near the USS Okinawa.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the splashdown",
+      "body": "399"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "id": "viking-1",
+  "name": "Viking 1",
+  "group": "Mars",
+  "operator": "NASA",
+  "launch": "1975-08-20 21:22",
+  "end": "1982-11-11 12:00:30",
+  "searchWords": "orbiter lander life 1975 1976 chryse planitia first landing",
+  "note": "Viking 1 and Viking 2: each an orbiter with a lander aboard. Every time and figure is listed with its page in VIKING1-CREDITS.md and VIKING2-CREDITS.md, \"Event sources\". A lander stands on after its last signal, but nothing flies any more after the last event: there the clock stops, as at Cassini's end.",
+  "craft": [
+    {
+      "id": "viking-1",
+      "name": "Viking 1",
+      "path": -27,
+      "source": "NASA/JPL: the tracked orbits (NAIF archive); the way there and the way down worked out from JPL's report of 1979",
+      "accuracy": {
+        "tracked": "The orbit that JPL fitted to the tracking again in 1995. Where its pieces meet, they are up to 45 km apart, and are eased together.",
+        "calculated": "Worked out from Viking 1's orbits as printed in JPL's report, or followed over some hours to the next tracked orbit, by the pull of the Sun and planets. On the way to Mars it may be off by some ten thousand km."
+      },
+      "end": "1980-08-07 23:58",
+      "endNote": "Viking 1's orbiter ran out of steadying gas and was shut down on August 7, 1980. The lander worked on until November 11, 1982.",
+      "gapNote": "No tracked orbit of the orbiter after December 25, 1978, was found, so it is not drawn. It works on until August 7, 1980.",
+      "note": "It worked until August 7, 1980 (NASA; the hour is not published); its tracked orbit ends in December 1978."
+    },
+    {
+      "id": "lander",
+      "name": "Lander",
+      "inSentence": "The lander",
+      "path": -327,
+      "source": "NASA/JPL: the tracked orbits (NAIF archive); the way there and the way down worked out from JPL's report of 1979",
+      "accuracy": {
+        "calculated": "Worked out from JPL's reconstruction, made from the measurements of Viking 1's lander: a smooth curve through five points, from 78 km up to the ground."
+      },
+      "carriedBy": "viking-1",
+      "landing": {
+        "body": "499",
+        "latitude": 22.269,
+        "eastLongitude": 312.049,
+        "touchdown": "1976-07-20 11:53:05.8",
+        "place": "Chryse Planitia",
+        "note": "Viking 1's lander: the place on today's grid of Mars, where the cameras of later orbiters found it (Washington University's list of landing sites), and the touchdown of JPL's reconstruction, 3 h 20 min 50.8 s after the separation (JPL Publication 78-38, Table 16; VIKING1-CREDITS.md)."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1975-08-20 21:53",
+      "message": "Viking 1, an orbiter with a lander aboard, lifted off from Cape Canaveral at 21:22 UTC. The path starts half an hour later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "1976-06-19 22:58:32",
+      "message": "After a burn of 38 minutes Mars holds Viking 1. Its pictures show that the landing place is too rough, and another is chosen.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "the arrival",
+      "body": "499"
+    },
+    {
+      "name": "The lander separates",
+      "utc": "1976-07-20 08:32:15",
+      "message": "The lander lets go of the orbiter. Small rockets slow it by about 156 m/s, and it falls toward Mars for three hours.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "body": "499",
+      "craft": "lander"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "1976-07-20 11:45:41.1",
+      "message": "The lander reaches the top of Mars's atmosphere, 125 km up. A heat shield, a parachute and three rocket engines slow it down.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "craft": "lander"
+    },
+    {
+      "name": "Landing",
+      "utc": "1976-07-20 11:53:05.8",
+      "message": "Viking 1 lands in Chryse Planitia, the first craft to work on the ground of Mars. 25 seconds later it begins its first picture.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "craft": "lander"
+    },
+    {
+      "name": "First soil",
+      "utc": "1976-07-28 12:00",
+      "message": "The arm scoops up soil to test it for life. The results could be a weak sign of life, but no organic matter is found in the soil.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the first soil",
+      "craft": "lander"
+    },
+    {
+      "name": "The orbiter is shut down",
+      "utc": "1980-08-07 12:00",
+      "message": "The gas that steadies the orbiter is used up, and it is shut down after 1,489 orbits. The lander works on.",
+      "slowedFor": "the end"
+    },
+    {
+      "name": "Last contact",
+      "utc": "1982-11-11 12:00",
+      "message": "A wrong command from Earth breaks off the contact with the lander, after more than six years on Mars.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last contact",
+      "craft": "lander"
+    }
+  ]
+}

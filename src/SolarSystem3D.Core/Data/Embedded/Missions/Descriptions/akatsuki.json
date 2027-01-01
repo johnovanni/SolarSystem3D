@@ -1,0 +1,59 @@
+{
+  "id": "akatsuki",
+  "name": "Akatsuki",
+  "group": "Mercury and Venus",
+  "operator": "Japan (JAXA)",
+  "launch": "2010-05-20 21:58:22",
+  "searchWords": "venus climate orbiter vco planet-c ikaros",
+  "note": "Akatsuki. Every date and fact is from a page that was read, listed in AKATSUKI-CREDITS.md under \"Event sources\". The first try is at the second of the path's least distance from Venus, and its height is the path's.",
+  "craft": [
+    {
+      "id": "akatsuki",
+      "name": "Akatsuki",
+      "path": -5,
+      "source": "The ISAS, JAXA and JPL navigation team's reconstruction, to April 2024, and JAXA's forecast (JPL Horizons)",
+      "accuracy": {
+        "tracked": "The navigation team's reconstruction (JAXA and JPL), fitted to the tracking. Where its solutions meet they are up to 118 km apart, and they are joined.",
+        "predicted": "JAXA's preliminary solution and forecast, made after contact was lost in April 2024.",
+        "calculated": "The night it went into orbit: three of the team's solutions meet within three hours, up to 118 km apart, and the path is bent to join them."
+      },
+      "end": "2025-07-30 20:58",
+      "endNote": "JAXA lost contact with Akatsuki in April 2024 and ended the mission on September 18, 2025. The path ends with JAXA's forecast, in July 2025.",
+      "note": "Its end is where the path ends: Horizons' file jumps 456 million km on 2025-07-30 at 22:40 UTC (AKATSUKI-CREDITS.md)."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2010-05-21 00:52:30",
+      "message": "Akatsuki lifted off from Tanegashima, Japan, at 21:58 UTC on May 20, with the solar sail IKAROS. The path starts three hours later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "The first try",
+      "utc": "2010-12-07 00:00:11",
+      "message": "Akatsuki fires its engine at 23:49 UTC to go into orbit, but a valve fails and the burn stops early. It passes Venus about 550 km up.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Venus",
+      "body": "299"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "2015-12-06 23:51",
+      "message": "Five years later, at its second try, Akatsuki fires its small thrusters for 20 minutes and goes into orbit: Japan's first at Venus.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Venus",
+      "body": "299"
+    },
+    {
+      "name": "Contact is lost",
+      "utc": "2024-04-26 12:00",
+      "message": "Akatsuki can no longer point well, and it stops answering. From here its path is JAXA's forecast. JAXA ends the mission in 2025.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the loss of contact",
+      "body": "299"
+    }
+  ]
+}

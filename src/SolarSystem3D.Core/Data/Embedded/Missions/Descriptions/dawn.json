@@ -1,0 +1,98 @@
+{
+  "id": "dawn",
+  "name": "Dawn",
+  "group": "Asteroids and comets",
+  "operator": "NASA",
+  "launch": "2007-09-27 11:34",
+  "searchWords": "asteroid vesta ceres ion dwarf planet orbiter",
+  "note": "Dawn. Every date and fact is from a page that was read, listed in DAWN-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "dawn",
+      "name": "Dawn",
+      "path": -203,
+      "source": "NASA/JPL, Dawn's final reconstruction (JPL Horizons)",
+      "accuracy": {
+        "tracked": "JPL's final reconstruction from radio tracking. The app keeps every orbit, within about 100 m of it.",
+        "predicted": "JPL's prediction from the last tracking. What the craft did to itself after its last signal is not known."
+      },
+      "end": "2043-10-27 23:58",
+      "endNote": "JPL's prediction for Dawn ends here, in October 2043. It may stay in orbit around Ceres much longer.",
+      "note": "Its end is the last whole second of JPL's path."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2007-09-27 12:40",
+      "message": "Dawn lifted off from Cape Canaveral, Florida, at 11:34 UTC. The path starts an hour later. Its ion engines push weakly, but for years.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Mars",
+      "utc": "2009-02-18 00:27:58",
+      "message": "Dawn swings past Mars, about 550 km up. The pull of Mars sends it on toward the asteroid belt.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Mars",
+      "body": "499"
+    },
+    {
+      "name": "At Vesta",
+      "utc": "2011-07-16 04:47",
+      "message": "Vesta's gravity catches Dawn. Vesta is about 520 km wide, and has a huge old crater around its south pole.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the arrival at Vesta",
+      "body": "20000004"
+    },
+    {
+      "name": "Low over Vesta",
+      "utc": "2011-12-12 12:00",
+      "message": "Dawn circles Vesta every 4.4 hours, about 210 km up, and takes pictures for nearly five months.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the lowest orbit",
+      "body": "20000004"
+    },
+    {
+      "name": "Leaving Vesta",
+      "utc": "2012-09-05 06:26",
+      "message": "Dawn leaves Vesta for Ceres. No craft had gone into orbit around one world beyond Earth and then set out for another.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the departure",
+      "body": "20000004"
+    },
+    {
+      "name": "At Ceres",
+      "utc": "2015-03-06 12:39",
+      "message": "Ceres catches Dawn, 61,000 km away. Ceres is the nearest dwarf planet, 940 km wide, and no craft had been to any before.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the arrival at Ceres",
+      "body": "20000001"
+    },
+    {
+      "name": "Low over Ceres",
+      "utc": "2015-12-13 12:00",
+      "message": "Dawn circles Ceres every 5.4 hours, 385 km up. Turn on \"Feature names\" to find Occator: its bright spots are salt, left by water from below.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the low orbit",
+      "body": "20000001"
+    },
+    {
+      "name": "The last orbits",
+      "utc": "2018-06-09 12:00",
+      "message": "Dawn's last orbits are long and narrow. Once in 27 hours it passes only some 35 km above the ground.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the last orbits",
+      "body": "20000001"
+    },
+    {
+      "name": "Dawn falls silent",
+      "utc": "2018-10-31 12:00",
+      "message": "Out of fuel for turning, Dawn can no longer point at Earth. It stays in orbit around Ceres for decades.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the last signal",
+      "body": "20000001"
+    }
+  ]
+}

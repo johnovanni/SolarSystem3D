@@ -1,0 +1,161 @@
+{
+  "id": "change6",
+  "name": "Chang'e 6",
+  "group": "The Moon",
+  "operator": "China (CNSA)",
+  "launch": "2024-05-03 09:27:29",
+  "searchWords": "change 6 china cnsa sample return lander ascender orbiter capsule far side apollo basin south pole-aitken queqiao",
+  "note": "Chang'e 6. Every time and figure is listed with its page in CHANGE6-CREDITS.md; Beijing time is eight hours ahead of UTC. When it braked into its lower orbits was not published, so those burns are drawn, at times of our own, and are no events.",
+  "craft": [
+    {
+      "id": "main",
+      "name": "Chang'e 6",
+      "path": -36000,
+      "source": "Worked out from China's published figures",
+      "accuracy": {
+        "calculated": "Worked out from published times and orbit sizes, not tracked. Near the Moon it may be off by tens of km, on the way by hundreds. Where along its orbit Chang'e 6 was between the published moments is not known. Much of what Chang'e 6 did was not published, and is drawn as Chang'e 5 did it, or as fits what was."
+      },
+      "end": "2024-06-26 06:07",
+      "endNote": "The capsule was flown to Beijing and opened there. The clock stops here, a day after the landing.",
+      "landing": {
+        "body": "399",
+        "latitude": 42.14747,
+        "eastLongitude": 111.439,
+        "touchdown": "2024-06-25 06:07",
+        "place": "Siziwang Banner, Inner Mongolia",
+        "isPublished": false,
+        "isPlaceKnown": false,
+        "note": "Chang'e 6's return capsule: only \"Siziwang Banner, Inner Mongolia\" was published, so it is shown where Chang'e 5's came down, in the same Banner. Landing at 14:07 Beijing time, 06:07 UTC on June 25, 2024 (CNSA)."
+      }
+    },
+    {
+      "id": "lander",
+      "name": "Lander",
+      "inSentence": "Chang'e 6's lander",
+      "path": -36001,
+      "source": "Worked out from China's published figures",
+      "accuracy": {
+        "calculated": "Worked out from published times and orbit sizes, not tracked. Near the Moon it may be off by tens of km, on the way by hundreds. Where along its orbit Chang'e 6 was between the published moments is not known. Much of what Chang'e 6 did was not published, and is drawn as Chang'e 5 did it, or as fits what was."
+      },
+      "end": "2024-06-26 06:07",
+      "carriedBy": "main",
+      "landing": {
+        "body": "301",
+        "latitude": -41.6383,
+        "eastLongitude": -153.9857,
+        "touchdown": "2024-06-01 22:23:16",
+        "place": "the Apollo basin, on the far side",
+        "decimals": 3,
+        "note": "Chang'e 6's lander, in the south of the Apollo basin on the far side: LRO's place, 41.6383 S, 206.0143 E, within 30 m, 5,252 m below the Moon's mean radius (LROC, 2024-06-14). Landing at 22:23:16 UTC on June 1, 2024 (Wikipedia for the second; CNSA has 06:23 Beijing time on June 2)."
+      }
+    },
+    {
+      "id": "ascent",
+      "name": "Ascent stage",
+      "inSentence": "Chang'e 6's ascent stage",
+      "path": -36002,
+      "source": "Worked out from China's published figures",
+      "accuracy": {
+        "calculated": "Worked out from published times and orbit sizes, not tracked. Near the Moon it may be off by tens of km, on the way by hundreds. Where along its orbit Chang'e 6 was between the published moments is not known. Much of what Chang'e 6 did was not published, and is drawn as Chang'e 5 did it, or as fits what was."
+      },
+      "end": "2024-06-06 06:48",
+      "endNote": "The plan was to let the ascent stage go and bring it down on the Moon. When and where was not published, so its path ends at the docking.",
+      "carriedBy": "lander",
+      "docksWith": "main"
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2024-05-03 09:27:30",
+      "message": "A Long March 5 lifted off from Wenchang at 09:27 UTC with Chang'e 6, to fetch the first samples from the Moon's far side.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "2024-05-08 02:12",
+      "message": "Chang'e 6 ends its first braking burn, caught by the Moon in a long orbit of 12 hours, against the Moon's own turn.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "The lander separates",
+      "utc": "2024-05-30 08:38:01",
+      "message": "The lander, with the ascent stage on top, separates from the orbiter, which carries the return capsule.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "body": "301",
+      "craft": "lander"
+    },
+    {
+      "name": "The way down",
+      "utc": "2024-06-01 22:09",
+      "message": "Low over the far side, the lander fires its engine to brake and come down. The relay satellite Queqiao-2 passes on its signals.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the way down",
+      "body": "301",
+      "craft": "lander"
+    },
+    {
+      "name": "Landing",
+      "utc": "2024-06-01 22:23:16",
+      "message": "The lander comes down in the south of the Apollo basin, on the far side. For two days it drills and scoops up samples.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "body": "301",
+      "craft": "lander"
+    },
+    {
+      "name": "Lift-off",
+      "utc": "2024-06-03 23:38:11",
+      "message": "The ascent stage lifts off with the samples: the first lift-off ever from the far side of the Moon.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the lift-off",
+      "body": "301",
+      "craft": "ascent"
+    },
+    {
+      "name": "Docking",
+      "utc": "2024-06-06 06:47:59",
+      "message": "The orbiter reaches the ascent stage and docks with it. Half an hour later the samples are in the return capsule.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the docking",
+      "body": "301"
+    },
+    {
+      "name": "Toward home",
+      "utc": "2024-06-20 16:00",
+      "message": "After 13 days of waiting in orbit for the right moment, the orbiter fires its engines a second time, and leaves the Moon for Earth.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "The capsule is let go",
+      "utc": "2024-06-25 05:21",
+      "message": "The orbiter lets go of the capsule, about 5,000 km above the South Atlantic. The view stays with the capsule.",
+      "slowEitherSide": "20 minutes",
+      "slowedFor": "the release",
+      "body": "399"
+    },
+    {
+      "name": "Into the air",
+      "utc": "2024-06-25 05:41",
+      "message": "The capsule meets the air at about 11 km/s, skips off it once like a stone on water, and then falls in for good.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "body": "399"
+    },
+    {
+      "name": "Home",
+      "utc": "2024-06-25 06:07",
+      "message": "The capsule lands in Siziwang Banner, Inner Mongolia, with 1,935 grams of the Moon's far side, the first ever brought to Earth.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "the return",
+      "body": "399"
+    }
+  ]
+}

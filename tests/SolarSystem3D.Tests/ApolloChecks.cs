@@ -64,7 +64,7 @@ internal static class ApolloChecks
     /// <summary>The lander ends within 1 km of its landing site, at its touchdown, and is on the ground from then to the mission's end.</summary>
     public static void LandsAtItsSite(Mission m, MissionCraft lander, LandingSite site, ITestOutputHelper output)
     {
-        Assert.Same(site, lander.Landing);
+        Assert.Equal(site, lander.Landing);
         var track = PathData.Default.Track(lander.NaifId);
         Assert.Equal(AstroTime.ToJulianDayTT(site.TouchdownUtc), track.EndJd, 1.0 / 86_400);
         double km = (From(lander, "301", track.EndJd) - site.FromCenterAt(track.EndJd) * AuKm).Length;

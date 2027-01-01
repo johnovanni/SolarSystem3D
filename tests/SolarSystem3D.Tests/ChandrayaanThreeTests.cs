@@ -24,7 +24,7 @@ public class ChandrayaanThreeTests(ITestOutputHelper output)
     public void VikramLandsWithinAKilometerOfItsSite()
     {
         var site = LandingSites.Vikram;
-        Assert.Same(site, M.Main.Landing);
+        Assert.Equal(site, M.Main.Landing);
         Assert.Equal("301", site.BodyId);
         Assert.DoesNotContain(site, LandingSites.All); // those are the Mars landers
         var track = Vikram.Track;

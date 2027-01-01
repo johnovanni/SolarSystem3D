@@ -1,0 +1,177 @@
+{
+  "id": "apollo17",
+  "name": "Apollo 17",
+  "group": "The Moon",
+  "operator": "NASA",
+  "launch": "1972-12-07 05:33",
+  "searchWords": "cernan evans schmitt taurus littrow america challenger rover crew last",
+  "note": "Apollo 17. Every time is the report's (JSC-07904) from range zero, 05:33:00 UTC; every fact is listed in APOLLO17-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "csm",
+      "name": "America",
+      "path": -917,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 17's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1972-12-20 19:24:59",
+      "endNote": "The crew of America were picked up by the USS Ticonderoga. The clock stops here, a day after the splashdown.",
+      "note": "Its end is a day after the splashdown.",
+      "landing": {
+        "body": "399",
+        "latitude": -17.88,
+        "eastLongitude": -166.11,
+        "touchdown": "1972-12-19 19:24:59",
+        "place": "the Pacific, southeast of American Samoa",
+        "isAtSea": true,
+        "note": "Where the capsule splashed down, by the mission report (Apollo 14: NASA SP-4029), and when: see the mission's CREDITS file. The path ends within 1 km of it."
+      }
+    },
+    {
+      "id": "lm",
+      "name": "Challenger",
+      "path": -917500,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 17's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1972-12-20 19:24:59",
+      "carriedBy": "csm",
+      "landing": {
+        "body": "301",
+        "latitude": 20.1911,
+        "eastLongitude": 30.7723,
+        "touchdown": "1972-12-11 19:54:57",
+        "place": "Taurus-Littrow",
+        "decimals": 3,
+        "note": "Apollo 17's Challenger, in the valley of Taurus-Littrow: LRO's place, 20.19110 N, 30.77230 E, within 3.5 m (Wagner et al. 2017; LROC's ANTHROPOGENIC_OBJECTS, A17_LM). Landing at 110:21:57 from range zero, 19:54:57 UTC on December 11, 1972 (the mission report, Table 3-I)."
+      }
+    },
+    {
+      "id": "ascent",
+      "name": "Ascent stage",
+      "inSentence": "Challenger's ascent stage",
+      "path": -917510,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 17's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1972-12-15 06:50:21",
+      "endNote": "Challenger's ascent stage struck the Moon at 06:50 UTC on December 15, 1972, about 10 km from the landing site.",
+      "carriedBy": "lm",
+      "docksWith": "csm"
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1972-12-07 05:33:01",
+      "message": "A Saturn V lifted off from Florida at night, at 05:33 UTC, with Eugene Cernan, Ronald Evans and Harrison Schmitt: the last Apollo to the Moon.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Toward the Moon",
+      "utc": "1972-12-07 08:45:37",
+      "message": "Over the Caribbean Sea, the third stage fires again for six minutes, and Apollo 17 leaves Earth's orbit for the Moon.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the burn",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "1972-12-10 19:47:23",
+      "message": "Behind the Moon, the engine fires for six and a half minutes, and America and Challenger are caught by the Moon.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "A lower orbit",
+      "utc": "1972-12-11 00:04:37",
+      "message": "With Challenger still docked, America lowers both craft's orbit to 27 km at its lowest, to save the lander's fuel.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the burn",
+      "body": "301"
+    },
+    {
+      "name": "Challenger separates",
+      "utc": "1972-12-11 17:20:56.5",
+      "message": "Challenger, with Eugene Cernan and Harrison Schmitt, separates from America, where Ronald Evans stays in orbit.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "The way down",
+      "utc": "1972-12-11 19:42:53",
+      "message": "Challenger fires its engine to brake, and comes down over 12 minutes into the valley of Taurus-Littrow.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the way down",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "Landing",
+      "utc": "1972-12-11 19:54:57",
+      "message": "Challenger lands in the valley of Taurus-Littrow. Schmitt, a geologist, is the first scientist on the Moon.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "Lift-off",
+      "utc": "1972-12-14 22:54:37.1",
+      "message": "After 75 hours on the Moon, Challenger's ascent stage lifts off. Its descent stage stays at Taurus-Littrow.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the lift-off",
+      "body": "301",
+      "craft": "ascent"
+    },
+    {
+      "name": "Docking",
+      "utc": "1972-12-15 01:10:15",
+      "message": "Challenger's ascent stage docks with America, two hours after the lift-off.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the docking",
+      "body": "301"
+    },
+    {
+      "name": "Impact on the Moon",
+      "utc": "1972-12-15 06:50:20",
+      "message": "Sent down on purpose, the empty ascent stage strikes the Moon 10 km away, for the instruments left there.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the impact",
+      "body": "301",
+      "craft": "ascent"
+    },
+    {
+      "name": "Toward home",
+      "utc": "1972-12-16 23:35:09",
+      "message": "After 75 orbits, the engine fires for nearly two and a half minutes, and Apollo 17 heads home.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Into the air",
+      "utc": "1972-12-19 19:11:38",
+      "message": "America meets Earth's air at 11 km/s, and the air slows it down.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "body": "399"
+    },
+    {
+      "name": "Home",
+      "utc": "1972-12-19 19:24:59",
+      "message": "America splashes down by parachute in the Pacific, near the USS Ticonderoga.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the splashdown",
+      "body": "399"
+    }
+  ]
+}

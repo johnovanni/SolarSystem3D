@@ -1,0 +1,60 @@
+{
+  "id": "pioneer-10",
+  "name": "Pioneer 10",
+  "group": "Outer planets",
+  "operator": "NASA",
+  "launch": "1972-03-03 01:49",
+  "searchWords": "first",
+  "note": "The Pioneers. Every date and fact is from a page that was read, listed in PIONEER-CREDITS.md under \"Event sources\". A closest approach is at the minute nearest the least distance of the path from the planet's center, and the height in its message is the path's least above the flattened planet, to three figures (tests work them out again). Where NASA gives only the day, the clock goes to the middle of it.",
+  "craft": [
+    {
+      "id": "pioneer-10",
+      "name": "Pioneer 10",
+      "path": -23,
+      "source": "NASA/JPL, old Pioneer files (JPL Horizons)",
+      "accuracy": {
+        "predicted": "Carried on from 1990 by calculation. The craft was heard until 2003.",
+        "oldArchive": "NASA rebuilt this path from old files for its archive, and says how they were made is not well known. Where its pieces met, they were up to 127,000 km apart."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1972-03-03 02:05",
+      "message": "Pioneer 10 lifted off from Cape Canaveral, Florida, at 01:49 UTC. The path shown here starts 15 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Through the asteroid belt",
+      "utc": "1973-02-15 12:00",
+      "message": "Pioneer 10 comes out of the asteroid belt unharmed, after seven months in it. It is the first spacecraft to cross the belt.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the asteroid belt"
+    },
+    {
+      "name": "Jupiter",
+      "utc": "1973-12-04 02:25",
+      "message": "Pioneer 10 is the first spacecraft to visit Jupiter. It passes about 132,000 km above the cloud tops.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Jupiter",
+      "body": "599"
+    },
+    {
+      "name": "Beyond Neptune",
+      "utc": "1983-06-13 12:00",
+      "message": "Pioneer 10 crosses the orbit of Neptune, then the outermost planet. It is the first spacecraft to go beyond all the planets.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "Neptune's orbit"
+    },
+    {
+      "name": "Last signal",
+      "utc": "2003-01-23 12:00",
+      "message": "Pioneer 10's last, faint signal reaches Earth from 12.2 billion km away, after more than 11 hours. The craft was designed to last 21 months.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last signal"
+    }
+  ]
+}

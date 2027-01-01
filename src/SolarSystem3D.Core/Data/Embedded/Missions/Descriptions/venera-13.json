@@ -1,0 +1,68 @@
+{
+  "id": "venera-13",
+  "name": "Venera 13",
+  "group": "Mercury and Venus",
+  "operator": "USSR",
+  "launch": "1981-10-30 06:04",
+  "searchWords": "lander soviet union russia 1982 color picture photo drill sound microphone",
+  "note": "Venera 7, 9, 10, 13 and 14. Every time and figure is listed with its page in VENERA7-CREDITS.md and the others, \"Event sources\". A path starts as the craft leaves its orbit around Earth.",
+  "craft": [
+    {
+      "id": "venera-13",
+      "name": "Venera 13",
+      "path": -1913,
+      "source": "Worked out for this app from the published times and landing place: no path of it was ever published",
+      "accuracy": {
+        "calculated": "Worked out, not tracked: one fall from Earth to Venera 13's landing place, then the drag and the winds of Venus. On the way to Venus it may be off by up to 300,000 km."
+      },
+      "landing": {
+        "body": "299",
+        "latitude": -7.55,
+        "eastLongitude": 303.69,
+        "touchdown": "1982-03-01 03:57:21",
+        "place": "East of Phoebe Regio",
+        "placeWord": "approximate",
+        "placeNote": "It is known to about 150 km.",
+        "note": "Venera 13 on Venus: place and time from \"Beyond Earth\", p. 157. The time is probably that of the signal on Earth, 3.7 minutes later than at Venus."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1981-10-30 07:34:01",
+      "message": "Venera 13 lifted off at 06:04 UTC from Baikonur, with a drill, microphones and color cameras. The path starts about 90 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "The lander separates",
+      "utc": "1982-02-27 02:57:21",
+      "message": "Two days before Venus the lander is let go. Its mother ship, not drawn here, flies past Venus and passes the lander's signals on to Earth.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "1982-03-01 02:57:21",
+      "message": "The lander meets the air of Venus, 125 km up. Turn on \"Feature names\" to see the ground, as Magellan's radar mapped it.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere"
+    },
+    {
+      "name": "Landing",
+      "utc": "1982-03-01 03:57:21",
+      "message": "Venera 13 lands and sends the first color pictures from the ground of Venus. It drills up a sample, and its microphones hear the wind.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing"
+    },
+    {
+      "name": "Last signal",
+      "utc": "1982-03-01 06:04:21",
+      "message": "Built to last 32 minutes in the heat of Venus, about 460 °C, Venera 13 has worked for 127 minutes when its signal ends.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the last signal"
+    }
+  ]
+}

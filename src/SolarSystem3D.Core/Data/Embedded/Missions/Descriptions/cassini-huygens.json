@@ -1,0 +1,212 @@
+{
+  "id": "cassini-huygens",
+  "name": "Cassini–Huygens",
+  "group": "Outer planets",
+  "operator": "NASA, ESA and Italy (ASI)",
+  "launch": "1997-10-15 08:43",
+  "searchWords": "titan probe lander saturn enceladus rings esa europe italy",
+  "note": "Cassini and Huygens. Every date, time, distance and place is from a page that was read, listed in CASSINI-CREDITS.md under \"Event sources\". A closest approach is at the minute nearest the least height of Cassini's path above the body's IAU shape, and the height in its message is that of the path (tests work them out again), to three figures: where a published figure differs, the credits say why.",
+  "craft": [
+    {
+      "id": "cassini",
+      "name": "Cassini",
+      "path": -82,
+      "source": "NASA/JPL, Cassini path files (NAIF archive) to Saturn, then JPL Horizons",
+      "end": "2017-09-15 10:32",
+      "endNote": "Cassini burned up in Saturn's atmosphere on September 15, 2017, so that it could never land on a moon that might have life.",
+      "note": "Its end is its last signal, where its path ends (CASSINI-CREDITS.md)."
+    },
+    {
+      "id": "huygens",
+      "name": "Huygens",
+      "path": -150,
+      "source": "NASA/JPL, Huygens path file (NAIF archive); entry and descent from the Huygens team (NASA's Planetary Data System)",
+      "accuracyNote": "The coast is fitted to Cassini's radio tracking and to pictures of the probe. The descent is the Huygens team's 2007 reconstruction; its own notes say its heights do not quite match the probe's radar. The landing place, on today's map of Titan (2011), is known to about 10 km.",
+      "carriedBy": "cassini",
+      "landing": {
+        "body": "606",
+        "latitude": -10.573,
+        "eastLongitude": 167.665,
+        "touchdown": "2005-01-14 11:38:10.769",
+        "place": "Between Adiri and Shangri-La, Titan",
+        "decimals": 3,
+        "note": "Huygens on Titan: the place published in 2011 on today's map of Titan, planetocentric, on AstroCore's rotation of Titan (IAU 2009/2015), and the touchdown of the European team's reconstruction of the descent. tools/missions/build_cassini_paths.py ends the path here (cassini-reference.json, \"landing\"). The place is in NASA's words: \"on the boundary between the bright region called Adiri and the dark one called Shangri-la\", spelled as on the IAU's map of Titan, where the app's \"Feature names\" take theirs from."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1997-10-15 09:27",
+      "message": "Cassini, carrying the Huygens probe, lifted off from Cape Canaveral, Florida, at 08:43 UTC. The path shown here starts 43 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Venus",
+      "utc": "1998-04-26 13:45",
+      "message": "Cassini passes Venus, about 284 km above the surface. Venus's gravity speeds it up on its long way to Saturn.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Venus",
+      "body": "299"
+    },
+    {
+      "name": "Venus again",
+      "utc": "1999-06-24 20:30",
+      "message": "Cassini passes Venus a second time, about 603 km above the surface, and gains more speed.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Venus",
+      "body": "299"
+    },
+    {
+      "name": "Earth",
+      "utc": "1999-08-18 03:28",
+      "message": "Cassini swings past Earth, about 1,171 km up. Earth's gravity sends it on toward Jupiter.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth",
+      "body": "399"
+    },
+    {
+      "name": "Jupiter",
+      "utc": "2000-12-30 10:04",
+      "message": "Cassini passes Jupiter, about 9.7 million km from the cloud tops. Jupiter's gravity bends its path toward Saturn.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Jupiter",
+      "body": "599"
+    },
+    {
+      "name": "Phoebe",
+      "utc": "2004-06-11 19:34",
+      "message": "Cassini passes Phoebe, a small, dark outer moon of Saturn, about 2,080 km above the surface.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Phoebe",
+      "body": "609"
+    },
+    {
+      "name": "Arrival at Saturn",
+      "utc": "2004-07-01 02:38",
+      "message": "Cassini crosses the rings and fires its engine to slow into orbit, about 20,500 km above Saturn's cloud tops.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Saturn",
+      "body": "699"
+    },
+    {
+      "name": "Titan",
+      "utc": "2004-10-26 15:30",
+      "message": "Cassini passes Titan, about 1,174 km above the surface: its first close look at Saturn's largest moon.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Titan",
+      "body": "606"
+    },
+    {
+      "name": "Separation",
+      "utc": "2004-12-25 02:00",
+      "message": "The Huygens probe, built by ESA, separates from Cassini. It coasts toward Titan for 20 days.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "body": "699",
+      "craft": "huygens"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "2005-01-14 09:05:52.5",
+      "message": "Huygens enters Titan's atmosphere about 1,250 km up, at 6 km/s. Its heat shield slows it.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "body": "606",
+      "craft": "huygens"
+    },
+    {
+      "name": "Parachute",
+      "utc": "2005-01-14 09:10:21",
+      "message": "Huygens' first parachute opens about 155 km up, and its heat shield falls away. The descent to the ground takes two and a half hours.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the parachute",
+      "body": "606",
+      "craft": "huygens"
+    },
+    {
+      "name": "Landing",
+      "utc": "2005-01-14 11:38:10.769",
+      "message": "Huygens lands on Titan, between Adiri and Shangri-La. Turn on \"Feature names\" to see Titan's ground in infrared light instead of its haze.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "craft": "huygens"
+    },
+    {
+      "name": "Last data",
+      "utc": "2005-01-14 12:50:24",
+      "message": "Cassini stops hearing Huygens 72 minutes after the landing, as it moves out of the probe's radio beam.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the last data",
+      "craft": "huygens"
+    },
+    {
+      "name": "Enceladus",
+      "utc": "2005-07-14 19:55",
+      "message": "Cassini passes Enceladus, about 166 km above the surface, and finds water vapor and ice rising from cracks near its south pole.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Enceladus",
+      "body": "602"
+    },
+    {
+      "name": "Lakes on Titan",
+      "utc": "2006-07-22 00:25",
+      "message": "Cassini passes Titan, about 950 km up. Its radar finds lakes near the north pole, most likely of methane or a mix of methane and ethane.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Titan",
+      "body": "606"
+    },
+    {
+      "name": "Equinox",
+      "utc": "2009-08-11 12:00",
+      "message": "Equinox at Saturn: sunlight strikes the rings edge-on, so they almost vanish, and anything standing up from them casts long shadows.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the equinox",
+      "body": "699",
+      "note": "NASA gives the day only, so the clock goes to the middle of it. By the app's Saturn and its IAU pole the Sun crosses the equator at 00:46 UTC that day (a test works it out), but a hundredth of a degree in the pole moves that by a day."
+    },
+    {
+      "name": "Photo of Earth",
+      "utc": "2013-07-19 21:27",
+      "message": "From Saturn's shadow, Cassini photographs Earth, 1.44 billion km away, as a pale blue dot. People on Earth were asked to wave.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the photo of Earth",
+      "body": "699",
+      "note": "NASA's start of the 15 minutes in which Cassini took the Earth part of its mosaic."
+    },
+    {
+      "name": "Through the plume",
+      "utc": "2015-10-28 15:23",
+      "message": "Cassini dives through the plume of Enceladus, 49 km above its south polar region: its deepest pass through the spray.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Enceladus",
+      "body": "602"
+    },
+    {
+      "name": "Last Titan pass",
+      "utc": "2017-04-22 06:08",
+      "message": "Cassini passes Titan for the last time, about 980 km up. Titan's gravity bends its orbit to pass inside Saturn's rings.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Titan",
+      "body": "606"
+    },
+    {
+      "name": "First dive inside the rings",
+      "utc": "2017-04-26 09:03",
+      "message": "Cassini makes its first dive through the gap between Saturn and its rings, about 2,950 km above the cloud tops.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "the first dive",
+      "body": "699"
+    },
+    {
+      "name": "The end",
+      "utc": "2017-09-15 10:31",
+      "message": "Cassini plunges into Saturn's atmosphere and burns up. Its last signal, sent at 10:32 UTC, reaches Earth 83 minutes later.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the end",
+      "body": "699"
+    }
+  ]
+}

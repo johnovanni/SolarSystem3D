@@ -1,0 +1,90 @@
+{
+  "id": "apollo8",
+  "name": "Apollo 8",
+  "group": "The Moon",
+  "operator": "NASA",
+  "launch": "1968-12-21 12:51",
+  "searchWords": "borman lovell anders earthrise christmas crew",
+  "note": "Apollo 8. Every time is the report's (MSC-PA-R-69-1) from range zero, 12:51:00 UTC; every fact is listed in APOLLO8-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "apollo8",
+      "name": "Apollo 8",
+      "path": -908,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 8's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1968-12-28 15:51:42",
+      "endNote": "The crew of Apollo 8 were picked up by the USS Yorktown. The clock stops here, a day after the splashdown.",
+      "note": "Its end is a day after the splashdown. That was 147:00:42 after range zero (the report's Table 3-I).",
+      "landing": {
+        "body": "399",
+        "latitude": 8.125,
+        "eastLongitude": -165.02,
+        "touchdown": "1968-12-27 15:51:42",
+        "place": "the Pacific, southwest of Hawaii",
+        "isAtSea": true,
+        "note": "Where the capsule splashed down, by the mission report (Apollo 14: NASA SP-4029), and when: see the mission's CREDITS file. The path ends within 1 km of it."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1968-12-21 12:51:01",
+      "message": "A Saturn V lifted off from Florida at 12:51 UTC with Frank Borman, Jim Lovell and Bill Anders: the first people to go to the Moon.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Toward the Moon",
+      "utc": "1968-12-21 15:41:37",
+      "message": "Over the Pacific, the third stage fires again for five minutes, and Apollo 8 leaves Earth's orbit for the Moon.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the burn",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "1968-12-24 09:59:20",
+      "message": "Behind the Moon, out of touch with Earth, Apollo 8 fires its engine for four minutes and goes into an orbit of about 306 by 111 km.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Earthrise",
+      "utc": "1968-12-24 16:37:19",
+      "message": "On their fourth orbit the crew see Earth rise over the Moon's edge, and Bill Anders takes the photograph \"Earthrise\".",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "Earthrise",
+      "body": "301"
+    },
+    {
+      "name": "Toward home",
+      "utc": "1968-12-25 06:10:17",
+      "message": "After ten orbits, behind the Moon again, the engine fires for three minutes, and Apollo 8 heads home.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Into the air",
+      "utc": "1968-12-27 15:37:13",
+      "message": "Apollo 8 meets Earth's air at 11 km/s, and the air slows it down.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "body": "399"
+    },
+    {
+      "name": "Home",
+      "utc": "1968-12-27 15:51:42",
+      "message": "Apollo 8 splashes down by parachute in the Pacific, near the USS Yorktown.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the splashdown",
+      "body": "399"
+    }
+  ]
+}

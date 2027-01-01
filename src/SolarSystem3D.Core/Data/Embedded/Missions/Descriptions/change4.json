@@ -1,0 +1,82 @@
+{
+  "id": "change4",
+  "name": "Chang'e 4",
+  "group": "The Moon",
+  "operator": "China (CNSA)",
+  "launch": "2018-12-07 18:23",
+  "searchWords": "change 4 china cnsa lander rover yutu jade rabbit far side von karman queqiao south pole-aitken",
+  "note": "Chang'e 4. Every time and figure is listed with its page in CHANGE4-CREDITS.md; Beijing time is eight hours ahead of UTC.",
+  "craft": [
+    {
+      "id": "change4",
+      "name": "Chang'e 4",
+      "path": -34000,
+      "source": "Worked out from China's published figures",
+      "accuracy": {
+        "calculated": "Worked out from published times and orbit sizes, not tracked. Near the Moon it may be off by tens of km, on the way by hundreds. Where along its orbit Chang'e 4 was between the published moments is not known."
+      },
+      "end": "2019-01-04 02:26",
+      "endNote": "Chang'e 4 stays in Von Kármán. The clock stops here, a day after the landing.",
+      "note": "It ends here a day after the landing, when its rover had driven off: the drives are not drawn.",
+      "landing": {
+        "body": "301",
+        "latitude": -45.4562,
+        "eastLongitude": 177.5886,
+        "touchdown": "2019-01-03 02:26",
+        "place": "the crater Von Kármán, on the far side",
+        "decimals": 3,
+        "note": "Chang'e 4, in the crater Von Kármán on the far side: LRO's place, 45.45620 S, 177.58860 E, within 10 m (LROC's ANTHROPOGENIC_OBJECTS, ChangE4). Landing at 10:26 Beijing time, 02:26 UTC on January 3, 2019 (Zhang and others, 2019, p. 1425); the second is not published."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2018-12-07 18:23:01",
+      "message": "A Long March 3B lifted off from Xichang, China, at 18:23 UTC with Chang'e 4, bound for the side of the Moon that never faces Earth.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "2018-12-12 08:39",
+      "message": "About 130 km above the Moon, Chang'e 4 fires its engine for six minutes and is caught, into an orbit about 100 km up.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "A lower orbit",
+      "utc": "2018-12-30 00:53",
+      "message": "After 18 days in orbit, Chang'e 4 brings the lowest point of its orbit down to about 15 km, over the far side.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the burn",
+      "body": "301"
+    },
+    {
+      "name": "The way down",
+      "utc": "2019-01-03 02:14:35",
+      "message": "Behind the Moon, Chang'e 4 fires its engine to brake. The relay craft Queqiao passes its signals on to Earth.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the way down",
+      "body": "301"
+    },
+    {
+      "name": "Landing",
+      "utc": "2019-01-03 02:26",
+      "message": "Chang'e 4 lands in the crater Von Kármán. It is the first landing ever on the far side of the Moon.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "body": "301"
+    },
+    {
+      "name": "Yutu-2 drives off",
+      "utc": "2019-01-03 14:22",
+      "message": "The rover Yutu-2 rolls down onto the far side of the Moon. Its drive is not drawn.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the rover",
+      "body": "301"
+    }
+  ]
+}

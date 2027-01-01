@@ -1026,7 +1026,7 @@ public class MissionsViewModelTests(ITestOutputHelper output)
     [Fact]
     public void EveryLanderStopsAfterItsLandingAndStartedLaterDoesNot()
     {
-        foreach (var m in MissionCatalog.All.Where(m => m.Landing is not null))
+        foreach (var m in MissionCatalog.All.Where(m => m.LandsFarFromHome()))
         {
             var (vm, missions, _, _) = Open();
             missions.StartCommand.Execute(m);

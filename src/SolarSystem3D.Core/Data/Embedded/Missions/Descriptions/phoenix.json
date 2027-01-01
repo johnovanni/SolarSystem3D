@@ -1,0 +1,56 @@
+{
+  "id": "phoenix",
+  "name": "Phoenix",
+  "group": "Mars",
+  "operator": "NASA",
+  "launch": "2007-08-04 09:26:34",
+  "searchWords": "lander",
+  "note": "The Mars missions that landed. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second; the landing is the published touchdown. Every date and time is from a page that was read, listed in MARS-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "path": -84,
+      "source": "NASA/JPL, Phoenix path files (NAIF archive)",
+      "landing": {
+        "body": "499",
+        "latitude": 68.2184,
+        "eastLongitude": 234.2487,
+        "touchdown": "2008-05-25 23:38:24",
+        "place": "Green Valley, Vastitas Borealis",
+        "note": "Sources: MARS-CREDITS.md."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2007-08-04 10:47",
+      "message": "Phoenix lifted off from Cape Canaveral, Florida, at 09:26 UTC. The path shown here starts about 80 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "2008-05-25 23:31:13.1",
+      "message": "Phoenix reaches the top of Mars's atmosphere, 125 km above the ground. A heat shield, parachute and rockets slow it for the landing.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere"
+    },
+    {
+      "name": "Landing",
+      "utc": "2008-05-25 23:38:24",
+      "message": "Phoenix lands in Green Valley on Vastitas Borealis, in the far north, using rockets. The marker stays at the landing place.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing"
+    },
+    {
+      "name": "Last message",
+      "utc": "2008-11-02 12:00",
+      "message": "Phoenix sends its last message, after more than five months on Mars. Summer is ending there, and the Sun is too low to charge it.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last message"
+    }
+  ]
+}

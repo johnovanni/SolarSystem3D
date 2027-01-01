@@ -46,6 +46,9 @@ public sealed record Mission(
     /// </summary>
     public IReadOnlyDictionary<PathLabel, string>? AccuracyOf { get; init; }
 
+    /// <summary>Its own sentences for a part of its path that the label does not tell apart. Null for nearly every craft. The main craft's.</summary>
+    public AccuracyWhere? AccuracyWhere { get; init; }
+
     /// <summary>
     /// Where the clock stops. The craft is shown on its path, and then at its landing place, until this date; after it nothing is shown.
     /// It is the end of the app's precise planets.
@@ -54,12 +57,12 @@ public sealed record Mission(
 
     /// <summary>
     /// Its spacecraft. The first is the main one, which the view follows at the start. Unless given, one craft made from <see cref="Id"/>,
-    /// <see cref="Name"/>, <see cref="NaifId"/>, <see cref="Landing"/>, <see cref="Source"/>, <see cref="AccuracyNote"/>, <see cref="AccuracyOf"/> and <see cref="EndUtc"/>.
+    /// <see cref="Name"/>, <see cref="NaifId"/>, <see cref="Landing"/>, <see cref="Source"/>, <see cref="AccuracyNote"/>, <see cref="AccuracyOf"/>, <see cref="AccuracyWhere"/> and <see cref="EndUtc"/>.
     /// </summary>
     public IReadOnlyList<MissionCraft> Craft
     {
         // Made when asked, so that it always matches the properties it is made from, also after "with".
-        get => _craft ?? [new MissionCraft(Id, Name, NaifId) { Landing = Landing, Source = Source, AccuracyNote = AccuracyNote, AccuracyOf = AccuracyOf, EndUtc = EndUtc }];
+        get => _craft ?? [new MissionCraft(Id, Name, NaifId) { Landing = Landing, Source = Source, AccuracyNote = AccuracyNote, AccuracyOf = AccuracyOf, AccuracyWhere = AccuracyWhere, EndUtc = EndUtc }];
         init => _craft = value is { Count: > 0 } ? value : throw new ArgumentException("A mission has at least one craft.", nameof(value));
     }
     private readonly IReadOnlyList<MissionCraft>? _craft;

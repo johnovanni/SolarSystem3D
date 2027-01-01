@@ -1,0 +1,198 @@
+{
+  "id": "galileo",
+  "name": "Galileo",
+  "group": "Outer planets",
+  "operator": "NASA",
+  "launch": "1989-10-18 16:53",
+  "searchWords": "first asteroid probe orbiter io europa ganymede callisto dactyl shoemaker-levy",
+  "note": "Galileo and its probe. Every date and fact is from a page that was read, listed in GALILEO-CREDITS.md under \"Event sources\". A closest approach is at the second when the path is nearest the body's center. The minute would not do: the passes are so low and fast that the height in the facts would not be the one in the message. That height is the path's own, to three figures (tests work it out again). It can differ from a published one by some km, as the moons' radii are newer here: the credits say where.",
+  "craft": [
+    {
+      "id": "galileo",
+      "name": "Galileo",
+      "path": -77,
+      "source": "NASA/JPL, Galileo path files (NAIF archive)",
+      "accuracy": {
+        "predicted": "The navigation team's forecast for the last eight days, carried on from its path fitted to tracking until September 13, 2003."
+      },
+      "end": "2003-09-21 18:57",
+      "endNote": "Galileo burned up in Jupiter on September 21, 2003, so that it could never hit Europa, which may have an ocean under its ice.",
+      "note": "Its end is in Jupiter, where its path ends (GALILEO-CREDITS.md)."
+    },
+    {
+      "id": "galileo-probe",
+      "name": "Galileo probe",
+      "inSentence": "The probe",
+      "inTimeline": "Probe",
+      "path": -344,
+      "source": "NASA/JPL, Galileo probe path file (NAIF archive); entry and fall from the probe's own data (NASA's Planetary Data System)",
+      "accuracy": {
+        "tracked": "Fitted to radio tracking until the entry. In the fall, the height is from the probe's own sensors, and the place over Jupiter is worked out from its tracked entry and the winds that its signal showed."
+      },
+      "end": "1995-12-07 23:06:13.654",
+      "endNote": "The Galileo probe sent data for about an hour as it sank into Jupiter, until heat and pressure silenced it.",
+      "carriedBy": "galileo",
+      "landing": {
+        "body": "599",
+        "latitude": 6.41,
+        "eastLongitude": 357.88,
+        "touchdown": "1995-12-07 23:06:13.654",
+        "place": "Jupiter's air",
+        "hasGround": false,
+        "note": "Galileo's probe in Jupiter at its last data, 133 km below the 1-bar level, where tools/missions/build_galileo_paths.py ends its path (galileo-reference.json, \"probe\"). Jupiter has no ground there or anywhere. The place is planetocentric, on Jupiter's System III."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1989-10-19 01:29",
+      "message": "The Space Shuttle Atlantis lifted off with Galileo from Florida on October 18, at 16:53 UTC. The path shown here starts 8.6 hours later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Venus",
+      "utc": "1990-02-10 05:58:48",
+      "message": "Galileo passes Venus, about 16,100 km above the surface. Venus's gravity speeds it up, the first of three pushes on its way to Jupiter.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Venus",
+      "body": "299"
+    },
+    {
+      "name": "Earth",
+      "utc": "1990-12-08 20:34:34",
+      "message": "Galileo swings past Earth, about 960 km up, and gains speed. It will be back in two years.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth",
+      "body": "399"
+    },
+    {
+      "name": "Gaspra",
+      "utc": "1991-10-29 22:36:46",
+      "message": "Galileo is the first spacecraft to visit an asteroid. It passes about 1,600 km from the center of Gaspra, an uneven rock about 18 km long.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "Gaspra",
+      "body": "20000951"
+    },
+    {
+      "name": "Earth again",
+      "utc": "1992-12-08 15:09:25",
+      "message": "Galileo passes Earth a second time, about 303 km up. Now it is fast enough to reach Jupiter.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth",
+      "body": "399"
+    },
+    {
+      "name": "Ida",
+      "utc": "1993-08-28 16:52:05",
+      "message": "Galileo passes about 2,390 km from the center of Ida. Its pictures show a tiny moon, Dactyl, the first known of an asteroid (not drawn here).",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "Ida",
+      "body": "20000243"
+    },
+    {
+      "name": "Comet hits Jupiter",
+      "utc": "1994-07-22 07:36",
+      "message": "From 238 million km away, Galileo sees the last piece of Comet Shoemaker–Levy 9 hit Jupiter, on the side turned away from Earth.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the comet",
+      "body": "599",
+      "note": "By Galileo's clock, as every event. NASA's time for its first picture, 08:06:10, is as seen from Earth: the light took 43.4 minutes from Jupiter to Earth, and 13.2 to Galileo."
+    },
+    {
+      "name": "Release",
+      "utc": "1995-07-13 05:30:01.4",
+      "message": "The probe separates from Galileo, about 81.5 million km from Jupiter. It coasts to Jupiter for five months.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the release",
+      "body": "599",
+      "craft": "galileo-probe",
+      "note": "The first tenth of a second on the probe's own path."
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "1995-12-07 22:04:44",
+      "message": "The probe hits Jupiter's air about 450 km above the cloud tops, at 47 km/s. Its heat shield slows it, at up to 228 times the pull of gravity on Earth.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "body": "599",
+      "craft": "galileo-probe"
+    },
+    {
+      "name": "Parachute",
+      "utc": "1995-12-07 22:07:30",
+      "message": "The probe's parachute opens, 53 seconds late, about 23 km above the cloud tops. It sinks into Jupiter and radios what it measures to Galileo.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the parachute",
+      "body": "599",
+      "craft": "galileo-probe"
+    },
+    {
+      "name": "Last data",
+      "utc": "1995-12-07 23:06:09",
+      "message": "The probe falls silent about 132 km below the cloud tops, at 22 times the pressure of the air on Earth's ground. It is night there by now.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the last data",
+      "body": "599",
+      "craft": "galileo-probe"
+    },
+    {
+      "name": "Arrival at Jupiter",
+      "utc": "1995-12-08 00:27",
+      "message": "Galileo fires its main engine for 49 minutes, nearly 7 hours after passing Io. It is the first spacecraft to go into orbit around Jupiter.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the burn into orbit",
+      "body": "599"
+    },
+    {
+      "name": "Ganymede",
+      "utc": "1996-06-27 06:29:07",
+      "message": "Galileo passes Ganymede, about 838 km above the surface, and finds that it has a magnetic field of its own: the first moon known to have one.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Ganymede",
+      "body": "503"
+    },
+    {
+      "name": "Europa",
+      "utc": "2000-01-03 17:59:43",
+      "message": "Galileo passes Europa, about 356 km above the surface. The magnetic field it measures there is a strong sign of a salty ocean under the ice.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Europa",
+      "body": "502"
+    },
+    {
+      "name": "Callisto",
+      "utc": "2001-05-25 11:23:58",
+      "message": "Galileo passes Callisto, about 131 km above the surface, its closest pass of this moon. Callisto's gravity turns it toward Io.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Callisto",
+      "body": "504"
+    },
+    {
+      "name": "Io",
+      "utc": "2002-01-17 14:08:28",
+      "message": "Galileo passes Io about 103 km above the surface, its closest pass. It had just gone into standby and missed its planned observations.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Io",
+      "body": "501"
+    },
+    {
+      "name": "Amalthea",
+      "utc": "2002-11-05 06:18:40",
+      "message": "Galileo passes little Amalthea, about 169 km above the surface. The moon's weak pull on it suggests that Amalthea is a loose pile of rubble.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Amalthea",
+      "body": "505"
+    },
+    {
+      "name": "The end",
+      "utc": "2003-09-21 18:56",
+      "message": "Galileo falls into Jupiter and burns up at 18:57 UTC. It was sent there so that it could never hit Europa, which may have an ocean under its ice.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the end",
+      "body": "599"
+    }
+  ]
+}

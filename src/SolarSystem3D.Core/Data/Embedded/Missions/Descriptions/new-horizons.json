@@ -1,0 +1,70 @@
+{
+  "id": "new-horizons",
+  "name": "New Horizons",
+  "group": "Outer planets",
+  "operator": "NASA",
+  "launch": "2006-01-19 19:00",
+  "searchWords": "first kuiper belt ultima thule",
+  "note": "New Horizons. Every date and fact is from a page that was read, listed in NEWHORIZONS-CREDITS.md under \"Event sources\". A closest approach is at the minute nearest the least distance of the path from the body's center, and its distance is the path's, to three figures at most (tests work them out again).",
+  "craft": [
+    {
+      "id": "new-horizons",
+      "name": "New Horizons",
+      "path": -98,
+      "source": "NASA path files (Planetary Data System) to January 2024, then JPL Horizons",
+      "accuracy": {
+        "predicted": "JPL's forecast, carried on from the last tracking used for this path, on July 20, 2026."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2006-01-19 19:51",
+      "message": "New Horizons lifted off from Cape Canaveral, Florida, at 19:00 UTC. No craft had left Earth so fast. The path shown here starts 50 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Jupiter",
+      "utc": "2007-02-28 05:44",
+      "message": "New Horizons passes Jupiter, about 2.3 million km from its center. Jupiter's gravity speeds it up and saves three years on the way to Pluto.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Jupiter",
+      "body": "599"
+    },
+    {
+      "name": "Pluto",
+      "utc": "2015-07-14 11:48",
+      "message": "New Horizons, the first spacecraft at Pluto, passes about 12,500 km above the surface. Half of Pluto's bright heart is a plain of nitrogen ice.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Pluto",
+      "body": "999"
+    },
+    {
+      "name": "Charon",
+      "utc": "2015-07-14 12:02",
+      "message": "New Horizons passes Pluto's big moon Charon, about 28,800 km above the surface. Charon is half as wide as Pluto, with a reddish north pole.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Charon",
+      "body": "901"
+    },
+    {
+      "name": "Arrokoth",
+      "utc": "2019-01-01 05:33",
+      "message": "New Horizons passes about 3,540 km from the center of Arrokoth, the farthest world seen up close. It is really two joined lobes, not a ball.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "Arrokoth",
+      "body": "20486958"
+    },
+    {
+      "name": "Forecast begins",
+      "utc": "2026-07-20 19:11",
+      "message": "The tracking used for this path ends here, 9.7 billion km from the Sun. New Horizons flies on, and from now on the path is JPL's forecast.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the start of the forecast",
+      "note": "The first whole minute after the last tracking that JPL used for this path, 19:10:46 UTC."
+    }
+  ]
+}

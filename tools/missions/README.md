@@ -313,7 +313,7 @@ tools/missions/.cache/venv/Scripts/python tools/missions/build_juno_paths.py fet
 ```
 
 **Juno still flies,** and JPL adds an orbit to its path about every 33 days. `fetch` asks Horizons how far the tracking reaches, and stops when that has changed: the top of the script lists
-everything to change then, in the tool, in `MissionCatalog.cs` and in the documents.
+everything to change then, in the tool, in the mission's file (`src/SolarSystem3D.Core/Data/Embedded/Missions/Descriptions`) and in the documents.
 
 - **fetch** also downloads NASA's two lists of Juno's passes and the labels of the solutions (105 small text files, into `.cache/juno-kernels`; it stops if one is not the one this tool was written
   for). From JPL Horizons it asks for each solution by itself: every hour in cruise, 5 minutes near Earth, 10 minutes at Jupiter, and 20 seconds where that is not enough. The moons come every
@@ -404,7 +404,7 @@ It makes `hayabusa2.paths`: Hayabusa2 (-37) from 2 hours 37 minutes after the la
 Ryugu and Torifune are. The path is solid to 2026-12-01, but for some holes at Ryugu.
 
 **Hayabusa2 still flies.** Horizons adds its tracking, and its last day is in the notes on -37. To go on from there, change `TRACKED_TO` and `HORIZONS_TO`, remove `craft-after-2023` from the cache, and change the
-event "Last tracking", `Hayabusa2End` and the sentences in `MissionCatalog.cs`.
+event "Last tracking", the end and the sentences in `Descriptions/hayabusa2.json`.
 
 - **At Ryugu** JAXA has five kinds of files, and none covers all of it. `stay` puts them together: the home file; the laser's, which is better near the ground and covers the descents; the optical navigation's; where
   the craft was when it took its pictures, for the two touches; and the approach. Where the laser and the home file differ by 10 km and more, on a few days, the laser counts. Short parts are left out, and the steps
@@ -430,7 +430,7 @@ and Apophis are. `fetch` downloads 1.1 GB. The files' checksums are in `osirisre
 
 - **A chain of 37 solutions** of the navigation team to 2023, each used until the next begins, and never after its own last tracking, which is in its name. After that seven newer ones, by the spans of tracking in
   their labels. Between the last tracking of one and the first of the next, and after October 19, 2026, the path is a forecast and dashed.
-- **The craft still flies.** When a newer solution appears in NAIF's `ORX/kernels/spk`, add it to `NEWER`, and change the event "Last tracking" and the sentences in `MissionCatalog.cs`.
+- **The craft still flies.** When a newer solution appears in NAIF's `ORX/kernels/spk`, add it to `NEWER`, and change the event "Last tracking" and the sentences in `Descriptions/osiris-rex.json`.
 - **The capsule** is the first craft in the app that lands on Earth. Its fall is NASA's simulation. The app's Earth is smooth, at sea level, so the last 5.5 minutes are moved down by 1.3 km.
 - **Apophis** comes in three series, with steps of 10 minutes around its pass of Earth in 2029, which bends its way within hours.
 

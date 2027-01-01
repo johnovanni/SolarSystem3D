@@ -1,0 +1,176 @@
+{
+  "id": "change5",
+  "name": "Chang'e 5",
+  "group": "The Moon",
+  "operator": "China (CNSA)",
+  "launch": "2020-11-23 20:30:12",
+  "searchWords": "change 5 china cnsa sample return lander ascender orbiter capsule rumker oceanus procellarum",
+  "note": "Chang'e 5. Every time and figure is listed with its page in CHANGE5-CREDITS.md; Beijing time is eight hours ahead of UTC.",
+  "craft": [
+    {
+      "id": "main",
+      "name": "Chang'e 5",
+      "path": -35000,
+      "source": "Worked out from China's published figures",
+      "accuracy": {
+        "calculated": "Worked out from published times and orbit sizes, not tracked. Near the Moon it may be off by tens of km, on the way by hundreds. Where along its orbit Chang'e 5 was between the published moments is not known."
+      },
+      "end": "2020-12-17 17:59",
+      "endNote": "The capsule was flown to Beijing and opened there. The clock stops here, a day after the landing.",
+      "landing": {
+        "body": "399",
+        "latitude": 42.14747,
+        "eastLongitude": 111.439,
+        "touchdown": "2020-12-16 17:59",
+        "place": "Siziwang Banner, Inner Mongolia",
+        "note": "Chang'e 5's return capsule, in Siziwang Banner, Inner Mongolia: 42.339 N on a map, 111.439 E (Yang and others, 2021, p. 748), which is 42.14747 from Earth's center. Landing at 01:59 Beijing time, 17:59 UTC on December 16, 2020 (CNSA); the paper has 02:00."
+      }
+    },
+    {
+      "id": "lander",
+      "name": "Lander",
+      "inSentence": "Chang'e 5's lander",
+      "path": -35001,
+      "source": "Worked out from China's published figures",
+      "accuracy": {
+        "calculated": "Worked out from published times and orbit sizes, not tracked. Near the Moon it may be off by tens of km, on the way by hundreds. Where along its orbit Chang'e 5 was between the published moments is not known."
+      },
+      "end": "2020-12-17 17:59",
+      "carriedBy": "main",
+      "landing": {
+        "body": "301",
+        "latitude": 43.0576,
+        "eastLongitude": -51.9161,
+        "touchdown": "2020-12-01 15:11:21",
+        "place": "the Ocean of Storms, near Mons Rümker",
+        "decimals": 3,
+        "note": "Chang'e 5's lander, in the north of the Ocean of Storms: LRO's place, 43.05760 N, 51.91610 W, within 10 m (LROC's ANTHROPOGENIC_OBJECTS, ChangE5). Landing at 23:11:21 Beijing time, 15:11:21 UTC on December 1, 2020 (Yang and others, 2021, p. 748)."
+      }
+    },
+    {
+      "id": "ascent",
+      "name": "Ascent stage",
+      "inSentence": "Chang'e 5's ascent stage",
+      "path": -35002,
+      "source": "Worked out from China's published figures",
+      "accuracy": {
+        "calculated": "Worked out from published times and orbit sizes, not tracked. Near the Moon it may be off by tens of km, on the way by hundreds. Where along its orbit Chang'e 5 was between the published moments is not known."
+      },
+      "end": "2020-12-07 23:30",
+      "endNote": "Chang'e 5's ascent stage struck the Moon at about 23:30 UTC on December 7, 2020, near 30 degrees south, 0 degrees east.",
+      "carriedBy": "lander",
+      "docksWith": "main"
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2020-11-23 20:30:13",
+      "message": "A Long March 5 lifted off from Wenchang, on the island of Hainan, at 20:30 UTC with Chang'e 5, to bring back pieces of the Moon.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "2020-11-28 12:58",
+      "message": "About 400 km above the Moon, Chang'e 5 fires its engine for 17 minutes and is caught, into a long orbit of eight hours.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "A lower orbit",
+      "utc": "2020-11-29 12:23",
+      "message": "At the low point of its third long orbit, Chang'e 5 brakes again, into a round orbit about 200 km up.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the burn",
+      "body": "301"
+    },
+    {
+      "name": "The lander separates",
+      "utc": "2020-11-29 20:40",
+      "message": "The lander, with the ascent stage on top, separates from the orbiter, which carries the return capsule.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "body": "301",
+      "craft": "lander"
+    },
+    {
+      "name": "The way down",
+      "utc": "2020-12-01 14:57",
+      "message": "About 18 km up, the lander fires its engine to brake, and comes down over 14 minutes.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the way down",
+      "body": "301",
+      "craft": "lander"
+    },
+    {
+      "name": "Landing",
+      "utc": "2020-12-01 15:11:21",
+      "message": "The lander comes down in the Ocean of Storms, near Mons Rümker. It will drill and scoop up samples for 19 hours.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "body": "301",
+      "craft": "lander"
+    },
+    {
+      "name": "Lift-off",
+      "utc": "2020-12-03 15:10:21",
+      "message": "The ascent stage lifts off with the samples. It is China's first lift-off from another world.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the lift-off",
+      "body": "301",
+      "craft": "ascent"
+    },
+    {
+      "name": "Docking",
+      "utc": "2020-12-05 21:42",
+      "message": "The orbiter reaches the ascent stage and docks with it, the first docking at the Moon with nobody aboard, and takes over the samples.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the docking",
+      "body": "301"
+    },
+    {
+      "name": "Impact on the Moon",
+      "utc": "2020-12-07 23:29:59",
+      "message": "Its work done, the empty ascent stage is sent down to strike the Moon, so that it does not stay in orbit as litter.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the impact",
+      "body": "301",
+      "craft": "ascent"
+    },
+    {
+      "name": "Toward home",
+      "utc": "2020-12-13 01:51",
+      "message": "A day after a first burn, the orbiter fires its engines for 22 minutes more, and leaves the Moon for Earth.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "The capsule is let go",
+      "utc": "2020-12-16 17:13:16",
+      "message": "The orbiter lets go of the capsule, about 5,000 km above Earth, and turns aside to miss Earth. The view stays with the capsule.",
+      "slowEitherSide": "20 minutes",
+      "slowedFor": "the release",
+      "body": "399"
+    },
+    {
+      "name": "Into the air",
+      "utc": "2020-12-16 17:33",
+      "message": "The capsule meets the air at about 11 km/s, skips off it once like a stone on water, and then falls in for good.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "body": "399"
+    },
+    {
+      "name": "Home",
+      "utc": "2020-12-16 17:59",
+      "message": "The capsule lands by night in Siziwang Banner, Inner Mongolia, with 1,731 grams of the Moon, the first brought to Earth since 1976.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "the return",
+      "body": "399"
+    }
+  ]
+}

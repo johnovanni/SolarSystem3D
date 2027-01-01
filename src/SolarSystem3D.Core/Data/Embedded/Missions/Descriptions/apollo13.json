@@ -1,0 +1,124 @@
+{
+  "id": "apollo13",
+  "name": "Apollo 13",
+  "group": "The Moon",
+  "operator": "NASA",
+  "launch": "1970-04-11 19:13",
+  "searchWords": "lovell swigert haise oxygen lifeboat odyssey aquarius crew",
+  "note": "Apollo 13. Every time is the report's (MSC-02680) from range zero, 19:13:00 UTC; every fact is listed in APOLLO13-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "csm",
+      "name": "Odyssey",
+      "path": -913,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 13's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1970-04-18 18:07:41",
+      "endNote": "The crew of Odyssey were picked up by the USS Iwo Jima. The clock stops here, a day after the splashdown.",
+      "note": "Its end is a day after the splashdown. That was 142:54:41 after range zero (the report's Table 3-I).",
+      "landing": {
+        "body": "399",
+        "latitude": -21.64,
+        "eastLongitude": -165.36167,
+        "touchdown": "1970-04-17 18:07:41",
+        "place": "the Pacific, southeast of American Samoa",
+        "isAtSea": true,
+        "note": "Where the capsule splashed down, by the mission report (Apollo 14: NASA SP-4029), and when: see the mission's CREDITS file. The path ends within 1 km of it."
+      }
+    },
+    {
+      "id": "lm",
+      "name": "Aquarius",
+      "path": -913500,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 13's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1970-04-17 17:53:43",
+      "endNote": "Aquarius met Earth's air at 17:53 UTC on April 17, 1970, and burned up. Some pieces fell into the sea between Samoa and New Zealand.",
+      "carriedBy": "csm",
+      "note": "Its end is when Aquarius met Earth's air, by its path."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1970-04-11 19:13:01",
+      "message": "A Saturn V lifted off from Florida at 19:13 UTC with Jim Lovell, Jack Swigert and Fred Haise, bound for Fra Mauro on the Moon.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Toward the Moon",
+      "utc": "1970-04-11 21:48:46",
+      "message": "Over the Pacific, the third stage fires again for six minutes, and Apollo 13 leaves Earth's orbit for the Moon.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the burn",
+      "body": "399"
+    },
+    {
+      "name": "An oxygen tank fails",
+      "utc": "1970-04-14 03:07:54",
+      "message": "An oxygen tank in the service module bursts and blows a panel off. The landing is called off, and Aquarius becomes the lifeboat.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the oxygen tank"
+    },
+    {
+      "name": "Back on course",
+      "utc": "1970-04-14 08:42:44",
+      "message": "Aquarius's descent engine fires for 34 seconds, back onto a course that swings round the Moon and home.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the burn"
+    },
+    {
+      "name": "Around the Moon",
+      "utc": "1970-04-15 00:33:50",
+      "message": "Apollo 13 swings round the far side of the Moon, about 270 km above it.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Toward home",
+      "utc": "1970-04-15 02:40:39",
+      "message": "Two hours past the Moon, the descent engine fires for four minutes to hurry home: the landing moves to the Pacific.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Service module cast off",
+      "utc": "1970-04-17 13:14:48",
+      "message": "Odyssey casts off its service module, and the crew see and photograph its damaged side.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation"
+    },
+    {
+      "name": "Aquarius cast off",
+      "utc": "1970-04-17 16:43:01",
+      "message": "An hour before the entry, the crew let Aquarius go. It burns up in Earth's air.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the release",
+      "craft": "lm"
+    },
+    {
+      "name": "Into the air",
+      "utc": "1970-04-17 17:53:46",
+      "message": "Odyssey meets Earth's air at 11 km/s, and the air slows it down.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "body": "399"
+    },
+    {
+      "name": "Home",
+      "utc": "1970-04-17 18:07:41",
+      "message": "Odyssey splashes down by parachute in the Pacific, near the USS Iwo Jima.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the splashdown",
+      "body": "399"
+    }
+  ]
+}

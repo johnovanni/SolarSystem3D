@@ -1,0 +1,57 @@
+{
+  "id": "opportunity",
+  "name": "Opportunity",
+  "group": "Mars",
+  "operator": "NASA",
+  "launch": "2003-07-08 03:18",
+  "searchWords": "rover",
+  "note": "The Mars missions that landed. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second; the landing is the published touchdown. Every date and time is from a page that was read, listed in MARS-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "opportunity",
+      "name": "Opportunity",
+      "path": -253,
+      "source": "NASA/JPL, Opportunity path files (NAIF archive)",
+      "accuracyNote": "The rover's drives after the landing are not drawn.",
+      "landing": {
+        "body": "499",
+        "latitude": -1.9462,
+        "eastLongitude": 354.4734,
+        "touchdown": "2004-01-25 04:54:21",
+        "place": "Eagle Crater, Meridiani Planum",
+        "note": "Sources: MARS-CREDITS.md."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2003-07-08 04:36",
+      "message": "Opportunity lifted off from Cape Canaveral, Florida, at 03:18 UTC. The path shown here starts about 78 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "2004-01-25 04:48:43.4",
+      "message": "Opportunity reaches the top of Mars's atmosphere, 125 km up. A heat shield, parachute and rockets slow it; airbags soften the landing.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere"
+    },
+    {
+      "name": "Landing",
+      "utc": "2004-01-25 04:54:21",
+      "message": "Opportunity lands inside Eagle Crater on Meridiani Planum. The marker stays there; the rover's drives are not drawn.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing"
+    },
+    {
+      "name": "Last message",
+      "utc": "2018-06-10 12:00",
+      "message": "Opportunity sends its last message, after more than 14 years on Mars. A dust storm that soon covered the planet had blocked the Sun.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last message"
+    }
+  ]
+}

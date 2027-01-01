@@ -270,7 +270,7 @@ public class RideCameraTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ a landing
 
-    private static readonly IReadOnlyList<Mission> Landings = MissionCatalog.All.Where(m => m.Landing is { BodyFixedKm: null }).ToArray();
+    private static readonly IReadOnlyList<Mission> Landings = MissionCatalog.All.Where(m => m.LandsFarFromHome() && m.Landing is { BodyFixedKm: null }).ToArray();
 
     /// <summary>
     /// On the side asked for, square to the way in, as near as asked or as much farther as it takes to see the landing place, 25 degrees above the horizon or

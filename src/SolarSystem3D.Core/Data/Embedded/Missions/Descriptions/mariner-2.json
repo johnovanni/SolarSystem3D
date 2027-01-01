@@ -1,0 +1,48 @@
+{
+  "id": "mariner-2",
+  "name": "Mariner 2",
+  "group": "Mercury and Venus",
+  "operator": "NASA",
+  "launch": "1962-08-27 06:53:14",
+  "searchWords": "flyby first planet 1962",
+  "note": "Mariner 2. Every date and fact is from a page that was read, listed in MARINER2-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "mariner-2",
+      "name": "Mariner 2",
+      "path": -2,
+      "source": "John D. Anderson's path, fitted to the tracking at Venus (JPL Horizons)",
+      "accuracy": {
+        "tracked": "Fitted to the Doppler tracking of the flyby, the only tracking that is left. Its distance from Venus agrees with NASA's figures of 1962.",
+        "calculated": "Worked out from the fit to the flyby, with one burn for the course correction. The tracking of these weeks is lost."
+      },
+      "end": "1962-12-31 23:58",
+      "endNote": "The path ends here, at the end of 1962. NASA heard Mariner 2 until January 3, 1963, 87 million km from Earth."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1962-08-27 07:20",
+      "message": "Mariner 2 lifted off from Cape Canaveral at 06:53 UTC. Its first days of tracking are lost, so the path is worked back from Venus.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Course correction",
+      "utc": "1962-09-05 00:00",
+      "message": "Late on September 4, Mariner 2 turns and fires its engine to aim better at Venus. The whole maneuver takes about 34 minutes.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the course correction"
+    },
+    {
+      "name": "Venus",
+      "utc": "1962-12-14 19:54:37",
+      "message": "Mariner 2 passes Venus at about 34,900 km, the first craft to reach another planet. It finds Venus far too hot for life.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Venus",
+      "body": "299"
+    }
+  ]
+}

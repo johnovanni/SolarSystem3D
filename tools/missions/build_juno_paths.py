@@ -14,7 +14,7 @@ Juno still flies. When JPL has new tracking, fetch stops and says so. Then these
 - here: NOTES, PREDICTION_NOTE, NOTES_REVISED, ASKED, FORECAST_FILE, PLAN_FILE, the hashes in FILES, LISTS_OF, the end of SOLUTIONS, LABELS_SHA, TRACKING_END,
   PLAN_START, END, and the last two rows of EVENTS. The dates and the name of the last solution in JUNO-CREDITS.md are read from the labels. Read what
   write_credits says about Horizons' notes and the last label again: it may not hold for the new ones. The folder .cache/juno-horizons goes
-- in MissionCatalog.cs: the last event, the sentence for Predicted, JunoEnd and the end note; and their tests
+- in Descriptions/juno.json: the last event, the sentence for "predicted", the end and the end note; and their tests
 - by hand: the rows of the last event and the notes under them in JUNO-CREDITS.md, and the Juno parts of tools/missions/README.md and the main README.md
 
 The file format is described in build_paths.py. Its parts and those of the other tools are used here. All times inside are seconds past J2000 TDB.

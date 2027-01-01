@@ -1,0 +1,184 @@
+{
+  "id": "apollo16",
+  "name": "Apollo 16",
+  "group": "The Moon",
+  "operator": "NASA",
+  "launch": "1972-04-16 17:54",
+  "searchWords": "young mattingly duke descartes casper orion rover crew",
+  "note": "Apollo 16. Every time is the report's (MSC-07230) from range zero, 17:54:00 UTC; every fact is listed in APOLLO16-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "csm",
+      "name": "Casper",
+      "path": -916,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 16's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1972-04-28 19:45:05",
+      "endNote": "The crew of Casper were picked up by the USS Ticonderoga. The clock stops here, a day after the splashdown.",
+      "note": "Its end is a day after the splashdown.",
+      "landing": {
+        "body": "399",
+        "latitude": -0.7,
+        "eastLongitude": -156.2167,
+        "touchdown": "1972-04-27 19:45:05",
+        "place": "the Pacific, just south of the equator",
+        "isAtSea": true,
+        "note": "Where the capsule splashed down, by the mission report (Apollo 14: NASA SP-4029), and when: see the mission's CREDITS file. The path ends within 1 km of it."
+      }
+    },
+    {
+      "id": "lm",
+      "name": "Orion",
+      "path": -916500,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 16's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1972-04-28 19:45:05",
+      "carriedBy": "csm",
+      "landing": {
+        "body": "301",
+        "latitude": -8.9734,
+        "eastLongitude": 15.5011,
+        "touchdown": "1972-04-21 02:23:35",
+        "place": "the Descartes highlands",
+        "decimals": 3,
+        "note": "Apollo 16's Orion, in the Descartes highlands: LRO's place, 8.97340 S, 15.50110 E, within 3.0 m (Wagner et al. 2017; LROC's ANTHROPOGENIC_OBJECTS, A16_LM). Landing at 104:29:35 from range zero, 02:23:35 UTC on April 21, 1972 (the mission report, Table 3-I)."
+      }
+    },
+    {
+      "id": "ascent",
+      "name": "Ascent stage",
+      "inSentence": "Orion's ascent stage",
+      "path": -916510,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 16's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1972-04-24 20:54:12",
+      "endNote": "Orion's ascent stage was cast off at 20:54 UTC on April 24, 1972. It could not be steered, and stayed in lunar orbit for about a year.",
+      "carriedBy": "lm",
+      "docksWith": "csm"
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1972-04-16 17:54:01",
+      "message": "A Saturn V lifted off from Florida at 17:54 UTC with John Young, Ken Mattingly and Charles Duke, bound for the Moon's highlands.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Toward the Moon",
+      "utc": "1972-04-16 20:27:37",
+      "message": "Over Australia, the third stage fires again for six minutes, and Apollo 16 leaves Earth's orbit for the Moon.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the burn",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "1972-04-19 20:22:28",
+      "message": "Behind the Moon, the engine fires for six minutes, and Casper and Orion are caught by the Moon.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "A lower orbit",
+      "utc": "1972-04-20 00:27:45",
+      "message": "With Orion still docked, Casper lowers both craft's orbit to 20 km at its lowest, to save the lander's fuel.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the burn",
+      "body": "301"
+    },
+    {
+      "name": "Orion separates",
+      "utc": "1972-04-20 18:07:31.5",
+      "message": "Orion, with John Young and Charles Duke, separates from Casper, where Ken Mattingly stays in orbit.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "A late burn",
+      "utc": "1972-04-21 01:15:43",
+      "message": "Casper fires its engine at last. A fault in the engine's steering had held up the landing for nearly six hours.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the burn",
+      "body": "301"
+    },
+    {
+      "name": "The way down",
+      "utc": "1972-04-21 02:11:25",
+      "message": "Orion fires its engine to brake, and comes down over 12 minutes.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the way down",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "Landing",
+      "utc": "1972-04-21 02:23:35",
+      "message": "Orion lands in the Descartes highlands, nearly six hours later than planned.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "Lift-off",
+      "utc": "1972-04-24 01:25:48.1",
+      "message": "After 71 hours on the Moon, Orion's ascent stage lifts off. Its descent stage stays at Descartes.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the lift-off",
+      "body": "301",
+      "craft": "ascent"
+    },
+    {
+      "name": "Docking",
+      "utc": "1972-04-24 03:35:18",
+      "message": "Orion's ascent stage docks with Casper, two hours after the lift-off.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the docking",
+      "body": "301"
+    },
+    {
+      "name": "A small satellite",
+      "utc": "1972-04-24 21:56:09",
+      "message": "Casper sets free a small satellite to measure the Moon's gravity and the particles around it.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the satellite",
+      "body": "301"
+    },
+    {
+      "name": "Toward home",
+      "utc": "1972-04-25 02:15:33",
+      "message": "After 64 orbits, the engine fires for nearly three minutes, and Apollo 16 heads home.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Into the air",
+      "utc": "1972-04-27 19:31:31",
+      "message": "Casper meets Earth's air at 11 km/s, and the air slows it down.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "body": "399"
+    },
+    {
+      "name": "Home",
+      "utc": "1972-04-27 19:45:05",
+      "message": "Casper splashes down by parachute in the Pacific, near the USS Ticonderoga.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the splashdown",
+      "body": "399"
+    }
+  ]
+}

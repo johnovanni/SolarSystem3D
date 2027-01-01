@@ -1,0 +1,101 @@
+{
+  "id": "venera-9",
+  "name": "Venera 9",
+  "group": "Mercury and Venus",
+  "operator": "USSR",
+  "launch": "1975-06-08 02:38",
+  "searchWords": "orbiter lander soviet union russia 1975 first picture photo ground beta regio",
+  "note": "Venera 7, 9, 10, 13 and 14. Every time and figure is listed with its page in VENERA7-CREDITS.md and the others, \"Event sources\". A path starts as the craft leaves its orbit around Earth.",
+  "craft": [
+    {
+      "id": "venera-9",
+      "name": "Venera 9",
+      "path": -1909,
+      "source": "Worked out for this app: the way there from the published times, the orbit from the flight controllers' own paper (NASA TM-75120)",
+      "accuracy": {
+        "calculated": "Worked out, not tracked: one fall from Earth, then Venera 9's first orbit as its flight controllers printed it, followed on by gravity. On the way to Venus it may be off by up to 300,000 km."
+      },
+      "end": "1976-03-22 12:00:30",
+      "endNote": "On March 22, 1976, the Soviet Union said that Venera 9's orbiter had done its work. The day of the last contact was not found."
+    },
+    {
+      "id": "lander",
+      "name": "Lander",
+      "inSentence": "The lander",
+      "path": -190901,
+      "source": "Worked out for this app from the published times and landing place: no path of it was ever published",
+      "accuracy": {
+        "calculated": "Worked out, not tracked: one fall from Earth to Venera 9's landing place, then the drag and the winds of Venus. On the way to Venus it may be off by up to 300,000 km."
+      },
+      "carriedBy": "venera-9",
+      "landing": {
+        "body": "299",
+        "latitude": 31.01,
+        "eastLongitude": 290.64,
+        "touchdown": "1975-10-22 05:08:23",
+        "place": "Near Beta Regio",
+        "placeWord": "approximate",
+        "placeNote": "It is known to about 150 km.",
+        "note": "Venera 9 on Venus: the place in \"Beyond Earth\", p. 129, \"within a 150-kilometer radius\", and the time at Venus in NASA TM-75120, 08:08:23 Moscow time. NASA's 05:13:07 is when the signal came to Earth."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1975-06-08 04:12:01",
+      "message": "Venera 9, an orbiter with a lander aboard, lifted off at 02:38 UTC from Baikonur. The path starts as it leaves its orbit around Earth.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "The lander separates",
+      "utc": "1975-10-20 03:53:51",
+      "message": "Two days before Venus the lander is let go. The orbiter then fires its engine, to pass beside Venus and not fall onto it.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "craft": "lander"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "1975-10-22 03:09:20",
+      "message": "Venera 9 fires its engine and becomes the first craft in orbit around Venus. One turn takes two days.",
+      "slowEitherSide": "20 minutes",
+      "slowedFor": "the arrival",
+      "body": "299"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "1975-10-22 03:53:50",
+      "message": "The lander meets the air of Venus, 125 km up. Turn on \"Feature names\" to see the ground, as Magellan's radar mapped it.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "craft": "lander"
+    },
+    {
+      "name": "Landing",
+      "utc": "1975-10-22 05:08:23",
+      "message": "Venera 9 lands. It sends the first picture ever taken on the ground of another planet: flat rocks, in the light of a cloudy day.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "craft": "lander"
+    },
+    {
+      "name": "Last signal",
+      "utc": "1975-10-22 06:01:23",
+      "message": "After 53 minutes on the ground of Venus the contact with the lander ends. The orbiter had passed its picture on to Earth.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the last signal",
+      "craft": "lander"
+    },
+    {
+      "name": "The orbiter's last months",
+      "utc": "1976-03-22 12:00",
+      "message": "The Soviet Union says that the orbiter has done its work. The day of the last contact was not found, and the path ends here.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the end",
+      "body": "299"
+    }
+  ]
+}

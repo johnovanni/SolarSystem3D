@@ -1,0 +1,59 @@
+{
+  "id": "artemis2",
+  "name": "Artemis II",
+  "group": "The Moon",
+  "operator": "NASA",
+  "launch": "2026-04-01 22:35:12",
+  "searchWords": "orion integrity crew astronauts wiseman glover koch hansen canada sls moon",
+  "note": "Artemis II. Every date and fact is from a page that was read, listed in ARTEMIS2-CREDITS.md under \"Event sources\". The far side is at the second of the path's least distance from the Moon, and its distances are the path's (tests work them out again).",
+  "craft": [
+    {
+      "id": "artemis2",
+      "name": "Artemis II",
+      "path": -1024,
+      "source": "NASA/JSC and JPL navigation (JPL Horizons)",
+      "accuracy": {
+        "tracked": "NASA's and JPL's navigation, fitted to the tracking. It is shown to within 1 km.",
+        "predicted": "April 3 and 4: a forecast made without a burn, as two course corrections were canceled.",
+        "calculated": "The navigation solutions do not agree here, by up to 90 km, or one leaves out the crew's hand flying. The path is worked out by gravity from the good places before and after."
+      },
+      "end": "2026-04-10 23:48:51",
+      "endNote": "Orion splashed down in the Pacific, off San Diego, at 00:07 UTC on April 11, 2026. The path ends minutes before it met the air.",
+      "note": "Its end is the last second of its path, minutes before the entry into Earth's air."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2026-04-02 01:59",
+      "message": "Artemis II lifted off at 22:35 UTC on April 1 with Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Toward the Moon",
+      "utc": "2026-04-02 23:51:30",
+      "message": "Orion fires its engine for six minutes, and the four leave Earth for the Moon.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the burn",
+      "body": "399"
+    },
+    {
+      "name": "Around the far side",
+      "utc": "2026-04-06 23:00:46",
+      "message": "Orion swings around the far side, 8,280 km from the Moon's center and about 413,000 km from Earth's, and heads home.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Home",
+      "utc": "2026-04-10 23:48:50",
+      "message": "Orion meets the air at 23:53 UTC and splashes down off San Diego at 00:07 UTC. The path ends here.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "the return",
+      "body": "399"
+    }
+  ]
+}

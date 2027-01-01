@@ -1,0 +1,50 @@
+{
+  "id": "curiosity",
+  "name": "Curiosity",
+  "group": "Mars",
+  "operator": "NASA",
+  "launch": "2011-11-26 15:02",
+  "searchWords": "rover",
+  "note": "The Mars missions that landed. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second; the landing is the published touchdown. Every date and time is from a page that was read, listed in MARS-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "curiosity",
+      "name": "Curiosity",
+      "path": -76,
+      "source": "NASA/JPL, Curiosity path files (NAIF archive)",
+      "accuracyNote": "The rover's drives after the landing are not drawn.",
+      "landing": {
+        "body": "499",
+        "latitude": -4.5895,
+        "eastLongitude": 137.4417,
+        "touchdown": "2012-08-06 05:17:57",
+        "place": "Gale Crater",
+        "note": "Sources: MARS-CREDITS.md."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2011-11-26 15:52",
+      "message": "Curiosity lifted off from Cape Canaveral, Florida, at 15:02 UTC. The path shown here starts about 50 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "2012-08-06 05:10:46.3",
+      "message": "Curiosity reaches the top of Mars's atmosphere, 125 km above the ground. A heat shield, parachute and rockets slow it for the landing.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere"
+    },
+    {
+      "name": "Landing",
+      "utc": "2012-08-06 05:17:57",
+      "message": "Curiosity lands in Gale Crater, lowered on cables by a rocket stage. The marker stays there; the rover's drives are not drawn.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing"
+    }
+  ]
+}

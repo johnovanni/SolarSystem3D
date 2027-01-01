@@ -1,0 +1,68 @@
+{
+  "id": "venera-14",
+  "name": "Venera 14",
+  "group": "Mercury and Venus",
+  "operator": "USSR",
+  "launch": "1981-11-04 05:31",
+  "searchWords": "lander soviet union russia 1982 color picture photo drill",
+  "note": "Venera 7, 9, 10, 13 and 14. Every time and figure is listed with its page in VENERA7-CREDITS.md and the others, \"Event sources\". A path starts as the craft leaves its orbit around Earth.",
+  "craft": [
+    {
+      "id": "venera-14",
+      "name": "Venera 14",
+      "path": -1914,
+      "source": "Worked out for this app from the published times and landing place: no path of it was ever published",
+      "accuracy": {
+        "calculated": "Worked out, not tracked: one fall from Earth to Venera 14's landing place, then the drag and the winds of Venus. On the way to Venus it may be off by up to 300,000 km."
+      },
+      "landing": {
+        "body": "299",
+        "latitude": -13.055,
+        "eastLongitude": 310.19,
+        "touchdown": "1982-03-05 07:00:11",
+        "place": "East of Phoebe Regio",
+        "placeWord": "approximate",
+        "placeNote": "It is known to about 150 km.",
+        "note": "Venera 14 on Venus: \"Beyond Earth\", p. 158, which prints March 3 by mistake: it was March 5 (NASA TM-77198 and others; VENERA14-CREDITS.md). The time as for Venera 13."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1981-11-04 07:01:01",
+      "message": "Venera 14, the twin of Venera 13, lifted off at 05:31 UTC from Baikonur. The path starts about 90 minutes later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "The lander separates",
+      "utc": "1982-03-03 06:00:11",
+      "message": "Two days before Venus the lander is let go. Its mother ship, not drawn here, flies past Venus and passes the lander's signals on to Earth.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "1982-03-05 06:00:11",
+      "message": "The lander meets the air of Venus, 125 km up. Turn on \"Feature names\" to see the ground, as Magellan's radar mapped it.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere"
+    },
+    {
+      "name": "Landing",
+      "utc": "1982-03-05 07:00:11",
+      "message": "Venera 14 lands about 890 km from Venera 13. Its arm, made to test the ground, comes down on a lens cap that has just fallen off.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing"
+    },
+    {
+      "name": "Last signal",
+      "utc": "1982-03-05 07:57:11",
+      "message": "Venera 14 has worked for 57 minutes when its signal ends. The rock that it drilled is like the basalt of the floors of Earth's oceans.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the last signal"
+    }
+  ]
+}

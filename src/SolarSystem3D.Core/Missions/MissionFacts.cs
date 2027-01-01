@@ -77,6 +77,9 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// <summary>The craft's own sentences on accuracy for some labels, from <see cref="MissionCraft.AccuracyOf"/>, or null.</summary>
     public IReadOnlyDictionary<PathLabel, string>? AccuracyOf { get; init; }
 
+    /// <summary>The craft's own sentences for a part that the label does not tell apart, from <see cref="MissionCraft.AccuracyWhere"/>, or null.</summary>
+    public AccuracyWhere? AccuracyWhere { get; init; }
+
     /// <summary>
     /// The nearest of the asteroids that a craft passes (<see cref="MissionSmallBodies"/>), if it is within <see cref="AsteroidKm"/> and where JPL has it on this
     /// date. Null otherwise.
@@ -157,7 +160,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
             position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, SpeedRelativeTo(craft, system.Sun, utc), craft.Track.LabelAt(jd))
         {
             // A note about the ground of a small world waits until the craft comes down on it.
-            Source = craft.Source, AccuracyNote = craft.Landing is { BodyFixedKm: not null } ? null : craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, NameOf = craft.NameOf, Utc = utc,
+            Source = craft.Source, AccuracyNote = craft.Landing is { BodyFixedKm: not null } ? null : craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, AccuracyWhere = craft.AccuracyWhere, NameOf = craft.NameOf, Utc = utc,
             Asteroid = NearestOf(system.PassedSmallBodies.Where(a => a.Orbit is FlybyMoonOrbit orbit && orbit.IsPreciseAt(jd))) is { HeightKm: < AsteroidKm } asteroid ? asteroid : null,
         };
         // Coming down when low above the body it lands on, a planet or a moon, and only if the unbroken run of the path that holds the date ends at the
@@ -382,18 +385,18 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         Nearest.Body.Id == EarthId ? rows.Where(r => r.Label is not ("Distance from Earth" or "Light time from Earth")).ToList() : rows;
 
     /// <summary>
-    /// The sentence for the label, the craft's own if it has one, with the mission's note after it. A path predicted from a Chinese radioed position is
-    /// not one predicted from the Voyagers' last tracking in 1992, which is what the label's own sentence says.
+    /// The sentence for the label, the craft's own if it has one, with the mission's note after it. Near Jupiter the Voyagers are tracked by inference only (CREDITS.md), and
+    /// say so (<see cref="AccuracyWhere"/>).
     /// </summary>
     private string AccuracyText()
     {
+        bool isCalculatedDescent = Kind == MissionFactsKind.Descending && Label == PathLabel.Calculated;
+        if (isCalculatedDescent && AccuracyWhere?.CalculatedDescent is not null) return CalculatedDescentText();
         if (AccuracyOf?.GetValueOrDefault(Label) is { } own) return AccuracyNote is null ? own : own + " " + AccuracyNote;
-        if (Kind == MissionFactsKind.Descending && Label == PathLabel.Calculated) return CalculatedDescentText();
-        if (Label == PathLabel.Calculated && Source != MissionCatalog.TianwenSource) return CalculatedStart;
-        string sentence = IsTrackingInferred ? PathLabels.InferredTracking
+        if (isCalculatedDescent) return CalculatedDescentText();
+        if (Label == PathLabel.Calculated) return CalculatedStart;
+        string sentence = Label == PathLabel.Tracked && Nearest.Body.Id == JupiterId && AccuracyWhere?.TrackedNearJupiter is { } inferred ? inferred
             : Kind == MissionFactsKind.Descending && Label == PathLabel.Tracked && Site is { BodyFixedKm: null } ? $"Radio tracking as far as {Called(Nearest.Body)}, then a descent worked out from the craft's own sensors."
-            : Label == PathLabel.Predicted && Source != MissionCatalog.VoyagerSource ? "Predicted from the last positions that the probe radioed. No official path from China was found."
-            : Label == PathLabel.Calculated && Source == MissionCatalog.TianwenSource ? Coasting
             : Label.Accuracy();
         return AccuracyNote is null ? sentence : sentence + " " + AccuracyNote;
     }
@@ -412,12 +415,7 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// </summary>
     private string CalculatedDescentText() =>
         Nearest.HeightKm > GroundFacts.For(Site!).AtmosphereTopKm ? Coasting
-        : Site == LandingSites.Tianwen1 ? "Height and speed are read from China's published flight data; the positions are worked out from them, not tracked."
-        : Site == LandingSites.Pathfinder ? "A straight line to the landing place from where its sensors' record ends, slowing down as under a parachute; not measured."
-        : Label.Accuracy();
-
-    /// <summary>The two flybys of Jupiter are tracked by inference only (CREDITS.md). Every tracked part near Jupiter is one of them, and only the Voyagers went.</summary>
-    private bool IsTrackingInferred => Label == PathLabel.Tracked && Nearest.Body.Id == JupiterId && Source == MissionCatalog.VoyagerSource;
+        : AccuracyWhere?.CalculatedDescent ?? Label.Accuracy();
 
     private string Height(NearBody near)
     {

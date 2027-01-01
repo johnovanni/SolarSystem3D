@@ -1,0 +1,57 @@
+{
+  "id": "perseverance",
+  "name": "Perseverance",
+  "group": "Mars",
+  "operator": "NASA",
+  "launch": "2020-07-30 11:50",
+  "searchWords": "rover helicopter",
+  "note": "The Mars missions that landed. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second; the landing is the published touchdown. Every date and time is from a page that was read, listed in MARS-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "perseverance",
+      "name": "Perseverance",
+      "path": -168,
+      "source": "NASA/JPL, Perseverance path files (NAIF archive)",
+      "accuracyNote": "The rover's drives after the landing are not drawn.",
+      "landing": {
+        "body": "499",
+        "latitude": 18.4446,
+        "eastLongitude": 77.4509,
+        "touchdown": "2021-02-18 20:43:49",
+        "place": "Jezero Crater",
+        "note": "Sources: MARS-CREDITS.md."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2020-07-30 12:52",
+      "message": "Perseverance lifted off from Cape Canaveral, Florida, at 11:50 UTC. The path shown here starts about an hour later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "2021-02-18 20:36:52.5",
+      "message": "Perseverance reaches the top of Mars's atmosphere, 125 km up. A heat shield, parachute and rockets slow it for the landing.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere"
+    },
+    {
+      "name": "Landing",
+      "utc": "2021-02-18 20:43:49",
+      "message": "Perseverance lands in Jezero Crater, lowered on cables by a rocket stage. The marker stays there; the rover's drives are not drawn.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing"
+    },
+    {
+      "name": "First flight of Ingenuity",
+      "utc": "2021-04-19 07:34",
+      "message": "Ingenuity, a helicopter carried by Perseverance, makes the first powered, controlled flight on another planet. It lasts 39 seconds.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "Ingenuity's first flight"
+    }
+  ]
+}

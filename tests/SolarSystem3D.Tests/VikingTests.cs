@@ -65,7 +65,7 @@ public class VikingTests(ITestOutputHelper output)
     public void TheLandersStandOnTheirSites(int n)
     {
         var (craft, site) = (Lander(n), Site(n));
-        Assert.Same(site, M(n).CraftFor("lander").Landing);
+        Assert.Equal(site, M(n).CraftFor("lander").Landing);
         Assert.Null(M(n).Main.Landing);
         Assert.DoesNotContain(site, LandingSites.All); // the eight of the missions named for their landers
         double end = site.LandedFromJd(craft.Track), km = (craft.Track.RelativeAt(end) - site.FromCenterAt(end)).Length * AuKm;

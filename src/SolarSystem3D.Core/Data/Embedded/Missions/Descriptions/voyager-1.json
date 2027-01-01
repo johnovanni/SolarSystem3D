@@ -1,0 +1,83 @@
+{
+  "id": "voyager-1",
+  "name": "Voyager 1",
+  "group": "Outer planets",
+  "operator": "NASA",
+  "launch": "1977-09-05 12:56",
+  "note": "The dates are from NASA, and the path files are in CREDITS.md. The heights in the messages are above the flattened planet, rounded to 1,000 km, or to 100 km below 100,000 km; tests work them out again.",
+  "craft": [
+    {
+      "id": "voyager-1",
+      "name": "Voyager 1",
+      "path": -31,
+      "source": "NASA/JPL, Voyager path files (NAIF archive)",
+      "accuracyWhere": {
+        "trackedNearJupiter": "JPL's file does not say how this part was made, but its author describes fitting such paths to radio tracking from the flight."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1977-09-05 13:59",
+      "message": "Voyager 1 lifted off from Cape Canaveral, Florida, at 12:56 UTC. The path shown here starts about an hour later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Jupiter",
+      "utc": "1979-03-05 12:04",
+      "message": "Voyager 1 passes Jupiter, about 277,000 km above the cloud tops.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Jupiter",
+      "body": "599"
+    },
+    {
+      "name": "Io",
+      "utc": "1979-03-05 15:13",
+      "message": "Voyager 1 passes Jupiter's moon Io, about 18,800 km above the surface. Its pictures show the first active volcanoes seen beyond Earth.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Io",
+      "body": "501"
+    },
+    {
+      "name": "Titan",
+      "utc": "1980-11-12 05:40",
+      "message": "Voyager 1 passes Saturn's moon Titan, about 3,900 km above the surface. Orange haze hides the ground.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Titan",
+      "body": "606"
+    },
+    {
+      "name": "Saturn",
+      "utc": "1980-11-12 23:46",
+      "message": "Voyager 1 passes Saturn, about 126,000 km above the cloud tops. Saturn's gravity bends its path away from the plane of the planets.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Saturn",
+      "body": "699"
+    },
+    {
+      "name": "Pale Blue Dot photo",
+      "utc": "1990-02-14 04:48",
+      "message": "Voyager 1 looks back and photographs Earth from about 6 billion km away. Earth is smaller than one dot of the picture.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the photo"
+    },
+    {
+      "name": "Interstellar space",
+      "utc": "2012-08-25 12:00",
+      "message": "Voyager 1 becomes the first spacecraft to reach interstellar space, about 18 billion km from the Sun.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "interstellar space",
+      "note": "Only the day is known, so the clock goes to the middle of it."
+    },
+    {
+      "name": "One light-day from Earth",
+      "utc": "2026-11-18 10:16",
+      "message": "Voyager 1 is 25.9 billion km from Earth, the first spacecraft to get one light-day away. Its radio signal takes 24 hours to reach us.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "one light-day"
+    }
+  ]
+}

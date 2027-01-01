@@ -109,7 +109,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(("Uranus", null), Near(Voyager2, Utc(1985, 7, 1)));
         // The missions with no long stay in orbit: the Mars missions have no moons of Mars on the path, so these are the Voyagers. Cassini, in orbit
         // around Saturn for 13 years, is left out (controller's ruling on Task 3).
-        foreach (var m in MissionCatalog.All.Where(m => m.Landing is null && !m.Craft.Any(c => MissionPace.LongStays(PathData.Default.Track(c.NaifId)).Count > 0)))
+        foreach (var m in MissionCatalog.All.Where(m => !m.LandsFarFromHome() && !m.Craft.Any(c => MissionPace.LongStays(PathData.Default.Track(c.NaifId)).Count > 0)))
             for (var utc = m.Events[0].Utc.AddDays(5); utc.Year < 2050; utc = utc.AddDays(20))
             {
                 var facts = At(m, utc);
@@ -213,7 +213,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     public void TheFirstAndLastMomentOfThePathHaveFactsAndOutsideItThereAreNone()
     {
         // Each craft's own path start and end; the speeds are the Voyagers' (controller's ruling on Task 3).
-        foreach (var m in MissionCatalog.All.Where(m => m.Landing is null))
+        foreach (var m in MissionCatalog.All.Where(m => !m.LandsFarFromHome()))
         {
             bool voyager = m.Id.StartsWith("voyager", StringComparison.Ordinal);
             var first = At(m, m.Events[0].Utc);
@@ -471,7 +471,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void VoyagerAndMarsSentencesAreUnchanged()
     {
-        foreach (string id in new[] { "voyager-1", "voyager-2", "cassini-huygens" }.Concat(MarsIds)) Assert.All(Get(id).Craft, c => Assert.Null(c.AccuracyOf));
+        foreach (string id in new[] { "voyager-1", "voyager-2", "cassini-huygens" }.Concat(MarsIds.Where(id => id != "tianwen-1"))) Assert.All(Get(id).Craft, c => Assert.Null(c.AccuracyOf));
         static string Accuracy(Mission m, DateTime utc) => Value(At(m, utc).Rows, "Accuracy");
         Assert.Equal("Predicted from the last tracking used for this path, in 1992.", Accuracy(Voyager1, Utc(2026, 12, 15)));
         Assert.Equal("This is JPL's design path: where it meets tracked parts it was mostly within 15,000 km of them, at worst about 65,000 km, and in between its error is not known.",
@@ -562,7 +562,8 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void InferredTrackingIsSaidOnlyForTheVoyagers()
     {
-        Assert.Equal(PathLabels.InferredTracking, Value(At(Voyager1, Utc(1979, 3, 5)).Rows, "Accuracy"));
+        Assert.Equal("JPL's file does not say how this part was made, but its author describes fitting such paths to radio tracking from the flight.",
+            Value(At(Voyager1, Utc(1979, 3, 5)).Rows, "Accuracy"));
         foreach (var m in MarsIds.Select(Get))
             for (var utc = m.Events[0].Utc.AddDays(3); utc < m.Landing!.TouchdownUtc; utc = utc.AddDays(9))
                 Assert.DoesNotContain("how this part was made", Value(At(m, utc).Rows, "Accuracy"));
@@ -800,7 +801,7 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
     public void ACalculatedDescentHasThreeFiguresAboveAHundredKm()
     {
         int above = 0, below = 0, high = 0;
-        foreach (var m in MissionCatalog.All.Where(m => m.Landing is { BodyFixedKm: null }))
+        foreach (var m in MissionCatalog.All.Where(m => m.LandsFarFromHome() && m.Landing is { BodyFixedKm: null }))
             for (var utc = m.Events.Single(e => e.Name == "Entering the atmosphere").Utc.AddMinutes(-30); utc < m.Landing!.TouchdownUtc; utc = utc.AddSeconds(utc < m.Events.Single(e => e.Name == "Entering the atmosphere").Utc ? 20 : 2))
             {
                 var facts = At(m, utc);

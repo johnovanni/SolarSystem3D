@@ -305,7 +305,7 @@ asked from Horizons on 2026-12-16.
 
 ## Event sources
 
-This part is written by hand; the tool keeps it. Each date, time and fact in a mission's messages (MissionCatalog.cs) was read on 2026-12-16 on a page
+This part is written by hand; the tool keeps it. Each date, time and fact in a mission's messages (its file in Descriptions) was read on 2026-12-16 on a page
 named here. "Read" means the page was opened and the wording is quoted; "search result only" means that a search gave the wording but the page itself was
 not opened, or could not be (HTTP 403); such an item is marked. Times are UTC. Where only a day is given, the clock goes to 12:00 and only the day shows.
 NSSDCA is NASA's National Space Science Data Center, https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=<COSPAR id>.

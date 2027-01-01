@@ -360,7 +360,7 @@ class Chandrayaan3:
     def module(self):
         return Chain(self.place, self.MODULE, self.SEPARATION, self.MODULE_END, "JPL Horizons: ISRO/JPLNAV navigation, the propulsion module", mends=self.MODULE_MENDS)
 
-    # Vikram's place in Horizons' notes, -69.373 S, 32.319 E (LandingSites.Vikram). Horizons' path ends 0.64 km from it as the app places it (most of it height: its
+    # Vikram's place in Horizons' notes, -69.373 S, 32.319 E (Descriptions/chandrayaan3.json). Horizons' path ends 0.64 km from it as the app places it (most of it height: its
     # ground is 0.5 km above the app's ball): the last two minutes are eased onto it, so that the line ends at the marker on the ground.
     SITE, ONTO_SITE_SECONDS = (-69.373, 32.319), 120.0
 

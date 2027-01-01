@@ -1,0 +1,101 @@
+{
+  "id": "venera-10",
+  "name": "Venera 10",
+  "group": "Mercury and Venus",
+  "operator": "USSR",
+  "launch": "1975-06-14 03:00:31",
+  "searchWords": "orbiter lander soviet union russia 1975 picture photo ground beta regio",
+  "note": "Venera 7, 9, 10, 13 and 14. Every time and figure is listed with its page in VENERA7-CREDITS.md and the others, \"Event sources\". A path starts as the craft leaves its orbit around Earth.",
+  "craft": [
+    {
+      "id": "venera-10",
+      "name": "Venera 10",
+      "path": -1910,
+      "source": "Worked out for this app: the way there from the published times, the orbit from the flight controllers' own paper (NASA TM-75120)",
+      "accuracy": {
+        "calculated": "Worked out, not tracked: one fall from Earth, then Venera 10's first orbit as its flight controllers printed it, followed on by gravity. On the way to Venus it may be off by up to 300,000 km."
+      },
+      "end": "1976-06-01 12:00:30",
+      "endNote": "NASA's history has Venera 10's orbiter sending data until at least June 1976. The day of the last contact was not found, so the path ends on June 1."
+    },
+    {
+      "id": "lander",
+      "name": "Lander",
+      "inSentence": "The lander",
+      "path": -191001,
+      "source": "Worked out for this app from the published times and landing place: no path of it was ever published",
+      "accuracy": {
+        "calculated": "Worked out, not tracked: one fall from Earth to Venera 10's landing place, then the drag and the winds of Venus. On the way to Venus it may be off by up to 300,000 km."
+      },
+      "carriedBy": "venera-10",
+      "landing": {
+        "body": "299",
+        "latitude": 15.42,
+        "eastLongitude": 291.51,
+        "touchdown": "1975-10-25 05:12:11",
+        "place": "Southeast of Beta Regio",
+        "placeWord": "approximate",
+        "placeNote": "It is known to about 150 km.",
+        "note": "Venera 10 on Venus, from the same two sources: 08:12:11 Moscow time; NASA's 05:17:06 is when the signal came."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1975-06-14 04:30:07",
+      "message": "Venera 10, the twin of Venera 9, lifted off at 03:00 UTC from Baikonur. The path starts as it leaves its orbit around Earth.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "The lander separates",
+      "utc": "1975-10-23 03:55:34",
+      "message": "Two days before Venus the lander is let go. The orbiter then fires its engine, to pass beside Venus and not fall onto it.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "craft": "lander"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "1975-10-25 03:08:07",
+      "message": "Three days after its twin, Venera 10 goes into orbit around Venus as well. Its orbit takes a little over two days.",
+      "slowEitherSide": "20 minutes",
+      "slowedFor": "the arrival",
+      "body": "299"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "1975-10-25 03:55:33",
+      "message": "The lander meets the air of Venus, 125 km up. Turn on \"Feature names\" to see the ground, as Magellan's radar mapped it.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "craft": "lander"
+    },
+    {
+      "name": "Landing",
+      "utc": "1975-10-25 05:12:11",
+      "message": "Venera 10 lands, far south of Venera 9. Its picture shows large flat slabs of rock, like pancakes, and not the loose stones of its twin.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "craft": "lander"
+    },
+    {
+      "name": "Last signal",
+      "utc": "1975-10-25 06:17:11",
+      "message": "After 65 minutes on the ground of Venus the contact with the lander ends. It had measured 465 °C, and 92 times the air pressure of Earth.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the last signal",
+      "craft": "lander"
+    },
+    {
+      "name": "The orbiter's last months",
+      "utc": "1976-06-01 12:00",
+      "message": "NASA's history has the orbiter sending data until at least June 1976. The day of the last contact was not found: the path ends here.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the end",
+      "body": "299"
+    }
+  ]
+}

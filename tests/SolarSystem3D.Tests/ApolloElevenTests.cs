@@ -84,7 +84,7 @@ public class ApolloElevenTests(ITestOutputHelper output)
     public void EagleLandsAtTranquilityBaseAndTheDescentStageStays()
     {
         var site = LandingSites.Tranquility;
-        Assert.Same(site, Eagle.Landing);
+        Assert.Equal(site, Eagle.Landing);
         var track = PathData.Default.Track(Eagle.NaifId);
         double touchdown = AstroTime.ToJulianDayTT(Get("102:45:39.9"));
         Assert.Equal(touchdown, track.EndJd, 1.0 / 86_400);

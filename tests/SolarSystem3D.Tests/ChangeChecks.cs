@@ -140,7 +140,7 @@ internal static class ChangeChecks
     /// </summary>
     public static void TheCapsuleLandsAt(Mission m, LandingSite site, ITestOutputHelper output)
     {
-        Assert.Same(site, m.Main.Landing);
+        Assert.Equal(site, m.Main.Landing);
         var track = PathData.Default.Track(m.Main.NaifId);
         Assert.Equal(AstroTime.ToJulianDayTT(site.TouchdownUtc), track.EndJd, 1.0 / 86_400);
         double off = (ApolloChecks.From(m.Main, "399", track.EndJd) - site.FromCenterAt(track.EndJd) * AuKm).Length;

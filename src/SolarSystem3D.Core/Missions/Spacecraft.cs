@@ -46,7 +46,7 @@ public sealed class Spacecraft : CelestialBody
         ArgumentNullException.ThrowIfNull(craft);
         ArgumentNullException.ThrowIfNull(system);
         return new Spacecraft(craft.NaifId.ToString(CultureInfo.InvariantCulture), craft.Name, PathData.Default.Track(craft.NaifId), system.PositionAt,
-            craft.Landing, craft.EndUtc) { Source = craft.Source, AccuracyNote = craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, NameOf = craft.NameOf };
+            craft.Landing, craft.EndUtc) { Source = craft.Source, AccuracyNote = craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, AccuracyWhere = craft.AccuracyWhere, NameOf = craft.NameOf };
     }
 
     public override BodyKind Kind => BodyKind.Spacecraft;
@@ -81,6 +81,9 @@ public sealed class Spacecraft : CelestialBody
 
     /// <summary>The craft's own sentences for some labels (<see cref="MissionCraft.AccuracyOf"/>), or null.</summary>
     public IReadOnlyDictionary<PathLabel, string>? AccuracyOf { get; init; }
+
+    /// <summary>The craft's own sentences for a part that the label does not tell apart (<see cref="MissionCraft.AccuracyWhere"/>), or null.</summary>
+    public AccuracyWhere? AccuracyWhere { get; init; }
 
     /// <summary>The craft's own names for some labels (<see cref="MissionCraft.NameOf"/>), or null.</summary>
     public IReadOnlyDictionary<PathLabel, string>? NameOf { get; init; }

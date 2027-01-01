@@ -1,0 +1,178 @@
+{
+  "id": "apollo14",
+  "name": "Apollo 14",
+  "group": "The Moon",
+  "operator": "NASA",
+  "launch": "1971-01-31 21:03:02",
+  "searchWords": "shepard roosa mitchell fra mauro kitty hawk antares crew",
+  "note": "Apollo 14. Every time is the report's (MSC-04112) from range zero, 21:03:02 UTC; every fact is listed in APOLLO14-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "csm",
+      "name": "Kitty Hawk",
+      "path": -914,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 14's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1971-02-10 21:05",
+      "endNote": "The crew of Kitty Hawk were picked up by the USS New Orleans. The clock stops here, a day after the splashdown.",
+      "note": "Its end is a day after the splashdown. That was 216:01:58 after range zero.",
+      "landing": {
+        "body": "399",
+        "latitude": -27.02,
+        "eastLongitude": -172.67,
+        "touchdown": "1971-02-09 21:05",
+        "place": "the Pacific, south of American Samoa",
+        "isAtSea": true,
+        "note": "Where the capsule splashed down, by the mission report (Apollo 14: NASA SP-4029), and when: see the mission's CREDITS file. The path ends within 1 km of it."
+      }
+    },
+    {
+      "id": "lm",
+      "name": "Antares",
+      "path": -914500,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 14's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1971-02-10 21:05",
+      "carriedBy": "csm",
+      "landing": {
+        "body": "301",
+        "latitude": -3.64589,
+        "eastLongitude": -17.47194,
+        "touchdown": "1971-02-05 09:18:11.3",
+        "place": "Fra Mauro",
+        "decimals": 3,
+        "note": "Apollo 14's Antares, at Fra Mauro: LRO's place, 3.64589 S, 17.47194 W, within 0.4 m (Wagner et al. 2017; LROC's ANTHROPOGENIC_OBJECTS, A14_LM). First touch at 108:15:09.3 from range zero, 09:18:11.3 UTC on February 5, 1971 (the mission report, Table 6-III)."
+      }
+    },
+    {
+      "id": "ascent",
+      "name": "Ascent stage",
+      "inSentence": "Antares's ascent stage",
+      "path": -914510,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 14's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1971-02-07 00:45:25.4",
+      "endNote": "Antares's ascent stage struck the Moon at 00:45 UTC on February 7, 1971, 67 km from Fra Mauro.",
+      "carriedBy": "lm",
+      "docksWith": "csm",
+      "note": "Its end is its impact, at 147:42:23.4 (the report's Tables 6-I and 6-III)."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1971-01-31 21:03:03",
+      "message": "After a 40-minute hold for the weather, a Saturn V lifted off from Florida at 21:03 UTC with Alan Shepard, Stuart Roosa and Edgar Mitchell.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Toward the Moon",
+      "utc": "1971-01-31 23:31:34",
+      "message": "Over Australia, the third stage fires again for six minutes, and Apollo 14 leaves Earth's orbit for the Moon.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the burn",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "1971-02-04 06:59:43",
+      "message": "Behind the Moon, the engine fires for six minutes, and Kitty Hawk and Antares are caught by the Moon.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "A lower orbit",
+      "utc": "1971-02-04 11:13:55",
+      "message": "With Antares still docked, Kitty Hawk lowers both craft's orbit, to save the lander's fuel for the landing.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the burn",
+      "body": "301"
+    },
+    {
+      "name": "Antares separates",
+      "utc": "1971-02-05 04:50:44",
+      "message": "Antares, with Alan Shepard and Edgar Mitchell, separates from Kitty Hawk, where Stuart Roosa stays in orbit.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the separation",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "The way down",
+      "utc": "1971-02-05 09:05:29",
+      "message": "Antares fires its engine to brake, and comes down over 13 minutes.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the way down",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "Landing",
+      "utc": "1971-02-05 09:18:11.3",
+      "message": "Antares lands at Fra Mauro, in the highlands that Apollo 13 had been sent to.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "Lift-off",
+      "utc": "1971-02-06 18:48:42",
+      "message": "After 33 hours on the Moon, Antares's ascent stage lifts off. Its descent stage stays at Fra Mauro.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the lift-off",
+      "body": "301",
+      "craft": "ascent"
+    },
+    {
+      "name": "Docking",
+      "utc": "1971-02-06 20:35:53",
+      "message": "Antares's ascent stage docks with Kitty Hawk, less than two hours after the lift-off.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the docking",
+      "body": "301"
+    },
+    {
+      "name": "Impact on the Moon",
+      "utc": "1971-02-07 00:45:24",
+      "message": "Sent down on purpose, the empty ascent stage strikes the Moon 67 km from Fra Mauro, for the seismometers left there.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the impact",
+      "body": "301",
+      "craft": "ascent"
+    },
+    {
+      "name": "Toward home",
+      "utc": "1971-02-07 01:39:04",
+      "message": "After 34 orbits, the engine fires for two and a half minutes, and Apollo 14 heads home.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Into the air",
+      "utc": "1971-02-09 20:50:47",
+      "message": "Kitty Hawk meets Earth's air at 11 km/s, and the air slows it down.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "body": "399"
+    },
+    {
+      "name": "Home",
+      "utc": "1971-02-09 21:05",
+      "message": "Kitty Hawk splashes down by parachute in the Pacific, near the USS New Orleans.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the splashdown",
+      "body": "399"
+    }
+  ]
+}

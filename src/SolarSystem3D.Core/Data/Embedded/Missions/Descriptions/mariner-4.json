@@ -1,0 +1,63 @@
+{
+  "id": "mariner-4",
+  "name": "Mariner 4",
+  "group": "Mars",
+  "operator": "NASA",
+  "launch": "1964-11-28 14:22:01",
+  "searchWords": "flyby first pictures 1965 craters canals",
+  "note": "Mariner 4. Every date and fact is from a page that was read, listed in MARINER4-CREDITS.md under \"Event sources\". The owner asked for it because of what a program on television, \"NOVA: The Red Planet\", said of its pictures: so they have a message of their own, nine days after the pass, with nothing close after it.",
+  "craft": [
+    {
+      "id": "mariner-4",
+      "name": "Mariner 4",
+      "path": -64077,
+      "source": "Worked out for this app from the numbers in JPL's mission report of 1966 (Technical Report 32-881)",
+      "accuracy": {
+        "tracked": "The orbit past Mars that JPL fitted to its tracking in 1965, from its report, with two slipped decimal points put right.",
+        "calculated": "Worked out from the places and speeds in JPL's report and the pull of the Sun and planets. It may be off by some ten thousand km."
+      },
+      "end": "1967-12-21 23:58",
+      "endNote": "The path ends on December 21, 1967, the day of the last contact with Mariner 4. It still goes around the Sun.",
+      "note": "Its end is the day of the last contact (MARINER4-CREDITS.md)."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1964-11-28 15:05",
+      "message": "Mariner 4 lifted off from Cape Canaveral at 14:22 UTC. The path starts 42 minutes later, as its rocket sends it out of orbit toward Mars.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Course correction",
+      "utc": "1964-12-05 16:09:25",
+      "message": "Mariner 4 turns and fires its engine to aim better at Mars. Without this it would pass about 250,000 km from the planet.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the course correction"
+    },
+    {
+      "name": "Mars",
+      "utc": "1965-07-15 01:00:58",
+      "message": "Mariner 4 passes about 9,800 km above Mars and takes 21 pictures and part of a 22nd, the first ever taken close to another planet.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Mars",
+      "body": "499"
+    },
+    {
+      "name": "The pictures are in",
+      "utc": "1965-07-24 19:26:33",
+      "message": "“Three centuries of observations, overturned by a handful of fuzzy pictures” (NOVA, 1977): craters like the Moon's, and no canals.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the pictures"
+    },
+    {
+      "name": "Last contact",
+      "utc": "1967-12-21 12:00",
+      "message": "Mariner 4 has gone around the Sun twice. The gas that steadied it is used up, tiny meteoroids have knocked it, and contact ends.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last contact"
+    }
+  ]
+}

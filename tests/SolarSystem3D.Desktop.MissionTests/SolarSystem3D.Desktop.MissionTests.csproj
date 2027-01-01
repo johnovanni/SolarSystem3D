@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <Compile Include="..\SolarSystem3D.Tests\NumberedMissions.cs" />
+    <Compile Include="..\SolarSystem3D.Tests\LandingSites.cs" />
   </ItemGroup>
 
   <ItemGroup>

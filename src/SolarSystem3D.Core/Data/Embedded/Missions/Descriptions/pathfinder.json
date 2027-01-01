@@ -1,0 +1,60 @@
+{
+  "id": "pathfinder",
+  "name": "Mars Pathfinder",
+  "group": "Mars",
+  "operator": "NASA",
+  "launch": "1996-12-04 06:58",
+  "searchWords": "rover lander Sojourner",
+  "note": "The Mars missions that landed. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second; the landing is the published touchdown. Every date and time is from a page that was read, listed in MARS-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "pathfinder",
+      "name": "Mars Pathfinder",
+      "path": -530,
+      "source": "NASA/JPL (Horizons, NAIF archive) and NASA's Planetary Data System; first two months calculated here",
+      "accuracyNote": "Its first two months, the 49 seconds before its sensors' record begins, and the last two minutes of its descent are calculated.",
+      "accuracyWhere": {
+        "calculatedDescent": "A straight line to the landing place from where its sensors' record ends, slowing down as under a parachute; not measured."
+      },
+      "landing": {
+        "body": "499",
+        "latitude": 19.095,
+        "eastLongitude": 326.747,
+        "touchdown": "1997-07-04 16:56:55",
+        "place": "Ares Vallis",
+        "note": "Sources: MARS-CREDITS.md."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1996-12-04 06:58:30",
+      "message": "Mars Pathfinder lifted off from Cape Canaveral, Florida, at 06:58 UTC. The path shown here starts at the moment of launch.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "1997-07-04 16:51:51.9",
+      "message": "Pathfinder reaches the top of Mars's atmosphere, 125 km up. A heat shield, parachute and rockets slow it; airbags soften the landing.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere"
+    },
+    {
+      "name": "Landing",
+      "utc": "1997-07-04 16:56:55",
+      "message": "Pathfinder lands in Ares Vallis, on airbags, before dawn. The marker stays at the landing place as Mars turns.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing"
+    },
+    {
+      "name": "Last message",
+      "utc": "1997-09-27 12:00",
+      "message": "Pathfinder sends its last data to Earth, after nearly three months on Mars. It had sent back 2.3 billion bits of information.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last message"
+    }
+  ]
+}

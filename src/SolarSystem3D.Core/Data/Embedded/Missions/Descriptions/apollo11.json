@@ -1,0 +1,169 @@
+{
+  "id": "apollo11",
+  "name": "Apollo 11",
+  "group": "The Moon",
+  "operator": "NASA",
+  "launch": "1969-07-16 13:32",
+  "searchWords": "armstrong aldrin collins tranquility first landing crew",
+  "note": "Apollo 11. Every time is the report's (MSC-00171) from range zero, 13:32:00 UTC; every fact is listed in APOLLO11-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "csm",
+      "name": "Columbia",
+      "path": -911,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 11's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1969-07-25 16:50:35",
+      "endNote": "The crew of Columbia were picked up by the USS Hornet. The clock stops here, a day after the splashdown.",
+      "note": "Its end is a day after the splashdown. That was 195:18:35 after range zero.",
+      "landing": {
+        "body": "399",
+        "latitude": 13.3,
+        "eastLongitude": -169.15,
+        "touchdown": "1969-07-24 16:50:35",
+        "place": "the Pacific, southwest of Hawaii",
+        "isAtSea": true,
+        "note": "Where the capsule splashed down, by the mission report (Apollo 14: NASA SP-4029), and when: see the mission's CREDITS file. The path ends within 1 km of it."
+      }
+    },
+    {
+      "id": "lm",
+      "name": "Eagle",
+      "path": -911500,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 11's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1969-07-25 16:50:35",
+      "carriedBy": "csm",
+      "landing": {
+        "body": "301",
+        "latitude": 0.67416,
+        "eastLongitude": 23.47314,
+        "touchdown": "1969-07-20 20:17:39.9",
+        "place": "Tranquility Base, in the Sea of Tranquility",
+        "decimals": 3,
+        "note": "Apollo 11's Eagle, at Tranquility Base, where LRO's cameras and laser ranging put its descent stage: 0.67416 N, 23.47314 E, within 0.3 m (Wagner et al. 2017, Icarus 283; LROC's ANTHROPOGENIC_OBJECTS, A11_LM). Touchdown at 102:45:39.9 from range zero, 20:17:39.9 UTC on July 20, 1969 (the mission report, Table 3-I)."
+      }
+    },
+    {
+      "id": "ascent",
+      "name": "Ascent stage",
+      "inSentence": "Eagle's ascent stage",
+      "path": -911510,
+      "source": "Worked out from NASA's mission report",
+      "accuracy": {
+        "calculated": "Worked out from the table of places and speeds in Apollo 11's mission report. It passes through each of them; between them it may be off by up to about 200 km around the Moon and 800 km on the way."
+      },
+      "end": "1969-07-21 23:41:31",
+      "endNote": "Eagle's ascent stage was cast off at 23:41 UTC on July 21, 1969, and left in lunar orbit. The report does not follow it further.",
+      "carriedBy": "lm",
+      "docksWith": "csm",
+      "note": "Its end is when it was cast off, at 130:09:31.2 (the report's Table 3-I)."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1969-07-16 13:32:01",
+      "message": "A Saturn V lifted off from Florida at 13:32 UTC with Neil Armstrong, Buzz Aldrin and Michael Collins.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Toward the Moon",
+      "utc": "1969-07-16 16:16:16",
+      "message": "Over the Pacific, the third stage fires again for six minutes, and Apollo 11 leaves Earth's orbit for the Moon.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the burn",
+      "body": "399"
+    },
+    {
+      "name": "Into orbit",
+      "utc": "1969-07-19 17:21:50",
+      "message": "Behind the Moon, out of touch with Earth, the engine fires for six minutes, and Columbia and Eagle are caught by the Moon.",
+      "slowEitherSide": "12 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Eagle undocks",
+      "utc": "1969-07-20 17:44",
+      "message": "Eagle, with Armstrong and Aldrin, undocks from Columbia, where Collins stays in orbit.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the undocking",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "The way down",
+      "utc": "1969-07-20 20:05:05",
+      "message": "Eagle fires its engine to brake, and comes down over 12 minutes.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "the way down",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "Landing",
+      "utc": "1969-07-20 20:17:39.9",
+      "message": "Eagle lands in the Sea of Tranquility. Armstrong: \"The Eagle has landed.\" Its fuel is nearly gone.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing",
+      "body": "301",
+      "craft": "lm"
+    },
+    {
+      "name": "First step",
+      "utc": "1969-07-21 02:56:15",
+      "message": "\"That's one small step for man, one giant leap for mankind,\" says Neil Armstrong, the first person on the Moon.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the first step",
+      "craft": "lm"
+    },
+    {
+      "name": "Lift-off",
+      "utc": "1969-07-21 17:54:01",
+      "message": "After 21 hours on the Moon, Eagle's ascent stage lifts off. Its descent stage stays at Tranquility Base.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the lift-off",
+      "body": "301",
+      "craft": "ascent"
+    },
+    {
+      "name": "Docking",
+      "utc": "1969-07-21 21:35",
+      "message": "Eagle's ascent stage docks with Columbia, and Armstrong and Aldrin join Collins.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the docking",
+      "body": "301"
+    },
+    {
+      "name": "Toward home",
+      "utc": "1969-07-22 04:55:42",
+      "message": "After 30 orbits, behind the Moon again, the engine fires for two and a half minutes, and Apollo 11 heads home.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Into the air",
+      "utc": "1969-07-24 16:35:06",
+      "message": "Columbia meets Earth's air at 11 km/s, and the air slows it down.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere",
+      "body": "399"
+    },
+    {
+      "name": "Home",
+      "utc": "1969-07-24 16:50:35",
+      "message": "Columbia splashes down by parachute in the Pacific, near the USS Hornet.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the splashdown",
+      "body": "399"
+    }
+  ]
+}

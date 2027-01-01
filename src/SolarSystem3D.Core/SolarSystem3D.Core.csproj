@@ -25,6 +25,8 @@
     <EmbeddedResource Include="Data\Embedded\Features\*.tsv" />
     <!-- Spacecraft paths and the moons they passed (tools/missions/build_paths.py). -->
     <EmbeddedResource Include="Data\Embedded\Missions\*.paths" />
+    <!-- What the missions are: a file for each, and their order (README.md there). -->
+    <EmbeddedResource Include="Data\Embedded\Missions\Descriptions\*.json;Data\Embedded\Missions\Descriptions\missions.txt" LogicalName="Missions/%(Filename)%(Extension)" />
     <!-- Borders of the constellations (tools/sky/build_borders.py). -->
     <EmbeddedResource Include="Sky\constellation-borders.tsv" />
     <EmbeddedResource Include="Data\Embedded\Shapes\*.bin" />

@@ -1,0 +1,57 @@
+{
+  "id": "spirit",
+  "name": "Spirit",
+  "group": "Mars",
+  "operator": "NASA",
+  "launch": "2003-06-10 17:58",
+  "searchWords": "rover",
+  "note": "The Mars missions that landed. Each path starts when the file does, and the first event is the first whole minute inside it (Pathfinder's path starts at the launch itself, so its first event is half a minute in). Entry is where the path is 125 km above Mars's smooth shape, to a tenth of a second; the landing is the published touchdown. Every date and time is from a page that was read, listed in MARS-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "spirit",
+      "name": "Spirit",
+      "path": -254,
+      "source": "NASA/JPL, Spirit path files (NAIF archive)",
+      "accuracyNote": "The rover's drives after the landing are not drawn.",
+      "landing": {
+        "body": "499",
+        "latitude": -14.5692,
+        "eastLongitude": 175.4729,
+        "touchdown": "2004-01-04 04:25:32",
+        "place": "Gusev Crater",
+        "note": "Sources: MARS-CREDITS.md."
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2003-06-10 18:31",
+      "message": "Spirit lifted off from Cape Canaveral, Florida, at 17:58 UTC. The path shown here starts about half an hour later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Entering the atmosphere",
+      "utc": "2004-01-04 04:19:54.5",
+      "message": "Spirit reaches the top of Mars's atmosphere, 125 km up. A heat shield, parachute and rockets slow it; airbags soften the landing.",
+      "slowEitherSide": "5 minutes",
+      "slowedFor": "entry into the atmosphere"
+    },
+    {
+      "name": "Landing",
+      "utc": "2004-01-04 04:25:32",
+      "message": "Spirit lands in Gusev Crater, on airbags. The marker stays there; the rover's drives are not drawn.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the landing"
+    },
+    {
+      "name": "Last message",
+      "utc": "2010-03-22 12:00",
+      "message": "Spirit sends its last message, after more than six years on Mars. Stuck in sand, it could not tilt its panels to get through winter.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last message"
+    }
+  ]
+}

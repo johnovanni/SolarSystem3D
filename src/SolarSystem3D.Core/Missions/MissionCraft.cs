@@ -2,6 +2,11 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace SolarSystem3D.Core.Missions;
 
+/// <summary>A craft's own sentences on how good its path is, for a part of the path that its <see cref="PathLabel"/> does not tell apart.</summary>
+/// <param name="TrackedNearJupiter">Where it is tracked and Jupiter is the nearest planet: for the Voyagers, whose files do not say how that part was made.</param>
+/// <param name="CalculatedDescent">In the air, where its way down is calculated: for Tianwen-1 and Pathfinder, each made in its own way.</param>
+public sealed record AccuracyWhere(string? TrackedNearJupiter = null, string? CalculatedDescent = null);
+
 /// <summary>One spacecraft of a mission. Most missions have one; Cassini–Huygens and Galileo have two.</summary>
 /// <param name="Id">Its name for the events and the buttons, such as "huygens".</param>
 /// <param name="NaifId">Its path in <see cref="PathData"/>.</param>
@@ -31,6 +36,9 @@ public sealed record MissionCraft(string Id, string Name, int NaifId)
     /// (<see cref="PathLabels.Accuracy"/>). Null: the usual ones. The usual sentence for <see cref="PathLabel.Predicted"/> is true for the Voyagers only.
     /// </summary>
     public IReadOnlyDictionary<PathLabel, string>? AccuracyOf { get; init; }
+
+    /// <summary>Its own sentences for a part of its path that the label does not tell apart. Null for nearly every craft.</summary>
+    public AccuracyWhere? AccuracyWhere { get; init; }
 
     /// <summary>
     /// A craft's own name for some of the labels, such as "Approximate (ESA's mission file)": the usual one for <see cref="PathLabel.Approximate"/> says that it is JPL's. Null: the usual ones
