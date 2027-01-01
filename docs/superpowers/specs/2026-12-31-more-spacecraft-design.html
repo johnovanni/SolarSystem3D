@@ -27,6 +27,7 @@ table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid #
 
 <h3>Then: fewer and quicker tests</h3>
 <p>There are 4,166 tests. They take 30 minutes on all cores, and half of that work is in 140 of them. Taking away many small tests would save almost nothing: 2,123 of them take less than a tenth of a second each.</p>
+<p><b>Decided on January 1, 2027, after the list was written: all tests stay</b> (<a href="2027-01-01-thinner-tests.html">the list</a>). Steps 2 and 3 below are not done.</p>
 <ol><li><b>During the change to data files: no test goes.</b> They are what shows that nothing changed.</li>
 <li><b>Right after it, before the first new craft:</b> the comparison with version 1.8.1 has done its work and goes, except for a few missions of different kinds.</li>
 <li><b>The slow tests that go through every mission</b> (played from launch to end, the view dragged at every event) run on a chosen set before a push: one mission of each kind, and every mission whose files changed. All missions run before a release.</li>
