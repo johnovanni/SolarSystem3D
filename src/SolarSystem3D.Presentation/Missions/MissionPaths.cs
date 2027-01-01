@@ -63,8 +63,14 @@ internal sealed class MissionPaths(Action<PathPart, Vector3d[]> draw)
     /// <summary>The Horizons id of the body the path is drawn around, or null while none shows.</summary>
     public string? FrameBodyId => Orbits is { } o ? o.Frame.BodyId : _line is { IsOver: true } && !_showsOthers ? null : _line?.FrameBodyId;
 
-    /// <summary>The same, or the moon of that body which the craft is near, when the line near it is drawn as seen from the moon (<see cref="MissionLine.PassedMoonId"/>).</summary>
+    /// <summary>The same, or the moon of that body which the craft is near, when the path is drawn as seen from the moon (<see cref="MissionLine.PassedMoonId"/>).</summary>
     public string? SeenFromId => FrameBodyId is { } body ? Orbits is null && _line?.PassedMoonId is { } moon ? moon : body : null;
+
+    /// <summary>How strongly to draw the past, the future and the other craft, up to 1 (<see cref="MissionLine.Strength"/>).</summary>
+    public double Strength => Orbits is null && _line is { } line ? line.Strength : 1;
+
+    /// <summary>How these fade away from a moon being passed, from the scene's origin, or null.</summary>
+    public PathFade? Fade => Orbits is null && _line is { Fade: { } fade } line ? fade with { Center = line.CenterInScene + fade.Center } : null;
 
     private bool _showsOthers; // a path of a craft that is not followed is drawn
 

@@ -6,13 +6,19 @@ using SolarSystem3D.Drawing.Dawn;
 
 namespace SolarSystem3D.Drawing;
 
+/// <summary>A line that fades with the distance from a place.</summary>
+/// <param name="Center">The place, from the line's zero.</param>
+/// <param name="WholeKm">As far from there as this it is whole.</param>
+/// <param name="GoneKm">From here on nothing is left of it. More than <paramref name="WholeKm"/>.</param>
+public readonly record struct LineFade(Vector3d Center, double WholeKm, double GoneKm);
+
 /// <summary>
 /// Lines through points, each of one color and width. They keep their width in dots, however near they pass. The points are in km from the line's own zero, so that a line that moves with its planet
 /// is sent once only. All lines are painted in one go.
 /// </summary>
 public sealed class LinePainter : IPainter
 {
-    [StructLayout(LayoutKind.Sequential)] private struct LineNumbers { public Vector4 EyeHigh, EyeLow, Color; }
+    [StructLayout(LayoutKind.Sequential)] private struct LineNumbers { public Vector4 EyeHigh, EyeLow, Color, Fade; }
 
     private sealed class Line
     {
@@ -21,6 +27,7 @@ public sealed class LinePainter : IPainter
         public Vector3d Zero;
         public Rgb Color;
         public double Width, Opacity;
+        public LineFade? Fade;
         public bool Sent;
     }
 
@@ -41,15 +48,15 @@ public sealed class LinePainter : IPainter
 
     /// <param name="width">In dots.</param>
     /// <param name="opacity">From 0 to 1.</param>
-    public void Set(int id, IReadOnlyList<Vector3d> km, Rgb color, double width, double opacity)
+    public void Set(int id, IReadOnlyList<Vector3d> km, Rgb color, double width, double opacity, LineFade? fade = null)
     {
         var line = Room(id, km.Count, grows: false);
         for (int k = 0; k < km.Count; k++) line.Places[k] = Frame.Split(km[k], 0, k == km.Count - 1 ? 1 : 0);
-        Fill(line, km.Count, color, width, opacity);
+        Fill(line, km.Count, color, width, opacity, fade);
     }
 
     /// <summary>A line of pieces: pairs of ends. Pieces that meet are joined. It may grow in every picture: it has room for more.</summary>
-    public void SetPieces(int id, IReadOnlyList<Vector3d> pairs, Rgb color, double width, double opacity)
+    public void SetPieces(int id, IReadOnlyList<Vector3d> pairs, Rgb color, double width, double opacity, LineFade? fade = null)
     {
         if (pairs.Count % 2 != 0) throw new ArgumentException("Every piece has two ends.", nameof(pairs));
         int count = 0;
@@ -61,7 +68,7 @@ public sealed class LinePainter : IPainter
             if (k == 0 || pairs[k] != pairs[k - 1]) line.Places[at++] = Frame.Split(pairs[k], 0, 0);
             line.Places[at++] = Frame.Split(pairs[k + 1], 0, k + 2 < pairs.Count && pairs[k + 2] == pairs[k + 1] ? 0 : 1);
         }
-        Fill(line, count, color, width, opacity);
+        Fill(line, count, color, width, opacity, fade);
     }
 
     private Line Room(int id, int count, bool grows)
@@ -71,14 +78,14 @@ public sealed class LinePainter : IPainter
         return _lines[id] = new() { Places = new (Vector4, Vector4)[grows ? Math.Max(64, count + count / 2) : count], Zero = line?.Zero ?? Vector3d.Zero };
     }
 
-    private static void Fill(Line line, int count, Rgb color, double width, double opacity)
+    private static void Fill(Line line, int count, Rgb color, double width, double opacity, LineFade? fade)
     {
         for (int k = count; k < line.Places.Length; k++) line.Places[k] = (Vector4.Zero, new(0, 0, 0, 1)); // nothing
-        (line.Count, line.Color, line.Width, line.Opacity, line.Sent) = (count, color, width, opacity, false);
+        (line.Count, line.Color, line.Width, line.Opacity, line.Fade, line.Sent) = (count, color, width, opacity, fade, false);
     }
 
-    /// <summary>Another color, width or opacity for a line that is there.</summary>
-    public void Style(int id, Rgb color, double width, double opacity) { if (_lines.TryGetValue(id, out var line)) (line.Color, line.Width, line.Opacity) = (color, width, opacity); }
+    /// <summary>Another color, width, opacity and fading for a line that is there.</summary>
+    public void Style(int id, Rgb color, double width, double opacity, LineFade? fade = null) { if (_lines.TryGetValue(id, out var line)) (line.Color, line.Width, line.Opacity, line.Fade) = (color, width, opacity, fade); }
 
     /// <summary>Where the line's zero is, from the body in the middle. It is there itself if nothing is said.</summary>
     public void Place(int id, Vector3d zeroKm) { if (_lines.TryGetValue(id, out var line)) line.Zero = zeroKm; }
@@ -97,8 +104,9 @@ public sealed class LinePainter : IPainter
         int k = 0;
         foreach (var line in _lines.Values)
         {
-            var (high, low) = Frame.Split(frame.Camera.EyeKm - line.Zero, (float)line.Width);
-            numbers[k++] = new() { EyeHigh = high, EyeLow = low, Color = new(line.Color.R / 255f, line.Color.G / 255f, line.Color.B / 255f, line.Count < 2 ? 0 : (float)line.Opacity) };
+            var (high, low) = Frame.Split(frame.Camera.EyeKm - line.Zero, (float)line.Width, (float)(line.Fade?.GoneKm ?? 0));
+            var place = line.Fade is { } f ? line.Zero + f.Center - frame.Camera.EyeKm : Vector3d.Zero;
+            numbers[k++] = new() { EyeHigh = high, EyeLow = low, Color = new(line.Color.R / 255f, line.Color.G / 255f, line.Color.B / 255f, line.Count < 2 ? 0 : (float)line.Opacity), Fade = new((float)place.X, (float)place.Y, (float)place.Z, (float)(line.Fade?.WholeKm ?? 0)) };
         }
         _card.Write<LineNumbers>(_numbers!, numbers);
         frame.Paint(_pipeline, _group!, 6, _count - 1);

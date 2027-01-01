@@ -245,6 +245,31 @@ public class MissionPictureTests
         return (p - (a + way * Math.Clamp(Vector3d.Dot(p - a, way) / Vector3d.Dot(way, way), 0, 1))).Length;
     }
 
+    /// <summary>Near a moon only the path near it is drawn, and its ends fade with the distance from the moon. While the view changes to the planet's the line is faint.</summary>
+    [Fact]
+    public void ThePathPastAMoonFadesAway()
+    {
+        var (scene, _, _) = Show("galileo", "2000-01-03T18:55:13Z", 9300);
+        LineLayer Layer(PathPart part) => scene.Layers.Lines.Single(l => SceneContent.PartOf(l.Key) == Part.Mission && (l.Key & 0xFF) == (int)part).Value;
+        var europa = scene.System!.Body("502");
+        foreach (var part in new[] { PathPart.Past, PathPart.Future })
+        {
+            var (fade, opacity) = (Layer(part).Fade!.Value, Layer(part).Opacity);
+            Assert.Equal(1, opacity);
+            Assert.InRange((fade.Center - scene.At(europa)).Length, 0, 1);
+            Assert.Equal((117_500, 188_000), (Math.Round(fade.WholeKm), Math.Round(fade.GoneKm)));
+            Assert.InRange(Layer(part).Km.Max(p => (p - scene.At(europa)).Length), 187_000, 192_000);
+        }
+        double faintest = 1;
+        for (int k = 0; k < 120; k++)
+        {
+            scene.Update(scene.JdTT + 2.0 / 1440);
+            faintest = Math.Min(faintest, Layer(PathPart.Past).Opacity);
+        }
+        Assert.InRange(faintest, 0.25, 0.35);
+        Assert.Equal((1.0, null), (Layer(PathPart.Past).Opacity, Layer(PathPart.Past).Fade));
+    }
+
     /// <summary>As the graphics card gets it, 30 AU from the Sun: the path does not tremble about the craft while time goes by.</summary>
     [Fact]
     public void ThePathStaysAtTheCraft()

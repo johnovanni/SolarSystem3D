@@ -6,6 +6,7 @@ using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
 using SolarSystem3D.Core.Viewing;
+using SolarSystem3D.Drawing;
 
 namespace SolarSystem3D.Desktop.Scene;
 
@@ -66,7 +67,10 @@ internal sealed class MissionPicture
     {
         var camera = _scene.Camera;
         Paths.Update(_scene.JdTT, _scene.Origin!.Position, new PathView(camera.EyeKm * (1 / AuKm), camera.DotsAcross(1, camera.EyeKm + camera.LookKm) / _scene.DotsPerPixel));
-        foreach (var (part, color, width) in Lines) _scene.Layers.StyleLine(Id(part), color, width * _scene.DotsPerPixel);
+        LineFade? fade = Paths.Fade is { } f ? new(f.Center * AuKm, f.WholeAu * AuKm, f.GoneAu * AuKm) : null;
+        foreach (var (part, color, width) in Lines)
+            if (part is PathPart.Orbits or PathPart.Dashes) _scene.Layers.StyleLine(Id(part), color, width * _scene.DotsPerPixel);
+            else _scene.Layers.StyleLine(Id(part), color, width * _scene.DotsPerPixel, Paths.Strength, fade);
     }
 
     private void Draw(PathPart part, Vector3d[] au)

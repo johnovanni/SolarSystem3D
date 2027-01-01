@@ -280,7 +280,7 @@ public static class PathLines
     /// Runs of whole stretches, inside the dates drawn, whose pieces are already made (<see cref="StayLine"/>): they are put in their place, in the past and
     /// the future as given, and not built.
     /// </param>
-    /// <param name="fromMoon">How far a place of the path is from a moon that the craft passes (<see cref="MoonPasses"/>): near it the pieces are as short as near the body that the line is around.</param>
+    /// <param name="fromMoon">How far a place of the path is from the moon that the craft passes (<see cref="MoonPasses"/>): near it the pieces are as short as near the body that the line is around.</param>
     /// <returns>
     /// The line, and how near the camera is to any dashed stretch. The dashes keep nearly the same size on screen until the camera has moved by
     /// a fair part of that distance. Infinite if nothing is dashed.

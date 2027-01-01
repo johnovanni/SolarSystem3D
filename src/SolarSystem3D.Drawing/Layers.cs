@@ -5,7 +5,7 @@ namespace SolarSystem3D.Drawing;
 
 /// <summary>A line as it was given. See <see cref="LinePainter"/>.</summary>
 /// <param name="InPieces">The points are pairs of ends, and not one after another along the line.</param>
-public sealed record LineLayer(IReadOnlyList<Vector3d> Km, Rgb Color, double Width, double Opacity, Vector3d Zero, bool InPieces = false);
+public sealed record LineLayer(IReadOnlyList<Vector3d> Km, Rgb Color, double Width, double Opacity, Vector3d Zero, bool InPieces = false, LineFade? Fade = null);
 
 /// <summary>Dots as they were given: either places or orbits. See <see cref="DotPainter"/>.</summary>
 public sealed record DotLayer(IReadOnlyList<Vector3d>? Places, IReadOnlyList<OrbitDot>? Orbits, Rgb Color, double Size, Vector3d Zero)
@@ -72,25 +72,25 @@ public sealed class Layers
     public bool MapsAreComing => _painters?.Globes.IsLoading ?? false;
 
     /// <param name="km">From the line's zero (<see cref="PlaceLine"/>). Do not change the list afterwards.</param>
-    public void SetLine(int id, IReadOnlyList<Vector3d> km, Rgb color, double width, double opacity = 1)
+    public void SetLine(int id, IReadOnlyList<Vector3d> km, Rgb color, double width, double opacity = 1, LineFade? fade = null)
     {
-        _lines[id] = new(km, color, width, opacity, _lines.TryGetValue(id, out var before) ? before.Zero : Vector3d.Zero);
-        _painters?.Lines.Set(id, km, color, width, opacity);
+        _lines[id] = new(km, color, width, opacity, _lines.TryGetValue(id, out var before) ? before.Zero : Vector3d.Zero, Fade: fade);
+        _painters?.Lines.Set(id, km, color, width, opacity, fade);
     }
 
     /// <summary>The same for a line of pieces, which may grow in every picture.</summary>
     /// <param name="pairs">Pairs of ends. Pieces that meet are joined.</param>
-    public void SetPieces(int id, IReadOnlyList<Vector3d> pairs, Rgb color, double width, double opacity = 1)
+    public void SetPieces(int id, IReadOnlyList<Vector3d> pairs, Rgb color, double width, double opacity = 1, LineFade? fade = null)
     {
-        _lines[id] = new(pairs, color, width, opacity, _lines.TryGetValue(id, out var before) ? before.Zero : Vector3d.Zero, InPieces: true);
-        _painters?.Lines.SetPieces(id, pairs, color, width, opacity);
+        _lines[id] = new(pairs, color, width, opacity, _lines.TryGetValue(id, out var before) ? before.Zero : Vector3d.Zero, InPieces: true, fade);
+        _painters?.Lines.SetPieces(id, pairs, color, width, opacity, fade);
     }
 
-    public void StyleLine(int id, Rgb color, double width, double opacity = 1)
+    public void StyleLine(int id, Rgb color, double width, double opacity = 1, LineFade? fade = null)
     {
-        if (!_lines.TryGetValue(id, out var line) || (line.Color, line.Width, line.Opacity) == (color, width, opacity)) return;
-        _lines[id] = line with { Color = color, Width = width, Opacity = opacity };
-        _painters?.Lines.Style(id, color, width, opacity);
+        if (!_lines.TryGetValue(id, out var line) || (line.Color, line.Width, line.Opacity, line.Fade) == (color, width, opacity, fade)) return;
+        _lines[id] = line with { Color = color, Width = width, Opacity = opacity, Fade = fade };
+        _painters?.Lines.Style(id, color, width, opacity, fade);
     }
 
     public void PlaceLine(int id, Vector3d zeroKm)
@@ -163,8 +163,8 @@ public sealed class Layers
         p.Rings.Set(_rings, _light);
         foreach (var (id, line) in _lines) 
         {
-            if (line.InPieces) p.Lines.SetPieces(id, line.Km, line.Color, line.Width, line.Opacity);
-            else p.Lines.Set(id, line.Km, line.Color, line.Width, line.Opacity);
+            if (line.InPieces) p.Lines.SetPieces(id, line.Km, line.Color, line.Width, line.Opacity, line.Fade);
+            else p.Lines.Set(id, line.Km, line.Color, line.Width, line.Opacity, line.Fade);
             p.Lines.Place(id, line.Zero);
         }
         foreach (var (id, dots) in _dots)

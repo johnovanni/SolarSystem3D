@@ -12,6 +12,12 @@ public enum PathFrame
     Flyby,
 }
 
+/// <summary>A line that fades with the distance from a place.</summary>
+/// <param name="Center">The place, in AU, where the line's points are counted from.</param>
+/// <param name="WholeAu">As far from there as this the line is whole.</param>
+/// <param name="GoneAu">From here on nothing is left of it.</param>
+public readonly record struct PathFade(Vector3d Center, double WholeAu, double GoneAu);
+
 /// <summary>
 /// The line of one spacecraft, kept up to date as the clock and the camera move. It always ends exactly at the craft. The rest of it is built
 /// again only when the craft has moved enough to show, or when the camera has moved enough to change how long the dashes look.
@@ -100,8 +106,14 @@ public sealed class MissionLine
     /// <summary>The body the line is drawn around: "10" for the Sun, "399" for Earth (the whole path of a mission to the Moon), or the planet being passed. Null while there is no line.</summary>
     public string? FrameBodyId { get; private set; }
 
-    /// <summary>The moon of that planet which the craft is near now, so that the line near it is drawn as seen from the moon (<see cref="MoonPasses"/>), or null.</summary>
+    /// <summary>The moon of that planet which the craft is near now, so that only the path near it is drawn, as seen from the moon (<see cref="MoonPasses"/>), or null.</summary>
     public string? PassedMoonId { get; private set; }
+
+    /// <summary>How strongly the line is to be drawn, up to 1. It is faint for a while when the craft comes near to a moon or leaves it, as another line takes its place then.</summary>
+    public double Strength { get; private set; } = 1;
+
+    /// <summary>How the line fades away from the moon being passed, or null.</summary>
+    public PathFade? Fade { get; private set; }
 
     /// <summary>
     /// Pairs of points where the craft has been, in AU from the center of <see cref="FrameBodyId"/>. Around a planet that the craft lands on they are in axes
@@ -155,7 +167,7 @@ public sealed class MissionLine
 
     /// <summary>
     /// Around the planet that the craft lands on, where a place of a date is put so that it is above the ground it was above at its time, in the axes of
-    /// <see cref="Ground"/>. Near a moon of the planet that the line is drawn around, where to put it so that the part near the moon goes with it. Null otherwise. The paths of the other craft are drawn the same way, over the same ground.
+    /// <see cref="Ground"/>. Near a moon of the planet that the line is drawn around, where to put it so that it is as far from the moon as it was then. Null otherwise. The paths of the other craft are drawn the same way, over the same ground.
     /// </summary>
     public Func<double, Vector3d, Vector3d>? Placed { get; private set; }
 
@@ -217,6 +229,7 @@ public sealed class MissionLine
     private bool UpdateLine(double jdNow, PathFrame seenFrom, Vector3d origin, PathView view, double? onPathJd, Vector3d? besideAt)
     {
         double jdClock = jdNow;
+        (PassedMoonId, Strength, Fade) = (null, 1, null);
         jdNow = onPathJd ?? jdNow;
         EndedAt = jdNow > _track.EndJd && _landing is not { HasGround: true } && _track.CenterIdAt(_track.EndJd) is var last && last != PathLines.SunId ? last : null;
         if (EndedAt is not null) jdNow = _track.EndJd;
@@ -229,7 +242,6 @@ public sealed class MissionLine
         }
 
         // Where the line ends: at the craft, at the landing place, or where the craft went into orbit.
-        PassedMoonId = null;
         string near = NearAt(part, jdNow);
         double end = part switch { Part.Landed => _landing!.LandedJd, Part.InOrbit => PathLines.Span(_track, near, jdNow).To, _ => jdNow };
         // The whole path is seen from the Sun, or from Earth for a mission that stays near it (PathTrack.WholeFrameId).
@@ -267,7 +279,8 @@ public sealed class MissionLine
         {
             changed |= _ground is not null;
             _ground = null;
-            if (seenFrom == PathFrame.Flyby && part == Part.Flying && !isBeside && jdNow == jdClock && _passes.At(frame, jdNow) is { } pass) (PassedMoonId, placed, passed) = (pass.Moon, pass.Placed, pass);
+            if (seenFrom == PathFrame.Flyby && part == Part.Flying && !isBeside && jdNow == jdClock ) (passed, Strength) = _passes.At(frame, jdNow);
+            if (passed is not null) (PassedMoonId, Fade, placed) = (passed.Moon, passed.Fade, passed.Placed);
         }
         bool passes = placed is not null && _ground is null; // the places move with the moon
         bool replaced = (Placed is null) != (placed is null); // in other axes: every place is another one
@@ -288,6 +301,7 @@ public sealed class MissionLine
             var (from, to) = PathLines.Span(_track, frame, part == Part.InOrbit ? jdNow : end);
             if (part == Part.Landed) to = end; // the file can end a millisecond later
             (from, to) = (Math.Max(from, leg.From), Math.Min(to, leg.To));
+            if (passed is not null) (from, to) = (Math.Max(from, passed.From), Math.Min(to, passed.To));
             _leg = leg;
             _passJd = passes ? jdNow : null;
             // On the way down to a small world, the orbits before it would turn with its ground, round and round.
@@ -297,7 +311,6 @@ public sealed class MissionLine
             Matrix3d? still = _ground is not null && MissionPace.LongStays(_track).Count > 0 ? _landing!.StillGroundUntil(MissionPace.LongStays(_track)[^1].End) : null;
             var stays = frame == _track.WholeFrameId && (placed is null || still is not null) ? Stays(from, to, end, _track.Covers(end) ? craft : null, view, ref kept, still) : null;
             var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known, shortest, placed, stays, passed?.FromMoon);
-            if (passed is not null) (past, future) = (passed.Clear(past), passed.Clear(future));
             clearance = Math.Min(clearance, kept);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
             if (riding) _past.AddRange(Riding(frame, Math.Min(jdNow, _endJd)));

@@ -77,6 +77,27 @@ public class LineTests(Drawn drawn, ITestOutputHelper output) : IClassFixture<Dr
         drawn.Lines.Remove(1);
     }
 
+    /// <summary>The path near a moon ends nowhere, it only fades with the distance from it. Long pieces fade as short ones do, also one that begins behind the eye.</summary>
+    [Theory]
+    [InlineData(false, 1), InlineData(true, 1), InlineData(true, 0.5)]
+    public void ALineFadesWithTheDistanceFromAPlace(bool inPieces, double opacity)
+    {
+        var camera = new ViewCamera { DistanceKm = 10_000 };
+        Vector3d r = camera.Right, place = r * 500;
+        if (inPieces) drawn.Lines.SetPieces(1, [r * -9e4, r * 200, r * 200, r * 9e4], White, 3, opacity, new(place, 1000, 3000));
+        else drawn.Lines.Set(1, [r * -9e4, r * 9e4], White, 3, opacity, new(place, 1000, 3000));
+        var picture = drawn.Draw(camera, 0, drawn.Lines);
+        foreach (var (km, strength) in new[] { (0, 1.0), (900, 1), (-900, 1), (1500, 0.84375), (-1500, 0.84375), (2000, 0.5), (-2000, 0.5), (2500, 0.15625), (-2500, 0.15625), (3100, 0), (-3100, 0) })
+            Assert.Equal(3 * strength * opacity, Height(picture, (int)camera.Project(place + r * km)!.Value.X), 0.1);
+        drawn.Lines.Style(1, White, 3, 1); // and without
+        Assert.Equal(3, Height(drawn.Draw(camera, 0, drawn.Lines), 5), 0.1);
+
+        var eye = camera.EyeKm;
+        drawn.Lines.Set(1, [eye * 2 + new Vector3d(0, 700, 0), eye * -2 + new Vector3d(0, 700, 0)], White, 3, 1, new(eye * 2, 100, 200)); // what is near the place is behind the eye
+        Assert.Equal(0, drawn.Draw(camera, 0, drawn.Lines).Dots.Where((_, i) => i % 4 == 0).Sum(b => b));
+        drawn.Lines.Remove(1);
+    }
+
     /// <summary>The path flown grows in every picture. Then only it is sent, and not all the lines there are.</summary>
     [Fact]
     public void ALineThatGrowsSeldomMovesTheOthers()

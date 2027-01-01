@@ -35,7 +35,7 @@ public class LayersTests
         using (var card = GraphicsCard.Open())
         {
             layers.Open(card);
-            layers.StyleLine(1, new(0, 90, 240), 5);
+            layers.StyleLine(1, new(0, 90, 240), 5, 0.8, new(new(0.2 * AuKm, 0, 0), 0.3 * AuKm, 0.9 * AuKm));
             layers.PlaceLine(1, new(0, -0.5 * AuKm, 0));
             layers.RemoveLine(2);
             layers.StyleDots(4, new(250, 250, 250), 12);
