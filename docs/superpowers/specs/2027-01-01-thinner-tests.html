@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>SolarSystem3D: thinning the tests</title><style>
+body{font:17px/1.6 "Segoe UI",system-ui,sans-serif;color:#1c1c1c;background:#fff;max-width:1120px;margin:0 auto;padding:24px}h1{font-size:30px;line-height:1.25}h2{font-size:23px;margin-top:44px;border-top:1px solid #ccc;padding-top:22px}h3{font-size:18px}
+table{border-collapse:collapse;width:100%;margin:14px 0}td,th{border:1px solid #bbb;padding:7px 11px;text-align:left;vertical-align:top}th{background:#eee}.box{background:#f2f6fd;border-left:5px solid #2f6db5;padding:8px 20px;margin:20px 0}figure{margin:18px 0}img{width:100%;display:block;border-radius:4px}figcaption{font-size:15px;color:#444;margin-top:6px}pre{background:#111827;color:#e5e7eb;padding:14px 18px;border-radius:4px;font:15px/1.5 Consolas,monospace;white-space:pre-wrap}code{font-family:Consolas,monospace;font-size:.92em}
+</style></head><body>
+<h1>Thinning the tests: the list</h1>
+<p>January 1, 2027. For the owner. <b>No test has been removed or changed.</b> This is the list you asked to see first.</p>
+<div class="box"><h3>In short</h3><ul>
+<li><b>57 of the 4,359 tests go.</b> 45 compare a mission with version 1.8.1, and 12 are exact duplicates.</li>
+<li><b>19 slow checks run on 22 missions before a push</b>, and on all missions before a release. Any mission whose files changed is always included.</li>
+<li>The 22 missions are not a guess. In the scene tests that I measured they reach <b>every line of the app&rsquo;s code</b> that all 53 missions reach.</li>
+<li>A run before a push should take about <b>20 minutes instead of 27</b>. The larger gain comes later: with 95 missions it should stay near 20, where a run of everything would take about 35.</li>
+</ul></div>
+
+<h2>1. Tests that go</h2>
+<table><tr><th>Test</th><th>What it protects</th><th>Which test still does</th><th>What is lost</th></tr>
+<tr><td><b>The same view as version 1.8.1</b>, for 45 of the 53 missions<br><code>ViewsOf181Tests</code></td><td>At every event, riding along and with the whole path: the camera is exactly where version 1.8.1 had it, with the same body in the middle and the same notes. It was made to prove that the new app shows what the old one did, and it has done that.</td><td>The same test for <b>8 missions of different kinds</b>: Voyager 1, Cassini&ndash;Huygens, Magellan, Viking 1, Apollo 11, Chang&rsquo;e 4, Rosetta and Vega 1. Another test holds 44 views of the Voyagers and eight Mars missions, to one part in a billion. The tests in section 2 check that each view is a good one: the craft is marked, nothing covers it, the camera is above the ground.</td><td>If a change moved the camera for a left-out mission only, and the new view was still a good one, no test would say so.</td></tr>
+<tr><td><b>Twelve views of the Voyagers</b><br><code>VoyagerViewsAreUnchanged</code></td><td>The camera at six events of Voyager 1 and 2, standing still and after running for three seconds.</td><td><code>VoyagerAndMarsViewsAreUnchanged</code> has the same twelve views. I compared the numbers: all twelve rows are identical, with the same limits, and it also checks the date and the body in the middle.</td><td>Nothing. It is a true duplicate.</td></tr></table>
+
+<p>A side benefit: each time we improve a view on purpose, that comparison fails and needs an exception written for it. It has 16 of those now, and two general rules. With the eight missions that stay, one exception and the rules are left.</p>
+
+<h2>2. Tests that run on 22 missions before a push</h2>
+<p>These stay. They all go through every mission, in the real scene or the real window, and that is why they are slow. &ldquo;Work&rdquo; is the time of one test process; about eight run side by side.</p>
+<table><tr><th>Test</th><th>What it protects</th><th>Work now</th><th>Before a push</th><th>What the quick tests still check for <u>all</u> missions at every push</th></tr>
+<tr><td><b>Each mission is played from launch to end</b></td><td>No error, every event is reached, and the craft is marked whenever nothing is in front of it</td><td>24.9 min</td><td>11.3 min</td><td>Messages and dates while playing, forward and backward; the speed at every event</td></tr>
+<tr><td><b>The view is dragged every way at every event</b></td><td>The camera never goes under the ground</td><td>8.4 min</td><td>3.3 min</td><td>Nothing else does this for all missions</td></tr>
+<tr><td><b>All mission text in four window sizes</b></td><td>Every word can be read, nothing is cut off, and no message covers the craft</td><td>5.5 min</td><td>2.5 min</td><td>The tallest message of all missions fits its place</td></tr>
+<tr><td><b>With the clock stopped, the camera comes to rest</b></td><td>The view does not tremble or drift, at every event</td><td>5.2 min</td><td>2.4 min</td><td>Nothing else does this for all missions</td></tr>
+<tr><td><b>In the whole path nothing covers the craft</b></td><td>Its mark is in the picture and not under a message, in three window sizes</td><td>3.7 min</td><td>1.7 min</td><td>The whole path fits the window, below the messages</td></tr>
+<tr><td><b>The bar of events keeps its height</b></td><td>The picture does not jump from event to event</td><td>3.2 min</td><td>1.4 min</td><td>Nothing else does this for all missions</td></tr>
+<tr><td><b>The path is there at the end</b></td><td>It is drawn until the clock stops, and goes when the clock moves on</td><td>2.8 min</td><td>1.1 min</td><td>The same rule, calculated for every craft</td></tr>
+<tr><td><b>No craft shines through a globe</b></td><td>For the 24 missions with several craft</td><td>2.3 min</td><td>54 s</td><td>The rule for what a globe hides, without missions</td></tr>
+<tr><td><b>Going from mission to mission keeps no memory</b></td><td>The app does not grow when it runs for hours</td><td>2.0 min</td><td>54 s</td><td>Nothing else. With fewer missions in a round I make its limit smaller in proportion</td></tr>
+<tr><td><b>Buttons and first facts are in view</b></td><td>Without scrolling, in a window the size of your laptop&rsquo;s</td><td>1.8 min</td><td>48 s</td><td>The facts themselves, at every event</td></tr>
+<tr><td><b>The view of a landing turns gently</b></td><td>Nothing turns fast or jumps, forward and backward (11 landings on Mars and Venus)</td><td>1.8 min</td><td>16 s</td><td>The view of a landing is smooth, calculated for each landing</td></tr>
+<tr><td><b>A year is right below its event&rsquo;s name</b></td><td>No gap in the bar, at five window widths</td><td>1.6 min</td><td>44 s</td><td>Nothing else does this for all missions</td></tr>
+<tr><td><b>The pin stands on the ground</b></td><td>Within half a dot, for every landing</td><td>1.5 min</td><td>33 s</td><td>The landing places, in the missions&rsquo; own tests</td></tr>
+<tr><td><b>No view stalls</b></td><td>No picture takes longer than a second</td><td>1.4 min</td><td>35 s</td><td>Separate speed tests of Cassini, Juno, Galileo and MESSENGER</td></tr>
+<tr><td><b>The camera stays on one side of a landing</b></td><td>Looking north (the same 11 landings)</td><td>1.4 min</td><td>9 s</td><td>The view of a landing is smooth, calculated for each landing</td></tr>
+<tr><td><b>In the smallest window every message is seen whole</b></td><td>Nothing to scroll</td><td>1.4 min</td><td>37 s</td><td>The tallest message of all missions fits its place</td></tr>
+<tr><td><b>The path ends at the pin</b></td><td>And none of it is drawn under the ground</td><td>1.2 min</td><td>26 s</td><td>The landing places, in the missions&rsquo; own tests</td></tr>
+<tr><td><b>Each mission starts from the list and leaves all as it was</b></td><td>With the keyboard, in the real window</td><td>1.1 min</td><td>29 s</td><td>The same without a window</td></tr>
+<tr><td><b>In the whole path the wheel goes out and comes back</b></td><td>To the same place</td><td>22 s</td><td>10 s</td><td>The wheel reaches beyond the whole path</td></tr>
+<tr><td><b>Together</b></td><td></td><td><b>71 min</b></td><td><b>30 min</b></td><td></td></tr></table>
+
+<p><b>All missions are used</b> in three cases: before every release, when AstroCore changes, and when a data file changes that several missions share.</p>
+
+<h2>3. The 22 missions</h2>
+<p>I chose them in two ways, and a set had to pass both:</p>
+<ul>
+<li><b>Measured:</b> I ran four of the tests above for each of the 53 missions and recorded which lines of code each one reached (play-through, dragging, the views, the end of the path). All 53 together reach 9,021 lines. So do these 22, also when the comparison with version 1.8.1 runs for only eight of them.</li>
+<li><b>Past faults:</b> I went through our issue list. I could tie 41 entries to certain missions, and each of them showed in at least one of these 22.</li>
+</ul>
+<p>My first idea was 13 missions, one of each kind. It missed 59 lines and 6 of the 41 faults, so I dropped it.</p>
+<table><tr><th>Group</th><th>Mission</th><th>Why it is in the set</th></tr>
+<tr><td>Outer planets</td><td>Voyager 1</td><td>Flybys; still flying on a predicted path; an old message once stayed too long</td></tr>
+<tr><td></td><td>Pioneer 11</td><td>A path from NASA&rsquo;s old files, with its own words about accuracy</td></tr>
+<tr><td></td><td>Galileo</td><td>Two craft; flybys of moons and asteroids; the lines past Callisto and Europa</td></tr>
+<tr><td></td><td>Cassini&ndash;Huygens</td><td>Most events of all (21); hundreds of orbits; a landing on Titan</td></tr>
+<tr><td></td><td>New Horizons</td><td>Pluto and its moons, whose orbits were once dented</td></tr>
+<tr><td>Mars</td><td>Viking 1</td><td>An orbiter and a lander</td></tr>
+<tr><td></td><td>Opportunity</td><td>A rover; its launch view swings (SS-020, still open)</td></tr>
+<tr><td></td><td>Tianwen-1</td><td>A path tracked by volunteers, and a gap in it</td></tr>
+<tr><td>Mercury and Venus</td><td>Magellan</td><td>Thousands of orbits with holes between them; its orbit was once drawn as a stick</td></tr>
+<tr><td></td><td>MESSENGER</td><td>Struck Mercury; its orbits once stayed for years</td></tr>
+<tr><td></td><td>Venera 9</td><td>An orbiter and a lander; Venus once whirled after the end</td></tr>
+<tr><td></td><td>Vega 1</td><td>Three craft: a lander, a balloon, and Halley&rsquo;s Comet</td></tr>
+<tr><td>Asteroids and comets</td><td>NEAR Shoemaker</td><td>The landing on Eros that left a spiral</td></tr>
+<tr><td></td><td>Dawn</td><td>Vesta and Ceres, with names on their maps</td></tr>
+<tr><td></td><td>Rosetta</td><td>A tumbling comet, and Philae</td></tr>
+<tr><td>The Moon</td><td>Apollo 11</td><td>Three craft, docking, and a splashdown</td></tr>
+<tr><td></td><td>Apollo 13</td><td>Course corrections, and an event name that once left a gap in the bar</td></tr>
+<tr><td></td><td>Apollo 14</td><td>An ascent stage that strikes the Moon; the clock eases between craft</td></tr>
+<tr><td></td><td>Artemis II</td><td>Round the Moon and home; once swung from side to side</td></tr>
+<tr><td></td><td>Chandrayaan-3</td><td>A path with holes near the Moon</td></tr>
+<tr><td></td><td>Chang&rsquo;e 3</td><td>Once hidden at its launch</td></tr>
+<tr><td></td><td>Chang&rsquo;e 4</td><td>The far side of the Moon</td></tr></table>
+
+<p>A new mission counts as changed until it is pushed, so all its tests run then. After that it joins the set only if it brings something that no other has.</p>
+
+<h2>4. What stays as it is</h2>
+<ul>
+<li><b>The 2,847 quick tests</b> of calculations and texts: paths, positions, speeds, facts, messages. They cover all 53 missions and take under four minutes here. GitHub also runs them at every push, on Windows and on a Mac.</li>
+<li><b>Tests made for a fault that you or I found</b>, such as the splashdowns, the Moon in view on the way out, and the lines past moons. They keep their full lists of missions.</li>
+<li><b>The launch view of every mission.</b> It takes only half a minute, and a launch can go wrong for one mission alone, as Chang&rsquo;e 3&rsquo;s did.</li>
+<li><b>The drawing tests</b>, the speed tests and the tests of the window.</li>
+<li><b>Small comparisons with older versions.</b> Together they take half a minute, and they show that no position has moved.</li>
+</ul>
+<p>Removing many small tests would gain nothing: 2,246 tests take less than a tenth of a second each, 22 seconds of work in all.</p>
+
+<h2>5. What it gives</h2>
+<table><tr><th></th><th>Now</th><th>After</th></tr>
+<tr><td>Number of tests</td><td>4,359</td><td>4,302</td></tr>
+<tr><td>Run before a push, 53 missions</td><td>27 min</td><td>about 20 min</td></tr>
+<tr><td>Run before a release, 53 missions</td><td>27 min</td><td>about 26 min</td></tr>
+<tr><td>Run before a push, 95 missions</td><td>about 35 min</td><td>about 20 min</td></tr>
+<tr><td>Run before a release, 95 missions</td><td>about 35 min</td><td>about 34 min</td></tr></table>
+
+<p>The times after the change are estimates from the last full run. They assume that new missions take as long as the present ones on average, and that only a few of them join the set of 22. To reach 20 minutes I must also split the drawing tests into two parts; otherwise they become the slowest part, at up to 15 minutes alone.</p>
+
+<h2>6. The price, and what I did not check</h2>
+<ul>
+<li><b>A fault in one of the other 31 missions can reach GitHub</b> if it shows in none of the 22. It would be found before the release, when all missions run. Users never get a version that did not pass everything.</li>
+<li>Reaching a line of code does not prove that every fault in it would show. One mission alone, Viking 2, reaches 93% of the lines. That is why I also used the past faults.</li>
+<li>Many of those faults were found by you, not by a test. &ldquo;It showed in one of the 22&rdquo; means that the mission had the fault, not that a test would have caught it.</li>
+<li>Which missions a fault showed in comes from the issue list. Where the text was not clear, I judged it myself.</li>
+<li>I measured the code for four of the 19 checks, not for the ones that look at text in the window.</li>
+<li>What each remaining test covers I took from reading the tests. I did not break the app on purpose to see which test notices.</li>
+</ul>
+
+<h2>7. What I need from you</h2>
+<p>A yes or no to this list. I recommend <b>yes, as it stands</b>. I would then make the change, run everything once in full and once in the shorter form, and compare the real times with the ones above.</p>
+</body></html>
