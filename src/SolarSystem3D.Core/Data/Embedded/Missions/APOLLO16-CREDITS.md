@@ -100,13 +100,17 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Casper | Second midcourse correction, cutoff (214:35:25) | Third midcourse correction, ignition (262:37:21) | through both places | 1.2 m/s | 6.1 m/s | 483.3 km apart |
 | Casper | Third midcourse correction, ignition (262:37:21) | Third midcourse correction, cutoff (262:37:27) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 10.6 km apart, less the way flown) | | | |
 | Casper | Third midcourse correction, cutoff (262:37:27) | Entry interface (265:37:31) | through both places | 2.1 m/s | 29.3 m/s | 104.4 km apart |
-| Casper | Entry interface | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
+| Casper | Entry interface | Drogue parachutes | falling through the air, steered over its splashdown place: down to 55 km after 85 s, up again to 58 km, and the drogues at 7.3 km; slowed by up to 7.20 g | | | |
+| Casper | Drogue parachutes | Main parachutes | straight down on the two drogue parachutes, opened 24,000 feet up | | | |
+| Casper | Main parachutes | Splashdown | straight down on the main parachutes, opened 11,000 feet up, to the splashdown: 10.2 m/s at the sea | | | |
 | Orion | Command and service module/lunar module separation (96:13:31) | Powered descent initiation (104:17:25) | in orbit, 4.2 times round: two halves eased together | not tried (in orbit) |  | 18.8 km apart |
 | Orion | Powered descent initiation | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |
 | Orion's ascent stage | Lift-off | Ascent insertion | the lift-off: from its landing place, smooth and over the turning Moon | | | |
 | Orion's ascent stage | Ascent insertion (175:38:56) | Vernier adjustment (175:42:18) | through both places | 0.9 m/s | 3.4 m/s | 0.4 km apart |
 | Orion's ascent stage | Vernier adjustment (175:42:18) | Terminal phase initiation (176:26:05) | through both places | 28.1 m/s | 28.2 m/s | 79.9 km apart |
 | Orion's ascent stage | Terminal phase initiation (176:26:05) | Docking (at Casper) (177:41:18) | through both places | 28.7 m/s | 23.7 m/s | 184.7 km apart |
+
+The way down from the entry interface is calculated too (tools/missions/apollo_entry.py): gravity, the drag of the air (US Standard Atmosphere, 1976), and the lift with which the capsule steered. How it rolled was not printed, so that is found: it is over its splashdown place, 24,000 feet up, when the drogues open at 265:45:26, slowed by at most 7.19 g, as printed. The main parachutes open at 265:46:16, 11,000 feet up; there it sinks straight down. Its weight, 13,015 pounds, and its lift over drag, 0.286, are as printed. Sources: the drogues and the main parachutes: Table 3-I; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing.
 
 Rows not used, and how far the path passes from them:
 

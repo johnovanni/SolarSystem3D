@@ -82,7 +82,7 @@ internal sealed class MissionStage(SceneController control, SceneContent scene) 
     public void Show(Spacecraft craft, PathFrame frame, LandingView? landing, IReadOnlyList<Spacecraft> others) => scene.Mission.Show(craft, frame, landing, others);
     public void Hide() => scene.Mission.Hide();
     public PathFrame PathFrame { get => scene.Mission.Paths.Frame; set => scene.Mission.Paths.Frame = value; }
-    public string? PathFrameBodyId => scene.Mission.Paths.FrameBodyId;
+    public string? PathFrameBodyId => scene.Mission.Paths.SeenFromId;
     public bool PathTurnsWithTheGround => scene.Mission.Paths.TurnsWithTheGround;
     public IReadOnlyList<string> MissionWorlds { get => scene.MissionWorlds; set => scene.MissionWorlds = value; }
     public IReadOnlyList<string> PassedAsteroids { get => scene.PassedAsteroids; set => scene.PassedAsteroids = value; }

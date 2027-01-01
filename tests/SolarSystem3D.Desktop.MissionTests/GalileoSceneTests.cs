@@ -46,6 +46,36 @@ public class GalileoSceneTests(ITestOutputHelper output)
 
     // ------------------------------------------------------------------ the asteroids and the moons
 
+    /// <summary>"Galileo path appears to drift until it passes through Callisto" (the owner, 2026-12-31): near a moon the line is as seen from the moon, and the panel says so.</summary>
+    [Theory]
+    [InlineData("Ganymede", -0.5)]
+    [InlineData("Europa", 0.5)]
+    [InlineData("Callisto", 3.8)]
+    [InlineData("Io", 2)]
+    [InlineData("Amalthea", 1)]
+    public void NearAMoonThePathIsAsSeenFromTheMoon(string moon, double minutesLater) => TestApp.OnUiThread(() =>
+    {
+        var s = At(moon);
+        Set(s, Named(moon).Utc.AddMinutes(minutesLater));
+        Assert.Equal("Path shown as seen from " + moon, s.Missions.PathNote);
+        var body = s.System.Body(Named(moon).LookAtBodyId!);
+        double radius = body.RadiusKm;
+        var center = body.Position - s.Controller.Center!.Position;
+        double least = double.PositiveInfinity;
+        foreach (var points in new[] { s.Controller.MissionLines.PastPoints, s.Controller.MissionLines.FuturePoints })
+            for (int k = 0; k + 1 < points.Count; k += 2)
+            {
+                Vector3d a = new Vector3d(points[k].X, points[k].Y, points[k].Z) - center, along = new Vector3d(points[k + 1].X, points[k + 1].Y, points[k + 1].Z) - center - a;
+                double part = along.LengthSquared > 0 ? Math.Clamp(-Vector3d.Dot(a, along) / along.LengthSquared, 0, 1) : 0;
+                least = Math.Min(least, (a + along * part).Length * AuKm);
+            }
+        output.WriteLine($"{moon}: the line is at least {least:F0} km from its center; its radius is {radius:F0}");
+        Assert.True(least > radius * 1.01);
+
+        Set(s, Named(moon).Utc.AddDays(-1.5));
+        Assert.Equal("Path shown as seen from Jupiter", s.Missions.PathNote);
+    });
+
     /// <summary>On Auto the flight past each asteroid is slow enough for the camera to keep it in view from half an hour before until half an hour after, with its name.</summary>
     [Theory]
     [InlineData("Gaspra", "20000951", "951 Gaspra")]

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using AstroCore.Astronomy;
 using AstroCore.Earth;
 using SolarSystem3D.Core.Globes;
@@ -20,6 +21,28 @@ public sealed record LandingSite(string BodyId, double LatitudeDeg, double EastL
     /// Mars sites show two, as they always have.
     /// </summary>
     public int ShownDecimals { get; init; } = 2;
+
+    /// <summary>
+    /// On Earth, the latitude as a map gives it and as it was published: the angle between the equator and the plumb line. It is up to 0.19 degrees, 21 km, more than
+    /// <see cref="LatitudeDeg"/> at the same place, because Earth is flattened. Null on other bodies, whose maps count from the center, and there the panel shows <see cref="LatitudeDeg"/>.
+    /// </summary>
+    public double? MapLatitudeDeg { get; init; }
+
+    /// <summary>The latitude for the panel, such as "26.13° N": on Earth a map's.</summary>
+    public string LatitudeText => DegreesText(MapLatitudeDeg ?? LatitudeDeg, "N", "S");
+
+    /// <summary>The longitude for the panel, such as "158.14° W".</summary>
+    public string LongitudeText => DegreesText(EastLongitudeDeg, "E", "W");
+
+    private string DegreesText(double deg, string above, string below) =>
+        string.Create(CultureInfo.InvariantCulture, $"{Math.Abs(deg).ToString("F" + ShownDecimals, CultureInfo.InvariantCulture)}° {(deg < 0 ? below : above)}");
+
+    /// <summary>The latitude from Earth's center of a place with this latitude on a map (WGS 84).</summary>
+    public static double FromMapLatitude(double mapDeg)
+    {
+        const double flattening = 1 / 298.257223563;
+        return Math.Atan((1 - flattening) * (1 - flattening) * Math.Tan(mapDeg * Frames.Deg)) / Frames.Deg;
+    }
 
     /// <summary>
     /// False for a craft that sank into a planet with no ground: this is then the last known place of Galileo's probe, in Jupiter's air. Its path goes down there

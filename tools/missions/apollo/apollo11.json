@@ -17,6 +17,14 @@
   "lon": -169.15,
   "source": "the report, p. 79: 'landed in the Pacific Ocean at longitude 169.15 W and latitude 13.30 N'; SP-4029 the same; landing 195:18:35 (Table 3-I)"
  },
+ "wayDown": {
+  "drogues": "195:12:06.9",
+  "mains": "195:12:56.9",
+  "weightLb": 12095.5,
+  "liftOverDrag": 0.3,
+  "mostG": 6.56,
+  "source": "the drogues: Table 7-VII; no time printed for the main parachutes: 50 s after the drogues, the average of Apollo 8, 10, 12, 15, 16 and 17; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing"
+ },
  "siteRadiusKm": 1735.4,
  "moonHeightsFrom": "the landing site's radius, 937.04 n mi (1,735.40 km; TRW's trajectory reconstruction of 1970, Table 7.11)",
  "maxBytes": 700000,

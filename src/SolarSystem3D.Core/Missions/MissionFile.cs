@@ -62,12 +62,16 @@ internal static partial class MissionFile
 
     private static LandingSite ToSite(SiteJson s)
     {
-        if (Math.Abs(s.Latitude) > 90) throw new FormatException(string.Create(CultureInfo.InvariantCulture, $"There is no latitude {s.Latitude}."));
+        // A map of Earth does not count latitude from Earth's center, and the difference is up to 21 km: so the file must say which it is.
+        if (s.Body == GroundFacts.EarthId ? s.MapLatitude is null || s.Latitude is not null : s.Latitude is null || s.MapLatitude is not null)
+            throw new FormatException("A landing on Earth gives mapLatitude, and one on any other body gives latitude.");
+        double latitude = s.MapLatitude ?? s.Latitude!.Value;
+        if (Math.Abs(latitude) > 90) throw new FormatException(string.Create(CultureInfo.InvariantCulture, $"There is no latitude {latitude}."));
         if (s.EastLongitude is < -180 or > 360) throw new FormatException(string.Create(CultureInfo.InvariantCulture, $"There is no longitude {s.EastLongitude}."));
         if (s.BodyFixedKm is { Length: not 3 }) throw new FormatException("bodyFixedKm is not three numbers.");
-        return new(s.Body, s.Latitude, s.EastLongitude, Utc(s.Touchdown), s.Place)
+        return new(s.Body, s.MapLatitude is { } map ? LandingSite.FromMapLatitude(map) : latitude, s.EastLongitude, Utc(s.Touchdown), s.Place)
         {
-            ShownDecimals = s.Decimals, HasGround = s.HasGround, IsPublished = s.IsPublished, IsPlaceKnown = s.IsPlaceKnown, IsAtSea = s.IsAtSea, PlaceWord = s.PlaceWord, PlaceNote = s.PlaceNote,
+            MapLatitudeDeg = s.MapLatitude, ShownDecimals = s.Decimals, HasGround = s.HasGround, IsPublished = s.IsPublished, IsPlaceKnown = s.IsPlaceKnown, IsAtSea = s.IsAtSea, PlaceWord = s.PlaceWord, PlaceNote = s.PlaceNote,
             BodyFixedKm = s.BodyFixedKm is [var x, var y, var z] ? new(x, y, z) : null,
         };
     }
@@ -104,7 +108,7 @@ internal static partial class MissionFile
         string? DocksWith = null, SiteJson? Landing = null, string? Note = null);
 
     internal sealed record SiteJson(
-        string Body, double Latitude, double EastLongitude, string Touchdown, string Place, int Decimals = 2, bool HasGround = true, bool IsPublished = true, bool IsPlaceKnown = true,
+        string Body, double EastLongitude, string Touchdown, string Place, double? Latitude = null, double? MapLatitude = null, int Decimals = 2, bool HasGround = true, bool IsPublished = true, bool IsPlaceKnown = true,
         bool IsAtSea = false, string? PlaceWord = null, string? PlaceNote = null, double[]? BodyFixedKm = null, string? Note = null);
 
     internal sealed record EventJson(

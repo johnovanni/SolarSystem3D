@@ -19,7 +19,8 @@ every burn and event (moon_gravity.from_table reads a row). Between two rows:
   A coast over its limits stops the build with its rows named, so that a misread digit is found, not hidden.
 - the parking orbit of Apollo 12 and 14 to 17 ("next": "vented") follows gravity and the steady push of the S-IVB's hydrogen vent (Vented).
 Rows of the Saturn V flight evaluation reports ("guidance") are places and speeds along the rocket's own guidance axes (guidance_state).
-Before the first row the craft rises from the launch pad, and after the last it comes down to the splashdown place, each on a smooth curve over the turning Earth.
+Before the first row the craft rises from the launch pad on a smooth curve over the turning Earth. After the last, the entry interface, it falls through the air, steered so that it is over its
+splashdown place when its drogues open, and then sinks straight down on its parachutes (apollo_entry.py; "wayDown" has the times, the weight, the lift and the most g, as printed).
 
 A craft is stored from Earth's center, and from the Moon's within MOON_KM of it, as build_moon_paths does. All of it is Calculated (dashed), but where a craft has
 "tracked" (Apollo 15's command module, NAIF's apollo15-1.bsp): there the tracked path is taken as it is and is Tracked (solid), and the coasts on either side are
@@ -30,6 +31,7 @@ import datetime, functools, json, os, sys
 import numpy as np
 import spiceypy as sp
 
+import apollo_entry as air
 import build_moon_paths as moon_paths
 import build_inner_paths as inner
 import build_paths as base
@@ -309,6 +311,66 @@ class GroundCurve:
             p = g.fixed_to_inertial(tj) @ sp.georec(lon, lat, h, g.radius, g.flattening)
             out[j] = p + (moon_state(tj)[:3] if g.center == MOON else 0)
         return out
+
+
+class Falling:
+    """The way down through the air, from the entry interface to the opening of the drogues (apollo_entry.steered)."""
+    def __init__(self, ta, sa, tb, place, down):
+        self.ta, self.tb = ta, tb
+        turn = EARTH_GROUND.fixed_to_inertial(ta).T
+        p = turn @ sa[:3]
+        v = turn @ sa[3:] - np.cross([0, 0, EARTH_SPIN], p)
+        over = sp.georec(np.radians(place["lon"]), np.radians(place["lat"]), air.DROGUES_KM, mg.EARTH_KM, mg.EARTH_FLATTENING)
+        kilos, lift = down["weightLb"] * air.POUND, down["liftOverDrag"]
+        steering, left = air.steered(p, v, over, tb - ta, kilos, lift, down["mostG"])
+        if np.linalg.norm(left[:3]) > 0.05 or abs(left[3]) > 0.1 or np.hypot(np.abs(steering[:3]).max(), steering[3]) > 1.02:
+            raise SystemExit(f"The way down does not reach the splashdown place: {left} left, with the lift {steering}: stop.")
+        times, ps, vs, _ = air.fall(p, v, tb - ta, kilos, lift * steering)
+        self.t, self.p, self.v = ta + times, ps[:, 0], vs[:, 0]
+        heights = air.height(self.p)
+        dip = int(np.argmax(np.diff(heights) > 0))
+        self.way = (f"falling through the air, steered over its splashdown place: down to {heights[dip]:.0f} km after {times[dip]:.0f} s, up again to {heights[dip:].max():.0f} km, and the drogues at "
+                    f"{heights[-1]:.1f} km; slowed by up to {down['mostG'] + left[3]:.2f} g")
+
+    def at(self, t):
+        t = np.atleast_1d(np.asarray(t, float))
+        k = np.clip(np.searchsorted(self.t, t) - 1, 0, len(self.t) - 2)
+        own = np.array([hermite(x, self.t[j], self.p[j], self.v[j], self.t[j + 1], self.p[j + 1], self.v[j + 1])[0] for x, j in zip(t, k)])
+        return np.array([EARTH_GROUND.fixed_to_inertial(x) @ q for x, q in zip(t, own)])
+
+
+class Sinking:
+    """Straight down on parachutes over the splashdown place, from where and as fast as the piece before it ended (apollo_entry.under_parachutes). What is left of its speed over the ground fades as
+    the parachutes open, and the few meters that it drifts by then are taken back within 40 seconds."""
+    def __init__(self, ta, tb, place, from_km, to_km, down_kms, drift_kms, way):
+        self.ta, self.tb, self.way, self.place, self.drift = ta, tb, way, place, np.asarray(drift_kms, float)
+        self.seconds, self.heights = air.under_parachutes(from_km, down_kms, to_km, tb - ta)
+        self.end_kms = (self.heights[-2] - self.heights[-1]) / (self.seconds[-1] - self.seconds[-2])
+
+    def at(self, t):
+        t = np.atleast_1d(np.asarray(t, float))
+        out = np.empty((len(t), 3))
+        for j, x in enumerate(t):
+            s = np.clip(x - self.ta, 0, self.seconds[-1])
+            p = sp.georec(np.radians(self.place["lon"]), np.radians(self.place["lat"]), np.interp(s, self.seconds, self.heights), mg.EARTH_KM, mg.EARTH_FLATTENING)
+            drifted = self.drift * air.OPENING_S * (1 - np.exp(-s / air.OPENING_S) - smooth(s / 40.0))
+            out[j] = EARTH_GROUND.fixed_to_inertial(x) @ (p + drifted)
+        return out
+
+
+def way_down(m, t0, s0, name):
+    """The pieces from the entry interface to the splashdown."""
+    zero, place, down = mg.et(m["rangeZeroUtc"]), m["splashdown"], m["wayDown"]
+    drogues, mains, sea = (zero + mg.seconds_of(x) for x in (down["drogues"], down["mains"], place["get"]))
+    falling = Falling(t0, s0, drogues, place, down)
+    lat, lon = np.radians([place["lat"], place["lon"]])
+    up = np.array([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)])
+    v = falling.v[-1]
+    first = Sinking(drogues, mains, place, air.DROGUES_KM, air.MAINS_KM, -(v @ up), v - (v @ up) * up, "straight down on the two drogue parachutes, opened 24,000 feet up")
+    last = Sinking(mains, sea, place, air.MAINS_KM, 0.0, first.end_kms, np.zeros(3), "straight down on the main parachutes, opened 11,000 feet up, to the splashdown")
+    last.way += f": {1000 * last.end_kms:.1f} m/s at the sea"
+    falling.names, first.names, last.names = (name, "Drogue parachutes"), ("Drogue parachutes", "Main parachutes"), ("Main parachutes", "Splashdown")
+    return [falling, first, last]
 
 
 # ---- a craft's path, piece by piece
@@ -703,12 +765,7 @@ def build_craft(m, craft, built, place):
         piece.way = "followed on under gravity alone to Earth's air, 400,000 feet up"
         pieces.append(piece)
     if craft.get("toSplashdown"):
-        splash = m["splashdown"]
-        t1 = zero + mg.seconds_of(splash["get"])
-        ground = on_ground(splash["lat"], splash["lon"], t1)
-        piece = GroundCurve(states[-1][0], states[-1][1], t1, ground, rising=False)
-        piece.ta, piece.names, piece.way = states[-1][0], (rows[-1]["event"], "Splashdown"), "the way down: smooth and over the turning Earth, to the splashdown"
-        pieces.append(piece)
+        pieces += way_down(m, states[-1][0], states[-1][1], rows[-1]["event"])
     parts.append(pieces)
     return rows, states, [p for p in parts if p]
 
@@ -824,6 +881,12 @@ def write_credits(m, place, report, unused=()):
                 lines.append(f"| {craft['name']} | {p.names[0]} | {p.names[1]} | {p.way} | {start} | {end} | {p.meet_km:,.1f} km apart |")
             else:
                 lines.append(f"| {craft['name']} | {p.names[0]} | {p.names[1]} | {p.way} | | | |")
+    if "wayDown" in m:
+        down = m["wayDown"]
+        lines += ["", f"The way down from the entry interface is calculated too (tools/missions/apollo_entry.py): gravity, the drag of the air (US Standard Atmosphere, 1976), and the lift with which the capsule steered. "
+                      f"How it rolled was not printed, so that is found: it is over its splashdown place, 24,000 feet up, when the drogues open at {down['drogues']}, slowed by at most {down['mostG']} g, as printed. "
+                      f"The main parachutes open at {down['mains']}, 11,000 feet up; there it sinks straight down. Its weight, {down['weightLb']:,} pounds, and its lift over drag, {down['liftOverDrag']}, are as "
+                      f"printed. Sources: {down['source']}."]
     if unused:
         lines += ["", "Rows not used, and how far the path passes from them:", ""]
         lines += [f"- {r['event']} ({r['get']}), {names[cid]}: {km:,.1f} km" for r, cid, km in unused]

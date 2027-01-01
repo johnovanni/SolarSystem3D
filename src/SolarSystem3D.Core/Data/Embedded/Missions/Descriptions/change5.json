@@ -19,7 +19,7 @@
       "endNote": "The capsule was flown to Beijing and opened there. The clock stops here, a day after the landing.",
       "landing": {
         "body": "399",
-        "latitude": 42.14747,
+        "mapLatitude": 42.339,
         "eastLongitude": 111.439,
         "touchdown": "2020-12-16 17:59",
         "place": "Siziwang Banner, Inner Mongolia",

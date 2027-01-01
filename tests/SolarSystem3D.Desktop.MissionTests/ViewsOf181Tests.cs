@@ -53,14 +53,24 @@ public class ViewsOf181Tests
 
     /// <summary>
     /// What was wrong in 1.8.1 and is not the same now: at its launch Chang'e 3 was just behind the edge of the Earth (SS-065). Craft that came home to Earth were seen from the side that they had been
-    /// launched to, mostly from behind Earth (SS-076).
+    /// launched to, mostly from behind Earth (SS-076). OSIRIS-REx's capsule comes down on the printed latitude as a map has it, a few kilometers away (SS-094).
     /// </summary>
-    private static readonly string[] Mended = ["change3\t0\tride along\t", "artemis1\t4\tride along\t", "artemis2\t3\tride along\t", "change5\t10\tride along\t", "change6\t8\tride along\t",
+    private static readonly string[] Mended = ["change3\t0\tride along\t", "artemis1\t4\tride along\t", "artemis2\t3\tride along\t", "change5\t10\tride along\t", "change6\t8\tride along\t", "osiris-rex\t7\tride along\t", "osiris-rex\t8\tride along\t",
         "apollo8\t5\tride along\t", .. new[] { "10", "11", "12", "13", "14", "15", "16", "17" }.Select(n => $"apollo{n}\t{MissionCatalog.All.Single(m => m.Id == "apollo" + n).Events.Count - 2}\tride along\t")];
 
     /// <summary>The path no longer turns with the ground after a landing, nor in the whole path (SS-074, SS-075), so the note no longer says so. The camera is where it was.</summary>
     private static bool TurnedWithTheGround(string[] then, Mission m) => then[8].Contains("turning with it", StringComparison.Ordinal) &&
         (then[2] == "whole path" || m.Craft.Any(c => c.Landing is { } site && DateTime.Parse(then[3], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind) > site.TouchdownUtc.AddMinutes(5)));
+
+    /// <summary>At a moon the path is as seen from the moon, no longer from its planet (SS-097), and the note says so.</summary>
+    private static bool IsSeenFromTheMoon(string[] then, string[] now, Mission m) => then[2] == "ride along" &&
+        m.Events[int.Parse(then[1], CultureInfo.InvariantCulture)] is { LookAtBodyId: { Length: 3 } id } && id[0] is >= '5' and <= '8' && !id.EndsWith("99", StringComparison.Ordinal) &&
+        new[] { "Jupiter", "Saturn", "Neptune" }.Any(planet => now[8] == then[8].Replace(planet, MoonNames[id], StringComparison.Ordinal) && now[8] != then[8]);
+
+    private static readonly Dictionary<string, string> MoonNames = new()
+    {
+        ["501"] = "Io", ["502"] = "Europa", ["503"] = "Ganymede", ["504"] = "Callisto", ["505"] = "Amalthea", ["602"] = "Enceladus", ["606"] = "Titan", ["609"] = "Phoebe", ["801"] = "Triton",
+    };
 
     private static string Say(double x, double y, double z) => string.Create(CultureInfo.InvariantCulture, $"{x:R} {y:R} {z:R}");
     private static Vector3D Read(string text) => text.Split(' ').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray() is [var x, var y, var z] ? new(x, y, z) : throw new FormatException(text);
@@ -70,7 +80,7 @@ public class ViewsOf181Tests
     {
         var (a, b) = (then.Split('\t'), now.Split('\t'));
         string at = $"{a[0]}, event {a[1]}, {a[2]}";
-        foreach (int k in new[] { 0, 1, 2, 3, 4, 8 }) if (a[k] != b[k] && !(k == 8 && TurnedWithTheGround(a, m))) return $"{at}: \"{a[k]}\" is now \"{b[k]}\"";
+        foreach (int k in new[] { 0, 1, 2, 3, 4, 8 }) if (a[k] != b[k] && !(k == 8 && (TurnedWithTheGround(a, m) || IsSeenFromTheMoon(a, b, m)))) return $"{at}: \"{a[k]}\" is now \"{b[k]}\"";
         double far = Read(a[6]).Length;
         double eye = (Read(a[5]) - Read(b[5])).Length / far, up = (Read(a[7]) - Read(b[7])).Length;
         var (look, looks) = (Read(a[6]), Read(b[6]));

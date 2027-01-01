@@ -3,6 +3,7 @@ using System.Globalization;
 using AstroCore.Astronomy;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SolarSystem3D.App.Missions;
 using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.Simulation;
 using SolarSystem3D.Core.Bodies;
@@ -69,6 +70,7 @@ public sealed partial class MissionsViewModel : ObservableObject
     internal MissionsViewModel(MainViewModel main)
     {
         _main = main;
+        _display = new(main.Display);
         Clock.PropertyChanged += OnClockChanged;
         main.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.SelectedBody)) OnPropertyChanged(nameof(CanGoBack)); };
         main.Display.PropertyChanged += (_, e) =>
@@ -224,22 +226,14 @@ public sealed partial class MissionsViewModel : ObservableObject
         _main.RefreshInfo(); // at once, also if the clock runs
     }
 
-    /// <summary>The owner's own setting of the Moons switch, kept while a mission near Earth has switched it on; null otherwise.</summary>
-    private bool? _moonsBefore;
+    private readonly MissionDisplay _display;
+
+    /// <summary>Whether the names of places on globes are the user's own choice, and not only on because a mission shows them by itself.</summary>
+    internal bool NamesAskedFor => _display.IsUsers(nameof(DisplayOptions.LabelFeatures));
 
     private void OnMissionChanged()
     {
-        // A mission to the Moon shows the Moon, also with moons switched off; leaving it, or starting another, puts the switch back.
-        if (Current is { StaysNearEarth: true } && _moonsBefore is null)
-        {
-            _moonsBefore = _main.Display.ShowMoons;
-            _main.Display.ShowMoons = true;
-        }
-        else if (Current is not { StaysNearEarth: true } && _moonsBefore is { } before)
-        {
-            _main.Display.ShowMoons = before;
-            _moonsBefore = null;
-        }
+        _display.Show(Current);
         // With two craft each event says whose it is: "Huygens: Landing".
         Timeline = Events.Select((e, k) => new MissionEventItem(e, k == 0, k == Events.Count - 1, CraftChoices.Count > 0 ? Current!.CraftFor(e.CraftId).InTimeline : null)).ToArray();
         MarkTimeline();

@@ -27,6 +27,10 @@ public class MapNearTheGroundTests(ITestOutputHelper output)
         w.Seconds(8);
         w.Vm.Clock.IsRunning = false;
         var body = w.Vm.System!.Find(world)!;
+        Assert.True(w.Vm.Display.LabelFeatures); // as in every mission (SS-096)
+        Assert.Equal(4096, WidthAfterWaiting(w, body));
+        w.Vm.Display.LabelFeatures = false;
+        w.Seconds(0.2);
         Assert.Equal(0, w.Controller.MapWidthShown(body)); // its clouds or haze
         w.Vm.Display.LabelFeatures = true;
         Assert.Equal(4096, WidthAfterWaiting(w, body));

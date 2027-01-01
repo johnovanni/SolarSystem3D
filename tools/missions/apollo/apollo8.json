@@ -17,6 +17,14 @@
   "lon": -165.02,
   "source": "Table 5-V, recovery ship report; landing at 147:00:42 (Table 3-I)"
  },
+ "wayDown": {
+  "drogues": "146:54:47.8",
+  "mains": "146:55:38.9",
+  "weightLb": 12171,
+  "liftOverDrag": 0.3,
+  "mostG": 6.84,
+  "source": "the drogues and the main parachutes: Table 3-I; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing"
+ },
  "siteRadiusKm": null,
  "moonHeightsFrom": "the Moon's mean radius, 1,737.4 km: Table 5-I gives heights at the Moon above 'the moon model'",
  "maxBytes": 400000,
@@ -371,13 +379,13 @@
    "body": "Earth",
    "get": "146:46:12.8",
    "lat": "20.83 N",
-   "lon": "179.89 W",
+   "lon": "176.89 E",
    "alt_nmi": 65.9,
    "v_fps": 36221,
    "fpa": -6.5,
    "hdg": 121.57,
    "page": "Table 5-V, PDF page 53 (report page 5-10)",
-   "read": "page image, every digit checked by eye at 3x, 2026-12-21"
+   "read": "the longitude is printed 179.89 W, a misprint: the flight computer's own place and speed at that moment (Table 6.9-IV, best estimate, PDF page 106) are at 20.84 N, 176.89 E, with the speed, angle and heading printed here, and so is the craft as it comes from the Moon; page image, every digit checked by eye at 3x, 2026-12-21"
   }
  ],
  "reportFile": "a08/A08_MissionReport.pdf",

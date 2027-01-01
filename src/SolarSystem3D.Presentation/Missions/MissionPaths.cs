@@ -63,6 +63,9 @@ internal sealed class MissionPaths(Action<PathPart, Vector3d[]> draw)
     /// <summary>The Horizons id of the body the path is drawn around, or null while none shows.</summary>
     public string? FrameBodyId => Orbits is { } o ? o.Frame.BodyId : _line is { IsOver: true } && !_showsOthers ? null : _line?.FrameBodyId;
 
+    /// <summary>The same, or the moon of that body which the craft is near, when the line near it is drawn as seen from the moon (<see cref="MissionLine.PassedMoonId"/>).</summary>
+    public string? SeenFromId => FrameBodyId is { } body ? Orbits is null && _line?.PassedMoonId is { } moon ? moon : body : null;
+
     private bool _showsOthers; // a path of a craft that is not followed is drawn
 
     /// <summary>Whether the path is drawn over the turning ground of the planet that the craft lands on.</summary>

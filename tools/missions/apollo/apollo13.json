@@ -29,6 +29,14 @@
   "lon": -165.36166666666665,
   "source": "the report, section 3: 'reported as 21 degrees 38 minutes 24 seconds south latitude and 165 degrees 21 minutes 42 seconds west longitude'; landing 142:54:41"
  },
+ "wayDown": {
+  "drogues": "142:48:47.0",
+  "mains": "142:49:37.0",
+  "weightLb": 12361.4,
+  "liftOverDrag": 0.291,
+  "mostG": 5.56,
+  "source": "no time printed for its parachutes: the drogues 354 s before the splashdown, the average of Apollo 8, 10, 11, 12, 14, 16 and 17; no time printed for the main parachutes: 50 s after the drogues, the average of Apollo 8, 10, 12, 15, 16 and 17; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing"
+ },
  "siteRadiusKm": 1736.3,
  "moonHeightsFrom": "the planned landing site's radius: Fra Mauro's, 1,736.3 km, as Apollo 14's own rows give it (they agree best there)",
  "maxBytes": 500000,

@@ -113,6 +113,8 @@ public class MissionFileTests
     [InlineData("\"utc\": \"2001-02-08 00:00:00\"", "\"utc\": \"2001-02-11 00:00:00\"", "Landing")]
     [InlineData("\"id\": \"test-1\"", "\"id\": \"test-2\"", "test-2")]
     [InlineData("-3.0128", "-93.0128", "-93.0128")]
+    [InlineData("\"latitude\"", "\"mapLatitude\"", "mapLatitude")]                                   // a map's latitude is for Earth alone
+    [InlineData("\"body\": \"301\", \"latitude\"", "\"body\": \"399\", \"latitude\"", "mapLatitude")]   // and there it must be a map's
     [InlineData("-23.4219", "523.4219", "523.4219")]
     [InlineData("[1.5, -2.25, 3]", "[1.5, -2.25]", "bodyFixedKm")]
     public void ASlipIsFoundAndNamed(string old, string with, string named)

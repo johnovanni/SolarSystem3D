@@ -1,3 +1,4 @@
+using SolarSystem3D.App.Rendering;
 using SolarSystem3D.App.Simulation;
 using SolarSystem3D.App.ViewModels;
 using SolarSystem3D.Core;
@@ -55,6 +56,73 @@ public class MissionsViewModelTests(ITestOutputHelper output)
             missions.LeaveCommand.Execute(null);
             Assert.Equal(own, vm.Display.ShowMoons);
         }
+    }
+
+    private static Dictionary<string, bool> Switches(MainViewModel vm) =>
+        typeof(DisplayOptions).GetProperties().Where(p => p.PropertyType == typeof(bool)).ToDictionary(p => p.Name, p => (bool)p.GetValue(vm.Display)!);
+
+    private static void Turn(MainViewModel vm, string name, bool on) => typeof(DisplayOptions).GetProperty(name)!.SetValue(vm.Display, on);
+
+    /// <summary>
+    /// A mission shows the planets with their orbits, the names, and the stars with the constellations; no other orbits and no swarms of dots: "That makes the mission look so much clearer" (the
+    /// owner, 2026-12-31, SS-096). After it all is as it was.
+    /// </summary>
+    [Fact]
+    public void AMissionHasAClearPicture()
+    {
+        var (vm, missions, _, _) = Open();
+        var before = Switches(vm);
+        missions.StartCommand.Execute(Voyager1);
+        string[] on = ["ShowPlanetOrbits", "LabelPlanets", "LabelDwarfPlanets", "LabelMoons", "LabelFeatures", "ShowStars", "ShowConstellations", "LabelStars"];
+        string[] off = ["ShowDwarfPlanetOrbits", "ShowMoonOrbits", "ShowIrregularMoonOrbits", "ShowAsteroidOrbits", "ShowCometOrbits", "ShowPeriodicCometOrbits", "ShowAsteroids", "ShowComets"];
+        var during = Switches(vm);
+        Assert.All(on, name => Assert.True(during[name], name));
+        Assert.All(off, name => Assert.False(during[name], name));
+        Assert.All(before.Keys.Except(on).Except(off), name => Assert.Equal(before[name], during[name]));
+        missions.StartCommand.Execute(Voyager2);
+        Assert.Equal(during, Switches(vm));
+        missions.LeaveCommand.Execute(null);
+        Assert.Equal(before, Switches(vm));
+    }
+
+    /// <summary>"If the user has changed settings, those should stay changed": before the mission, during it, in the next one and after it.</summary>
+    [Fact]
+    public void WhatTheUserSwitchedStays()
+    {
+        var (vm, missions, _, _) = Open();
+        Turn(vm, "ShowStars", true);
+        Turn(vm, "ShowStars", false); // off as at the start, but the user's own choice now
+        Turn(vm, "ShowMoonOrbits", false);
+        Turn(vm, "ShowMoonOrbits", true);
+        missions.StartCommand.Execute(Voyager1);
+        Assert.Equal((false, true), (vm.Display.ShowStars, vm.Display.ShowMoonOrbits));
+        Turn(vm, "LabelFeatures", false); // during a mission
+        Turn(vm, "ShowComets", true);
+        missions.StartCommand.Execute(Voyager2);
+        Assert.Equal((false, true, false, true), (vm.Display.ShowStars, vm.Display.ShowMoonOrbits, vm.Display.LabelFeatures, vm.Display.ShowComets));
+        Turn(vm, "LabelStars", false);
+        missions.LeaveCommand.Execute(null);
+        Assert.Equal((false, true, false, true), (vm.Display.ShowStars, vm.Display.ShowMoonOrbits, vm.Display.LabelFeatures, vm.Display.ShowComets));
+        Assert.Equal((true, true, false), (vm.Display.ShowAsteroids, vm.Display.ShowDwarfPlanetOrbits, vm.Display.LabelStars));
+        missions.StartCommand.Execute(Voyager1);
+        Assert.Equal((false, true, false, true), (vm.Display.ShowStars, vm.Display.ShowMoonOrbits, vm.Display.LabelFeatures, vm.Display.ShowComets));
+        Assert.False(vm.Display.ShowAsteroids);
+    }
+
+    /// <summary>"None of the names on the Moon is in view" answers someone who asked for names. In a mission they are on by themselves, and it would only be in the way.</summary>
+    [Fact]
+    public void OnlyWhoAskedForNamesIsToldThatThereAreNone()
+    {
+        var (vm, missions, _, _) = Open();
+        Turn(vm, "LabelFeatures", true);
+        missions.StartCommand.Execute(Voyager1);
+        Assert.True(missions.NamesAskedFor);
+        (vm, missions, _, _) = Open();
+        missions.StartCommand.Execute(Voyager1);
+        Assert.False(missions.NamesAskedFor);
+        Turn(vm, "LabelFeatures", false);
+        Turn(vm, "LabelFeatures", true);
+        Assert.True(missions.NamesAskedFor);
     }
 
     /// <summary>A moon with a map that is near can be looked at from close by, and there is a way back.</summary>

@@ -34,12 +34,12 @@
       "carriedBy": "osiris-rex",
       "landing": {
         "body": "399",
-        "latitude": 40.2013,
+        "mapLatitude": 40.3911,
         "eastLongitude": 246.7917,
         "touchdown": "2023-09-24 14:55:34.822",
         "place": "Utah Test and Training Range",
         "isPublished": false,
-        "note": "The capsule of OSIRIS-REx in Utah, planetocentric, on AstroCore's rotation of Earth: where and when NASA's simulation of its fall comes down (osirisrex-reference.json, \"capsule\"). It was seen to land 3.5 minutes sooner, at 14:52 UTC, and the exact place was not published."
+        "note": "The capsule of OSIRIS-REx in Utah, 40.3911 N on a map, which is 40.2013 from Earth's center, on AstroCore's rotation of Earth: where and when NASA's simulation of its fall comes down (osirisrex-reference.json, \"capsule\"). It was seen to land 3.5 minutes sooner, at 14:52 UTC, and the exact place was not published."
       }
     }
   ],

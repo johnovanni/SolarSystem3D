@@ -235,7 +235,7 @@ internal sealed class SceneController
     /// </summary>
     public void NoteNames((CelestialBody World, string Nearest)? without)
     {
-        string wanted = without is var (world, nearest) ? $"None of the names on {MissionFacts.Called(world)} is in view. The nearest is {nearest}." : "";
+        string wanted = without is var (world, nearest) && _vm.Missions is not { IsOn: true, NamesAskedFor: false } ? $"None of the names on {MissionFacts.Called(world)} is in view. The nearest is {nearest}." : "";
         if (wanted != _namesNoteToCome) (_namesNoteToCome, _namesNoteSince) = (wanted, _pictureTime);
         if (wanted == "" || _pictureTime - _namesNoteSince >= 1) _vm.Missions.NamesNote = wanted;
     }

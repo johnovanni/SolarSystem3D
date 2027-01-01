@@ -44,6 +44,7 @@ A `note` is for whoever reads the file, mostly where a fact is from. The app doe
 | Field | What it is |
 |---|---|
 | `body`, `latitude`, `eastLongitude` | The place, in degrees, seen from the body's center (planetocentric) |
+| `mapLatitude` | On Earth (body 399) in place of `latitude`: as on a map and as published, which is up to 0.19 degrees (21 km) from the latitude seen from Earth's center |
 | `touchdown`, `place` | When, and the name of the place |
 | `decimals` | How many decimals of the place are shown: as many as were published. Without it, 2 |
 | `hasGround` | `false` in Jupiter's air |

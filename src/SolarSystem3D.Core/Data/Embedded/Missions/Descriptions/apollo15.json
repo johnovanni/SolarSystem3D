@@ -21,12 +21,12 @@
       "note": "Its end is a day after the splashdown.",
       "landing": {
         "body": "399",
-        "latitude": 26.13,
+        "mapLatitude": 26.13,
         "eastLongitude": -158.14,
         "touchdown": "1971-08-07 20:45:53",
         "place": "the Pacific, north of Hawaii",
         "isAtSea": true,
-        "note": "Where the capsule splashed down, by the mission report (Apollo 14: NASA SP-4029), and when: see the mission's CREDITS file. The path ends within 1 km of it."
+        "note": "Where the capsule splashed down, by the mission report (Apollo 14: NASA SP-4029), and when: see the mission's CREDITS file. The path ends within 50 m of it."
       }
     },
     {

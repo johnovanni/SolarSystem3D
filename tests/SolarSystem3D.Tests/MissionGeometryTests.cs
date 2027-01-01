@@ -16,6 +16,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     private const string Sun = "10";
 
     private static readonly SolarSystem Planets = MajorBodyCatalog.CreateSkeleton();
+    private static SolarSystem WithMoons => SmallWorldReference.Sky; // for a running line, which near a moon goes along with it
 
     private static double Jd(string date) =>
         AstroTime.ToJulianDayUtc(DateTime.Parse(date, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal));
@@ -510,7 +511,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     public void TheLineIsRebuiltOnlyWhenTheCraftMovedEnoughToShow()
     {
         var track = Track(-31);
-        var line = new MissionLine(track, Planets.PositionAt);
+        var line = new MissionLine(track, WithMoons.PositionAt);
         double now = Jd("2026-12-15"), hour = 1 / 24.0; // 61,000 km an hour
         PathView far = From(-31, now, 200), close = From(-31, now - hour, 2_000 / AuKm);
         bool Update(double jd, PathView view) => line.Update(jd, PathFrame.Sun, Vector3d.Zero, view);
@@ -543,7 +544,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     public void TheDashesFollowTheCamera()
     {
         double now = Jd("1990-02-14");
-        var line = new MissionLine(Track(-31), Planets.PositionAt);
+        var line = new MissionLine(Track(-31), WithMoons.PositionAt);
         bool Update(double au, double pixels = 1150) =>
             line.Update(now, PathFrame.Sun, Vector3d.Zero, From(-31, now, au) with { PixelsPerRadian = PixelsPerRadian(pixels) });
         Assert.True(Update(100));
@@ -593,7 +594,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     public void ARunningLineIsTheSameAsAFreshOne(int craft, string date, PathFrame seenFrom)
     {
         var track = Track(craft);
-        var line = new MissionLine(track, Planets.PositionAt);
+        var line = new MissionLine(track, WithMoons.PositionAt);
         double now = Jd(date);
         var view = new PathView(new Vector3d(1_200, -1_280, 960) / AuKm, PixelsPerRadian(1150)); // riding along
         line.Update(now, seenFrom, HelioAt(track, now), view);
@@ -614,7 +615,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     public void TheFrameFollowsTheFlybyWindow()
     {
         var track = Track(-31);
-        var line = new MissionLine(track, Planets.PositionAt);
+        var line = new MissionLine(track, WithMoons.PositionAt);
         double flyby = Jd("1979-03-05 12:04");
         bool Update(double jd, PathFrame seenFrom) => line.Update(jd, seenFrom, Vector3d.Zero, From(-31, flyby, 0.001));
         Update(flyby, PathFrame.Flyby);
@@ -655,7 +656,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
         foreach (string center in new[] { Sun, planet, "craft" })
             foreach (var seenFrom in new[] { PathFrame.Sun, PathFrame.Flyby })
             {
-                var line = new MissionLine(track, Planets.PositionAt);
+                var line = new MissionLine(track, WithMoons.PositionAt);
                 foreach (double jd in new[] { now, later })
                 {
                     var origin = center == "craft" ? HelioAt(track, jd) : Planets.PositionAt(center, jd);
@@ -777,7 +778,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     public void ARunningLineInALongStayIsSplitAgainNotBuilt(string date, double cameraKm, int mostBuilds)
     {
         var track = Track(Cassini);
-        var line = new MissionLine(track, Planets.PositionAt);
+        var line = new MissionLine(track, WithMoons.PositionAt);
         double now = Jd(date);
         var offset = new Vector3d(0.6, -0.64, 0.48) * (cameraKm / AuKm); // riding along: the camera keeps its place beside the craft
         var view = new PathView(offset, PixelsPerRadian(1150));
@@ -905,7 +906,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     public void TheKeptOrbitsAtSaturnAreThoseOfALineBuiltFromNothing(string date, PathFrame seenFrom, bool cutAgain)
     {
         var track = Track(Cassini);
-        var line = new MissionLine(track, Planets.PositionAt) { FewerPiecesFarOff = false };
+        var line = new MissionLine(track, WithMoons.PositionAt) { FewerPiecesFarOff = false };
         double now = Jd(date);
         var view = new PathView(new Vector3d(0.6, -0.64, 0.48) * (5_000 / AuKm), PixelsPerRadian(1150));
         line.Update(now, seenFrom, HelioAt(track, now), view);
@@ -942,7 +943,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     {
         var mission = MissionCatalog.All.Single(m => m.Id == "cassini-huygens");
         var track = Track(Cassini);
-        var line = new MissionLine(track, Planets.PositionAt);
+        var line = new MissionLine(track, WithMoons.PositionAt);
         double now = Jd(date);
         var offset = new Vector3d(0.6, -0.64, 0.48) * (cameraKm / AuKm);
         var view = new PathView(offset, PixelsPerRadian(1150));
@@ -1044,7 +1045,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
     public void TheDashedEndLooksAsBefore(string date, double predictedDays, double periodDays, double eccentricity)
     {
         var track = DashedStay(predictedDays, periodDays, eccentricity);
-        var line = new MissionLine(track, Planets.PositionAt);
+        var line = new MissionLine(track, WithMoons.PositionAt);
         double now = Jd(date);
         var offset = new Vector3d(0.6, -0.64, 0.48) * (5_000 / AuKm);
         var view = new PathView(offset, PixelsPerRadian(1150));
@@ -1134,7 +1135,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
         Assert.Equal(0, asked);
 
         double now = track.StartJd + 5;
-        var alone = new MissionLine(track, Planets.PositionAt);
+        var alone = new MissionLine(track, WithMoons.PositionAt);
         alone.Update(now, PathFrame.Flyby, HelioAt(track, now), Beside);
         foreach (string which in new[] { "first", "second" })
         {
@@ -1206,7 +1207,7 @@ public class MissionGeometryTests(ITestOutputHelper output)
         Assert.True(line.HasMoreToDraw);
         Assert.True(Update());
         Assert.False(line.HasMoreToDraw);
-        var alone = new MissionLine(track, Planets.PositionAt);
+        var alone = new MissionLine(track, WithMoons.PositionAt);
         alone.Update(now, PathFrame.Sun, HelioAt(track, now), Beside);
         Assert.Equal(alone.Past, line.Past);
         Assert.Equal(alone.Future, line.Future);

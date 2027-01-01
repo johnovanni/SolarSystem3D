@@ -95,8 +95,8 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Yankee Clipper | Lunar orbit circularization, cutoff (87:49:05) | Undocking (107:54:02.3) | in orbit, 10.2 times round: two halves eased together | not tried (in orbit) |  | 13.5 km apart |
 | Yankee Clipper | Undocking (107:54:02.3) | Separation, ignition (108:24:36.8) | through both places | 6.0 m/s | 0.9 m/s | 4.3 km apart |
 | Yankee Clipper | Separation, ignition (108:24:36.8) | Separation, cutoff (108:24:51.2) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.7 km apart, less the way flown) | | | |
-| Yankee Clipper | Separation, cutoff (108:24:51.2) | Command and service module plane change, ignition (119:47:13.2) | in orbit, 5.7 times round: two halves eased together | not tried (in orbit) |  | 7.2 km apart |
-| Yankee Clipper | Command and service module plane change, ignition (119:47:13.2) | Command and service module plane change, end of the burn (119:47:31.4) | a burn: smooth from one row to the next | | | |
+| Yankee Clipper | Separation, cutoff (108:24:51.2) | Command and service module plane change, ignition (119:47:13.2) | in orbit, 5.7 times round: two halves eased together | not tried (in orbit) |  | 7.3 km apart |
+| Yankee Clipper | Command and service module plane change, ignition (119:47:13.2) | Command and service module plane change, end of the burn (119:47:31.4) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 1.0 km apart, less the way flown) | | | |
 | Yankee Clipper | Command and service module plane change, end of the burn (119:47:31.4) | Docking (145:36:20.2) | in orbit, 13.0 times round: two halves eased together | not tried (in orbit) |  | 82.3 km apart |
 | Yankee Clipper | Docking (145:36:20.2) | Command and service module/ascent stage separation (148:04:30.9) | in orbit, 1.2 times round: two halves eased together | not tried (in orbit) |  | 5.7 km apart |
 | Yankee Clipper | Command and service module/ascent stage separation (148:04:30.9) | Plane change, ignition (159:04:45.5) | in orbit, 5.6 times round: two halves eased together | not tried (in orbit) |  | 18.0 km apart |
@@ -109,7 +109,9 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Yankee Clipper | Third midcourse correction, ignition (241:21:59.7) | Third midcourse correction, cutoff (241:22:05.4) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 4.3 km apart, less the way flown) | | | |
 | Yankee Clipper | Third midcourse correction, cutoff (241:22:05.4) | Command module/service module separation (244:07:20.1) | through both places | 5.6 m/s | 26.2 m/s | 135.4 km apart |
 | Yankee Clipper | Command module/service module separation (244:07:20.1) | Entry interface (400,000 feet) (244:22:19.1) | two halves eased together | 23.9 m/s | 30.5 m/s | 25.9 km apart |
-| Yankee Clipper | Entry interface (400,000 feet) | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
+| Yankee Clipper | Entry interface (400,000 feet) | Drogue parachutes | falling through the air, steered over its splashdown place: down to 55 km after 90 s, up again to 59 km, and the drogues at 7.3 km; slowed by up to 6.57 g | | | |
+| Yankee Clipper | Drogue parachutes | Main parachutes | straight down on the two drogue parachutes, opened 24,000 feet up | | | |
+| Yankee Clipper | Main parachutes | Splashdown | straight down on the main parachutes, opened 11,000 feet up, to the splashdown: 10.0 m/s at the sea | | | |
 | Intrepid | Undocking (107:54:02.3) | Descent orbit insertion, ignition (109:23:39.9) | through both places | 6.1 m/s | 2.0 m/s | 11.4 km apart |
 | Intrepid | Descent orbit insertion, ignition (109:23:39.9) | Descent orbit insertion, cutoff (109:24:08.9) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 2.0 km apart, less the way flown) | | | |
 | Intrepid | Descent orbit insertion, cutoff (109:24:08.9) | Powered descent initiation (110:20:38.1) | through both places | 9.2 m/s | 9.8 m/s | 0.7 km apart |
@@ -122,6 +124,8 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Intrepid's ascent stage | Ascent stage jettison (147:59:32) | Ascent stage deorbit, ignition (149:28:14.8) | through both places | 0.7 m/s | 2.4 m/s | 7.8 km apart |
 | Intrepid's ascent stage | Ascent stage deorbit, ignition (149:28:14.8) | Ascent stage deorbit, cutoff (149:29:36.9) | a burn: smooth from one row to the next | | | |
 | Intrepid's ascent stage | Ascent stage deorbit, cutoff | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |
+
+The way down from the entry interface is calculated too (tools/missions/apollo_entry.py): gravity, the drag of the air (US Standard Atmosphere, 1976), and the lift with which the capsule steered. How it rolled was not printed, so that is found: it is over its splashdown place, 24,000 feet up, when the drogues open at 244:30:39.7, slowed by at most 6.57 g, as printed. The main parachutes open at 244:31:30.2, 11,000 feet up; there it sinks straight down. Its weight, 12,275.5 pounds, and its lift over drag, 0.309, are as printed. Sources: the drogues and the main parachutes: NASA SP-4029, Apollo 12 timeline; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing.
 
 Rows not used, and how far the path passes from them:
 

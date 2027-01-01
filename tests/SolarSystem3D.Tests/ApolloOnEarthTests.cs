@@ -34,6 +34,96 @@ public class ApolloOnEarthTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// When each opened its parachutes, by the mission reports (Apollo 12: NASA SP-4029): the drogues at 24,000 feet and the main ones at 11,000, over the splashdown place (SS-095). The paths once
+    /// came down on one smooth curve, and slid over the sea for the last five to seven minutes. Apollo 11's and 14's main parachutes and all of Apollo 13's have no time printed: theirs are as on the
+    /// other missions.
+    /// </summary>
+    [Theory]
+    [InlineData("apollo8", "1968-12-21T12:51:00", "146:54:47.8", "146:55:38.9")]
+    [InlineData("apollo10", "1969-05-18T16:49:00", "191:57:18", "191:58:05")]
+    [InlineData("apollo11", "1969-07-16T13:32:00", "195:12:06.9", null)]
+    [InlineData("apollo12", "1969-11-14T16:22:00", "244:30:39.7", "244:31:30.2")]
+    [InlineData("apollo13", "1970-04-11T19:13:00", null, null)]
+    [InlineData("apollo14", "1971-01-31T21:03:02", "215:56:08", null)]
+    [InlineData("apollo15", "1971-07-26T13:34:00", "295:06:46", "295:07:34")]
+    [InlineData("apollo16", "1972-04-16T17:54:00", "265:45:26", "265:46:16")]
+    [InlineData("apollo17", "1972-12-07T05:33:00", "301:46:22", "301:47:13")]
+    public void ComesDownOnItsParachutes(string mission, string rangeZero, string? drogues, string? mains)
+    {
+        const double foot = 0.0003048;
+        var craft = MissionCatalog.All.Single(m => m.Id == mission).Main;
+        var site = craft.Landing!;
+        double end = PathData.Default.Track(craft.NaifId).EndJd;
+        if (drogues is not null) Assert.InRange(Height(mission, rangeZero, drogues), 24_000 * foot - 0.1, 24_000 * foot + 0.1);
+        if (mains is not null) Assert.InRange(Height(mission, rangeZero, mains), 11_000 * foot - 0.1, 11_000 * foot + 0.1);
+        double before = double.MaxValue, mostOff = 0;
+        for (double seconds = 300; seconds >= 0.5; seconds -= 0.5)
+        {
+            double jd = end - seconds / 86_400;
+            var place = ApolloChecks.From(craft, "399", jd);
+            double height = HeightOf(place, jd);
+            Assert.True(height < before, $"{mission} is {height:F4} km up {seconds} s before the splashdown, and was {before:F4} km up half a second earlier");
+            Assert.InRange(height, seconds * 0.007, seconds * 0.025);   // it meets the sea at about 30 feet a second, and not before
+            mostOff = Math.Max(mostOff, (place - site.FromCenterAt(jd) * GlobeGeometry.AuKm).Length - height);
+            before = height;
+        }
+        output.WriteLine($"{mission} up to {mostOff:F3} km from over its splashdown place on its parachutes");
+        Assert.InRange(mostOff, -0.1, 0.1);
+    }
+
+    /// <summary>The most it was slowed on the way down, in g, as NASA SP-4029 prints it: the way down goes through the air as a capsule does. The calculated way has the printed peak (7.19 g for Apollo 16); stored to some meters, as the paths are, its few seconds are rounded off by up to 0.9 g.</summary>
+    [Theory]
+    [InlineData("apollo8", 6.84), InlineData("apollo10", 6.78), InlineData("apollo11", 6.56), InlineData("apollo12", 6.57), InlineData("apollo13", 5.56)]
+    [InlineData("apollo14", 6.76), InlineData("apollo15", 6.23), InlineData("apollo16", 7.19), InlineData("apollo17", 6.49)]
+    public void IsSlowedAsMuchAsPrinted(string mission, double most)
+    {
+        var craft = MissionCatalog.All.Single(m => m.Id == mission).Main;
+        double end = PathData.Default.Track(craft.NaifId).EndJd, second = 1 / 86_400.0, found = 0, lowest = double.MaxValue;
+        for (double before = 840; before >= 400; before -= 1)
+        {
+            double jd = end - before * second, step = 4 * second;
+            Vector3d at(double t) => ApolloChecks.From(craft, "399", t);
+            var (a, b, c) = (at(jd - step), at(jd), at(jd + step));
+            var pull = b * (-398_600.44 / Math.Pow(b.Length, 3));
+            found = Math.Max(found, ((a + c - b * 2) * (1 / 16.0) - pull).Length / 0.00980665);
+            lowest = Math.Min(lowest, HeightOf(b, jd));
+        }
+        output.WriteLine($"{mission} {found:F2} g, {most} printed; {lowest:F1} km up at the least");
+        Assert.InRange(found, most - 1, most + 0.3);
+    }
+
+    /// <summary>
+    /// Just before the touchdown every craft's own path is at the place that is marked, within 200 m. The pins of all nine Apollo splashdowns were 0.5 to 17 km off, as their latitudes are
+    /// printed as on a map and were read as from Earth's center: "Apollo 8 overshoots its landing place" (the owner, 2026-12-31, SS-094).
+    /// </summary>
+    [Fact]
+    public void EveryPathEndsAtThePlaceMarked()
+    {
+        var wrong = new List<string>();
+        int count = 0;
+        foreach (var mission in MissionCatalog.All)
+            foreach (var craft in mission.Craft.Where(c => LandingSite.IsOnTheGround(c.Landing)))
+            {
+                count++;
+                var site = craft.Landing!;
+                double jd = site.LandedFromJd(PathData.Default.Track(craft.NaifId)) - 0.02 / 86_400;
+                double off = (ApolloChecks.From(craft, site.BodyId, jd) - site.FromCenterAt(jd) * GlobeGeometry.AuKm).Length;
+                if (off > 0.2) wrong.Add($"{mission.Id}/{craft.Id} {off:F3} km");
+            }
+        Assert.InRange(count, 40, 200);
+        Assert.True(wrong.Count == 0, string.Join(", ", wrong));
+    }
+
+    /// <summary>The panel gives the latitude of a place on Earth as a map does, and as it was printed.</summary>
+    [Theory]
+    [InlineData("apollo8", "8.125\u00B0 N"), InlineData("apollo14", "27.02\u00B0 S"), InlineData("apollo15", "26.13\u00B0 N"), InlineData("change5", "42.34\u00B0 N"), InlineData("osiris-rex", "40.39\u00B0 N")]
+    public void TheLatitudeShownIsAMaps(string mission, string latitude)
+    {
+        var craft = MissionCatalog.All.Single(m => m.Id == mission).Craft.Single(c => c.Landing?.BodyId == GroundFacts.EarthId);
+        Assert.Equal(latitude, craft.Landing!.LatitudeText);
+    }
+
+    /// <summary>
     /// Every one starts at its launch pad (39A, and 39B for Apollo 10), at its lift-off: within 1 km. The mission reports of Apollo 12 and 14 to 17 do not print the way up to orbit, and their
     /// paths once began with the burn toward the Moon: "Apollo 17 appears to launch from South America" (the owner, 2026-12-22).
     /// </summary>
@@ -144,7 +234,7 @@ public class ApolloOnEarthTests(ITestOutputHelper output)
     [Theory]
     [InlineData("apollo8", "1968-12-21T12:51:00", "2:56:05.5", 21.48, -143.92)]
     [InlineData("apollo8", "1968-12-21T12:51:00", "104:00:08", -5.67, -57.33)]
-    [InlineData("apollo8", "1968-12-21T12:51:00", "146:46:12.8", 20.83, -179.89)]
+    [InlineData("apollo8", "1968-12-21T12:51:00", "146:46:12.8", 20.83, 176.89)]
     [InlineData("apollo10", "1969-05-18T16:49:00", "2:39:20.5", -13.63, 159.92)]
     [InlineData("apollo10", "1969-05-18T16:49:00", "26:33:03.9", 26.34, -49.85)]
     [InlineData("apollo10", "1969-05-18T16:49:00", "191:48:54.5", -23.60, 174.39)]

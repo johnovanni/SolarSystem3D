@@ -79,6 +79,14 @@
   "lon": -156.2167,
   "source": "Table 3-III: landing 265:51:05 at 00:42 S, 156:13 W"
  },
+ "wayDown": {
+  "drogues": "265:45:26",
+  "mains": "265:46:16",
+  "weightLb": 13015,
+  "liftOverDrag": 0.286,
+  "mostG": 7.19,
+  "source": "the drogues and the main parachutes: Table 3-I; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing"
+ },
  "siteRadiusKm": 1738.2,
  "moonHeightsFrom": "the landing site's radius (Table 3-IV), which the report does not print: 1,738.2 km, where the report's own coasts in orbit agree best",
  "maxBytes": 700000,

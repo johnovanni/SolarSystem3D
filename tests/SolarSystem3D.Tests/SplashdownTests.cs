@@ -31,7 +31,7 @@ public class SplashdownTests
     {
         var m = Get(id);
         var site = m.Main.Landing!;
-        Assert.Equal(("399", latitude, longitude, Utc(home)), (site.BodyId, site.LatitudeDeg, site.EastLongitudeDeg, site.TouchdownUtc));
+        Assert.Equal(("399", (double?)latitude, longitude, Utc(home)), (site.BodyId, site.MapLatitudeDeg, site.EastLongitudeDeg, site.TouchdownUtc));
         Assert.True(site.IsAtSea);
         Assert.Equal((Utc(air), Utc(home)), (m.Events.Single(e => e.Name == "Into the air").Utc, m.Events.Single(e => e.Name == "Home").Utc));
         Assert.Equal(m.Events[^1], m.Events.Single(e => e.Name == "Home"));
@@ -69,7 +69,7 @@ public class SplashdownTests
         var m = Get("apollo8");
         var craft = Spacecraft.For(m.Main, Sky);
         var rows = MissionFacts.At(craft, Sky, Utc("1968-12-27 20:00:00"))!.Rows;
-        Assert.Contains(rows, r => r is { Label: "Splashdown place" } && r.Value == "the Pacific, southwest of Hawaii, 8.12° N, 165.02° W");
+        Assert.Contains(rows, r => r is { Label: "Splashdown place" } && r.Value == "the Pacific, southwest of Hawaii, 8.125° N, 165.020° W");
         Assert.Contains(rows, r => r is ("Splashed down", "December 27, 1968, 15:51 UTC"));
         Assert.Contains(rows, r => r.Label == "Accuracy" && r.Value.StartsWith("The marker is within 1 km of the published splashdown place, and it turns with Earth.", StringComparison.Ordinal));
         Assert.DoesNotContain(rows, r => r.Label.Contains("surface", StringComparison.Ordinal) || r.Label.Contains("anding", StringComparison.Ordinal));

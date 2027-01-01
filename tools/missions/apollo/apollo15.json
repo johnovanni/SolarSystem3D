@@ -79,6 +79,14 @@
   "lon": -158.14,
   "source": "Table 3-III: landing 295:11:53.0 at 26.13 N, 158.14 W"
  },
+ "wayDown": {
+  "drogues": "295:06:46",
+  "mains": "295:07:34",
+  "weightLb": 12953,
+  "liftOverDrag": 0.29,
+  "mostG": 6.23,
+  "source": "the drogues and the main parachutes: Table 3-I; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing"
+ },
  "siteRadiusKm": 1740.8,
  "moonHeightsFrom": "the landing site's radius (Table 3-IV), which the report does not print: 1,740.8 km, where the report's own coasts in orbit agree best (plane change to docking, jettison to shaping maneuver, subsatellite to transearth ignition, shaping maneuver to subsatellite, within 34.9, 1.9, 2.1 and 5.3 km; at 1,735.5 km the first two were 362 and 1,982 km apart). NAIF's tracked path agrees: from it, less the printed heights, the radius is 1,740.8 to 1,742.1 km at the three rows inside its days. Hadley's own radius is about 1,735.5 km (LOLA); the 5 km are the report's, as the orbits of 1971 had them",
  "maxBytes": 900000,

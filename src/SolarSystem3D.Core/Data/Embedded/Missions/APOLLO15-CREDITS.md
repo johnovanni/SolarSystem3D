@@ -117,7 +117,9 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Endeavour | Third midcourse correction, ignition (291:56:49.9) | Third midcourse correction, cutoff (291:57:12.2) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 5.6 km apart, less the way flown) | | | |
 | Endeavour | Third midcourse correction, cutoff (291:57:12.2) | Command module/service module separation (294:43:55.2) | through both places | 3.8 m/s | 9.2 m/s | 54.9 km apart |
 | Endeavour | Command module/service module separation (294:43:55.2) | Entry (294:58:54.7) | through both places | 13.5 m/s | 24.9 m/s | 16.5 km apart |
-| Endeavour | Entry | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
+| Endeavour | Entry | Drogue parachutes | falling through the air, steered over its splashdown place: down to 56 km after 91 s, up again to 57 km, and the drogues at 7.3 km; slowed by up to 6.23 g | | | |
+| Endeavour | Drogue parachutes | Main parachutes | straight down on the two drogue parachutes, opened 24,000 feet up | | | |
+| Endeavour | Main parachutes | Splashdown | straight down on the main parachutes, opened 11,000 feet up, to the splashdown: 11.3 m/s at the sea | | | |
 | Falcon | Separation (from Endeavour) (100:39:16.2) | Powered descent initiation (104:30:09.4) | in orbit, 2.0 times round: two halves eased together | not tried (in orbit) |  | 14.5 km apart |
 | Falcon | Powered descent initiation | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |
 | Falcon's ascent stage | Lift-off | Ascent stage in orbit | the lift-off: from its landing place, smooth and over the turning Moon | | | |
@@ -126,6 +128,8 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Falcon's ascent stage | Lunar module jettison (179:30:01.4) | Lunar module ascent stage deorbit, ignition (181:04:19.8) | through both places | 6.2 m/s | 1.5 m/s | 5.0 km apart |
 | Falcon's ascent stage | Lunar module ascent stage deorbit, ignition (181:04:19.8) | Lunar module ascent stage deorbit, cutoff (181:05:42.8) | a burn: smooth from one row to the next | | | |
 | Falcon's ascent stage | Lunar module ascent stage deorbit, cutoff (181:05:42.8) | Lunar module ascent stage impact (181:29:37.0) | through both places | 3.5 m/s | 9.4 m/s | 8.9 km apart |
+
+The way down from the entry interface is calculated too (tools/missions/apollo_entry.py): gravity, the drag of the air (US Standard Atmosphere, 1976), and the lift with which the capsule steered. How it rolled was not printed, so that is found: it is over its splashdown place, 24,000 feet up, when the drogues open at 295:06:46, slowed by at most 6.23 g, as printed. The main parachutes open at 295:07:34, 11,000 feet up; there it sinks straight down. Its weight, 12,953 pounds, and its lift over drag, 0.29, are as printed. Sources: the drogues and the main parachutes: Table 3-I; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing.
 
 Rows not used, and how far the path passes from them:
 

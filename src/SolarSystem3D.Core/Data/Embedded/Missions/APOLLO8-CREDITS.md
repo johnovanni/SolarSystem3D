@@ -43,7 +43,7 @@ Each as printed; the page, and how it was read.
 | Apollo 8 | Transearth injection, cutoff | Moon | 89:22:40.3 | 11.17 S | 160.19 E | 66.1 | 8,842 | 5.1 | -115.0 | Table 5-II, PDF page 51 (report page 5-8) | page image, every digit checked by eye at 3x, 2026-12-21 | yes |
 | Apollo 8 | Third midcourse correction, ignition | Earth | 103:59:54 | 5.67 S | 57.27 W | 165,561.5 | 4,299 | -80.59 | 52.65 | Table 5-II, PDF page 51 (report page 5-8) | page image, every digit checked by eye at 3x, 2026-12-21 | no: its height is 1,990.5 n mi below the cutoff's 14 seconds later, while the craft fell toward Earth at 4,299 ft/s: a misprint; followed from the Moon, the craft passes 3,787 km (about 2,000 n mi) from this row and close to the cutoff's place. The burn, 4.8 ft/s, is left in the coast |
 | Apollo 8 | Third midcourse correction, cutoff | Earth | 104:00:08 | 5.67 S | 57.33 W | 167,552.0 | 4,298 | -80.6 | 52.65 | Table 5-II, PDF page 51 (report page 5-8) | page image, every digit checked by eye at 3x, 2026-12-21 | yes |
-| Apollo 8 | Entry interface (400,000 feet) | Earth | 146:46:12.8 | 20.83 N | 179.89 W | 65.9 | 36,221 | -6.5 | 121.57 | Table 5-V, PDF page 53 (report page 5-10) | page image, every digit checked by eye at 3x, 2026-12-21 | yes |
+| Apollo 8 | Entry interface (400,000 feet) | Earth | 146:46:12.8 | 20.83 N | 176.89 E | 65.9 | 36,221 | -6.5 | 121.57 | Table 5-V, PDF page 53 (report page 5-10) | the longitude is printed 179.89 W, a misprint: the flight computer's own place and speed at that moment (Table 6.9-IV, best estimate, PDF page 106) are at 20.84 N, 176.89 E, with the speed, angle and heading printed here, and so is the craft as it comes from the Moon; page image, every digit checked by eye at 3x, 2026-12-21 | yes |
 
 ## How each part was made
 
@@ -70,8 +70,12 @@ Each as printed; the page, and how it was read.
 | Apollo 8 | Lunar orbit circularization, cutoff (73:35:16) | Transearth injection, ignition (89:19:16.6) | in orbit, 7.9 times round: two halves eased together | not tried (in orbit) |  | 84.0 km apart |
 | Apollo 8 | Transearth injection, ignition (89:19:16.6) | Transearth injection, cutoff (89:22:40.3) | a burn: smooth from one row to the next | | | |
 | Apollo 8 | Transearth injection, cutoff (89:22:40.3) | Third midcourse correction, cutoff (104:00:08) | through both places | 5.0 m/s | 1.3 m/s | 75.6 km apart |
-| Apollo 8 | Third midcourse correction, cutoff (104:00:08) | Entry interface (400,000 feet) (146:46:12.8) | two halves eased together | 15.8 m/s | 949.3 m/s | 690.7 km apart |
-| Apollo 8 | Entry interface (400,000 feet) | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
+| Apollo 8 | Third midcourse correction, cutoff (104:00:08) | Entry interface (400,000 feet) (146:46:12.8) | through both places | 0.2 m/s | 14.5 m/s | 132.7 km apart |
+| Apollo 8 | Entry interface (400,000 feet) | Drogue parachutes | falling through the air, steered over its splashdown place: down to 55 km after 87 s, up again to 61 km, and the drogues at 7.3 km; slowed by up to 6.84 g | | | |
+| Apollo 8 | Drogue parachutes | Main parachutes | straight down on the two drogue parachutes, opened 24,000 feet up | | | |
+| Apollo 8 | Main parachutes | Splashdown | straight down on the main parachutes, opened 11,000 feet up, to the splashdown: 9.7 m/s at the sea | | | |
+
+The way down from the entry interface is calculated too (tools/missions/apollo_entry.py): gravity, the drag of the air (US Standard Atmosphere, 1976), and the lift with which the capsule steered. How it rolled was not printed, so that is found: it is over its splashdown place, 24,000 feet up, when the drogues open at 146:54:47.8, slowed by at most 6.84 g, as printed. The main parachutes open at 146:55:38.9, 11,000 feet up; there it sinks straight down. Its weight, 12,171 pounds, and its lift over drag, 0.3, are as printed. Sources: the drogues and the main parachutes: Table 3-I; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing.
 
 Rows not used, and how far the path passes from them:
 

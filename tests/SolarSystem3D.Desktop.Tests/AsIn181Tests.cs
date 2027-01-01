@@ -345,7 +345,9 @@ public class AsIn181Tests(ITestOutputHelper output)
         await Settled(window);
         window.Vm.Clock.IsRunning = true;
         for (int k = 0; k < 80; k++) { Pictures(window, 1, 0.1); Screen.Tick(); }
-        Assert.Equal("", missions.NamesNote); // not asked for
+        Assert.True(window.Vm.Display.LabelFeatures); // as in every mission (SS-096)
+        Assert.Equal("", missions.NamesNote); // but not asked for, so nothing says that there are none
+        window.Vm.Display.LabelFeatures = false;
         window.Vm.Display.LabelFeatures = true;
         var known = FeatureNames.Load(file).Select(f => f.Name).ToHashSet();
         // The clock also goes on by the time that a picture really takes, so how far down the craft is after so many of them depends on the computer. Therefore no single moment is looked at, but the whole way.

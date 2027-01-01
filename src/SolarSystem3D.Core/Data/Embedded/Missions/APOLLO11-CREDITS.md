@@ -89,7 +89,9 @@ Each as printed; the page, and how it was read.
 | Columbia | Second midcourse correction, ignition (150:29:57.4) | Second midcourse correction, cut-off (150:30:07.4) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 8.2 km apart, less the way flown) | | | |
 | Columbia | Second midcourse correction, cut-off (150:30:07.4) | Command module/service module separation (194:49:12.7) | through both places | 0.4 m/s | 16.9 m/s | 689.4 km apart |
 | Columbia | Command module/service module separation (194:49:12.7) | Entry interface (400,000 feet) (195:03:05.7) | two halves eased together | 25.8 m/s | 36.9 m/s | 29.4 km apart |
-| Columbia | Entry interface (400,000 feet) | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
+| Columbia | Entry interface (400,000 feet) | Drogue parachutes | falling through the air, steered over its splashdown place: down to 56 km after 88 s, up again to 66 km, and the drogues at 7.3 km; slowed by up to 6.56 g | | | |
+| Columbia | Drogue parachutes | Main parachutes | straight down on the two drogue parachutes, opened 24,000 feet up | | | |
+| Columbia | Main parachutes | Splashdown | straight down on the main parachutes, opened 11,000 feet up, to the splashdown: 8.7 m/s at the sea | | | |
 | Eagle | Undocking (from Columbia) (100:12:00.0) | Descent orbit insertion, ignition (101:36:14.0) | through both places | 1.9 m/s | 4.2 m/s | 2.4 km apart |
 | Eagle | Descent orbit insertion, ignition (101:36:14.0) | Descent orbit insertion, cut-off (101:36:44) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 6.1 km apart, less the way flown) | | | |
 | Eagle | Descent orbit insertion, cut-off (101:36:44) | Powered descent initiation (102:33:05) | two halves eased together | 149.2 m/s | 157.3 m/s | 13.2 km apart |
@@ -100,6 +102,8 @@ Each as printed; the page, and how it was read.
 | Eagle's ascent stage | Coelliptic sequence initiation, cut-off (125:20:22.0) | Terminal phase initiation, ignition (127:03:51.8) | through both places | 9.5 m/s | 14.5 m/s | 3.7 km apart |
 | Eagle's ascent stage | Terminal phase initiation, ignition (127:03:51.8) | Terminal phase initiation, cut-off (127:04:14.5) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 0.2 km apart, less the way flown) | | | |
 | Eagle's ascent stage | Terminal phase initiation, cut-off (127:04:14.5) | Docking (128:03:00.0) | two halves eased together | does not converge |  | 31.1 km apart |
+
+The way down from the entry interface is calculated too (tools/missions/apollo_entry.py): gravity, the drag of the air (US Standard Atmosphere, 1976), and the lift with which the capsule steered. How it rolled was not printed, so that is found: it is over its splashdown place, 24,000 feet up, when the drogues open at 195:12:06.9, slowed by at most 6.56 g, as printed. The main parachutes open at 195:12:56.9, 11,000 feet up; there it sinks straight down. Its weight, 12,095.5 pounds, and its lift over drag, 0.3, are as printed. Sources: the drogues: Table 7-VII; no time printed for the main parachutes: 50 s after the drogues, the average of Apollo 8, 10, 12, 15, 16 and 17; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing.
 
 Rows not used, and how far the path passes from them:
 

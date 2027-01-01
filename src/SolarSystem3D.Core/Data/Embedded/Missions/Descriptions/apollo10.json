@@ -20,12 +20,12 @@
       "note": "Its end is a day after the splashdown. That was 192:03:23 after range zero (the report's Table 3-I).",
       "landing": {
         "body": "399",
-        "latitude": -15.03,
+        "mapLatitude": -15.03,
         "eastLongitude": -164.65,
         "touchdown": "1969-05-26 16:52:23",
         "place": "the Pacific, east of American Samoa",
         "isAtSea": true,
-        "note": "Where the capsule splashed down, by the mission report (Apollo 14: NASA SP-4029), and when: see the mission's CREDITS file. The path ends within 1 km of it."
+        "note": "Where the capsule splashed down, by the mission report (Apollo 14: NASA SP-4029), and when: see the mission's CREDITS file. The path ends within 50 m of it."
       }
     },
     {

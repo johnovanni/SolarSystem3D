@@ -17,6 +17,14 @@
   "lon": -164.65,
   "source": "Table 6-VII, recovery ship report; landing at 192:03:23 (Table 3-I)"
  },
+ "wayDown": {
+  "drogues": "191:57:18",
+  "mains": "191:58:05",
+  "weightLb": 12137,
+  "liftOverDrag": 0.305,
+  "mostG": 6.78,
+  "source": "the drogues and the main parachutes: Table 3-I; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing"
+ },
  "siteRadiusKm": 1735.4,
  "moonHeightsFrom": "the radius of the landing site Apollo 10 flew down toward, landing site 2, where Apollo 11 landed two months later: 937.04 n mi (1,735.40 km; TRW's trajectory reconstruction of Apollo 11, 1970, Table 7.11), up to the docking; and for the final separation's and transearth injection's rows the Moon's mean radius as then used, 938.49 n mi (1,738.09 km; those rows carry \"heightsFromKm\"). With 1,737.4 km throughout, the coast from the circularization to the undocking comes 256 km apart; with 1,735.4 km throughout, the coast from the final separation to the transearth injection, 14.6 times round, 725 to 834 km. Each row's orbit worked out from its height, speed and path angle alone agrees: within 1.5 n mi of the report's Table 6-IV with 1,735.4 km up to the docking, but the final separation's 2.6 n mi low at both ends, as if from 1,739.6 km",
  "maxBytes": 700000,

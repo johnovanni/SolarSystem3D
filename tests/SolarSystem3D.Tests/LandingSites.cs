@@ -47,7 +47,7 @@ internal static class LandingSites
     public static LandingSite Philae { get; } = new("1000012", -8.12, 358.52, Utc(2014, 11, 12, 17, 31, 17), "Abydos, comet 67P") { BodyFixedKm = new(2.44869, -0.06310, -0.34955) };
     public static LandingSite Rosetta { get; } = new("1000012", 31.75, 12.26, Utc(2016, 9, 30, 10, 39, 34), "Sais, comet 67P") { BodyFixedKm = new(1.69142, 0.36750, 1.07108) };
     public static LandingSite Mascot { get; } = new("20162173", -22.22, 317.30, Utc(2018, 10, 3, 2, 14, 17, 100), "Ryugu") { BodyFixedKm = new(0.304035, -0.280559, -0.169007) };
-    public static LandingSite Capsule { get; } = new(GroundFacts.EarthId, 40.2013, 246.7917, Utc(2023, 9, 24, 14, 55, 34, 822), "Utah Test and Training Range") { IsPublished = false };
+    public static LandingSite Capsule { get; } = OnEarth(40.3911, 246.7917, Utc(2023, 9, 24, 14, 55, 34, 822), "Utah Test and Training Range") with { IsPublished = false };
     public static LandingSite Vikram { get; } = new(GroundFacts.MoonId, -69.373, 32.319, Utc(2023, 8, 23, 12, 33, 16), "Shiv Shakti Point, near the Moon's south pole")
     {
         ShownDecimals = 3,
@@ -98,18 +98,18 @@ internal static class LandingSites
         ShownDecimals = 3,
     };
 
-    public static LandingSite ChangeFiveCapsule { get; } = new(GroundFacts.EarthId, 42.14747, 111.439, Utc(2020, 12, 16, 17, 59, 0), "Siziwang Banner, Inner Mongolia");
+    public static LandingSite ChangeFiveCapsule { get; } = OnEarth(42.339, 111.439, Utc(2020, 12, 16, 17, 59, 0), "Siziwang Banner, Inner Mongolia");
     public static LandingSite ChangeSix { get; } = new(GroundFacts.MoonId, -41.6383, -153.9857, Utc(2024, 6, 1, 22, 23, 16), "the Apollo basin, on the far side")
     {
         ShownDecimals = 3,
     };
 
-    public static LandingSite ChangeSixCapsule { get; } = new(GroundFacts.EarthId, 42.14747, 111.439, Utc(2024, 6, 25, 6, 7, 0), "Siziwang Banner, Inner Mongolia")
+    public static LandingSite ChangeSixCapsule { get; } = OnEarth(42.339, 111.439, Utc(2024, 6, 25, 6, 7, 0), "Siziwang Banner, Inner Mongolia") with
     {
         IsPublished = false, IsPlaceKnown = false,
     };
 
-    public static LandingSite ApolloEightHome { get; } = Splashdown(8.125, -165.02, Utc(1968, 12, 27, 15, 51, 42), "southwest of Hawaii");
+    public static LandingSite ApolloEightHome { get; } = Splashdown(8.125, -165.02, Utc(1968, 12, 27, 15, 51, 42), "southwest of Hawaii") with { ShownDecimals = 3 };
     public static LandingSite ApolloTenHome { get; } = Splashdown(-15.03, -164.65, Utc(1969, 5, 26, 16, 52, 23), "east of American Samoa");
     public static LandingSite ApolloElevenHome { get; } = Splashdown(13.3, -169.15, Utc(1969, 7, 24, 16, 50, 35), "southwest of Hawaii");
     public static LandingSite ApolloTwelveHome { get; } = Splashdown(-15.86667, -165.16667, Utc(1969, 11, 24, 20, 58, 25), "east of American Samoa");
@@ -120,7 +120,10 @@ internal static class LandingSites
     public static LandingSite ApolloSeventeenHome { get; } = Splashdown(-17.88, -166.11, Utc(1972, 12, 19, 19, 24, 59), "southeast of American Samoa");
 
     private static LandingSite Splashdown(double latitudeDeg, double eastLongitudeDeg, DateTime utc, string where) =>
-        new(GroundFacts.EarthId, latitudeDeg, eastLongitudeDeg, utc, "the Pacific, " + where) { IsAtSea = true };
+        OnEarth(latitudeDeg, eastLongitudeDeg, utc, "the Pacific, " + where) with { IsAtSea = true };
+
+    private static LandingSite OnEarth(double mapLatitudeDeg, double eastLongitudeDeg, DateTime utc, string place) =>
+        new(GroundFacts.EarthId, LandingSite.FromMapLatitude(mapLatitudeDeg), eastLongitudeDeg, utc, place) { MapLatitudeDeg = mapLatitudeDeg };
 
     private static DateTime Utc(int year, int month, int day, int hour, int minute, int second, int millisecond = 0) =>
         new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);

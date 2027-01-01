@@ -363,13 +363,12 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         string accuracy = site.PlaceNote is { } note ? $"The marker is at the published {LandingPlace}, and it turns with {Called(Nearest.Body)}. {note}"
             : ground.IsSmallWorld || !site.IsPublished ? "It turns with " + Called(Nearest.Body) + "."
             : $"The marker is within 1 km of the published {LandingPlace}, and it turns with " + Called(Nearest.Body) + ".";
-        string Degrees(double deg) => deg.ToString("F" + site.ShownDecimals.ToString(Inv), Inv) + "°";
         var rows = new List<(string, string)>();
         if (Nearest.Body is NaturalSatellite { Parent: { } planet }) rows.Add(("Where", $"Landed on {Called(Nearest.Body)}, a moon of {planet.Name}"));
         if (ground.IsSmallWorld) rows.Add(("Where", $"On {Called(Nearest.Body)}"));
         rows.AddRange(
         [
-            (site.IsAtSea ? "Splashdown place" : "Landing place", !site.IsPlaceKnown ? $"{site.Place} (the exact place was not published)" : $"{site.Place}, {Degrees(Math.Abs(site.LatitudeDeg))} {(site.LatitudeDeg < 0 ? "S" : "N")}, {Degrees(Math.Abs(site.EastLongitudeDeg))} {(site.EastLongitudeDeg < 0 ? "W" : "E")}{(site.PlaceWord is { } word ? $" ({word})" : "")}"),
+            (site.IsAtSea ? "Splashdown place" : "Landing place", !site.IsPlaceKnown ? $"{site.Place} (the exact place was not published)" : $"{site.Place}, {site.LatitudeText}, {site.LongitudeText}{(site.PlaceWord is { } word ? $" ({word})" : "")}"),
             (site.IsAtSea ? "Splashed down" : "On the surface since", string.Create(Inv, $"{site.TouchdownUtc:MMMM d, yyyy}, {site.TouchdownUtc:HH:mm} UTC")),
             (ground.LocalTimeLabel, string.Create(Inv, $"{minutes / 60 % 24:00}:{minutes % 60:00}, {ground.LocalTimeWords}")),
             ("Distance from Earth", Distance(EarthKm)),

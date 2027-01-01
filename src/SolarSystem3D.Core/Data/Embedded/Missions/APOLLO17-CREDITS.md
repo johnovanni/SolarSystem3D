@@ -99,7 +99,9 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | America | Transearth injection, cutoff (234:04:33) | Second midcourse correction, ignition (298:38:01) | through both places | 2.1 m/s | 5.9 m/s | 618.3 km apart |
 | America | Second midcourse correction, ignition (298:38:01) | Second midcourse correction, cutoff (298:38:10) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 2.1 km apart, less the way flown) | | | |
 | America | Second midcourse correction, cutoff (298:38:10) | Entry (301:38:38) | through both places | 2.5 m/s | 18.1 m/s | 87.4 km apart |
-| America | Entry | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
+| America | Entry | Drogue parachutes | falling through the air, steered over its splashdown place: down to 55 km after 89 s, up again to 57 km, and the drogues at 7.3 km; slowed by up to 6.49 g | | | |
+| America | Drogue parachutes | Main parachutes | straight down on the two drogue parachutes, opened 24,000 feet up | | | |
+| America | Main parachutes | Splashdown | straight down on the main parachutes, opened 11,000 feet up, to the splashdown: 10.3 m/s at the sea | | | |
 | Challenger | Command and service module/lunar module separation (107:47:56) | Second descent orbit insertion, ignition (109:22:42) | through both places | 0.7 m/s | 4.1 m/s | 8.9 km apart |
 | Challenger | Second descent orbit insertion, ignition (109:22:42) | Second descent orbit insertion, cutoff (109:23:04) | a burn: smooth, both ends placed by the row at its end (the two rows' places are 5.1 km apart, less the way flown) | | | |
 | Challenger | Second descent orbit insertion, cutoff (109:23:04) | Powered descent initiation (110:09:53) | through both places | 0.4 m/s | 0.9 m/s | 1.1 km apart |
@@ -111,6 +113,8 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Challenger's ascent stage | Lunar module jettison (191:18:31) | Lunar module ascent stage deorbit, ignition (192:58:14) | through both places | 0.2 m/s | 0.2 m/s | 1.5 km apart |
 | Challenger's ascent stage | Lunar module ascent stage deorbit, ignition (192:58:14) | Lunar module ascent stage deorbit, cutoff (193:00:10) | a burn: smooth from one row to the next | | | |
 | Challenger's ascent stage | Lunar module ascent stage deorbit, cutoff | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |
+
+The way down from the entry interface is calculated too (tools/missions/apollo_entry.py): gravity, the drag of the air (US Standard Atmosphere, 1976), and the lift with which the capsule steered. How it rolled was not printed, so that is found: it is over its splashdown place, 24,000 feet up, when the drogues open at 301:46:22, slowed by at most 6.49 g, as printed. The main parachutes open at 301:47:13, 11,000 feet up; there it sinks straight down. Its weight, 13,140 pounds, and its lift over drag, 0.29, are as printed. Sources: the drogues and the main parachutes: Table 3-I; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing.
 
 Rows not used, and how far the path passes from them:
 

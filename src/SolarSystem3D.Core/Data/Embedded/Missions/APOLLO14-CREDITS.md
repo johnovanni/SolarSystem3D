@@ -106,7 +106,9 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Kitty Hawk | Transearth injection, end of the burn (148:38:31.5) | Third midcourse correction (165:34:56.7) | through both places | 0.0 m/s | 17.4 m/s | 529.3 km apart |
 | Kitty Hawk | Third midcourse correction (165:34:56.7) | Command module/service module separation (215:32:42.2) | through both places | 1.4 m/s | 20.4 m/s | 1,005.0 km apart |
 | Kitty Hawk | Command module/service module separation (215:32:42.2) | Entry interface (215:47:45.3) | two halves eased together | 19.8 m/s | 86.7 m/s | 69.7 km apart |
-| Kitty Hawk | Entry interface | Splashdown | the way down: smooth and over the turning Earth, to the splashdown | | | |
+| Kitty Hawk | Entry interface | Drogue parachutes | falling through the air, steered over its splashdown place: down to 54 km after 106 s, up again to 57 km, and the drogues at 7.3 km; slowed by up to 6.76 g | | | |
+| Kitty Hawk | Drogue parachutes | Main parachutes | straight down on the two drogue parachutes, opened 24,000 feet up | | | |
+| Kitty Hawk | Main parachutes | Splashdown | straight down on the main parachutes, opened 11,000 feet up, to the splashdown: 9.8 m/s at the sea | | | |
 | Antares | Command and service module/lunar module separation (103:47:41.6) | Powered descent initiation (108:02:26.5) | in orbit, 2.2 times round: two halves eased together | not tried (in orbit) |  | 30.4 km apart |
 | Antares | Powered descent initiation | Landing | the way down: smooth and over the turning Moon, to the landing place | | | |
 | Antares's ascent stage | Lift-off | Ascent stage in orbit | the lift-off: from its landing place, smooth and over the turning Moon | | | |
@@ -116,6 +118,8 @@ The rows along the rocket's guidance axes (PACSS-13), from Earth's center: x up 
 | Antares's ascent stage | Lunar module jettison (from Kitty Hawk) (145:44:58.0) | Ascent stage deorbit, ignition (147:14:16.9) | through both places | 2.5 m/s | 11.5 m/s | 18.5 km apart |
 | Antares's ascent stage | Ascent stage deorbit, ignition (147:14:16.9) | Ascent stage deorbit, cutoff (147:15:33.1) | a burn: smooth from one row to the next | | | |
 | Antares's ascent stage | Ascent stage deorbit, cutoff (147:15:33.1) | Ascent stage impact (147:42:23.4) | through both places | 11.5 m/s | 3.3 m/s | 10.6 km apart |
+
+The way down from the entry interface is calculated too (tools/missions/apollo_entry.py): gravity, the drag of the air (US Standard Atmosphere, 1976), and the lift with which the capsule steered. How it rolled was not printed, so that is found: it is over its splashdown place, 24,000 feet up, when the drogues open at 215:56:08, slowed by at most 6.76 g, as printed. The main parachutes open at 215:56:58.0, 11,000 feet up; there it sinks straight down. Its weight, 12,703.5 pounds, and its lift over drag, 0.28, are as printed. Sources: the drogues: Table 6-I; no time printed for the main parachutes: 50 s after the drogues, the average of Apollo 8, 10, 12, 15, 16 and 17; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing.
 
 Rows not used, and how far the path passes from them:
 

@@ -67,6 +67,14 @@
   "lon": -172.67,
   "source": "NASA SP-4029, Apollo 14 summary: 27.02 S, 172.67 W, 21:05:00 GMT; landing 216:01:58 (Table 6-I)"
  },
+ "wayDown": {
+  "drogues": "215:56:08",
+  "mains": "215:56:58.0",
+  "weightLb": 12703.5,
+  "liftOverDrag": 0.28,
+  "mostG": 6.76,
+  "source": "the drogues: Table 6-I; no time printed for the main parachutes: 50 s after the drogues, the average of Apollo 8, 10, 12, 15, 16 and 17; the weight at the entry, the lift over drag and the most g: NASA SP-4029 (Selected Mission Weights; Entry, Splashdown, and Recovery); the heights, 24,000 and 11,000 feet: NASA, 60 Years Ago: Apollo Parachute Development and Testing"
+ },
  "siteRadiusKm": 1736.3,
  "moonHeightsFrom": "the landing site's radius, which the report does not print: 1,736.3 km, where the report's own coasts in orbit agree best (Apollo 14: plane change to jettison, descent orbit to separation, circularization to plane change, within 13.8, 1.4 and 4.5 km; at Apollo 11's 1,735.4 km they were 253, 142 and 107 km apart)",
  "maxBytes": 700000,

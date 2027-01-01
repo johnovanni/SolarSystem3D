@@ -67,6 +67,8 @@ public sealed class MissionLine
     private List<PathLines.Point> _dated = []; // in a long stay, the pieces of the last build in order of date, the craft's place among them
     private (double From, double To)? _orbit; // in a long stay, the orbit the craft was on at the last build: the line is only split again while it is on it
     private readonly LongStays _stays; // seen from the Sun, the solid and the dashed parts of each long stay in orbit, worked out once
+    private readonly MoonPasses _passes;
+    private double? _passJd; // the date that the line was built for, if a part of it goes with a moon
     private bool _waits; // the line was built without them, as they were not ready
     private bool _isGone; // its points were taken away (IsOver)
     private (double From, double To) _leg = WholeLeg; // the line was built for the dates between these
@@ -92,10 +94,14 @@ public sealed class MissionLine
         _track = track;
         _bodyPositionAt = bodyPositionAt;
         _stays = stays;
+        _passes = new(track, bodyPositionAt);
     }
 
     /// <summary>The body the line is drawn around: "10" for the Sun, "399" for Earth (the whole path of a mission to the Moon), or the planet being passed. Null while there is no line.</summary>
     public string? FrameBodyId { get; private set; }
+
+    /// <summary>The moon of that planet which the craft is near now, so that the line near it is drawn as seen from the moon (<see cref="MoonPasses"/>), or null.</summary>
+    public string? PassedMoonId { get; private set; }
 
     /// <summary>
     /// Pairs of points where the craft has been, in AU from the center of <see cref="FrameBodyId"/>. Around a planet that the craft lands on they are in axes
@@ -149,7 +155,7 @@ public sealed class MissionLine
 
     /// <summary>
     /// Around the planet that the craft lands on, where a place of a date is put so that it is above the ground it was above at its time, in the axes of
-    /// <see cref="Ground"/>; null otherwise. The paths of the other craft are drawn the same way, over the same ground.
+    /// <see cref="Ground"/>. Near a moon of the planet that the line is drawn around, where to put it so that the part near the moon goes with it. Null otherwise. The paths of the other craft are drawn the same way, over the same ground.
     /// </summary>
     public Func<double, Vector3d, Vector3d>? Placed { get; private set; }
 
@@ -223,6 +229,7 @@ public sealed class MissionLine
         }
 
         // Where the line ends: at the craft, at the landing place, or where the craft went into orbit.
+        PassedMoonId = null;
         string near = NearAt(part, jdNow);
         double end = part switch { Part.Landed => _landing!.LandedJd, Part.InOrbit => PathLines.Span(_track, near, jdNow).To, _ => jdNow };
         // The whole path is seen from the Sun, or from Earth for a mission that stays near it (PathTrack.WholeFrameId).
@@ -247,6 +254,7 @@ public sealed class MissionLine
         if (riding) craft = OnTheGround(frame, Math.Min(jdNow, _endJd));
         view = view with { Eye = view.Eye - center };
         Func<double, Vector3d, Vector3d>? placed = null;
+        MoonPasses.Passed? passed = null;
         if (_landing is not null && frame == _landing.BodyId && seenFrom == PathFrame.Flyby)
         {
             placed = (jd, p) => _landing.GroundAt(jd).Transpose() * p;
@@ -259,7 +267,9 @@ public sealed class MissionLine
         {
             changed |= _ground is not null;
             _ground = null;
+            if (seenFrom == PathFrame.Flyby && part == Part.Flying && !isBeside && jdNow == jdClock && _passes.At(frame, jdNow) is { } pass) (PassedMoonId, placed, passed) = (pass.Moon, pass.Placed, pass);
         }
+        bool passes = placed is not null && _ground is null; // the places move with the moon
         bool replaced = (Placed is null) != (placed is null); // in other axes: every place is another one
         Placed = placed;
         double moved = (craft - _builtAt).Length, away = (craft - view.Eye).Length;
@@ -271,21 +281,23 @@ public sealed class MissionLine
         bool split = _orbit is { } orbit && orbit.From <= jdNow && jdNow < orbit.To && frame == FrameBodyId && part == _part && !viewChanged && !_isGone &&
                      moved <= SplitFor * away;
         var leg = Leg(seenFrom, frame, end);
-        if (!split && (frame != FrameBodyId || leg != _leg || part != _part || craftShows || viewChanged || replaced || _isGone || HasMoreToDraw))
+        if (!split && (frame != FrameBodyId || leg != _leg || part != _part || craftShows || viewChanged || replaced || _isGone || HasMoreToDraw || (passes && jdNow != _passJd)))
         {
             (_waits, _isGone) = (false, false);
-            if (frame != FrameBodyId || replaced || _known.Count > MostKnown) _known.Clear();
+            if (frame != FrameBodyId || replaced || (passes && jdNow != _passJd) || _known.Count > MostKnown) _known.Clear();
             var (from, to) = PathLines.Span(_track, frame, part == Part.InOrbit ? jdNow : end);
             if (part == Part.Landed) to = end; // the file can end a millisecond later
             (from, to) = (Math.Max(from, leg.From), Math.Min(to, leg.To));
             _leg = leg;
+            _passJd = passes ? jdNow : null;
             // On the way down to a small world, the orbits before it would turn with its ground, round and round.
-            if (placed is not null && _landing!.IsOnASmallWorld && end >= _landing.FromJd) from = Math.Max(from, _landing.FromJd);
+            if (_ground is not null && _landing!.IsOnASmallWorld && end >= _landing.FromJd) from = Math.Max(from, _landing.FromJd);
             double shortest = _landing is null ? PathLines.ShortestAu : PathLines.ShortestToTheGroundAu, kept = double.PositiveInfinity;
             // Over the ground of the body that the whole path is seen from (Chang'e 5 and 6 land on Earth), the kept stays are turned into its axes, which stand still in them.
-            Matrix3d? still = placed is not null && MissionPace.LongStays(_track).Count > 0 ? _landing!.StillGroundUntil(MissionPace.LongStays(_track)[^1].End) : null;
+            Matrix3d? still = _ground is not null && MissionPace.LongStays(_track).Count > 0 ? _landing!.StillGroundUntil(MissionPace.LongStays(_track)[^1].End) : null;
             var stays = frame == _track.WholeFrameId && (placed is null || still is not null) ? Stays(from, to, end, _track.Covers(end) ? craft : null, view, ref kept, still) : null;
-            var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known, shortest, placed, stays);
+            var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known, shortest, placed, stays, passed?.FromMoon);
+            if (passed is not null) (past, future) = (passed.Clear(past), passed.Clear(future));
             clearance = Math.Min(clearance, kept);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
             if (riding) _past.AddRange(Riding(frame, Math.Min(jdNow, _endJd)));
@@ -415,7 +427,7 @@ public sealed class PlainLine
     private readonly Func<string, double, Vector3d> _bodyPositionAt;
     private readonly Dictionary<double, PathLines.Point> _known = [];
     private List<Vector3d> _points = [];
-    private (string? Frame, double From, double To, bool Placed) _builtFor;
+    private (string? Frame, double From, double To, bool Placed, double? PassJd) _builtFor;
     private PathView _view;
     private double _clearance;
     private Matrix3d? _ground;
@@ -454,7 +466,7 @@ public sealed class PlainLine
     /// <param name="origin">What is at the scene's (0,0,0), in AU from the Sun.</param>
     /// <param name="view">The camera, relative to the scene's origin.</param>
     /// <param name="placed">The followed craft's <see cref="MissionLine.Placed"/>, or null.</param>
-    /// <param name="ground">The followed craft's <see cref="MissionLine.Ground"/>: the axes the points are in while <paramref name="placed"/> is given.</param>
+    /// <param name="ground">The followed craft's <see cref="MissionLine.Ground"/>: the axes the points are in, or null for the ecliptic's.</param>
     public bool Update(double jdNow, string? frameBodyId, (double From, double To) span, Vector3d origin, PathView view,
         Func<double, Vector3d, Vector3d>? placed = null, Matrix3d? ground = null)
     {
@@ -462,7 +474,7 @@ public sealed class PlainLine
         if (frameBodyId is null || !(from < to) || jdNow < _track.StartJd)
         {
             if (_builtFor.Frame is null) return false;
-            (_builtFor, _points, _ground) = ((null, 0, 0, false), [], null);
+            (_builtFor, _points, _ground) = ((null, 0, 0, false, null), [], null);
             return true;
         }
         if (placed is null) ground = null;
@@ -473,10 +485,11 @@ public sealed class PlainLine
         if (ground is { } axes) view = view with { Eye = axes.Transpose() * view.Eye };
         bool viewChanged = (view.Eye - _view.Eye).Length > ViewChange * _clearance ||
                            Math.Abs(view.PixelsPerRadian - _view.PixelsPerRadian) > ViewChange * _view.PixelsPerRadian;
-        if (_builtFor == (frameBodyId, from, to, placed is not null) && !viewChanged) return changed;
-        if (_builtFor.Frame != frameBodyId || _builtFor.Placed != (placed is not null)) _known.Clear();
+        double? passJd = placed is not null && ground is null ? jdNow : null; // the places move with a moon
+        if (_builtFor == (frameBodyId, from, to, placed is not null, passJd) && !viewChanged) return changed;
+        if (_builtFor.Frame != frameBodyId || _builtFor.Placed != (placed is not null) || _builtFor.PassJd != passJd) _known.Clear();
         var (points, clearance) = PathLines.BuildPlain(_track, frameBodyId, from, to, _bodyPositionAt, view, _known, placed);
-        (_points, _builtFor, _view, _clearance) = (points.ConvertAll(p => p.At), (frameBodyId, from, to, placed is not null), view, clearance);
+        (_points, _builtFor, _view, _clearance) = (points.ConvertAll(p => p.At), (frameBodyId, from, to, placed is not null, passJd), view, clearance);
         Builds++;
         return true;
     }

@@ -280,18 +280,20 @@ public static class PathLines
     /// Runs of whole stretches, inside the dates drawn, whose pieces are already made (<see cref="StayLine"/>): they are put in their place, in the past and
     /// the future as given, and not built.
     /// </param>
+    /// <param name="fromMoon">How far a place of the path is from a moon that the craft passes (<see cref="MoonPasses"/>): near it the pieces are as short as near the body that the line is around.</param>
     /// <returns>
     /// The line, and how near the camera is to any dashed stretch. The dashes keep nearly the same size on screen until the camera has moved by
     /// a fair part of that distance. Infinite if nothing is dashed.
     /// </returns>
     internal static (List<Point> Past, List<Point> Future, double Clearance) BuildDated(PathTrack track, string frameBodyId, double jdNow, double jdFrom, double jdTo,
         Func<string, double, Vector3d> bodyPositionAt, PathView view, Dictionary<double, Point>? known = null, double shortestAu = ShortestAu,
-        Func<double, Vector3d, Vector3d>? placed = null, IReadOnlyList<(double From, double To, List<Point> Past, List<Point> Future)>? kept = null)
+        Func<double, Vector3d, Vector3d>? placed = null, IReadOnlyList<(double From, double To, List<Point> Past, List<Point> Future)>? kept = null,
+        Func<double, Vector3d, double>? fromMoon = null)
     {
         ArgumentNullException.ThrowIfNull(track);
         ArgumentNullException.ThrowIfNull(frameBodyId);
         ArgumentNullException.ThrowIfNull(bodyPositionAt);
-        var builder = new Builder(track, frameBodyId, jdNow, bodyPositionAt, view, known ?? [], shortestAu, placed);
+        var builder = new Builder(track, frameBodyId, jdNow, bodyPositionAt, view, known ?? [], shortestAu, placed, fromMoon: fromMoon);
         foreach (var (start, end, label, center) in track.Stretches)
         {
             if (kept is not null && Kept(kept, start, end) is { } run)
@@ -365,6 +367,7 @@ public static class PathLines
         private readonly Dictionary<double, Point> _known;
         private readonly double _shortest;
         private readonly Func<double, Vector3d, Vector3d>? _placed;
+        private readonly Func<double, Vector3d, double>? _fromMoon;
         private readonly Point? _craft;
 
         private readonly double _maxTurn;
@@ -394,8 +397,9 @@ public static class PathLines
         }
 
         public Builder(PathTrack track, string frame, double now, Func<string, double, Vector3d> bodies, PathView view, Dictionary<double, Point> known, double shortestAu,
-            Func<double, Vector3d, Vector3d>? placed, double? maxTurnTangent = null)
+            Func<double, Vector3d, Vector3d>? placed, double? maxTurnTangent = null, Func<double, Vector3d, double>? fromMoon = null)
         {
+            _fromMoon = fromMoon;
             (_track, _frame, _now, _bodies, _view, _known, _shortest, _placed) = (track, frame, now, bodies, view, known, ShortestFrom(frame, shortestAu), placed);
             // Seen from the Sun, or from Earth for a mission to the Moon (the whole path, PathTrack.WholeFrameId), the stays at other bodies are drawn along with them; a stay
             // around the frame's own body, as Chandrayaan-3's orbits of Earth seen from Earth, is drawn as any other part.
@@ -467,8 +471,9 @@ public static class PathLines
         {
             if (_known.TryGetValue(jd, out var point)) return point;
             var at = PositionIn(_track, _frame, jd, _bodies);
+            double fromMoon = _fromMoon?.Invoke(jd, at) ?? double.PositiveInfinity;
             if (_placed is not null) at = _placed(jd, at);
-            double fromCenter = at.Length;
+            double fromCenter = Math.Min(at.Length, fromMoon);
             // Seen from the Sun near a planet, or from Earth near the Moon, the pieces are as short as they are seen from that body, but in a stay that is drawn along with it.
             string center = _track.CenterIdAt(jd);
             if ((_frame == SunId || (_frame == EarthId && center == MoonId)) && center != _frame && !IsAtASmallWorld(jd))

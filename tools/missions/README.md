@@ -506,15 +506,22 @@ ground and up to 440 km for a row on the way to the Moon (put right on 2026-12-2
 
 | Mission | Rows used | Size | Worst row |
 |---|---|---|---|
-| Apollo 8 | all but one of 23 printed | 11,732 B | 0.27 km |
-| Apollo 10 | all of 45 printed (three launch rows set right from Boeing's AS-505 postflight trajectory) | 25,180 B | 0.444 km |
-| Apollo 11 | all but five of 36 printed | 19,924 B | 0.045 km |
-| Apollo 12 | all but one of 35 printed, and the launch (4) | 25,764 B | 0.187 km |
-| Apollo 13 | all of 19 printed | 9,112 B | 0.327 km |
-| Apollo 14 | all but six of 32 printed, and the launch (4) | 21,968 B | 0.372 km |
-| Apollo 15 | all but seven of 37 printed (five inside the tracked days), and the launch (4) | 33,648 B | 0.193 km |
-| Apollo 16 | all but one of 28 printed, and the launch (4) | 29,560 B | 0.256 km |
-| Apollo 17 | all of 29 printed, and the launch (4) | 31,896 B | 0.010 km |
+| Apollo 8 | all but one of 23 printed | 12,316 B | 0.000 km |
+| Apollo 10 | all of 45 printed (three launch rows set right from Boeing's AS-505 postflight trajectory) | 26,348 B | 0.444 km |
+| Apollo 11 | all but five of 36 printed | 20,800 B | 0.000 km |
+| Apollo 12 | all but one of 35 printed, and the launch (4) | 26,640 B | 0.000 km |
+| Apollo 13 | all of 19 printed | 9,988 B | 0.000 km |
+| Apollo 14 | all but six of 32 printed, and the launch (4) | 22,844 B | 0.000 km |
+| Apollo 15 | all but seven of 37 printed (five inside the tracked days), and the launch (4) | 34,524 B | 0.002 km |
+| Apollo 16 | all but one of 28 printed, and the launch (4) | 30,144 B | 0.006 km |
+| Apollo 17 | all of 29 printed, and the launch (4) | 32,772 B | 0.002 km |
+
+**The way down** (`apollo_entry.py`, 2026-12-31, SS-095). Before, the capsule was followed without air, came to the sea 5 to 7 minutes too early at full speed, and slid on to its place. Now it is followed from the
+entry interface through the US Standard Atmosphere of 1976 (the table agrees with the standard's own formulas to 86 km within 0.01%), with its printed weight and lift over drag. The lift turns it: upward in three parts and a little sideways,
+found so that it is over the splashdown place, 24,000 feet up, when the drogues open, and is slowed by the most g printed. Then it sinks straight down on the drogues and, from 11,000 feet, the main parachutes, in the times printed.
+`wayDown` in each `apollo/MISSION.json` has the numbers and where they come from. What was not printed: how the capsule rolled; the heights at which the parachutes opened, which are those they were made for; when the main parachutes of
+Apollo 11, 13 and 14 opened (50 seconds after the drogues, as on the others); and when Apollo 13's drogues did (354 seconds before the splashdown, as on the others). Against the best estimate of Apollo 8's own way (its report's Table 6.9-IV) the
+path is 9 km off at the most g, 3 km off at the start of the last phase, and 67 km off 50 seconds before the drogues, when the real capsule was nearly over its place already.
 
 Apollo 12 and 14 to 17: the mission reports have no launch, so it comes from NASA's Saturn V flight evaluation reports (`otherDocuments`; the two stage separations and the insertion, 2026-12-22). A row with
 `guidance` is a place and speed along the rocket's guidance axes, PACSS-13 (`guidanceAxes`, `guidance_state`): the insertion turned so is within 0.001 degrees of the place the same report prints as latitude and
