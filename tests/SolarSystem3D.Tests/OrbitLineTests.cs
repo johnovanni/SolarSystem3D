@@ -145,6 +145,39 @@ public class OrbitLineTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// The lines of the small worlds that craft visit go through JPL's places, and the planets change those orbits: after a turn of twelve years a Trojan of Jupiter is not where it was. The ends of the line
+    /// meet all the same, halfway round from the world, and near the world the line is its path. (The sharpest corner there, 12.5 degrees, is Leucus' of 1991, long before Lucy.)
+    /// </summary>
+    [Fact]
+    public void EveryVisitedWorldsLineIsClosed()
+    {
+        var worlds = HalleyTests.System().PassedSmallBodies.Where(b => b.Orbit is { PeriodDays: not null }).ToList();
+        Assert.True(worlds.Count > 15);
+        double widest = 0;
+        foreach (var world in worlds)
+        {
+            var orbit = world.Orbit!;
+            foreach (double jd in new[] { 2_448_559.0, 2_451_545.0, 2_461_629.5, 2_463_659.0 })
+            {
+                if (world.Id == "20099942" && jd > 2_462_000) // Earth's pull in 2029 gives Apophis another orbit: its two ends are left as they are
+                {
+                    var open = OrbitLine.Around(orbit, jd, 720);
+                    Assert.All(Enumerable.Range(-9, 19), k => Assert.InRange(FromLine(open, orbit.PositionAt(jd + orbit.PeriodDays!.Value * k / 20)), 0, 1e-3));
+                    continue;
+                }
+                double period = orbit.PeriodDays!.Value;
+                var line = OrbitLine.Around(orbit, jd, 720);
+                double size = line.Average(p => p.Length), gap = (line[0] - line[^1]).Length / size, corner = SharpestCorner([.. line.TakeLast(3), .. line.Skip(1).Take(2)]); // where the ends meet
+                widest = Math.Max(widest, (orbit.PositionAt(jd - period / 2) - orbit.PositionAt(jd + period / 2)).Length / size);
+                double near = Enumerable.Range(-5, 11).Max(k => FromLine(line, orbit.PositionAt(jd + period * k / 100))) / size;
+                Assert.True(gap < 1e-7 && corner < 13 && near < 0.001, $"{world.Name}, {jd}: gap {gap:P4}, corner {corner:F1} degrees, off the path nearby {near:P4}");
+                Assert.Equal(0, line.Min(p => (p - orbit.PositionAt(jd)).Length) / size, 1e-9);
+            }
+        }
+        output.WriteLine($"{worlds.Count} worlds; the real path's ends up to {widest:P2} apart");
+    }
+
+    /// <summary>
     /// The Moon's line is its real path from half a month before to half a month after. The Sun changes that orbit all the time, so the two ends were up to thousands of km apart (SS-062). Now they meet, and the line
     /// is still the real path near the Moon.
     /// </summary>

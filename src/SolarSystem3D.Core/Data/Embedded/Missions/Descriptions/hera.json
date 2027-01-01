@@ -1,0 +1,75 @@
+{
+  "id": "hera",
+  "name": "Hera",
+  "group": "Asteroids and comets",
+  "operator": "ESA",
+  "launch": "2024-10-07 14:52",
+  "searchWords": "didymos dimorphos dart crater planetary defense defence juventas milani europe deimos",
+  "note": "Hera. Every date and fact is from a page that was read, listed in HERA-CREDITS.md under \"Event sources\". A flyby is at the second of the path's least distance, and its height is the path's (tests work them out again).",
+  "craft": [
+    {
+      "id": "hera",
+      "name": "Hera",
+      "path": -91,
+      "source": "JPL Horizons: the navigation team's path, and its forecast",
+      "accuracy": {
+        "tracked": "The navigation team's path, fitted to tracking, by way of JPL. Near Mars it is shown to within 1 km.",
+        "predicted": "The navigation team's forecast, by way of JPL: after the last tracking in it, November 1, 2026. Beside Didymos the real path may differ by kilometers."
+      },
+      "end": "2027-01-12 23:58",
+      "endNote": "The forecast of Hera's path ends on January 12, 2027, where JPL's file ends. Hera stays with Didymos and Dimorphos.",
+      "note": "Its end is that of JPL's file, in UTC."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2024-10-07 16:09",
+      "message": "Hera lifted off from Cape Canaveral, Florida, at 14:52 UTC, to see what DART did to Dimorphos. The path starts an hour later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Deimos",
+      "utc": "2025-03-12 12:10:21",
+      "message": "On its way past Mars, Hera passes the little moon Deimos, about 300 km from its center, and takes pictures of its far side.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "Deimos",
+      "body": "402"
+    },
+    {
+      "name": "Mars",
+      "utc": "2025-03-12 12:50:47",
+      "message": "Hera swings past Mars, about 5,680 km up. The pull of Mars bends its path and sends it on toward Didymos.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Mars",
+      "body": "499"
+    },
+    {
+      "name": "Two points of light",
+      "utc": "2026-10-18 18:00",
+      "message": "From 1,280 km away Hera's camera sees two points of light in place of one: Didymos and, beside it, Dimorphos.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the first sight",
+      "body": "20065803",
+      "note": "ESA has the evening of that day."
+    },
+    {
+      "name": "At Didymos",
+      "utc": "2026-11-04 12:00",
+      "message": "Hera has arrived, and flies around some 30 km from the pair. ESA gives early November. The day is from the plan of its partner, JAXA.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the arrival",
+      "body": "20065803"
+    },
+    {
+      "name": "The crater",
+      "utc": "2026-11-25 18:45",
+      "message": "ESA shows Hera's pictures: DART's crater is as big as a stadium and has flattened one side of Dimorphos, which now tumbles (not shown here).",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the pictures",
+      "body": "120065803"
+    }
+  ]
+}

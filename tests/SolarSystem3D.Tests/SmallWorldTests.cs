@@ -107,15 +107,15 @@ public class SmallWorldTests(ITestOutputHelper output)
     {
         const string header = "spkid\tname\ta\te\ti\tom\tw\tma\tepoch\tH\tdiameter\tclass";
         var (asteroids, _) = CatalogReader.ReadAsteroids(new StringReader(header + "\n20000004\t4 Vesta (A807 FA)\t2.361\t0.0902\t7.14\t103.70\t151.47\t81.19\t2461200.5\t3.25\t522.77\tMBA"));
-        foreach (string id in new[] { "20000253", "20000433", "20002867", "20000021", "20162173", "20101955", "20098943", "20099942", "20000951", "20000243", "20486958" })
+        foreach (string id in new[] { "20000253", "20000433", "20002867", "20000021", "20162173", "20101955", "20098943", "20099942", "20000951", "20000243", "20486958", "20000016", "20052246", "20065803", "20152830", "20003548", "20015094", "20011351", "20021900", "20000617" })
             Assert.Equal(World(id).MeanRadiusKm, Assert.Single(asteroids, a => a.Id == id).RadiusKm);
         Assert.Single(asteroids, a => a.Id == "20000004");
 
         const string comets = "spkid\tname\tq\te\ti\tom\tw\ttp\tepoch\tclass\tdiameter";
         var none = CatalogReader.ReadComets(new StringReader(comets + "\n1000036\t1P/Halley\t0.575\t0.9679\t162.19\t59.10\t112.24\t2446469.97\t2439875.5\tHTC\t11.0"));
-        Assert.Equal(["1P/Halley", "67P/Churyumov-Gerasimenko"], none.Select(c => c.Name));
+        Assert.Equal(["1P/Halley", "26P/Grigg-Skjellerup", "67P/Churyumov-Gerasimenko"], none.Select(c => c.Name));
         var later = CatalogReader.ReadComets(new StringReader(comets + "\n1000012\t67P/Churyumov-Gerasimenko\t1.211\t0.6497\t3.87\t36.33\t22.15\t2459521.0\t2460000.5\tJFc\t3.4"));
-        Assert.Equal(["67P/Churyumov-Gerasimenko", "1P/Halley"], later.Select(c => c.Name));
+        Assert.Equal(["67P/Churyumov-Gerasimenko", "1P/Halley", "26P/Grigg-Skjellerup"], later.Select(c => c.Name));
         Assert.Equal((2459521.0, World("1000012").MeanRadiusKm), (later[0].PerihelionJd, later[0].RadiusKm));
     }
 

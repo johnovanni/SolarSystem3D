@@ -34,6 +34,7 @@ internal sealed class MoonPull
     /// <param name="moonId">The moon's Horizons id.</param>
     public static MoonPull? On(string planet, int moonId) => planet switch
     {
+        "Mars" => new(42_828.375, 1_956.6e-6, 3_396), // the gravity field MRO120D: A. S. Konopliv, R. S. Park and W. M. Folkner, Icarus 274, 253 (2016)
         "Jupiter" => new(126_686_531.9, 14_696.5e-6, 71_492),
         "Saturn" => new(37_931_206.2, 16_290.6e-6, 60_330),
         "Uranus" => new(5_793_951.3, 3_510.7e-6, 25_559),

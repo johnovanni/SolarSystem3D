@@ -21,7 +21,10 @@ public static class MissionSmallBodies
     internal static readonly IReadOnlyList<SmallWorld> Comets = All.Where(w => w.Id.Length == 7).ToList();
 
     /// <summary>Those that the app counts as asteroids: neither a comet nor a dwarf planet.</summary>
-    internal static readonly IReadOnlyList<SmallWorld> Asteroids = All.Where(w => w.Id.Length == 8 && !Data.MajorBodyCatalog.DwarfPlanets.ContainsKey(w.Id)).ToList();
+    internal static readonly IReadOnlyList<SmallWorld> Asteroids = All.Where(w => w.Id.Length == 8 && w.Beside is null && !Data.MajorBodyCatalog.DwarfPlanets.ContainsKey(w.Id)).ToList();
+
+    /// <summary>Those that go round one of the others. No catalog has them.</summary>
+    internal static readonly IReadOnlyList<SmallWorld> Companions = All.Where(w => w.Beside is not null).ToList();
 
     /// <summary>The one with this id, or null.</summary>
     public static SmallWorld? Find(string id)
@@ -34,4 +37,26 @@ public static class MissionSmallBodies
     /// <summary>The orbit to use: in JPL's place if there is a track, and otherwise the app's own.</summary>
     internal static IOrbitModel Orbit(SmallWorld body, IOrbitModel own, PathData paths) =>
         body.TrackId is { } track && paths.Contains(track) ? new FlybyMoonOrbit(paths.Track(track), own, EaseDays) : own;
+
+    /// <summary>Those that go round one of these asteroids, each where JPL has it on the days of a mission, and on a circle otherwise.</summary>
+    internal static IEnumerable<Bodies.Asteroid> CompanionsOf(IReadOnlyCollection<Bodies.Asteroid> asteroids, PathData paths)
+    {
+        foreach (var world in Companions)
+        {
+            if (asteroids.FirstOrDefault(a => a.Id == world.Beside!.LeadId) is not { Orbit: { } lead } other) continue;
+            var beside = world.TrackId is { } track && paths.Contains(track) ? new FlybyMoonOrbit(paths.Track(track), world.Beside!.Orbit, world.Beside.Days) : world.Beside!.Orbit;
+            yield return new(world.Id, world.Name, world.MeanRadiusKm, new CompanionOrbit(lead, beside), double.NaN, other.OrbitClass, radiusIsEstimate: false)
+            {
+                Beside = (Find(other.Id)!.Name, world.Beside),
+            };
+        }
+    }
+
+    /// <summary>Whether the place of one of these bodies on a date is JPL's alone.</summary>
+    internal static bool IsPreciseAt(Bodies.CelestialBody body, double jdTT) => body.Orbit switch
+    {
+        FlybyMoonOrbit orbit => orbit.IsPreciseAt(jdTT),
+        CompanionOrbit { Lead: FlybyMoonOrbit lead, Beside: FlybyMoonOrbit beside } => lead.IsPreciseAt(jdTT) && beside.IsPreciseAt(jdTT),
+        _ => false,
+    };
 }

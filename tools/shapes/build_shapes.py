@@ -1,4 +1,4 @@
-"""Makes src/SolarSystem3D.Core/Data/Embedded/Shapes/shapes.bin: the measured shapes of fourteen small worlds, and how comet 67P turned.
+"""Makes src/SolarSystem3D.Core/Data/Embedded/Shapes/shapes.bin: the measured shapes of eighteen small worlds, and how comet 67P turned.
 
 Run from the repository root, in the venv of tools/missions (see README.md here):
     python tools/shapes/build_shapes.py fetch|build|reference|halley
@@ -32,6 +32,7 @@ AGENT = "SolarSystem3D-tools"
 
 NAIF, PSI = "https://naif.jpl.nasa.gov/pub/naif/", "https://sbnarchive.psi.edu/pds4/non_mission/"
 UMD = "https://pdssbn.astro.umd.edu/holdings/pds4-nh_derived:arrokoth_shapemodel_porter2024-v1.0/"
+DART = NAIF + "pds/pds4/dart/dart_spice/spice_kernels/"
 ROSETTA, THOMAS = NAIF + "ROSETTA/kernels/", PSI + "ast-sat.thomas.shape-models_V1_0/data/"
 STOOKE = PSI + "small_bodies.stooke.shape-models/data/"
 HYB2, ORX = NAIF + "pds/pds4/hyb2/hyb2_spice/spice_kernels/", NAIF + "ORX/kernels/"
@@ -67,6 +68,13 @@ FILES = {                                                                   # fo
     "m2deimos.tab": (THOMAS, "9a4dbc132c7546acb2ef26a386d306f155519f0988c8052acb2276ddeb7ca2fd"),
     "1682q1halley.tab": (STOOKE, "e9437ac850060a4c527d1045e028ac28f58bfe0386fc1da0bf50405b8128b824"),
     "arrokoth_porter_2024_v01.obj": (UMD, "be05f22df9c985d4bcaa87d2b62a761c100aa02750433d3cf03dc0c5f529f3b5"),
+    "didymos_g_09309mm_spc_0000n00000_v003.bds": (DART + "dsk/", "be3f50cdbbe2dfdf7f16f23d40df8972044adf45ce13e821db0b79205a93ccac"),
+    "dimorphos_g_01940mm_spc_0000n00000_v004.bds": (DART + "dsk/", "dce2cb662822448f6e765e6cfa568e0024af627e13eb7c9c44c55008a8b4b1e9"),
+    "didymos_system_15.tpc": (DART + "pck/", "c36bf56a5f93cb1f4ddc1eb09623a628b82ac225bb08e86c8a34c03cf7355600"),
+    "lcy_donj_k548_iso20m_v10.bds": (NAIF + "LUCY/kernels/dsk/", "4de93b1d1e7a8d75dd551330b562924af47153a08caee0c3b4ee30f35e393f72"),
+    "donaldjohanson_v12.tpc": (NAIF + "LUCY/kernels/pck/", "c45817cad95c54e2a4c8c59d0b7944418b68e2b52409a1485d128afbc9da1021"),
+    "psyche_shepard2021_k003_v1.bds": (NAIF + "PSYCHE/kernels/dsk/", "b1d71a82b68d299413886575cde90e6846fa1f573909b9b41b71eaa54f976349"),
+    "psyche_v01.tpc": (NAIF + "PSYCHE/kernels/pck/", "db3022d92851b6a1cf61e9fb0204f98a4977a49c92268f94a4d13f3ece7dad56"),
     "nh_arrokoth_002.tpc": (NH + "pck/", "9ef74786e707926f215f0e94e61981bf29ea35c8ed1206be575465edb1dbe1b1"),
 }
 
@@ -321,6 +329,10 @@ WORLDS = [
     (20486958, "Arrokoth", lambda: from_obj("arrokoth_porter_2024_v01.obj"), SMALL),
     (401, "Phobos", lambda: from_gaskell("phobos_ver64q.tab"), SMALL),
     (402, "Deimos", lambda: from_grid("m2deimos.tab", west=False), SMALL),
+    (20065803, "Didymos", lambda: from_dsk("didymos_g_09309mm_spc_0000n00000_v003.bds"), SMALL),
+    (120065803, "Dimorphos", lambda: from_dsk("dimorphos_g_01940mm_spc_0000n00000_v004.bds"), SMALL),
+    (20052246, "Donaldjohanson", lambda: from_dsk("lcy_donj_k548_iso20m_v10.bds"), SMALL),
+    (20000016, "Psyche", lambda: from_dsk("psyche_shepard2021_k003_v1.bds"), SMALL),
     (1000036, "Halley", lambda: from_grid("1682q1halley.tab", west=False, longitude_first=True), SMALL),
 ]
 
@@ -497,6 +509,10 @@ def spin_frames():
         20000951: (["pck00011.tpc"], iau(9511010), ("1990-01-01", "2030-01-01")),
         20000243: (["pck00011.tpc"], lambda t: FLIP @ sp.tipbod("J2000", 2431010, t), ("1990-01-01", "2030-01-01")),
         20486958: (["nh_arrokoth_002.tpc"], iau(2486958), ("2006-01-01", "2030-01-01")),
+        20065803: (["didymos_system_15.tpc"], iau(920065803), ("2021-11-24", "2027-06-01")),
+        120065803: (["didymos_system_15.tpc"], iau(120065803), ("2021-11-24", "2022-09-26")),      # the file holds to the impact only
+        20052246: (["donaldjohanson_v12.tpc"], iau(20052246), ("2021-10-16", "2027-01-01")),
+        20000016: (["psyche_v01.tpc"], iau(2000016), ("2023-10-13", "2031-01-01")),
         401: (["pck00011.tpc"], iau(401), ("1960-01-01", "2050-01-01")),
         402: (["pck00011.tpc"], iau(402), ("1960-01-01", "2050-01-01")),
         COMET: (None, lambda t: sp.pxform("J2000", COMET_FRAME, t), ("2014-01-02", "2016-10-04")),

@@ -1,0 +1,113 @@
+{
+  "id": "europa-clipper",
+  "name": "Europa Clipper",
+  "group": "Outer planets",
+  "operator": "NASA",
+  "launch": "2024-10-14 16:06",
+  "searchWords": "jupiter icy moon ocean ganymede callisto water sign language",
+  "note": "Europa Clipper. Every date and fact is from a page that was read, listed in CLIPPER-CREDITS.md under \"Event sources\". A flyby is at the second of the path's least distance, and its height is the path's (tests work them out again).",
+  "craft": [
+    {
+      "id": "europa-clipper",
+      "name": "Europa Clipper",
+      "path": -159,
+      "source": "JPL Horizons: the navigation team's path, and its forecast",
+      "accuracy": {
+        "tracked": "The navigation team's path, fitted to tracking, by way of JPL. Near a planet it is shown to within 1 km.",
+        "predicted": "The navigation team's forecast, by way of JPL: after the last tracking in it, December 9, 2026. The years at Jupiter are the plan, and every pass may still change."
+      },
+      "end": "2034-09-03 04:44",
+      "endNote": "By the plan, Europa Clipper ends on September 3, 2034, when it is made to hit Ganymede, so that it can never bring germs from Earth to Europa.",
+      "note": "Its end is that of JPL's file, in UTC."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2024-10-14 17:08",
+      "message": "Europa Clipper lifted off from Florida at 16:06 UTC. The path starts an hour later. It is to find out if life would be possible under Europa's ice.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Mars",
+      "utc": "2025-03-01 17:56:54",
+      "message": "Europa Clipper swings past Mars, 884 km up, and tries out its radar, which is to look into the ice of Europa.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Mars",
+      "body": "499"
+    },
+    {
+      "name": "Earth",
+      "utc": "2026-12-03 20:14:11",
+      "message": "Europa Clipper swings past Earth, about 3,230 km up, and gains the speed that it needs to reach Jupiter.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth",
+      "body": "399"
+    },
+    {
+      "name": "Last tracking",
+      "utc": "2026-12-09 00:00",
+      "message": "The last tracking in this path. Europa Clipper flies on: the dashed path is the plan, to 2034. Jupiter is more than three years away.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last tracking"
+    },
+    {
+      "name": "Ganymede",
+      "utc": "2030-04-10 17:11:13",
+      "message": "By the plan, Europa Clipper passes the moon Ganymede, some 200 km up, half a day before Jupiter. That helps to slow it down.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Ganymede",
+      "body": "503"
+    },
+    {
+      "name": "Arrival at Jupiter",
+      "utc": "2030-04-11 06:00",
+      "message": "By the plan, its engines brake for about six hours, and Jupiter holds it. From then on it goes round Jupiter in wide orbits.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the arrival",
+      "body": "599"
+    },
+    {
+      "name": "First pass of Europa",
+      "utc": "2031-03-07 02:39:52",
+      "message": "By the plan, this is the first time that Europa Clipper comes near Europa. Most of all, it shapes its orbit.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Europa",
+      "body": "502"
+    },
+    {
+      "name": "Europa from near",
+      "utc": "2031-05-27 13:02:34",
+      "message": "By the plan, the passes for science begin: 49 of them in three years, each over another part of Europa.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Europa",
+      "body": "502"
+    },
+    {
+      "name": "Lowest over Europa",
+      "utc": "2031-10-23 21:46:27",
+      "message": "By the plan, this is one of its lowest passes: some 24 km above the ice, about twice as high as airliners fly.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "the lowest pass",
+      "body": "502"
+    },
+    {
+      "name": "The other side of Europa",
+      "utc": "2033-05-27 16:03:49",
+      "message": "By the plan, the second round of passes for science begins, now over the side of Europa that always faces Jupiter.",
+      "slowEitherSide": "3 hours",
+      "slowedFor": "Europa",
+      "body": "502"
+    },
+    {
+      "name": "The end",
+      "utc": "2034-09-03 04:42",
+      "message": "By the plan, Europa Clipper is made to hit Ganymede, so that it can never fall on Europa and bring germs from Earth there.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the end",
+      "body": "503"
+    }
+  ]
+}

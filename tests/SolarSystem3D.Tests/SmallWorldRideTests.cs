@@ -60,6 +60,25 @@ public class SmallWorldRideTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>Worlds of a km across that are passed at hundreds of km: Lucy at Dinkinesh, DART coming in, Giotto at its second comet. By their sizes alone the camera would stay 2,000 km off.</summary>
+    [Theory]
+    [InlineData("20152830", 430)]
+    [InlineData("20065803", 1_000)]
+    [InlineData("120065803", 1_000)]
+    [InlineData("1000034", 200)]
+    public void TheCameraIsNearWhenATinyWorldIsPassed(string id, double km)
+    {
+        Assert.InRange(ViewLimits.For(id, km).ClosestKm, 0, 0.25 * km); // so the distance to the world sets that of the camera
+        Assert.Equal(2_000, ViewLimits.For(id, 4_001).ClosestKm, 0.01);
+        double last = ViewLimits.For(id, 900).ClosestKm;
+        for (double far = 909; far < 4_100; far *= 1.01)
+        {
+            double now = ViewLimits.For(id, far).ClosestKm;
+            Assert.InRange(now / last, 0.999, 1.12);
+            last = now;
+        }
+    }
+
     /// <summary>The path in the file is that of NASA's files: 10 m within 100 km of Eros, and as for the other missions elsewhere.</summary>
     [Fact]
     public void NearMatchesItsSource() => SmallWorldReference.PathsMatch("near", output);

@@ -33,7 +33,7 @@
         <StackPanel x:Name="Plain" IsVisible="{Binding !IsCraftSelected}">
           <TextBlock x:Name="Sort" Classes="muted" Text="{Binding SelectedType}" TextWrapping="Wrap" Margin="0,2,0,8" />
           <WrapPanel>
-            <Button x:Name="CenterOnIt" Content="Center on it" Command="{Binding CenterOnSelectedCommand}" IsEnabled="{Binding SelectedBody, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Button x:Name="CenterOnIt" Content="{Binding GoText}" Command="{Binding CenterOnSelectedCommand}" IsEnabled="{Binding HasSelection}" />
             <Button Content="Center on Sun" Command="{Binding CenterOnSunCommand}" />
           </WrapPanel>
           <ItemsControl x:Name="Rows" ItemsSource="{Binding InfoRows}" Margin="0,8,0,0">

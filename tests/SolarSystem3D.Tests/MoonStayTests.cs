@@ -58,12 +58,12 @@ public class MoonStayTests(ITestOutputHelper output)
         Assert.Equal(after, before);
     }
 
-    /// <summary>Every piece of every mission that is stored from the Moon is within 66,000 km of it, by the hour and a second from its ends (at the very end the next piece is read), where it is 66,000 km to a second: less than 67,000.</summary>
+    /// <summary>Every piece of every mission that stays near Earth, and is stored from the Moon, is within 66,000 km of it, by the hour and a second from its ends (at the very end the next piece is read), where it is 66,000 km to a second: less than 67,000.</summary>
     [Fact]
     public void EveryPieceFromTheMoonIsNearIt()
     {
         double farthest = 0;
-        foreach (var craft in MissionCatalog.All.SelectMany(m => m.Craft))
+        foreach (var craft in MissionCatalog.All.Where(m => m.StaysNearEarth).SelectMany(m => m.Craft)) // JUICE, which goes past, is stored so for 8 hours before and after
         {
             var track = PathData.Default.Track(craft.NaifId);
             foreach (var (start, last) in track.Stretches.Where(s => s.CenterId == "301").Select(s => (s.Start + 1 / 86_400.0, s.End - 1 / 86_400.0)))

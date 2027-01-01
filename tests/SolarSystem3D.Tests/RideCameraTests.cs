@@ -83,8 +83,8 @@ public class RideCameraTests(ITestOutputHelper output)
             double half = Math.Asin(radius / fromEye.Length) * 180 / Math.PI;
             output.WriteLine($"{mission.Name}, {e.Name}: camera {distance * AuKm:N0} km from the craft; the body is {2 * half:F1} degrees wide");
             // At least a degree wide for a flyby closer than 5 million km. A farther one (Cassini's Jupiter, 9.7 million km away) is only in view
-            // (controller's ruling on Task 3). An asteroid is too small for that: it shows as a dot with its name.
-            if (away * AuKm < 5e6 && MissionSmallBodies.Find(e.LookAtBodyId!) is null) Assert.InRange(half, mission.Id == "near" ? 0.49 : 0.5, 12.5); // NEAR's path starts a million km from Earth
+            // (controller's ruling on Task 3). An asteroid is too small for that, and so is Deimos, 12 km across: it shows as a dot with its name.
+            if (away * AuKm < 5e6 && radius * AuKm > 10 && MissionSmallBodies.Find(e.LookAtBodyId!) is null) Assert.InRange(half, mission.Id == "near" ? 0.49 : 0.5, 12.5); // NEAR's path starts a million km from Earth
             else if (mission.CraftFor(e.CraftId).Landing is { BodyFixedKm: not null } site && (e.Utc - site.TouchdownUtc).Duration() < TimeSpan.FromHours(9)) continue; // seen from the side: SmallWorldRideTests
             else Assert.InRange(half, 0, 12.5);
             var up = RideCamera.Level(direction, North, 180);
@@ -543,7 +543,7 @@ public class RideCameraTests(ITestOutputHelper output)
                 double now = AstroTime.ToJulianDayTT(new DateTime(year, 12, 1, 0, 0, 0, DateTimeKind.Utc));
                 double distance = RideCamera.FitDistance(extent.FlownBy(now), direction, up, across, upward);
                 // The orbit that frames the path: Jupiter's for the Voyagers, and Mars's (1.666 AU at its farthest) for the missions that stay inside it.
-                double ring = m.StaysNearEarth ? 406_000 / 149_597_870.7 : m.Group == "Asteroids and comets" ? Farthest(m) : m.Group == "Mercury and Venus" ? 1.017 : m.Landing is null && m.Group != "Mars" ? 5.2 : 1.666; // and for those that stay at an asteroid or a comet, as far as they go; Earth's for the inner planets; the Moon's, seen from Earth, for the missions to it
+                double ring = m.StaysNearEarth ? 406_000 / 149_597_870.7 : m.Id is "giotto" ? 1.017 : m.Group == "Asteroids and comets" ? Farthest(m) : m.Group == "Mercury and Venus" ? 1.017 : m.Landing is null && m.Group != "Mars" ? 5.2 : 1.666; // and for those that stay at an asteroid or a comet, as far as they go; Earth's for the inner planets, and for Giotto, which passes no other; the Moon's, seen from Earth, for the missions to it
                 var flown = Enumerable.Range(0, 3000).Select(k => track.StartJd + k * (m.StaysNearEarth ? 0.5 : 9.0)).Where(jd => jd <= now && jd < track.EndJd && track.Covers(jd))
                     .Select(jd => CraftInWholeFrame(m, jd)).Concat(Enumerable.Range(0, 90).Select(k => Direction(4 * k, 0) * ring)).ToList();
                 double widest = flown.Max(p => Math.Max(Math.Abs(Vector3d.Dot(p, right)) / across, Math.Abs(Vector3d.Dot(p, up)) / upward)

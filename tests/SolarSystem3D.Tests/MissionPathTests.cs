@@ -779,7 +779,7 @@ public class MissionPathTests(ITestOutputHelper output)
         const string badIda = "20000243\t243 Ida (A884 SB)\t\t0.0461\t1.13\t323.54\t113.26\t49.65\t2461200.5\t10.06\t32\tMBA\n"; // no size of its orbit
         var paths = AsteroidPaths(20486958);
         var (read, _) = CatalogReader.ReadAsteroids(new StringReader(CatalogHeader + vesta + gaspra + badIda), paths);
-        Assert.Equal(MissionSmallBodies.Asteroids.Select(a => a.Id).Order(), read.Select(a => a.Id).Order());
+        Assert.Equal(MissionSmallBodies.Asteroids.Concat(MissionSmallBodies.Companions).Select(a => a.Id).Order(), read.Select(a => a.Id).Order());
         Assert.Equal(paths.Track(20486958).RelativeAt(Jd("2019-01-01")), read.Single(a => a.Name == "486958 Arrokoth").PositionAt(Jd("2019-01-01")));
         Assert.Equal(2.5, read.Single(a => a.Id == "20000951").Orbit!.Describe(Jd("2019-01-01")).SemiMajorAxisAu!.Value, 6);
 
@@ -791,12 +791,12 @@ public class MissionPathTests(ITestOutputHelper output)
             File.WriteAllText(store.CachePath(CatalogStore.AsteroidsFile), CatalogHeader + vesta);
             var system = new SolarSystemFactory(store).Create(out var report);
             Assert.True(report.AsteroidsFromCache);
-            void HasAll() => Assert.All(MissionSmallBodies.Asteroids, b => Assert.Single(system.Asteroids, a => a.Id == b.Id));
+            void HasAll() => Assert.All(MissionSmallBodies.Asteroids.Concat(MissionSmallBodies.Companions), b => Assert.Single(system.Asteroids, a => a.Id == b.Id));
             HasAll();
             new SolarSystemFactory(store).ReloadSmallBodies(system);
             HasAll();
             using var file = store.Open(CatalogStore.AsteroidsFile, out _);
-            Assert.Equal(MissionSmallBodies.Asteroids.Count, CatalogReader.ReadAsteroids(file).Asteroids.Count);
+            Assert.Equal(MissionSmallBodies.Asteroids.Count + MissionSmallBodies.Companions.Count, CatalogReader.ReadAsteroids(file).Asteroids.Count);
         }
         finally
         {

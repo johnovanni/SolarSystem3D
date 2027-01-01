@@ -6,6 +6,7 @@ using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Data;
 using SolarSystem3D.Core.Globes;
 using SolarSystem3D.Core.Missions;
+using SolarSystem3D.Core.SmallWorlds;
 using SolarSystem3D.Core.Orbits;
 
 namespace SolarSystem3D.Tests;
@@ -38,16 +39,24 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
                 if (e.LookAtBodyId == "1000036") System.Craft = craft;
                 var facts = MissionFacts.At(craft, System, e.Utc)!;
                 Assert.True(facts is not null, $"{m.Name}, {e.Name}: no facts");
-                Assert.Contains(e.LookAtBodyId, new[] { facts.Nearest.Body.Id, facts.Moon?.Body.Id, facts.Asteroid?.Body.Id });
+                // Of two that go round each other, as Patroclus and Menoetius, the nearer one is named.
+                static string? Pair(string? id) => SmallWorldCatalog.All.FirstOrDefault(w => w.Id == id)?.Beside?.LeadId ?? id;
+                Assert.Contains(Pair(e.LookAtBodyId), new[] { facts.Nearest.Body.Id, facts.Moon?.Body.Id, Pair(facts.Asteroid?.Body.Id) });
                 // Pluto, a dwarf planet, and it is the nearest one at Arrokoth too. In the asteroid belt Ceres can be nearest, as at Gaspra.
                 Assert.True(facts.Nearest.Body is Planet || m.Id is "new-horizons" or "dawn" || facts.Asteroid is not null || facts.Kind is MissionFactsKind.OnTheGround or MissionFactsKind.Descending);
                 // A planet without moons (Venus, passed twice by Cassini) has none to name (controller's ruling on Task 3). The app names a moon only
                 // where it has the moon's tracked position, so Cassini's Jupiter, 9.7 million km away, and its events in orbit around Saturn may name
                 // none: the moon is required for a flyby within 5 million km on a path with no long stay in orbit, the limits of the other two rulings.
-                bool hasMoons = facts.Nearest.Body.Id != "499" && System.MajorBodies.Any(b => b.Parent == facts.Nearest.Body); // the app has no tracked places of the two of Mars
+                bool hasMoons = facts.Nearest.Body.Id == "499" ? e.LookAtBodyId == "402" : System.MajorBodies.Any(b => b.Parent == facts.Nearest.Body); // of the two of Mars only Deimos is tracked, while Hera passes it
                 bool inOrbit = MissionPace.LongStays(PathData.Default.Track(m.NaifId)).Any(stay => AstroTime.ToJulianDayTT(e.Utc) >= stay.Start);
+                // JUICE's forecast ends where its engine is to stop it at Jupiter, and there are no tracked places of the moons for that day.
+                if (m.Id == "juice" && e.Name == "At Jupiter") continue;
                 if (!hasMoons) Assert.Null(facts.Moon);
-                else if (facts.Nearest.HeightKm < 5e6 && !inOrbit && facts.Kind is not (MissionFactsKind.OnTheGround or MissionFactsKind.Descending)) Assert.Same(facts.Nearest.Body, facts.Moon!.Body.Parent);
+                else if (facts.Nearest.HeightKm < 5e6 && !inOrbit && facts.Kind is not (MissionFactsKind.OnTheGround or MissionFactsKind.Descending))
+                {
+                    Assert.True(facts.Moon is not null, $"{m.Name}, {e.Name}: {facts.Nearest.Body.Name} {facts.Nearest.HeightKm:F0} km, and no moon");
+                    Assert.Same(facts.Nearest.Body, facts.Moon!.Body.Parent);
+                }
                 else if (facts.Moon is { } moon) Assert.Same(facts.Nearest.Body, moon.Body.Parent);
             }
         Assert.Equal(("Jupiter", "Io"), Near(Voyager1, Event(Voyager1, "Jupiter")));
@@ -118,8 +127,9 @@ public class MissionFactsTests(Xunit.Abstractions.ITestOutputHelper output)
                 bool passing = PathData.Default.Track(m.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc)) == facts.Nearest.Body.Id;
                 if (passing && facts.Nearest.Body.Id is "299" or "199") continue; // Venus and Mercury have no moons
                 if (passing && facts.Nearest.Body.Id is "499" or "20000001") continue; // Dawn: the app has no tracked places of the two moons of Mars, and Ceres has none
-                if (passing) Assert.NotNull(facts.Moon);
-                else Assert.True(facts.Moon is null || facts.Moon.Body.Name == "Moon" || utc.Year is 1974 or 1979 or 1980 or 1981 or 1986 or 1989); // 1974: Pioneer 11 passes while Jupiter is still nearest to Pioneer 10
+                if (passing) Assert.True(facts.Moon is not null, $"{m.Name}, {utc:u}: no moon of {facts.Nearest.Body.Name}");
+                else Assert.True(facts.Moon is null || facts.Moon.Body.Name == "Moon" || utc.Year is 1974 or 1979 or 1980 or 1981 or 1986 or 1989 or (>= 2030 and <= 2034), // in the last ones Europa Clipper has them placed
+                    $"{m.Name}, {utc:u}: {facts.Moon?.Body.Name}"); // 1974: Pioneer 11 passes while Jupiter is still nearest to Pioneer 10
             }
     }
 

@@ -5,8 +5,12 @@ namespace SolarSystem3D.App.Tests;
 
 /// <summary>
 /// The app's own work for a frame while riding along, beside that in Voyager 2's cruise in the same scene. The plan's limit is 1.5 times as much in the
-/// Release build, the one that people run, and the tests of Galileo's and Juno's cruise use just that, with nothing added. A Debug build is slower where the code works most: Juno's dashed orbits take
+/// Release build, the one that people run. A Debug build is slower where the code works most: Juno's dashed orbits take
 /// 1.7 times as long as Voyager 2 in it, and 1.2 times in Release (December 19, 2026). There the limit is 2.
+/// <para>
+/// Or it is at most a millisecond more, of the 16.7 that a picture has: since January 1, 2027 the lines of a cruise are kept from picture to picture, and both take about a millisecond in all. Then
+/// half a millisecond that nobody sees would be over 1.5 times.
+/// </para>
 /// </summary>
 internal static class BesideVoyager
 {
@@ -20,7 +24,10 @@ internal static class BesideVoyager
 
     /// <param name="Times">The middle frame of the mission beside the middle one of Voyager 2.</param>
     /// <param name="Slowest">The slowest of the first frames at the new date, ms: the years in orbit are ready, and drawn for the first time.</param>
-    public readonly record struct Result(double Times, double Ms, double VoyagerMs, double Slowest);
+    public readonly record struct Result(double Times, double Ms, double VoyagerMs, double Slowest)
+    {
+        public bool IsAsQuick => Times <= Most || Ms - VoyagerMs <= 1;
+    }
 
     /// <summary>
     /// The two are timed right after each other, as the computer's own speed can double from one minute to the next with what else it does. Of three such pairs the middle one counts, and the least of

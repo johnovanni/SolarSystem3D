@@ -195,7 +195,7 @@ public class JunoSceneTests(ITestOutputHelper output)
         {
             var r = BesideVoyager.Of(Juno, at);
             output.WriteLine($"{at:yyyy-MM}: {r.Ms:F2} ms, Voyager 2 {r.VoyagerMs:F2} ms, {r.Times:F2} times; the slowest of the first frames {r.Slowest:F1} ms");
-            Assert.True(r.Times <= BesideVoyager.Most, $"{at:yyyy-MM}: {r.Ms:F2} ms against {r.VoyagerMs:F2} ms for Voyager 2");
+            Assert.True(r.IsAsQuick, $"{at:yyyy-MM}: {r.Ms:F2} ms against {r.VoyagerMs:F2} ms for Voyager 2");
         }
     });
 }

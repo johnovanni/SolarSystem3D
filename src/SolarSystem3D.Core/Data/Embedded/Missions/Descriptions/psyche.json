@@ -1,0 +1,80 @@
+{
+  "id": "psyche",
+  "name": "Psyche",
+  "group": "Asteroids and comets",
+  "operator": "NASA",
+  "launch": "2023-10-13 14:19:43",
+  "searchWords": "metal asteroid ion xenon electric laser cat taters",
+  "note": "Psyche, the craft. Every date and fact is from a page that was read, listed in PSYCHE-CREDITS.md under \"Event sources\". A flyby is at the second of the path's least distance, and its height is the path's (tests work them out again).",
+  "craft": [
+    {
+      "id": "psyche",
+      "name": "Psyche (craft)",
+      "inSentence": "The craft Psyche",
+      "inTimeline": "Psyche",
+      "path": -255,
+      "source": "JPL Horizons: the navigation team's path, and its forecast",
+      "accuracy": {
+        "tracked": "The navigation team's path, fitted to tracking, by way of JPL. Near Mars it is shown to within 1 km.",
+        "predicted": "The navigation team's forecast, by way of JPL: after the last tracking in it, December 10, 2026. Its engines push most of the time, so the path may still move."
+      },
+      "end": "2029-02-27 12:17",
+      "endNote": "The forecast of the craft Psyche's path ends on February 27, 2029, before its arrival. The plan for its orbits around the asteroid is not in JPL's files.",
+      "note": "Its end is that of JPL's file, in UTC."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2023-10-13 15:23",
+      "message": "Psyche lifted off from Florida at 14:19 UTC, for an asteroid of the same name that is rich in metal. The path starts an hour later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "A cat by laser",
+      "utc": "2023-12-11 12:00",
+      "message": "Psyche sends a video home by laser, from 31 million km away, as a test: 15 seconds of Taters the cat, chasing a spot of light.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the video"
+    },
+    {
+      "name": "A stuck valve",
+      "utc": "2025-04-01 12:00",
+      "message": "The gas for Psyche's electric engines comes too slowly: a valve seems to be stuck. In June it flies on with a second valve.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the stuck valve"
+    },
+    {
+      "name": "Mars",
+      "utc": "2026-05-15 19:28:03",
+      "message": "Psyche swings past Mars, about 4,610 km up. Mars gives it speed and tilts its orbit toward that of the asteroid.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Mars",
+      "body": "499"
+    },
+    {
+      "name": "Engines on",
+      "utc": "2026-09-28 12:00",
+      "message": "Psyche's electric engines are on again, and will run nine tenths of the time until it arrives. Their push is as light as three coins in a hand.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the engines"
+    },
+    {
+      "name": "Last tracking",
+      "utc": "2026-12-10 00:00",
+      "message": "The last tracking in this path. Psyche flies on: the dashed path is the forecast, to February 2029.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last tracking"
+    },
+    {
+      "name": "Near Psyche",
+      "utc": "2029-02-27 12:16",
+      "message": "The forecast ends here, some 40,000 km from the asteroid. The craft is to go into orbit around it in the summer of 2029, for two years.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the end of the forecast",
+      "body": "20000016"
+    }
+  ]
+}

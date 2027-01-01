@@ -1,0 +1,89 @@
+{
+  "id": "juice",
+  "name": "JUICE",
+  "group": "Outer planets",
+  "operator": "ESA",
+  "launch": "2023-04-14 12:14",
+  "searchWords": "jupiter icy moons explorer ganymede callisto europa europe",
+  "note": "JUICE. Every date and fact is from a page that was read, listed in JUICE-CREDITS.md under \"Event sources\". A flyby is at the second of the path's least distance, and its height is the path's (tests work them out again).",
+  "craft": [
+    {
+      "id": "juice",
+      "name": "JUICE",
+      "path": -28,
+      "source": "JPL Horizons: the navigation team's path, and its forecast",
+      "accuracy": {
+        "tracked": "The navigation team's path, fitted to tracking, by way of JPL. Near a planet or the Moon it is shown to within 1 km.",
+        "predicted": "The navigation team's forecast, by way of JPL: after the last tracking in it, November 18, 2026. It will change a little with every course correction."
+      },
+      "end": "2031-07-21 06:26",
+      "endNote": "The forecast of JUICE's path ends on July 21, 2031, as it arrives at Jupiter. ESA's plan for its years there is not in JPL's files.",
+      "note": "Its end is that of JPL's file, in UTC."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2023-04-14 12:44",
+      "message": "JUICE lifted off from Kourou, French Guiana, at 12:14 UTC. The path shown here starts half an hour later. Jupiter is eight years away.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "The Moon",
+      "utc": "2024-08-19 21:14:55",
+      "message": "JUICE passes the Moon, about 750 km up, and Earth a day later. No craft had ever used the pull of the two in one go.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "the Moon",
+      "body": "301"
+    },
+    {
+      "name": "Earth",
+      "utc": "2024-08-20 21:56:14",
+      "message": "JUICE swings past Earth, about 6,840 km up. This time Earth takes speed away from it, so that it falls in toward Venus.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth",
+      "body": "399"
+    },
+    {
+      "name": "Venus",
+      "utc": "2025-08-31 05:28:51",
+      "message": "JUICE passes Venus, about 5,090 km up. It is so hot here that its cameras stay off, and its big dish is used as a sunshade.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Venus",
+      "body": "299"
+    },
+    {
+      "name": "Earth again",
+      "utc": "2026-09-28 11:45:11",
+      "message": "JUICE swings past Earth, about 8,640 km up, over the Indian Ocean, gains speed, and takes hundreds of pictures of Earth and the Moon.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth again",
+      "body": "399"
+    },
+    {
+      "name": "Last tracking",
+      "utc": "2026-11-18 00:00",
+      "message": "The last tracking in this path. JUICE flies on: the dashed path is the forecast, to its arrival at Jupiter in July 2031.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last tracking"
+    },
+    {
+      "name": "Earth, the third time",
+      "utc": "2029-01-17 18:32:26",
+      "message": "By the forecast, JUICE swings past Earth for the last time, about 4,630 km up. Now it has the speed to reach Jupiter.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth, the third time",
+      "body": "399"
+    },
+    {
+      "name": "At Jupiter",
+      "utc": "2031-07-21 06:25",
+      "message": "JUICE reaches Jupiter, and the forecast ends. It is to study Ganymede, Callisto and perhaps Europa, and from late 2034 to orbit Ganymede.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Jupiter",
+      "body": "599"
+    }
+  ]
+}

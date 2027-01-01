@@ -31,14 +31,6 @@ public sealed class RgbBrush : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>What a body in the list is: "  (dwarf planet)".</summary>
-public sealed class KindInWords : IValueConverter
-{
-    public static KindInWords Instance { get; } = new();
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value switch { BodyKind.DwarfPlanet => "  (dwarf planet)", BodyKind kind => $"  ({kind.ToString().ToLowerInvariant()})", _ => "" };
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
-}
-
 /// <summary>What the keys and the mouse do. A Mac's small keyboard has no Home, Page Up and Page Down.</summary>
 public static class KeysInWords
 {

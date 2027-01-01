@@ -90,6 +90,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Raised when the user asks to centre the view on a body.</summary>
     public event EventHandler<CelestialBody>? FocusRequested;
+    /// <summary>Raised when the user asks to turn the view to a place in the sky.</summary>
+    public event EventHandler<SkyPlace>? LookRequested;
     public event EventHandler? ResetViewRequested;
     /// <summary>Raised after new asteroid/comet catalogs were downloaded.</summary>
     public event EventHandler? CatalogsReloadRequested;
@@ -235,14 +237,14 @@ public sealed partial class MainViewModel : ObservableObject
     // ------------------------------------------------------------------ selection & search
 
     [ObservableProperty] private CelestialBody? _selectedBody;
-    /// <summary>A star that was clicked on. There is never a body selected too.</summary>
-    [ObservableProperty] private AstroCore.Stars.Star? _selectedStar;
+    /// <summary>A star or another place in the sky that was chosen. There is never a body selected too.</summary>
+    [ObservableProperty] private SkyPlace? _selectedPlace;
     [ObservableProperty] private string _searchText = "";
-    [ObservableProperty] private CelestialBody? _selectedSearchResult;
-    public ObservableCollection<CelestialBody> SearchResults { get; } = new();
+    [ObservableProperty] private SearchResult? _selectedSearchResult;
+    public ObservableCollection<SearchResult> SearchResults { get; } = new();
     public ObservableCollection<InfoRow> InfoRows { get; } = new();
-    public string SelectedTitle => SelectedBody?.Name ?? SelectedStar?.Label ?? "Nothing selected";
-    public string SelectedType => SelectedStar is not null ? "Star, not in the Solar System" : (IsCraftSelected ? Missions.Current?.FlownBy : SelectedBody?.TypeDescription) ?? "Click an object in the view, or search for one.";
+    public string SelectedTitle => SelectedBody?.Name ?? SelectedPlace?.Name ?? "Nothing selected";
+    public string SelectedType => SelectedPlace is { } place ? place.TypeDescription : (IsCraftSelected ? Missions.Current?.FlownBy : SelectedBody?.TypeDescription) ?? "Click an object in the view, or search for one.";
 
     /// <summary>Whether the panel is about the spacecraft of the mission that is on.</summary>
     public bool IsCraftSelected => SelectedBody is Spacecraft;
@@ -254,23 +256,40 @@ public sealed partial class MainViewModel : ObservableObject
     {
         SearchResults.Clear();
         if (_system is null) return;
-        foreach (var b in _system.Search(value, MostSearchResults)) SearchResults.Add(b);
+        foreach (var result in Found(value)) SearchResults.Add(result);
         int found = SearchResults.Count;
         SearchNote = value.Trim() == "" ? "" : found == 0 ? $"Nothing has “{value.Trim()}” in its name." : found == MostSearchResults ? $"The first {found} are shown." : "";
     }
 
     public const int MostSearchResults = 60;
 
+    /// <summary>Gives the stars that the search may find. They are read from a file when they are first asked for.</summary>
+    internal Func<AstroCore.Stars.StarSet?> StarsToSearch { get; set; } = () => null;
+
+    /// <summary>What fits best comes first. Of two that fit as well, a planet or a moon goes before a star, and a star before the many asteroids and comets.</summary>
+    private IEnumerable<SearchResult> Found(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return [];
+        var bodies = _system!.Search(text, MostSearchResults).Select(b => (Result: new SearchResult(b, null), Rank: SolarSystem.Fit(b, text), Order: b is Asteroid or Comet ? 2 : 0));
+        var places = SkySearch.Find(StarsToSearch(), text).Select(p => (Result: new SearchResult(null, p.Place), p.Rank, Order: 1));
+        return bodies.Concat(places).OrderBy(f => f.Rank).ThenBy(f => f.Order).Take(MostSearchResults).Select(f => f.Result);
+    }
+
     /// <summary>Other catalogs are there: what was found in the old ones is no longer in the scene.</summary>
     internal void SearchAgain() => OnSearchTextChanged(SearchText);
 
-    partial void OnSelectedSearchResultChanged(CelestialBody? value)
+    partial void OnSelectedSearchResultChanged(SearchResult? value)
     {
-        if (value is null) return;
-        SelectedBody = value;
+        if (value is not null) Select(value);
     }
 
-    partial void OnSelectedStarChanged(AstroCore.Stars.Star? value)
+    internal void Select(SearchResult result)
+    {
+        if (result.Body is { } body) SelectedBody = body;
+        else SelectedPlace = result.Place;
+    }
+
+    partial void OnSelectedPlaceChanged(SkyPlace? value)
     {
         if (value is not null) SelectedBody = null;
         TellSelection();
@@ -278,7 +297,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnSelectedBodyChanged(CelestialBody? value)
     {
-        if (value is not null) SelectedStar = null;
+        if (value is not null) SelectedPlace = null;
         TellSelection();
     }
 
@@ -287,13 +306,20 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedTitle));
         OnPropertyChanged(nameof(SelectedType));
         OnPropertyChanged(nameof(IsCraftSelected));
+        OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(GoText));
         RefreshInfo();
     }
+
+    public bool HasSelection => SelectedBody is not null || SelectedPlace is not null;
+    /// <summary>What <see cref="CenterOnSelectedCommand"/> does, on its button: nothing can go to a star here.</summary>
+    public string GoText => SelectedPlace is null ? "Center on it" : "Look at it";
 
     [RelayCommand]
     private void CenterOnSelected()
     {
         if (SelectedBody != null) FocusRequested?.Invoke(this, SelectedBody);
+        else if (SelectedPlace is not null) LookRequested?.Invoke(this, SelectedPlace);
     }
 
     [RelayCommand]
@@ -336,7 +362,7 @@ public sealed partial class MainViewModel : ObservableObject
     private List<(string Label, string Value)> Facts()
     {
         var rows = new List<(string Label, string Value)>();
-        if (SelectedStar is { } star) return StarFacts.Of(star);
+        if (SelectedPlace is { } place) return [.. place.Facts];
         var b = SelectedBody;
         if (b is null || _system is null) return rows;
         double jd = Clock.JulianDateTT;

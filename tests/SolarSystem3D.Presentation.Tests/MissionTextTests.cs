@@ -213,9 +213,9 @@ public class MissionTextTests
         var missions = TestApp.ViewModel(out _).Missions;
         Assert.Equal(["The Moon", "Mars", "Outer planets", "Asteroids and comets", "Mercury and Venus"], missions.Groups.Select(g => g.Name)); // the nearest first
         Assert.Equal(MissionCatalog.All.Where(m => m.Group == "The Moon").Select(m => m.Name), missions.Groups[0].Missions.Select(m => m.Mission.Name));
-        Assert.Equal(["NEAR Shoemaker", "Rosetta and Philae", "Dawn", "Hayabusa2", "OSIRIS-REx"], missions.Groups[3].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Giotto", "NEAR Shoemaker", "Rosetta and Philae", "Dawn", "Hayabusa2", "OSIRIS-REx", "Lucy", "DART", "Psyche", "Hera"], missions.Groups[3].Missions.Select(m => m.Mission.Name));
         Assert.Equal(["Mariner 2", "Venera 7", "Venera 9", "Venera 10", "Venera 13", "Venera 14", "Vega 1", "Vega 2", "Magellan", "MESSENGER", "Akatsuki", "BepiColombo"], missions.Groups[4].Missions.Select(m => m.Mission.Name));
-        Assert.Equal(["Pioneer 10", "Pioneer 11", "Voyager 1", "Voyager 2", "Galileo", "Cassini–Huygens", "New Horizons", "Juno"], missions.Groups[2].Missions.Select(m => m.Mission.Name));
+        Assert.Equal(["Pioneer 10", "Pioneer 11", "Voyager 1", "Voyager 2", "Galileo", "Cassini–Huygens", "New Horizons", "Juno", "JUICE", "Europa Clipper"], missions.Groups[2].Missions.Select(m => m.Mission.Name));
         Assert.Equal("NASA, launched 1972", missions.Groups[2].Missions[0].Mission.FlownBy);
         // Inside Mars, in order of launch, as the catalog has them.
         var mars = missions.Groups[1].Missions.Select(m => m.Mission).ToList();
@@ -241,7 +241,7 @@ public class MissionTextTests
         Assert.Empty(missions.Groups);
         Assert.Equal("No mission found for \"Sputnik\".", missions.NothingFound);
         missions.FindText = "";
-        Assert.Equal([MissionCatalog.All.Count(m => m.Group == "The Moon"), 11, 8, MissionCatalog.All.Count(m => m.Group == "Asteroids and comets"), MissionCatalog.All.Count(m => m.Group == "Mercury and Venus")], missions.Groups.Select(g => g.Missions.Count));
+        Assert.Equal([MissionCatalog.All.Count(m => m.Group == "The Moon"), 11, 10, MissionCatalog.All.Count(m => m.Group == "Asteroids and comets"), MissionCatalog.All.Count(m => m.Group == "Mercury and Venus")], missions.Groups.Select(g => g.Missions.Count));
         Assert.Equal("", missions.NothingFound);
     }
 
@@ -370,7 +370,8 @@ public class MissionTextTests
             Assert.Equal((m, MissionState.Flying, MissionMessages.For(m.Events[0]), m.Events[0].Utc), (missions.Current, missions.State, missions.Message, vm.Clock.Utc));
             Assert.Equal(MissionPace.StopAfter(m, m.Main, m.Events[0].Utc) ?? m.EndUtc, vm.Clock.PauseAt); // a Mars day after a landing, or the end
             // The mission's name for a one-craft mission, and the followed craft's for Cassini–Huygens (controller's ruling on Task 3).
-            string Title() => m.Craft.Count == 1 ? m.Name : missions.Session.Following!.Name;
+            // The craft Psyche is told from the asteroid that it flies to.
+            string Title() => m.Id == "psyche" ? "Psyche (craft)" : m.Craft.Count == 1 ? m.Name : missions.Session.Following!.Name;
             Assert.Equal(Title(), vm.SelectedTitle);
             foreach (var e in m.Events)
             {

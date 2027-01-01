@@ -7,6 +7,8 @@ galileo
 cassini-huygens
 new-horizons
 juno
+juice
+europa-clipper
 mariner-4
 viking-1
 viking-2
@@ -18,11 +20,16 @@ curiosity
 insight
 tianwen-1
 perseverance
+giotto
 near
 rosetta
 dawn
 hayabusa2
 osiris-rex
+lucy
+dart
+psyche
+hera
 mariner-2
 venera-7
 venera-9

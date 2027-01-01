@@ -1,0 +1,94 @@
+{
+  "id": "giotto",
+  "name": "Giotto",
+  "group": "Asteroids and comets",
+  "operator": "ESA",
+  "launch": "1985-07-02 11:23:16",
+  "searchWords": "halley comet grigg-skjellerup europe painter",
+  "note": "Giotto. Every date and fact is from a page that was read, listed in GIOTTO-CREDITS.md under \"Event sources\". A flyby is at the second of the path's least distance, and its height is the path's (tests work them out again).",
+  "craft": [
+    {
+      "id": "giotto",
+      "name": "Giotto",
+      "path": -78,
+      "source": "ESA's tracking around the two comets (NASA's NAIF archive and Planetary Data System); the rest worked out for this app (GIOTTO-CREDITS.md)",
+      "accuracy": {
+        "tracked": "From ESA's tracking, moved beside each comet so that it passes at the distance published later: 596 km from Halley's Comet, about 200 km from Grigg-Skjellerup.",
+        "calculated": "No path of these years was found. It is worked out from the known places and dates, under the pull of the Sun and the planets. The days of three burns are guesses."
+      },
+      "end": "1992-07-23 15:00",
+      "endNote": "Giotto was switched off on July 23, 1992. By ESA's figures it passed Earth once more in July 1999, some 220,000 km away, and nobody saw it.",
+      "note": "The day its operations ended; the hour is an estimate, after the last burn."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "1985-07-03 19:25",
+      "message": "Giotto lifted off from Kourou, French Guiana, on July 2 at 11:23 UTC, and circled Earth for a day. The path starts as it leaves Earth.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Showing the way",
+      "utc": "1986-03-12 01:18",
+      "message": "The Soviet Vegas, just past Halley's Comet, have shown where its nucleus is. With that, Giotto makes its last course correction.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the burn",
+      "note": "The middle of the burn in ESOC's log, less the 8 minutes of the signal."
+    },
+    {
+      "name": "Halley's Comet",
+      "utc": "1986-03-14 00:03:01.84",
+      "message": "Giotto passes 596 km from the nucleus of Halley's Comet at 68 km/s. Its camera has sent 2,112 pictures.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "Halley's Comet",
+      "body": "1000036"
+    },
+    {
+      "name": "Giotto is heard again",
+      "utc": "1986-03-14 00:35",
+      "message": "A grain of dust had pushed Giotto aside 8 seconds before the closest point. Now, half an hour later, its signal is steady again.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the signal"
+    },
+    {
+      "name": "Asleep",
+      "utc": "1986-04-02 12:00",
+      "message": "Giotto's path now leads back to Earth. It is put to sleep for almost four years.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the long sleep"
+    },
+    {
+      "name": "Awake",
+      "utc": "1990-02-19 12:00",
+      "message": "Called by a NASA antenna near Madrid, Giotto answers two hours later. Its camera proves to be blind, but other instruments still work.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the waking"
+    },
+    {
+      "name": "Earth",
+      "utc": "1990-07-02 10:01:18",
+      "message": "Giotto passes Earth, about 22,730 km up. It is the first craft from deep space to use Earth's pull, which sends it on to another comet.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth",
+      "body": "399"
+    },
+    {
+      "name": "Comet Grigg-Skjellerup",
+      "utc": "1992-07-10 15:18:44",
+      "message": "Giotto passes a second comet, the first craft to do so, at about 200 km. How near it really came is not well known: 100 to 200 km, says ESA.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "the comet",
+      "body": "1000034"
+    },
+    {
+      "name": "The end",
+      "utc": "1992-07-23 14:20",
+      "message": "After its last burns Giotto is switched off. Its path brings it near Earth once more in 1999, but nobody sees it.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the end"
+    }
+  ]
+}

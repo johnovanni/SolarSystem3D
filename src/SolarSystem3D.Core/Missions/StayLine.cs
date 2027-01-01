@@ -93,10 +93,7 @@ internal sealed class StayLine : IStayPart
             if (craft is { } c && (on || (c - run.Center).Length - run.Radius <= run.Longest / PathLines.SolidStep * (1 + 1e-6)))
             {
                 if (_known.Count > MostKnown) _known.Clear();
-                for (int k = 0; k < run.Middles.Length; k++)
-                    foreach (var p in new[] { run.Pieces[2 * k], run.Middles[k], run.Pieces[2 * k + 1] })
-                        _known.TryAdd(p.Jd, p);
-                var (before, after) = PathLines.Refine(_track, _track.WholeFrameId, jdNow, _bodyPositionAt, _known, _shortest, run.Pieces);
+                var (before, after) = PathLines.Refine(_track, _track.WholeFrameId, jdNow, _bodyPositionAt, _known, _shortest, run.Pieces, run.Middles, c);
                 past.AddRange(before);
                 future.AddRange(after);
                 continue;

@@ -1,6 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:SolarSystem3D.App.ViewModels;assembly=SolarSystem3D.Presentation"
-             xmlns:bodies="clr-namespace:SolarSystem3D.Core.Bodies;assembly=SolarSystem3D.Core"
              xmlns:views="clr-namespace:SolarSystem3D.Desktop.Views"
              x:Class="SolarSystem3D.Desktop.Views.ExplorePanel" x:DataType="vm:MainViewModel" Width="290" FontSize="13" Foreground="{StaticResource TextBrush}" AutomationProperties.Name="Explore and missions">
   <UserControl.Styles>
@@ -21,14 +20,14 @@
         <ScrollViewer x:Name="Scroll">
           <StackPanel Margin="10,4,14,12">
             <TextBlock Classes="title" Text="Find an object" />
-            <TextBox x:Name="SearchBox" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Titan, Vesta, Halley …" AutomationProperties.Name="Find an object"
-                     ToolTip.Tip="Type part of a name: planet, moon, asteroid, comet (e.g. Titan, Vesta, Halley). Enter goes to the first one, the arrow down into the list." />
+            <TextBox x:Name="SearchBox" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Titan, Halley, Orion …" AutomationProperties.Name="Find an object"
+                     ToolTip.Tip="Type part of a name: planet, moon, asteroid, comet, star, constellation (e.g. Titan, Vesta, Halley, Aldebaran, Orion). Enter goes to the first one, the arrow down into the list." />
             <TextBlock x:Name="SearchNote" Classes="muted" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding SearchNote}" IsVisible="{Binding SearchNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Polite" />
             <ListBox x:Name="Results" ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedSearchResult, Mode=TwoWay}" MaxHeight="190" Margin="0,4,0,0" AutomationProperties.Name="Found"
                      IsVisible="{Binding SearchResults.Count}">
               <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="bodies:CelestialBody">
-                  <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text="{Binding Kind, Mode=OneWay, Converter={x:Static views:KindInWords.Instance}}" Foreground="{StaticResource MutedBrush}" FontSize="12" /></TextBlock>
+                <DataTemplate x:DataType="vm:SearchResult">
+                  <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text="{Binding KindInWords, Mode=OneWay}" Foreground="{StaticResource MutedBrush}" FontSize="12" /></TextBlock>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
@@ -50,7 +49,7 @@
             </WrapPanel>
             <WrapPanel Margin="0,4,0,0">
                 <Button Content="Overview" Command="{Binding ResetViewCommand}" ToolTip.Tip="{x:Static views:KeysInWords.OverviewTip}" />
-                <Button Content="Center on selected" Command="{Binding CenterOnSelectedCommand}" IsEnabled="{Binding SelectedBody, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="F" />
+                <Button Content="Center on selected" Command="{Binding CenterOnSelectedCommand}" IsEnabled="{Binding HasSelection}" ToolTip.Tip="F" />
             </WrapPanel>
 
             <Expander Header="Objects" IsExpanded="True">
@@ -97,7 +96,7 @@
               <StackPanel>
                 <CheckBox x:Name="Grid" Content="Ecliptic grid (AU rings)" IsChecked="{Binding Display.ShowEclipticGrid}" />
                 <CheckBox x:Name="Air" Content="Earth's air" IsChecked="{Binding Display.ShowEarthAir}" />
-                <CheckBox x:Name="Stars" Content="Stars, Milky Way and ecliptic" IsChecked="{Binding Display.ShowStars}" ToolTip.Tip="What is behind the bodies, as far as magnitude 5.5" />
+                <CheckBox x:Name="Stars" Content="Stars, Milky Way and ecliptic" IsChecked="{Binding Display.ShowStars}" ToolTip.Tip="What is behind the bodies, as far as magnitude 5.5, with marks where the Sun goes among the stars" />
                 <CheckBox x:Name="Constellations" Content="Constellations" IsChecked="{Binding Display.ShowConstellations}" Margin="22,0,0,0" IsEnabled="{Binding Display.ShowStars}" />
                 <CheckBox x:Name="StarNames" Content="Star names" IsChecked="{Binding Display.LabelStars}" Margin="22,0,0,0" IsEnabled="{Binding Display.ShowStars}" />
                 <StackPanel Margin="22,0,0,0" IsEnabled="{Binding Display.ShowStars}">

@@ -129,7 +129,7 @@ internal sealed class SceneContent : IScene
     {
         bool same = system == _system;
         _system = system;
-        _asteroidsByBrightness = [.. system.Asteroids.OrderBy(a => a.AbsoluteMagnitude)];
+        _asteroidsByBrightness = [.. system.Asteroids.OrderBy(a => double.IsNaN(a.AbsoluteMagnitude) ? double.MaxValue : a.AbsoluteMagnitude)];
         if (!same)
         {
             _transits = new(system);
@@ -276,7 +276,7 @@ internal sealed class SceneContent : IScene
     {
         var at = At(body);
         double radius = body.RadiusKm * GlobeLayers.DrawScale(body, _options.BodyScale), least = Watched is not null ? Math.Min(dot, 1) : dot * _options.MarkerSize * DotsPerPixel;
-        var color = SmallWorlds.Has(body, out _) ? Palette.RockBall : Rgb.FromArgb(body.ColorArgb);
+        var color = body is Asteroid or Comet || SmallWorlds.Has(body, out _) ? Palette.RockBall : Rgb.FromArgb(body.ColorArgb);
         if (least > 0 && Watched is null) color = Between(marker, color, Math.Clamp(Camera.DotsAcross(2 * radius, at) / least - 1, 0, 1));
         _balls.Add((body, new Ball(at, radius, color, body is Star, least)));
     }

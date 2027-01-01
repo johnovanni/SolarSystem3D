@@ -1,6 +1,7 @@
 using AstroCore.Astronomy;
 using AstroCore.Orbits;
 using SolarSystem3D.Core.Missions;
+using SolarSystem3D.Core.SmallWorlds;
 
 namespace SolarSystem3D.Core.Orbits;
 
@@ -15,6 +16,12 @@ public static class OrbitLine
 
     /// <summary>Two places nearer to each other than this, in radians round the orbit, are one. Close to the Sun a date, which is good to 40 microseconds, could not tell them apart, and the line between would point anywhere.</summary>
     private const double Same = 1e-7;
+
+    /// <summary>
+    /// Ends of a turn that are farther apart than this part of their distance are left so: Earth's pull in 2029 gives Apophis another orbit, and a line brought together over that would be none of its orbits.
+    /// Leucus, a Trojan of Jupiter, comes to 0.22.
+    /// </summary>
+    private const double Widest = 0.3;
 
     /// <summary>Only the Moon's path is computed and shorter than this, in days.</summary>
     private const double Month = 60;
@@ -34,9 +41,11 @@ public static class OrbitLine
         int half = Math.Max(1, samples / 2);
         // A moon's line is its orbit as it lies on the date; any other body's goes through the places where it is within half a period.
         var at = orbit switch { FlybyMoonOrbit moon => moon.LineAt(jdTT), PairMoonOrbit pair => pair.LineAt(jdTT), _ => kepler?.LineAt(jdTT) };
-        at ??= kepler is null && period < Month ? Closed(part => orbit.PositionAt(jdTT + period * part)) : part => orbit.PositionAt(jdTT + period * part);
+        bool comesApart = at is null && (orbit is FlybyMoonOrbit or CompanionOrbit || (kepler is null && period < Month));
+        at ??= part => orbit.PositionAt(jdTT + period * part);
         if (kepler is not { IsClosed: true, Eccentricity: > Long })
         {
+            if (comesApart) at = Closed(at, -0.5);
             var even = new Vector3d[2 * half + 1];
             for (int k = -half; k <= half; k++) even[k + half] = at(Cube(k, half) / 2);
             return even;
@@ -44,6 +53,7 @@ public static class OrbitLine
 
         double e = kepler.Eccentricity;
         double now = Conic.SolveElliptic(kepler.MeanAnomalyAtEpoch + kepler.MeanMotion * (jdTT - kepler.Epoch), e), sinNow = Math.Sin(now);
+        if (comesApart) at = Closed(at, e * sinNow / Math.PI - 0.5); // the far side is not half a period away
         // Half of the places are close together near the body. The other half are after even turns. All are counted from the body, round the orbit.
         int quarter = Math.Max(1, samples / 4), count = 0;
         var around = new double[2 * quarter + 1 + half + 1];
@@ -68,13 +78,17 @@ public static class OrbitLine
     }
 
     /// <summary>
-    /// A path over one turn, with its ends brought together. The Sun changes the Moon's orbit from month to month, so on the far side they are up to 12,000 km apart (SS-062). Each place gives way by a share of that gap
+    /// A path over one turn, with its ends brought together. The Sun changes the Moon's orbit from month to month, so on the far side they are up to 12,000 km apart (SS-062).
+    /// The planets do the same to the small worlds that craft visit, over years. Each place gives way by a share of that gap
     /// that grows with the third power of its distance from the body: nothing near it, and half of the gap at each end.
     /// </summary>
-    private static Func<double, Vector3d> Closed(Func<double, Vector3d> path)
+    /// <param name="from">Where the turn begins, in turns from the body.</param>
+    private static Func<double, Vector3d> Closed(Func<double, Vector3d> path, double from)
     {
-        var gap = path(0.5) - path(-0.5);
-        return part => path(part) - gap * (4 * part * part * part);
+        double to = from + 1;
+        Vector3d first = path(from), last = path(to), share = (last - first) / (to * to * to - from * from * from);
+        if ((last - first).Length > Widest * last.Length) return path;
+        return part => path(part) - share * (part * part * part);
     }
 
     /// <summary>A line that was made without the body, with places added on both sides of it, so that it goes through it.</summary>

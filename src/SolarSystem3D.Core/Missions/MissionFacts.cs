@@ -101,6 +101,8 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// <summary>The moment the facts are about.</summary>
     public DateTime Utc { get; init; }
 
+    private const string DeimosId = "402";
+
     /// <summary>Our own Moon.</summary>
     public const string MoonId = "301";
 
@@ -112,6 +114,9 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
     /// while during the flyby, and the rows would go over to it and back.
     /// </summary>
     private static readonly HashSet<string> TinyMoons = ["902", "903", "904", "905"];
+
+    /// <summary>Deimos has a track for the days of Hera's pass, and Phobos has none. The two are never nearer to each other than 14,000 km, so from half of that in, Deimos is the nearer one.</summary>
+    private const double DeimosKm = 7_000;
 
     /// <summary>An asteroid is named from here in: farther off it is only a dot.</summary>
     private const double AsteroidKm = 1_000_000;
@@ -156,12 +161,12 @@ public sealed record MissionFacts(NearBody Nearest, NearBody? Moon, double SunKm
         }
 
         var nearest = NearestOf(system.MajorBodies.Where(b => b is Planet or DwarfPlanet { IsIauRecognized: true }))!;
-        var facts = new MissionFacts(nearest, nearest.HeightKm < MoonKm ? NearestOf(nearest.Body.Satellites.Where(m => !TinyMoons.Contains(m.Id) && IsWhereJplHasIt(m, jd))) : null,
+        var facts = new MissionFacts(nearest, nearest.HeightKm < MoonKm ? NearestOf(nearest.Body.Satellites.Where(m => !TinyMoons.Contains(m.Id) && IsWhereJplHasIt(m, jd) && (m.Id != DeimosId || SurfaceHeight.Km(m, position, utc) < DeimosKm))) : null,
             position.Length * AuKm, (position - system.PositionAt(EarthId, jd)).Length * AuKm, SpeedRelativeTo(craft, system.Sun, utc), craft.Track.LabelAt(jd))
         {
             // A note about the ground of a small world waits until the craft comes down on it.
             Source = craft.Source, AccuracyNote = craft.Landing is { BodyFixedKm: not null } ? null : craft.AccuracyNote, AccuracyOf = craft.AccuracyOf, AccuracyWhere = craft.AccuracyWhere, NameOf = craft.NameOf, Utc = utc,
-            Asteroid = NearestOf(system.PassedSmallBodies.Where(a => a.Orbit is FlybyMoonOrbit orbit && orbit.IsPreciseAt(jd))) is { HeightKm: < AsteroidKm } asteroid ? asteroid : null,
+            Asteroid = NearestOf(system.PassedSmallBodies.Where(a => MissionSmallBodies.IsPreciseAt(a, jd))) is { HeightKm: < AsteroidKm } asteroid ? asteroid : null,
         };
         // Coming down when low above the body it lands on, a planet or a moon, and only if the unbroken run of the path that holds the date ends at the
         // touchdown: Tianwen-1 is just as near Mars, and low, in the minutes before its gap, three months before it lands. And only when it is low for the

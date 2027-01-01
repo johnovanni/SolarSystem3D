@@ -196,7 +196,10 @@ public sealed class MissionSession
         var ids = Current.Events.Where(e => (utc - e.Utc).Duration() <= AsteroidShown).Select(e => e.LookAtBodyId);
         if (StateAt(utc) == MissionState.Landed) ids = ids.Append(Following!.Landing!.BodyId);
         if (StateAt(utc) == MissionState.Flying) ids = ids.Append(PathData.Default.Track(Following!.NaifId).CenterIdAt(AstroTime.ToJulianDayTT(utc)));
-        return ids.OfType<string>().Where(id => MissionSmallBodies.Find(id) is not null).Distinct().ToList();
+        var shown = ids.OfType<string>().Where(id => MissionSmallBodies.Find(id) is not null).ToList();
+        // Two that go round each other are shown together.
+        var others = MissionSmallBodies.Companions.SelectMany(w => shown.Contains(w.Id) ? [w.Beside!.LeadId] : shown.Contains(w.Beside!.LeadId) ? new[] { w.Id } : []).ToList();
+        return shown.Concat(others).Distinct().ToList();
     }
 
     /// <summary>

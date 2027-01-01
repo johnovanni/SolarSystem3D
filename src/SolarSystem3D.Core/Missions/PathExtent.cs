@@ -10,6 +10,8 @@ public sealed class PathExtent
 {
     /// <summary>Jupiter's greatest distance from the Sun: the least the view shows, for a mission that goes there.</summary>
     private const double JupiterAu = 5.46;
+    /// <summary>A path that goes farther out than this has left the orbits of the inner planets, in AU.</summary>
+    private const double BeyondMarsAu = 2;
 
     /// <summary>
     /// The greatest distance from the Sun of the planets inside Jupiter's orbit, in AU. A mission that visits only these is framed by the orbit of
@@ -177,21 +179,25 @@ public sealed class PathExtent
         if (jdTT >= _track.StartJd && _track.Covers(Math.Min(jdTT, _track.EndJd))) yield return At(Math.Min(jdTT, _track.EndJd));
     }
 
-    /// <summary>The orbit of the farthest planet that the path visits, if all of them are inside Jupiter's orbit, and otherwise Jupiter's; the Moon's for a mission that stays near Earth.</summary>
+    /// <summary>The orbit of the farthest planet that the path visits, if all of them are inside Jupiter's orbit, or how far out the path goes if that is far beyond them, and otherwise Jupiter's; the Moon's for a mission that stays near Earth.</summary>
     private static double OrbitRadiusAu(PathTrack track, Func<string, double, Vector3d> bodyPositionAt)
     {
         if (track.WholeFrameId == PathLines.EarthId) return MoonOrbitAu; // a mission to the Moon is framed by the Moon's orbit around Earth
         // A small world that is only passed frames nothing: the Vegas pass Halley's Comet near Venus's orbit.
         var planets = track.Stretches.Select(s => s.CenterId).Where(id => id != "10" && !SmallWorlds.SmallWorldCatalog.TryGet(id, out _)).Distinct().ToList();
         // A craft that stays at an asteroid or a comet goes as far out as that does.
-        if (MissionPace.SmallStays(track).Count > 0)
+        if (MissionPace.SmallStays(track).Count > 0) return Math.Max(Farthest(), InnerPlanetAu["399"]);
+        if (planets.Count == 0 || !planets.All(InnerPlanetAu.ContainsKey)) return JupiterAu;
+        // Nor does one that goes far beyond the planets it passes stay near their orbits: Lucy passes only Earth, and goes as far out as Jupiter.
+        return Farthest() is > BeyondMarsAu and var far ? far : planets.Max(id => InnerPlanetAu[id]);
+
+        double Farthest()
         {
             double farthest = 0;
             for (double jd = track.StartJd; jd < track.EndJd; jd += StepDays)
                 if (track.Covers(jd)) farthest = Math.Max(farthest, track.HeliocentricAt(jd, id => bodyPositionAt(id, jd)).Length);
-            return Math.Max(farthest, InnerPlanetAu["399"]);
+            return farthest;
         }
-        return planets.Count > 0 && planets.All(InnerPlanetAu.ContainsKey) ? planets.Max(id => InnerPlanetAu[id]) : JupiterAu;
     }
 
     /// <summary>

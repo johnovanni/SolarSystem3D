@@ -1,9 +1,6 @@
 # Mission path tools
 
-Thirteen tools write the spacecraft paths in one format: `build_paths.py` the Voyagers, `build_mars_paths.py` the Mars missions,
-`build_cassini_paths.py` Cassini and Huygens, `build_pioneer_paths.py` Pioneer 10 and 11, `build_newhorizons_paths.py` New Horizons,
-`build_galileo_paths.py` Galileo and its probe, `build_juno_paths.py` Juno, `build_near_paths.py` NEAR Shoemaker, `build_rosetta_paths.py` Rosetta and Philae, `build_hayabusa2_paths.py` Hayabusa2 and MASCOT, `build_osirisrex_paths.py` OSIRIS-REx and its capsule, and `build_dawn_paths.py` Dawn
-(the last eleven at the end). What the tools of the
+All these tools write the spacecraft paths in one format. `build_paths.py`, which comes first here, makes those of the Voyagers; each of the others has its own section below. What the tools of the
 missions to small worlds share is in `small_worlds.py`.
 
 `build_paths.py` makes `src/SolarSystem3D.Core/Data/Embedded/Missions/voyager.paths`: the paths of Voyager 1 and 2, and the 19 moons of the
@@ -670,3 +667,42 @@ only, and serves both. A build takes about half a minute, and `vega2 check` need
 | The orbits on NSSDC's dates | 24.66 h and 1,511 km (24.66, 1,513); 298 km on 1977-03-13 (300); Viking 2: 27.32 h, 1,497 km, 55.2 degrees (27.3, 1,499, 55.2), then 74.9 degrees (75), 775 km and 80.1 (778, 80), 23.98 h and 297 km (24, 300) |
 | The landers' places | within 60 and 40 m of NAIF's, counted from today's zero of longitude, which is laid by Viking 1's lander: its longitude is no check |
 | The files | 5,600 bytes, 1,435,532 and 1,092,432 |
+
+## On their way: `build_onway_paths.py`, `build_clipper_paths.py`
+
+`build_onway_paths.py MISSION fetch|build|reference|check` for `juice`, `lucy`, `psyche`, `dart` (with LICIACube) and `hera` (after `dart`, whose Didymos it uses); `build_clipper_paths.py fetch|build|passes|reference|check` for
+Europa Clipper. All from JPL Horizons, which takes one request at a time: two at once are refused.
+
+- **Solid to the last tracking, dashed after it.** Horizons' notes say how far the tracking goes. `fetch` stops when the notes have changed. **So before each release, run it for Clipper, JUICE, Lucy, Psyche and Hera**; the top of
+  `build_onway_paths.py` says what to change then, and that the old files in `.cache/` go first.
+- **Near a world the path is counted from that world**, and the world has a track of its own where the craft's navigators have it. So a pass is as high as they say.
+- **Europa Clipper at Jupiter** is the plan made before the launch. Europa, Ganymede and Callisto have a track for every pass within 100,000 km.
+- **DART's last five minutes.** JPL's last solution covers only the last 48 seconds. It comes in 1.3 degrees beside the one before it and begins 7.6 km off it, which would have taken a push of 140 m/s. LICIACube's path, 15 days
+  after they parted, agrees with the earlier one to 0.01 degrees. So the earlier one is flown straight on (`Dart.straight_on`), and of the last only the place and the second of the impact are used.
+
+### Result (2027-01-01)
+
+| | |
+|---|---|
+| Europa Clipper | Mars 885 km up (published 884), Earth 3,225 (3,228); 53 passes of Europa by the plan, the lowest at 23.9 km, 8 of Ganymede and 9 of Callisto |
+| DART | the earlier solution ends 1.95 km from the impact, 0.17 km of it sideways; after the change no place of the last 10 minutes is over 4 m off a straight line |
+| The files | Clipper 426,396 bytes, JUICE 43,852, Lucy 328,032, Psyche 116,860, DART 147,536, Hera 76,272, with Deimos for five days |
+
+## Giotto: `build_giotto_paths.py`
+
+`build_giotto_paths.py fetch|build|reference|check`. Two parts of ESA's tracking are public, and solid here: NAIF's file of twelve days around Halley's Comet, and one state at Comet Grigg-Skjellerup. The years between are worked
+out with `sun_gravity.py`, as for the early missions: the published passes are its fixed points, and at each course correction the speed changes by the least that makes the ends meet.
+
+- **The comets** are where Horizons has them, and the tracked parts are moved with them, so that the distances of the passes are the published ones.
+- **The days of two burns are guesses**: the one in the spring of 1990, and the one that sends Giotto back to Earth, which was really three burns between March 17 and April 2, 1986.
+
+### Result (2027-01-01)
+
+| | |
+|---|---|
+| Halley's Comet | 596 km (ESA's camera team); NAIF's file alone has 629, and was moved by 163 km |
+| Comet Grigg-Skjellerup | 200 km ("100 to 200"); ESOC's state was 350 km from where Horizons has the comet, and was moved by 522 km |
+| Earth, 1990 | 22,730 km up, as published; the year after it has 411.5 days (ESA: 411.3) |
+| Burns, not put in | 64 m/s on August 26, 1985; 107 m/s in March 1986 (planned: about 110); 21 m/s in the spring of 1990; 1.4 m/s in May 1992 |
+| The departure | 3.35 km/s, in a plane 0.1 degrees from Kourou |
+| The file | 20,792 bytes |

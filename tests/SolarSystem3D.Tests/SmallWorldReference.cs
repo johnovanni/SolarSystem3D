@@ -63,13 +63,14 @@ internal static class SmallWorldReference
         var e = m.Events.Single(x => x.Name == name);
         var craft = Spacecraft.For(m.CraftFor(e.CraftId), Sky);
         var body = Sky.Body(e.LookAtBodyId!);
-        double Away(DateTime utc) => (craft.PositionAt(AstroTime.ToJulianDayTT(utc)) - body.PositionAt(AstroTime.ToJulianDayTT(utc))).Length * AuKm;
+        double Away(DateTime utc) => (craft.PositionAt(AstroTime.ToJulianDayTT(utc)) - craft.BodyPositionAt(body.Id, AstroTime.ToJulianDayTT(utc))).Length * AuKm; // Halley's Comet too, which is where JPL has it only for a craft that flies to it
         double km = fromSurface ? SurfaceHeight.Km(body, craft.PositionAt(AstroTime.ToJulianDayTT(e.Utc)), e.Utc) : Away(e.Utc);
         Assert.InRange((aboveRadiusKm is { } radius ? Away(e.Utc) - radius : km) / publishedKm, 0.99, 1.01);
         Assert.True(Away(e.Utc) <= Away(e.Utc.AddMinutes(-1)) && Away(e.Utc) <= Away(e.Utc.AddMinutes(1)), $"{name} is not at the closest approach.");
         double step = km >= 1_000 ? 10 : 1;
-        string said = string.Create(CultureInfo.InvariantCulture, $"{Math.Round(km / step) * step:N0} km"), rounder = string.Create(CultureInfo.InvariantCulture, $"{Math.Round(km / (10 * step)) * 10 * step:N0} km");
-        Assert.True(e.Message.Contains(said, StringComparison.Ordinal) || e.Message.Contains(rounder, StringComparison.Ordinal), $"{name}: {km:F1} km, but it says: {e.Message}");
+        string Said(double x, double to) => string.Create(CultureInfo.InvariantCulture, $"{Math.Round(x / to) * to:N0} km");
+        // The path's own, or the published one, which the path is within 1% of.
+        Assert.True(new[] { Said(km, step), Said(km, 10 * step), Said(publishedKm, 1), Said(publishedKm, 10) }.Any(x => e.Message.Contains(x, StringComparison.Ordinal)), $"{name}: {km:F1} km, but it says: {e.Message}");
         return km;
     }
 }

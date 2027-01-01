@@ -927,6 +927,40 @@ public class MissionGeometryTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// In a cruise, seen from the Sun, the solid stretches of the path are worked out once and kept too, as Galileo's passes of five worlds on its way: only the pieces near the craft are cut again. The
+    /// line is exactly the same as one built from nothing, far from the worlds and hours from one.
+    /// </summary>
+    [Theory]
+    [InlineData("galileo", "1990-06-01")]
+    [InlineData("galileo", "1990-12-05")]
+    [InlineData("galileo", "1991-10-28")]
+    [InlineData("galileo", "1994-02-01")]
+    [InlineData("voyager-2", "1983-06-01")]
+    [InlineData("voyager-2", "1979-09-01")]
+    [InlineData("new-horizons", "2012-01-01")]
+    [InlineData("cassini-huygens", "1999-09-01")]
+    [InlineData("juno", "2013-09-20")]
+    public void TheKeptStretchesOfACruiseAreThoseOfALineBuiltFromNothing(string id, string date)
+    {
+        var craft = Spacecraft.For(MissionCatalog.All.Single(m => m.Id == id).Main, SmallWorldReference.Sky);
+        var track = craft.Track;
+        var line = new MissionLine(track, craft.BodyPositionAt) { FewerPiecesFarOff = false };
+        double now = Jd(date);
+        var view = new PathView(new Vector3d(0.6, -0.64, 0.48) * (5_000 / AuKm), PixelsPerRadian(1150));
+        for (int k = 0; k < 8; k++)
+        {
+            line.Update(now += 0.7, PathFrame.Flyby, PathLines.PositionIn(track, Sun, now, craft.BodyPositionAt), view);
+            if (line.FrameBodyId != Sun) continue; // it came to a world: seen from there, nothing is kept
+            var (from, to) = PathLines.Span(track, Sun, now);
+            var (past, future, _) = PathLines.BuildDated(track, Sun, now, from, to, craft.BodyPositionAt, view with { Eye = view.Eye - line.CenterInScene });
+            Assert.Equal(past.ConvertAll(p => p.At), line.Past);
+            Assert.Equal(future.ConvertAll(p => p.At), line.Future);
+            Assert.True(line.StretchesKept >= 3, $"{line.StretchesKept} stretches kept");
+        }
+        Assert.True(line.StretchesKept > 0, "the line was never seen from the Sun");
+    }
+
+    /// <summary>
     /// Seen from the cruise, the orbits at Saturn are drawn with fewer pieces where that does not show, and look as before: the line drawn is nowhere more
     /// than half a pixel from the one built from nothing, either way, while the clock runs at Auto pace with the camera riding beside the craft, and after
     /// the camera is moved far out and back with the clock stopped. Elsewhere the two are the same.

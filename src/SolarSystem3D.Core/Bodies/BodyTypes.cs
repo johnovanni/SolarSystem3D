@@ -80,11 +80,20 @@ public sealed class Asteroid : CelestialBody
     public string OrbitClass { get; }
     public bool RadiusIsEstimate { get; }
     public bool IsNearEarth => OrbitClass is "APO" or "ATE" or "AMO" or "IEO";
-    public override string TypeDescription => $"Asteroid — {OrbitClasses.Describe(OrbitClass)}";
+    public override string TypeDescription => Beside is not { } pair ? $"Asteroid — {OrbitClasses.Describe(OrbitClass)}"
+        : pair.How.IsPair ? $"The smaller of a pair with {pair.Name}" : $"Moon of the asteroid {pair.Name}";
+
+    /// <summary>The asteroid that it goes round, by name, and how, if it goes round one.</summary>
+    public (string Name, SmallWorlds.Companion How)? Beside { get; init; }
 
     public override IEnumerable<(string Label, string Value)> GetDetails()
     {
-        yield return ("Abs. magnitude H", AbsoluteMagnitude.ToString("F2", CultureInfo.InvariantCulture));
+        if (Beside is var (name, how))
+        {
+            string turn = how.Days < 2 ? $"{24 * how.Days:F2} hours" : $"{how.Days:F2} days", km = how.Km < 10 ? $"{how.Km:F2}" : $"{how.Km:F0}";
+            yield return ("Goes round", string.Create(CultureInfo.InvariantCulture, $"{name}, every {turn}, {km} km from its center"));
+        }
+        if (!double.IsNaN(AbsoluteMagnitude)) yield return ("Abs. magnitude H", AbsoluteMagnitude.ToString("F2", CultureInfo.InvariantCulture));
     }
 }
 

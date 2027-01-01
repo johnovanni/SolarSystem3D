@@ -18,8 +18,14 @@ public class ViewsOf181Tests
     [Theory, MemberData(nameof(MissionQuarters.Of), 2, MemberType = typeof(MissionQuarters))] public void TheSameView3(string id) => Compare(id);
     [Theory, MemberData(nameof(MissionQuarters.Of), 3, MemberType = typeof(MissionQuarters))] public void TheSameView4(string id) => Compare(id);
 
+    /// <summary>The missions that 1.8.1 did not have.</summary>
+    private static readonly string[] Since = ["europa-clipper", "juice", "lucy", "psyche", "dart", "hera", "giotto"];
+
     private static void Compare(string id) => TestApp.OnUiThread(() =>
     {
+        var then = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Data", "views-1.8.1.tsv")).Where(l => l.StartsWith(id + "\t")).ToList();
+        Assert.Equal(Since.Contains(id), then.Count == 0);
+        if (then.Count == 0) return;
         var m = MissionCatalog.All.Single(x => x.Id == id);
         var s = new TestScene();
         s.Missions.StartCommand.Execute(m);
@@ -44,7 +50,6 @@ public class ViewsOf181Tests
             File.WriteAllLines(Path.Combine(folder, id + ".tsv"), rows);
             return;
         }
-        var then = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Data", "views-1.8.1.tsv")).Where(l => l.StartsWith(id + "\t")).ToList();
         // The Apollo missions have one more event now, the splashdown: that of 1.8.1 with this name is "Into the air", at the same time.
         Assert.Equal(then.Count + (id.StartsWith("apollo", StringComparison.Ordinal) ? 2 : 0), rows.Count);
         var wrong = then.Zip(rows, (a, b) => Difference(a, b, m)).Where((d, k) => d is not null && !Mended.Any(x => then[k].StartsWith(x, StringComparison.Ordinal))).ToList();

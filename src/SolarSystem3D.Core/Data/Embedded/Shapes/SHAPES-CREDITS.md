@@ -22,6 +22,9 @@ Each is reduced to at most 12,000 triangles (25,000 for the comet and Eros). "Of
 | Phobos | R. Gaskell, Gaskell Phobos shape model bundle V1.0, NASA PDS, 2020, from pictures by Viking Orbiter 1 and Phobos 2. `phobos_ver64q.tab` | 49,152, 12,000 | 28 m, 4 m |
 | Arrokoth | S. Porter and others, New Horizons Arrokoth shape model collection V1.0, NASA PDS, 2024, doi:10.26007/97r3-1e19. `arrokoth_porter_2024_v01.obj` | 40,960, 12,000 | 12 m, 3 m |
 | Halley's Comet | P. Stooke, with the craft's pointing by A. Abergel, Stooke small bodies shape models V1.0 (small_bodies.stooke.shape-models), NASA PDS, 2025, doi:10.26033/yt84-5y91. The label asks that both be credited. `1682q1halley.tab` | 5,040, 5,040 | 0.2 m |
+| Didymos, Dimorphos | R. Daly, O. Barnouin, C. Ernst, H. Nair, R. Espiritu and D. Waller, DART Shapemodel Archive Bundle V1.0 (urn:nasa:pds:dart_shapemodel::1.0), NASA PDS, 2023: free of any condition (CC0). Papers: Daly et al. 2023, doi:10.1038/s41586-023-05810-5; Daly et al. 2024, doi:10.3847/PSJ/ad0b07. NAIF's `didymos_g_09309mm_spc_0000n00000_v003.bds` and `dimorphos_g_01940mm_spc_0000n00000_v004.bds` | 49,152 each, 12,000 each | 0.3 m, 0.1 m |
+| Donaldjohanson | S. Marchi et al. 2026, doi:10.1126/science.aec0503; the model was made at DLR. NAIF's `lcy_donj_k548_iso20m_v10.bds` | 547,996, 12,000 | 5.4 m, 0.6 m |
+| Psyche | M. Shepard et al. 2021, doi:10.3847/PSJ/abfdba: from radar and telescopes, before any craft was there. NAIF's `psyche_shepard2021_k003_v1.bds` | 3,300, 3,300 | 3.4 m |
 
 Mathilde's table has the radius 26.5 km in every cell that NEAR did not see, also in single ones among seen ground, where it would stand up as a spike. Those cells are filled in here, so
 that the ground runs smoothly between the measured ones and goes back to 26.5 km far from them.
@@ -29,7 +32,7 @@ that the ground runs smoothly between the measured ones and goes back to 26.5 km
 Halley's was worked out from some ten blurred pictures by the Vegas and one view by Giotto. By its label, any point may be 500 to 1,000 m off, the edge in the pictures 1 km or more in places, and the
 model is "extremely uncertain". The app says so on the screen.
 
-Mathilde, Arrokoth, Lutetia and Steins were seen from one side only. The far side of each is a guess by the authors of its shape.
+Mathilde, Arrokoth, Lutetia, Steins, Dimorphos and Donaldjohanson were seen from one side only. The far side of each is a guess by the authors of its shape.
 
 Gaspra's and Mathilde's tables count longitude westward, Ida's, Deimos's and Halley's eastward, as their labels say. Read the wrong way, a shape is a mirror image. The archive also
 lists over which place of the asteroid the craft stood for every picture: the orientations used here agree with those lists within 0.2 degrees for Gaspra and Ida.
@@ -51,6 +54,9 @@ lists over which place of the asteroid the craft stood for every picture: the or
 | Arrokoth | 4,123 km³ | a ball 19.896 km across, 4,124 | Porter et al. 2026, https://arxiv.org/abs/2605.30069 |
 | Halley's Comet | 402 km³ | 365 | Merényi et al. 1990, Icarus 86, 9, from the same pictures. JPL's Small-Body Database has 11 km across, which is nearer to the average of its length and widths than to a ball of this volume, 9.2 km |
 | Gaspra, Ida | 953, 16,087 km³ | balls 12.2 and 31.4 km across | Thomas et al. 1994 and 1996 (from memory of their abstracts: ± 0.8 and ± 1.2 km) |
+| Didymos, Dimorphos | 0.2033, 0.00176 km³ | balls 730 and 151 m across, 0.2037 and 0.00180 | ESA, 2026-11-25, https://www.esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-reveals-stadium-sized-asteroid-crater-left-after-spacecraft-impact |
+| Donaldjohanson | 58.3 km³ | an egg of 8.8 × 4.4 × 3.1 km, 62.9 | Marchi et al. 2026, its abstract. The shape has a waist, which an egg has not |
+| Psyche | 5.762 × 10⁶ km³ | a ball 222 km across, 5.73 × 10⁶ | Shepard et al. 2021, https://arxiv.org/abs/2110.03635 |
 
 ## Spins
 
@@ -68,6 +74,9 @@ Right ascension and declination of the pole, and the angle W of the prime meridi
 | Mathilde | Worked out here. The archive's table (`253mathimg.tab`) says over which place of Mathilde the craft and the Sun stood for each of 25 pictures, and NEAR's path says where they were. Pole: right ascension 91.2, declination 89.7 degrees. One turn takes 17.406 days (Mottola et al. 1995, as given at https://en.wikipedia.org/wiki/253_Mathilde) |
 | Halley's Comet | It tumbles: see below |
 | Torifune, Apophis | Not used: they are balls. Apophis tumbles |
+| Didymos, Dimorphos | The DART team's figures in NAIF's DART files, made with the shapes. Dimorphos turns as JPL's path has it go round since the impact, 11.37 hours, with one face toward Didymos: in truth it tumbles since, and the app says so |
+| Donaldjohanson | NAIF's `donaldjohanson_v12.tpc`: the turn about one axis only. Its wobble is not shown, and the app says so |
+| Psyche | Shepard et al. 2021, as in NAIF's files for the craft Psyche |
 
 ## How Halley's Comet is turned
 

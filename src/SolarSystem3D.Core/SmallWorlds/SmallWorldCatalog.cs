@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using AstroCore.Astronomy;
 using AstroCore.Bodies;
+using SolarSystem3D.Core.Orbits;
 
 namespace SolarSystem3D.Core.SmallWorlds;
 
@@ -14,6 +16,12 @@ public static class SmallWorldCatalog
 
     /// <summary>1986-03-09 07:20:38, as Vega 2 passed: the date of the direction of Halley's long axis in NASA's table.</summary>
     private const double HalleySeenJd = 2446498.806;
+
+    /// <summary>2022-09-26 23:14:24 UTC.</summary>
+    private const double DartHitsJd = 2459849.469135;
+
+    private const string TrojanSize = "Its size: JPL's Small-Body Database, https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html, from NASA's NEOWISE telescope",
+        PairSize = "Diameters of 113 and 104 km: the Lucy team, https://lucy.swri.edu/Tour.html and https://lucy.swri.edu/PatroclusMenoetius.html";
 
     private static readonly PeriodicTerm[] PhobosTerms =
     [   // M1 to M5 of NAIF's pck00011.tpc, whose rates are for a century
@@ -72,6 +80,40 @@ public static class SmallWorldCatalog
             "Watanabe et al. (2019), doi:10.1126/science.aav8032"),
         Visited(20486958, "Arrokoth", Steady(319.3685820, -25.5875063, 71.9541475, 559.3936173188264), 9.95,
             "Porter et al. (2026), https://arxiv.org/abs/2605.30069"),
+        // Psyche, where a craft of that name arrives in 2029, and the worlds of Lucy, DART and Hera
+        Visited(20000016, "Psyche", Steady(36.0, 6.0, 266.75, 2059.12942677), 111.2,
+            "Shepard et al. (2021), doi:10.3847/PSJ/abfdba") with
+        {
+            Doubt = Always("Worked out from radar, telescopes and changes of its brightness. No spacecraft has been there yet.", "No spacecraft has seen Psyche yet: its shape is from radar and telescopes"),
+        },
+        Visited(20052246, "Donaldjohanson", Steady(324.66115, 50.95721, 293.17865, 34.409504086), 2.405,
+            "Marchi et al. (2026), doi:10.1126/science.aec0503, in NAIF's lcy_donj_k548_iso20m_v10.bds") with
+        {
+            Doubt = Always("From Lucy's pictures of April 20, 2025. It also wobbles, once in about 26 days, which is not shown.", "Donaldjohanson also wobbles, which is not shown"),
+        },
+        Visited(20065803, "Didymos", Steady(69.326861266078069, -72.724550395829496, 0, 3823.008849557522), 0.3647,
+            "Daly et al. (2023), doi:10.1038/s41586-023-05810-5, NASA Planetary Data System, pds4-dart_shapemodel V1.0"),
+        Visited(120065803, "Dimorphos", new IauRotationModel(new(new(69.326861266078069, 0, 0), new(-72.724550395829496, 0, 0), new(73.070565080143595, 724.724388306834840, 1.0270736140e-06), [])), 0.0749,
+            "Daly et al. (2024), doi:10.3847/PSJ/ad0b07, NASA Planetary Data System, pds4-dart_shapemodel V1.0") with
+        {
+            // Its turn from JPL's figures, for after the impact; before it, 11 hours 55 minutes
+            Beside = new("20065803", false, 1.1615, 360 / 760.0679875, Circle(1.1614729, 170.700871, 39.994047, 129.662463, 2461376.0, 760.0679875)),
+            Doubt = new("From DART's last pictures. The side that it did not see is a smooth guess.", "Dimorphos as DART saw it: the far side is a guess",
+                "Dimorphos as it was before DART hit it. Since then it has a large crater and tumbles, which is not shown", DartHitsJd - 30, 30),
+        },
+        Visited(20152830, "Dinkinesh", null, 0.3595, // it turns once in 3.74 hours, but which way its axis points was not found as figures, and its shape is not public
+            "Levison et al. (2024), https://arxiv.org/abs/2406.19337: a diameter of 719 m"),
+        Visited(20003548, "Eurybates", null, 31.94, TrojanSize),
+        Visited(20015094, "Polymele", null, 10.54, TrojanSize),
+        Visited(20011351, "Leucus", null, 17.08, TrojanSize),
+        Visited(20021900, "Orus", null, 25.41, TrojanSize),
+        Visited(20000617, "Patroclus", null, 56.5, PairSize),
+        Visited(120000617, "Menoetius", null, 52, PairSize) with
+        {
+            Beside = new("20000617", true, 691.1, 360 / 84.07858350, Circle(691.13642, 152.565824, 324.247485, 215.626057, 2463655.5, 84.07858350)),
+        },
+        Visited(1000034, "Comet Grigg-Skjellerup", null, 1.3,
+            "A diameter of 2.6 km: JPL's Small-Body Database, https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=26P"),
         Visited(1000012, "Comet 67P", ShapeData.Default.Spins[1000012], 1.647,
             "Jorda et al. (2016), doi:10.1016/j.icarus.2016.05.002"),
         // It tumbles. The direction that its long axis goes round, the angle between and both periods are Belton et al.'s (1991): right ascension 6.2, declination -60.7 for the equinox of 1950, 66 degrees,
@@ -111,6 +153,13 @@ public static class SmallWorldCatalog
     /// <summary>One that a spacecraft visits: its track has the same number as its id.</summary>
     private static SmallWorld Visited(int id, string name, IBodyRotation? spin, double meanRadiusKm, string source) =>
         new(id.ToString(CultureInfo.InvariantCulture), name, spin, ShapeData.Default.Shapes.GetValueOrDefault(id), id, meanRadiusKm, source);
+
+    /// <summary>A doubt that holds on every date.</summary>
+    private static ShapeDoubt Always(string from, string note) => new(from, note, note, AstroTime.J2000, 0);
+
+    /// <summary>A circle round another small world: km, degrees to the ecliptic, and where on it at a date; degrees a day. Fitted to the places that JPL Horizons has in the days of the missions.</summary>
+    private static KeplerOrbit Circle(double km, double tilt, double node, double at, double epochJd, double rate) =>
+        KeplerOrbit.ForSatellite(km, 0, 0, at, tilt, node, 360 / rate, 0, 0, epochJd, Matrix3d.Identity, "J2000 ecliptic", rate, "Fitted to JPL Horizons");
 
     /// <summary>A spin with a fixed pole and an even rate: right ascension and declination of the pole, the angle of the prime meridian at J2000, and degrees a day.</summary>
     private static IauRotationModel Steady(double ra, double dec, double w, double rate) => new(new(new(ra, 0, 0), new(dec, 0, 0), new(w, rate, 0), []));

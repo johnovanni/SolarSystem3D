@@ -39,6 +39,8 @@ public static class Palette
     public static readonly Rgb Constellation = new(43, 63, 99);
     public static readonly Rgb ConstellationLabel = new(95, 114, 153);
     public static readonly Rgb StarLabel = new(140, 150, 172);
+    /// <summary>The marks of the way the Sun goes, and their names.</summary>
+    public static readonly Rgb SunsWay = new(176, 118, 84);
     public static readonly Rgb Terminator = new(230, 195, 106);
     /// <summary>An asteroid that a mission passes, as a plain ball.</summary>
     public static readonly Rgb RockBall = new(176, 168, 158);

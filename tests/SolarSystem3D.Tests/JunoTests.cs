@@ -154,11 +154,10 @@ public class JunoTests(ITestOutputHelper output)
     // ------------------------------------------------------------------ the mission and its events
 
     [Fact]
-    public void JunoIsLastOfTheOuterPlanets()
+    public void JunoIsTheLastThatHasArrivedAtAnOuterPlanet()
     {
         var outer = MissionCatalog.All.Where(m => m.Group == "Outer planets").ToList();
-        Assert.Equal("juno", outer[^1].Id);
-        Assert.All(outer.SkipLast(1), m => Assert.True(m.LaunchUtc < M.LaunchUtc));
+        Assert.Equal(["juno", "juice", "europa-clipper"], outer.OrderBy(m => m.LaunchUtc).Select(m => m.Id).TakeLast(3)); // the last two are on their way
         Assert.Equal(("Juno", "NASA", -61, Utc("2011-08-05 16:25Z"), "NASA, launched 2011"), (M.Name, M.Operator, M.NaifId, M.LaunchUtc, M.FlownBy));
         Assert.Single(M.Craft);
         Assert.Null(M.Main.Landing);

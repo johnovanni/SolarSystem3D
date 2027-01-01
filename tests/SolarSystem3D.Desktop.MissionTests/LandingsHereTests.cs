@@ -334,7 +334,7 @@ public class LandingsHereTests(ITestOutputHelper output)
 
     /// <summary>The names of the craft of a mission that has let some go: none covers another, whichever is followed, and all are inside the window.</summary>
     [Theory]
-    [InlineData("vega-1"), InlineData("vega-2"), InlineData("cassini-huygens"), InlineData("galileo"), InlineData("rosetta"), InlineData("hayabusa2"), InlineData("osiris-rex"), InlineData("venera-9")]
+    [InlineData("vega-1"), InlineData("vega-2"), InlineData("cassini-huygens"), InlineData("galileo"), InlineData("rosetta"), InlineData("hayabusa2"), InlineData("osiris-rex"), InlineData("venera-9"), InlineData("dart")]
     public void NoCraftsNameCoversAnother(string id) => TestApp.OnUiThread(() =>
     {
         var m = Find(id);

@@ -22,8 +22,8 @@ public sealed partial class ExplorePanel : UserControl
         SunLimit.Text = $"The Sun stops at ×{GlobeLayers.StarScaleCap:0}: any larger would soon cover the planets near it.";
         SearchBox.AddHandler(KeyDownEvent, OnSearchKey, RoutingStrategies.Tunnel);
         Results.AddHandler(KeyDownEvent, OnListKey, RoutingStrategies.Tunnel);
-        Results.Tapped += (_, e) => { if (BodyOf(e.Source) is { } body && _vm is not null) _vm.SelectedBody = body; }; // also the one that is chosen in the list already
-        Results.DoubleTapped += (_, e) => GoTo(BodyOf(e.Source));
+        Results.Tapped += (_, e) => { if (ResultOf(e.Source) is { } result) _vm?.Select(result); }; // also the one that is chosen in the list already
+        Results.DoubleTapped += (_, e) => GoTo(ResultOf(e.Source));
         Missions.AddHandler(Button.ClickEvent, (_, _) => Dispatcher.UIThread.Post(() => Done?.Invoke())); // a mission starts: Space is to pause it, and not to start it again
         AddHandler(PointerReleasedEvent, (_, e) =>
         {
@@ -57,12 +57,12 @@ public sealed partial class ExplorePanel : UserControl
     /// <summary>The list of the missions is open, and not the search and the switches.</summary>
     public bool ShowsMissions { get => Tabs.SelectedIndex == 1; set => Tabs.SelectedIndex = value ? 1 : 0; }
 
-    private static CelestialBody? BodyOf(object? source) => (source as StyledElement)?.DataContext as CelestialBody;
+    private static SearchResult? ResultOf(object? source) => (source as StyledElement)?.DataContext as SearchResult;
 
-    private void GoTo(CelestialBody? body)
+    private void GoTo(SearchResult? result)
     {
-        if (body is null || _vm is null) return;
-        _vm.SelectedBody = body;
+        if (result is null || _vm is null) return;
+        _vm.Select(result);
         _vm.CenterOnSelectedCommand.Execute(null);
         Done?.Invoke();
     }

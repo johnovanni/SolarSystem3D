@@ -31,6 +31,7 @@ public sealed class PathTrack
                 stretches.Add((p.Start, p.End, p.Label, p.CenterId));
         }
         Stretches = stretches;
+        _sameDirections = new(FindSameDirections);
         WholeFrameId = stretches.All(s => s.CenterId is EarthId or MoonId) && stretches.Any(s => s.CenterId == MoonId) ? EarthId : SunId;
         _wayHome = new Lazy<double?>(FindWayHome);
         _moonOrbits = new Lazy<IReadOnlyList<(double From, double To)>>(FindMoonOrbits);
@@ -219,6 +220,47 @@ public sealed class PathTrack
     internal IReadOnlyList<Trip> TripsIn((double Start, double End) run) => _trips.GetOrAdd(run, r => IsSmallStay(r) || IsLongStay(r) ? FindTrips(r) : []);
 
     private readonly System.Collections.Concurrent.ConcurrentDictionary<(double Start, double End), IReadOnlyList<Trip>> _trips = new();
+
+    /// <summary>
+    /// Where a craft that goes around the Sun more than once without tracking is in the same directions from it at every turn, an eighth of a turn apart. Its dashes are cut there, so those of turns
+    /// that lie on each other lie on each other too, and their gaps stay open (Giotto's five from Halley's Comet to Earth). Worked out once. Empty for any other path.
+    /// </summary>
+    internal IReadOnlyList<double> SameDirections => _sameDirections.Value;
+
+    private readonly Lazy<IReadOnlyList<double>> _sameDirections;
+
+    private List<double> FindSameDirections()
+    {
+        const double StepDays = 5;
+        var dates = new List<double>();
+        double turns = 0;
+        foreach (var (start, end, label, center) in Stretches)
+        {
+            if (center != SunId || label.IsSolid()) continue;
+            double Eighths(double jd)
+            {
+                var at = RelativeAt(jd);
+                return Math.Atan2(at.Y, at.X) * 4 / Math.PI;
+            }
+            int steps = (int)Math.Ceiling((end - start) / StepDays);
+            double step = (end - start) / steps, before = Eighths(start);
+            for (int k = 1; k <= steps; k++)
+            {
+                double from = start + (k - 1) * step, to = k == steps ? end : start + k * step, first = before, moved = Math.IEEERemainder(Eighths(to) - first, 8);
+                (before, turns) = (first + moved, turns + Math.Abs(moved) / 8);
+                if (Math.Floor(first) == Math.Floor(before)) continue;
+                double edge = Math.Max(Math.Floor(first), Math.Floor(before));
+                for (int n = 0; n < 40; n++)
+                {
+                    double middle = (from + to) / 2;
+                    if (first + Math.IEEERemainder(Eighths(middle) - first, 8) < edge == moved > 0) from = middle;
+                    else to = middle;
+                }
+                dates.Add(to);
+            }
+        }
+        return turns > 1 ? dates : [];
+    }
 
     /// <summary>The trip that the craft is on at a date, with its place in the list of them, or null outside a stay at a small world or a long stay at a planet.</summary>
     /// <returns>Also whether the craft goes round at that date: not on its way there or off (<see cref="RoundIn"/>), nor while it hovers.</returns>

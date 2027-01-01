@@ -1,0 +1,95 @@
+{
+  "id": "dart",
+  "name": "DART",
+  "group": "Asteroids and comets",
+  "operator": "NASA",
+  "launch": "2021-11-24 06:21",
+  "end": "2022-10-12 12:00",
+  "searchWords": "didymos dimorphos impact planetary defense defence liciacube asteroid moon italy",
+  "note": "DART and LICIACube. Every date and fact is from a page that was read, listed in DART-CREDITS.md under \"Event sources\".",
+  "craft": [
+    {
+      "id": "dart",
+      "name": "DART",
+      "path": -135,
+      "source": "JPL Horizons: the final reconstruction of DART's path",
+      "accuracy": {
+        "tracked": "The navigation team's final path, by way of JPL, fitted to tracking and to DART's own pictures. Beside Didymos it is shown to within 0.1 km."
+      },
+      "end": "2022-09-26 23:14:24.183",
+      "endNote": "DART was smashed to pieces when it hit Dimorphos on September 26, 2022, as planned.",
+      "note": "The moment of the impact: Daly et al. 2023."
+    },
+    {
+      "id": "liciacube",
+      "name": "LICIACube",
+      "path": -210,
+      "source": "JPL Horizons: LICIACube's reconstructed path",
+      "accuracy": {
+        "tracked": "LICIACube's path as worked out afterward, by way of JPL. Beside Didymos it is shown to within 0.1 km."
+      },
+      "end": "2023-03-31 23:57",
+      "endNote": "LICIACube's path ends on March 31, 2023, where JPL's file ends.",
+      "carriedBy": "dart"
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2021-11-24 07:17",
+      "message": "DART lifted off from Vandenberg, California, at 06:21 UTC. The path starts an hour later. Its target is Dimorphos, the moon of an asteroid.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "LICIACube is released",
+      "utc": "2022-09-11 23:16",
+      "message": "DART lets go of LICIACube, a small Italian craft, which will fly past behind it and take pictures. The hour is that at which its path begins.",
+      "slowEitherSide": "1 hour",
+      "slowedFor": "the release",
+      "craft": "liciacube"
+    },
+    {
+      "name": "DART steers itself",
+      "utc": "2022-09-26 19:09:24",
+      "message": "From here on DART steers itself by its camera, which still sees Didymos and its moon Dimorphos as a single point of light.",
+      "slowEitherSide": "20 minutes",
+      "slowedFor": "the last hours"
+    },
+    {
+      "name": "Dimorphos in sight",
+      "utc": "2022-09-26 22:01",
+      "message": "Beside Didymos, DART's camera now sees a second point of light: Dimorphos, only 150 m wide. Soon DART will turn toward it.",
+      "slowEitherSide": "20 minutes",
+      "slowedFor": "the last hour",
+      "body": "120065803"
+    },
+    {
+      "name": "Impact",
+      "utc": "2022-09-26 23:14:24",
+      "message": "DART hits Dimorphos at 6.1 km a second, on purpose: the first test of how an asteroid on its way to Earth could be pushed aside.",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "the impact",
+      "body": "120065803",
+      "note": "By the clock at Dimorphos. Earth saw it 38 seconds later."
+    },
+    {
+      "name": "LICIACube flies past",
+      "utc": "2022-09-26 23:17:12",
+      "message": "LICIACube passes 58 km from Didymos, and takes pictures of the dust and rocks that DART's impact has thrown out (not shown here).",
+      "slowEitherSide": "10 minutes",
+      "slowedFor": "LICIACube",
+      "body": "20065803",
+      "craft": "liciacube"
+    },
+    {
+      "name": "It worked",
+      "utc": "2022-10-11 12:00",
+      "message": "Telescopes find that Dimorphos now goes round Didymos in 11 hours 23 minutes, 32 minutes less than before. 73 seconds would have done.",
+      "slowEitherSide": "1 day",
+      "slowedFor": "the result",
+      "craft": "liciacube"
+    }
+  ]
+}

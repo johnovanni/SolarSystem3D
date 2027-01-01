@@ -109,7 +109,7 @@ internal sealed class NameLayer : Control
     public static Point? SelectionPlace(SceneContent scene) => scene switch
     {
         { System: null } => null,
-        { Selected: null } => scene.Stars.SelectedNow is { } star ? new Sight(scene).Visible(scene.Stars.Far(star.Way)) : null,
+        { Selected: null } => scene.Stars.SelectedNow is { Where: SkyName.Beside or SkyName.BesideTheRing } place ? new Sight(scene).Visible(scene.Stars.Far(place.Way)) : null,
         { Selected: Spacecraft craft } => craft == scene.System.Craft ? scene.Mission.Marks().Craft : null,
         _ => new Sight(scene).Visible(scene.At(scene.Selected), 20),
     };
@@ -194,16 +194,19 @@ internal sealed class NameLayer : Control
                 if (view.Visible(sun + new Vector3d(Math.Cos(degrees * Math.PI / 180), Math.Sin(degrees * Math.PI / 180), 0) * (au * AuKm)) is { } at) Add(text, at, Palette.GridLabel, 10);
             }
         }
-        if (scene.Stars.SelectedNow is { } known && view.Visible(scene.Stars.Far(known.Way)) is { } there) Add(known.Text, there, Palette.Selection, 13, always: true);
+        if (scene.Stars.SelectedNow is { } known && view.Visible(scene.Stars.Far(known.Way)) is { } there) Add(known.Text, Put(known.Text, known.Way, there, 13, known.Where), Palette.Selection, 13, always: true);
         foreach (var (text, way, color, size, where) in scene.Stars.Names())
-            if (view.Visible(scene.Stars.Far(way)) is { } at) Add(text, where switch
-            {
-                SkyName.InTheMiddle => new(at.X - Gap - measure(text, size).Width / 2, at.Y),
-                SkyName.UnderTheLine => new(at.X, at.Y + size),
-                _ => at,
-            }, color, size);
+            if (view.Visible(scene.Stars.Far(way)) is { } at) Add(text, Put(text, way, at, size, where), color, size);
         DarkenOnTheSun();
         return names;
+
+        Point Put(string text, Vector3d way, Point at, double size, SkyName where) => where switch
+        {
+            SkyName.InTheMiddle => new(at.X - Gap - measure(text, size).Width / 2, at.Y),
+            SkyName.UnderTheLine => new(at.X, at.Y + size),
+            SkyName.BesideTheRing => new(at.X + scene.Stars.RingAt(way), at.Y),
+            _ => at,
+        };
 
         static Rect Around(Point at, double wide) => new(at.X - wide / 2, at.Y - wide / 2, wide, wide);
 

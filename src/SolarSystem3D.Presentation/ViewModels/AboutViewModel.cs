@@ -56,16 +56,18 @@ public sealed partial class AboutViewModel(Func<Uri, Task<bool>> openLink, Func<
         new("Missions",
         [
             new("NASA and JPL", "https://ssd.jpl.nasa.gov/horizons/",
-                "Mariner 2 and 4, Pioneer 10 and 11, Viking 1 and 2, Voyager 1 and 2, Magellan, Galileo, Cassini, Mars Pathfinder, Spirit, Opportunity, Phoenix, Dawn, Curiosity, Juno, GRAIL, InSight and Perseverance. " +
+                "Mariner 2 and 4, Pioneer 10 and 11, Viking 1 and 2, Voyager 1 and 2, Magellan, Galileo, Cassini, Mars Pathfinder, Spirit, Opportunity, Phoenix, Dawn, Curiosity, Juno, GRAIL, InSight, Perseverance, Psyche and Europa Clipper. " +
                 "Credit: NASA/JPL-Caltech; for GRAIL also MIT; J. D. Anderson for Mariner 2 and A. S. Konopliv for the Viking orbits"),
             new("NASA's Planetary Data System", "https://pds.nasa.gov/", "Path files of NEAR Shoemaker and OSIRIS-REx, the fall of Galileo's probe and of Huygens, the Vegas at Venus, shapes, maps and rings"),
             new("NASA's Apollo reports", "https://apollojournals.org/alsj/",
                 "Apollo 8, Apollo 10, Apollo 11, Apollo 12, Apollo 13, Apollo 14, Apollo 15, Apollo 16 and Apollo 17: NASA's mission reports, in part by way of the Apollo Lunar Surface Journal, and “Apollo by the Numbers” (NASA SP-4029)"),
             new("NASA's Johnson Space Center", "https://ssd.jpl.nasa.gov/horizons/", "Artemis I and Artemis II, by way of JPL Horizons"),
-            new("Johns Hopkins University Applied Physics Laboratory", "https://www.jhuapl.edu/", "NEAR Shoemaker, MESSENGER (with the Carnegie Institution of Washington) and New Horizons (with the Southwest Research Institute); " +
-                "KinetX's navigation of MESSENGER, New Horizons and OSIRIS-REx"),
+            new("Johns Hopkins University Applied Physics Laboratory", "https://www.jhuapl.edu/", "NEAR Shoemaker, MESSENGER (with the Carnegie Institution of Washington), New Horizons (with the Southwest Research Institute) and DART; " +
+                "KinetX's navigation of MESSENGER, New Horizons, OSIRIS-REx and Lucy"),
             new("University of Arizona and Lockheed Martin", "https://science.nasa.gov/mission/osiris-rex/", "OSIRIS-REx; the fall of its capsule: NASA's Langley Research Center"),
-            new("European Space Agency", "https://www.cosmos.esa.int/web/spice", "Huygens (B. Kazeminejad and others), Rosetta and Philae (with CNES and DLR) and BepiColombo"),
+            new("European Space Agency", "https://www.cosmos.esa.int/web/spice", "Huygens (B. Kazeminejad and others), Rosetta and Philae (with CNES and DLR), BepiColombo, Giotto (T. Morley), JUICE and Hera"),
+            new("Southwest Research Institute", "https://lucy.swri.edu/", "Lucy, with NASA's Goddard Space Flight Center"),
+            new("Italian Space Agency (ASI)", "https://www.asi.it/en/", "LICIACube, which flew with DART"),
             new("JAXA", "https://www.isas.jaxa.jp/en/", "Hayabusa2 (its lander MASCOT: DLR and CNES), Akatsuki, and Mio of BepiColombo"),
             new("ISRO", "https://www.isro.gov.in/", "Chandrayaan-3, by way of JPL Horizons"),
             new("China's space program", "https://github.com/johnovanni/SolarSystem3D/blob/main/docs/research/change-sources.md",
@@ -99,6 +101,9 @@ public sealed partial class AboutViewModel(Func<Uri, Task<bool>> openLink, Func<
             new("Vesta", "https://naif.jpl.nasa.gov/", "R. Park and the Dawn gravity team, JPL, 2022"),
             new("Lutetia and Steins", SmallBodies, "T. Farnham; for Steins with L. Jorda, NASA PDS, 2013"),
             new("Mathilde, Gaspra, Ida and Deimos", SmallBodies, "P. Thomas, NASA PDS, 2021"),
+            new("Didymos and Dimorphos", "https://doi.org/10.1038/s41586-023-05810-5", "R. Daly, O. Barnouin and others, DART, NASA PDS, 2023"),
+            new("Donaldjohanson", "https://doi.org/10.1126/science.aec0503", "S. Marchi and others, Lucy (the model: DLR), 2026"),
+            new("Psyche", "https://doi.org/10.3847/PSJ/abfdba", "M. Shepard and others, from radar and telescopes, 2021"),
             new("Arrokoth", "https://doi.org/10.26007/97r3-1e19", "S. Porter and others, NASA PDS, 2024"),
         ]),
         new("Rings",

@@ -75,6 +75,7 @@ public sealed class MissionLine
     private readonly LongStays _stays; // seen from the Sun, the solid and the dashed parts of each long stay in orbit, worked out once
     private readonly MoonPasses _passes;
     private double? _passJd; // the date that the line was built for, if a part of it goes with a moon
+    private IReadOnlyList<StayLine>? _cruise; // seen from the Sun, the solid stretches outside the long stays, worked out once (Cruise)
     private bool _waits; // the line was built without them, as they were not ready
     private bool _isGone; // its points were taken away (IsOver)
     private (double From, double To) _leg = WholeLeg; // the line was built for the dates between these
@@ -155,6 +156,9 @@ public sealed class MissionLine
 
     /// <summary>How many times fewer pieces were made for a part of a long stay seen from the Sun.</summary>
     internal int StaysThinned => _stays.Ready()?.Sum(s => s.Thinned) ?? 0;
+
+    /// <summary>How many solid stretches of a cruise are kept (<see cref="Cruise"/>).</summary>
+    internal int StretchesKept => _cruise?.Count ?? 0;
 
     /// <summary>Whether the line was drawn without its long stays in orbit and they are ready now, so that <see cref="Update"/> draws them, though nothing has moved.</summary>
     public bool HasMoreToDraw => _waits && !_stays.IsPending;
@@ -310,6 +314,7 @@ public sealed class MissionLine
             // Over the ground of the body that the whole path is seen from (Chang'e 5 and 6 land on Earth), the kept stays are turned into its axes, which stand still in them.
             Matrix3d? still = _ground is not null && MissionPace.LongStays(_track).Count > 0 ? _landing!.StillGroundUntil(MissionPace.LongStays(_track)[^1].End) : null;
             var stays = frame == _track.WholeFrameId && (placed is null || still is not null) ? Stays(from, to, end, _track.Covers(end) ? craft : null, view, ref kept, still) : null;
+            if (frame == PathLines.SunId && placed is null && !isBeside && !_waits) stays = [.. stays ?? [], .. Cruise(from, to, end, _track.Covers(end) ? craft : null, view, shortest)];
             var (past, future, clearance) = PathLines.BuildDated(_track, frame, end, from, to, _bodyPositionAt, view, _known, shortest, placed, stays, passed?.FromMoon);
             clearance = Math.Min(clearance, kept);
             (_past, _future) = (past.ConvertAll(p => p.At), future.ConvertAll(p => p.At));
@@ -372,6 +377,24 @@ public sealed class MissionLine
             clearance = Math.Min(clearance, away);
         }
         return stays;
+    }
+
+    /// <summary>
+    /// Seen from the Sun, the pieces of each solid stretch outside the long stays, made once as those are. Galileo passes five worlds on its way to Jupiter, and near each of them the pieces are short: to
+    /// work them out again for every picture of its cruise took as long as all the rest. Only the pieces near the craft are cut again, so the line is the same as one built from nothing.
+    /// <para>Not for a craft that goes round the Sun many times with a small world or close to a planet: how finely its path is cut everywhere depends on where the craft is.</para>
+    /// </summary>
+    private IEnumerable<(double From, double To, List<PathLines.Point> Past, List<PathLines.Point> Future)> Cruise(double from, double to, double end, Vector3d? craft, PathView view, double shortest)
+    {
+        _cruise ??= _track.WholeFrameId != PathLines.SunId || MissionPace.SmallStays(_track).Count > 0 || MissionPace.TightStays(_track).Count > 0 ? [] :
+            [.. _track.Stretches.Where(s => s.Label.IsSolid() && !MissionPace.LongStays(_track).Any(l => l.Start <= s.Start && s.End <= l.End))
+                .Select(s => new StayLine(_track, s.Start, s.End, _bodyPositionAt, shortest))];
+        foreach (var stretch in _cruise)
+        {
+            if (stretch.From < from || stretch.To > to) continue;
+            var (past, future, _) = stretch.Pieces(end, craft, view, fewer: false);
+            yield return (stretch.From, stretch.To, past, future);
+        }
     }
 
     /// <summary>Where a landed craft is at a date, from the center of the frame's body: on its landing place, carried by the body it landed on.</summary>

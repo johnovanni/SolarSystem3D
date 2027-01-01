@@ -46,7 +46,9 @@ internal sealed class SceneController
         Missions = new(new MissionStage(this, scene), vm);
         Sky = new(vm, scene, this);
         vm.FocusRequested += (_, body) => Focus(body);
+        vm.LookRequested += (_, place) => LookAt(place);
         vm.ResetViewRequested += (_, _) => ResetView();
+        vm.StarsToSearch = scene.Stars.Find;
         vm.CatalogsReloadRequested += async (_, _) => await ReloadSmallBodiesAsync();
         vm.PropertyChanged += OnViewModelChanged;
         vm.Clock.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.Clock.Utc) && !vm.Clock.IsMovingOn) ResetLapse(); };
@@ -83,7 +85,7 @@ internal sealed class SceneController
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainViewModel.SelectedStar)) _scene.Stars.Selected = _vm.SelectedStar;
+        if (e.PropertyName == nameof(MainViewModel.SelectedPlace)) _scene.Stars.Selected = _vm.SelectedPlace;
         if (e.PropertyName != nameof(MainViewModel.SelectedBody)) return;
         _scene.Selected = _vm.SelectedBody;
         _zoomToward = _vm.SelectedBody;
@@ -300,7 +302,7 @@ internal sealed class SceneController
     {
         if (Picker.At(_scene, at) is not { } body)
         {
-            if (_scene.Stars.At(at) is { } star) _vm.SelectedStar = star;
+            if (_scene.Stars.At(at) is { } place) _vm.SelectedPlace = place;
             return;
         }
         _vm.SelectedBody = body;
@@ -452,6 +454,23 @@ internal sealed class SceneController
 
         static bool IsThere(ViewPose a, ViewPose b) =>
             Math.Abs(a.Latitude - b.Latitude) < 0.5 && (Math.Abs(b.Latitude) > 89 || Math.Abs(Math.IEEERemainder(a.Longitude - b.Longitude, 360)) < 0.5) && (a.Look - b.Look).Length < 0.01;
+    }
+
+    /// <summary>
+    /// Turns the view to a star or another place in the sky, round the body in the middle, and turns the stars on if they are off. The body is then a little beside or under the place; if it is so
+    /// near that it would cover it, the camera goes farther away.
+    /// </summary>
+    public void LookAt(SkyPlace place)
+    {
+        const double beside = 4, widest = 4; // in degrees
+        if (_scene.System is null) return;
+        if (Sky.IsWatching) Sky.Leave(goBack: true);
+        (_vm.Display.ShowStars, _vm.Display.Telescope) = (true, 1);
+        if (_scene.Stars.WayTo(place) is not { } way) return;
+        double radius = _scene.DrawnRadius(_scene.Origin!), distance = Math.Max(WhereItGoes.DistanceKm, radius / Math.Sin(widest * Math.PI / 180));
+        double off = beside + Math.Asin(radius / distance) * 180 / Math.PI, latitude = -Math.Asin(Math.Clamp(way.Z, -1, 1)) * 180 / Math.PI;
+        Take();
+        FlyTo(ViewPose.At(Math.Atan2(-way.Y, -way.X) * 180 / Math.PI, latitude > 0 ? latitude - off : latitude + off, distance), FlySeconds);
     }
 
     /// <summary>The camera is at once where it flies to.</summary>

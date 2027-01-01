@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using AstroCore.Astronomy;
 using SolarSystem3D.App.Missions;
+using SolarSystem3D.App.Rendering;
 using SolarSystem3D.Core;
 using SolarSystem3D.Core.Bodies;
 using SolarSystem3D.Core.Missions;
@@ -178,6 +179,20 @@ public class MissionPictureTests
         scene.PassedAsteroids = [];
         scene.Update(scene.JdTT);
         Assert.DoesNotContain(scene.Balls, b => b.Body == asteroid);
+    }
+
+    /// <summary>From nearby a comet or an asteroid is a ball of rock, also if its shape is not known. Bright blue is only for a comet's dot.</summary>
+    [Theory]
+    [InlineData("giotto", "1992-07-10T15:18:00Z", "Grigg-Skjellerup"), InlineData("giotto", "1986-03-14T00:03:00Z", "Halley"), InlineData("lucy", "2027-08-12T12:00:00Z", "Eurybates")]
+    public void AWorldThatIsPassedIsOfRock(string mission, string utc, string name)
+    {
+        var (scene, _, _) = Show(mission, utc, 5000);
+        var world = scene.System!.PassedSmallBodies.Single(b => b.Name.Contains(name));
+        scene.PassedAsteroids = [world.Id];
+        scene.SetOrigin(world);
+        LookAlong(scene, new(1, 0, 0), world.RadiusKm * 10);
+        scene.Update(scene.JdTT);
+        Assert.Equal(Palette.RockBall, scene.Balls.Single(b => b.Body == world).Ball.Color);
     }
 
     /// <summary>During a mission every asteroid, comet and dwarf planet that it goes to has its orbit in the picture, whatever the switches say, and the line goes through it (SS-078).</summary>

@@ -297,7 +297,7 @@ public class ExploreTests
         var old = vm.SearchResults.ToList();
         await window.Controller.ReloadSmallBodiesAsync();
         Assert.Equal(old.Select(b => b.Name), vm.SearchResults.Select(b => b.Name));
-        Assert.All(vm.SearchResults, b => Assert.Contains(b, window.Content3D.System!.SmallBodies));
+        Assert.All(vm.SearchResults, b => Assert.Contains(b.Body!, window.Content3D.System!.SmallBodies));
         Assert.DoesNotContain(old[0], vm.SearchResults);
         window.Close();
     });

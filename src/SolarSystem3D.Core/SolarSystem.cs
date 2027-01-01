@@ -193,6 +193,9 @@ public sealed partial class SolarSystem
             .Take(max);
     }
 
+    /// <summary>How well a body that <see cref="Search"/> found fits the text: 0 is the best and 4 the least.</summary>
+    public static int Fit(CelestialBody found, string text) => Rank(found.Kind, found.Id, found.Name, text.Trim());
+
     /// <summary>How well a body that has the text fits it; the lowest is the best. An asteroid's own number comes first, then a whole name, a beginning, and any other part.</summary>
     internal static int Rank(BodyKind kind, string id, string name, string text)
     {

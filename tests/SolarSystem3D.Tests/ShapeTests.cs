@@ -19,8 +19,8 @@ public class ShapeTests(ITestOutputHelper output)
     private static SmallWorld World(string id) => SmallWorldCatalog.TryGet(id, out var w) ? w : throw new InvalidOperationException(id);
 
     [Fact]
-    public void FourteenWorldsHaveAShape() => Assert.Equal(
-        ["Arrokoth", "Bennu", "Comet 67P", "Deimos", "Eros", "Gaspra", "Halley's Comet", "Ida", "Lutetia", "Mathilde", "Phobos", "Ryugu", "Steins", "Vesta"],
+    public void EighteenWorldsHaveAShape() => Assert.Equal(
+        ["Arrokoth", "Bennu", "Comet 67P", "Deimos", "Didymos", "Dimorphos", "Donaldjohanson", "Eros", "Gaspra", "Halley's Comet", "Ida", "Lutetia", "Mathilde", "Phobos", "Psyche", "Ryugu", "Steins", "Vesta"],
         Shaped.Select(w => w.Name).Order(StringComparer.Ordinal));
 
     [Fact]
@@ -62,6 +62,10 @@ public class ShapeTests(ITestOutputHelper output)
     [InlineData("20486958", 4123.8, 0.01)] // 19.896 km
     [InlineData("20000951", 950.8, 0.01)]  // 12.2 km
     [InlineData("20000243", 16_210, 0.01)] // 31.4 km
+    [InlineData("20065803", 0.2037, 0.01)]   // Didymos, 730 m
+    [InlineData("120065803", 0.0018027, 0.03)] // Dimorphos, 151 m
+    [InlineData("20052246", 62.9, 0.08)]   // Donaldjohanson: an egg of 8.8 by 4.4 by 3.1 km, and the shape has a waist
+    [InlineData("20000016", 5.729e6, 0.01)] // Psyche, 222 km
     [InlineData("1000036", 365, 0.12)]     // Merenyi et al. 1990, from the same pictures: they put the length and width at 15.3 and 7.2 km. A blurred sight in dust: the two differ by a tenth
     public void VolumesMatchThePublished(string id, double km3, double part)
     {
@@ -189,7 +193,7 @@ public class ShapeTests(ITestOutputHelper output)
         using var stream = typeof(BodyShape).Assembly.GetManifestResourceStream("SolarSystem3D.Core.Data.Embedded.Shapes.shapes.bin")!;
         var bytes = new byte[stream.Length];
         stream.ReadExactly(bytes);
-        Assert.Equal(14, ShapeData.Load(new MemoryStream(bytes)).Shapes.Count);
+        Assert.Equal(18, ShapeData.Load(new MemoryStream(bytes)).Shapes.Count);
         bytes[5000] ^= 1;
         Assert.Contains("damaged", Assert.Throws<InvalidDataException>(() => ShapeData.Load(new MemoryStream(bytes))).Message);
         Assert.Throws<InvalidDataException>(() => ShapeData.Load(new MemoryStream(new byte[10])));

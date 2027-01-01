@@ -174,6 +174,19 @@ public class MissionCatalogTests(ITestOutputHelper output)
                 "Mathilde" => TimeSpan.FromMinutes(30), // NEAR
                 "Past Eros" => TimeSpan.FromHours(2), // slowly, and at thousands of km
                 "Into orbit" or "At the comet" or "Philae falls silent" or "At Ryugu" or "Leaving Ryugu" or "At Bennu" or "Leaving Bennu" or "Apophis passes Earth" or "At Apophis" or "At Vesta" or "Low over Vesta" or "Leaving Vesta" or "At Ceres" or "Low over Ceres" or "The last orbits" or "Dawn falls silent" => TimeSpan.FromHours(12), // at a walking pace
+                "The Moon" => TimeSpan.FromHours(6), // JUICE
+                "At Jupiter" => TimeSpan.FromDays(1.5),
+                "First pass of Europa" or "Europa from near" or "Lowest over Europa" or "The other side of Europa" => TimeSpan.FromHours(3), // Europa Clipper
+                "Dinkinesh" or "Donaldjohanson" or "Eurybates" or "Polymele" or "Leucus" or "Orus" => TimeSpan.FromMinutes(30), // Lucy
+                "Patroclus and Menoetius" => TimeSpan.FromHours(2),
+                "LICIACube is released" => TimeSpan.FromHours(1),
+                "DART steers itself" or "Dimorphos in sight" => TimeSpan.FromMinutes(20),
+                "Impact" or "LICIACube flies past" => TimeSpan.FromMinutes(10), // at 6 km/s
+                "It worked" or "Two points of light" or "At Didymos" or "The crater" => TimeSpan.FromDays(1), // DART and Hera
+                "Deimos" => TimeSpan.FromMinutes(30), // 40 minutes before Mars
+                "Showing the way" => TimeSpan.FromHours(1), // Giotto
+                "Giotto is heard again" => TimeSpan.FromMinutes(10),
+                "Comet Grigg-Skjellerup" => TimeSpan.FromMinutes(30),
                 "Steins" or "Lutetia" or "Torifune" => TimeSpan.FromMinutes(30), // Rosetta and Hayabusa2
                 "Home" when m.Main.Landing is { IsAtSea: true } => TimeSpan.FromMinutes(10), // Apollo: the splashdown
                 "Home" => TimeSpan.FromDays(1.5), // Earth
@@ -274,21 +287,21 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("pale blue", "voyager-1")]
     [InlineData("pioneer", "pioneer-10 pioneer-11")]
     [InlineData("belt", "pioneer-10 new-horizons")]
-    [InlineData("first", "pioneer-10 pioneer-11 galileo cassini-huygens new-horizons juno mariner-4 viking-1 viking-2 perseverance")]
+    [InlineData("first", "pioneer-10 pioneer-11 galileo cassini-huygens new-horizons juno europa-clipper mariner-4 viking-1 viking-2 perseverance")]
     [InlineData("pluto", "new-horizons")]
     [InlineData("charon", "new-horizons")]
-    [InlineData("jupiter", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno")]
+    [InlineData("jupiter", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno juice europa-clipper")]
     [InlineData("asteroid", "pioneer-10 galileo")]
     [InlineData("comet", "galileo")]
-    [InlineData("ganymede", "voyager-2 galileo juno")]
+    [InlineData("ganymede", "voyager-2 galileo juno juice europa-clipper")]
     [InlineData("arrokoth", "new-horizons")]
     [InlineData("ultima thule", "new-horizons")]
     [InlineData(" uranus ", "voyager-2")]
-    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno mariner-4 viking-1 viking-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
-    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno mariner-4 viking-1 viking-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno juice europa-clipper mariner-4 viking-1 viking-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("   ", "pioneer-10 pioneer-11 voyager-1 voyager-2 galileo cassini-huygens new-horizons juno juice europa-clipper mariner-4 viking-1 viking-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("landing", "cassini-huygens viking-1 viking-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("Apollo", "")]
-    [InlineData("mars", "mariner-4 viking-1 viking-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
+    [InlineData("mars", "europa-clipper mariner-4 viking-1 viking-2 pathfinder spirit opportunity phoenix curiosity insight tianwen-1 perseverance")]
     [InlineData("China", "tianwen-1")]
     [InlineData("zhurong", "tianwen-1")]
     [InlineData("Ingenuity", "perseverance")]
@@ -296,7 +309,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     [InlineData("lander", "cassini-huygens viking-1 viking-2 pathfinder phoenix insight tianwen-1")]
     [InlineData("titan", "voyager-1 cassini-huygens")]
     [InlineData("huygens", "cassini-huygens")]
-    [InlineData("ESA", "cassini-huygens")]
+    [InlineData("ESA", "cassini-huygens juice")]
     [InlineData("enceladus", "cassini-huygens")]
     [InlineData("probe", "galileo cassini-huygens")]
     [InlineData("cassini", "cassini-huygens")]
@@ -325,21 +338,21 @@ public class MissionCatalogTests(ITestOutputHelper output)
 
     /// <summary>The same for the missions to asteroids and comets, which come after the others.</summary>
     [Theory]
-    [InlineData("", "near rosetta dawn hayabusa2 osiris-rex")]
-    [InlineData("asteroid", "near rosetta dawn hayabusa2 osiris-rex")]
-    [InlineData("comet", "near rosetta dawn hayabusa2 osiris-rex")] // by the name of the group
+    [InlineData("", "giotto near rosetta dawn hayabusa2 osiris-rex lucy dart psyche hera")]
+    [InlineData("asteroid", "giotto near rosetta dawn hayabusa2 osiris-rex lucy dart psyche hera")]
+    [InlineData("comet", "giotto near rosetta dawn hayabusa2 osiris-rex lucy dart psyche hera")] // by the name of the group
     [InlineData("lander", "near rosetta hayabusa2")]
     [InlineData("landing", "near rosetta osiris-rex")]
     [InlineData("eros", "near")]
     [InlineData("vesta", "dawn")]
     [InlineData("ceres", "dawn")]
-    [InlineData("ion", "dawn")]
+    [InlineData("ion", "dawn psyche")]
     [InlineData("67p", "rosetta")]
     [InlineData("philae", "rosetta")]
     [InlineData("abydos", "rosetta")]
     [InlineData("Churyumov", "rosetta")]
     [InlineData("lutetia", "rosetta")]
-    [InlineData("ESA", "rosetta")]
+    [InlineData("ESA", "giotto rosetta hera")]
     [InlineData("ryugu", "hayabusa2")]
     [InlineData("sample", "hayabusa2 osiris-rex")]
     [InlineData("bennu", "osiris-rex")]
@@ -527,7 +540,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     public void TheEightMarsMissionsAreListedWithTheirEvents()
     {
         Assert.Equal(["mariner-4", "viking-1", "viking-2", .. MarsIds], MissionCatalog.All.Where(m => m.Group == "Mars").Select(m => m.Id));
-        Assert.Equal(MarsIds.Length + 3 + 8 + MissionCatalog.All.Count(m => m.Group is "Asteroids and comets" or "Mercury and Venus" or "The Moon"), MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Galileo, Cassini–Huygens, New Horizons and Juno
+        Assert.Equal(MarsIds.Length + 3 + 10 + MissionCatalog.All.Count(m => m.Group is "Asteroids and comets" or "Mercury and Venus" or "The Moon"), MissionCatalog.All.Count); // and the Pioneers, the Voyagers, Galileo, Cassini–Huygens, New Horizons and Juno
         Assert.All(MarsIds.Select(Get), m => Assert.Equal(m.Id == "tianwen-1" ? "China (CNSA)" : "NASA", m.Operator));
         (string Id, string Name, DateTime Launch, int Naif)[] missions =
         [
@@ -820,7 +833,7 @@ public class MissionCatalogTests(ITestOutputHelper output)
     public void CassiniHuygensHasTwoCraft()
     {
         var m = Cassini;
-        Assert.Equal(new[] { "pioneer-10", "pioneer-11", "voyager-1", "voyager-2", "galileo", "cassini-huygens", "new-horizons", "juno" }, MissionCatalog.All.Where(x => x.Group == "Outer planets").Select(x => x.Id));
+        Assert.Equal(new[] { "pioneer-10", "pioneer-11", "voyager-1", "voyager-2", "galileo", "cassini-huygens", "new-horizons", "juno", "juice", "europa-clipper" }, MissionCatalog.All.Where(x => x.Group == "Outer planets").Select(x => x.Id));
         Assert.Equal(5, MissionCatalog.All.ToList().IndexOf(m)); // after the Pioneers, the Voyagers and Galileo
         Assert.Equal(("Cassini–Huygens", "Outer planets", "NASA, ESA and Italy (ASI)", -82), (m.Name, m.Group, m.Operator, m.NaifId));
         Assert.Equal("titan probe lander saturn enceladus rings esa europe italy", m.SearchWords);

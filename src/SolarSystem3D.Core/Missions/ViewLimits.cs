@@ -20,6 +20,10 @@ public readonly record struct ViewLimits(double ClosestKm, double ClosestNearGro
     /// <summary>Up to the first number of radii from a small world its own limits count in full, and from the second on the usual ones.</summary>
     private const double NearRadii = 100, FarRadii = 400;
 
+    /// <summary>Worlds of a km or two across that are passed at hundreds of km, which is hundreds of their radii: Dinkinesh, Didymos and Dimorphos, and Comet Grigg-Skjellerup. Their own limits count up to this far, in km.</summary>
+    private static readonly HashSet<string> PassedFarOff = ["20152830", "20065803", "120065803", "1000034"];
+    private const double NearATinyKm = 1_000;
+
     /// <summary>Galileo passed Gaspra and Ida, and New Horizons Arrokoth, before there were limits like these. Their views stay as they were.</summary>
     private static readonly HashSet<string> AsBefore = ["20000951", "20000243", "20486958"];
 
@@ -31,7 +35,8 @@ public readonly record struct ViewLimits(double ClosestKm, double ClosestNearGro
             return new(Spacecraft.ClosestViewKm, Spacecraft.ClosestNearGroundKm, bodyId is null or GroundFacts.EarthId ? 0 : GroundFacts.TryFor(bodyId)?.NearGroundKm ?? 0); // every craft has left Earth once: its launch is seen from farther off
         double radius = GreatestKm(world), near = ClosestRadii * radius;
         // Little by little in between, so that the camera never jumps: equal steps of the distance as a factor are equal steps of the limit as a factor.
-        double part = Math.Clamp(Math.Log(distanceKm / (NearRadii * radius)) / Math.Log(FarRadii / NearRadii), 0, 1);
+        double ownKm = PassedFarOff.Contains(bodyId) ? NearATinyKm : NearRadii * radius;
+        double part = Math.Clamp(Math.Log(distanceKm / ownKm) / Math.Log(FarRadii / NearRadii), 0, 1);
         part = part * part * (3 - 2 * part);
         return new(near * Math.Pow(Spacecraft.ClosestViewKm / near, part), SmallNearGroundKm, NearGroundRadii * radius);
     }

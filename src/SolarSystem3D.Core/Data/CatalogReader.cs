@@ -142,6 +142,7 @@ public static class CatalogReader
         var missing = MissionSmallBodies.Asteroids.Where(b => asteroids.All(a => a.Id != b.Id)).Select(b => b.Id).ToHashSet();
         if (missing.Count > 0)
             asteroids.AddRange(ReadAsteroidRows(new StringReader(builtIn ?? BuiltInPassedRows.Value), paths).Asteroids.Where(a => missing.Contains(a.Id)));
+        asteroids.AddRange(MissionSmallBodies.CompanionsOf(asteroids, paths).ToList());
         return (asteroids, dwarfs);
     }
 

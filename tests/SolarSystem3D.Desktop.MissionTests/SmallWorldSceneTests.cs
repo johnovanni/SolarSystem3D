@@ -531,7 +531,7 @@ public class SmallWorldSceneTests(ITestOutputHelper output)
     {
         _ = new TestScene();
         var shapes = SmallWorldCatalog.All.Where(w => w.Shape is not null).ToList();
-        Assert.Equal(15, shapes.Count); // 14 measured ones, and the smooth one of Ceres
+        Assert.Equal(19, shapes.Count); // 18 measured ones, and the smooth one of Ceres
         Assert.True(SmallWorldCatalog.PrepareShapes().Wait(TimeSpan.FromSeconds(30)));
         Assert.All(shapes, w => Assert.True(w.Shape!.IsPrepared));
     });

@@ -321,13 +321,28 @@ public static class PathLines
     /// <summary>
     /// Pieces of a line built with no craft (a <see cref="BuildDated"/> with the date at minus infinity), cut again as a build with the craft would cut them:
     /// near the craft they are shorter, and the one it is on is cut at it. A build with the craft cuts wherever one without it does, so this is the same as
-    /// that build. The pieces are pairs; each is given with the point halfway along it, in <paramref name="known"/> or worked out.
+    /// that build. The pieces are pairs; each is given with the point halfway along it. One that is short beside its distance from the craft stays as it is, which is most of them.
     /// </summary>
     internal static (List<Point> Past, List<Point> Future) Refine(PathTrack track, string frameBodyId, double jdNow, Func<string, double, Vector3d> bodyPositionAt,
-        Dictionary<double, Point> known, double shortestAu, IReadOnlyList<Point> pieces)
+        Dictionary<double, Point> known, double shortestAu, Point[] pieces, Point[] middles, Vector3d craft)
     {
         var builder = new Builder(track, frameBodyId, jdNow, bodyPositionAt, new PathView(), known, shortestAu, null);
-        for (int k = 0; k + 1 < pieces.Count; k += 2) builder.Refine(pieces[k], pieces[k + 1]);
+        for (int k = 0; k < middles.Length; k++)
+        {
+            Point a = pieces[2 * k], middle = middles[k], b = pieces[2 * k + 1];
+            double length = (middle.At - a.At).Length + (b.At - middle.At).Length;
+            double near = Math.Min((middle.At - craft).Length, Math.Min((a.At - craft).Length, (b.At - craft).Length));
+            bool isOn = a.Jd <= jdNow && jdNow <= b.Jd;
+            if (!isOn && middle.Jd == MiddleJd(a, b) && length <= SolidStep * near) // a middle that is not known is given as the start
+            {
+                builder.Keep(a, b);
+                continue;
+            }
+            known.TryAdd(a.Jd, a);
+            if (middle.Jd == MiddleJd(a, b)) known.TryAdd(middle.Jd, middle);
+            known.TryAdd(b.Jd, b);
+            builder.Refine(a, b);
+        }
         return (builder.Past, builder.Future);
     }
 
@@ -433,12 +448,28 @@ public static class PathLines
         /// <summary>A solid piece that a build with no craft did not cut, cut as this build would.</summary>
         public void Refine(Point a, Point b) => Solid(a, b);
 
+        /// <summary>A piece that this build would not cut either.</summary>
+        public void Keep(Point a, Point b) => Draw(a, b);
+
         public void Add(double from, double to, bool solid)
         {
             _halfTurn = HalfTurnIn(from, to);
             Point a = At(from), b = At(to);
-            if (solid) Solid(a, b);
-            else Dashes(a, b);
+            if (solid)
+            {
+                Solid(a, b);
+                return;
+            }
+            // Turns around the Sun that lie on each other are cut in the same places, if an eighth of a turn has room for a dash.
+            if (_frame == SunId && _track.SameDirections is { Count: > 1 } cuts && Pixels(At(cuts[0]), At(cuts[1])) >= 4 * SmallestGapPixels)
+                foreach (double cut in cuts)
+                {
+                    if (cut <= a.Jd || cut >= to) continue;
+                    var next = At(cut);
+                    Dashes(a, next);
+                    a = next;
+                }
+            Dashes(a, b);
         }
 
         public void AddDash(double from, double to)

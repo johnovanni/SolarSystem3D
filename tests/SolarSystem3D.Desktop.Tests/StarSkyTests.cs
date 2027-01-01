@@ -20,7 +20,7 @@ public class StarSkyTests
 {
     private static DateTime Utc(string date) => DateTime.SpecifyKind(DateTime.Parse(date, CultureInfo.InvariantCulture), DateTimeKind.Utc);
 
-    private static (MainViewModel Vm, SceneContent Scene, SceneController To) Load(string date = "2026-12-31", string? folder = null)
+    internal static (MainViewModel Vm, SceneContent Scene, SceneController To) Load(string date = "2026-12-31", string? folder = null)
     {
         var vm = new MainViewModel(SceneContentTests.BuiltIn);
         vm.Clock.Utc = Utc(date);
@@ -38,7 +38,7 @@ public class StarSkyTests
     private static void Picture(SceneController to) => to.Frame(TimeSpan.FromSeconds(0.02));
 
     /// <summary>Looks past Neptune at a star, which is six degrees to its side.</summary>
-    private static void LookAt(SceneContent scene, Vector3d way)
+    internal static void LookAt(SceneContent scene, Vector3d way)
     {
         scene.SetOrigin(scene.System!.Find("Neptune")!);
         scene.Camera.Pose = ViewPose.At(Math.Atan2(-way.Y, -way.X) * 180 / Math.PI + 6, Math.Asin(-way.Z) * 180 / Math.PI, 40 * 149_597_870.7);
@@ -54,11 +54,11 @@ public class StarSkyTests
     public void TheSkyIsThereOnlyWhenAskedFor()
     {
         var (vm, scene, to) = Load();
-        Assert.Equal((2849, 1), (scene.Layers.Sky!.Stars.Count, scene.Layers.Sky.Lines.Count));
+        Assert.Equal((2849, 2), (scene.Layers.Sky!.Stars.Count, scene.Layers.Sky.Lines.Count));
         Assert.Equal(1, scene.Layers.Sky.Strength);
         vm.Display.ShowConstellations = true;
         Picture(to);
-        Assert.Equal(2, scene.Layers.Sky.Lines.Count);
+        Assert.Equal(3, scene.Layers.Sky.Lines.Count); // the constellations, the way the Sun goes, and the ecliptic
         Assert.Equal(743 * 2, scene.Layers.Sky.Lines[0].Pairs.Count);
         vm.Display.ShowStars = false;
         Picture(to);
@@ -226,7 +226,7 @@ public class StarSkyTests
         Picture(to);
         Assert.Null(NameLayer.SelectionPlace(scene));
         vm.SelectedBody = scene.System.Find("Mars");
-        Assert.Null(vm.SelectedStar);
+        Assert.Null(vm.SelectedPlace);
         Assert.Null(scene.Stars.Selected);
         Assert.Equal("Mars", vm.SelectedTitle);
     }
@@ -241,7 +241,7 @@ public class StarSkyTests
         scene.Camera.Pose = ViewPose.At(Math.Atan2(-way.Y, -way.X) * 180 / Math.PI, Math.Asin(-way.Z) * 180 / Math.PI, 3 * neptune.RadiusKm); // the star is behind the middle of the planet
         Picture(to);
         to.Click(new(600, 400));
-        Assert.Equal((neptune, null), (vm.SelectedBody, vm.SelectedStar));
+        Assert.Equal((neptune, null), (vm.SelectedBody, vm.SelectedPlace));
         Assert.Null(scene.Stars.At(new(600, 400)));
     }
 

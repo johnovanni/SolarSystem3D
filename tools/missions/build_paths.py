@@ -145,8 +145,15 @@ def horizons(body, center, **span):
     """One Horizons vector request: (header text, rows of [jd, x, y, z] in km, J2000 ecliptic, TDB)."""
     query = dict(format="text", COMMAND=f"'{body}'", CENTER=f"'500@{center}'", EPHEM_TYPE="VECTORS", VEC_TABLE="'1'",
                  REF_PLANE="'ECLIPTIC'", REF_SYSTEM="'ICRF'", OUT_UNITS="'KM-S'", CSV_FORMAT="YES", OBJ_DATA="NO", **span)
-    text = urllib.request.urlopen(urllib.request.Request(API + "?" + urllib.parse.urlencode(query), headers=AGENT),
-                                  timeout=300).read().decode()
+    for left in (2, 1, 0):                   # a dropped connection is tried again after half a minute, twice
+        try:
+            text = urllib.request.urlopen(urllib.request.Request(API + "?" + urllib.parse.urlencode(query), headers=AGENT),
+                                          timeout=300).read().decode()
+            break
+        except ConnectionError:
+            if not left:
+                raise
+            time.sleep(30)
     time.sleep(1)
     if "$$SOE" not in text:
         raise SystemExit(f"Horizons gave no data for {body}: {text[-600:]}")
@@ -160,6 +167,8 @@ def horizons(body, center, **span):
 
 def horizons_at(body, center, times):
     """Positions at exactly these times, asked for one by one, so they don't depend on the sampled series."""
+    if len(times) > 40:                            # a longer list than about 60 is too long an address for the server
+        return np.vstack([horizons_at(body, center, times[k:k + 40]) for k in range(0, len(times), 40)])
     order = np.argsort(times)
     wanted = np.array([jd_of(times[k]) for k in order])
     _, got = horizons(body, center, TLIST="'" + " ".join(f"{jd:.9f}" for jd in wanted) + "'")

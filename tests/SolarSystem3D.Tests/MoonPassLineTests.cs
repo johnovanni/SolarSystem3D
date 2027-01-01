@@ -16,7 +16,7 @@ public class MoonPassLineTests(ITestOutputHelper output)
 {
     private const double AuKm = 149_597_870.7;
 
-    /// <summary>Every event of a mission at a moon of another planet than ours, but for landings, and but for Charon.</summary>
+    /// <summary>Every event of a mission at a moon of another planet than ours, but for landings and the one where the path ends, and but for Charon.</summary>
     public static TheoryData<string, string, string> Passes
     {
         get
@@ -24,7 +24,7 @@ public class MoonPassLineTests(ITestOutputHelper output)
             var data = new TheoryData<string, string, string>();
             foreach (var m in MissionCatalog.All)
                 foreach (var e in m.Events)
-                    if (e is { CraftId: null, LookAtBodyId: { Length: 3 } id } && id[0] is >= '5' and <= '9' && !id.EndsWith("99") && id != Charon) data.Add(m.Id, id, e.Utc.ToString("s"));
+                    if (e is { CraftId: null, LookAtBodyId: { Length: 3 } id } && id[0] is >= '5' and <= '9' && !id.EndsWith("99") && id != Charon && m.EndUtc - e.Utc > TimeSpan.FromHours(1)) data.Add(m.Id, id, e.Utc.ToString("s"));
             return data;
         }
     }
@@ -32,7 +32,7 @@ public class MoonPassLineTests(ITestOutputHelper output)
     private const string Charon = "901";
 
     [Fact]
-    public void ThereAreNineteenPasses() => Assert.Equal(19, Passes.Count());
+    public void ThereAreTwentyFourPasses() => Assert.Equal(24, Passes.Count());
 
     /// <summary>Charon is so near to Pluto, and so slow, that the path past both is seen from Pluto. It does not come near Charon.</summary>
     [Fact]

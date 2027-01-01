@@ -368,7 +368,7 @@ public class GalileoSceneTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Riding along between the planets, with eight years at Jupiter ahead in the line: the app's own work for a frame is at most 1.5 times Voyager 2's cruise in the same scene, as for Cassini.
+    /// Riding along between the planets, with eight years at Jupiter ahead in the line: the app's own work for a frame is at most 1.5 times Voyager 2's cruise in the same scene, as for Cassini, or a millisecond more.
     /// And once the years in orbit are ready, none of the first frames at a new date takes over a tenth of a second.
     /// </summary>
     [Fact]
@@ -379,7 +379,7 @@ public class GalileoSceneTests(ITestOutputHelper output)
             var r = BesideVoyager.Of(Galileo, at);
             output.WriteLine($"{at:yyyy-MM}: {r.Ms:F2} ms, Voyager 2 {r.VoyagerMs:F2} ms, {r.Times:F2} times; the slowest of the first frames {r.Slowest:F1} ms");
             Assert.True(r.Slowest < 100, $"{at:yyyy-MM}: one of the first frames took {r.Slowest:F0} ms");
-            Assert.True(r.Times <= BesideVoyager.Most, $"{at:yyyy-MM}: {r.Ms:F2} ms against {r.VoyagerMs:F2} ms for Voyager 2");
+            Assert.True(r.IsAsQuick, $"{at:yyyy-MM}: {r.Ms:F2} ms against {r.VoyagerMs:F2} ms for Voyager 2");
         }
     });
 }

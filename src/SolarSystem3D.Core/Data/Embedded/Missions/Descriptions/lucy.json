@@ -1,0 +1,122 @@
+{
+  "id": "lucy",
+  "name": "Lucy",
+  "group": "Asteroids and comets",
+  "operator": "NASA",
+  "launch": "2021-10-16 09:34",
+  "searchWords": "trojan asteroids jupiter fossil selam queta",
+  "note": "Lucy. Every date and fact is from a page that was read, listed in LUCY-CREDITS.md under \"Event sources\". A flyby is at the second of the path's least distance, and its height is the path's (tests work them out again). Small moons that JPL Horizons has no path for are not drawn: Selam, Queta and Polymele's.",
+  "craft": [
+    {
+      "id": "lucy",
+      "name": "Lucy",
+      "path": -49,
+      "source": "JPL Horizons: the navigation team's path, and its forecast",
+      "accuracy": {
+        "tracked": "The navigation team's path, fitted to tracking, by way of JPL. Beside an asteroid it is shown to within 0.1 km.",
+        "predicted": "The navigation team's forecast, by way of JPL: after the last tracking in it, November 22, 2026. The passes may still move by hours and by hundreds of km."
+      },
+      "end": "2033-03-13 16:38",
+      "endNote": "The forecast of Lucy's path ends on March 13, 2033, two weeks after Patroclus and Menoetius. It will go on, between the Trojans and Earth.",
+      "note": "Its end is that of JPL's file, in UTC."
+    }
+  ],
+  "events": [
+    {
+      "name": "Launch",
+      "utc": "2021-10-16 10:34",
+      "message": "Lucy lifted off from Cape Canaveral, Florida, at 09:34 UTC, for the Trojans: asteroids that share Jupiter's orbit. The path starts an hour later.",
+      "slowEitherSide": "6 hours",
+      "slowedFor": "launch",
+      "body": "399"
+    },
+    {
+      "name": "Earth",
+      "utc": "2022-10-16 11:04:31",
+      "message": "Lucy swings past Earth, only about 360 km up, lower than the Space Station. It is named for a fossil, an early relative of ours.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth",
+      "body": "399"
+    },
+    {
+      "name": "Dinkinesh",
+      "utc": "2023-11-01 16:54:42",
+      "message": "Lucy passes the asteroid Dinkinesh, 720 m wide, at about 430 km, and finds a surprise: a small moon of two balls that touch (not drawn here).",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "Dinkinesh",
+      "body": "20152830"
+    },
+    {
+      "name": "Earth again",
+      "utc": "2024-12-13 04:15:46",
+      "message": "Lucy swings past Earth, about 360 km up, and gains the speed that it needs to reach the Trojans.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth again",
+      "body": "399"
+    },
+    {
+      "name": "Donaldjohanson",
+      "utc": "2025-04-20 17:51:16",
+      "message": "Lucy passes the asteroid Donaldjohanson at about 960 km. It looks like a peanut, 9 km long, and bears the name of the finder of the fossil.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "Donaldjohanson",
+      "body": "20052246"
+    },
+    {
+      "name": "Last tracking",
+      "utc": "2026-11-22 00:00",
+      "message": "The last tracking in this path. Lucy is now among the Trojans ahead of Jupiter, and the dashed path is the forecast, to 2033.",
+      "slowEitherSide": "10 days",
+      "slowedFor": "the last tracking"
+    },
+    {
+      "name": "Eurybates",
+      "utc": "2027-08-11 19:41:19",
+      "message": "By the forecast, Lucy passes its first Trojan, Eurybates, at about 750 km. It is some 64 km wide and has a tiny moon, Queta (not drawn here).",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "Eurybates",
+      "body": "20003548"
+    },
+    {
+      "name": "Polymele",
+      "utc": "2027-09-15 03:12:12",
+      "message": "By the forecast, Lucy passes Polymele at about 430 km. It is some 21 km wide and has a small moon without a name (not drawn here).",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "Polymele",
+      "body": "20015094"
+    },
+    {
+      "name": "Leucus",
+      "utc": "2028-04-18 19:33:08",
+      "message": "By the forecast, Lucy passes Leucus at about 540 km. It is some 34 km wide, and turns only once in 18 or 19 days.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "Leucus",
+      "body": "20011351"
+    },
+    {
+      "name": "Orus",
+      "utc": "2028-11-11 20:49:48",
+      "message": "By the forecast, Lucy passes Orus at about 750 km. It is some 51 km wide, and the last one on its way among the Trojans ahead of Jupiter.",
+      "slowEitherSide": "30 minutes",
+      "slowedFor": "Orus",
+      "body": "20021900"
+    },
+    {
+      "name": "Earth, the third time",
+      "utc": "2030-12-26 07:43:49",
+      "message": "By the forecast, Lucy is back from as far out as Jupiter and passes Earth, about 740 km up, which sends it to the Trojans behind Jupiter.",
+      "slowEitherSide": "1.5 days",
+      "slowedFor": "Earth, the third time",
+      "body": "399"
+    },
+    {
+      "name": "Patroclus and Menoetius",
+      "utc": "2033-02-27 18:39:57",
+      "message": "By the forecast, Lucy passes Patroclus at about 1,270 km, and its twin Menoetius: two worlds of over 100 km that go round each other.",
+      "slowEitherSide": "2 hours",
+      "slowedFor": "Patroclus and Menoetius",
+      "body": "20000617",
+      "note": "JPL's forecast. The Lucy team's page has March 3, 2033."
+    }
+  ]
+}

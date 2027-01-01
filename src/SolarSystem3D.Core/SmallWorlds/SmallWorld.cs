@@ -36,6 +36,9 @@ public sealed record SmallWorld(string Id, string Name, IBodyRotation? Spin, Bod
     /// app long before a mission to it.
     /// </summary>
     public bool OnlyOnItsMission { get; init; }
+
+    /// <summary>The small world that it goes round, if it does: Dimorphos and Menoetius. Its track is counted from there, and it is in no catalog of asteroids. Null for the others.</summary>
+    public Companion? Beside { get; init; }
 }
 
 /// <summary>How well the shape of a world is known, and which way it faces.</summary>
